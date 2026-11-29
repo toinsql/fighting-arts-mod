@@ -32,7 +32,7 @@ public final class StyleNetwork {
     public static void requestGuard(boolean held) { PacketDistributor.sendToServer(new GuardInput(held)); }
     public static void requestConsumable(boolean held) { PacketDistributor.sendToServer(new ConsumableInput(held)); }
     private static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r=e.registrar("13");
+        PayloadRegistrar r=e.registrar("14");
         r.playToServer(ConsumableInput.TYPE, ConsumableInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) CombatConsumables.setHeld(player, packet.held());
         }));
@@ -174,9 +174,10 @@ public final class StyleNetwork {
             b.writeBoolean(p.state.entryAirborne());
             b.writeEnum(p.state.mode());
             b.writeLong(p.state.awakeningEndsAt());
+            b.writeEnum(p.state.style());
         },b->{UUID id=b.readUUID();String phase=b.readUtf();long start=b.readVarLong();int combo=b.readVarInt();long cs=b.readVarLong();int n=b.readVarInt();
             java.util.List<net.minecraft.world.item.ItemStack> swords=new java.util.ArrayList<>();for(int i=0;i<n;i++) swords.add(net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(b));
-            return new Snapshot(new StyleState(id,phase,start,combo,cs,swords,b.readLong(),b.readLong(),b.readBoolean(),b.readEnum(StyleMode.class),b.readLong()));});
+            return new Snapshot(new StyleState(id,phase,start,combo,cs,swords,b.readLong(),b.readLong(),b.readBoolean(),b.readEnum(StyleMode.class),b.readLong(),b.readEnum(StyleId.class)));});
         public Type<? extends CustomPacketPayload> type(){return TYPE;}
         void handle(IPayloadContext c){c.enqueueWork(()->clientReceiver.accept(state));}
     }

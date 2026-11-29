@@ -4,6 +4,7 @@ import fightingarts.*;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.*;
 
@@ -25,11 +26,15 @@ public final class SkillHud {
     private static final ResourceLocation PANEL_MATERIALS = guiTexture("santoryu_hud_materials");
     private static final int MATERIAL_WIDTH = 96;
     private static final int MATERIAL_HEIGHT = 40;
+    private static ClientLevel world;
     private static boolean aiming, rushHeld, rushReleasePending;
     public static boolean sightActive(){return BlindSight.active();}
     static boolean autoRunning(){var s=local();return !rushReleasePending && s!=null && s.skill()==5;}
     private static final Map<UUID,Long> pendingLandings=new HashMap<>();
-    static void queueLanding(UUID id){pendingLandings.put(id,MC.level.getGameTime());}
+    static void queueLanding(UUID id) {
+        updateWorld();
+        pendingLandings.put(id, world.getGameTime());
+    }
     private static final int SLIDE_TICKS = 8;
     private static final int SLIDE_DISTANCE = 72;
     private static boolean panelVisible;
@@ -46,6 +51,8 @@ public final class SkillHud {
 
     public static void install() {
         SantoryuSkills.clientStatus=s->{
+            updateWorld();
+            if (world == null) return;
             var before=STATUS.put(s.player(),s);
             if(MC.player!=null && s.player().equals(MC.player.getUUID()))BlindSight.statusChanged(before,s);
             if(MC.player!=null && s.player().equals(MC.player.getUUID()) && s.skill()!=5)rushReleasePending=false;
@@ -53,6 +60,8 @@ public final class SkillHud {
         SantoryuSkills.clientLeapFlight=p->{var status=STATUS.get(p.getUUID());return status!=null && status.leapFlight();};
         SantoryuSkills.clientRushing=p->p==MC.player && local()!=null && local().skill()==5;
         SantoryuSkills.clientSight=s->{
+            updateWorld();
+            if (world == null) return;
             if(s.tint()==0)BlindSight.targets.remove(s.entity());
             else BlindSight.targets.put(s.entity(),s);
         };
@@ -95,13 +104,20 @@ public final class SkillHud {
             }
         }
     }
+    private static void updateWorld() {
+        if (world == MC.level) return;
+        world = MC.level;
+        STATUS.clear();
+        BlindSight.clear();
+        pendingLandings.clear();
+        aiming = rushHeld = rushReleasePending = false;
+        panelVisible = false;
+        slideFrom = 0;
+    }
     private static void tick(ClientTickEvent.Post event) {
+        updateWorld();
         if(MC.level==null){
-            rushReleasePending=false;rushHeld=false;STATUS.clear();BlindSight.clear();pendingLandings.clear();
             SkillEffects.clear();
-            aiming = false;
-            panelVisible = false;
-            slideFrom = 0;
             return;
         }
         pendingLandings.entrySet().removeIf(entry->{
@@ -159,28 +175,29 @@ public final class SkillHud {
         }
         if (MC.options.hideGui) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double visibility = panelVisibility(now);
+        if (style != null && style.style() == StyleId.ENXADA) {
+            if (status != null && visibility > 0 && style.mode().hasSkills()) {
+                updateMeters(style, status, now);
+                EnxadaClient.hud(event.getGuiGraphics(), style, status, now, visibility, energyFill, awakeningFill);
+            }
+            return;
+        }
         if(status!=null && BlindSight.normalHudCover(now)>=1){
             BlindSight.hud(event.getGuiGraphics(),status,now);return;
         }
         SkillEffects.screen(event.getGuiGraphics(), partialTick);
-        double visibility = panelVisibility(now);
         GuiGraphics g=event.getGuiGraphics();
         boolean awakened = style != null && style.mode() == StyleMode.AWAKENED;
         int rows = awakened ? 7 : 4;
-        int extra = (rows - 4) * 24;
-        int x=g.guiWidth()-64+(int)Math.round((1-visibility)*SLIDE_DISTANCE),y=g.guiHeight()-157-extra;
+        PanelLayout panel = panelLayout(g, rows, 24, visibility);
+        int x = panel.x(), y = panel.y(), extra = panel.extra();
         if (style != null && style.phase().equals("ACTIVE") && !MC.player.isSpectator()) {
             if (show && visibility > 0) ConsumableClient.renderSlot(g, x, y + 3, partialTick);
             if (!style.mode().hasSkills()) ConsumableClient.renderSlot(g, g.guiWidth() - 64, g.guiHeight() - 24, partialTick);
         }
         if (status == null || visibility <= 0) return;
-        float energy = status.energy() / (float) SantoryuSkills.MAX_ENERGY;
-        float awakening = awakeningFill(style, status, now);
-        double elapsed = Math.max(0, now - meterTick);
-        float easing = (float) -Math.expm1(-elapsed / 2.5);
-        energyFill += (energy - energyFill) * easing;
-        awakeningFill += (awakening - awakeningFill) * easing;
-        meterTick = now;
+        updateMeters(style, status, now);
         if(status.skill()==7 && status.preparationTicks()>0)dragonReticle(g,now-status.start());
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         g.setColor(.77f, .77f, .77f, 1);
@@ -237,6 +254,23 @@ public final class SkillHud {
         return style != null && style.mode() == StyleMode.AWAKENED ? style.awakeningRemaining(now) : status.awakening() / 100f;
     }
 
+    private static void updateMeters(StyleState style, SantoryuSkills.Status status, double now) {
+        float energy = status.energy() / (float)SantoryuSkills.MAX_ENERGY;
+        float awakening = awakeningFill(style, status, now);
+        float easing = (float)-Math.expm1(-Math.max(0, now - meterTick) / 2.5);
+        energyFill += (energy - energyFill) * easing;
+        awakeningFill += (awakening - awakeningFill) * easing;
+        meterTick = now;
+    }
+
+    static PanelLayout panelLayout(GuiGraphics graphics, int rows, int rowHeight, double visibility) {
+        int extra = rows * rowHeight - 96;
+        int x = graphics.guiWidth() - 64 + (int)Math.round((1 - visibility) * SLIDE_DISTANCE);
+        return new PanelLayout(x, graphics.guiHeight() - 157 - extra, extra);
+    }
+
+    record PanelLayout(int x, int y, int extra) {}
+
     private static void dragonReticle(GuiGraphics graphics,double age) {
         if(age<0 || age>=40)return;
         int x=graphics.guiWidth()/2,y=graphics.guiHeight()/2;
@@ -250,7 +284,7 @@ public final class SkillHud {
         }
     }
 
-    private static void drawNumber(GuiGraphics graphics, String text, int centerX, int centerY, int color) {
+    static void drawNumber(GuiGraphics graphics, String text, int centerX, int centerY, int color) {
         var pose = graphics.pose();
         pose.pushPose();
         pose.translate(centerX, centerY, 0);

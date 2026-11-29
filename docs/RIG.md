@@ -1,22 +1,16 @@
-# Santoryu animation and sword rig export
+# Rig e encaixes do Santoryu
 
-Source: `santoryu_cespada.bbmodel` (15 named groups, 348 cubes, one embedded 256x128 texture). Exporter: `tools/export-santoryu.js`.
+O [pipeline de animação](estilos/ANIMACAO-E-ASSETS.md) descreve fonte, exportador, comparação de keyframes e uso em jogo. O [rig distribuído](../src/main/resources/assets/fightingarts/styles/santoryu_rig.json) guarda 15 grupos, 348 cubos e a referência à textura RGBA 256×128 extraída do projeto `santoryu_cespada.bbmodel`.
 
-The animation JSON is `assets/fightingarts/animations/santoryu.json`. Its 47 source clips are exported as `fa_<name>`, `fa_<name>_upper`, and `fa_<name>_legs` for a total of 141 tracks. `torso` is mapped to the renderer's `body`. Keyframe times use seconds, and the export includes channels with source keyframes. Model positions use XYZ because Punchy applies model `x += x`, `y -= y`, `z += z`. Punchy's HeldItemAnimation translates item coordinates by `(-x, -z, +y) / 16`.
-
-The rig JSON is `assets/fightingarts/styles/santoryu_rig.json`. It retains the nested group hierarchy and each group's origin/rotation. Cube `from` / `to` and `origin` are Blockbench model units (16 per block); face UVs are preserved. Groups without children remain in the metadata because item adjustment groups are useful attachment transforms.
-
-Sword attachment locators and expected item mapping:
-
-| ID | Punchy animation bone | Source adjustment group |
-|---|---|---|
+| ID em `sword_attachments` | Osso animado | Ajuste de autoria |
+| --- | --- | --- |
 | `left_main` | `left_item` | `espada_left_item_AJUSTE` |
 | `left_extra` | `left_item2` | `espada_left_item2_AJUSTE` |
 | `right_main` | `right_item` | `espada_right_item_AJUSTE` |
 | `mouth` | `right_item2` | `espada_right_item2_AJUSTE` |
 
-Each `sword_attachments` entry has `modelBone` and `adjustment`. The cube tree has `groups` (`name`, `origin`, `rotation`, `parent`) and `cubes` (`name`, `from`, `to`, `origin`, `rotation`, `parent`, `inflate`, `mirror`, `shade`, and per-face `uv`). Render grouped cubes in the source hierarchy; the adjustment group is nested under its corresponding item bone. The mouth sword is attached beneath the head and follows head aim; the hand swords follow their respective hand item anchors.
+Cada entrada contém `modelBone` e `adjustment`. Grupos guardam `name`, `origin`, `rotation`, `parent`. Cubos guardam `from`, `to`, `origin`, `rotation`, `parent`, `inflate`, `mirror`, `shade` e UVs por face. Preserve grupos vazios quando definirem pivôs. Os ajustes são filhos dos ossos dos itens, e a lâmina da boca segue a cabeça.
 
-The source texture is extracted to `assets/fightingarts/textures/entity/steve_e_espada_minecraft.png`.
+Use 16 unidades de modelo por bloco e preserve os valores XYZ da fonte no JSON. As conversões no renderer de câmera e no renderer de modelo são próprias do Fighting Arts. Confira a ordem braço → item → ajuste na [explicação de pose](estilos/ANIMACAO-E-ASSETS.md#do-quadro-chave-à-pose). O jogo usa a skin e as espadas reais do jogador ao compor o modelo. A [textura do rig](../src/main/resources/assets/fightingarts/textures/entity/steve_e_espada_minecraft.png) permanece como recurso do export.
 
-Run `node tools/verify-assets.js` to check the exported clip durations and masks, along with the rig groups, cubes, sword attachments, and texture.
+O [verificador](../tools/verify-assets.js) confere 52 clipes, incluindo `fp_skill3`, em três faixas cada, além de pais, quatro locators e PNG RGBA. Passe o caminho do modelo-fonte como argumento ao rodá-lo em outro checkout.

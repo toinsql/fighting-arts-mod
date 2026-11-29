@@ -55,26 +55,27 @@ public final class AnimationRenderer {
     private AnimationRenderer() {}
 
     public static void apply(PlayerModel<?> model, AbstractClientPlayer player, float partialTick) {
+        var current = STATES.get(player.getUUID());
+        if (current != null && current.style() == fightingarts.StyleId.ENXADA) {
+            EnxadaAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         Pose pose = samplePose(player, partialTick);
         if (pose == null) return;
-        StyleState state = STATES.get(player.getUUID());
-        apply(model, pose, player, state != null && state.phase().equals("ACTIVE"));
-        if (state != null && state.phase().equals("ACTIVE")) {
-            var consumption = ConsumableClient.frame(player, partialTick);
-            if (consumption != null) {
-                float draw = consumption.draw();
-                float bite = (float)Math.sin(consumption.progress() * Math.PI * 10) * .06f;
-                model.leftArm.xRot = Mth.lerp(draw, model.leftArm.xRot, -1.82f + .35f * model.head.xRot + bite);
-                model.leftArm.yRot = Mth.lerp(draw, model.leftArm.yRot, .4f);
-                model.leftArm.zRot = Mth.lerp(draw, model.leftArm.zRot, -.32f);
-            }
+        boolean active = current != null && current.phase().equals("ACTIVE");
+        apply(model, pose, player, active);
+        var defense = current == null ? null : DefenseClient.pose(player, current);
+        if (active && defense == null) {
+            var playback = LAST.get(player.getUUID());
+            aimArm(model.rightArm, player, partialTick, playback.rightAim);
+            aimArm(model.leftArm, player, partialTick, playback.leftAim);
         }
-        var defense = state == null ? null : DefenseClient.pose(player, state);
+        if (active) ConsumableClient.poseLeftArm(model, player, partialTick);
         if (defense != null) {
             float weight = (float) Math.clamp(defense.raiseProgress(player.level().getGameTime() + (double) partialTick) * 2, 0, 1);
             float pitch = model.head.xRot * weight;
-            followHeadPitch(model.rightArm, pitch);
-            followHeadPitch(model.leftArm, pitch);
+            rotateArmInModelSpace(model.rightArm, 0, pitch);
+            rotateArmInModelSpace(model.leftArm, 0, pitch);
         }
         model.hat.copyFrom(model.head);model.jacket.copyFrom(model.body);model.leftSleeve.copyFrom(model.leftArm);model.rightSleeve.copyFrom(model.rightArm);model.leftPants.copyFrom(model.leftLeg);model.rightPants.copyFrom(model.rightLeg);
     }
@@ -86,7 +87,7 @@ public final class AnimationRenderer {
 
     static void recordAttack(StyleState previous, StyleState current) {
         UUID player = current.playerId();
-        if (!current.phase().equals("ACTIVE") || current.combo() == 0) {
+        if (current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
             ATTACKS.remove(player);
             return;
         }
@@ -451,8 +452,11 @@ public final class AnimationRenderer {
         boolean entering = entry && ageTicks < StyleService.DRAW_TICKS;
         float comboTime = (now - state.comboStart() + partialTick) / 20f;
         String combo = phase.equals("ACTIVE") ? activeComboClip(state, comboTime, "fa_hit_combo") : null;
-        double speed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+        double dx = player.getX() - player.xo;
+        double dz = player.getZ() - player.zo;
+        double speed = Math.hypot(dx, dz);
         boolean moving = speed > .001;
+        String movingGait = moving ? walkingGait(player, dx, dz) : null;
         boolean flying = player.getAbilities().flying;
         AirMotion air = updateAirMotion(player, now);
         boolean airborne = air!=null && !flying;
@@ -464,15 +468,14 @@ public final class AnimationRenderer {
         String crouchIdle = wrapCycle(cycle.phase) >= .25 && wrapCycle(cycle.phase) < .75 ? "fa_idle_crouch2" : "fa_idle_crouch";
         double idlePhase = wrapCycle(cycle.phase);
         String standingIdle = idlePhase >= .17 && idlePhase < .55 ? "fa_idle2" : "fa_idle";
+        String locomotionClip = moving ? movingGait : player.isCrouching() ? crouchIdle : standingIdle;
         String clip = switch (phase) {
             case StyleService.AWAKENING -> ageTicks < StyleService.AWAKEN_ANIMATION_TICKS ? "fa_enter_mode_full" : "fa_idle";
             case "UPGRADING" -> entering ? "fa_enter_mode_common2" : "fa_idle";
             case StyleService.SIMPLE_DRAWING -> "fa_enter_mode_simple";
             case "DRAWING" -> entering ? "fa_enter_mode_common" : "fa_idle";
             case "SHEATHING" -> simpleSheath ? "fa_exit_mode_simple" : "fa_exit_mode";
-            case "ACTIVE" -> combo != null
-                    ? combo
-                    : player.isCrouching() ? (moving ? "fa_walk_crouch" : crouchIdle) : moving ? (player.isSprinting() ? "fa_run" : walkingBackwards(player) ? "fa_walk_back" : "fa_walk") : standingIdle;
+            case "ACTIVE" -> combo != null ? combo : locomotionClip;
             default -> player.isCrouching() ? (moving ? "fa_walk_crouch" : crouchIdle) : null;
         };
         double t = combo == null ? age : comboTime;
@@ -507,17 +510,13 @@ public final class AnimationRenderer {
         if (selected == null) return null;
         Pose legPose = null;
         if (!entry && !simpleEntry && !simpleSheath) {
-            String gait = player.isCrouching() ? "fa_walk_crouch"
-                    : walkingBackwards(player) ? "fa_walk_back" : player.isSprinting() ? "fa_run" : "fa_walk";
-            if (landingPlaying && landingAge >= 1.25) gait = player.isSprinting() ? "fa_run" : "fa_walk";
-            LegCycle legs = LEG_CYCLES.computeIfAbsent(player, ignored -> new LegCycle());
-            legs.update(renderTick, airborne, moving ? gait : null, speed, flying);
-            Clip legClip = legs.gait == null ? null : CLIPS.get(legs.gait + "_legs");
+            cycle.update(renderTick, airborne, movingGait, speed, flying);
+            Clip legClip = cycle.gait == null ? null : CLIPS.get(cycle.gait + "_legs");
             boolean walkingLandingLegs = landingPlaying && moving
                     && "fa_fall_ground_walk_transition".equals(clip) && landingAge >= 1.25;
             if (legClip != null && (!landingPlaying || walkingLandingLegs)) {
-                double legTime = wrapCycle(legs.phase) * legClip.length;
-                if (clip.equals(legs.gait)) t = legTime;
+                double legTime = wrapCycle(cycle.phase) * legClip.length;
+                if (clip.equals(cycle.gait)) t = legTime;
                 else legPose = legClip.sample(legTime);
             }
         } else {
@@ -553,7 +552,7 @@ public final class AnimationRenderer {
             if (torsoClip != null) {
                 Pose landingPose = torsoClip.sampleOnce(landingAge);
                 if ("fa_fall_ground_walk_transition".equals(landingTorso) && moving && landingAge >= 1.25) {
-                    Clip gait = CLIPS.get(player.isSprinting() ? "fa_run" : "fa_walk");
+                    Clip gait = CLIPS.get(movingGait);
                     if (gait != null) {
                         Pose gaitPose = gait.sample(wrapCycle(cycle.phase) * gait.length);
                         float progress = (float)Math.clamp((landingAge - 1.25) / Math.max(.001, torsoClip.length - 1.25), 0, 1);
@@ -569,8 +568,6 @@ public final class AnimationRenderer {
             }
         }
         if (legPose != null) {
-            Pose gaitPose = CLIPS.get(LEG_CYCLES.get(player).gait).sample(wrapCycle(LEG_CYCLES.get(player).phase)
-                    * CLIPS.get(LEG_CYCLES.get(player).gait).length);
             float blend = landingPlaying ? (float)Math.clamp((landingAge - 1.25) / .25, 0, 1) : 1;
             Pose blendedLegs = landingPlaying ? pose.mix(legPose, blend) : legPose;
             for (String bone : new String[]{"right_leg", "left_leg"}) {
@@ -579,6 +576,8 @@ public final class AnimationRenderer {
                 if (blendedLegs.scale.containsKey(bone)) pose.scale.put(bone, blendedLegs.scale.get(bone));
             }
             if (landingPlaying) {
+                Clip gait = CLIPS.get(cycle.gait);
+                Pose gaitPose = gait.sample(wrapCycle(cycle.phase) * gait.length);
                 Pose arms = pose.mix(gaitPose, blend);
                 pose.overlayArm(arms, "right_arm", "right_item");
                 pose.overlayArm(arms, "left_arm", "left_item");
@@ -605,6 +604,21 @@ public final class AnimationRenderer {
         // Blend clip changes briefly. Filtering every frame delays authored gestures
         // and softens stepped keyframes by a different amount at each frame rate.
         var skill = SkillHud.STATUS.get(playerId);
+        int skillId = skill == null ? 0 : skill.skill();
+        float comboAim = combo == null ? 0 : strikeAim(selected, comboTime);
+        float rightAim = "fa_hit_combo2".equals(combo) ? 0 : comboAim;
+        float leftAim = "fa_hit_combo1".equals(combo) ? 0 : comboAim;
+        if (fallingOverlay != null && "fa_hit_falling".equals(fallingOverlay.name)) {
+            rightAim = leftAim = strikeAim(CLIPS.get(fallingOverlay.name), fallingOverlay.time);
+        }
+        if (skillId == 1) {
+            double hitAge = (renderTick - skill.start() - skill.preparationTicks()) / 20;
+            rightAim = leftAim = strikeAim(CLIPS.get("fa_hit_falling"), hitAge);
+        } else if (skillId == 2) {
+            leftAim = strikeAim(CLIPS.get("fa_hit_combo2"), (renderTick - skill.start()) / 20);
+        } else if (skillId == 3 || skillId == 4 || skillId == 7) {
+            rightAim = leftAim = 0;
+        }
         pose = skillPose(pose, skill, renderTick, false);
         Playback previous = LAST.get(playerId);
         String source = waitingForJump ? "landing_wait" : clip + "|" + (legPose == null ? "" : cycle.gait)
@@ -614,20 +628,18 @@ public final class AnimationRenderer {
         String visionName=visionClip(skill,player,renderTick);
         if(visionName!=null)source="vision:"+visionName;
         if (skill != null && skill.skill() != 0 && skill.skill()!=6) source += "|skill:" + skill.skill() + ":" + skill.start() + ":" + (renderTick-skill.start()<skill.preparationTicks());
-        Pose transitionFrom = null;
-        double transitionStart = renderTick;
-        if (previous != null
-                && renderTick >= previous.renderTick && renderTick - previous.renderTick < 20) {
-            if (!source.equals(previous.source)) {
-                transitionFrom = previous.pose;
-            } else if (renderTick - previous.transitionStart < TRANSITION_TICKS) {
-                transitionFrom = previous.transitionFrom;
-                transitionStart = previous.transitionStart;
-            }
-        }
-        if (transitionFrom != null) {
-            float progress = (float)Math.clamp((renderTick - transitionStart) / TRANSITION_TICKS, 0, 1);
-            pose = transitionFrom.mix(pose, progress * progress * (3 - 2 * progress));
+        boolean continuousPlayback = previous != null
+                && renderTick >= previous.renderTick && renderTick - previous.renderTick < 20;
+        PoseTransition transition = continuousPlayback
+                ? PoseTransition.between(source, renderTick, previous.source, previous.pose, previous.transition, TRANSITION_TICKS)
+                : null;
+        if (transition != null) pose = transition.sample(pose, renderTick, TRANSITION_TICKS);
+        GaitTranslation gaitTranslation = null;
+        if (phase.equals("ACTIVE") && moving && air == null && !flying && !baseLanding && visionName == null
+                && (skill == null || (skill.skill() != 3 && skill.skill() != 4 && skill.skill() != 6))) {
+            Clip gait = CLIPS.get(movingGait);
+            if (gait != null) gaitTranslation = applyGaitTranslation(pose, movingGait, gait, cycle.phase,
+                    renderTick, continuousPlayback ? previous : null);
         }
         Pose landingArms = LANDING_ARMS.get(player);
         if (fallingOverlay == null && landingPlaying && !waitingForJump && landingArms != null && landingAge < .2) {
@@ -638,15 +650,19 @@ public final class AnimationRenderer {
             pose.overlayArm(arms, "left_arm", "left_item");
         }
         FreeArmBlends armBlends = FREE_ARM_BLENDS.computeIfAbsent(player, ignored -> new FreeArmBlends());
-        if ((skill == null || skill.skill() == 0) && ("fa_hit_combo1".equals(combo) || "fa_hit_combo2".equals(combo))) {
+        if ((skillId == 0 || skillId == 5) && ("fa_hit_combo1".equals(combo) || "fa_hit_combo2".equals(combo))) {
             boolean leftFree = "fa_hit_combo1".equals(combo);
             ArmAttacks attacks = ATTACKS.get(playerId);
             Attack continuing = attacks == null ? null : leftFree ? attacks.left : attacks.right;
             Pose freePose = sampleThirdPersonAttack(continuing, renderTick);
             String freeSource = freePose == null ? null : "attack:" + continuing.combo + ":" + continuing.start;
+            if (freePose != null) {
+                float continuingAim = strikeAim(CLIPS.get("fa_hit_combo" + continuing.combo), (renderTick - continuing.start) / 20);
+                if (leftFree) leftAim = continuingAim;
+                else rightAim = continuingAim;
+            }
             if (freePose == null) {
-                String baseName = player.isCrouching() ? (moving ? "fa_walk_crouch" : crouchIdle)
-                        : moving ? (player.isSprinting() ? "fa_run" : walkingBackwards(player) ? "fa_walk_back" : "fa_walk") : standingIdle;
+                String baseName = locomotionClip;
                 Clip locomotion = CLIPS.get(baseName);
                 double baseTime = moving && locomotion != null ? wrapCycle(cycle.phase) * locomotion.length
                         : player.isCrouching() ? age : (ageTicks + StyleService.ENTRY_TICKS - StyleService.DRAW_TICKS) / 20;
@@ -718,11 +734,36 @@ public final class AnimationRenderer {
         smoothJumpRotation(JUMP_ROTATION,player,pose,locomotion,airborne,renderTick,2*TRANSITION_TICKS);
         // SwordLayer reads the same defense bones through the render pose cache.
         pose = defensePose(player, state, pose, renderTick, false);
-        LAST.put(playerId, new Playback(clip, source, pose, renderTick, transitionFrom, transitionStart));
+        LAST.put(playerId, new Playback(clip, source, pose, renderTick, transition, gaitTranslation, rightAim, leftAim));
         return pose;
     }
 
-    private static double wrapCycle(double phase) {
+    private static float strikeAim(Clip clip, double seconds) {
+        return clip == null ? 0 : StyleService.strikeAimWeight(seconds, clip.length);
+    }
+
+    private static GaitTranslation applyGaitTranslation(Pose pose, String name, Clip clip, double phase,
+                                                        double tick, Playback previous) {
+        // Blend translation when the gait changes, independently of attack clip transitions.
+        GaitTranslation blend = previous == null ? null : previous.gaitTranslation;
+        if (blend == null || !name.equals(blend.name)) {
+            blend = new GaitTranslation(name, tick, previous == null ? null : previous.pose);
+        }
+        float progress = (float)Math.clamp((tick - blend.start) / TRANSITION_TICKS, 0, 1);
+        if (progress == 1 && blend.from != null) blend = new GaitTranslation(name, tick, null);
+        float weight = progress * progress * (3 - 2 * progress);
+        float time = (float)(wrapCycle(phase) * clip.length);
+        for (String bone : List.of("body", "head")) {
+            var track = clip.position.get(bone);
+            if (track == null) continue;
+            float[] step = Clip.at(track, time);
+            pose.position.put(bone, blend.from == null ? step
+                    : Pose.blend(blend.from.position.getOrDefault(bone, ZERO), step, weight));
+        }
+        return blend;
+    }
+
+    static double wrapCycle(double phase) {
         return phase - Math.floor(phase);
     }
 
@@ -783,7 +824,7 @@ public final class AnimationRenderer {
         }
     }
 
-    private static final class LegCycle {
+    static final class LegCycle {
         private String gait;
         private double phase;
         private double previousTick = Double.NaN;
@@ -793,16 +834,21 @@ public final class AnimationRenderer {
         private double nextLead=Double.NaN;
 
         private void update(double tick, boolean airborne, String movingGait, double speed, boolean flying) {
+            update(tick, airborne, movingGait, speed, flying, CLIPS, "_legs");
+        }
+
+        void update(double tick, boolean airborne, String movingGait, double speed, boolean flying,
+                    Map<String, Clip> clips, String suffix) {
             double elapsedTicks = tick - previousTick;
             previousTick = tick;
             if (!airborne) {
                 takeoffTick = Double.NaN;
                 gait = movingGait;
-                Clip clip = gait == null ? null : CLIPS.get(gait + "_legs");
+                Clip clip = gait == null ? null : clips.get(gait + suffix);
                 if (clip != null && elapsedTicks > 0) {
                     double referenceSpeed = switch (gait) {
-                        case "fa_run" -> .28;
-                        case "fa_walk_crouch" -> .065;
+                        case "fa_run", "run" -> .28;
+                        case "fa_walk_crouch", "walk_crouch" -> .065;
                         default -> .215;
                     };
                     double rate = speed / referenceSpeed;
@@ -823,6 +869,14 @@ public final class AnimationRenderer {
             }
             phase = airborneLegPhase(takeoffPhase, targetPhase, Math.max(0, tick - takeoffTick) / 20);
         }
+
+        String gait() { return gait; }
+        double phase() { return phase; }
+
+        void leadJump(boolean rightLeading) {
+            takeoffTick = Double.NaN;
+            nextLead = rightLeading ? .5 : 0;
+        }
     }
 
     private static double airborneLegPhase(double from, double target, double seconds) {
@@ -838,9 +892,13 @@ public final class AnimationRenderer {
         var mc=net.minecraft.client.Minecraft.getInstance();
         if(mc.level==null || !(mc.level.getPlayerByUUID(event.player()) instanceof AbstractClientPlayer player)
                 || player==mc.player)return;
-        var legs=LEG_CYCLES.computeIfAbsent(player,ignored->new LegCycle());
-        legs.takeoffTick=Double.NaN;
-        legs.nextLead=event.rightLeading()?.5:0;
+        StyleState state = STATES.get(player.getUUID());
+        if (state != null && state.style() == fightingarts.StyleId.ENXADA) {
+            EnxadaAnimation.remoteJump(player, event.rightLeading());
+        } else {
+            var legs=LEG_CYCLES.computeIfAbsent(player,ignored->new LegCycle());
+            legs.leadJump(event.rightLeading());
+        }
         long now=mc.level.getGameTime();
         var air=new AirMotion(Math.min(event.tick(),now),event.velocity(),player.getGravity(),player.getY());
         air.remoteGrace=now+3;
@@ -899,12 +957,26 @@ public final class AnimationRenderer {
     }
 
     public static double landingCameraOffset(AbstractClientPlayer player, float partialTick) {
+        StyleState state = STATES.get(player.getUUID());
+        if (state != null && state.style() == fightingarts.StyleId.ENXADA) return 0;
         Long landed = LANDINGS.get(player);
         if (landed == null || !player.onGround()) return 0;
         double seconds = (player.level().getGameTime() + partialTick - landed - 2) / 20;
         Clip clip = CLIPS.get("fa_fall_ground");
         double duration = clip == null ? 1.5 : clip.length;
         return seconds < 0 || seconds >= duration ? 0 : -.09 * Math.sin(Math.PI * seconds / duration);
+    }
+
+    static double landingAge(AbstractClientPlayer player, double renderTick) {
+        Long landed = LANDINGS.get(player);
+        return landed == null ? Double.POSITIVE_INFINITY : (renderTick - landed - 2) / 20;
+    }
+
+    static boolean walkingLanding(AbstractClientPlayer player, long now, double speed) {
+        LandingMovement movement = LANDING_WALK.get(player);
+        if (movement == null) return speed > .02;
+        movement.update(speed > .02, now);
+        return movement.walking;
     }
 
     private record TimedClip(String name, double time, boolean once) {}
@@ -1165,11 +1237,17 @@ public final class AnimationRenderer {
         }
     }
 
-    private static boolean walkingBackwards(Player player) {
-        double dx = player.getX() - player.xo;
-        double dz = player.getZ() - player.zo;
+    static String walkingGait(Player player, double dx, double dz) {
+        if (player.isCrouching()) return "fa_walk_crouch";
         double yaw = Math.toRadians(player.getYRot());
-        return dx * -Math.sin(yaw) + dz * Math.cos(yaw) < -.001;
+        double sin = Math.sin(yaw);
+        double cos = Math.cos(yaw);
+        double forward = dz * cos - dx * sin;
+        double left = dx * cos + dz * sin;
+        // Keep an even diagonal in the forward/back gait despite small changes in velocity.
+        if (Math.abs(left) > Math.abs(forward) * 1.1) return left > 0 ? "fa_walk_left" : "fa_walk_right";
+        if (forward < 0) return "fa_walk_back";
+        return player.isSprinting() ? "fa_run" : "fa_walk";
     }
 
     private static void ensureLoaded() {
@@ -1184,37 +1262,71 @@ public final class AnimationRenderer {
                 JsonObject animations = root.getAsJsonObject("animations");
                 for (var entry : animations.entrySet()) CLIPS.put(entry.getKey(), Clip.read(entry.getValue().getAsJsonObject()));
             }
+            Clip walk = CLIPS.get("fa_walk");
+            if (walk != null) {
+                for (String name : List.of("fa_walk_left", "fa_walk_right")) {
+                    Clip lateral = CLIPS.get(name);
+                    if (lateral != null) lateral.inheritSwordTracks(walk);
+                }
+            }
         } catch (Exception ignored) { }
     }
 
     private static void apply(PlayerModel<?> m, Pose p, Player player, boolean combat) {
+        apply(m, p, combat, RIG);
+    }
+
+    static void apply(PlayerModel<?> m, Pose p, boolean combat, Map<String,JsonObject> rig) {
         float lookX=m.head.xRot,lookY=m.head.yRot;
         // The authored pose replaces vanilla locomotion, swing, crouch and riding rotations.
         for(var part:java.util.List.of(m.body,m.head,m.rightArm,m.leftArm,m.rightLeg,m.leftLeg))part.resetPose();
         if(combat){m.head.xRot=lookX;m.head.yRot=lookY;}
         Map<String,org.joml.Matrix4f> worlds=new HashMap<>(),bind=new HashMap<>();
         Pose rest=new Pose(Map.of(),Map.of(),Map.of());
-        for(String name:RIG.keySet()){world(name,p,worlds);world(name,rest,bind);}
+        for(String name:rig.keySet()){world(name,p,worlds,rig);world(name,rest,bind,rig);}
         modelBone(m.body,"torso",worlds,bind);modelBone(m.head,"head",worlds,bind);modelBone(m.rightArm,"right_arm",worlds,bind);modelBone(m.leftArm,"left_arm",worlds,bind);modelBone(m.rightLeg,"right_leg",worlds,bind);modelBone(m.leftLeg,"left_leg",worlds,bind);
     }
 
-    private static void followHeadPitch(net.minecraft.client.model.geom.ModelPart arm, float pitch) {
-        if (pitch == 0) return;
-        // Prepend the pitch in player/model space, so a crossed arm keeps its own yaw and roll.
-        var rotation = new org.joml.Matrix4f().rotationX(pitch).rotateZYX(arm.zRot, arm.yRot, arm.xRot);
+    static void aimArm(net.minecraft.client.model.geom.ModelPart arm, AbstractClientPlayer player, float partial, float weight) {
+        if (weight <= 0) return;
+        float pitch = player.getViewXRot(partial) * Mth.DEG_TO_RAD;
+        float bodyYaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
+        float yaw = Mth.wrapDegrees(player.getViewYRot(partial) - bodyYaw) * Mth.DEG_TO_RAD;
+        rotateArmInModelSpace(arm, yaw * weight, pitch * weight);
+    }
+
+    private static void rotateArmInModelSpace(net.minecraft.client.model.geom.ModelPart arm, float yaw, float pitch) {
+        if (yaw == 0 && pitch == 0) return;
+        // Prepend aim in model space so a crossed arm keeps the authored swing on its local axes.
+        var rotation = new org.joml.Matrix4f().rotationY(yaw).rotateX(pitch).rotateZYX(arm.zRot, arm.yRot, arm.xRot);
         var angles = rotation.getEulerAnglesZYX(new org.joml.Vector3f());
         arm.setRotation(angles.x, angles.y, angles.z);
     }
 
-    private static org.joml.Matrix4f world(String name,Pose p,Map<String,org.joml.Matrix4f> cache){
-        if(cache.containsKey(name))return cache.get(name);JsonObject g=RIG.get(name);String parent=g.get("parent").isJsonNull()?null:g.get("parent").getAsString();
-        float[] origin=Clip.vec(g.get("origin")),base=Clip.vec(g.get("rotation"));float[] parentOrigin=parent==null?ZERO:Clip.vec(RIG.get(parent).get("origin"));
+    private static org.joml.Matrix4f world(String name,Pose p,Map<String,org.joml.Matrix4f> cache,Map<String,JsonObject> rig){
+        if(cache.containsKey(name))return cache.get(name);JsonObject g=rig.get(name);String parent=g.get("parent").isJsonNull()?null:g.get("parent").getAsString();
+        float[] origin=Clip.vec(g.get("origin")),base=Clip.vec(g.get("rotation"));float[] parentOrigin=parent==null?ZERO:Clip.vec(rig.get(parent).get("origin"));
         String track=name.equals("body")?"root":name.equals("torso")?"body":name;
         float[] x=p.position.getOrDefault(track,ZERO),r=p.rotation.getOrDefault(track,ZERO),s=p.scale.getOrDefault(track,ONE);
-        org.joml.Matrix4f mat=parent==null?new org.joml.Matrix4f():new org.joml.Matrix4f(world(parent,p,cache));
+        org.joml.Matrix4f mat=parent==null?new org.joml.Matrix4f():new org.joml.Matrix4f(world(parent,p,cache,rig));
         mat.translate(origin[0]-parentOrigin[0]+x[0],origin[1]-parentOrigin[1]+x[1],origin[2]-parentOrigin[2]+x[2]);
         mat.rotateZYX((base[2]+r[2])*Mth.DEG_TO_RAD,(base[1]+r[1])*Mth.DEG_TO_RAD,(base[0]+r[0])*Mth.DEG_TO_RAD).scale(s[0],s[1],s[2]);cache.put(name,mat);return mat;
     }
+    static void applyLegs(net.minecraft.client.model.geom.ModelPart right, net.minecraft.client.model.geom.ModelPart left,
+                          Pose pose, Map<String, JsonObject> rig) {
+        var animated = new HashMap<String, org.joml.Matrix4f>();
+        var bind = new HashMap<String, org.joml.Matrix4f>();
+        Pose rest = new Pose(Map.of(), Map.of(), Map.of());
+        right.resetPose();
+        left.resetPose();
+        for (String leg : List.of("right_leg", "left_leg")) {
+            world(leg, pose, animated, rig);
+            world(leg, rest, bind, rig);
+        }
+        modelBone(right, "right_leg", animated, bind);
+        modelBone(left, "left_leg", animated, bind);
+    }
+
     private static void modelBone(net.minecraft.client.model.geom.ModelPart part,String name,Map<String,org.joml.Matrix4f> worlds,Map<String,org.joml.Matrix4f> bind){
         org.joml.Matrix4f w=worlds.get(name),b=bind.get(name);if(w==null||b==null)return;
         // Apply the Blockbench rig's animated world delta to Minecraft's native bind pose.
@@ -1262,8 +1374,31 @@ public final class AnimationRenderer {
         return playback == null ? new float[]{0,0,0,0,0,0,1,1,1} : playback.pose.transform(bone);
     }
 
-    private record Playback(String clip, String source, Pose pose, double renderTick, Pose transitionFrom, double transitionStart) {}
-    private record Clip(float length, boolean loop, Map<String,Map<Float,float[]>> rotation, Map<String,Map<Float,float[]>> position,Map<String,Map<Float,float[]>> scale) {
+    private record GaitTranslation(String name, double start, Pose from) {}
+    private record Playback(String clip, String source, Pose pose, double renderTick, PoseTransition transition,
+                            GaitTranslation gaitTranslation, float rightAim, float leftAim) {}
+
+    record PoseTransition(Pose from, double start) {
+        static PoseTransition between(String source, double now, String previousSource, Pose previousPose,
+                                      PoseTransition carried, double duration) {
+            if (!source.equals(previousSource)) return new PoseTransition(previousPose, now);
+            return carried != null && now - carried.start < duration ? carried : null;
+        }
+
+        Pose sample(Pose next, double now, double duration) {
+            float progress = (float)Math.clamp((now - start) / duration, 0, 1);
+            return from.mix(next, progress * progress * (3 - 2 * progress));
+        }
+    }
+    record Clip(float length, boolean loop, Map<String,Map<Float,float[]>> rotation, Map<String,Map<Float,float[]>> position,Map<String,Map<Float,float[]>> scale) {
+        void inheritSwordTracks(Clip walk) {
+            for (String bone : List.of("right_item", "left_item", "right_item2")) {
+                if (walk.rotation.containsKey(bone)) rotation.putIfAbsent(bone, walk.rotation.get(bone));
+                if (walk.position.containsKey(bone)) position.putIfAbsent(bone, walk.position.get(bone));
+                if (walk.scale.containsKey(bone)) scale.putIfAbsent(bone, walk.scale.get(bone));
+            }
+        }
+
         static Clip read(JsonObject o) {
             float len=o.has("animation_length")?o.get("animation_length").getAsFloat():1;
             boolean loop=o.has("loop")&&o.get("loop").getAsBoolean();
@@ -1309,6 +1444,21 @@ public final class AnimationRenderer {
             overlayAxes(position, source.position, bone, positionAxes, ZERO);
             overlayAxes(scale, source.scale, bone, scaleAxes, ONE);
         }
+
+        void blendChannels(Pose source, String bone, float weight) {
+            blendChannels(source, bone, weight, true, true);
+        }
+
+        void blendChannels(Pose source, String bone, float weight, boolean translate, boolean resize) {
+            float[] angles = source.rotation.get(bone);
+            float[] offset = source.position.get(bone);
+            float[] size = source.scale.get(bone);
+            if (angles != null) rotation.put(bone, blendAngles(rotation.getOrDefault(bone, ZERO), angles, weight));
+            if (translate && offset != null) position.put(bone, blend(position.getOrDefault(bone, ZERO), offset, weight));
+            if (resize && size != null) scale.put(bone, blend(scale.getOrDefault(bone, ONE), size, weight));
+        }
+
+        Pose copy() { return new Pose(new HashMap<>(rotation), new HashMap<>(position), new HashMap<>(scale)); }
 
         private static void overlayAxes(Map<String,float[]> target, Map<String,float[]> source,
                                         String bone, int axes, float[] defaultValue) {

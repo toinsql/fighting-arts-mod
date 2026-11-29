@@ -15,7 +15,10 @@ public final class FightingArts {
         StyleNetwork.registerPayloads(modBus);
         StyleWeapons.register(modBus);
         SantoryuSkills.register(modBus);
+        EnxadaNetwork.register(modBus);
         NeoForge.EVENT_BUS.register(SantoryuSkills.class);
+        NeoForge.EVENT_BUS.register(EnxadaSkills.class);
+        NeoForge.EVENT_BUS.register(EnxadaSoil.class);
         NeoForge.EVENT_BUS.register(StyleService.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);

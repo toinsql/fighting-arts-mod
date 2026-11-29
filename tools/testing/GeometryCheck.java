@@ -133,6 +133,93 @@ public final class GeometryCheck {
         return AnimationRenderer.firstPersonStriking(player,false) || AnimationRenderer.firstPersonStriking(player,true);
     }
 
+    public static void checkMovingAttacks(net.minecraft.client.multiplayer.ClientLevel level) {
+        for (boolean sprinting : new boolean[]{false, true}) {
+            var walking = movingPlayer(level, sprinting);
+            var attacking = movingPlayer(level, sprinting);
+            long now = level.getGameTime();
+            var idle = new fightingarts.StyleState(attacking.getUUID(), "ACTIVE", now, 0, -1, java.util.List.of());
+            var hit = new fightingarts.StyleState(attacking.getUUID(), "ACTIVE", now, 1, now + 6, java.util.List.of());
+            AnimationRenderer.STATES.put(walking.getUUID(),
+                    new fightingarts.StyleState(walking.getUUID(), "ACTIVE", now, 0, -1, java.util.List.of()));
+            boolean torsoMoving = false, headMoving = false, attackRotating = false;
+            float lastTorso = Float.NaN, lastHead = Float.NaN;
+            try {
+                for (int frame = 0; frame < 16; frame++) {
+                    AnimationRenderer.STATES.put(attacking.getUUID(), frame < 6 ? idle : hit);
+                    AnimationRenderer.updateFirstPerson(walking, frame + .25f);
+                    AnimationRenderer.updateFirstPerson(attacking, frame + .25f);
+                    float[] torso = AnimationRenderer.transform(attacking.getUUID(), "body");
+                    float[] head = AnimationRenderer.transform(attacking.getUUID(), "head");
+                    float[] walkTorso = AnimationRenderer.transform(walking.getUUID(), "body");
+                    float[] walkHead = AnimationRenderer.transform(walking.getUUID(), "head");
+                    for (int axis = 0; axis < 3; axis++) {
+                        if (Math.abs(torso[axis] - walkTorso[axis]) > .00001f || Math.abs(head[axis] - walkHead[axis]) > .00001f)
+                            throw new AssertionError("FA-GAIT FAIL attack interrupted the stride at frame " + frame);
+                        if (head[axis + 3] != 0) throw new AssertionError("FA-GAIT FAIL attack changed head aim");
+                    }
+                    if (frame >= 6) {
+                        torsoMoving |= Math.abs(torso[1] - lastTorso) > .01f;
+                        headMoving |= Math.abs(head[1] - lastHead) > .01f;
+                        attackRotating |= Math.abs(torso[4] - walkTorso[4]) > .1f;
+                    }
+                    lastTorso = torso[1];
+                    lastHead = head[1];
+                }
+                if (!torsoMoving || !headMoving || !attackRotating)
+                    throw new AssertionError("FA-GAIT FAIL missing stride translation or attack rotation, sprinting=" + sprinting);
+            } finally {
+                for (var player : java.util.List.of(walking, attacking)) {
+                    AnimationRenderer.STATES.remove(player.getUUID());
+                    AnimationRenderer.updateFirstPerson(player, 0);
+                }
+            }
+        }
+        System.out.println("FA-GAIT PASS walk/run torso and head positions continue through attack transitions");
+    }
+
+    private static net.minecraft.client.player.RemotePlayer movingPlayer(net.minecraft.client.multiplayer.ClientLevel level,
+                                                                          boolean sprinting) {
+        var player = new net.minecraft.client.player.RemotePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "GaitTest"));
+        player.setPos(0, 100, 0);
+        player.setOnGround(true);
+        player.setSprinting(sprinting);
+        player.zo = sprinting ? -.28 : -.215;
+        return player;
+    }
+
+    public static void checkSwordTrails(net.minecraft.client.player.AbstractClientPlayer player) {
+        var id = player.getUUID();
+        var original = AnimationRenderer.STATES.get(id);
+        long now = player.level().getGameTime();
+        try {
+            var field = WorldEffects.class.getDeclaredField("swordHistory");
+            field.setAccessible(true);
+            var histories = (java.util.Deque<?>[])field.get(null);
+            try {
+                for (int combo = 1; combo <= 3; combo++) {
+                    for (var history : histories) history.clear();
+                    AnimationRenderer.STATES.put(id,
+                            new fightingarts.StyleState(id, "ACTIVE", now - 20, combo, now - 3, java.util.List.of()));
+                    for (int sword = 0; sword < histories.length; sword++) {
+                        WorldEffects.recordSwordGeometry(player, sword, 0, new org.joml.Vector3f(),
+                                new org.joml.Vector3f(0, 1, 0));
+                        boolean expected = sword == 0 && combo != 2 || sword == 1 && combo != 1;
+                        if ((!histories[sword].isEmpty()) != expected)
+                            throw new AssertionError("FA-SWORD-TRAIL FAIL combo " + combo + ", sword " + sword);
+                    }
+                }
+            } finally {
+                for (var history : histories) history.clear();
+                AnimationRenderer.STATES.put(id, original);
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+        System.out.println("FA-SWORD-TRAIL PASS only the striking swords record trails for each combo");
+    }
+
     public static void check(){
         var mc=net.minecraft.client.Minecraft.getInstance();
         checkFirstPersonAttacks(mc.level);

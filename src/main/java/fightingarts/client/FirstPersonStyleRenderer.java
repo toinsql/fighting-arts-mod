@@ -124,7 +124,7 @@ public final class FirstPersonStyleRenderer {
         hands.popPose();
     }
 
-    private static void renderConsumable(Minecraft mc, AbstractClientPlayer player, PlayerModel<?> model,
+    static void renderConsumable(Minecraft mc, AbstractClientPlayer player, PlayerModel<?> model,
                                          RenderHandEvent event, ConsumableClient.Frame use) {
         PoseStack pose = event.getPoseStack();
         var items = mc.gameRenderer.itemInHandRenderer;
@@ -340,7 +340,7 @@ public final class FirstPersonStyleRenderer {
         return animation[6] == 0 && animation[7] == 0 && animation[8] == 0;
     }
 
-    private static void renderDetached(ModelPart part, PoseStack pose,
+    static void renderDetached(ModelPart part, PoseStack pose,
                                        com.mojang.blaze3d.vertex.VertexConsumer vertex, int light) {
         PartPose savedPose = part.storePose();
         float savedXScale = part.xScale, savedYScale = part.yScale, savedZScale = part.zScale;

@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="fa_animation_preview"
+version="${file.jarVersion}"
+displayName="Fighting Arts Animation Preview"
+description='''Live Blockbench animation preview for the local player.'''
+
+[[mixins]]
+config="fa_animation_preview.mixins.json"
+
+[[dependencies.fa_animation_preview]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+side="CLIENT"
+
+[[dependencies.fa_animation_preview]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="CLIENT"

@@ -25,7 +25,7 @@ abstract class CreativeWeaponSlotPacketMixin {
         if (!menu.isValidSlotIndex(index) || index < 0 || !(menu.getSlot(index) instanceof StyleWeaponSlot slot)) return;
 
         ci.cancel();
-        if (!player.gameMode.isCreative() || slot.position() >= StyleWeapons.SANTORYU_SLOTS) return;
+        if (!player.gameMode.isCreative() || slot.locked() || slot.position() >= StyleWeapons.SANTORYU_SLOTS) return;
         ItemStack item = packet.itemStack();
         if (item.isEmpty() || (item.getCount() == 1 && slot.mayPlace(item)
                 && item.isItemEnabled(player.level().enabledFeatures()))) {

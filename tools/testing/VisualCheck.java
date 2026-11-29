@@ -2,6 +2,7 @@ package fightingarts;
 
 import java.io.File;
 import java.util.Map;
+import fightingarts.client.AnimationRenderer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -14,8 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class VisualCheck {
     static int tick, warmup;
@@ -24,22 +29,69 @@ final class VisualCheck {
     static String capture;
     static final java.util.Set<String> captured = new java.util.HashSet<>();
     static volatile boolean ready;
+    static volatile boolean coverageLanding, coverageMoon;
+    static boolean landingGroundGap;
+    static long moonImpactTick = -1;
     static final Minecraft MC = Minecraft.getInstance();
 
     static void install() {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> run());
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event)->{
-            if(!(event.getEntity() instanceof ServerPlayer p) || tick<43 || tick>110)return;
-            if(p.getY()>100.1)seenAir=true;
-            if(seenAir && p.onGround()) {
-                long now=p.level().getGameTime();if(landedAt<0)landedAt=now;
-                if(now-landedAt<10)require(SantoryuSkills.suppressFalling(p),"falling attack protected for half second after landing");
-                if(now-landedAt>=11)require(!SantoryuSkills.suppressFalling(p),"falling attack protection expires");
+        NeoForge.EVENT_BUS.addListener((MovementInputUpdateEvent event) -> {
+            if (event.getEntity() != MC.player || tick < 10 || tick >= 26) return;
+            var input = event.getInput();
+            input.left = tick < 18;
+            input.right = !input.left;
+            input.leftImpulse = input.left ? 1 : -1;
+            input.forwardImpulse = 0;
+        });
+        NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
+            if (event.getEntity() == extended && tick >= 210 && tick < 260 && moonImpactTick < 0) {
+                moonImpactTick = extended.level().getGameTime();
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerTickEvent.Post event) -> {
+            if (event.getEntity() instanceof ServerPlayer p && !landingGroundGap && landedAt >= 0
+                    && p.level().getGameTime() - landedAt == 2 && p.onGround()) {
+                landingGroundGap = true;
+                p.setOnGround(false);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerTickEvent.Post event) -> {
+            if (!(event.getEntity() instanceof ServerPlayer p)) return;
+            long now = p.level().getGameTime();
+            if (tick >= 43 && tick < 110) {
+                if (p.getY() > 100.1) seenAir = true;
+                if (seenAir && p.onGround() && landedAt < 0) landedAt = now;
+                if (landedAt >= 0 && !coverageLanding) {
+                    long age = now - landedAt;
+                    if (age < 10) {
+                        require(SantoryuSkills.suppressFalling(p), "falling attack protected for half second after landing");
+                        if (age == 2 && landingGroundGap) p.setOnGround(true);
+                    } else {
+                        require(landingGroundGap, "landing verified with a transient airborne flag");
+                        require(!SantoryuSkills.suppressFalling(p), "falling attack protection expires");
+                        coverageLanding = true;
+                    }
+                }
+            }
+            if (moonImpactTick >= 0 && !coverageMoon) {
+                long age = now - moonImpactTick;
+                if (age > 0 && age < 30) {
+                    require(SantoryuSkills.stunned(extended), "moon stun active at server age " + age);
+                } else if (age >= 30) {
+                    require(!SantoryuSkills.stunned(extended), "moon stun expires at server age 30");
+                    coverageMoon = true;
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post event) -> {
             MC.options.pauseOnLostFocus=false; if(MC.player!=null && MC.screen!=null)MC.setScreen(null);
             if (MC.level != null && fightingarts.client.SkillHud.local()!=null && fightingarts.client.SkillHud.local().skill()==3) {
+                var status = fightingarts.client.SkillHud.local();
+                double age = MC.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false) - status.start();
+                if (age >= 20 && age < 23 && MC.options.getCameraType() == CameraType.FIRST_PERSON) {
+                    captureOnce("vendaval-spin-fp");
+                }
                 try {
                     var impactField=fightingarts.client.SkillImpact.class.getDeclaredField("impactTick");impactField.setAccessible(true);
                     double impactAge=MC.level.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false)-impactField.getDouble(null);
@@ -88,6 +140,16 @@ final class VisualCheck {
         if (tick == 1 && !style.phase().equals("ACTIVE")) return;
         tick++;
         if (tick >= 2 && tick < 9 && age >= 2 && age <= 5) captureOnce("hud-centered-common-up");
+        if (tick == 10) {
+            MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            MC.player.setYRot(0);
+        }
+        if (tick == 17) checkSideWalk(true);
+        if (tick == 26) checkSideWalk(false);
+        if (tick == 27) {
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+            System.out.println("FA-SIDE-WALK PASS lateral movement, poses and sword grips");
+        }
         if(tick==30)server(p->{reset(p);p.connection.teleport(210.5,100,-290.5,0,12);});
         if(tick==34) {aim(true);}
         if(tick==38)captureOnce("leap-preview");
@@ -116,6 +178,7 @@ final class VisualCheck {
         if(tick==110){
             System.out.println("FA-LEAP actual="+MC.player.position()+" expected="+expected+" apex="+maxY);
             require(MC.player.onGround(),"leap landed");
+            require(coverageLanding,"server verified landing protection through expiry");
             require(Math.abs(maxY-110)<.7,"ten block apex");
             require(MC.player.position().distanceTo(expected)<1,"preview agrees with landing");
             require(fightingarts.client.StyleClient.local().fallingAttackStart()<0,"no automatic falling attack");
@@ -132,10 +195,11 @@ final class VisualCheck {
         }
         if(tick==200)server(p->{reset(p);p.connection.teleport(220.5,100,-290.5,0,0);});
         if(tick==210)SantoryuSkills.request(2,0);
-        if(tick==220) {captureOnce("moon-wall");server(p->require(SantoryuSkills.stunned(extended),"stun active after impact"));}
-        if(tick==239)server(p->require(SantoryuSkills.stunned(extended),"stun remains after 1.2 seconds"));
-        if(tick==250)server(p->require(!SantoryuSkills.stunned(extended),"stun expired after 1.5 seconds"));
-        if(tick==260) {MC.player.setYRot(-55);captureOnce("moon-mob");}
+        if(tick==220) captureOnce("moon-wall");
+        if(tick==260) {
+            require(coverageMoon, "server verified stun from the real Moon Slash impact through expiry");
+            MC.player.setYRot(-55);captureOnce("moon-mob");
+        }
         if(tick==280)server(p->{
             reset(p);p.connection.teleport(210.5,100,-290.5,0,12);
             testSurfaces(p);
@@ -297,13 +361,13 @@ final class VisualCheck {
             p.getInventory().setItem(8,new ItemStack(Items.BOW));p.getInventory().selected=8;
             p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
             require(p.isUsingItem(),"bow begins charging before stun");
-            SantoryuSkills.clientStun(p);
+            SantoryuSkills.stun(p);
             require(!p.isUsingItem(),"stun cancels existing bow charge");
             p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
             require(!p.isUsingItem(),"stun blocks new bow charge");
             stunVictim=cow(p,p.getX(),p.getZ()+1);
             stunZombie=EntityType.ZOMBIE.create(p.level());stunZombie.setPos(p.position().add(1,0,0));p.level().addFreshEntity(stunZombie);
-            SantoryuSkills.clientStun(stunZombie);
+            SantoryuSkills.stun(stunZombie);
             require(!stunZombie.doHurtTarget(stunVictim),"stunned mob cannot melee");
             float health=stunVictim.getHealth();
             stunVictim.hurt(p.damageSources().mobAttack(stunZombie),10);
@@ -314,7 +378,7 @@ final class VisualCheck {
             stunCreeper.ignite();
             try{var fuse=net.minecraft.world.entity.monster.Creeper.class.getDeclaredField("swell");fuse.setAccessible(true);fuse.setInt(stunCreeper,29);}
             catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
-            SantoryuSkills.clientStun(stunCreeper);
+            SantoryuSkills.stun(stunCreeper);
         });
         if(tick==1255)server(p->{
             require(stunCreeper.isAlive(),"primed creeper cannot explode during stun");
@@ -346,6 +410,25 @@ final class VisualCheck {
     static boolean seenAir;
     static long landedAt=-1;
     static net.minecraft.world.phys.Vec3 dashFrom;
+
+    private static void checkSideWalk(boolean left) {
+        double direction = left ? 1 : -1;
+        String side = left ? "left" : "right";
+        var player = MC.player;
+        var id = player.getUUID();
+        double displacement = player.getX() - player.xo;
+        require(direction * displacement > .02, side + " movement, measured x displacement: " + displacement);
+        require(direction * AnimationRenderer.transform(id, "body")[5] > 2, side + " walk uses the authored body lean");
+        require(direction * AnimationRenderer.transform(id, "right_leg")[3] > 7,
+                side + " walk uses the authored leg stance throughout the stride");
+        for (String bone : new String[]{"left_item", "right_item"}) {
+            require(Math.abs(AnimationRenderer.transform(id, bone)[2] + 5) < .01, side + " walk keeps sword at " + bone);
+        }
+        require(Math.abs(AnimationRenderer.transform(id, "right_item2")[0] - 8.5) < .01,
+                side + " walk keeps the third sword in the mouth");
+        captureOnce("walk-" + side);
+    }
+
     static void aim(boolean active) {
         try {var field=fightingarts.client.SkillHud.class.getDeclaredField("aiming");field.setAccessible(true);field.setBoolean(null,active);}
         catch(Exception e){throw new IllegalStateException(e);}

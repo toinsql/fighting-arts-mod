@@ -148,25 +148,46 @@ final class AwakenedSkillsCheck {
         long now=mc.level.getGameTime();
         var states=fightingarts.client.AnimationRenderer.STATES;
         var swords=states.get(mc.player.getUUID()).swords();
-        states.put(remote.getUUID(),new StyleState(remote.getUUID(),"ACTIVE",now,0,now,swords,-1,-1,false,StyleMode.AWAKENED));
         try{
             var renderer=(net.minecraft.client.renderer.entity.player.PlayerRenderer)mc.getEntityRenderDispatcher().getRenderer(remote);
-            var field=fightingarts.client.AnimationRenderer.class.getDeclaredField("LEG_CYCLES");
-            field.setAccessible(true);
-            var cycles=(java.util.Map<?,?>)field.get(null);
             // Keep the remote position airborne between the two announcements, as if a bounce arrived in one update.
             remote.setOnGround(false);
-            double[] poses=new double[2];
-            for(int jump=0;jump<2;jump++){
-                StyleNetwork.clientJumpReceiver.accept(new StyleNetwork.AirJump(remote.getUUID(),now,jump==0,.42f));
-                fightingarts.client.AnimationRenderer.apply(renderer.getModel(),remote,.1f+jump*.3f);
-                var legs=cycles.get(remote);
-                var leading=legs.getClass().getDeclaredField("targetPhase");
-                leading.setAccessible(true);
-                double phase=leading.getDouble(legs);
-                poses[jump]=phase-Math.floor(phase);
+            for (StyleId style : StyleId.values()) {
+                states.put(remote.getUUID(),new StyleState(remote.getUUID(),"ACTIVE",now,0,now,swords,-1,-1,
+                        false,StyleMode.AWAKENED,-1,style));
+                Class<?> animator = style == StyleId.SANTORYU ? fightingarts.client.AnimationRenderer.class
+                        : Class.forName("fightingarts.client.EnxadaAnimation");
+                var field=animator.getDeclaredField("LEG_CYCLES");
+                field.setAccessible(true);
+                var cycles=(java.util.Map<?,?>)field.get(null);
+                for(int jump=0;jump<2;jump++){
+                    StyleNetwork.clientJumpReceiver.accept(new StyleNetwork.AirJump(remote.getUUID(),now,jump==0,.42f));
+                    fightingarts.client.AnimationRenderer.apply(renderer.getModel(),remote,.1f+jump*.3f);
+                    var legs=cycles.get(remote);
+                    var leading=legs.getClass().getDeclaredField("targetPhase");
+                    leading.setAccessible(true);
+                    double phase=leading.getDouble(legs);
+                    require(phase-Math.floor(phase) == (jump == 0 ? .5 : 0),
+                            style + " remote jump alternates the leading leg despite a missed touchdown");
+                }
             }
-            require(poses[0]==.5 && poses[1]==0,"remote jump announcements alternate the leading leg despite a missed touchdown");
+            states.put(remote.getUUID(),new StyleState(remote.getUUID(),"ACTIVE",now-25,1,now-4,swords,
+                    -1,-1,false,StyleMode.AWAKENED));
+            var model=renderer.getModel();
+            fightingarts.client.AnimationRenderer.apply(model,remote,.5f);
+            var right=armRotation(model.rightArm);
+            var left=armRotation(model.leftArm);
+            remote.xRotO=45;
+            remote.setXRot(45);
+            fightingarts.client.AnimationRenderer.apply(model,remote,.5f);
+            require(Math.abs(right.dot(armRotation(model.rightArm)))<.96 && Math.abs(left.dot(armRotation(model.leftArm)))>.999,
+                    "Santoryu strike follows vertical aim on its attacking arm");
+            remote.yHeadRotO=35;
+            remote.setYHeadRot(35);
+            fightingarts.client.AnimationRenderer.apply(model,remote,.5f);
+            var expected=new org.joml.Quaternionf().rotationY((float)Math.toRadians(35)).rotateX((float)Math.toRadians(45))
+                    .mul(right);
+            require(Math.abs(expected.dot(armRotation(model.rightArm)))>.999,"Santoryu strike follows head yaw relative to the body");
         }catch(ReflectiveOperationException e){throw new AssertionError(e);}
         finally{
             states.remove(remote.getUUID());
@@ -174,10 +195,15 @@ final class AwakenedSkillsCheck {
         }
     }
 
+    private static org.joml.Quaternionf armRotation(net.minecraft.client.model.geom.ModelPart arm) {
+        return new org.joml.Quaternionf().rotationZYX(arm.zRot,arm.yRot,arm.xRot);
+    }
+
     private static void run(ServerPlayer p) {
         int t = ++tick;
         var level = p.serverLevel();
         if (t == 40) {
+            StyleService.logout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
             VisualCheck.prepare(p);
             var styleWeapons=StyleWeapons.of(p);
             var savedSwords=styleWeapons.swords();
@@ -198,13 +224,13 @@ final class AwakenedSkillsCheck {
             require(p.getPersistentData().getInt("fightingarts_energy")==200,"common mode rejects awakened slots");
             p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2),"fightingarts debug awakening");
             p.setOnGround(true);
-            require(Math.abs(SantoryuSkills.playerThreat(p)-(17*1.35+7.5+34)/3)<.01,"common damage is the mean of three damaging skills");
+            require(Math.abs(SantoryuSkills.playerThreat(p)-(17*1.35+7.5+25.5)/3)<.01,"common damage is the mean of three damaging skills");
             StyleService.toggle(p, StyleMode.AWAKENED);
             require(StyleService.current(p).mode()==StyleMode.AWAKENED,"activation accepted");
         }
         if (t == 205) {
             require(StyleService.current(p).mode()==StyleMode.AWAKENED && StyleService.current(p).phase().equals("ACTIVE"),"awakened active");
-            require(Math.abs(SantoryuSkills.playerThreat(p)-(17*1.35*1.25+7.5*1.25+7.5+34+8.25+59.5)/5)<.01,
+            require(Math.abs(SantoryuSkills.playerThreat(p)-(17*1.35*1.25+7.5*1.25+7.5+25.5+8.25+59.5)/5)<.01,
                     "awakened threat averages five damaging skills");
             VisualCheck.reset(p);
             p.connection.teleport(210.5,100,-290.5,0,0);
@@ -260,7 +286,10 @@ final class AwakenedSkillsCheck {
             VisualCheck.use(p,3,0);
         }
         if(t==330) require(Math.abs(storm.getX()-215.5)<1.5,"frontal wind pulled target at "+storm.position()+" caster "+p.position()+" yaw "+p.getYRot());
-        if(t==337) beforeBolts=storm.getHealth();
+        if(t==337){
+            beforeBolts=storm.getHealth();
+            require(Math.abs(beforeBolts-174.5f)<.02,"Vendaval impact is 1.5 times the three swords, health "+beforeBolts);
+        }
         if(t==363) {
             float damage=beforeBolts-storm.getHealth();
             require(bolts==3 && beforeBolts<200 && damage>=15 && damage<=19.01,"three bolts and optional 4 fire damage, got "+damage);
@@ -421,11 +450,9 @@ final class AwakenedSkillsCheck {
             VisualCheck.use(p,7,0);
         }
         if(t==618)p.connection.teleport(232.5,100,-297.5,0,3);
-        if(t==628)p.connection.teleport(232.5,100,-297.5,48,-10);
-        if(t==637)p.connection.teleport(217.5,101,-285.5,-91,-4);
         if(t==683){
             require(Math.abs(secondDragon.getHealth()-(200-59.5f*.9f))<.02,"dragon pierces to the next mob with ten percent less damage: "+secondDragon.getHealth());
-            require(dragon.getHealth()==140.5f,"dragon uses aim at 1.5 s, ignores turns after lock and hits the edge of its head sweep once: "+dragon.getHealth());
+            require(dragon.getHealth()==140.5f,"dragon retains full damage on a straight flight and hits the edge of its head sweep once: "+dragon.getHealth());
             require(p.getPersistentData().getLongArray("fightingarts_cooldowns")[6]==level.getGameTime()+1800-88,"dragon cooldown");
             System.out.println("FA-AWAKENED PASS rush, release, sight, ten layers, dragon damage and aim");
             VisualCheck.reset(p);
@@ -542,6 +569,18 @@ final class AwakenedSkillsCheck {
                     && Math.abs((float)combatField(p,"dragonDamage")-29.75f)<.01,"leap dragon launches immediately with half damage");
             require(SantoryuSkills.dragonDamageAfterHit(24f,23.8f,200)==23.8f
                     && Math.abs(SantoryuSkills.dragonDamageAfterHit(40,0,2)-39.6f)<.01,"dragon attenuation floor and minimum decay");
+            require(SantoryuSkills.dragonDamageAfterTurning(100,40,Math.toRadians(30)) > 98
+                    && SantoryuSkills.dragonDamageAfterTurning(100,40,Math.PI / 2) == 85
+                    && SantoryuSkills.dragonDamageAfterTurning(100,40,Math.PI) == 40,
+                    "guidance punishes sharp turns more than small adjustments");
+        }
+        if(t==1363){
+            p.setYRot(-80);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.setYRot(-80));
+        }
+        if(t==1370){
+            require((double)combatField(p,"dragonTurn")>.5
+                    && ((Vec3)combatField(p,"dragonHead")).x>208,"airborne dragon steers toward the new aim");
         }
         if(t==1378)Minecraft.getInstance().execute(AwakenedSkillsCheck::verifyRemoteJump);
         if(t==1400){

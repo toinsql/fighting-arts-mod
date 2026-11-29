@@ -1,5 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$WorldPath,
-    [ValidateSet('VisualCheck','AwakeningCheck','DefenseCheck','AwakenedSkillsCheck','ConsumablesCheck','CombatContinuityCheck','WaterSightCheck')][string]$Fixture = 'VisualCheck',
+    [ValidateSet('VisualCheck','AwakeningCheck','DefenseCheck','AwakenedSkillsCheck','ConsumablesCheck','CombatContinuityCheck','WaterSightCheck','EnxadaCheck','StyleWeaponCheck')][string]$Fixture = 'VisualCheck',
     [ValidateSet('client','client2')][string]$ClientRun = 'client')
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path "$testRoot/config" | Out-Null
 Copy-Item -LiteralPath $sourceWorld -Destination "$testRoot/saves/FA Test" -Recurse
 Push-Location $projectRoot
 try {
-    & ./gradlew.bat build prepareClientRun --offline
+    & ./gradlew.bat :build :prepareClientRun --offline
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
     Copy-Item -Path build/classes/java/main/* -Destination "$testRoot/classes" -Recurse
     if (Test-Path run/mods) { Copy-Item -LiteralPath run/mods -Destination $testRoot -Recurse }
@@ -53,7 +53,7 @@ gradle.projectsEvaluated {
     $previousErrorAction = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        & ./gradlew.bat -I "$testRoot/check.init.gradle" $runTask --offline *> "$testRoot/check-output.log"
+        & ./gradlew.bat -I "$testRoot/check.init.gradle" ":$runTask" --offline *> "$testRoot/check-output.log"
         $runExit = $LASTEXITCODE
     } finally { $ErrorActionPreference = $previousErrorAction }
     $log = Get-Content "$testRoot/check-output.log" -Raw

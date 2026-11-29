@@ -43,7 +43,14 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     }catch(Exception ex){GROUPS.clear();}}
 
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,float swing,float amount,float partial,float age,float yaw,float pitch){
-        StyleState s=AnimationRenderer.STATES.get(p.getUUID());if(s==null||s.swords().size()<3||p.isInvisible())return;
+        StyleState s=AnimationRenderer.STATES.get(p.getUUID());
+        if (s == null || p.isInvisible()) return;
+        if (s.style() == fightingarts.StyleId.ENXADA) {
+            if (!s.swords().isEmpty()) EnxadaAnimation.thirdPerson(p, s, getParentModel(), pose, buffers, light, partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose, buffers, light, p, partial);
+            return;
+        }
+        if (s.swords().size() < 3) return;
         double t=(p.level().getGameTime()-s.phaseStart()+partial)/20.0;
         if(s.phase().equals("OFF")){drawWaist(pose,buffers,light,p,s.swords(),"OFF",-1);return;}
         if (s.phase().equals(StyleService.SIMPLE_DRAWING)) {
@@ -83,17 +90,7 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         if (spin >= 0) {
             SwordModel.renderSpin(pose, buffers, light, p, s.swords(), false, spin);
         } else {
-            var consumption = s.phase().equals("ACTIVE") ? ConsumableClient.frame(p, partial) : null;
-            if (consumption != null && consumption.draw() > .5f) {
-                pose.pushPose();
-                getParentModel().translateToHand(HumanoidArm.LEFT, pose);
-                pose.mulPose(Axis.XP.rotationDegrees(-90));
-                pose.mulPose(Axis.YP.rotationDegrees(180));
-                pose.translate(-1 / 16f, .125f, -.625f);
-                Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(p, consumption.stack(),
-                        ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, pose, buffers, light);
-                pose.popPose();
-            } else {
+            if (!s.phase().equals("ACTIVE") || !drawLeftConsumable(pose, buffers, light, p, partial)) {
                 drawSword(pose,buffers,light,p,partial,"left_main",getParentModel().leftArm,transform(p,"left_item"),s.swords().get(1),1);
             }
             drawSword(pose,buffers,light,p,partial,"right_main",getParentModel().rightArm,transform(p,"right_item"),s.swords().get(0),0);
@@ -102,6 +99,21 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             if (!s.phase().equals(StyleService.SIMPLE_DRAWING) && !s.phase().equals("SHEATHING"))
                 drawWaist(pose,buffers,light,p,s.swords(),"SIMPLE_ACTIVE",t);
         } else drawSword(pose,buffers,light,p,partial,"mouth",getParentModel().head,transform(p,"right_item2"),s.swords().get(2),2);
+    }
+
+    private boolean drawLeftConsumable(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+                                       float partial) {
+        var consumption = ConsumableClient.frame(player, partial);
+        if (consumption == null || consumption.draw() <= .5f) return false;
+        pose.pushPose();
+        getParentModel().translateToHand(HumanoidArm.LEFT, pose);
+        pose.mulPose(Axis.XP.rotationDegrees(-90));
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.translate(-1 / 16f, .125f, -.625f);
+        Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(player, consumption.stack(),
+                ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, pose, buffers, light);
+        pose.popPose();
+        return true;
     }
 
     private void drawSword(PoseStack stack,MultiBufferSource buffers,int light,AbstractClientPlayer p,float partial,String key,net.minecraft.client.model.geom.ModelPart anchor,float[] t,ItemStack item,int swordIndex){

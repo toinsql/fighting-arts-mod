@@ -30,13 +30,15 @@ public final class AwakeningEffects {
     private static final int ATLAS_CELL = 64;
     private static final ResourceLocation SYMBOL = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/style_symbol.png");
     private static final ResourceLocation AWAKENED_SYMBOL = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/style_symbol_awakened.png");
+    private static final AwakeningAtmosphere.Profile ATMOSPHERE =
+            new AwakeningAtmosphere.Profile(new Vec3(.055, .28, .115), 30, 5);
     private static final Map<UUID, Field> FIELDS = new HashMap<>();
     private AwakeningEffects() {}
 
     static void install(IEventBus bus) {
         NeoForge.EVENT_BUS.addListener(AwakeningEffects::render);
         NeoForge.EVENT_BUS.addListener(AwakeningEffects::cameraShake);
-        NeoForge.EVENT_BUS.addListener(AwakeningEffects::fog);
+        AwakeningAtmosphere.register(AwakeningEffects::atmosphere);
         bus.addListener((EntityRenderersEvent.AddLayers event) -> {
             for (var skin : event.getSkins()) {
                 net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = event.getSkin(skin);
@@ -82,46 +84,40 @@ public final class AwakeningEffects {
     }
 
     private static boolean awakened(StyleState state) {
-        return state != null && state.mode() == StyleMode.AWAKENED && !state.phase().equals("OFF") && !state.phase().equals("SHEATHING");
+        return state != null && state.style() == fightingarts.StyleId.SANTORYU && state.mode() == StyleMode.AWAKENED
+                && !state.phase().equals("OFF") && !state.phase().equals("SHEATHING");
     }
 
     /** Distance uses the viewer, not the cinematic camera, so a zoom never changes the affected radius. */
     public static double influence(double distance) {
-        return 1-ease((distance-25)/5);
+        return ATMOSPHERE.influence(distance);
     }
 
-    public static Vec3 sky(Vec3 original, float partial) {
-        if (MC.level == null || MC.player == null) return original;
-        double darkness=0, green=0;
+    static AwakeningAtmosphere.Sample atmosphere(Vec3 viewer, float partial) {
+        var result = ATMOSPHERE.sample(0, 0);
         for (StyleState state : AnimationRenderer.STATES.values()) {
             if (!awakened(state)) continue;
             var caster=MC.level.getPlayerByUUID(state.playerId());
             if (caster==null || !caster.isAlive()) continue;
-            double strength=influence(caster.distanceTo(MC.player));
+            double strength = influence(caster.getPosition(partial).distanceTo(viewer));
             double time=age(state,partial);
             double ending=state.phase().equals("ACTIVE") ? 1-ease(time) : 1;
             if (state.phase().equals(StyleService.AWAKENING)) {
-                darkness=Math.max(darkness,ease(time/1.46)*strength);
-                green=Math.max(green,ease((time-3)/.12)*strength);
+                result = result.strongest(ATMOSPHERE.sample(.92 * ease(time / 1.46) * strength,
+                        ease((time - 3) / .12) * strength));
             } else if (ending>0) {
-                darkness=Math.max(darkness,ending*strength);green=Math.max(green,ending*strength);
+                result = result.strongest(ATMOSPHERE.sample(.92 * ending * strength, ending * strength));
             }
         }
-        Vec3 dark=original.scale(.22);
-        Vec3 target=dark.lerp(new Vec3(.055,.28,.115),green);
-        return original.lerp(target,darkness*.92);
-    }
-
-    private static void fog(ViewportEvent.ComputeFogColor event) {
-        Vec3 result=sky(new Vec3(event.getRed(),event.getGreen(),event.getBlue()),(float)event.getPartialTick());
-        event.setRed((float)result.x);event.setGreen((float)result.y);event.setBlue((float)result.z);
+        return result;
     }
 
     private static void cameraShake(ViewportEvent.ComputeCameraAngles event) {
-        if (MC.level==null || MC.player==null || StyleClient.local()!=null && StyleClient.local().phase().equals(StyleService.AWAKENING)) return;
+        if (MC.level==null || MC.player==null || awakened(StyleClient.local())
+                && StyleClient.local().phase().equals(StyleService.AWAKENING)) return;
         double strength=0,time=0;
         for (StyleState state : AnimationRenderer.STATES.values()) {
-            if (!state.phase().equals(StyleService.AWAKENING)) continue;
+            if (!awakened(state) || !state.phase().equals(StyleService.AWAKENING)) continue;
             var caster=MC.level.getPlayerByUUID(state.playerId());
             if(caster==null)continue;
             double a=age(state,event.getPartialTick());
@@ -144,7 +140,7 @@ public final class AwakeningEffects {
         Vec3 right=new Vec3(camera.rotation().transform(new Vector3f(1,0,0)));
         Vec3 up=new Vec3(camera.rotation().transform(new Vector3f(0,1,0)));
         for(StyleState state:AnimationRenderer.STATES.values()) {
-            if(!state.phase().equals(StyleService.AWAKENING))continue;
+            if(!awakened(state) || !state.phase().equals(StyleService.AWAKENING))continue;
             var player=MC.level.getPlayerByUUID(state.playerId());
             if(player==null || !player.isAlive())continue;
             Field field=FIELDS.get(state.playerId());

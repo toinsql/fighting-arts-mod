@@ -11,8 +11,9 @@ import org.joml.Vector3f;
 
 /** Samples the same authored rig and blade endpoints used by SwordLayer. */
 final class SwordSweepGeometry {
+    private record AttackClip(JsonObject bones, double length) {}
     private static final Map<String,JsonObject> GROUPS=new HashMap<>();
-    private static final Map<String,JsonObject> CLIPS=new HashMap<>();
+    private static final Map<String,AttackClip> CLIPS=new HashMap<>();
     private static boolean loaded;
     private SwordSweepGeometry(){}
     private static void load() {
@@ -21,8 +22,12 @@ final class SwordSweepGeometry {
             for(var element:JsonParser.parseReader(rig).getAsJsonObject().getAsJsonArray("groups")){
                 var group=element.getAsJsonObject();GROUPS.put(group.get("name").getAsString(),group);
             }
-            JsonParser.parseReader(animations).getAsJsonObject().getAsJsonObject("animations")
-                    .entrySet().forEach(entry->CLIPS.put(entry.getKey(),entry.getValue().getAsJsonObject().getAsJsonObject("bones")));
+            var definitions=JsonParser.parseReader(animations).getAsJsonObject().getAsJsonObject("animations");
+            for (int combo = 1; combo <= 3; combo++) {
+                String key = "fa_hit_combo" + combo;
+                JsonObject clip = definitions.getAsJsonObject(key);
+                CLIPS.put(key, new AttackClip(clip.getAsJsonObject("bones"), clip.get("animation_length").getAsDouble()));
+            }
             loaded=true;
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
@@ -32,9 +37,14 @@ final class SwordSweepGeometry {
     }
     static Vec3[] blade(ServerPlayer player,int combo,int hand,double seconds,double scale) {
         load();
-        var bones=CLIPS.get("fa_hit_combo"+combo);
+        var clip=CLIPS.get("fa_hit_combo"+combo);
         String adjustment=hand==0?"espada_right_item_AJUSTE":"espada_left_item_AJUSTE";
-        Matrix4f matrix=world(adjustment,bones,seconds,new HashMap<>());
+        var cache = new HashMap<String, Matrix4f>();
+        Matrix4f matrix=world(adjustment,clip.bones,seconds,cache);
+        var pivot = cache.get(hand==0?"right_arm":"left_arm").getTranslation(new Vector3f());
+        float pitch = (float)Math.toRadians(-player.getXRot() * StyleService.strikeAimWeight(seconds, clip.length));
+        matrix = new Matrix4f().translation(pivot).rotateX(pitch)
+                .translate(-pivot.x,-pivot.y,-pivot.z).mul(matrix);
         Vector3f base=matrix.transformPosition(new Vector3f(-6.8f,-6.8f,0));
         Vector3f tip=matrix.transformPosition(new Vector3f(6.8f,6.8f,0));
         return new Vec3[]{toWorld(player,base,scale),toWorld(player,tip,scale)};

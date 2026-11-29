@@ -1,0 +1,24 @@
+# Estilos de luta no Fighting Arts
+
+O Santoryu e o Akker, identificado no código como Enxada, são as duas referências jogáveis do Fighting Arts. O ambiente é Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21, com motor de animação próprio. O manifesto declara Minecraft `[1.21.1,1.21.2)` e NeoForge mínimo 21.1.0. Confira [Gradle](../../gradle.properties), [toolchain e tarefas](../../build.gradle) e [metadados](../../src/main/resources/META-INF/neoforge.mods.toml).
+
+| Objetivo | Caminho de leitura |
+| --- | --- |
+| Começar um estilo completo em uma conversa | [Prompt preenchível](PROMPT-NOVO-ESTILO.md) → [Novo estilo](NOVO-ESTILO.md) → [Base compartilhada](BASE-COMPARTILHADA.md) |
+| Integrar um estilo ao código | [Arquitetura](ARQUITETURA.md) → [Base compartilhada](BASE-COMPARTILHADA.md) → [Testes](TESTES-E-REGRESSOES.md) |
+| Jogar com a enxada | [Enxada](ENXADA.md) |
+| Adicionar uma habilidade | [Receitas de combate](COMBATE-E-MOVIMENTO.md) → [Ficha do Santoryu](SANTORYU.md) → [Modelo e exemplos](NOVO-ESTILO.md#modelo-preenchível) |
+| Exportar uma animação | [Animação e assets](ANIMACAO-E-ASSETS.md) → [Rig](../RIG.md) → [Testes visuais](TESTES-E-REGRESSOES.md) |
+| Evitar erros recorrentes | [Prevenção de erros](PREVENCAO-DE-ERROS.md) → [Matriz de testes](TESTES-E-REGRESSOES.md#matriz-de-reprodução) |
+
+Os resultados da rodada, divergências e pendências estão em [Evidências](EVIDENCIAS.md).
+
+## Proveniência
+
+O histórico do Santoryu parte de `336c46b` e usa `694f728e39cc1c36315d6f5392fd3a224b093f86` como referência da primeira auditoria. As páginas vigentes incorporam os ajustes posteriores e a integração do Akker no workspace. Os resultados históricos conservam a revisão correspondente. [Evidências](EVIDENCIAS.md)
+
+A [conversa Planejar skills do primeiro estilo](thread://01a1da98-3283-7ad1-93ac-d47c19e06413?hostId=local) foi consultada via `read_thread` com host `local` até a primeira página cronológica. Foram recuperados os itens antigos de 61 turnos concluídos em sete páginas. As páginas abaixo indicam quando um pedido foi substituído, quando o código diverge da intenção e quando a evidência vem de uma execução anterior.
+
+A [conversa Read Codex goal objective](thread://01a21f3c-3d81-7760-a19a-9f8eb69fb504?hostId=local) contém a implementação da Enxada. A revisão leu os pedidos dos seis turnos, incluindo turnos interrompidos e mensagens enviadas durante a implementação, e comparou-os com o código, o objetivo inicial e a ficha do Akker.
+
+O [README](../../README.md) e o [contexto](../../CONTEXT.md) encaminham para este índice. [PROGRESS](../../PROGRESS.md) e [QA Santoryu](../QA_SANTORYU.md) registram etapas anteriores. O arquivo local ignorado `C:\Projetos\Fighting Arts\CONTEXTO-PARA-OUTRA-IA.md` também foi examinado como histórico de autoria. Em outro computador, procure a cópia local do projeto e o arquivo pelo nome. As referências externas de animação têm seus caminhos e identificação em [Animação e assets](ANIMACAO-E-ASSETS.md).

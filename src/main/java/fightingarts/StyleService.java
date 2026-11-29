@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.*;
 
-/** Authoritative Three Sword Style state and combat timing. */
+/** Authoritative style selection, mode and combat timing. */
 public final class StyleService {
     public static final int DRAW_TICKS = 65;
     public static final int ENTRY_TICKS = DRAW_TICKS + 30;
@@ -66,6 +66,7 @@ public final class StyleService {
     private static final double FALLING_DASH_DRAG = 0.91;
     private static final Map<UUID, MutableState> STATES = new HashMap<>();
     private static final String SAVED_MODE = "fightingarts_active_mode";
+    private static final String SAVED_STYLE = "fightingarts_active_style";
     private static final String SAVED_AWAKENING_TIME = "fightingarts_awakened_ticks";
     private static final Map<UUID, List<ItemStack>> OFF_SWORDS = new HashMap<>();
     public static final ResourceLocation SHEATH_SLOW = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "sheathing_slow");
@@ -78,44 +79,59 @@ public final class StyleService {
 
     static boolean inAttackMode(ServerPlayer player) { return STATES.containsKey(player.getUUID()); }
 
+    static boolean enxada(ServerPlayer player) {
+        var state = STATES.get(player.getUUID());
+        return state != null && state.style == StyleId.ENXADA;
+    }
+
     static boolean canRaiseGuard(ServerPlayer player) {
         MutableState state = STATES.get(player.getUUID());
         return state != null && state.phase.equals("ACTIVE") && player.isAlive() && !player.isSpectator()
                 && player.getOffhandItem().isEmpty() && !locked(state, player.level().getGameTime())
-                && !SantoryuSkills.busy(player);
+                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !EnxadaSkills.restrained(player)
+                && validKit(player, state.style);
     }
 
     public static void toggle(ServerPlayer player, StyleMode mode) {
-        if (mode == StyleMode.NONE || SantoryuSkills.busy(player)) return;
+        if (mode == StyleMode.NONE || SantoryuSkills.busy(player) || EnxadaSkills.restrained(player)) return;
         boolean simple = mode == StyleMode.SIMPLE;
         MutableState state = STATES.get(player.getUUID());
         long now = player.serverLevel().getGameTime();
+        if (state != null && state.style == StyleId.ENXADA) EnxadaSkills.releaseChannels(player);
+        if (EnxadaSkills.busy(player)) return;
         if (mode == StyleMode.AWAKENED) {
             if (state == null || state.mode != StyleMode.COMMON || !state.phase.equals("ACTIVE")
                     || !player.isAlive() || player.isSpectator() || !player.onGround() || player.isPassenger()
-                    || !player.getOffhandItem().isEmpty() || findSwords(player).size() != 3
+                    || !player.getOffhandItem().isEmpty() || !validKit(player, state.style)
                     || locked(state, now) || !SantoryuSkills.consumeAwakening(player)) return;
-            state = new MutableState(StyleMode.AWAKENED, AWAKENING, now, findSwords(player), player.position(), false);
+            state = createState(state.style, mode, AWAKENING, now, player, false);
             STATES.put(player.getUUID(), state);
             player.stopUsingItem();
             sync(player, state);
+            if (state.style == StyleId.ENXADA) {
+                Vec3 direction = Vec3.directionFromRotation(0, player.getYRot());
+                EnxadaNetwork.effect(player, new EnxadaNetwork.Effect(EnxadaNetwork.Visual.AWAKENING,
+                        player.getId(), player.getId(), now, (int)Math.ceil(EnxadaAwakening.EFFECT_END * 20),
+                        state.anchor, direction, 0));
+            }
             return;
         }
         if (state == null || state.phase.equals("OFF")) {
             if (!player.isAlive() || player.isSpectator() || !player.getOffhandItem().isEmpty()
                     || (simple && !player.getMainHandItem().isEmpty())) return;
-            List<ItemStack> swords = findSwords(player);
-            if (swords.size() < StyleWeapons.SANTORYU_SLOTS) return;
-            state = new MutableState(mode, simple ? SIMPLE_DRAWING : "DRAWING", now, swords, player.position(),
+            StyleId style = equippedStyle(player);
+            if (!validKit(player, style)) return;
+            state = createState(style, mode, simple ? SIMPLE_DRAWING : "DRAWING", now, player,
                     !simple && !player.onGround() && !player.getAbilities().flying
                             && player.level().noCollision(player, player.getBoundingBox().move(0, -.05, 0)));
             STATES.put(player.getUUID(), state);
             player.stopUsingItem();
         } else if (state.mode == StyleMode.SIMPLE && mode == StyleMode.COMMON && state.phase.equals("ACTIVE")
-                && player.getOffhandItem().isEmpty() && !SantoryuSkills.busy(player)) {
-            state = new MutableState(mode, "UPGRADING", now, findSwords(player), player.position(), false);
+                && player.getOffhandItem().isEmpty() && validKit(player, state.style)) {
+            state = createState(state.style, mode, "UPGRADING", now, player, false);
             STATES.put(player.getUUID(), state);
         } else if ((state.mode == mode || state.mode == StyleMode.AWAKENED) && (state.phase.equals("ACTIVE") || state.phase.equals(SIMPLE_DRAWING))) {
+            if (state.style == StyleId.ENXADA && state.mode == StyleMode.AWAKENED) EnxadaSkills.clearSouls(player);
             state.phase = "SHEATHING";
             state.fallingAttackStart = -1;
             state.fallingHitStart = -1;
@@ -135,6 +151,19 @@ public final class StyleService {
     private static void attack(ServerPlayer player, Entity target, boolean fallingOnly) {
         MutableState s = STATES.get(player.getUUID());
         long now = player.serverLevel().getGameTime();
+        if (s != null && s.style == StyleId.ENXADA) {
+            if (!fallingOnly && s.phase.equals("ACTIVE") && validKit(player, s.style) && !EnxadaSkills.fogAttackOnly(player)
+                    && player.isAlive() && !player.isSpectator() && !player.isPassenger()
+                    && player.getOffhandItem().isEmpty() && !EnxadaSkills.restrained(player)
+                    && !locked(s, now) && !StyleDefense.guarding(player) && !StyleDefense.disarmed(player)
+                    && !SantoryuSkills.stunned(player)) {
+                s.combo = s.combo == 1 && now - s.comboStart <= EnxadaSkills.COMBO_WINDOW ? 2 : 1;
+                s.comboStart = now;
+                EnxadaSkills.normalAttack(player, s.combo);
+                sync(player, s);
+            }
+            return;
+        }
         boolean leapHit = SantoryuSkills.leapStrike(player, target);
         if (s == null || !s.phase.equals("ACTIVE") || locked(s, now)
                 || StyleDefense.guarding(player) || StyleDefense.disarmed(player)
@@ -181,20 +210,29 @@ public final class StyleService {
         return state.fallingLandingExpiry < 0 && hasFallingAttackHeight(player, state.fallTopY);
     }
 
-    public static double styleAttackDamage(ServerPlayer player, Entity target, double vanillaDamage) {
+    public static List<ItemStack> attackWeapons(ServerPlayer player, Entity target) {
         MutableState state = STATES.get(player.getUUID());
-        if (state == null || !state.phase.equals("ACTIVE")) return vanillaDamage;
+        if (state == null || state.style != StyleId.SANTORYU || !state.phase.equals("ACTIVE")) return List.of();
         long now = player.serverLevel().getGameTime();
-        List<ItemStack> weapons;
         if (isFallingStrike(state, target, now) || state.leapHitTarget == target && target != null && state.leapHitTick == now) {
-            weapons = state.swords.subList(0, state.mode == StyleMode.SIMPLE ? 2 : 3);
-        } else if (state.combo != 0 && state.comboStart == now) {
-            weapons = switch (state.combo) {
+            return state.swords.subList(0, state.mode == StyleMode.SIMPLE ? 2 : 3);
+        }
+        if (state.combo != 0 && state.comboStart == now) {
+            return switch (state.combo) {
                 case 1 -> state.swords.subList(0, 1);
                 case 2 -> state.swords.subList(1, 2);
                 default -> state.swords.subList(0, 2);
             };
-        } else return vanillaDamage;
+        }
+        return List.of();
+    }
+
+    public static double styleAttackDamage(ServerPlayer player, Entity target, double vanillaDamage) {
+        MutableState state = STATES.get(player.getUUID());
+        if (state != null && state.phase.equals("ACTIVE") && state.style == StyleId.ENXADA)
+            return EnxadaSkills.weaponDamage(player);
+        List<ItemStack> weapons = attackWeapons(player, target);
+        if (weapons.isEmpty()) return vanillaDamage;
 
         AttributeInstance original = player.getAttribute(Attributes.ATTACK_DAMAGE);
         if (original == null) return vanillaDamage;
@@ -414,28 +452,70 @@ public final class StyleService {
         };
     }
 
+    public static float strikeAimWeight(double seconds, double duration) {
+        return smoothUnit(seconds / .075) * smoothUnit((duration - seconds) / .14);
+    }
+
+    private static float smoothUnit(double progress) {
+        float t = (float)Math.clamp(progress, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
     public static List<ItemStack> findSwords(Player p) {
         return StyleWeapons.of(p).swords();
+    }
+
+    public static boolean hasKit(Player player) {
+        return validKit(player, equippedStyle(player));
+    }
+
+    private static StyleId equippedStyle(Player player) {
+        StyleWeapons equipment = StyleWeapons.of(player);
+        return equipment.hasHoe() ? StyleId.ENXADA : StyleId.SANTORYU;
+    }
+
+    static boolean validKit(Player player, StyleId style) {
+        return switch (style) {
+            case ENXADA -> StyleWeapons.of(player).hasHoe();
+            case SANTORYU -> findSwords(player).size() == StyleWeapons.SANTORYU_SLOTS;
+        };
+    }
+
+    private static List<ItemStack> weapons(Player player, StyleId style) {
+        return switch (style) {
+            case ENXADA -> List.of(StyleWeapons.of(player).getItem(0).copy());
+            case SANTORYU -> findSwords(player);
+        };
+    }
+
+    private static MutableState createState(StyleId style, StyleMode mode, String phase, long now,
+                                            ServerPlayer player, boolean airborne) {
+        var state = new MutableState(mode, phase, now, weapons(player, style), player.position(), airborne);
+        state.style = style;
+        return state;
     }
 
     private static void sync(ServerPlayer p, MutableState s) {
         saveMode(p, s);
         StyleNetwork.broadcast(p, snapshot(p.getUUID(), s));
+        if (s.style == StyleId.ENXADA) EnxadaSkills.sync(p);
     }
     private static StyleState snapshot(UUID id, MutableState s) {
         boolean entryAirborne = s.phase.equals("DRAWING") && s.airborneEntry && !s.entryLanded;
         return new StyleState(id, s.phase, s.phaseStart, s.combo, s.comboStart, s.swords, s.fallingAttackStart,
-                s.fallingHitStart, entryAirborne, s.mode, s.awakeningEndsAt);
+                s.fallingHitStart, entryAirborne, s.mode, s.awakeningEndsAt, s.style);
     }
 
     private static void saveMode(ServerPlayer player, MutableState state) {
         var data = player.getPersistentData();
         if (state == null || state.phase.equals("SHEATHING")) {
             data.remove(SAVED_MODE);
+            data.remove(SAVED_STYLE);
             data.remove(SAVED_AWAKENING_TIME);
             return;
         }
         data.putString(SAVED_MODE, state.mode.name());
+        data.putString(SAVED_STYLE, state.style.id());
         if (state.mode == StyleMode.AWAKENED) data.putInt(SAVED_AWAKENING_TIME, remainingAwakening(player, state));
         else data.remove(SAVED_AWAKENING_TIME);
     }
@@ -454,16 +534,20 @@ public final class StyleService {
             default -> StyleMode.NONE;
         };
         if (mode == StyleMode.NONE) return;
-        List<ItemStack> swords = findSwords(player);
-        if (swords.size() < StyleWeapons.SANTORYU_SLOTS || !player.getOffhandItem().isEmpty()
+        StyleId style = StyleId.saved(data.getString(SAVED_STYLE));
+        if (!validKit(player, style) || !player.getOffhandItem().isEmpty()
                 || !player.isAlive() || player.isSpectator()) {
+            if (style == StyleId.ENXADA && mode == StyleMode.AWAKENED) EnxadaSkills.clearSouls(player);
             saveMode(player, null);
             return;
         }
         int remaining = Math.clamp(data.getInt(SAVED_AWAKENING_TIME), 0, AWAKENED_TICKS);
-        if (mode == StyleMode.AWAKENED && remaining == 0) mode = StyleMode.COMMON;
+        if (mode == StyleMode.AWAKENED && remaining == 0) {
+            if (style == StyleId.ENXADA) EnxadaSkills.clearSouls(player);
+            mode = StyleMode.COMMON;
+        }
         long now = player.level().getGameTime();
-        var state = new MutableState(mode, "ACTIVE", now, swords, player.position(), false);
+        var state = createState(style, mode, "ACTIVE", now, player, false);
         state.lastY = state.fallTopY = player.getY();
         if (mode == StyleMode.AWAKENED) state.awakeningEndsAt = now + remaining;
         STATES.put(player.getUUID(), state);
@@ -474,6 +558,10 @@ public final class StyleService {
         state.mode = StyleMode.COMMON;
         state.awakeningEndsAt = -1;
         SantoryuSkills.endAwakening(player);
+        if (state.style == StyleId.ENXADA) {
+            EnxadaSkills.clearSouls(player);
+            EnxadaSkills.cancel(player);
+        }
         sync(player, state);
         ServerLevel level = player.serverLevel();
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
@@ -485,7 +573,8 @@ public final class StyleService {
     @SubscribeEvent public static void jump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event){
         if(!(event.getEntity() instanceof ServerPlayer player))return;
         var state=STATES.get(player.getUUID());
-        if(state==null || !state.phase.equals("ACTIVE"))return;
+        if (state == null || !(state.phase.equals("ACTIVE")
+                || state.style == StyleId.ENXADA && state.phase.equals("SHEATHING"))) return;
         state.rightLeading=!state.rightLeading;
         StyleNetwork.broadcastJump(player,state.rightLeading);
     }
@@ -494,23 +583,25 @@ public final class StyleService {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         MutableState s = STATES.get(p.getUUID());
         if (s == null) {
-            List<ItemStack> nowSwords = findSwords(p);
+            StyleState off = offSnapshot(p);
+            List<ItemStack> nowSwords = off.swords();
             List<ItemStack> previous = OFF_SWORDS.put(p.getUUID(), nowSwords);
-            if (!sameLists(previous, nowSwords))
-                StyleNetwork.broadcast(p, new StyleState(p.getUUID(), "OFF", p.serverLevel().getGameTime(), 0, 0, nowSwords));
+            if (!sameLists(previous, nowSwords)) StyleNetwork.broadcast(p, off);
             return;
         }
         long now = p.serverLevel().getGameTime();
         if (p.isSwimming()) p.setSwimming(false);
-        List<ItemStack> currentSwords = findSwords(p);
+        List<ItemStack> currentSwords = weapons(p, s.style);
         int sheathTicks = s.mode == StyleMode.SIMPLE ? SIMPLE_SHEATH_TICKS : SHEATH_TICKS;
-        if (currentSwords.size() < StyleWeapons.SANTORYU_SLOTS || !p.getOffhandItem().isEmpty()
+        if (s.style == StyleId.ENXADA && s.phase.equals("SHEATHING"))
+            sheathTicks = EnxadaAnimationTiming.ticks(EnxadaAnimationTiming.transition(s.phase, s.mode));
+        if (!validKit(p, s.style) || !p.getOffhandItem().isEmpty()
                 || !p.isAlive() || p.isSpectator() || (s.phase.equals("SHEATHING") && now - s.phaseStart >= sheathTicks)) {
-            STATES.remove(p.getUUID());
-            saveMode(p, null);
-            removeSlow(p);
-            OFF_SWORDS.put(p.getUUID(), currentSwords);
-            StyleNetwork.broadcast(p, new StyleState(p.getUUID(), "OFF", now, 0, 0, currentSwords));
+            if (s.style == StyleId.ENXADA && s.phase.equals(AWAKENING)) {
+                p.connection.teleport(s.anchor.x, s.anchor.y, s.anchor.z, p.getYRot(), p.getXRot());
+                p.fallDistance = 0;
+            }
+            disable(p);
             return;
         }
         if (s.phase.equals("ACTIVE")) {
@@ -519,25 +610,42 @@ public final class StyleService {
                 s.swords = currentSwords;
                 sync(p, s);
             }
-            updateFallingAttack(p, s, now);
-            updateDashSweep(p, s);
+            if (s.style == StyleId.SANTORYU) {
+                updateFallingAttack(p, s, now);
+                updateDashSweep(p, s);
+            }
         }
         long age = now - s.phaseStart;
+        if (s.style == StyleId.ENXADA) {
+            boolean awakening = s.phase.equals(AWAKENING);
+            if (awakening) tickEnxadaAwakening(p, s, age);
+            String transition = EnxadaAnimationTiming.transition(s.phase, s.mode);
+            if (transition != null && !s.phase.equals("SHEATHING")) {
+                boolean common = s.phase.equals("DRAWING") || s.phase.equals("UPGRADING");
+                int entry = common || awakening ? EnxadaAnimationTiming.cinematicTicks(transition)
+                        : EnxadaAnimationTiming.ticks(transition);
+                if (common) {
+                    Vec3 velocity = p.getDeltaMovement();
+                    p.setDeltaMovement(0, velocity.y, 0);
+                    if (!s.entryBloomPlayed && age >= EnxadaAnimationTiming.ticks(transition)) {
+                        s.entryBloomPlayed = true;
+                        EnxadaSkills.bloom(p);
+                    }
+                }
+                if (age >= entry) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
         if (s.phase.equals(AWAKENING)) {
             p.teleportTo(s.anchor.x, s.anchor.y, s.anchor.z);
             p.setDeltaMovement(Vec3.ZERO);
             p.fallDistance = 0;
-            if (age >= AWAKEN_IMPACT_TICKS && age <= AWAKEN_IMPACT_TICKS + 16) awakeningWave(p, s, age);
+            if (age >= AWAKEN_IMPACT_TICKS && age <= AWAKEN_IMPACT_TICKS + 16) awakeningWave(p, s, age - AWAKEN_IMPACT_TICKS);
         }
         if (((s.phase.equals("DRAWING") || s.phase.equals("UPGRADING")) && age >= ENTRY_TICKS)
                 || (s.phase.equals(AWAKENING) && age >= AWAKEN_ENTRY_TICKS)
                 || (s.phase.equals(SIMPLE_DRAWING) && age >= SIMPLE_ENTRY_TICKS)) {
-            s.swords = currentSwords;
-            s.phase = "ACTIVE";
-            s.phaseStart = now;
-            if (s.mode == StyleMode.AWAKENED) s.awakeningEndsAt = now + AWAKENED_TICKS;
-            s.lastY = s.fallTopY = p.getY();
-            sync(p,s);
+            activate(p, s, currentSwords, now);
         }
         if (s.phase.equals("DRAWING")) {
             if (s.airborneEntry) {
@@ -553,8 +661,31 @@ public final class StyleService {
         }
     }
 
+    private static void activate(ServerPlayer player, MutableState state, List<ItemStack> equipment, long now) {
+        state.swords = equipment;
+        state.phase = "ACTIVE";
+        state.phaseStart = now;
+        if (state.mode == StyleMode.AWAKENED) state.awakeningEndsAt = now + AWAKENED_TICKS;
+        state.lastY = state.fallTopY = player.getY();
+        sync(player, state);
+    }
+
+    private static void tickEnxadaAwakening(ServerPlayer player, MutableState state, long age) {
+        double lift = EnxadaAwakening.height(EnxadaAwakening.seconds(age));
+        Vec3 floor = state.anchor;
+        var box = player.getBoundingBox().move(floor.subtract(player.position()));
+        Vec3 allowed = Entity.collideBoundingBox(player, new Vec3(0, lift, 0), box, player.level(), List.of());
+        Vec3 position = floor.add(0, allowed.y, 0);
+        if (player.position().distanceToSqr(position) > .0004)
+            player.connection.teleport(position.x, position.y, position.z, player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        if (age >= EnxadaAwakening.IMPACT_TICK && age <= EnxadaAwakening.IMPACT_TICK + 16)
+            awakeningWave(player, state, age - EnxadaAwakening.IMPACT_TICK);
+    }
+
     private static void awakeningWave(ServerPlayer player, MutableState state, long age) {
-        double radius = AWAKEN_RADIUS * Math.clamp((age - AWAKEN_IMPACT_TICKS) / 16.0, 0, 1);
+        double radius = AWAKEN_RADIUS * Math.clamp(age / 16.0, 0, 1);
         AABB area = new AABB(state.anchor, state.anchor).inflate(radius, 4, radius);
         for (var target : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, area,
                 e -> e != player && e.isAlive() && !e.isSpectator() && !player.isAlliedTo(e))) {
@@ -581,6 +712,11 @@ public final class StyleService {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         MutableState s=STATES.get(p.getUUID());
         if (s == null) return;
+        if (s.style == StyleId.ENXADA) {
+            e.setCanceled(true);
+            attack(p, e.getTarget(), false);
+            return;
+        }
         if ((SantoryuSkills.busy(p) && !SantoryuSkills.leapStrike(p,e.getTarget())) || locked(s,p.serverLevel().getGameTime())) { e.setCanceled(true); return; }
         if (s.phase.equals("ACTIVE")) attack(p, e.getTarget(), false);
     }
@@ -588,7 +724,7 @@ public final class StyleService {
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void replaceFallingSweep(SweepAttackEvent event) {
         if (event.getEntity() instanceof ServerPlayer player
-                && isFallingStrike(STATES.get(player.getUUID()), event.getTarget(), player.serverLevel().getGameTime())) {
+                && !attackWeapons(player, event.getTarget()).isEmpty()) {
             event.setSweeping(false);
         }
     }
@@ -599,7 +735,7 @@ public final class StyleService {
                 || !(event.getSource().getDirectEntity() instanceof ServerPlayer attacker)) return;
 
         MutableState state = STATES.get(attacker.getUUID());
-        if (state == null || !state.phase.equals("ACTIVE")) return;
+        if (state == null || state.style != StyleId.SANTORYU || !state.phase.equals("ACTIVE")) return;
         long now = attacker.serverLevel().getGameTime();
         if (state.dashDamageTarget != event.getEntity() && state.fallingHitStart != now
                 && (state.combo == 0 || state.comboStart != now)) return;
@@ -618,25 +754,60 @@ public final class StyleService {
     @SubscribeEvent public static void tracking(PlayerEvent.StartTracking e) {
         if (e.getEntity() instanceof ServerPlayer watcher && e.getTarget() instanceof ServerPlayer tracked) {
             MutableState s=STATES.get(tracked.getUUID());
-            StyleNetwork.send(watcher,s!=null?snapshot(tracked.getUUID(),s):new StyleState(tracked.getUUID(),"OFF",tracked.serverLevel().getGameTime(),0,0,findSwords(tracked)));
+            StyleNetwork.send(watcher,s!=null?snapshot(tracked.getUUID(),s):offSnapshot(tracked));
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
-            saveMode(p, STATES.remove(p.getUUID()));
+            MutableState state = STATES.remove(p.getUUID());
+            if (state != null && state.style == StyleId.ENXADA && state.phase.equals(AWAKENING)) {
+                p.teleportTo(state.anchor.x, state.anchor.y, state.anchor.z);
+                p.fallDistance = 0;
+            }
+            saveMode(p, state);
             OFF_SWORDS.remove(p.getUUID());
             removeSlow(p);
         }
     }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            MutableState state = STATES.get(player.getUUID());
-            if (state != null && state.phase.equals("ACTIVE")) sync(player, state);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        MutableState previous = STATES.get(player.getUUID());
+        if (previous == null) return;
+        if (!previous.phase.equals("ACTIVE") || !validKit(player, previous.style)
+                || !player.getOffhandItem().isEmpty()) {
+            disable(player);
+            return;
         }
+        long now = player.serverLevel().getGameTime();
+        var state = createState(previous.style, previous.mode, "ACTIVE", now, player, false);
+        state.lastY = state.fallTopY = player.getY();
+        state.awakeningEndsAt = previous.awakeningEndsAt;
+        STATES.put(player.getUUID(), state);
+        sync(player, state);
+    }
+
+    private static StyleState offSnapshot(ServerPlayer player) {
+        StyleId id = equippedStyle(player);
+        return new StyleState(player.getUUID(), "OFF", player.level().getGameTime(), 0, 0,
+                weapons(player, id), -1, -1, false, StyleMode.NONE, -1, id);
+    }
+
+    private static void disable(ServerPlayer player) {
+        MutableState state = STATES.remove(player.getUUID());
+        if (state != null && state.style == StyleId.ENXADA && state.mode == StyleMode.AWAKENED)
+            EnxadaSkills.clearSouls(player);
+        EnxadaSkills.cancel(player);
+        saveMode(player, null);
+        removeSlow(player);
+        StyleState off = offSnapshot(player);
+        OFF_SWORDS.put(player.getUUID(), off.swords());
+        StyleNetwork.broadcast(player, off);
     }
     @SubscribeEvent public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
-            STATES.remove(p.getUUID());
+            MutableState state = STATES.remove(p.getUUID());
+            if (state != null && state.style == StyleId.ENXADA && state.mode == StyleMode.AWAKENED)
+                EnxadaSkills.clearSouls(p);
             saveMode(p, null);
             OFF_SWORDS.remove(p.getUUID());
             removeSlow(p);
@@ -668,6 +839,7 @@ public final class StyleService {
     }
 
     private static final class MutableState {
+        StyleId style = StyleId.SANTORYU;
         StyleMode mode;
         String phase; long phaseStart, comboStart; int combo; List<ItemStack> swords; final Vec3 anchor; final boolean airborneEntry;
         long fallingAttackStart = -1, fallingHitStart = -1, fallingLandingExpiry = -1;
@@ -678,7 +850,7 @@ public final class StyleService {
         long leapHitTick = -1;
         DashSweep dashSweep;
         Entity dashDamageTarget;
-        boolean entryLanded, rightLeading;
+        boolean entryLanded, rightLeading, entryBloomPlayed;
         final Set<UUID> awakeningHit = new HashSet<>();
         MutableState(StyleMode mode, String phase, long start, List<ItemStack> swords, Vec3 anchor, boolean airborneEntry) {
             this.mode = mode;

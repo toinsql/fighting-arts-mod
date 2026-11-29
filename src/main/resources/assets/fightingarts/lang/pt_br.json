@@ -1,5 +1,11 @@
 {
+  "gui.fightingarts.weapon_slots.pin": "Fixar slots de armas",
+  "gui.fightingarts.weapon_slots.unpin": "Fechar slots de armas ao tirar o mouse",
+  "style.fightingarts.akker": "Akker",
+  "style.fightingarts.akker.awakened": "Akker Desperto",
   "key.fightingarts.toggle": "Entrar / sair do estilo comum",
   "key.fightingarts.awaken": "Despertar estilo",
-  "message.fightingarts.full_for_food": "Sua fome já está cheia."
+  "message.fightingarts.full_for_food": "Sua fome já está cheia.",
+  "death.attack.fightingarts.enxada_follow_up": "%1$s caiu sob a enxada de %2$s",
+  "death.attack.fightingarts.enxada_periodic": "%1$s sucumbiu ao ataque de %2$s"
 }

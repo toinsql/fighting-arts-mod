@@ -1,6 +1,6 @@
 package fightingarts.client.mixin;
 
-import fightingarts.client.AwakeningEffects;
+import fightingarts.client.AwakeningAtmosphere;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class AwakeningSkyMixin {
     @Inject(method="getSkyColor",at=@At("RETURN"),cancellable=true)
     private void fightingarts$sky(Vec3 position,float partial,CallbackInfoReturnable<Vec3> result) {
-        result.setReturnValue(AwakeningEffects.sky(result.getReturnValue(),partial));
+        result.setReturnValue(AwakeningAtmosphere.sky(result.getReturnValue(), partial));
     }
     @Inject(method="getCloudColor",at=@At("RETURN"),cancellable=true)
     private void fightingarts$clouds(float partial,CallbackInfoReturnable<Vec3> result) {
-        result.setReturnValue(AwakeningEffects.sky(result.getReturnValue(),partial));
+        result.setReturnValue(AwakeningAtmosphere.sky(result.getReturnValue(), partial));
     }
 }

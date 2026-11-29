@@ -5,3 +5,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'Fighting-Arts'
+include 'animation-preview'

@@ -2,6 +2,7 @@ package fightingarts;
 
 import com.mojang.authlib.GameProfile;
 import fightingarts.client.AnimationRenderer;
+import fightingarts.client.AwakeningAtmosphere;
 import fightingarts.client.AwakeningEffects;
 import fightingarts.client.StyleClient;
 import java.io.File;
@@ -37,6 +38,7 @@ final class AwakeningCheck {
     static String capture;
     static List<ItemStack> swords;
     static long deadline;
+    static boolean shoulderAvailable;
 
     static void install() {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->tick());
@@ -99,8 +101,13 @@ final class AwakeningCheck {
                 StyleService.toggle(p,StyleMode.SIMPLE);
             });stage=3;
         }
-        if(stage==3 && s!=null && s.phase().equals("OFF")) {server(p->StyleService.toggle(p,StyleMode.COMMON));stage=4;}
+        if(stage==3 && s!=null && s.phase().equals("OFF")) {
+            shoulderAvailable = enableShoulder();
+            server(p->StyleService.toggle(p,StyleMode.COMMON));stage=4;
+        }
+        if(stage==4 && s!=null && s.phase().equals("DRAWING")) checkCinematicCamera();
         if(stage==4 && s!=null && s.phase().equals("ACTIVE") && s.mode()==StyleMode.COMMON) {
+            if (shoulderAvailable) require(shoulderFlag("isActive"), "Punchy resumes after the common transformation");
             server(p->{
                 bar(p,99);StyleService.toggle(p,StyleMode.AWAKENED);
                 require(StyleService.current(p).mode()==StyleMode.COMMON,"requires completely full bar");
@@ -117,6 +124,7 @@ final class AwakeningCheck {
         }
         if(stage==5 && gateReady) {StyleNetwork.requestToggle(StyleMode.AWAKENED);stage=6;}
         if(stage==6 && s!=null && s.phase().equals(StyleService.AWAKENING)) {
+            checkCinematicCamera();
             double age=(MC.level.getGameTime()-s.phaseStart())/20.0;
             if(age>.2 && age<1)shot("awaken-01-orbiting-motes");
             if(age>=1.2 && age<1.4)shot("awaken-02-absorption");
@@ -131,6 +139,12 @@ final class AwakeningCheck {
                 shot("awaken-06-front-clearing");
                 Vec3 sky=MC.level.getSkyColor(MC.player.position(),0);
                 require(sky.y>sky.x*1.5 && sky.y>sky.z,"nearby sky turns green");
+                double darkness = AwakeningAtmosphere.lightDarkness(0);
+                double far = AwakeningAtmosphere.lightDarknessAt(MC.player.position().add(0, 0, 35), 0);
+                int light = 0xffc0c0c0;
+                require(darkness > .8 && (AwakeningAtmosphere.darkenLight(light, darkness) & 255) < (light & 255)
+                        && far == 0 && AwakeningAtmosphere.darkenLight(light, far) == light,
+                        "sky and terrain darken inside the radius and terrain lighting is vanilla outside");
             }
             if(age>=4.65 && age<4.9)shot("awaken-07-normal-badge");
             if(age>=5.3 && age<5.65)shot("awaken-08-awakened-badge");
@@ -140,6 +154,10 @@ final class AwakeningCheck {
             }
         }
         if(stage==6 && s!=null && s.mode()==StyleMode.AWAKENED && s.phase().equals("ACTIVE")) {
+            if (shoulderAvailable) {
+                require(shoulderFlag("isActive"), "Punchy resumes after awakening");
+                MC.options.setCameraType(CameraType.FIRST_PERSON);
+            }
             require(MC.options.getCameraType()==CameraType.FIRST_PERSON,"restores original camera perspective");
             require(!StyleClient.isCinematic(),"releases cinematic camera and movement");
             mathematicalChecks();
@@ -148,6 +166,7 @@ final class AwakeningCheck {
         }
         if(stage==7 && MC.level.getGameTime()>=deadline-4)shot("awaken-10-first-person-aura-hotbar");
         if(stage==7 && MC.level.getGameTime()>=deadline) {
+            require(AwakeningAtmosphere.lightDarkness(0) == 0, "terrain lighting returns after the awakening fade");
             swords=s.swords();
             standIn=new RemotePlayer(MC.level,new GameProfile(ACTOR,"Awakened360"));
             standIn.setId(-4242);standIn.setPos(ORIGIN);standIn.setYRot(0);standIn.setYHeadRot(0);
@@ -267,7 +286,41 @@ final class AwakeningCheck {
         c.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);c.setHealth(200);
         c.setPos(ORIGIN.add(distance,0,0));p.level().addFreshEntity(c);return c;
     }
+    private static boolean enableShoulder() {
+        try {
+            var controller = Class.forName("punchymoves.client.camera.ShoulderCameraController");
+            controller.getMethod("setEnabledFromEditor", boolean.class).invoke(null, true);
+            require(shoulderFlag("isActive"), "Punchy shoulder is active before transforming");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static boolean shoulderFlag(String name) {
+        try {
+            return (boolean) Class.forName("punchymoves.client.camera.ShoulderCameraController").getMethod(name).invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static void checkCinematicCamera() {
+        if (!shoulderAvailable) return;
+        require(!shoulderFlag("isActive") && !shoulderFlag("hasCustomCamera"), "Punchy yields during the cinematic");
+        var pose = StyleClient.camera(.5f);
+        if (pose == null) return;
+        var camera = MC.gameRenderer.getMainCamera();
+        camera.setup(MC.level, MC.player, true, false, .5f);
+        require(camera.getPosition().distanceTo(new Vec3(pose[0], pose[1], pose[2])) < .001
+                && Math.abs(camera.getYRot() - pose[3]) < .001 && Math.abs(camera.getXRot() - pose[4]) < .001,
+                "render camera keeps the cinematic position and rotation");
+    }
+
     static void prepare(ServerPlayer p) {
+        StyleService.logout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
         var level=p.serverLevel();level.setDayTime(6000);level.setWeatherParameters(0,0,false,false);
         for(int x=195;x<=246;x++)for(int z=-316;z<=-265;z++) {
             level.setBlock(new BlockPos(x,99,z),Blocks.STONE.defaultBlockState(),3);

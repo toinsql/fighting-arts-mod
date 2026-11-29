@@ -6,6 +6,7 @@ import fightingarts.StyleDefense;
 import fightingarts.StyleMode;
 import fightingarts.StyleService;
 import fightingarts.StyleState;
+import fightingarts.StyleId;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -90,6 +91,11 @@ final class AttackHotbar {
         int y = graphics.guiHeight() - 20;
         graphics.pose().pushPose();
         graphics.pose().translate(0, offset, 0);
+        if (state.style() == StyleId.ENXADA) {
+            EnxadaClient.hotbar(graphics, state, x, y, now);
+            graphics.pose().popPose();
+            return;
+        }
         SkillHud.sprite(graphics, 4, x - 82, y - 13, 84, 44);
         SkillHud.sprite(graphics, 5, x + 16, y - 13, 84, 44);
         if (state.mode().hasSkills() && !phase.equals("UPGRADING")) SkillHud.sprite(graphics, 6, x - 3, y - 43, 24, 54);

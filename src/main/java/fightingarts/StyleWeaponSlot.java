@@ -27,12 +27,32 @@ public final class StyleWeaponSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return stack.is(ItemTags.SWORDS) && (!extra || StyleWeapons.of(owner).isEmpty());
+        if (locked()) return false;
+        StyleWeapons weapons = StyleWeapons.of(owner);
+        if (StyleWeapons.isHoe(stack))
+            return (position == 0 || extra) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty()
+                    && (!extra || weapons.isEmpty());
+        return stack.is(ItemTags.SWORDS) && (position == 0 || !weapons.hasHoe())
+                && (!extra || weapons.isEmpty());
+    }
+
+    public boolean locked() {
+        return CombatRestrictions.active(owner);
+    }
+
+    @Override
+    public boolean mayPickup(Player player) {
+        return !locked();
+    }
+
+    @Override
+    public void setByPlayer(ItemStack stack, ItemStack previous) {
+        if (!locked()) super.setByPlayer(stack, previous);
     }
 
     @Override
     public boolean isActive() {
-        return visible && (!extra || StyleWeapons.of(owner).isEmpty());
+        return visible && position < StyleWeapons.of(owner).visibleSlots();
     }
 
     @Override

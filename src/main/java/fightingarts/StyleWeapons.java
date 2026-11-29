@@ -46,6 +46,18 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return getItems().stream().filter(stack -> stack.is(ItemTags.SWORDS)).map(ItemStack::copy).toList();
     }
 
+    public boolean hasHoe() {
+        return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    public static boolean isHoe(ItemStack stack) {
+        return stack.is(ItemTags.HOES);
+    }
+
+    public int visibleSlots() {
+        return isEmpty() ? EMPTY_SLOTS : hasHoe() ? 1 : SANTORYU_SLOTS;
+    }
+
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider registries) {
         return ContainerHelper.saveAllItems(new CompoundTag(), getItems(), registries);

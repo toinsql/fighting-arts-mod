@@ -94,7 +94,8 @@ public final class StyleDefense {
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .9f, 1.65f);
             var towardAttack = event.getSource().getSourcePosition().subtract(defender.position()).multiply(1, 0, 1).normalize();
             var contact = defender.getEyePosition().add(0, -.32, 0).add(towardAttack.scale(.60));
-            SantoryuSkills.parryEffect(defender, contact, towardAttack);
+            if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
+            else SantoryuSkills.parryEffect(defender, contact, towardAttack);
         } else {
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .7f, 1f);
         }

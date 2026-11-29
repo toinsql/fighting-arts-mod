@@ -1,5 +1,7 @@
 # Revisão do modo comum — 17/11/2026
 
+Registro histórico da etapa de acabamento do modo comum. As fixtures vigentes e as evidências de `694f728` estão em [Testes e regressões](estilos/TESTES-E-REGRESSOES.md).
+
 O estado anterior à revisão foi salvo e enviado em `d5eaf62` na branch `main`.
 
 ## Acabamento e correções

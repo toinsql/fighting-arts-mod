@@ -188,6 +188,7 @@ final class BlindSight {
             visible.clear();
             for(var entity:MC.level.entitiesForRendering()){
                 if(entity instanceof LivingEntity mob && mob!=MC.player && !mob.isSpectator() && mob.isAlive()
+                        && !EnxadaEffects.occludedByFog(mob,partial)
                         && e.getFrustum().isVisible(mob.getBoundingBox().inflate(.5))
                         && SantoryuSkills.sightReveals(MC.player,mob))visible.add(mob);
             }
@@ -239,17 +240,29 @@ final class BlindSight {
         }
     }
     private static void drawBodies(PoseStack pose,Vec3 camera,float partial){
+        drawBodyMasks(pose, camera, partial, visible, mob -> {
+            var info = targets.get(mob.getId());
+            int tint = info == null ? SantoryuSkills.SIGHT_YELLOW : info.tint();
+            int alpha = mob.distanceToSqr(MC.player) <= SantoryuSkills.SIGHT_THROUGH_WALLS * SantoryuSkills.SIGHT_THROUGH_WALLS
+                    ? 0xff000000 : 0x80000000;
+            return alpha | tint;
+        });
+    }
+
+    static void drawBodyMasks(PoseStack pose, Vec3 camera, float partial, Iterable<LivingEntity> bodies,
+                              java.util.function.ToIntFunction<LivingEntity> color) {
+        drawBodyMasks(pose, camera, partial, bodies, color, false);
+    }
+
+    static void drawBodyMasks(PoseStack pose, Vec3 camera, float partial, Iterable<LivingEntity> bodies,
+                              java.util.function.ToIntFunction<LivingEntity> color, boolean throughTerrain) {
         if(bodyMask==null)return;
         var batches=new LinkedHashMap<ResourceLocation,MaskBatch>();
         var textures=new IdentityHashMap<RenderType,ResourceLocation>();
         var discard=new MaskVertices(null,0);
         try{
-            for(var mob:visible){
-                var info=targets.get(mob.getId());
-                int tint=info==null?SantoryuSkills.SIGHT_YELLOW:info.tint();
-                int alpha = mob.distanceToSqr(MC.player) <= SantoryuSkills.SIGHT_THROUGH_WALLS * SantoryuSkills.SIGHT_THROUGH_WALLS
-                        ? 0xff000000 : 0x80000000;
-                int color=alpha|tint;
+            for(var mob:bodies){
+                int tint = color.applyAsInt(mob);
                 var renderer=MC.getEntityRenderDispatcher().getRenderer(mob);
                 Vec3 pos=mob.getPosition(partial).add(renderer.getRenderOffset(mob,partial)).subtract(camera);
                 pose.pushPose();pose.translate(pos.x,pos.y,pos.z);
@@ -258,11 +271,12 @@ final class BlindSight {
                         if(type.format()!=DefaultVertexFormat.NEW_ENTITY || type.mode()!=VertexFormat.Mode.QUADS)return discard;
                         var texture=textures.computeIfAbsent(type,BlindSight::maskTexture);
                         var batch=batches.computeIfAbsent(texture,key->new MaskBatch());
-                        return new MaskVertices(batch.quads,color);
+                        return new MaskVertices(batch.quads,tint);
                     },0xf000f0);
                 }finally{pose.popPose();}
             }
-            RenderSystem.enableDepthTest();RenderSystem.depthMask(true);RenderSystem.disableBlend();RenderSystem.disableCull();
+            if (throughTerrain) RenderSystem.disableDepthTest(); else RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(!throughTerrain);RenderSystem.disableBlend();RenderSystem.disableCull();
             RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShader(()->bodyMask);
             for(var batch:batches.entrySet()){
                 var mesh=batch.getValue().quads.build();

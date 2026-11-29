@@ -3,7 +3,6 @@ package fightingarts.client;
 import com.google.gson.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import fightingarts.DragonFlight;
 import fightingarts.SantoryuSkills;
 import java.util.*;
 import net.minecraft.client.Camera;
@@ -27,23 +26,27 @@ final class RiftDragon {
     private static List<List<ModelPart.Cube>> bones;
     private static Object resources;
     private static final class Flight {
-        final Vec3 start,end;
+        final List<Vec3> path = new ArrayList<>();
         final long born;
-        double contact=Double.POSITIVE_INFINITY;
-        Flight(Vec3 start,Vec3 end,long born){this.start=start;this.end=end;this.born=born;}
+        long updated;
+        boolean finished;
+        Flight(Vec3 start, long born) {
+            path.add(start);
+            this.born = this.updated = born;
+        }
     }
     static void clear(){flights.clear();}
     static void event(SantoryuSkills.Effect fx){
+        long now = MC.level.getGameTime();
         if(fx.kind()==SantoryuSkills.DRAGON){
-            flights.put(fx.target(),new Flight(fx.from(),fx.to(),MC.level.getGameTime()));return;
-        }
-        Flight f=flights.get(fx.target());
-        if(f==null)return;
-        // Match the actual intersection to a sub-tick on the descending flight path.
-        double best=Double.MAX_VALUE;
-        for(double t=.125;t<=DragonFlight.duration(f.start,f.end);t+=.125){
-            double error=DragonFlight.point(f.start,f.end,t).distanceToSqr(fx.from());
-            if(error<best){best=error;f.contact=t;}
+            flights.put(fx.target(), new Flight(fx.from(), now));
+        } else if (fx.kind() == SantoryuSkills.DRAGON_STEP) {
+            var flight = flights.computeIfAbsent(fx.target(), id -> new Flight(fx.from(), now - 1));
+            flight.path.add(fx.to());
+            flight.updated = now;
+        } else {
+            var flight = flights.get(fx.target());
+            if (flight != null) flight.finished = true;
         }
     }
     private static float number(JsonObject cube,String key,int i){return cube.getAsJsonArray(key).get(i).getAsFloat();}
@@ -71,24 +74,28 @@ final class RiftDragon {
         return bones=result;
     }
     private static Vec3 spine(Flight f,double t){
-        return DragonFlight.point(f.start,f.end,t);
+        double sample = Math.clamp(t, 0, f.path.size() - 1);
+        int from = (int)sample;
+        return f.path.get(from).lerp(f.path.get(Math.min(from + 1, f.path.size() - 1)), sample - from);
     }
     static void render(PoseStack pose,MultiBufferSource buffers,Camera camera,double now){
-        flights.values().removeIf(f->now-f.born>DragonFlight.duration(f.start,f.end)+27);
+        flights.values().removeIf(f -> now - f.updated > 27);
         if(flights.isEmpty())return;
         var parts=model();
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         var wisps=new ArrayList<Vec3>();
         var wakes=new ArrayList<SkillMesh.Knot[]>();
         for(var f:flights.values()){
-            double age=now-f.born, t=age;
-            double stop=Math.min(f.contact,DragonFlight.duration(f.start,f.end));
+            if (f.path.size() < 2) continue;
+            double age = now - f.born - 1.5;
+            double stop = f.path.size() - 1;
+            double t = f.finished ? age : Math.min(age, stop);
             var wake=new ArrayList<SkillMesh.Knot>();
             for(int i=0;i<parts.size();i++){
                 if(t<0)break;
                 double sample=Math.min(t,stop);
                 Vec3 tangent=spine(f,sample).subtract(spine(f,Math.max(0,sample-.15))).normalize();
-                double speedAtContact=spine(f,stop).distanceTo(spine(f,stop-1));
+                double speedAtContact=Math.max(.36,spine(f,stop).distanceTo(spine(f,stop-1)));
                 double penetration=Math.max(0,t-stop)*speedAtContact;
                 if(penetration<.76){
                     Vec3 pos=spine(f,sample).add(tangent.scale(penetration));

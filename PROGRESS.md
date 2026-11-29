@@ -1,5 +1,7 @@
 # Fighting Arts — progresso
 
+As seções abaixo são históricas. Para a revisão consolidada de `694f728`, veja o [índice técnico](docs/estilos/README.md), a [ficha do Santoryu](docs/estilos/SANTORYU.md) e as [evidências atuais](docs/estilos/EVIDENCIAS.md).
+
 - Estado observado em 09/11/2026; confira `git status` e o histórico, pois outros chats podem trabalhar no projeto.
 - Estão implementados Santoryu, combos, animações por partes, espadas do inventário e renderização em primeira pessoa.
 - A entrada usa `enter_mode`: após 65 ticks começa o idle e aparecem título e efeitos; a câmera continua por 30 ticks.

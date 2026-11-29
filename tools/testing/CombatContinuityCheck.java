@@ -1,20 +1,26 @@
 package fightingarts;
 
 import fightingarts.client.GeometryCheck;
+import fightingarts.client.SkillHud;
 import fightingarts.client.StyleClient;
 import java.io.File;
+import java.util.UUID;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,6 +33,9 @@ final class CombatContinuityCheck {
     private static final String PERCENT = "fightingarts_awakening";
     private static final String ENERGY = "fightingarts_energy";
     private static final String SAVED_TIME = "fightingarts_awakened_ticks";
+    private static final Vec3 OVERWORLD_POSITION = new Vec3(220.5, 100, -290.5);
+    private static final Vec3 NETHER_POSITION = new Vec3(.5, 128.125, .5);
+    private static final UUID OLD_WORLD_STATUS = new UUID(0, 1);
     private static volatile int stage;
     private static int ticks, saved;
     private static long resumeAt, nearingEnd;
@@ -51,21 +60,27 @@ final class CombatContinuityCheck {
         if (MC.player == null || MC.getSingleplayerServer() == null) return;
         MC.options.pauseOnLostFocus = false;
         if (MC.screen != null) MC.setScreen(null);
-        require(++ticks < 620, "timed out at stage " + stage);
+        require(++ticks < 1000, "timed out at stage " + stage);
         StyleState style = StyleClient.local();
         if (stage == 1 && style != null && style.phase().equals("ACTIVE") && MC.player.onGround()) {
             MC.options.setCameraType(CameraType.FIRST_PERSON);
             GeometryCheck.checkFirstPersonAttacks(MC.level);
+            GeometryCheck.checkMovingAttacks(MC.level);
+            GeometryCheck.checkSwordTrails(MC.player);
             StyleNetwork.requestAttack(false);
             stage = 2;
         }
         if (stage == 2 && style != null && style.combo() == 1 && GeometryCheck.liveFirstPersonStrike(MC.player)) {
+            SkillHud.STATUS.put(OLD_WORLD_STATUS, SkillHud.local());
             stage = 3;
         }
-        if (stage == 8 && style != null && style.mode() == StyleMode.COMMON) {
+        if (stage == 11 && style != null && style.phase().equals("OFF") && MC.level.dimension() == Level.OVERWORLD) {
             require(capturedAwakenedHud, "awakened duration HUD rendered");
-            System.out.println("FA-REVIEW PASS confirmed first-person attacks, 65 hits, attack-mode persistence, charge drain, energy and dragon cost");
-            stage = 9;
+            require(!StyleClient.attackMode(), "dimension cancellation restores client controls");
+            require(!SkillHud.STATUS.containsKey(OLD_WORLD_STATUS) && SkillHud.local() != null
+                    && SkillHud.local().skill() == 0, "dimension changes retain only fresh skill snapshots");
+            System.out.println("FA-REVIEW PASS attacks, awakening resources, attack-mode persistence and dimension changes");
+            stage = 12;
             MC.stop();
         }
     }
@@ -133,11 +148,37 @@ final class CombatContinuityCheck {
         } else if (stage == 7 && now >= nearingEnd + 21) {
             require(active(style, StyleMode.COMMON) && style.awakeningEndsAt() == -1, "expiration returns to common attack mode");
             require(p.getPersistentData().getInt(PERCENT) == 0, "the bar starts charging again from zero");
+            ServerLevel nether = p.server.getLevel(Level.NETHER);
+            nether.setBlockAndUpdate(BlockPos.containing(NETHER_POSITION).below(), Blocks.STONE.defaultBlockState());
+            travel(p, nether, NETHER_POSITION);
+            require(active(StyleService.current(p), StyleMode.COMMON), "active mode survives a dimension change");
+            require(StyleService.current(p).combo() == 0 && !SantoryuSkills.suppressFalling(p),
+                    "previous-world attack and leap are cleared");
             stage = 8;
+        } else if (stage == 8 && p.onGround()) {
+            StyleService.toggle(p, StyleMode.COMMON);
+            stage = 9;
+        } else if (stage == 9 && (style == null || style.phase().equals("OFF"))) {
+            StyleService.toggle(p, StyleMode.COMMON);
+            require(StyleService.current(p).phase().equals("DRAWING"), "cinematic starts before crossing back");
+            travel(p, p.server.overworld(), OVERWORLD_POSITION);
+            require(!CombatRestrictions.active(p), "a cinematic from another dimension is cancelled");
+            stage = 10;
+        } else if (stage == 10) {
+            require(p.position().distanceTo(OVERWORLD_POSITION) < .5, "the old cinematic anchor cannot move the player");
+            stage = 11;
         }
     }
 
+    private static void travel(ServerPlayer player, ServerLevel destination, Vec3 position) {
+        player.changeDimension(new DimensionTransition(destination, position, Vec3.ZERO,
+                0, 0, DimensionTransition.PLACE_PORTAL_TICKET));
+        require(player.level() == destination, "server moved the player to the destination dimension");
+    }
+
     private static void prepare(ServerPlayer p) {
+        // The copied world can already have an active style. Start this scenario from OFF.
+        StyleService.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
         p.setGameMode(GameType.SURVIVAL);
         for (int x = 215; x < 226; x++) for (int z = -296; z < -285; z++) {
             p.level().setBlock(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState(), 3);
@@ -174,9 +215,13 @@ final class CombatContinuityCheck {
     }
 
     private static void restore(ServerPlayer p, StyleMode mode) {
+        var before = StyleService.current(p);
         StyleService.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
+        String savedMode = p.getPersistentData().getString("fightingarts_active_mode");
         StyleService.login(new PlayerEvent.PlayerLoggedInEvent(p));
-        require(active(StyleService.current(p), mode), "the player rejoins in " + mode);
+        require(active(StyleService.current(p), mode), "the player rejoins in " + mode + " (before "
+                + (before == null ? "off" : before.mode() + "/" + before.phase()) + ", saved " + savedMode
+                + ", swords " + StyleService.findSwords(p).size() + ", offhand " + p.getOffhandItem() + ")");
     }
 
     private static boolean active(StyleState style, StyleMode mode) {

@@ -41,7 +41,8 @@ final class WorldEffects {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         StyleState state = AnimationRenderer.STATES.get(mc.player.getUUID());
-        if (state == null || !(StyleClient.isCinematic() || state.phase().equals("ACTIVE"))) return;
+        if (state == null || state.style() == fightingarts.StyleId.ENXADA
+                || !(StyleClient.isCinematic() || state.phase().equals("ACTIVE"))) return;
 
         PoseStack pose = event.getPoseStack();
         Camera camera = event.getCamera();
@@ -60,7 +61,8 @@ final class WorldEffects {
             drawRotatingPlanes(pose,buffers,impactAge,camera.rotation());
         }
         if (state.phase().equals("ACTIVE") && state.combo() > 0) {
-            drawTrails(pose, buffers.getBuffer(RenderType.entityTranslucent(TRAIL)), effectTime, mc.player.getYRot());
+            drawTrails(pose, buffers.getBuffer(RenderType.entityTranslucent(TRAIL)), effectTime,
+                    mc.player.getYRot(), state.comboStart());
         }
         pose.popPose();
         buffers.endBatch();
@@ -92,12 +94,11 @@ final class WorldEffects {
     static void recordSwordGeometry(net.minecraft.client.player.AbstractClientPlayer player,int sword,float partial,Vector3f baseWorld,Vector3f tipWorld){
         Minecraft mc=Minecraft.getInstance();if(mc.player==null||!player.getUUID().equals(mc.player.getUUID())||sword<0||sword>=swordHistory.length)return;
         StyleState state=AnimationRenderer.STATES.get(player.getUUID());
-        if(!trailWindow(mc,state,partial))return;
+        if (mc.level == null || !trailWindow(state, sword, mc.level.getGameTime() + (double) partial)) return;
         Vec3 playerPos=player.getPosition(partial);float yaw=(float)Math.toRadians(player.getYRot())-(float)Math.PI;
         Vector3f base=toPlayerAxes(new Vector3f(baseWorld).sub((float)playerPos.x,(float)playerPos.y,(float)playerPos.z),yaw);
         Vector3f tip=toPlayerAxes(new Vector3f(tipWorld).sub((float)playerPos.x,(float)playerPos.y,(float)playerPos.z),yaw);
-        // Strip the body's translation and yaw before comparing. Idle bob/head sway and
-        // global player movement therefore cannot create a false sword trail.
+        // Strip world movement and yaw before comparing the active blade's poses.
         if(base.distance(tip)<.05f)return;
         Deque<TrailSample> h=swordHistory[sword];double time=tickTime(mc,partial);TrailSample previous=h.peekLast();
         if (previous == null || previous.comboStart != state.comboStart()
@@ -107,14 +108,15 @@ final class WorldEffects {
         while(!h.isEmpty()&&time-h.peekFirst().time>TRAIL_LIFETIME)h.removeFirst();
     }
 
-    private static void drawTrails(PoseStack pose,VertexConsumer out,double now,float yawDegrees){
+    private static void drawTrails(PoseStack pose,VertexConsumer out,double now,float yawDegrees,long comboStart){
         float yaw=(float)Math.PI-(float)Math.toRadians(yawDegrees);
         for (int sword = 0; sword < swordHistory.length; sword++) {
             Deque<TrailSample> history = swordHistory[sword];
-            while (!history.isEmpty() && now - history.peekFirst().time > TRAIL_LIFETIME) history.removeFirst();
+            while (!history.isEmpty() && (history.peekFirst().comboStart != comboStart
+                    || now - history.peekFirst().time > TRAIL_LIFETIME)) history.removeFirst();
             TrailSample previous = null;
             for (TrailSample sample : history) {
-                if (previous != null && previous.comboStart == sample.comboStart) {
+                if (previous != null) {
                     float age = (float)Math.clamp((now - sample.time) / TRAIL_LIFETIME, 0, 1);
                     float alpha = .88f * (1 - age);
                     Vector3f b0 = toWorldAxes(previous.base, yaw), t0 = toWorldAxes(previous.tip, yaw);
@@ -134,10 +136,16 @@ final class WorldEffects {
     }
     private static void trailVertex(PoseStack.Pose matrix,VertexConsumer out,Vector3f p,float r,float g,float b,int alpha,float u,float v){out.addVertex(matrix,p.x,p.y,p.z).setColor(r,g,b,alpha/255f).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(matrix,0,1,0);}
     private static double tickTime(Minecraft mc,float partial){return mc.level==null?0:(mc.level.getGameTime()+partial)/20.0;}
-    private static boolean trailWindow(Minecraft mc,StyleState state,float partial){
-        if (mc.level == null || state == null || !state.phase().equals("ACTIVE")
-                || state.combo() < 1 || state.combo() > 3) return false;
-        double age=(mc.level.getGameTime()-state.comboStart()+partial)/20.0;
+    private static boolean trailWindow(StyleState state,int sword,double tick){
+        if (state == null || !state.phase().equals("ACTIVE")) return false;
+        boolean attacking = switch (state.combo()) {
+            case 1 -> sword == 0;
+            case 2 -> sword == 1;
+            case 3 -> sword == 0 || sword == 1;
+            default -> false;
+        };
+        if (!attacking) return false;
+        double age=(tick-state.comboStart())/20.0;
         double start=state.combo()==3?.13:.08,end=state.combo()==3?.25:.21;
         return age >= start && age < end;
     }

@@ -13,6 +13,7 @@ import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +28,7 @@ final class SkillEffects {
     private static final List<Timed> EFFECTS = new ArrayList<>();
     private static final Map<Integer, WaveFrame> WAVES = new HashMap<>();
     private static final Minecraft MC = Minecraft.getInstance();
+    private static ClientLevel world;
     static final ResourceLocation GREEN_SPARK = resource("spark_emerald");
     static final ResourceLocation LIME_SPARK = resource("spark_lime");
 
@@ -39,10 +41,19 @@ final class SkillEffects {
         return ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/effect/" + name + ".png");
     }
 
-    static void clear() { RiftDragon.clear();EFFECTS.clear();WAVES.clear();MoonMarkLayer.clear();SkillImpact.clear(); }
+    static void clear() {
+        RiftDragon.clear();EFFECTS.clear();WAVES.clear();MoonMarkLayer.clear();SkillImpact.clear();
+        SantoryuSkills.clearClientStuns();
+        world = MC.level;
+    }
 
     static void add(SantoryuSkills.Effect effect) {
+        if (world != MC.level) clear();
         if (MC.level == null) return;
+        if (effect.kind() == SantoryuSkills.DRAGON_STEP) {
+            RiftDragon.event(effect);
+            return;
+        }
         if(effect.kind()==SantoryuSkills.DRAGON || effect.kind()==SantoryuSkills.DRAGON_IMPACT)RiftDragon.event(effect);
         if (effect.kind() == SantoryuSkills.WAVE || effect.kind() == SantoryuSkills.WAVE_IMPACT) {
             Vec3 direction = effect.to().subtract(effect.from()).normalize();
@@ -53,7 +64,7 @@ final class SkillEffects {
         }
         if (effect.kind() == 2 && effect.target() >= 0
                 && MC.level.getEntity(effect.target()) instanceof net.minecraft.world.entity.LivingEntity living) {
-            SantoryuSkills.clientStun(living);MoonMarkLayer.add(living,effect.to());
+            SantoryuSkills.stun(living);MoonMarkLayer.add(living,effect.to());
             return;
         }
         if (effect.kind()==3 && MC.player!=null && effect.target()==MC.player.getId()) SkillImpact.trigger();
@@ -70,6 +81,7 @@ final class SkillEffects {
     }
 
     static void screen(GuiGraphics graphics, float partial) {
+        if (world != MC.level) clear();
         if (MC.level == null || MC.player == null) return;
         for (Timed timed : EFFECTS) {
             double age = (MC.level.getGameTime() + partial - timed.start) / 20;
@@ -99,6 +111,7 @@ final class SkillEffects {
 
     static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level == null) return;
+        if (world != MC.level) clear();
         double now = MC.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         EFFECTS.removeIf(timed -> now - timed.start > 120);
         Camera camera = event.getCamera();

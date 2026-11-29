@@ -5,6 +5,7 @@ import fightingarts.StyleWeapons;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -17,6 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class InventoryMenuMixin extends AbstractContainerMenu {
     protected InventoryMenuMixin(MenuType<?> type, int id) {
         super(type, id);
+    }
+
+    @Override
+    public void clicked(int index, int button, ClickType click, Player player) {
+        if (index >= 0 && isValidSlotIndex(index) && getSlot(index) instanceof StyleWeaponSlot weapon
+                && weapon.locked()) return;
+        super.clicked(index, button, click, player);
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))

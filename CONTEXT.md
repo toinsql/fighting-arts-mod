@@ -1,20 +1,12 @@
-# Fighting Arts — contexto
+# Contexto do Fighting Arts
 
-- Mod de estilos de combate para Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21.
-- Primeiro estilo: Três Espadas (Santoryu); a intenção é adicionar outros estilos e habilidades.
-- Usa motor próprio de animações em camadas, inspirado no Punchy! Moves + Fluid & Fresh; não depende do PAL.
-- São necessárias três espadas nos slots de armas acima da mão secundária, que deve estar vazia para entrar no estilo. F ativa o modo simples a partir de um slot vazio da hotbar e também sai dele. X aciona a entrada e a saída do modo comum existente.
-- As espadas selecionadas correspondem, na ordem, à mão direita/topo, mão esquerda/meio e boca/base.
-- O servidor controla estado, inventário, movimento e combos; o cliente renderiza animações, câmera e efeitos.
-- `src/main/java/fightingarts/StyleService.java`, `StyleState.java` e `StyleNetwork.java`: regras e sincronização.
-- `client/AnimationRenderer.java` e `FirstPersonStyleRenderer.java`: poses, camadas e primeira pessoa.
-- `client/SwordLayer.java`, `SwordModel.java`, `StyleClient.java` e `WorldEffects.java`: espadas, câmera e efeitos.
-- `client/mixin/`: integração com pose, câmera, mãos e itens do Minecraft.
-- Assets: `src/main/resources/assets/fightingarts/animations/santoryu.json`, `styles/` e `textures/`.
-- Modelo de autoria: `C:/Users/toins/OneDrive/Documentos/animações/santoryu_cespada.bbmodel`.
-- `tools/export-santoryu.js` exporta animações; preserve o modelo e possíveis edições ainda abertas no Blockbench.
-- Consulte `docs/RIG.md` para hierarquia, pivôs e pontos de fixação das espadas.
-- Compile com `.\gradlew.bat build`; execute o cliente com `.\gradlew.bat runClient`.
-- O JAR fica em `build/libs/`; teste visual no jogo é separado da compilação.
-- Repositório privado: https://github.com/toinsql/fighting-arts-mod. Confira `git status` antes de editar.
-- `CONTEXTO-PARA-OUTRA-IA.md` é histórico e contém informações antigas; priorize código, Git e este arquivo.
+Minecraft Java 1.21.1, NeoForge 21.1.265, Java 21. Santoryu e Akker são as referências jogáveis. Consulte o [índice de estilos](docs/estilos/README.md) e o [prompt preenchível](docs/estilos/PROMPT-NOVO-ESTILO.md).
+
+- [Arquitetura](docs/estilos/ARQUITETURA.md) descreve o servidor, snapshots, renderização, inventário e ciclo de vida.
+- [Santoryu](docs/estilos/SANTORYU.md) e [Akker](docs/estilos/ENXADA.md) descrevem os estilos e seus valores.
+- [Base compartilhada](docs/estilos/BASE-COMPARTILHADA.md) localiza as peças que o próximo estilo deve reutilizar.
+- [Prevenção de erros](docs/estilos/PREVENCAO-DE-ERROS.md) registra correções de integração e como detectar recorrências.
+- [Animação e assets](docs/estilos/ANIMACAO-E-ASSETS.md) localiza o `.bbmodel`, compara o export publicado e documenta a integração opcional de cliente.
+- [Testes](docs/estilos/TESTES-E-REGRESSOES.md) registra cobertura, comandos, lacunas e histórico.
+
+`PROGRESS.md` e o arquivo local `CONTEXTO-PARA-OUTRA-IA.md` guardam etapas anteriores. Antes de editar, confira `git status`, o commit vigente e a existência de alterações ainda abertas no Blockbench.

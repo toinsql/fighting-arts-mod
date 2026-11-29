@@ -7,9 +7,11 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
@@ -85,6 +87,16 @@ public final class ConsumableClient {
         float draw = (float)(AttackHotbar.ease(playingTime / 2) * (1 - AttackHotbar.ease(stopAge / 4)));
         float progress = (float)Math.clamp(playingTime / use.snapshot.duration(), 0, 1);
         return new Frame(use.snapshot.stack(), draw, progress, now < use.end());
+    }
+
+    static void poseLeftArm(PlayerModel<?> model, Player player, float partialTick) {
+        var consumption = frame(player, partialTick);
+        if (consumption == null) return;
+        float draw = consumption.draw();
+        float bite = (float)Math.sin(consumption.progress() * Math.PI * 10) * .06f;
+        model.leftArm.xRot = Mth.lerp(draw, model.leftArm.xRot, -1.82f + .35f * model.head.xRot + bite);
+        model.leftArm.yRot = Mth.lerp(draw, model.leftArm.yRot, .4f);
+        model.leftArm.zRot = Mth.lerp(draw, model.leftArm.zRot, -.32f);
     }
 
     public static int remainingForAnimation(Player player, float partialTick, int vanillaRemaining) {

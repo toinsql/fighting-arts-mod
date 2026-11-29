@@ -1,6 +1,7 @@
 package fightingarts.client.mixin;
 
 import fightingarts.client.FirstPersonStyleRenderer;
+import fightingarts.client.EnxadaClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 abstract class FirstPersonHandMixin {
     @Inject(method = "renderSpecificFirstPersonHand(Lnet/minecraft/world/InteractionHand;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFFFLnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private static void fightingarts$renderBothHands(InteractionHand hand,PoseStack pose,MultiBufferSource buffers,int light,float partial,float pitch,float swing,float equip,ItemStack stack,CallbackInfoReturnable<Boolean> cir) {
-        FirstPersonStyleRenderer.render(new net.neoforged.neoforge.client.event.RenderHandEvent(hand,pose,buffers,light,partial,pitch,swing,equip,stack),cir);
+        var event = new net.neoforged.neoforge.client.event.RenderHandEvent(hand,pose,buffers,light,partial,pitch,swing,equip,stack);
+        if (EnxadaClient.renderHand(event)) cir.setReturnValue(true);
+        else FirstPersonStyleRenderer.render(event, cir);
     }
 }

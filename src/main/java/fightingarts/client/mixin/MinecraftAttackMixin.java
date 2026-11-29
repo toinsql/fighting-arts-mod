@@ -18,6 +18,11 @@ abstract class MinecraftAttackMixin {
     private void fightingarts$blockClick(CallbackInfoReturnable<Boolean> callback) {
         if(fightingarts.client.SkillHud.sightActive()){callback.setReturnValue(false);return;}
         Minecraft mc=(Minecraft)(Object)this;
+        if (fightingarts.client.EnxadaClient.interceptAttack()) {
+            if (fightingarts.client.EnxadaClient.canAttack()) StyleNetwork.requestAttack(false);
+            callback.setReturnValue(false);
+            return;
+        }
         if (!StyleClient.attackMode() || !(mc.hitResult instanceof BlockHitResult hit)) return;
         // During a leap, consume an empty swing before vanilla's miss delay can swallow it.
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
