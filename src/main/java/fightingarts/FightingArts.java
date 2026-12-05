@@ -16,6 +16,12 @@ public final class FightingArts {
         StyleWeapons.register(modBus);
         SantoryuSkills.register(modBus);
         EnxadaNetwork.register(modBus);
+        MatterItems.register(modBus);
+        MatterNetwork.register(modBus);
+        NeoForge.EVENT_BUS.register(MatterSkills.class);
+        NeoForge.EVENT_BUS.register(MatterChainRide.class);
+        NeoForge.EVENT_BUS.register(MatterTerrain.class);
+        NeoForge.EVENT_BUS.register(MatterDomain.class);
         NeoForge.EVENT_BUS.register(SantoryuSkills.class);
         NeoForge.EVENT_BUS.register(EnxadaSkills.class);
         NeoForge.EVENT_BUS.register(EnxadaSoil.class);

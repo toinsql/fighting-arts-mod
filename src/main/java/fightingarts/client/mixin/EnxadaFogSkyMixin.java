@@ -15,6 +15,6 @@ abstract class EnxadaFogSkyMixin {
     private void fightingarts$hideSkyInFog(Matrix4f modelView, Matrix4f projection, float partial, Camera camera,
                                            boolean foggyDimension, Runnable setupFog, CallbackInfo callback) {
         // The world renderer has already cleared the background to the current fog color.
-        if (EnxadaEffects.fogObscuresSky(camera.getPosition(), partial)) callback.cancel();
+        if (fightingarts.client.MatterClient.blackSky() || EnxadaEffects.fogObscuresSky(camera.getPosition(), partial)) callback.cancel();
     }
 }

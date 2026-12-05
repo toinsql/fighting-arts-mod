@@ -76,8 +76,11 @@ final class DefenseCheck {
             case 0 -> {
                 MC.options.renderDistance().set(6);
                 MC.options.simulationDistance().set(5);
-                stage = 1;
-                server(DefenseCheck::prepare);
+                stage = -1;
+                server(p -> {
+                    StyleWeapons.of(p).clearContent();
+                    stage = -2;
+                });
             }
             case 1 -> {
                 // Vanilla rejects incoming hits during the login protection window.
@@ -132,6 +135,14 @@ final class DefenseCheck {
     }
 
     private static void checkCombat(ServerPlayer p) {
+        if (stage == -2) {
+            // A copied world can restore another style at login. Let the empty kit clear it first.
+            if (StyleService.current(p) == null) {
+                prepare(p);
+                stage = 1;
+            }
+            return;
+        }
         long now = p.level().getGameTime();
         if (stage == 2 && StyleDefense.guarding(p)) {
             if (parryTick < 0) {

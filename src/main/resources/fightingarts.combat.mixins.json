@@ -14,7 +14,9 @@
     "RushJumpMixin",
     "CombatSwimmingMixin",
     "CombatWaterPlayerMixin",
-    "CombatWaterVisualMixin"
+    "CombatWaterVisualMixin",
+    "MatterWorldDimensionsMixin",
+    "MatterFireMixin"
   ],
   "injectors": {
     "defaultRequire": 1

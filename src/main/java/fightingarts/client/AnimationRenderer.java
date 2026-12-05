@@ -56,6 +56,10 @@ public final class AnimationRenderer {
 
     public static void apply(PlayerModel<?> model, AbstractClientPlayer player, float partialTick) {
         var current = STATES.get(player.getUUID());
+        if (current != null && current.style() == fightingarts.StyleId.MATERIA) {
+            MatterAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         if (current != null && current.style() == fightingarts.StyleId.ENXADA) {
             EnxadaAnimation.apply(model, player, current, partialTick);
             return;
@@ -151,7 +155,7 @@ public final class AnimationRenderer {
         double renderTick = now + (double)partialTick;
         FirstPersonBlend playback = HAND_BLEND.computeIfAbsent(player, ignored -> new FirstPersonBlend());
         playback.clock.update(renderTick, player.isCrouching());
-        AirMotion air = updateAirMotion(player, now);
+        AirMotion air = usesAirPose(player, true) ? updateAirMotion(player, now) : null;
         HandGesture gesture = HAND_GESTURES.computeIfAbsent(player, ignored -> new HandGesture());
         if (!state.phase().equals("ACTIVE")) {
             gesture.stop(now);
@@ -177,8 +181,8 @@ public final class AnimationRenderer {
             return blendFirstPerson(player, sheath.sampleOnce(progress * sheath.length), source, source, renderTick);
         }
         boolean moving = player.getX() != player.xo || player.getZ() != player.zo;
-        String movement = !player.isCrouching() && moving ? (player.isSprinting() ? "fa_fp_run" : "fa_fp_walk") : "fa_fp_idle";
-        TimedClip fallingOverlay = state.fallingAttackStart() < 0 ? null
+        String movement = "fa_fp_" + firstPersonGait(player, moving, player.isSprinting());
+        TimedClip fallingOverlay = player.isInWater() || state.fallingAttackStart() < 0 ? null
                 : fallingAttackAnimation("fa_fp_", renderTick - state.fallingAttackStart());
         TimedClip base = air == null
                 ? new TimedClip(movement, playback.clock.time / 20, false)
@@ -257,12 +261,29 @@ public final class AnimationRenderer {
                                     double tick, boolean firstPerson) {
         var guard = DefenseClient.pose(player, style);
         if (guard == null) return neutral;
-        double progress = guard.raiseProgress(tick);
-        if (progress <= 0) return neutral;
         String prefix = firstPerson ? "fa_fp_defend_" : "fa_defend_";
-        Clip start = CLIPS.get(prefix + "start"), loop = CLIPS.get(prefix + "loop");
-        if (start == null || loop == null) return neutral;
+        Pose guarding = guardAnimation(guard, tick, CLIPS.get(prefix + "start"), CLIPS.get(prefix + "loop"));
+        if (guarding == null) return neutral;
+        Pose result = neutral.mix(guarding, guardWeight(guard, tick));
+        if (!firstPerson) {
+            // Preserve the authored hierarchy of the sword held in the mouth.
+            for (String bone : List.of("root", "body", "head", "right_item2")) {
+                result.rotation.remove(bone);
+                result.position.remove(bone);
+                result.scale.remove(bone);
+                result.overlayChannels(neutral, bone, Pose.ALL, Pose.ALL, Pose.ALL);
+            }
+        }
+        return result;
+    }
 
+    static float guardWeight(StyleDefense.Pose guard, double tick) {
+        return (float)Math.min(1, guard.raiseProgress(tick) * 4);
+    }
+
+    static Pose guardAnimation(StyleDefense.Pose guard, double tick, Clip start, Clip loop) {
+        double progress = guard.raiseProgress(tick);
+        if (progress <= 0 || start == null || loop == null) return null;
         Pose guarding = start.sampleOnce(progress * start.length);
         double loopTime = (tick - guard.raisedAt() - StyleDefense.RAISE_TICKS) / 20;
         if (guard.held() && loopTime >= 0) {
@@ -283,17 +304,20 @@ public final class AnimationRenderer {
                 guarding = previous.mix(guarding, (float) (releaseSeconds / .08));
             }
         }
-        Pose result = neutral.mix(guarding, (float) Math.min(1, progress * 4));
-        if (!firstPerson) {
-            // The mouth attachment inherits the torso and head through the authored rig.
-            for (String bone : List.of("root","body","head","right_item2")) {
-                result.rotation.remove(bone);
-                result.position.remove(bone);
-                result.scale.remove(bone);
-                result.overlayChannels(neutral, bone, Pose.ALL, Pose.ALL, Pose.ALL);
-            }
-        }
-        return result;
+        return guarding;
+    }
+
+    static boolean keepsLegMotion(String phase) {
+        return phase.equals(StyleService.SIMPLE_DRAWING) || phase.equals("SHEATHING");
+    }
+
+    static String firstPersonGait(Player player, boolean moving, boolean running) {
+        return !moving || player.isCrouching() ? "idle" : running ? "run" : "walk";
+    }
+
+    static boolean usesAirPose(Player player, boolean firstPerson) {
+        return !player.getAbilities().flying && !player.isPassenger() && !player.onGround()
+                && (!firstPerson || !player.isInWater());
     }
 
     static Pose firstPersonIdlePose() {
@@ -509,8 +533,8 @@ public final class AnimationRenderer {
         Clip selected = CLIPS.get(clip);
         if (selected == null) return null;
         Pose legPose = null;
-        if (!entry && !simpleEntry && !simpleSheath) {
-            cycle.update(renderTick, airborne, movingGait, speed, flying);
+        if (!entry) {
+            cycle.update(renderTick, airborne, airborne && movingGait == null ? "fa_walk" : movingGait, speed, flying);
             Clip legClip = cycle.gait == null ? null : CLIPS.get(cycle.gait + "_legs");
             boolean walkingLandingLegs = landingPlaying && moving
                     && "fa_fall_ground_walk_transition".equals(clip) && landingAge >= 1.25;
@@ -890,15 +914,17 @@ public final class AnimationRenderer {
 
     static void remoteJump(fightingarts.StyleNetwork.AirJump event){
         var mc=net.minecraft.client.Minecraft.getInstance();
-        if(mc.level==null || !(mc.level.getPlayerByUUID(event.player()) instanceof AbstractClientPlayer player)
-                || player==mc.player)return;
+        if(mc.level==null || !(mc.level.getPlayerByUUID(event.player()) instanceof AbstractClientPlayer player))return;
         StyleState state = STATES.get(player.getUUID());
-        if (state != null && state.style() == fightingarts.StyleId.ENXADA) {
+        if (state != null && state.style() == fightingarts.StyleId.MATERIA) {
+            MatterAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.ENXADA) {
             EnxadaAnimation.remoteJump(player, event.rightLeading());
         } else {
             var legs=LEG_CYCLES.computeIfAbsent(player,ignored->new LegCycle());
             legs.leadJump(event.rightLeading());
         }
+        if (player == mc.player) return;
         long now=mc.level.getGameTime();
         var air=new AirMotion(Math.min(event.tick(),now),event.velocity(),player.getGravity(),player.getY());
         air.remoteGrace=now+3;
@@ -914,7 +940,7 @@ public final class AnimationRenderer {
     private static AirMotion updateAirMotion(AbstractClientPlayer player, long now) {
         AirMotion currentAir=AIR_MOTION.get(player);
         boolean startingRemoteJump=currentAir!=null && currentAir.remoteGrace>=now;
-        if ((player.onGround() && !startingRemoteJump) || player.getAbilities().flying) {
+        if ((!usesAirPose(player, false) && !startingRemoteJump) || player.getAbilities().flying || player.isPassenger()) {
             AirMotion previous = AIR_MOTION.remove(player);
             if (previous != null && previous.fallStart >= 0 && !player.getAbilities().flying) TOUCHDOWNS.put(player, now);
             if (previous != null && previous.fallStart >= 0 && !player.getAbilities().flying
@@ -952,13 +978,12 @@ public final class AnimationRenderer {
 
     public static void tickMotion(AbstractClientPlayer player) {
         StyleState state = STATES.get(player.getUUID());
-        if (state != null && (state.phase().equals("ACTIVE") || state.phase().equals("DRAWING"))) updateAirMotion(player, player.level().getGameTime());
+        if (state != null && (state.phase().equals("ACTIVE") || state.phase().equals("DRAWING")
+                || keepsLegMotion(state.phase()))) updateAirMotion(player, player.level().getGameTime());
         else { AIR_MOTION.remove(player); LANDINGS.remove(player); LANDING_WALK.remove(player); LANDING_ARMS.remove(player); TOUCHDOWNS.remove(player); GROUND_Y.remove(player); }
     }
 
     public static double landingCameraOffset(AbstractClientPlayer player, float partialTick) {
-        StyleState state = STATES.get(player.getUUID());
-        if (state != null && state.style() == fightingarts.StyleId.ENXADA) return 0;
         Long landed = LANDINGS.get(player);
         if (landed == null || !player.onGround()) return 0;
         double seconds = (player.level().getGameTime() + partialTick - landed - 2) / 20;
@@ -1239,7 +1264,11 @@ public final class AnimationRenderer {
 
     static String walkingGait(Player player, double dx, double dz) {
         if (player.isCrouching()) return "fa_walk_crouch";
-        double yaw = Math.toRadians(player.getYRot());
+        return directionalGait(player.getYRot(), dx, dz, player.isSprinting());
+    }
+
+    static String directionalGait(double heading, double dx, double dz, boolean sprinting) {
+        double yaw = Math.toRadians(heading);
         double sin = Math.sin(yaw);
         double cos = Math.cos(yaw);
         double forward = dz * cos - dx * sin;
@@ -1247,7 +1276,7 @@ public final class AnimationRenderer {
         // Keep an even diagonal in the forward/back gait despite small changes in velocity.
         if (Math.abs(left) > Math.abs(forward) * 1.1) return left > 0 ? "fa_walk_left" : "fa_walk_right";
         if (forward < 0) return "fa_walk_back";
-        return player.isSprinting() ? "fa_run" : "fa_walk";
+        return sprinting ? "fa_run" : "fa_walk";
     }
 
     private static void ensureLoaded() {
@@ -1303,7 +1332,7 @@ public final class AnimationRenderer {
         arm.setRotation(angles.x, angles.y, angles.z);
     }
 
-    private static org.joml.Matrix4f world(String name,Pose p,Map<String,org.joml.Matrix4f> cache,Map<String,JsonObject> rig){
+    static org.joml.Matrix4f world(String name,Pose p,Map<String,org.joml.Matrix4f> cache,Map<String,JsonObject> rig){
         if(cache.containsKey(name))return cache.get(name);JsonObject g=rig.get(name);String parent=g.get("parent").isJsonNull()?null:g.get("parent").getAsString();
         float[] origin=Clip.vec(g.get("origin")),base=Clip.vec(g.get("rotation"));float[] parentOrigin=parent==null?ZERO:Clip.vec(rig.get(parent).get("origin"));
         String track=name.equals("body")?"root":name.equals("torso")?"body":name;
@@ -1325,6 +1354,15 @@ public final class AnimationRenderer {
         }
         modelBone(right, "right_leg", animated, bind);
         modelBone(left, "left_leg", animated, bind);
+    }
+
+    static void applyRigPart(net.minecraft.client.model.geom.ModelPart part, String bone, Pose pose, Map<String, JsonObject> rig) {
+        var animated = new HashMap<String, org.joml.Matrix4f>();
+        var bind = new HashMap<String, org.joml.Matrix4f>();
+        world(bone, pose, animated, rig);
+        world(bone, new Pose(Map.of(), Map.of(), Map.of()), bind, rig);
+        part.resetPose();
+        modelBone(part, bone, animated, bind);
     }
 
     private static void modelBone(net.minecraft.client.model.geom.ModelPart part,String name,Map<String,org.joml.Matrix4f> worlds,Map<String,org.joml.Matrix4f> bind){
@@ -1432,6 +1470,14 @@ public final class AnimationRenderer {
             scale.forEach((b,k)->ss.put(b,at(k,t)));return new Pose(rr,pp,ss);
         }
         static float[] at(Map<Float,float[]> keys,float t) {
+            if (keys instanceof java.util.NavigableMap<Float, float[]> ordered) {
+                var lo = ordered.floorEntry(t);
+                var hi = ordered.ceilingEntry(t);
+                if (lo == null) return hi == null ? ZERO : hi.getValue();
+                if (hi == null || lo.getKey().equals(hi.getKey())) return lo.getValue();
+                float f = (t - lo.getKey()) / (hi.getKey() - lo.getKey());
+                return Pose.blend(lo.getValue(), hi.getValue(), f);
+            }
             if(keys.isEmpty())return ZERO; var lo=keys.entrySet().stream().filter(e->e.getKey()<=t).reduce((a,b)->b).orElse(null); var hi=keys.entrySet().stream().filter(e->e.getKey()>=t).findFirst().orElse(null);
             if(lo==null)return hi.getValue(); if(hi==null||lo==hi)return lo.getValue(); float f=(t-lo.getKey())/(hi.getKey()-lo.getKey()); float[] out=new float[3]; for(int i=0;i<3;i++) out[i]=Mth.lerp(f,lo.getValue()[i],hi.getValue()[i]); return out;
         }

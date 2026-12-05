@@ -16,10 +16,11 @@ $mundo = 'C:\caminho\mundo-de-teste'
 .\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture VisualCheck
 .\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture AwakenedSkillsCheck -ClientRun client2
 .\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture EnxadaCheck
+.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture MatterCheck
 .\tools\testing\run-server-check.ps1
 ```
 
-[Runner integrado](../../tools/testing/run-client-check.ps1) exige saída zero, `FA-REVIEW PASS` e ausência de `FA-…FAIL` em `check-output.log`. Prints estão em `screenshots/` ao lado do log, no caminho impresso pelo runner. [Runner dedicado](../../tools/testing/run-server-check.ps1) cria mundo temporário, aceita a EULA nessa pasta, liga em loopback com porta automática e encerra ao receber `ServerStartedEvent`. Seu oráculo exige saída zero, `FA-DEDICATED PASS` e ausência de `[FATAL]` e `Failed to create mod instance`. Cliente e servidor usam o mod da revisão do checkout. O relatório dedicado fica em `%TEMP%\fightingarts-server-check-…\check-output.log`.
+[Runner integrado](../../tools/testing/run-client-check.ps1) exige saída zero, `FA-REVIEW PASS` e ausência de `FA-…FAIL` em `check-output.log`. Prints estão em `screenshots/` ao lado do log, no caminho impresso pelo runner. `-OutputRoot` direciona a cópia, o log e as capturas para uma unidade com espaço disponível. [Runner dedicado](../../tools/testing/run-server-check.ps1) cria mundo temporário, aceita EULA nessa pasta, liga em loopback com porta automática e encerra ao receber `ServerStartedEvent`. Seu oráculo exige saída zero, `FA-DEDICATED PASS` e ausência de `[FATAL]` e `Failed to create mod instance`. Cliente e servidor usam o mod da revisão do checkout. O relatório dedicado fica em `%TEMP%\fightingarts-server-check-…\check-output.log`.
 
 Para preparar um cenário manual, use modo Survival e cheats, chão livre, uma parede de pedra e alvos com vida suficiente para medir dano. Ponha espadas de diamante, ouro e ferro no kit, da esquerda para a direita, e deixe a offhand vazia. Use um slot da hotbar vazio para F. Comece cada cenário com o equipamento e as fases indicadas. Os comandos de debug em [SantoryuSkills.registerDebugCommand](../../src/main/java/fightingarts/SantoryuSkills.java) exigem jogador operador de nível 2.
 
@@ -48,6 +49,7 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 | [GeometryCheck](../../tools/testing/GeometryCheck.java) | Classe auxiliar, sem opção própria no runner. Visual chama geometria da Fenda, cortes simultâneos e FP. Awakening chama storm/soot, Defense prova pose da boca e Continuity chama FP. |
 | [AwakeningCheck](../../tools/testing/AwakeningCheck.java) | Gates, onda e alcance, relógio da câmera, primeira pessoa limpa, transição e cancelamento. 48 vistas do ator em oito ângulos e seis estágios, além da cena real, raios e aura de mãos. |
 | [AwakenedSkillsCheck](../../tools/testing/AwakenedSkillsCheck.java) | Dash/onda e parede, eco e camadas, vento/raios, leap, corrida e recontato, Visão e ameaça, Dragão com mira e penetração, e amostragem remota de salto. |
+| [MatterCheck](../../tools/testing/MatterCheck.java) | Kit e bainha vista de frente, perfil, cima e três quartos, gancho de mais de 30 blocos com reutilização imediata, salto de três blocos na puxada, soltura com impulso, dupla pressão para estilingue, alternância de mão, duas âncoras, travessia e salto de quatro blocos por jogador simulado, guarda pela mão livre, combo no tick de retorno, retorno por impacto, débito gradual, giro e cortes, fogo próprio, arremesso e stun com gravidade, reconstrução de pedra e mato, esquiva de flecha, Anjo e Domínio. Capturas do painel e dos medidores em FP/F5, esfera ligada e apagada, piscada do olho, Anjo sob nuvens e tela preta do Domínio. A foto do inventário usa itens da fixture. A seleção de efeito segue o fluxo real. |
 | [StyleWeaponCheck](../../tools/testing/StyleWeaponCheck.java) | Fire Aspect e Sharpness das armas dos estilos, incluindo a proteção contra encantamento da hotbar oculta. |
 | [DefenseCheck](../../tools/testing/DefenseCheck.java) | Guarda/parry, cinco cargas simples, frente/costas, consumo de energia, boca preservada e estados de nado. |
 | [ConsumablesCheck](../../tools/testing/ConsumablesCheck.java) | Q real, duração de 22 ticks em comida/poção de 32, cancelamento, uso em todos os modos, offhand e seleção preservadas, carga e alcance do leap simples, upgrade no ar. |
@@ -57,6 +59,8 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 ## Matriz de reprodução
 
 Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) para selecionar os cenários da ficha. Quando alterar uma peça compartilhada, rode a fixture do Akker e a do Santoryu que passa por essa mesma peça. Para ambiente, combine `AwakeningCheck` e `EnxadaCheck`, compare um frame no início, no pico e no fim, e verifique um observador além do raio. Um efeito local no cliente deve ter valor zero fora da área e após o fade.
+
+`MatterCheck` também mede os **124 ticks** do Corta-Tudo e **330 ticks** da Matéria, confirma o dano após o arremesso do combo e verifica a preparação do Anjo. A tecla **4** aciona o gancho no Simples e abre a prévia da reconstrução no Despertar Matéria. A fixture compara o tick de chegada dos grupos e captura a cobertura branca antes, durante e depois do fade. No teleporte, verifica a distância máxima, a preservação da vista local e a propagação da orientação da cabeça. A cópia de teste recebe Regeneração VIII para suportar a sobrecarga durante a coleta das capturas.
 
 | Sintoma e passos | Resultado esperado | Código e evidência | Lacuna |
 | --- | --- | --- | --- |
@@ -69,6 +73,7 @@ Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) p
 | Ataque aceito não aparece em FP/agachado ou corta o outro braço. Faça 1–2 e reinicie o 1, inclusive sob pausa de quadro. | Pose chega ao impacto, mesmo braço reinicia e braço anterior pode continuar. | `AnimationRenderer.FirstPersonStrikes` e `GeometryCheck.checkFirstPersonAttacks`. Continuity verifica sequência viva. | Skins slim e outros renderizadores com FPS baixo. |
 | Observador vê perna diferente ou transição brusca. Encadeie corrida, dois saltos/pousos rápidos e ataque. | Perna alterna no pulador e no observador, rotação de braços mistura nos dois sentidos. | `StyleService.jump`, `AirJump`, `smoothJumpRotation`. AwakenedSkills tem simulação remota. | Dois clientes reais, inclusive começar a rastrear no meio. |
 | A passada para na entrada simples ou ao embainhar. Entre no simples caminhando. Saia caminhando do simples, do comum e do despertado. Repita correndo e pare ou volte a andar durante a transição. | As pernas acompanham a locomoção nos quatro casos enquanto tronco, braços e arma mantêm a ação da transição. | [Passada durante as transições](ANIMACAO-E-ASSETS.md#passada-durante-as-transições). Confira em F5 com cada estilo. | Confira a continuidade para um observador. |
+| Lâminas de Matéria giradas ou fora da altura dos pulsos. Saia do modo de ataque com o par equipado. | Lâminas paralelas apontam para trás. De cima aparece a espessura. De perfil, a face larga fica na vertical e o cabo aparece à frente do pulso. | `MatterWeaponRig`. `MatterCheck` registra frente, perfil, cima e três quartos para comparar com a pose `positions` do Blockbench. | Repita com outra skin durante locomoção e para um observador conectado. |
 | Pouso falso ou mão animada por `fall_ground`. Teste salto plano, queda abaixo e acima de dois blocos, parado e mantendo direção, e re-pulo rápido. | Só a queda válida inicia o pouso normal em F5. Em movimento, entra a variante de caminhada. Em FP, mão e arma seguem a pose habitual durante o pouso. | [Base de pouso do Santoryu](ANIMACAO-E-ASSETS.md#base-de-pouso-fall_ground). Meça altura desde o ápice e observe a pose após o contato. | Compare o mesmo pouso com um observador real. |
 | Gasto duplo ou pedido inválido. Dispare tecla duas vezes e teste pouca energia/recarga/offhand/NaN. | Estado aprovado só uma vez, pedido inválido mantém recurso. | `SantoryuSkills.use`, Visual em `testSkillGuards`, Continuity para custo de 125. | Pressão/soltura sob lag real. |
 | Tirar arma deixa HUD ou movimento presos. Remova espada durante 3 ou durante V e depois tente minerar/mudar de perspectiva. | `OFF`, controle e HUD restaurados, skill cancelada, mineração vanilla volta. | `StyleService.tick`, `StyleClient.restore`. Visual e Awakening. | Repetir em corrida/Visão, troca de dimensão e login. |
@@ -79,6 +84,28 @@ Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) p
 | Corrida não reatinge, dragão mira errado ou atravessa parede. Em 5, recontate após 1 s. Lance 7 e curve depois da subida, inclusive no leap. | Reataque com dano/empurrão até 7. Dragão responde à mira em voo, perde dano por giro e por alvo atingido e para em parede. Leap dá emissão imediata. | `tickRush`, `advanceDragon`. AwakenedSkills. | Acerto em alvo parcialmente obstruído e impulso em jogadores conectados. |
 | Visão fica presa ou quebra física. Abra caindo, ao lado de água e barreira, com mob portando item. Alterne RMB e 6. | Queda continua, alvo submerso aparece, 25 ocluso/30 livre, olho branco, HUD volta com fade, silhueta sem quadrado do item. | `scanTargets`, `BlindSight`, `endVision`. WaterSight/AwakenedSkills. | Modelos de terceiros, comparação visual por escala da GUI e regressão em materiais com formas incompletas. |
 | Despertar perde barra, mantém V ou trava após reconectar. Use 64/65 hits, V, desligue e volte, espere expirar. | 65 exigidos, barra vira temporizador sem V, mantém saldo salvo, volta ao comum e solta fumaça. | `consumeAwakening`, `restoreMode`, `expireAwakening`. Continuity/Awakening. | Desconectar do servidor dedicado de verdade e máquina de observador. |
+
+### Paridade entre estilos
+
+Rode os cenários com cada kit em uma cópia do mundo. Inclua as duas variantes despertadas da Matéria nos testes de fase.
+
+A fixture [SharedBaseCheck](../../tools/testing/SharedBaseCheck.java) verifica os três kits no servidor integrado. Ela mede energia por ataque básico, dano exibido contra armadura, bloqueio de montaria, componentes da velocidade na entrada comum, movimento vertical na água, seleção de pose aérea por perspectiva e recuperação após simular logout durante a cinemática.
+
+```powershell
+.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture SharedBaseCheck
+```
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Acertar com combo básico no Comum, longe do teto de energia | +2 por evento de dano positivo. Compare o número exibido com a perda de vida mais absorção em um alvo com armadura. Teste também um alvo lateral da varredura do Santoryu. |
+| Subir e afundar em água com F5 e em FP | Sem nado vanilla em ambas as perspectivas. Use salto ou queda para o corpo sem apoio em F5 e a locomoção habitual das mãos em FP. |
+| Usar barco ao sacar, em combate e ao embainhar. Tentar F/X dentro de um barco | A montagem é bloqueada em combate e F/X exige que o jogador desça. |
+| Tentar ataque, skill, guarda ou Q enquanto agarrado ou enterrado | O servidor recusa antes de iniciar a ação, consumir carga ou energia ou iniciar recarga. |
+| Usar Q e observar em primeira pessoa e em F5. Soltar a guarda logo após iniciá-la ou após o loop | O consumível acompanha a pose da esquerda. A guarda baixa a partir do instante da soltura e libera a locomoção visual. |
+| Retirar o chão durante a entrada do Comum. Entrar ou fazer upgrade com impulso e em queda | Y e colisão continuam. O impulso horizontal é zerado e a perspectiva retorna no tempo da ficha. |
+| Caminhar, correr, parar e saltar durante o saque simples e as três saídas | As pernas mantêm o ciclo por jogador enquanto o tronco e a arma fazem a transição. Confira a alternância em re-pulo e com observador. |
+| Andar agachado em FP, saltar e pousar de um ponto com mais de dois blocos de queda | `fp_idle` durante locomoção agachada. Use o pouso parado ou andando em F5, com a oscilação compartilhada da câmera. |
+| Desconectar na cinemática de despertar, durante a elevação quando houver, e reconectar | Volta ao chão quando o ponto estiver livre. Sem impulso de queda, recupera os 65 acertos e a energia debitada e retorna em Comum. Repita com o despertar concluído para verificar a conservação do tempo restante. |
 
 ### Água sem nado
 

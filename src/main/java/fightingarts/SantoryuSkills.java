@@ -171,12 +171,24 @@ public final class SantoryuSkills {
     }
 
     public static void stun(LivingEntity entity, int ticks) {
+        applyStun(entity, ticks, entity.position());
+    }
+
+    static void stunWithMomentum(LivingEntity entity, int ticks) {
+        applyStun(entity, ticks, null);
+        if (entity instanceof ServerPlayer target) MatterNetwork.stagger(target, ticks);
+    }
+
+    private static void applyStun(LivingEntity entity, int ticks, Vec3 anchor) {
         entity.stopUsingItem();
         long until = entity.level().getGameTime() + ticks;
         Stun existing = stuns(entity).get(entity);
-        if (existing == null || existing.until < until) stuns(entity).put(entity, new Stun(entity.position(), until));
+        if (existing == null || existing.until < until) stuns(entity).put(entity, new Stun(anchor, until));
     }
     public static void clearClientStuns() { CLIENT_STUNS.clear(); }
+    public static boolean anchoredStun(LivingEntity entity) {
+        return stunned(entity) && stuns(entity).get(entity).anchor != null;
+    }
     static boolean visionActive(ServerPlayer p){return combat(p).visionStart>=0;}
     public static boolean busy(ServerPlayer p){return combat(p).skill!=0 || stunned(p);}
     static int energy(ServerPlayer player) { return combat(player).energy; }
@@ -191,7 +203,7 @@ public final class SantoryuSkills {
         return true;
     }
 
-    static boolean enxadaHit(ServerPlayer player, LivingEntity target, net.minecraft.world.damagesource.DamageSource source,
+    static boolean hitWithWeapon(ServerPlayer player, LivingEntity target, net.minecraft.world.damagesource.DamageSource source,
                              float amount, boolean skill, List<ItemStack> weapons) {
         Combat state = combat(player);
         boolean previous = state.skillDamage;
@@ -252,6 +264,13 @@ public final class SantoryuSkills {
         sync(player, state);
         return true;
     }
+    static void refundAwakening(ServerPlayer player, int previousEnergy) {
+        Combat state = PLAYERS.get(player.getUUID());
+        if (state == null) state = new Combat(player);
+        state.awakeningHits = AWAKENING_REQUIRED_HITS;
+        state.energy = Math.max(state.energy, previousEnergy);
+        sync(player, state);
+    }
     public static boolean suppressFalling(ServerPlayer player) { return combat(player).leapStart>=0; }
     public static boolean leapStrike(ServerPlayer player, Entity target) {
         Combat c=combat(player);
@@ -297,6 +316,7 @@ public final class SantoryuSkills {
                             player.getPersistentData().putLongArray(GUARD_CHARGES, state.guardReady);
                             state.energy = MAX_ENERGY;
                             EnxadaSkills.resetCooldowns(player);
+                            MatterSkills.resetCooldowns(player);
                             sync(player, state);
                             context.getSource().sendSuccess(
                                     () -> Component.literal("Recargas zeradas. Energia: " + MAX_ENERGY + "/" + MAX_ENERGY), false);
@@ -323,9 +343,7 @@ public final class SantoryuSkills {
         if(id==-5 && c.skill==5){endRush(p,c,now);return;}
         if(id==6 && c.visionStart>=0){endVision(p,c,now);return;}
         if(c.visionStart>=0 && id!=4)return;
-        if(style==null || style.style() != StyleId.SANTORYU || !style.mode().allowsSkill(id) || !style.phase().equals("ACTIVE")
-                || !p.isAlive() || p.isSpectator() || p.isPassenger() || !p.getOffhandItem().isEmpty()
-                || StyleService.findSwords(p).size()!=3 || stunned(p) || StyleDefense.disarmed(p)
+        if(!StyleService.canAct(p, StyleId.SANTORYU) || !style.mode().allowsSkill(id) || StyleDefense.disarmed(p)
                 || StyleDefense.guarding(p) || (c.skill!=0 && c.skill!=4)
                 || StyleService.isAttackLocked(style.phase(),style.combo(),now-style.comboStart()))return;
         if (now < c.ready[id-1]) {
@@ -471,11 +489,7 @@ public final class SantoryuSkills {
         // The delayed flame is a separate impact, even inside the dash's hurt cooldown.
         if (fire) target.invulnerableTime = 0;
         try {
-            float before = target.getHealth() + target.getAbsorptionAmount();
-            if (!StyleWeaponEffects.hurt(player, target, player.damageSources().playerAttack(player), damage, weapons)) return false;
-            StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(),
-                    Math.max(0, before - target.getHealth() - target.getAbsorptionAmount()));
-            return true;
+            return StyleWeaponEffects.hurt(player, target, player.damageSources().playerAttack(player), damage, weapons);
         } finally {
             combat.skillDamage = false;
             if (fire) target.invulnerableTime = Math.max(immunity, target.invulnerableTime);
@@ -574,7 +588,9 @@ public final class SantoryuSkills {
         if (style != null && style.style() == StyleId.ENXADA) {
             recoveryTick = EnxadaSkills.recoveryTick(p, awakened, now);
         }
-        int recovery = recoveryTick ? 1 : 0;
+        int recovery = recoveryTick && !MatterDomain.restricted(p) ? 1 : 0;
+        if (style != null && style.style() == StyleId.MATERIA)
+            recovery = MatterSkills.passiveRecovery(p, recovery, now);
         if(recovery > 0 && p.isAlive() && c.energy<MAX_ENERGY && !StyleDefense.guarding(p) && c.skill!=5 && c.visionStart<0) {
             c.energy = Math.min(MAX_ENERGY, c.energy + recovery);
             sync(p,c);
@@ -697,15 +713,23 @@ public final class SantoryuSkills {
         if(stun==null)return;
         if(!living.isAlive() || living.isRemoved() || living.level().getGameTime()>=stun.until){SERVER_STUNS.remove(living);return;}
         living.stopUsingItem();
-        living.setDeltaMovement(Vec3.ZERO);
-        if(living instanceof ServerPlayer p)p.connection.teleport(stun.anchor.x,stun.anchor.y,stun.anchor.z,p.getYRot(),p.getXRot());
-        else {living.setPos(stun.anchor);if(living instanceof Mob mob)mob.getNavigation().stop();}
+        if (stun.anchor != null) {
+            living.setDeltaMovement(0, living.getDeltaMovement().y, 0);
+            Vec3 correction = stun.anchor.subtract(living.position()).multiply(1, 0, 1);
+            if (correction.horizontalDistanceSqr() > .0004) {
+                Vec3 position = living.position().add(correction);
+                if (living instanceof ServerPlayer p) p.connection.teleport(position.x, position.y, position.z, p.getYRot(), p.getXRot());
+                else living.setPos(position);
+            }
+        }
+        if (living instanceof Mob mob) mob.getNavigation().stop();
     }
     @SubscribeEvent public static void gain(LivingDamageEvent.Post event) {
-        if(event.getNewDamage()<=0 || !(event.getSource().getEntity() instanceof ServerPlayer p))return;
+        if(event.getNewDamage()<=0 || !(event.getSource().getEntity() instanceof ServerPlayer p)
+                || MatterSkills.energyLocked(p))return;
         if (event.getSource().is(EnxadaSkills.PERIODIC_DAMAGE) || event.getSource().is(EnxadaSkills.FOG_DAMAGE)) return;
         StyleState state=StyleService.current(p);
-        if(state==null || !state.phase().equals("ACTIVE"))return;
+        if(state==null || !state.phase().equals("ACTIVE") || MatterSkills.awakenedMatter(p,state))return;
         Combat c=combat(p);
         c.energy=Math.min(MAX_ENERGY,c.energy+(c.skillDamage?SKILL_HIT_ENERGY:NORMAL_HIT_ENERGY));
         if (state.mode() != StyleMode.AWAKENED)
@@ -714,7 +738,8 @@ public final class SantoryuSkills {
     }
     @SubscribeEvent public static void killed(LivingDeathEvent event) {
         if(event.getEntity() instanceof Monster && event.getSource().getEntity() instanceof ServerPlayer p
-                && !event.getSource().is(EnxadaSkills.FOG_DAMAGE)){
+                && !event.getSource().is(EnxadaSkills.FOG_DAMAGE) && !MatterSkills.energyLocked(p)
+                && !MatterSkills.awakenedMatter(p, StyleService.current(p))){
             Combat c=combat(p);c.energy=Math.min(MAX_ENERGY,c.energy+MONSTER_KILL_ENERGY);sync(p,c);
         }
         stuns(event.getEntity()).remove(event.getEntity());

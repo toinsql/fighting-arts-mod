@@ -8,8 +8,10 @@ Leia este guia antes de implementar. Ele parte das correções e pedidos de inte
 | --- | --- |
 | A entrada tocava curta, o comum perdia a cinemática e os tempos vinham de outro estilo | Leia a duração dos clipes do modelo fornecido. Compartilhe o relógio entre fase do servidor, câmera, equipamento e eventos. Teste F, X, upgrade e V do início ao fim. Confira a cena no fim do clipe e o tempo adicional antes de devolver o controle. |
 | A arma estava invertida, sem ponta ou segurada pelo ferro | Valide a geometria inteira, empunhadura pelo cabo, orientação da ponta, bainha e troca de mão. Corrija o pivô ou a transformação da arma localmente. Confira FP e F5 em poses neutras, corrida e golpe, com skin normal e slim. |
+| As lâminas embainhadas mostravam a face larga por cima | Use a pose `positions` do modelo da Matéria como referência de posição e rotação. Compare os cabos de frente, as faces de perfil, a espessura vista de cima e as duas lâminas em três quartos. O ponto final de cada corrente deve acompanhar o pomo na mesma transformação do item. |
 | Corrigir a pegada quebrou o braço em FP e o lançamento da arma na entrada | Exercite o clipe antes, dentro e depois de cada transferência. Confira bind, transformação de exibição e localizador animado em separado. No Akker, revise a saída da bainha a 0,21 s e o lançamento de 2,13 a 2,83 s da entrada comum. |
 | A arma ficou presa na mão durante um arremesso da cinemática | Separe a transferência entre encaixes do ajuste de empunhadura. Durante a janela de arremesso, confira a arma em voo, a mão sem ela, o enquadramento e a volta ao encaixe. Se faltar a faixa de posição, use uma trajetória de reserva com os mesmos marcos. |
+| As espadas ficaram abaixo do jogador durante a subida da Matéria | Aplique os localizadores das cópias a partir da raiz do jogador, que já está em movimento. Confira um quadro com o jogador no chão e as lâminas no alto, outro perto do fim da subida e outro na devolução para as mãos. Use o clipe do despertar no corpo durante toda a cena. |
 | O braço ficou parado no saque ou ao embainhar no simples, ou as pernas pararam durante a transição | Confira a descida e a recuperação do braço em FP. Em F5, preserve a [camada de passada](ANIMACAO-E-ASSETS.md#passada-durante-as-transições) na entrada do simples e na saída de cada um dos três modos. |
 | Um clipe sobrescrevia o outro, o segundo combo em F5 sumia e a pose da skill em FP ficava estranha | Dispare todo combo aceito pelo seu horário, com máscara dos canais que ele possui. Use `PoseTransition` ao mudar de fonte e componha sobre a ação que pode coexistir. Confira o golpe 2 após o 1, o mesmo golpe reiniciado, ataques durante uma skill compatível e o período ativo completo em FP. |
 | O golpe agachado deslocava corpo e cabeça ou a mira não mudava o braço | Use posição e rotação no braço que ataca. Preserve a translação do torso/cabeça na base da passada ou do agachamento e deixe ao golpe os canais de rotação que ele realmente usa. Para golpes dirigidos pela mira, teste o pitch global do braço, o efeito e a hitbox juntos. Confira horizontal, cima e baixo. |
@@ -27,6 +29,8 @@ Leia este guia antes de implementar. Ele parte das correções e pedidos de inte
 | Painel alto, moldura ausente, textura esticada ou adorno avulso brigando com a HUD | Use `SkillHud.panelLayout`, a ancoragem do Santoryu e a ornamentação do novo estilo. Divida textura em bordas, topo, base e miolo repetível. Use `HudTile` para preencher sem distorção. Confira GUI pequena/grande, número máximo de skills e medidores vazios/cheios. |
 | Modo simples ganhou painel de energia ou mostrava um custo diferente do executado | Use a HUD de cargas do simples e mostre a tecla/ícone perto da hotbar. Renderize energia, recarga e recursos extras a partir do estado sincronizado. Se a habilidade alterna entre invocar e aprimorar, mostre o custo da ação realmente disponível. |
 | Um efeito parecia uma imagem plana, quadrada ou desconectada | Faça trilhas estreitas por segmentos contínuos com UV consistente, corte no arco/setor real e volume quando o efeito envolve um corpo. Reaproveite recortes e variações de tamanho/direção. Preserve a paleta aprovada e faça dissipação/entrada legíveis. Confira o efeito tanto com ângulo baixo quanto visto de cima e compare as versões comum e despertada. |
+| A prévia da reconstrução parecia um bloco branco já restaurado | Segure a tecla e confira apenas o contorno, com o terreno visível no interior. Depois de soltar, confirme o preenchimento branco opaco e compare o recorte de um bloco inteiro com o de uma planta. |
+| Os ramos da reconstrução chegavam fora de sincronia com os blocos | Use os prazos de chegada do servidor para desenhar a progressão de cada ramo. Confira um conjunto de blocos contíguos, um grupo separado e uma tentativa no ar. |
 
 ## Combate, movimento e alvos
 
@@ -45,3 +49,13 @@ Leia este guia antes de implementar. Ele parte das correções e pedidos de inte
 | Invocação teleportava junto ao dono, melhorava a vaga errada ou guardava recurso fora da forma | Separe seguir/interceptar, ocupação/nível da vaga e instante do gasto. Controle expiração e recursos no servidor em morte, saída do modo e mudança de mundo. Mostre o custo e saldo reais na HUD. Confira vagas livres, cheias, invocação melhorada e restauração de controle. |
 
 Use [Testes e regressões](TESTES-E-REGRESSOES.md) para rodar a fixture mais próxima e acrescente ao guia o sintoma, a correção e o oráculo quando uma nova falha se repetir.
+
+## Regressões de paridade
+
+- Golpe básico classificado como habilidade devolvia 16 de energia. Valide os 2 pontos pelo evento de dano positivo e preserve o ganho próprio de skills.
+- Um ataque dentro do barco ainda iniciava combo. Bloqueie a montagem durante o combate e aplique a mesma validação de montaria em todas as rotas de ação.
+- O bloqueio de dano do agarrão deixava algumas ações começarem. Valide a restrição antes do combo, do consumo, da recarga ou do gasto de energia.
+- O indicador da Matéria mostrava dano nominal depois de acertar alvo protegido. Meça perda de vida e absorção após a mitigação, inclusive na varredura atrasada.
+- A pose de consumo consultava a flag vanilla de uso. Aplique a pose pelo snapshot de Q e use a mão compatível com a ação do estilo.
+- Ao desconectar durante a elevação do despertar, restaure o chão, a carga da barra e a energia debitada antes de salvar o modo Comum. Confira também o logout no modo despertado já jogável.
+- Na água, alternar entre FP e F5 não deve iniciar os clipes de salto ou queda das mãos. Use a locomoção habitual em FP e os clipes de salto ou queda para o corpo sem apoio em F5.

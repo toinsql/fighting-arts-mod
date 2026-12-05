@@ -156,7 +156,7 @@ public final class SkillHud {
         }
     }
     private static void render(RenderGuiEvent.Post event) {
-        if(MC.level==null)return;
+        if(MC.level==null || MatterClient.domainTargetView())return;
         var style = StyleClient.local();
         var status = local();
         boolean show = style != null && style.mode().hasSkills() && style.phase().equals("ACTIVE")
@@ -173,9 +173,19 @@ public final class SkillHud {
                 awakeningFill = awakeningFill(style, status, now);
             }
         }
-        if (MC.options.hideGui) return;
+        if (MC.options.hideGui || MatterClient.domainBlack(now) >= 1) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double visibility = panelVisibility(now);
+        if (style != null && style.style() == StyleId.MATERIA) {
+            if (status != null && visibility > 0 && style.mode().hasSkills()) {
+                updateMeters(style, status, now);
+                MatterClient.panel(event.getGuiGraphics(), style, status, now, visibility, energyFill, awakeningFill);
+            } else if (style.phase().equals("ACTIVE") && style.mode() == StyleMode.SIMPLE) {
+                ConsumableClient.renderSlot(event.getGuiGraphics(), event.getGuiGraphics().guiWidth() - 64,
+                        event.getGuiGraphics().guiHeight() - 24, partialTick);
+            }
+            return;
+        }
         if (style != null && style.style() == StyleId.ENXADA) {
             if (status != null && visibility > 0 && style.mode().hasSkills()) {
                 updateMeters(style, status, now);
@@ -251,7 +261,11 @@ public final class SkillHud {
     }
 
     private static float awakeningFill(StyleState style, SantoryuSkills.Status status, double now) {
-        return style != null && style.mode() == StyleMode.AWAKENED ? style.awakeningRemaining(now) : status.awakening() / 100f;
+        if (style == null || style.mode() != StyleMode.AWAKENED) return status.awakening() / 100f;
+        if (MatterClient.hotbarEye(style)) {
+            return (float)Math.clamp((style.awakeningEndsAt() - now) / fightingarts.MatterNetwork.MATTER_AWAKENED_TICKS, 0, 1);
+        }
+        return style.awakeningRemaining(now);
     }
 
     private static void updateMeters(StyleState style, SantoryuSkills.Status status, double now) {

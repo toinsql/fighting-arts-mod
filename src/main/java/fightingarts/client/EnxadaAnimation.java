@@ -59,6 +59,7 @@ final class EnxadaAnimation {
     private static final double SIMPLE_SHEATH_HOE = .58;
     private static final double TOSS_RELEASE = 2.125;
     private static final double TOSS_CATCH = 2.83333;
+    private static final double UPGRADE_TOSS_OFFSET = TOSS_RELEASE - 1.70833;
     private static boolean loaded;
 
     private EnxadaAnimation() {}
@@ -76,12 +77,12 @@ final class EnxadaAnimation {
             var state = AnimationRenderer.STATES.get(actor.getUUID());
             if (state != null && state.style() == fightingarts.StyleId.ENXADA) AnimationRenderer.tickMotion(actor);
             if (state == null || state.style() != fightingarts.StyleId.ENXADA
-                    || !(state.phase().equals("ACTIVE") || state.phase().equals("SHEATHING"))) {
+                    || !(state.phase().equals("ACTIVE") || AnimationRenderer.keepsLegMotion(state.phase()))) {
                 LANDINGS.remove(actor);
                 LEG_CYCLES.remove(actor);
                 continue;
             }
-            boolean inAir = airborne(actor);
+            boolean inAir = AnimationRenderer.usesAirPose(actor, false);
             Landing landing = LANDINGS.computeIfAbsent(actor, ignored -> new Landing());
             if (inAir && !landing.airborne) {
                 landing.takeoff = now;
@@ -99,10 +100,6 @@ final class EnxadaAnimation {
         landing.rightLeading = rightLeading;
         landing.remoteLeadUntil = actor.level().getGameTime() + 4;
         legCycle(actor).leadJump(rightLeading);
-    }
-
-    private static boolean airborne(AbstractClientPlayer player) {
-        return !player.onGround() && !player.getAbilities().flying && !player.isSwimming() && !player.isInWater();
     }
 
     private static AnimationRenderer.LegCycle legCycle(AbstractClientPlayer player) {
@@ -176,29 +173,22 @@ final class EnxadaAnimation {
         double dx = player.getX() - player.xo, dz = player.getZ() - player.zo;
         double speed = Math.hypot(dx, dz);
         boolean moving = speed > .014;
-        boolean airborne = airborne(player);
+        boolean airborne = AnimationRenderer.usesAirPose(player, fp);
         String transition = EnxadaAnimationTiming.transition(state.phase(), state.mode());
         if (transition != null) {
             boolean sheathing = state.phase().equals("SHEATHING");
             var pose = fp && sheathing && state.mode().hasSkills()
                     ? clip("fp_embainhar", time) : perspective(transition, time, fp);
-            if (!fp && sheathing) {
+            if (!fp && AnimationRenderer.keepsLegMotion(state.phase())) {
                 String gait = moving ? AnimationRenderer.walkingGait(player, dx, dz).substring(3) : null;
                 var legs = legCycle(player);
-                legs.update(now, airborne, gait, speed, player.getAbilities().flying, CLIPS, "");
+                legs.update(now, airborne, airborne && gait == null ? "walk" : gait, speed, player.getAbilities().flying, CLIPS, "");
                 if (legs.gait() != null) {
                     overlayLegs(pose, legs);
                     transition += "|" + legs.gait();
                 }
             }
             return blend(player, fp, now, transition, pose, 0);
-        }
-
-        var guard = DefenseClient.pose(player, state);
-        if (guard != null) {
-            double elapsed = Math.max(0, (now - guard.raisedAt()) / 20);
-            String name = (fp ? "fp_" : "") + (elapsed < .25 ? "defend_start" : "defend_loop");
-            return blend(player, fp, now, name, clip(name, elapsed < .25 ? elapsed : elapsed - .25), 0);
         }
 
         double cycle = (now / 20 + Math.floorMod(player.getId(), 7) * .173);
@@ -210,7 +200,7 @@ final class EnxadaAnimation {
             Landing air = LANDINGS.get(player);
             if (air != null && air.airborne) cycle = Math.max(0, (now - air.takeoff) / 20);
         } else if (moving) {
-            gait = fp ? (player.isSprinting() || EnxadaEffects.fogRunner(player) ? "run" : "walk") : movingGait;
+            gait = fp ? AnimationRenderer.firstPersonGait(player, true, player.isSprinting() || EnxadaEffects.fogRunner(player)) : movingGait;
         } else if (fp) {
             gait = "idle";
         } else {
@@ -292,7 +282,21 @@ final class EnxadaAnimation {
                 base.blendChannels(gesturePose, ITEM, weight);
             }
         }
+        var guard = DefenseClient.pose(player, state);
+        if (guard != null) {
+            String prefix = fp ? "fp_defend_" : "defend_";
+            var guarding = AnimationRenderer.guardAnimation(guard, now, CLIPS.get(prefix + "start"), CLIPS.get(prefix + "loop"));
+            if (guarding != null) {
+                float weight = AnimationRenderer.guardWeight(guard, now);
+                base.blendChannels(guarding, ARM, weight);
+                base.blendChannels(guarding, ITEM, weight);
+                base.blendChannels(guarding, "left_arm", weight);
+                aim = 0;
+                attackAim = 0;
+            }
+        }
         Frame frame = blend(player, fp, now, source, base, Math.max(aim, attackAim));
+        if (guard != null && guard.raiseProgress(now) > 0) return frame;
         double strikeAge = (now - state.comboStart()) / 20;
         int combo = state.combo();
         if ((combo != 1 && combo != 2) || strikeAge < 0 || strikeAge >= .5)
@@ -501,13 +505,15 @@ final class EnxadaAnimation {
         return 0;
     }
 
-    private static Vec3 commonTossOffset(double time, AnimationRenderer.Clip clip) {
-        if (time < TOSS_RELEASE || time >= TOSS_CATCH) return Vec3.ZERO;
-        double progress = (time - TOSS_RELEASE) / (TOSS_CATCH - TOSS_RELEASE);
+    private static Vec3 commonTossOffset(double time, AnimationRenderer.Clip clip, boolean upgrading) {
+        double release = TOSS_RELEASE - (upgrading ? UPGRADE_TOSS_OFFSET : 0);
+        double catchAt = TOSS_CATCH - (upgrading ? UPGRADE_TOSS_OFFSET : 0);
+        if (time < release || time >= catchAt) return Vec3.ZERO;
+        double progress = (time - release) / (catchAt - release);
         double arc = 4 * progress * (1 - progress);
         if (clip != null) {
             var item = clip.sampleOnce(time).transform(ITEM);
-            var held = clip.sampleOnce(TOSS_RELEASE - .001).transform(ITEM);
+            var held = clip.sampleOnce(release - .001).transform(ITEM);
             Vec3 offset = new Vec3(held[0] - item[0], held[1] - item[1], item[2] - held[2]).scale(1 / 16.0);
             if (Double.isFinite(offset.lengthSqr()) && offset.lengthSqr() >= .36 * arc * arc) return offset;
         }
@@ -515,12 +521,13 @@ final class EnxadaAnimation {
         return new Vec3(-.7, 2.15, -.25).scale(arc);
     }
 
-    static Vec3 commonTossOffset(double time) {
+    static Vec3 commonTossOffset(double time, boolean upgrading) {
         load();
-        return commonTossOffset(time, CLIPS.get("enter_mode_common"));
+        return commonTossOffset(time, CLIPS.get(upgrading ? "enter_mode_common2" : "enter_mode_common"), upgrading);
     }
 
-    static double commonTossFraming(double time) {
+    static double commonTossFraming(double time, boolean upgrading) {
+        if (upgrading) time += UPGRADE_TOSS_OFFSET;
         return AttackHotbar.ease((time - (TOSS_RELEASE - .28)) / .50)
                 * AttackHotbar.ease(((TOSS_CATCH + .20) - time) / .43);
     }
@@ -561,7 +568,11 @@ final class EnxadaAnimation {
         if (drawn && frame != null) {
             model.rightArm.translateAndRotate(pose);
             double seconds = (player.level().getGameTime() + partial - state.phaseStart()) / 20;
-            Vec3 toss = state.phase().equals("DRAWING") ? commonTossOffset(seconds) : Vec3.ZERO;
+            Vec3 toss = switch (state.phase()) {
+                case "DRAWING" -> commonTossOffset(seconds, false);
+                case "UPGRADING" -> commonTossOffset(seconds, true);
+                default -> Vec3.ZERO;
+            };
             item(pose, buffers, light, player, hoe, frame.pose, false, toss);
         } else if (!drawn) {
             model.body.translateAndRotate(pose);

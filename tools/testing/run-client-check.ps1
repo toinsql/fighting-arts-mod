@@ -1,13 +1,14 @@
 param([Parameter(Mandatory=$true)][string]$WorldPath,
-    [ValidateSet('VisualCheck','AwakeningCheck','DefenseCheck','AwakenedSkillsCheck','ConsumablesCheck','CombatContinuityCheck','WaterSightCheck','EnxadaCheck','StyleWeaponCheck')][string]$Fixture = 'VisualCheck',
-    [ValidateSet('client','client2')][string]$ClientRun = 'client')
+    [ValidateSet('VisualCheck','AwakeningCheck','DefenseCheck','AwakenedSkillsCheck','ConsumablesCheck','CombatContinuityCheck','WaterSightCheck','EnxadaCheck','StyleWeaponCheck','MatterCheck','SharedBaseCheck')][string]$Fixture = 'VisualCheck',
+    [ValidateSet('client','client2')][string]$ClientRun = 'client',
+    [string]$OutputRoot = $env:TEMP)
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $sourceWorld = (Resolve-Path -LiteralPath $WorldPath).Path
 $ClientRun = $ClientRun.ToLowerInvariant()
 $runTask = if ($ClientRun -eq 'client2') { 'runClient2' } else { 'runClient' }
 if (!(Test-Path -LiteralPath (Join-Path $sourceWorld 'level.dat'))) { throw 'Informe uma pasta de mundo com level.dat.' }
-$testRoot = Join-Path $env:TEMP ('fightingarts-client-check-' + [guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path (Resolve-Path -LiteralPath $OutputRoot).Path ('fightingarts-client-check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $testRoot,"$testRoot/classes","$testRoot/source","$testRoot/empty","$testRoot/saves" | Out-Null
 New-Item -ItemType Directory -Path "$testRoot/config" | Out-Null
 'earlyWindowControl = false' | Set-Content "$testRoot/config/fml.toml"
@@ -20,6 +21,11 @@ try {
     Copy-Item -Path build/classes/java/main/* -Destination "$testRoot/classes" -Recurse
     if (Test-Path run/mods) { Copy-Item -LiteralPath run/mods -Destination $testRoot -Recurse }
     if (Test-Path run/options.txt) { Copy-Item -LiteralPath run/options.txt -Destination $testRoot }
+    $matterFlightPack = 'run/resourcepacks/Fluid & Foolish 1.0.1.zip'
+    if ($Fixture -eq 'MatterCheck' -and (Test-Path -LiteralPath $matterFlightPack)) {
+        New-Item -ItemType Directory -Path "$testRoot/resourcepacks" -Force | Out-Null
+        Copy-Item -LiteralPath $matterFlightPack -Destination "$testRoot/resourcepacks"
+    }
     $punchyTutorial = 'run/config/punchy_moves/tutorial_seen_v1'
     if (Test-Path -LiteralPath $punchyTutorial) {
         New-Item -ItemType Directory -Path "$testRoot/config/punchy_moves" | Out-Null

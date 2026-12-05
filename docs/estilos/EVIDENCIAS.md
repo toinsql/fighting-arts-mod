@@ -89,6 +89,26 @@ Em 29/11/2026, a revisão da conversa acrescentou dois contratos aos guias. A [b
 
 ## Evolução da base e testes de rede
 
-- `StyleId` e o snapshot já distinguem os dois estilos. Seleção e roteamento ainda têm ramos por estilo. Ao adicionar outro kit, concentre a lógica correspondente nos pontos comuns. [Passos de integração](ARQUITETURA.md#como-introduzir-o-próximo-estilo)
+- `StyleId` e o snapshot distinguem Santoryu, Akker e Matéria. Seleção e roteamento ainda têm ramos por estilo. Ao adicionar outro kit, concentre a lógica correspondente nos pontos comuns. [Passos de integração](ARQUITETURA.md#como-introduzir-o-próximo-estilo)
 - `MoonSlashSurface.Ink` usa o alfa da textura da Fenda na geometria. Se o próximo efeito exigir arte e máscara independentes, preserve a equivalência de UV e recorte entre servidor e cliente.
 - O protocolo de dois clientes reais permanece reservado ao usuário. Inclui PvP, reconexão física e o ponto de vista de um observador sob latência. [Matriz de regressões](TESTES-E-REGRESSOES.md#matriz-de-reprodução)
+
+## Revisão da bainha da Matéria
+
+Em 30/11/2026, a pose `positions` de `laminamateria.bbmodel` foi lida do projeto aberto no Blockbench. Os centros, as pontas, os pomos e as normais das duas lâminas coincidiram com a transformação em coordenadas de modelo do Minecraft. A fixture `MatterCheck` completa retornou `FA-REVIEW PASS` e salvou 30 capturas numa única sessão em `F:\Fighting Arts Testes Codex\fightingarts-client-check-2fe94f13f1f64d0c8591011828b1e7ac`. As quatro imagens `materia-embainhada*.png` mostram a pose de frente, de perfil, de cima e em três quartos.
+
+### Animações e efeitos da Matéria
+
+A exportação temporária gerou 53 clipes e 159 faixas. A animação, o rig e a tabela de duração coincidiram byte a byte com os assets empacotados. O build e a rodada completa de `MatterCheck` passaram, com 45 capturas em `F:\Fighting Arts Testes Codex\fightingarts-client-check-b174a9827d10439e90b93df6dd41b6c2`. A rodada verificou a duração dos dois despertares, os efeitos da retomada no Comum e no upgrade, o início do bando branco no fim do clipe do Despertar Matéria e o alcance a um único alvo do golpe básico despertado. A Regeneração VIII pertence à fixture.
+
+A rodada de balanceamento retornou `FA-REVIEW PASS` com 48 capturas em `F:\Fighting Arts Testes Codex\fightingarts-client-check-bf365b6b578148658ec972c15f0ca447`. A fixture confirmou a corrente presa no lado esquerdo em primeira pessoa, o impulso ao soltar o gancho, o sentido do giro, o corte diagonal e a gravidade com impulso durante o stun. Verificou também o dano dos dois círculos de despertar, o medidor zerado na entrada da Matéria, as ramificações da reconstrução e a náusea no retorno do domínio. A sessão registrou vistas de perto dos olhos nas duas formas despertadas e no Anjo.
+
+## Paridade entre os três estilos
+
+Em 04/12/2026, a rodada integrada em cópia do mundo confirmou +2 de energia por golpe básico no Comum, indicador de dano igual à perda de vida de alvo com armadura, movimento vertical em água e bloqueio de montaria nos três kits. O logout simulado durante a cinemática devolveu a carga e a energia debitada e restaurou posição e modo Comum, inclusive durante a elevação do Akker e da Matéria. A repetição da tentativa de forçar nado passou no cliente e no servidor nas fases exercitadas, com as duas variantes despertadas da Matéria. [Matriz de paridade](TESTES-E-REGRESSOES.md#paridade-entre-estilos)
+
+A última execução de SharedBaseCheck também confirmou o bloqueio dos clipes aéreos em primeira pessoa enquanto o jogador está submerso e a habilitação em terceira pessoa sem apoio. Na entrada comum, os três estilos zeraram X/Z e preservaram Y.
+
+A rodada de guarda passou em Simples, Comum e Despertado após iniciar a fixture com o modo desligado. A primeira tentativa herdou a configuração de combate do mundo copiado e parou na preparação. A fixture limpa o kit anterior e espera o modo desligar antes de equipar o Santoryu.
+
+O verificador de assets encontrou os clipes laterais do Santoryu com duração diferente na fonte local e no pacote versionado. A fonte tem 0,83333 s para `walk_right` e `walk_left` e o pacote tem 1 s. A revisão da base de gameplay não alterou os clipes.

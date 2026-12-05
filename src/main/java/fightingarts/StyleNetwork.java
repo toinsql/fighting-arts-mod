@@ -107,7 +107,7 @@ public final class StyleNetwork {
         @Override public Type<GuardSnapshot> type() { return TYPE; }
     }
     static void broadcastJump(ServerPlayer player,boolean rightLeading){
-        PacketDistributor.sendToPlayersTrackingEntity(player,new AirJump(player.getUUID(),player.level().getGameTime(),
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,new AirJump(player.getUUID(),player.level().getGameTime(),
                 rightLeading,(float)player.getDeltaMovement().y));
     }
 

@@ -29,6 +29,13 @@ public final class StyleWeaponSlot extends Slot {
     public boolean mayPlace(ItemStack stack) {
         if (locked()) return false;
         StyleWeapons weapons = StyleWeapons.of(owner);
+        if (stack.is(MatterItems.BLADE.get())) {
+            int slot = extra ? 0 : position;
+            if (slot >= 2 || !weapons.getItem(2).isEmpty() || extra && !weapons.isEmpty()) return false;
+            ItemStack other = weapons.getItem(1 - slot);
+            return other.isEmpty() || other.is(MatterItems.BLADE.get());
+        }
+        if (weapons.hasMatterBlade()) return false;
         if (StyleWeapons.isHoe(stack))
             return (position == 0 || extra) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty()
                     && (!extra || weapons.isEmpty());

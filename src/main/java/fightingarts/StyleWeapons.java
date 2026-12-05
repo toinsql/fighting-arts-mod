@@ -46,6 +46,18 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return getItems().stream().filter(stack -> stack.is(ItemTags.SWORDS)).map(ItemStack::copy).toList();
     }
 
+    public boolean hasMatterBlade() {
+        return getItem(0).is(MatterItems.BLADE.get()) || getItem(1).is(MatterItems.BLADE.get());
+    }
+
+    public boolean hasMatterPair() {
+        return getItem(0).is(MatterItems.BLADE.get()) && getItem(1).is(MatterItems.BLADE.get()) && getItem(2).isEmpty();
+    }
+
+    public List<ItemStack> matterBlades() {
+        return getItems().subList(0, 2).stream().map(ItemStack::copy).toList();
+    }
+
     public boolean hasHoe() {
         return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
@@ -55,7 +67,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : hasHoe() ? 1 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : hasHoe() ? 1 : hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

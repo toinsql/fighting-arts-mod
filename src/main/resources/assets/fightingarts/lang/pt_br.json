@@ -7,5 +7,16 @@
   "key.fightingarts.awaken": "Despertar estilo",
   "message.fightingarts.full_for_food": "Sua fome já está cheia.",
   "death.attack.fightingarts.enxada_follow_up": "%1$s caiu sob a enxada de %2$s",
-  "death.attack.fightingarts.enxada_periodic": "%1$s sucumbiu ao ataque de %2$s"
+  "death.attack.fightingarts.enxada_periodic": "%1$s sucumbiu ao ataque de %2$s",
+  "item.fightingarts.matter_blade": "Lâmina de Matéria",
+  "key.fightingarts.matter.form": "Selecionar Despertar de Matéria",
+  "key.fightingarts.matter.domain": "Escolhas do Domínio",
+  "fightingarts.matter.iron": "Lâminas de Ferro",
+  "fightingarts.matter.cut": "Lâminas Corta-Tudo",
+  "fightingarts.matter.matter": "Lâminas de Matéria",
+  "fightingarts.matter.choices": "%s · Inventário e efeitos",
+  "fightingarts.matter.effect.0": "Lento",
+  "fightingarts.matter.effect.1": "Fraco",
+  "fightingarts.matter.effect.2": "Brilho",
+  "fightingarts.matter.effect.3": "Escuro"
 }

@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": ["fightingarts:enxada_follow_up", "fightingarts:enxada_periodic", "fightingarts:enxada_fog"]
+  "values": [
+    "fightingarts:enxada_follow_up",
+    "fightingarts:enxada_periodic",
+    "fightingarts:enxada_fog",
+    "fightingarts:matter_pulse",
+    "fightingarts:matter_overload"
+  ]
 }

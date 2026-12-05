@@ -256,6 +256,11 @@ public final class AwakeningEffects {
     }
 
     private static void shockwave(PoseStack pose,MultiBufferSource buffers,Vec3 base,double age) {
+        shockwave(pose, buffers, base, age, SkillMesh.WIND, 0x8dffb6, 0x83c75e);
+    }
+
+    static void shockwave(PoseStack pose, MultiBufferSource buffers, Vec3 base, double age,
+                          ResourceLocation texture, int core, int edge) {
         double radius=20*Math.min(1,age/.8),fade=1-ease((age-.55)/.3);
         if(radius<.05)return;
         for(int band=0;band<2;band++) {
@@ -268,7 +273,7 @@ public final class AwakeningEffects {
                 if(hit.getType()!=HitResult.Type.MISS)p=new Vec3(p.x,hit.getLocation().y+.075+band*.17,p.z);
                 ring[i]=new SkillMesh.Knot(p,radial.scale(.17+.012*radius),i/(float)(ring.length-1),(float)(fade*.8));
             }
-            SkillMesh.ribbon(pose,buffers,SkillMesh.WIND,ring,band==0?0x8dffb6:0x83c75e);
+            SkillMesh.ribbon(pose,buffers,texture,ring,band==0 ? core : edge);
         }
     }
 

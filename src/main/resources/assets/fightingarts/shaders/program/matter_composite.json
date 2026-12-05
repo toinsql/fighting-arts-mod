@@ -1,0 +1,8 @@
+{
+  "blend": {"func": "add", "srcrgb": "one", "dstrgb": "one", "srcalpha": "zero", "dstalpha": "one"},
+  "vertex": "fightingarts:matter_screen",
+  "fragment": "fightingarts:matter_composite",
+  "attributes": ["Position"],
+  "samplers": [{"name": "DiffuseSampler"}],
+  "uniforms": []
+}

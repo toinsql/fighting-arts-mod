@@ -5,9 +5,16 @@ const [inputFile, outputDir, asset = 'santoryu'] = process.argv.slice(2);
 if (!inputFile || !outputDir || !/^[a-z_]+$/.test(asset)) throw new Error('Usage: node export-santoryu.js model.bbmodel output-dir [asset]');
 const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
 const supported = new Set(['body', 'torso', 'head', 'right_arm', 'left_arm', 'right_leg', 'left_leg', 'right_item', 'left_item', 'right_item2', 'left_item2']);
-if (asset === 'enxada') {
+const exportRig = asset === 'enxada' || asset === 'matter';
+if (exportRig) {
   supported.add('root');
+}
+if (asset === 'enxada') {
   supported.add('espada_right_item_AJUSTE');
+}
+if (asset === 'matter') {
+  supported.add('right_item_copia');
+  supported.add('left_item_copia');
 }
 const result = {};
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -34,7 +41,7 @@ for (const animation of input.animations || []) {
   let lastKeyTime = 0;
   for (const animator of Object.values(animation.animators || {})) {
     const boneName = animator.name === 'torso' ? 'body'
-      : asset === 'enxada' && animator.name === 'body' ? 'root' : animator.name;
+      : exportRig && animator.name === 'body' ? 'root' : animator.name;
     if (!supported.has(boneName)) continue;
     const channels = {};
     for (const channel of ['rotation', 'position', 'scale']) {
@@ -84,8 +91,8 @@ for (const animation of input.animations || []) {
 }
 
 fs.mkdirSync(outputDir, { recursive: true });
-fs.writeFileSync(path.join(outputDir, asset + '.json'), JSON.stringify({ format_version: '1.8.0', animations: result }, null, asset === 'enxada' ? 0 : 2));
-if (asset === 'enxada') {
+fs.writeFileSync(path.join(outputDir, asset + '.json'), JSON.stringify({ format_version: '1.8.0', animations: result }, null, exportRig ? 0 : 2));
+if (exportRig) {
   const groups = new Map(input.groups.map(group => [group.uuid, group]));
   function read(outline, parent = null) {
     return outline.flatMap(entry => {
@@ -96,11 +103,16 @@ if (asset === 'enxada') {
   }
   const rig = path.join(outputDir, '..', 'styles');
   fs.mkdirSync(rig, { recursive: true });
-  fs.writeFileSync(path.join(rig, 'enxada_rig.json'), JSON.stringify({ groups: read(input.outliner) }, null, 2));
-  const timings = Object.fromEntries(
-    ['enter_mode_simple', 'enter_mode_common', 'enter_mode_common2', 'enter_mode_full', 'exit_mode_simple', 'exit_mode',
-      'skill1']
-      .map(name => [name, result[`fa_${name}`].animation_length]));
-  fs.writeFileSync(path.join(rig, 'enxada_timing.json'), JSON.stringify(timings, null, 2) + '\n');
+  fs.writeFileSync(path.join(rig, asset + '_rig.json'), JSON.stringify({ groups: read(input.outliner) }, null, 2));
+  const transitions = ['enter_mode_simple', 'enter_mode_common', 'enter_mode_common2'];
+  if (asset === 'enxada') transitions.push('enter_mode_full', 'exit_mode_simple', 'exit_mode', 'skill1');
+  else {
+    transitions.push('exit_mode_simple', 'exit_mode', 'enter_mode_full_all_cuts', 'enter_mode_full_matter', 'skill6');
+    transitions.push(...(input.animations || [])
+      .map(animation => animation.name)
+      .filter(name => /^(hit_combo|fp_hitcombo)[123](?:_(?:inicio|meioloop|meiotorsoloop|final))?$/.test(name)));
+  }
+  const timings = Object.fromEntries(transitions.map(name => [name, result[`fa_${name}`].animation_length]));
+  fs.writeFileSync(path.join(rig, asset + '_timing.json'), JSON.stringify(timings, null, 2) + '\n');
 }
 console.log(`Exported ${Object.keys(result).length / 3} clips as ${Object.keys(result).length} full/upper/legs tracks.`);

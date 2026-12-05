@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -80,9 +81,14 @@ abstract class PlayerAttackMixin {
             "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private boolean fightingarts$confirmFallingHit(Entity target, DamageSource source, float damage,
                                                    Operation<Boolean> hurt,
+                                                   @Share("styleWeapons") LocalRef<List<ItemStack>> kit,
                                                    @Share("fallingDash") LocalBooleanRef fallingDash,
                                                    @Share("fallingHitDamage") LocalFloatRef fallingHitDamage) {
+        LivingEntity victim = kit.get() != null && target instanceof LivingEntity living ? living : null;
+        float healthBefore = victim == null ? 0 : StyleWeaponEffects.healthWithAbsorption(victim);
         boolean damaged = hurt.call(target, source, damage);
+        if (damaged && victim != null && (Object)this instanceof ServerPlayer player)
+            StyleWeaponEffects.showDamage(player, victim, healthBefore);
         if (damaged && (Object)this instanceof ServerPlayer player && StyleService.confirmHit(player, target)) {
             fallingDash.set(true);
             fallingHitDamage.set(damage);

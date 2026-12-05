@@ -33,7 +33,7 @@ A guarda verifica frente, exclui fontes sem posição, que ignoram escudo ou fle
 
 Em terceira pessoa, os combos e os golpes de queda, Investida e Fenda acompanham o ângulo vertical da mira e seu desvio lateral em relação ao tronco. A rotação entra e sai suavemente nos braços envolvidos, junto com a arma e a trilha. A varredura dos combos no servidor usa a mesma inclinação durante o golpe.
 
-`AWAKENING_REQUIRED_HITS=65` conta eventos de dano positivo em combate ativo fora do despertado. Pode subir no simples. A ativação zera a contagem. Enquanto desperto, a barra usa o tempo restante e nenhuma tecla V é mostrada. Energia, recargas e cargas vivem em NBT e snapshots. Logout pausa o saldo despertado. Comandos de operador e procedimentos estão em [Testes](TESTES-E-REGRESSOES.md).
+`AWAKENING_REQUIRED_HITS=65` conta eventos de dano positivo em combate ativo fora do despertado. Pode subir no simples. A ativação zera a contagem. Enquanto desperto, a barra usa o tempo restante e nenhuma tecla V é mostrada. Energia, recargas e cargas vivem em NBT e snapshots. Logout no Despertar ativo pausa o saldo de tempo. Durante a cinemática, retorna ao chão e devolve a barra para retomar em Comum. Comandos de operador e procedimentos estão em [Testes](TESTES-E-REGRESSOES.md).
 
 ## Relógio da entrada despertada
 

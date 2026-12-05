@@ -7,6 +7,7 @@
 | `C:\Users\toins\OneDrive\Documentos\animações\santoryu_cespada.bbmodel` | Fonte moderna salva, formato `modded_entity`, 52 clipes, 348 cubos, textura embutida 256×128. Em outra máquina, localize este nome e confirme contagem e locators com [Rig](../RIG.md). A fonte vive fora do repositório. |
 | `C:\Users\toins\OneDrive\Documentos\animações\santoryu.bbmodel` | Modelo anterior de 16 clipes e 16 elementos, textura 64×64. Identifique pelos clipes `desembainhar` e `embainhar`. Útil como referência histórica. |
 | `enxada.bbmodel` | Fonte do Akker com 50 clipes. O export gera 150 faixas, a hierarquia de grupos e durações de entrada, saída e agarre. Veja o comando em [Akker](ENXADA.md#validação-e-autoria). |
+| `laminamateria.bbmodel` | Fonte das Lâminas de Matéria com 53 clipes. O perfil `matter` gera 159 faixas, a hierarquia com `right_item_copia` e `left_item_copia` e as durações. [Matéria](MATERIA.md#animação-e-cinemáticas) |
 | [rift_dragon.bbmodel](../../tools/assets/rift_dragon.bbmodel) | Fonte Bedrock com 71 elementos e sem clipes. |
 | [rift_dragon.geo.json](../../src/main/resources/assets/fightingarts/styles/rift_dragon.geo.json) | Geometria entregue, textura 64×64, cabeça e `spine1`…`spine11`, somando 71 cubos. |
 
@@ -22,6 +23,8 @@ node .\tools\verify-assets.js
 ```
 
 Use [export-santoryu.js](../../tools/export-santoryu.js) e leia o diff antes de instalar o candidato. Código 1 no diff sinaliza diferenças. [verify-assets.js](../../tools/verify-assets.js) compara o **asset no checkout** com uma exportação temporária da fonte. Fora desta máquina, passe o caminho real como argumento, por exemplo `node .\tools\verify-assets.js $fonte`. O verificador confere também duração, nomes, máscaras, rig e PNG. Depois da troca, confira o comportamento no cliente.
+
+Para a Matéria, execute `node .\tools\export-santoryu.js $fonte $saida matter` com a sua cópia de `laminamateria.bbmodel`. Compare `matter.json` e os dois arquivos `matter_*.json` da pasta irmã `styles`. A câmera e o servidor leem o tempo exportado e somam a pausa correspondente. Durante a subida do despertar de Matéria, preserve a trajetória da cópia da espada em relação à raiz que acompanha o jogador. Os localizadores convergem para as mãos no fim do voo. O voo jogável usa o Punchy! Moves com Fluid & Foolish quando disponível.
 
 **Giro em primeira pessoa.** A auditoria encontrou diferenças históricas nos canais de `right_item` e `left_item` em `fa_fp_skill3` e `fa_fp_skill3_upper`. As duas faixas agora correspondem à fonte. A escala dos itens vem do Blockbench e o renderer omite as espadas dos punhos enquanto desenha o par no mesmo pivô central do giro. O verificador padrão compara os keyframes do Santoryu nas três faixas. Confira o resultado atual em [Evidências](EVIDENCIAS.md#revisão-do-akker).
 
@@ -57,13 +60,15 @@ Nomes abaixo são as chaves de autoria. O JSON acrescenta `fa_` e as partições
 
 A entrada do modo simples e a saída dos modos simples, comum e despertado usam a camada de locomoção das pernas em todos os estilos. Enquanto houver deslocamento, mantenha a fase atual do ciclo e aplique às pernas a passada compatível com velocidade e direção. O clipe de sacar ou embainhar continua aplicado ao tronco, aos braços e à arma. Ao parar ou voltar a andar no meio da animação, misture a pose suavemente sem reiniciar a fase. Reaproveite `AnimationRenderer.LegCycle` nos estilos com clipes próprios e conserve a passada vanilla naqueles sem modelo.
 
+Use a mesma alternância da perna da frente em salto no saque simples, em combate ativo e ao embainhar. Em água, use salto ou queda para o corpo sem apoio em terceira pessoa. Em primeira pessoa, use as animações habituais das mãos enquanto estiver na água. O estado de nado vanilla permanece bloqueado em ambas as perspectivas. Para locomoção agachada em primeira pessoa, use `fp_idle`.
+
 ### Base de pouso `fall_ground`
 
 Para estilos com clipes próprios, reutilize a detecção de pouso do Santoryu em `AnimationRenderer.updateAirMotion` ou o helper compartilhado que a encapsular. Registre o maior Y desde a decolagem, reconheça a fase descendente e compare esse maior Y com o Y do contato real com o chão. O pouso animado exige **2 blocos de queda** (com a tolerância existente de 0,001 bloco) e exclui voo criativo. A duração no ar, por si só, não qualifica um pouso. Caminhar no plano, subir um degrau ou aterrissar de um salto normal no mesmo nível não ativa esses clipes.
 
 Use `fall_ground` parado e `fall_ground_walk_transition` quando houver deslocamento horizontal na chegada ou retomada de caminhada. Preserve o blend entre as fontes e a continuidade da passada. Se o jogador voltar a saltar imediatamente, conserve a pose aérea conforme a janela de re-pulo do Santoryu. A [confirmação de pouso do Leap](COMBATE-E-MOVIMENTO.md#leap-balístico-e-suas-interrupções) é um caminho explícito da habilidade e continua separada do gatilho da queda normal.
 
-Em FP, siga o fluxo normal de pose da mão. `fall_ground` e `fall_ground_walk_transition` pertencem à terceira pessoa e não devem ser adaptados para braço, mão ou arma em FP, mesmo quando o modelo não tiver clipe específico. Separe o balanço habitual da câmera e a recuperação da pose aérea da animação de pouso. Use os clipes do modelo fornecido para o estilo atual. Sem modelo, use as animações vanilla.
+Use a oscilação de câmera do Santoryu nos três estilos. Em FP, siga o fluxo normal de pose da mão. `fall_ground` e `fall_ground_walk_transition` pertencem à terceira pessoa e não devem ser adaptados para braço, mão ou arma em FP, mesmo quando o modelo não tiver clipe específico. Separe o balanço habitual da câmera e a recuperação da pose aérea da animação de pouso. Use os clipes do modelo fornecido para o estilo atual. Sem modelo, use as animações vanilla.
 
 ## Revisão de quadros em jogo
 

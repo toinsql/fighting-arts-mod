@@ -15,10 +15,11 @@ public final class StyleClient {
  private static final Minecraft MC=Minecraft.getInstance();
  private static final KeyMapping TOGGLE=new KeyMapping("key.fightingarts.toggle",GLFW.GLFW_KEY_X,"Fighting Arts");
  private static final KeyMapping AWAKEN=new KeyMapping("key.fightingarts.awaken",GLFW.GLFW_KEY_V,"Fighting Arts");
+ static net.minecraft.network.chat.Component awakeningKey() { return AWAKEN.getTranslatedKeyMessage(); }
  private static EntryCamera entryCamera;
  private static double entryImpactTick = Long.MIN_VALUE;
  public static void install(IEventBus bus){
-  try {Class<?> api=Class.forName("punchymoves.api.client.AnimationIntent"),kind=Class.forName("punchymoves.api.client.AnimationIntent$Kind");java.util.function.Function<Object,Object> reader=p->{StyleState s=AnimationRenderer.STATES.get(((net.minecraft.world.entity.Entity)p).getUUID());String name=s!=null&&!s.phase().equals("OFF")?"SPECIAL_ACTION":"UNSPECIFIED";for(Object k:kind.getEnumConstants())if(k.toString().equals(name))return k;return null;};api.getMethod("register",java.util.function.Function.class).invoke(null,reader);}catch(ReflectiveOperationException ignored){}
+  installAnimationIntent();
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(TOGGLE));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(AWAKEN));
   bus.addListener(SwordLayer::register);
@@ -27,6 +28,7 @@ public final class StyleClient {
   SkillHud.install();
   AwakeningAtmosphere.install();
   EnxadaClient.install(bus);
+  MatterClient.install(bus);
   StyleNetwork.clientJumpReceiver=AnimationRenderer::remoteJump;
   CombatRestrictions.clientAttackMode=player->{
    var state=AnimationRenderer.STATES.get(player.getUUID());
@@ -43,19 +45,23 @@ public final class StyleClient {
   StyleNetwork.clientReceiver=s-> {
    StyleState old=AnimationRenderer.STATES.put(s.playerId(),s);
    EnxadaCinematic.observe(s);
+   MatterCinematic.observe(s);
    if (s.style() == StyleId.SANTORYU && MC.level != null && MC.level.getPlayerByUUID(s.playerId()) instanceof net.minecraft.client.player.AbstractClientPlayer player)
     AnimationRenderer.entryStateChanged(player, old, s);
    AnimationRenderer.recordAttack(old,s);
    DefenseClient.stateChanged(s);
    WorldEffects.stateChanged(s);
+   MatterClient.styleChanged(old, s);
    if (MC.player != null && s.playerId().equals(MC.player.getUUID())) {
     if (s.style() == StyleId.SANTORYU && MC.options.getCameraType().isFirstPerson()) AnimationRenderer.recordFirstPersonAttack(MC.player, old, s);
     AttackHotbar.stateChanged(old, s);
-    if (s.phase().equals(StyleService.AWAKENING) || s.phase().equals("DRAWING") || s.phase().equals("UPGRADING")) {
+    if (isCinematic()) {
      startEntryCamera();
      if (s.phase().equals(StyleService.AWAKENING)) entryImpactTick = Long.MIN_VALUE;
      else if (s.style() == StyleId.ENXADA)
       entryImpactTick = s.phaseStart() + EnxadaAnimationTiming.seconds(EnxadaAnimationTiming.transition(s.phase(), s.mode())) * 20;
+     else if (s.style() == StyleId.MATERIA)
+      entryImpactTick = s.phaseStart() + MatterAnimationTiming.cinematicCatch(s.phase(), false) * 20;
      else entryImpactTick = s.phaseStart() + StyleService.DRAW_TICKS;
     } else {
      restore();
@@ -77,7 +83,7 @@ public final class StyleClient {
   });
   NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e)->{
    if (MC.player!=null && SantoryuSkills.stunned(MC.player)) {e.setSwingHand(false);e.setCanceled(true);return;}
-   if(!e.isAttack())return;
+   if(!e.isAttack() || MatterClient.equipped())return;
    if(SkillHud.sightActive() || DefenseClient.localGuarding()){e.setSwingHand(false);e.setCanceled(true);return;}
    boolean leapHit=SkillHud.local()!=null && SkillHud.local().skill()==4 && MC.player!=null && !MC.player.onGround();
    if(SkillHud.local()!=null && SkillHud.local().skill()!=0 && !leapHit){e.setSwingHand(false);e.setCanceled(true);return;}
@@ -89,6 +95,23 @@ public final class StyleClient {
    if(s!=null&&StyleService.isAttackLocked(s.phase(),s.combo(),age)){e.setSwingHand(false);e.setCanceled(true);return;}
    if(s!=null&&s.phase().equals("ACTIVE")&&MC.hitResult!=null&&MC.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.MISS) StyleNetwork.requestAttack(false);
   });
+ }
+
+ private static void installAnimationIntent() {
+  try {
+   Class<?> api = Class.forName("punchymoves.api.client.AnimationIntent");
+   Class<?> kind = Class.forName("punchymoves.api.client.AnimationIntent$Kind");
+   java.util.function.Function<Object,Object> reader = object -> {
+    var player = (net.minecraft.client.player.AbstractClientPlayer)object;
+    var state = AnimationRenderer.STATES.get(player.getUUID());
+    String intent = state == null || state.phase().equals("OFF")
+            || state.style() == StyleId.MATERIA && MatterPunchy.usesFlight(player)
+            ? "UNSPECIFIED" : "SPECIAL_ACTION";
+    for (Object candidate : kind.getEnumConstants()) if (candidate.toString().equals(intent)) return candidate;
+    return null;
+   };
+   api.getMethod("register", java.util.function.Function.class).invoke(null, reader);
+  } catch (ReflectiveOperationException ignored) {}
  }
  public static boolean hasFallingAttack() {
   StyleState state = local();
@@ -123,10 +146,12 @@ public final class StyleClient {
 
  public static void handleCombatKeys() {
   if (MC.player == null || MC.player.isSpectator()) return;
+  MatterClient.globalKeys();
   boolean active = attackMode();
   if (active) {
    DefenseClient.tick();
-   if (EnxadaClient.equipped()) EnxadaClient.keys();
+   if (MatterClient.equipped()) MatterClient.keys();
+   else if (EnxadaClient.equipped()) EnxadaClient.keys();
    else SkillHud.keys();
    discardClicks(MC.options.keyDrop);
    discardClicks(MC.options.keyPickItem);
@@ -153,13 +178,24 @@ public final class StyleClient {
  }
 
  public static boolean isCinematic() {
+  return isCinematic(MC.getTimer().getGameTimeDeltaPartialTick(false));
+ }
+
+ private static boolean isCinematic(float partial) {
   StyleState state = local();
   return MC.level != null && state != null && (state.phase().equals(StyleService.AWAKENING)
-          || state.phase().equals("DRAWING") || state.phase().equals("UPGRADING"));
+          || state.phase().equals("DRAWING") || state.phase().equals("UPGRADING"))
+          && (state.style() != StyleId.MATERIA || MatterAnimation.age(MC.player, state, partial)
+          < MatterAnimationTiming.phaseSeconds(state.phase(), state.mode(), MatterAnimation.matter(MC.player)));
+ }
+
+ public static void updateRenderCamera(float partial) {
+  if (entryCamera != null && local() != null && local().style() == StyleId.MATERIA && !isCinematic(partial))
+   restore();
  }
 
  private static void lockMovement(MovementInputUpdateEvent event) {
-  if (event.getEntity() == MC.player && EnxadaClient.movement(event)) return;
+  if (event.getEntity() == MC.player && (MatterClient.movement(event) || EnxadaClient.movement(event))) return;
   if(event.getEntity()==MC.player && SkillHud.autoRunning()){
    var input=event.getInput();
    input.up=true;input.down=input.left=input.right=input.jumping=input.shiftKeyDown=false;
@@ -204,12 +240,15 @@ public final class StyleClient {
  }
 
  public static double[] camera(float partialTick) {
-  if (!isCinematic() || entryCamera == null || MC.getCameraEntity() != MC.player) return null;
+  if (!isCinematic(partialTick) || entryCamera == null || MC.getCameraEntity() != MC.player) return null;
   double elapsed = MC.level.getGameTime() - local().phaseStart() + (double)partialTick;
   if (local().phase().equals(StyleService.AWAKENING)) {
-   double[] pose = local().style() == StyleId.ENXADA
-           ? EnxadaCinematic.camera(entryCamera.heading, MC.player.getPosition(partialTick), EnxadaAwakening.seconds(elapsed))
-           : AwakeningEffects.camera(entryCamera.heading, MC.player.getPosition(partialTick), elapsed / 20);
+   Vec3 feet = MC.player.getPosition(partialTick);
+   double[] pose = switch (local().style()) {
+    case ENXADA -> EnxadaCinematic.camera(entryCamera.heading, feet, EnxadaAwakening.seconds(elapsed));
+    case MATERIA -> MatterCinematic.camera(entryCamera.heading, feet, MatterAnimation.matter(MC.player), elapsed / 20);
+    default -> AwakeningEffects.camera(entryCamera.heading, feet, elapsed / 20);
+   };
    Vec3 target = MC.player.getPosition(partialTick).add(0,1.1,0);
    var hit = MC.level.clip(new net.minecraft.world.level.ClipContext(target, new Vec3(pose[0],pose[1],pose[2]),
            net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,MC.player));
@@ -219,11 +258,21 @@ public final class StyleClient {
    }
    return pose;
   }
-  double length = local().style() == StyleId.ENXADA
-          ? EnxadaAnimationTiming.seconds(EnxadaAnimationTiming.transition(local().phase(), local().mode())) * 20
-          : StyleService.DRAW_TICKS;
-  double toss = local().style() == StyleId.ENXADA && local().phase().equals("DRAWING")
-          ? EnxadaAnimation.commonTossFraming(elapsed / 20) : 0;
+  double length = switch (local().style()) {
+   case ENXADA -> EnxadaAnimationTiming.seconds(EnxadaAnimationTiming.transition(local().phase(), local().mode())) * 20;
+   case MATERIA -> MatterAnimationTiming.seconds(MatterAnimationTiming.clip(local().phase(), local().mode(), false)) * 20;
+   default -> StyleService.DRAW_TICKS;
+  };
+  boolean upgrading = local().phase().equals("UPGRADING");
+  double toss = local().style() == StyleId.ENXADA && (local().phase().equals("DRAWING") || upgrading)
+          ? EnxadaAnimation.commonTossFraming(elapsed / 20, upgrading) : 0;
+  if (local().style() == StyleId.MATERIA) {
+   double age = elapsed / 20;
+   double launch = local().phase().equals("UPGRADING") ? MatterAnimationTiming.UPGRADE_THROW : MatterAnimationTiming.COMMON_THROW;
+   double catchAt = local().phase().equals("UPGRADING") ? MatterAnimationTiming.UPGRADE_CATCH : MatterAnimationTiming.COMMON_CATCH;
+   toss = MatterAnimationTiming.ease((age - launch + .17) / .35)
+           * (1 - MatterAnimationTiming.ease((age - catchAt + .18) / .46));
+  }
   return entryCamera.pose(elapsed, MC.player.getPosition(partialTick), length, toss);
  }
 
@@ -279,8 +328,9 @@ public final class StyleClient {
  }
  private static void hud(RenderGuiEvent.Post e){
   if(MC.level==null)return;
-  boolean draw=isCinematic();
   float partialTick = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+  boolean draw=isCinematic(partialTick);
+  if (MatterClient.equipped() && !draw) return;
   double impactAge=entryImpactAge(partialTick);
   boolean showTitle=impactAge>=0&&impactAge<35;
   if(!draw&&!showTitle)return;
@@ -291,6 +341,10 @@ public final class StyleClient {
    int barHeight = (int) Math.round(h * .1 * AttackHotbar.ease(age / AttackHotbar.SLIDE_TICKS));
    g.fill(0, 0, w, barHeight, 0xff000000);
    g.fill(0, h - barHeight, w, h, 0xff000000);
+  }
+  if (MatterClient.equipped()) {
+   MatterCinematic.title(g, local(), partialTick);
+   return;
   }
   if(showTitle){
    float alpha=(float)Math.clamp((35-impactAge)/10,0,1);

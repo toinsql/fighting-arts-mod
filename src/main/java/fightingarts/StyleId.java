@@ -2,7 +2,8 @@ package fightingarts;
 
 public enum StyleId {
     SANTORYU("santoryu"),
-    ENXADA("enxada");
+    ENXADA("enxada"),
+    MATERIA("materia");
 
     private final String id;
 

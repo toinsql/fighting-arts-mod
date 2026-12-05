@@ -1,5 +1,10 @@
 package fightingarts.client;
 public final class GeometryCheck {
+    public static void checkWaterPose(net.minecraft.world.entity.player.Player player) {
+        if (AnimationRenderer.usesAirPose(player, true) || !AnimationRenderer.usesAirPose(player, false))
+            throw new AssertionError("FA-SHARED-BASE FAIL submerged air poses must be limited to third person");
+    }
+
     public static void checkGuardMouth() {
         var mc=net.minecraft.client.Minecraft.getInstance();
         var bones=java.util.Map.of("right_item2",new float[]{7,11,13},"head",new float[]{2,4,6},

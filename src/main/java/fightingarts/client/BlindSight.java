@@ -69,6 +69,7 @@ final class BlindSight {
     static float symbolOpacity(double now){return (float)progress(now,15);}
     static void toggleDamageReadout(){rawDamage=!rawDamage;}
     private static ShaderInstance program, bodyMask;
+    static ShaderInstance silhouetteShader() { return bodyMask; }
     private static TextureTarget scene,bodies,letters,hudBackdrop,contours;
     private static final SightMaterials materials=new SightMaterials();
     private static final List<LivingEntity> visible=new ArrayList<>();

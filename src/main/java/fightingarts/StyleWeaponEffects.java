@@ -52,11 +52,22 @@ public final class StyleWeaponEffects {
         }
     }
 
+    public static float healthWithAbsorption(LivingEntity target) {
+        return target.getHealth() + target.getAbsorptionAmount();
+    }
+
+    public static void showDamage(ServerPlayer player, LivingEntity target, float healthBefore) {
+        float amount = healthBefore - healthWithAbsorption(target);
+        if (amount > 0) StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(), amount);
+    }
+
     static boolean hurt(ServerPlayer player, LivingEntity target, DamageSource original, float base, List<ItemStack> weapons) {
-        if (weapons.isEmpty()) return target.hurt(original, base);
-        DamageSource source = source(original, weapons);
+        float healthBefore = healthWithAbsorption(target);
+        DamageSource source = weapons.isEmpty() ? original : source(original, weapons);
         ServerLevel level = player.serverLevel();
         if (!target.hurt(source, damage(level, weapons, target, source, base))) return false;
+        showDamage(player, target, healthBefore);
+        if (weapons.isEmpty()) return true;
         if (!source.is(DamageTypeTags.NO_KNOCKBACK)) {
             float force = knockback(level, weapons, target, source);
             if (force > 0) {

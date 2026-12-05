@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["NIN", "DID", " S "],
+  "key": {
+    "N": {"item": "minecraft:nether_star"},
+    "I": {"item": "minecraft:iron_ingot"},
+    "D": {"item": "minecraft:dirt"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"id": "fightingarts:matter_blade", "count": 1}
+}

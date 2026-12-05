@@ -84,7 +84,7 @@ final class EnxadaCheck {
     private static double jumpFloor;
     private static float previousLead;
     private static int walkingExitMask;
-    private static boolean simpleDrawChecked, simpleExitChecked, tossChecked;
+    private static boolean simpleDrawChecked, simpleExitChecked, tossChecked, upgradeTossChecked;
     private static volatile boolean footfallsChecked;
     private static int footfallWalk, footfallIdle;
     private static boolean footfallRight, footfallLeft, footfallSlab, footfallAir;
@@ -260,8 +260,16 @@ final class EnxadaCheck {
             case 24 -> MC.player.setXRot(21);
             case 10 -> {
                 if (state != null && state.phase().equals("UPGRADING")) {
+                    long age = MC.level.getGameTime() - state.phaseStart();
+                    if (!upgradeTossChecked && age >= 41 && age <= 44) {
+                        checkToss();
+                        require(StyleClient.isCinematic() && awakeningCameraDistance() > 5.5,
+                                "the upgrade camera frames the airborne hoe");
+                        upgradeTossChecked = true;
+                        capture = "akker-upgrade-enxada-no-ar";
+                    }
                     int impact = EnxadaAnimationTiming.ticks("enter_mode_common2");
-                    if (!bloomCaptured && MC.level.getGameTime() - state.phaseStart() >= impact + 12) {
+                    if (!bloomCaptured && age >= impact + 12) {
                         require(StyleClient.isCinematic() && !MC.options.getCameraType().isFirstPerson(),
                                 "common upgrade keeps the camera for the appearance of the flowers");
                         bloomCaptured = true;
@@ -369,7 +377,8 @@ final class EnxadaCheck {
                 if (state == null || !state.phase().equals("OFF")) return;
                 require(!StyleClient.attackMode(), "client leaves combat after removing the hoe");
                 require(walkingExitMask == 7, "all three exit animations keep their walking legs");
-                require(simpleDrawChecked && simpleExitChecked && tossChecked, "captured both first-person handoffs and the toss");
+                require(simpleDrawChecked && simpleExitChecked && tossChecked && upgradeTossChecked,
+                        "captured the two first-person handoffs and both common tosses");
                 System.out.println("FA-REVIEW PASS Enxada equipment, inputs, resources, combo, skills, collisions and cancellation");
                 stage = 38;
                 MC.stop();
@@ -553,17 +562,21 @@ final class EnxadaCheck {
     private static void checkToss() {
         try {
             var renderer = Class.forName("fightingarts.client.EnxadaAnimation");
-            var offset = renderer.getDeclaredMethod("commonTossOffset", double.class);
+            var offset = renderer.getDeclaredMethod("commonTossOffset", double.class, boolean.class);
             offset.setAccessible(true);
-            require(((Vec3)offset.invoke(null, 2.12)).equals(Vec3.ZERO)
-                            && ((Vec3)offset.invoke(null, 2.13)).length() > .3
-                            && ((Vec3)offset.invoke(null, 2.50)).y > 2
-                            && ((Vec3)offset.invoke(null, 2.834)).equals(Vec3.ZERO),
+            require(((Vec3)offset.invoke(null, 2.12, false)).equals(Vec3.ZERO)
+                            && ((Vec3)offset.invoke(null, 2.13, false)).length() > .3
+                            && ((Vec3)offset.invoke(null, 2.50, false)).y > 2
+                            && ((Vec3)offset.invoke(null, 2.834, false)).equals(Vec3.ZERO),
                     "the common draw releases, lifts and catches the hoe on the authored clock");
+            require(((Vec3)offset.invoke(null, 1.70, true)).equals(Vec3.ZERO)
+                            && ((Vec3)offset.invoke(null, 2.08, true)).y > 2
+                            && ((Vec3)offset.invoke(null, 2.42, true)).equals(Vec3.ZERO),
+                    "the simple-to-common upgrade releases and catches the hoe on its own clip");
             var clip = Class.forName("fightingarts.client.AnimationRenderer$Clip");
-            var fallback = renderer.getDeclaredMethod("commonTossOffset", double.class, clip);
+            var fallback = renderer.getDeclaredMethod("commonTossOffset", double.class, clip, boolean.class);
             fallback.setAccessible(true);
-            require(((Vec3)fallback.invoke(null, 2.50, null)).y > 2,
+            require(((Vec3)fallback.invoke(null, 2.50, null, false)).y > 2,
                     "the toss still lifts the hoe if the item track is missing");
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException(exception);

@@ -14,7 +14,8 @@ abstract class PunchyArmRendererMixin {
     @Inject(method = "renderFirstPerson", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void fightingarts$hidePunchyHands(CallbackInfo ci) {
         float partialTick = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        if (fightingarts.client.EnxadaClient.mainHandOnly()
+        if (fightingarts.client.MatterClient.hands() || fightingarts.client.MatterClient.domainTargetView()
+                || fightingarts.client.EnxadaClient.mainHandOnly()
                 || FirstPersonStyleRenderer.ownsHands() && !FirstPersonStyleRenderer.loweringVanillaHand(partialTick)) ci.cancel();
     }
 }

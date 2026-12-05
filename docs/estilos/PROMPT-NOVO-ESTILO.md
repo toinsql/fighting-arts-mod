@@ -33,6 +33,9 @@ Os caminhos abaixo partem da raiz do repositório. Leia cada arquivo da primeira
 
 ## Regras de integração
 
+- Aplique as [regras comuns de jogo](BASE-COMPARTILHADA.md#regras-comuns-de-jogo) desde a primeira versão jogável. Rode a [matriz de paridade](TESTES-E-REGRESSOES.md#paridade-entre-estilos) junto dos testes da ficha.
+
+
 - Reutilize o código compartilhado. Dê ao novo estilo uma identidade própria e preserve os estilos e mundos salvos existentes.
 - Trate os campos em branco ou marcados como `base` como herança da base, quando houver uma regra compartilhada. Para decisões pequenas e reversíveis sem padrão, prossiga e registre a escolha. Pergunte se uma lacuna mudar a mecânica central.
 

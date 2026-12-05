@@ -57,6 +57,8 @@ final class AttackHotbar {
     static void render(RenderGuiLayerEvent.Pre event) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.player.isSpectator()) return;
+        double now = mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (MatterClient.domainBlack(now) >= 1 || MatterClient.domainTargetView()) return;
         boolean hotbar = event.getName().equals(VanillaGuiLayers.HOTBAR);
         boolean itemName = event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME);
         boolean statusLayer = STATUS_LAYERS.contains(event.getName());
@@ -64,7 +66,6 @@ final class AttackHotbar {
 
         StyleState state = StyleClient.local();
         String phase = state == null ? "OFF" : state.phase();
-        double now = mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double offset = offset(state, now);
         boolean off = phase.equals("OFF");
         if (off && offset == 0) return;
@@ -73,11 +74,12 @@ final class AttackHotbar {
 
         var graphics = event.getGuiGraphics();
         if (statusLayer || hotbar && vanillaHotbar || itemName && off) {
-            if (offset == 0) return;
+            double layerOffset = statusLayer && MatterClient.hotbarEye(state) ? offset - 7 : offset;
+            if (layerOffset == 0) return;
             event.setCanceled(true);
             if (offset >= SLIDE_DISTANCE) return;
             graphics.pose().pushPose();
-            graphics.pose().translate(0, offset, 0);
+            graphics.pose().translate(0, layerOffset, 0);
             try {
                 event.getLayer().render(graphics, event.getPartialTick());
             } finally {
@@ -91,6 +93,11 @@ final class AttackHotbar {
         int y = graphics.guiHeight() - 20;
         graphics.pose().pushPose();
         graphics.pose().translate(0, offset, 0);
+        if (state.style() == StyleId.MATERIA) {
+            MatterClient.hotbar(graphics, state, x, y, now);
+            graphics.pose().popPose();
+            return;
+        }
         if (state.style() == StyleId.ENXADA) {
             EnxadaClient.hotbar(graphics, state, x, y, now);
             graphics.pose().popPose();

@@ -45,7 +45,7 @@ Envie `WAVE`/`WAVE_IMPACT` por ID a jogadores a até 64 blocos da origem do segm
 
 ## Upgrade, Visão e física vanilla
 
-Use a [tabela de fases](ARQUITETURA.md#fases-e-física) como contrato. `UPGRADING` e a preparação da Visão bloqueiam controles sem ancorar. Teste soltar X na queda, abrir a skill 6 acima do chão e conferir posição, `onGround`, distância de queda e retomada, além da pose. Uma entrada no solo mantém a pose da entrada. Um pouso real pode selecionar as animações de queda. `AWAKENING` usa âncora porque só começa no chão. `DRAWING` escolhe um caminho aéreo próprio. Em água, sprint não deve entrar em nado, mas pulo, afundar com agachar e leap permanecem possíveis.
+Use a [tabela de fases](ARQUITETURA.md#fases-e-física) como contrato. `UPGRADING` usa a mesma física da entrada direta. Zere a velocidade horizontal e preserve Y, gravidade e colisão. A preparação da Visão também bloqueia controles sem ancorar. Teste soltar X na queda, abrir a skill 6 acima do chão e conferir posição, `onGround`, distância de queda e retomada, além da pose. Uma entrada no solo mantém a pose da entrada. Um pouso real pode selecionar as animações de queda. `AWAKENING` usa âncora porque só começa no chão. `DRAWING` escolhe um caminho aéreo próprio. Em água, sprint não deve entrar em nado, mas pulo, afundar com agachar e leap permanecem possíveis.
 
 ## Fenda de superfície, stun e eco
 

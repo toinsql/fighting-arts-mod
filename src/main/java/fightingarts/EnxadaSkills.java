@@ -249,11 +249,8 @@ public final class EnxadaSkills {
     }
 
     private static boolean available(ServerPlayer player, StyleState style) {
-        return style != null && style.style() == StyleId.ENXADA && style.phase().equals("ACTIVE")
-                && StyleService.validKit(player, StyleId.ENXADA) && player.getOffhandItem().isEmpty()
-                && player.isAlive() && !player.isSpectator() && !player.isPassenger()
-                && !player.getAbilities().flying && !player.isFallFlying() && !SantoryuSkills.stunned(player)
-                && !restrained(player);
+        return style != null && StyleService.canAct(player, StyleId.ENXADA)
+                && !player.getAbilities().flying && !player.isFallFlying();
     }
 
     public static double movementMultiplier(int action, StyleMode mode) {
@@ -1079,11 +1076,7 @@ public final class EnxadaSkills {
         DamageSource source = override == null ? player.damageSources().playerAttack(player)
                 : new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                         .getHolderOrThrow(override), player);
-        float before = target.getHealth() + target.getAbsorptionAmount();
-        if (!SantoryuSkills.enxadaHit(player, target, source, amount, skill, weapons)) return false;
-        float damage = before - target.getHealth() - target.getAbsorptionAmount();
-        if (damage > 0) StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(), damage);
-        return true;
+        return SantoryuSkills.hitWithWeapon(player, target, source, amount, skill, weapons);
     }
 
     private static void strike(ServerPlayer player, double range, double cos, float damage, List<ItemStack> weapons) {
@@ -1192,6 +1185,7 @@ public final class EnxadaSkills {
     }
 
     private static void freezeAt(LivingEntity target, Vec3 destination) {
+        if (restrained(target)) target.stopUsingItem();
         target.setDeltaMovement(Vec3.ZERO);
         target.fallDistance = 0;
         if (target.position().distanceToSqr(destination) < .0004) return;

@@ -41,8 +41,10 @@ public final class DefenseClient {
         long now = level.getGameTime();
         boolean held = MC.screen == null && !BlindSight.active() && MC.options.keyUse.isDown() && state != null && state.phase().equals("ACTIVE")
                 && MC.player.isAlive() && !MC.player.isSpectator() && MC.player.getOffhandItem().isEmpty()
-                && !SantoryuSkills.stunned(MC.player) && (SkillHud.local() == null || SkillHud.local().skill() == 0)
-                && !StyleService.isAttackLocked(state.phase(), state.combo(), now - state.comboStart());
+                && !SantoryuSkills.stunned(MC.player) && (state.style() == fightingarts.StyleId.MATERIA
+                        ? MatterClient.local() != null && MatterClient.local().availableHands() != 0
+                        : (SkillHud.local() == null || SkillHud.local().skill() == 0)
+                                && !StyleService.isAttackLocked(state.phase(), state.combo(), now - state.comboStart()));
         if (held != sentHeld) {
             sentHeld = held;
             StyleNetwork.requestGuard(held);

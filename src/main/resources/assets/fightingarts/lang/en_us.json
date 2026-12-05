@@ -7,5 +7,16 @@
   "key.fightingarts.awaken": "Awaken style",
   "message.fightingarts.full_for_food": "Your hunger bar is already full.",
   "death.attack.fightingarts.enxada_follow_up": "%1$s fell to %2$s's hoe",
-  "death.attack.fightingarts.enxada_periodic": "%1$s succumbed to %2$s's attack"
+  "death.attack.fightingarts.enxada_periodic": "%1$s succumbed to %2$s's attack",
+  "item.fightingarts.matter_blade": "Matter Blade",
+  "key.fightingarts.matter.form": "Select Matter Awakening",
+  "key.fightingarts.matter.domain": "Domain Choices",
+  "fightingarts.matter.iron": "Iron Blades",
+  "fightingarts.matter.cut": "All-Cutting Blades",
+  "fightingarts.matter.matter": "Matter Blades",
+  "fightingarts.matter.choices": "%s · Inventory and effects",
+  "fightingarts.matter.effect.0": "Slow",
+  "fightingarts.matter.effect.1": "Weak",
+  "fightingarts.matter.effect.2": "Glow",
+  "fightingarts.matter.effect.3": "Dark"
 }

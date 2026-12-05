@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["fightingarts:enxada_periodic"]
+  "values": [
+    "fightingarts:enxada_periodic",
+    "fightingarts:matter_overload"
+  ]
 }
