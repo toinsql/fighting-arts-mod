@@ -39,9 +39,7 @@ public final class MatterTargeting {
     }
 
     private static boolean valid(Player player, LivingEntity entity) {
-        if (player instanceof ServerPlayer server) return SantoryuSkills.validTarget(server, entity)
-                && !MatterDomain.restricted(entity);
-        return entity != player && entity.isAlive() && !entity.isSpectator() && entity.isAttackable()
-                && !player.isAlliedTo(entity) && (!(entity instanceof Player other) || player.canHarmPlayer(other));
+        return CombatTargets.valid(player, entity)
+                && (!(player instanceof ServerPlayer) || !MatterDomain.restricted(entity));
     }
 }

@@ -24,6 +24,7 @@ public final class MatterNetwork {
             CHAIN_GRAB = 13, CHAIN_MOVE = 14, REEL_PRESS = 15;
     public static final int MATTER_AWAKENED_TICKS = 3000;
     static final int PREVIEW_BLOCKS = 1024;
+    static final int EFFECT_RADIUS = 64;
     public static final int SPIN_HELD = 1, CLIMB = 2, DESCEND = 4, RELEASE = 8, RELEASE_PREDICTED = 16;
     public static final int SELECTED = 1, MATTER = 2, ANGEL = 4, FLYING = 16, DOMAIN = 32, MARK = 64;
     public static final int LOCKED = 128, RECALL = 256, ANGEL_SILENT = 512, ANGEL_PREPARING = 1024;
@@ -92,7 +93,7 @@ public final class MatterNetwork {
     }
 
     static void effect(ServerPlayer owner, Visual visual, Vec3 point, Vec3 end, int duration, float size) {
-        PacketDistributor.sendToPlayersNear(owner.serverLevel(), null, point.x, point.y, point.z, 64,
+        PacketDistributor.sendToPlayersNear(owner.serverLevel(), null, point.x, point.y, point.z, EFFECT_RADIUS,
                 new Effect(visual, owner.getId(), owner.level().getGameTime(), duration, point, end, size));
     }
 

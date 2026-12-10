@@ -1,0 +1,9 @@
+{
+  "shared": ["NextStyleCheck", "SharedBaseCheck", "DeathMessageCheck", "CombatFeedbackCheck"],
+  "styles": {
+    "santoryu": ["VisualCheck", "AwakenedSkillsCheck", "CombatContinuityCheck"],
+    "enxada": ["EnxadaCheck"],
+    "materia": ["MatterCheck"]
+  },
+  "extended": ["AwakeningCheck", "DefenseCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
+}

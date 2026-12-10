@@ -1,3 +1,3 @@
 # Fixtures de execução do Fighting Arts
 
-Consulte [Testes e regressões](../../docs/estilos/TESTES-E-REGRESSOES.md) para os comandos, requisitos do mundo, fixtures aceitas, logs e marcadores do runner. As [evidências da auditoria](../../docs/estilos/EVIDENCIAS.md) registram as execuções e as limitações de cobertura.
+Rode a [suíte](../../docs/estilos/TESTES-E-REGRESSOES.md#executar) para obter o relatório e as cópias descartáveis do mundo. O [manifesto](style-suites.json) liga cada estilo a suas fixtures. Siga [NextStyleCheck](NextStyleCheck.java) para uma técnica temporária ou acrescente as assertivas ao cenário existente. Use uma classe `*Check.java` com método estático `install()`, marcador `FA-REVIEW PASS` e encerramento pelo cliente após concluir. [Evidências](../../docs/estilos/EVIDENCIAS.md) registra as execuções e suas limitações.

@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class AwakenedSkillsCheck {
     private static int tick, bolts;
-    private static final java.util.Set<String> captures = new java.util.HashSet<>();
+    private static final java.util.Set<String> captures = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static Cow wave, distantWave, behindWaveWall, echo, storm;
     private static boolean stepped;
     private static Cow repeatTarget,aimedSlash;
@@ -21,7 +21,8 @@ final class AwakenedSkillsCheck {
     private static net.minecraft.world.entity.LivingEntity reinforcedPassive,reinforcedAttacker,glassCannon,twoHits,threeHits;
     private static double normalSpeed;
     private static long releaseSightAt, rushStepDeadline;
-    private static volatile boolean clientSightChecked;
+    private static volatile int sightInputStep;
+    private static int sightInputTick;
     private static float initialEcho, beforeBolts;
     private static final BlockPos WALL = new BlockPos(210,101,-288);
     private static final BlockPos BESIDE_CUT = new BlockPos(212,101,-288);
@@ -77,6 +78,19 @@ final class AwakenedSkillsCheck {
             mc.options.renderDistance().set(6);
             mc.options.simulationDistance().set(5);
             if (mc.player != null && mc.screen != null) mc.setScreen(null);
+            if (mc.player == null) return;
+            int heldTicks = mc.player.tickCount - sightInputTick;
+            if (sightInputStep == 1 && heldTicks >= 9) {
+                require(rawReadout(), "right click changes to raw damage and holding does not repeat the toggle");
+                var use = mc.options.keyUse;
+                use.setDown(false);
+                net.minecraft.client.KeyMapping.click(use.getKey());
+                sightInputTick = mc.player.tickCount;
+                sightInputStep = 2;
+            } else if (sightInputStep == 2 && heldTicks >= 3) {
+                require(!rawReadout(), "second right click restores after-defense damage");
+                sightInputStep = 3;
+            }
         });
     }
 
@@ -155,15 +169,23 @@ final class AwakenedSkillsCheck {
             for (StyleId style : StyleId.values()) {
                 states.put(remote.getUUID(),new StyleState(remote.getUUID(),"ACTIVE",now,0,now,swords,-1,-1,
                         false,StyleMode.AWAKENED,-1,style));
-                Class<?> animator = style == StyleId.SANTORYU ? fightingarts.client.AnimationRenderer.class
-                        : Class.forName("fightingarts.client.EnxadaAnimation");
-                var field=animator.getDeclaredField("LEG_CYCLES");
+                Class<?> animator = Class.forName("fightingarts.client." + switch (style) {
+                    case SANTORYU -> "AnimationRenderer";
+                    case ENXADA -> "EnxadaAnimation";
+                    case MATERIA -> "MatterAnimation";
+                });
+                var field = animator.getDeclaredField(style == StyleId.MATERIA ? "ACTORS" : "LEG_CYCLES");
                 field.setAccessible(true);
                 var cycles=(java.util.Map<?,?>)field.get(null);
                 for(int jump=0;jump<2;jump++){
                     StyleNetwork.clientJumpReceiver.accept(new StyleNetwork.AirJump(remote.getUUID(),now,jump==0,.42f));
                     fightingarts.client.AnimationRenderer.apply(renderer.getModel(),remote,.1f+jump*.3f);
                     var legs=cycles.get(remote);
+                    if (style == StyleId.MATERIA) {
+                        var actorLegs = legs.getClass().getDeclaredField("legs");
+                        actorLegs.setAccessible(true);
+                        legs = actorLegs.get(legs);
+                    }
                     var leading=legs.getClass().getDeclaredField("targetPhase");
                     leading.setAccessible(true);
                     double phase=leading.getDouble(legs);
@@ -405,28 +427,25 @@ final class AwakenedSkillsCheck {
                 var attack=sightReport(reinforcedAttacker);
                 require(attack.rawDamage()==1 && attack.damageAfterDefense()>0 && attack.damageAfterDefense()<1,
                         "server sends raw and armor-mitigated max damage");
+                require(sightColor(lethal)==SantoryuSkills.SIGHT_WHITE && sightColor(yellow)==SantoryuSkills.SIGHT_YELLOW,
+                        "lethal and near-lethal forecasts: lethal=" + sightReport(lethal) + " near=" + sightReport(yellow));
                 require(!rawReadout(),"vision defaults to after-defense damage");
                 var use=Minecraft.getInstance().options.keyUse;
                 use.setDown(true);
                 net.minecraft.client.KeyMapping.click(use.getKey());
-                clientSightChecked=true;
+                sightInputTick = Minecraft.getInstance().player.tickCount;
+                sightInputStep = 1;
             });
         }
         if(t==479)require(p.getPersistentData().getInt("fightingarts_energy")==182,"sight drains ten per second");
         if(t==488){
+            if (sightInputStep < 2 && level.getGameTime() < releaseSightAt) { tick--; return; }
+            require(sightInputStep >= 2, "client received the projections and processed the first use input");
             require(!StyleDefense.guarding(p),"right click changes the damage readout instead of starting guard");
-            Minecraft.getInstance().execute(()->{
-                require(rawReadout(),"right click changes to raw damage and holding does not repeat the toggle");
-                var use=Minecraft.getInstance().options.keyUse;
-                use.setDown(false);
-                net.minecraft.client.KeyMapping.click(use.getKey());
-            });
-            var reported=new int[]{sightColor(lethal),sightColor(yellow)};
-            require(clientSightChecked && reported[0]==0xffffff && reported[1]==0xffd23e,"lethal and near-lethal forecasts");
         }
         if(t==492){
             if(level.getGameTime()<releaseSightAt){tick--;return;}
-            require(!rawReadout(),"second right click restores after-defense damage");
+            require(sightInputStep == 3, "client processed the second use input");
             reinforcedPassive.discard();reinforcedAttacker.discard();glassCannon.discard();twoHits.discard();threeHits.discard();
             VisualCheck.use(p,6,0);
             require(Math.abs(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)-normalSpeed)<.001,

@@ -207,6 +207,7 @@ final class EnxadaCheck {
                 }
             }
             case 3 -> {
+                if (!active(state, StyleMode.SIMPLE)) return;
                 MC.options.keyHotbarSlots[3].setDown(true);
                 press(GLFW.GLFW_KEY_4);
                 stage = 4;
@@ -244,10 +245,6 @@ final class EnxadaCheck {
                 attack();
                 attacked = true;
                 stage = 12;
-            }
-            case 14 -> {
-                attack();
-                stage = 15;
             }
             case 16 -> {
                 if (!active(state, StyleMode.COMMON)) return;
@@ -734,14 +731,21 @@ final class EnxadaCheck {
                 stage = 13;
             }
             case 13 -> {
-                if (now - comboAt < 10) return;
-                stage = 14;
+                long queueAt = comboAt + StyleService.COMBO12_LOCK_TICKS - CombatBuffer.WINDOW;
+                if (now < queueAt) return;
+                require(now == queueAt, "observe the first server tick of the basic buffer");
+                // The first attack used the mouse path. Queue the follow-up on
+                // the server clock so render stalls cannot move this boundary.
+                StyleService.attack(p, false);
+                require(StyleService.current(p).comboStart() == comboAt, "queued strike waits for recovery");
+                stage = 15;
             }
             case 15 -> {
+                require(now - comboAt <= EnxadaSkills.COMBO_WINDOW + 4, "queued second strike never entered the combo window");
                 if (state.combo() != 2 || now - state.comboStart() < 4) return;
                 requireHealth(target, 188, "second normal hit");
                 side.discard();
-                require(state.comboStart() - comboAt <= 16, "second hit landed in the 0.8-second window");
+                require(state.comboStart() - comboAt == StyleService.COMBO12_LOCK_TICKS, "second hit starts on the first recovered tick");
                 target.discard();
                 target = mob(p, 0, 1);
                 reset(p);

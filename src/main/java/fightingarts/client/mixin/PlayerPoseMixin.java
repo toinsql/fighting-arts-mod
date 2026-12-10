@@ -19,6 +19,7 @@ abstract class PlayerPoseMixin {
    float partial = age - player.tickCount;
    AnimationRenderer.apply(model, player, partial);
    MatterClient.riderPose(player, model);
+   fightingarts.client.CombatContactWorld.applyDashPose(model, player, partial);
   }
  }
 }

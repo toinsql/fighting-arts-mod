@@ -11,7 +11,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class FightingArts {
     public static final String MOD_ID = "fightingarts";
 
-    public FightingArts(IEventBus modBus) {
+    public FightingArts(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CombatPresentationConfig.SPEC);
         StyleNetwork.registerPayloads(modBus);
         StyleWeapons.register(modBus);
         SantoryuSkills.register(modBus);
@@ -26,10 +27,11 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(EnxadaSkills.class);
         NeoForge.EVENT_BUS.register(EnxadaSoil.class);
         NeoForge.EVENT_BUS.register(StyleService.class);
+        NeoForge.EVENT_BUS.register(CombatDash.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);
         NeoForge.EVENT_BUS.register(CombatConsumables.class);
         NeoForge.EVENT_BUS.register(StyleWeapons.class);
-        if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus);
+        if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus, container);
     }
 }

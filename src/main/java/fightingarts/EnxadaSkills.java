@@ -230,6 +230,7 @@ public final class EnxadaSkills {
             SantoryuSkills.spendEnergy(player, COST[input - 1]);
             c.ready[input - 1] = now + COOLDOWN[input - 1];
         }
+        CombatBuffer.clear(player);
         if (input != 5) c.action = action;
         if (input == 1 || input == 4) {
             if (simple) SantoryuSkills.spendDefenseResource(player, StyleMode.SIMPLE);
@@ -342,7 +343,7 @@ public final class EnxadaSkills {
         if (elapsed % 8 == 0) animateSustained(player, EnxadaNetwork.Animation.CHARGE, action.start);
         LivingEntity target = contact(player, action.last, 1.1, null);
         action.last = player.position();
-        if (target != null && hurt(player, target, action.damage * 2.5f, true, null, action.weapons)) {
+        if (target != null && hurt(player, target, action.damage * 2.5f, true, null, action.weapons, 1)) {
             if (c.action != action) return;
             player.swing(InteractionHand.MAIN_HAND, true);
             sound(player, SoundEvents.PLAYER_ATTACK_STRONG);
@@ -412,7 +413,7 @@ public final class EnxadaSkills {
             if (offset.lengthSqr() > 9 || (!insideSector(direction, offset, CONE_COS)
                     && !insideSector(direction, box.getCenter().subtract(origin), CONE_COS))
                     || !player.hasLineOfSight(target)) continue;
-            if (hurt(player, target, damage, true, null, a.weapons)) {
+            if (hurt(player, target, damage, true, null, a.weapons, 2)) {
                 hit.add(target.getUUID());
                 blood(player, target, false, 2, 14);
             }
@@ -445,12 +446,22 @@ public final class EnxadaSkills {
             if (along < -allowance || along > 1 + allowance || Math.abs(delta.dot(across)) > width + allowance) continue;
             if (Math.abs(delta.dot(up)) > Math.max(.72, target.getBbHeight() * .58)) continue;
             Vec3 center = start.add(wave.direction.scale(Math.clamp(along, 0, 1)));
-            if (clear(player, center, point) && hurt(player, target, wave.damage, true, null, wave.weapons)) {
+            if (clear(player, center, point) && hurt(player, target, wave.damage, true, null, wave.weapons, 2)) {
                 wave.hit.add(target.getUUID());
                 blood(player, target, false, 2, 12);
             }
         }
         return ++wave.distance >= 15;
+    }
+
+    static boolean canSeeCombatContact(ServerPlayer viewer, ServerPlayer actor, Vec3 point) {
+        for (Combat combat : COMBAT.values()) {
+            Action action = combat.action;
+            if (action != null && action.id == 7 && action.level == actor.level() && action.target != null
+                    && action.target.distanceToSqr(point) < FOG_RADIUS * FOG_RADIUS
+                    && action.target.distanceToSqr(viewer) >= FOG_RADIUS * FOG_RADIUS) return false;
+        }
+        return true;
     }
 
     private static void tickChop(ServerPlayer player, Combat c, Action a, long now) {
@@ -461,10 +472,14 @@ public final class EnxadaSkills {
         }
         LivingEntity target = a.step == 0 ? frontalTarget(player, 3) : a.target;
         player.swing(InteractionHand.MAIN_HAND, true);
+        float before = target == null ? 0 : StyleWeaponEffects.healthWithAbsorption(target);
         boolean hit = validTarget(player, target) && inSector(player, target, 3.25, CONE_COS)
-                && hurt(player, target, a.damage * 2, true, a.step == 0 ? null : FOLLOW_UP, a.weapons);
+                && hurt(player, target, a.damage * 2, true, a.step == 0 ? null : FOLLOW_UP, a.weapons, 3);
         if (c.action != a) return;
         if (hit) {
+            if ((a.step == 0 || a.step == 3) && StyleWeaponEffects.healthWithAbsorption(target) < before)
+                CombatFeedback.frame(player, a.step == 0 ? CombatFeedback.Kind.CHOP : CombatFeedback.Kind.CHOP_FINISH,
+                        target.getBoundingBox().getCenter(), forward(player));
             boolean more = a.awakened && a.step < 3;
             animate(player, more ? EnxadaNetwork.Animation.CHOP_FAST_PREPARE
                     : a.step == 0 ? EnxadaNetwork.Animation.CHOP_HIT : EnxadaNetwork.Animation.CHOP_FAST_HIT, more ? 5 : 10);
@@ -501,7 +516,7 @@ public final class EnxadaSkills {
         long elapsed = now - thorns.start;
         if (elapsed % 10 == 0 && elapsed < 300)
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 11, 0, false, false), player);
-        if (elapsed > 0 && elapsed % 60 == 0) hurt(player, target, 3, false, PERIODIC_DAMAGE);
+        if (elapsed > 0 && elapsed % 60 == 0) hurt(player, target, 3, false, PERIODIC_DAMAGE, List.of(), 3);
         return elapsed >= 300;
     }
 
@@ -634,7 +649,7 @@ public final class EnxadaSkills {
             int blocks = (int)a.travel;
             if (blocks > 0) {
                 a.travel -= blocks;
-                hurt(player, a.target, blocks * .2f, false, PERIODIC_DAMAGE);
+                hurt(player, a.target, blocks * .2f, false, PERIODIC_DAMAGE, List.of(), 6);
             }
         }
         if (a.target.isAlive()) bury(a);
@@ -681,7 +696,7 @@ public final class EnxadaSkills {
         if ((now - a.start) % 12 == 0) visual(player, FOG, a.target.position(), Vec3.ZERO, a.target.getId(),
                 300, (int) (now - a.start));
         if (now >= a.impact && contact(player, a.last, 1.25, a.target) != null) {
-            boolean hit = hurt(player, a.target, a.damage * 2.8f, false, FOG_DAMAGE, a.weapons);
+            boolean hit = hurt(player, a.target, a.damage * 2.8f, false, FOG_DAMAGE, a.weapons, 7);
             if (c.action != a) return;
             player.swing(InteractionHand.MAIN_HAND, true);
             animate(player, a.step++ % 2 == 0 ? EnxadaNetwork.Animation.HIT_ONE : EnxadaNetwork.Animation.HIT_TWO, 10);
@@ -912,13 +927,6 @@ public final class EnxadaSkills {
         sync(player, c);
     }
 
-    static void resetCooldowns(ServerPlayer player) {
-        Combat c = combat(player);
-        Arrays.fill(c.ready, 0);
-        Arrays.fill(c.crowReady, 0);
-        sync(player, c);
-    }
-
     static void sync(ServerPlayer player) { sync(player, combat(player)); }
 
     private static void sync(ServerPlayer player, Combat c) {
@@ -1019,7 +1027,7 @@ public final class EnxadaSkills {
             else if (bleed.leftGround) beginLandingBleed(target, bleed);
         } else if (now >= bleed.next) {
             bleed.next += 20;
-            hurt(bleed.owner, target, bleed.damage, false, PERIODIC_DAMAGE);
+            hurt(bleed.owner, target, bleed.damage, false, PERIODIC_DAMAGE, List.of(), 1);
             blood(bleed.owner, target, false, 0, 14);
             if (now == bleed.end) BLEEDING.remove(target);
         }
@@ -1066,17 +1074,12 @@ public final class EnxadaSkills {
     }
 
     private static boolean hurt(ServerPlayer player, LivingEntity target, float amount, boolean skill,
-                                ResourceKey<DamageType> override) {
-        return hurt(player, target, amount, skill, override, List.of());
-    }
-
-    private static boolean hurt(ServerPlayer player, LivingEntity target, float amount, boolean skill,
-                                ResourceKey<DamageType> override, List<ItemStack> weapons) {
+                                ResourceKey<DamageType> override, List<ItemStack> weapons, int deathSkill) {
         if (!player.isAlive() || !validTarget(player, target)) return false;
         DamageSource source = override == null ? player.damageSources().playerAttack(player)
                 : new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                         .getHolderOrThrow(override), player);
-        return SantoryuSkills.hitWithWeapon(player, target, source, amount, skill, weapons);
+        return SantoryuSkills.hitWithWeapon(player, target, StyleDeathMessage.source(source, "enxada_" + (deathSkill == 0 ? "basic" : deathSkill)), amount, skill, weapons);
     }
 
     private static void strike(ServerPlayer player, double range, double cos, float damage, List<ItemStack> weapons) {
@@ -1084,7 +1087,7 @@ public final class EnxadaSkills {
         LivingEntity target = targets(player, player.getBoundingBox().inflate(range, 1.35, range)).stream()
                 .filter(candidate -> inSector(player, candidate, range, cos))
                 .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-        boolean hit = target != null && hurt(player, target, damage, false, null, weapons);
+        boolean hit = target != null && hurt(player, target, damage, false, null, weapons, 0);
         sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
     }
 
@@ -1153,9 +1156,7 @@ public final class EnxadaSkills {
     }
 
     private static boolean validTarget(ServerPlayer player, LivingEntity target) {
-        return target != null && target != player && target.isAlive() && target.level() == player.level()
-                && !target.isSpectator() && target.isAttackable() && !player.isAlliedTo(target)
-                && (!(target instanceof Player other) || player.canHarmPlayer(other));
+        return target != null && target.level() == player.level() && CombatTargets.valid(player, target);
     }
 
     private static Vec3 forward(Entity entity) { return Vec3.directionFromRotation(0, entity.getYRot()); }

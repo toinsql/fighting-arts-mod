@@ -118,9 +118,13 @@ final class MatterSkills {
     }
 
     private static int availableHands(State state) {
+        return availableHands(state, true);
+    }
+
+    private static int availableHands(State state, boolean includeStrike) {
         if (state == null) return 3;
         if (state.angelEnd > 0 || state.angelStart >= 0 || state.recall != null) return 0;
-        int occupied = state.strike == null ? 0 : state.strike.combo & ~state.strike.caught;
+        int occupied = !includeStrike || state.strike == null ? 0 : state.strike.combo & ~state.strike.caught;
         var action = state.action;
         if (action != null) occupied |= switch (action.id) {
             case 2 -> 1;
@@ -156,18 +160,6 @@ final class MatterSkills {
         if (energyLocked(player) || s != null && s.action != null && s.action.id == 3) return 0;
         StyleState style = StyleService.current(player);
         return awakenedMatter(player, style) ? inherited * 4 : inherited;
-    }
-
-    static void resetCooldowns(ServerPlayer player) {
-        State state = STATES.get(player.getUUID());
-        if (state == null) {
-            player.getPersistentData().remove(READY);
-            return;
-        }
-        Arrays.fill(state.ready, 0);
-        state.nextHookArm = 1;
-        player.getPersistentData().remove(READY);
-        sync(player);
     }
 
     static void sync(ServerPlayer player) {
@@ -300,6 +292,7 @@ final class MatterSkills {
         var spec = MatterSkillSpec.get(key, transformed);
         int cost = spec.sustained() ? drainForTick(spec.cost(), 0) : spec.cost();
         if (mode == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(player, now) : !SantoryuSkills.spendEnergy(player, cost)) return;
+        CombatBuffer.clear(player);
         if (!(key == 4 && transformed)) cooldown(player, s, key, now, spec.cooldownSeconds());
         if (s.strike != null) {
             s.strike = null;
@@ -390,6 +383,7 @@ final class MatterSkills {
             else tickAction(player, s, now);
         }
         if (s.strike != null) tickStrike(player, s, now);
+        CombatBuffer.tick(player);
         if (s.angelStart >= 0) tickAngelPreparation(player, s, now);
         if (s.angelEnd > 0) tickAngel(player, s, now);
         if (style.mode() == StyleMode.AWAKENED && matter(player)) {
@@ -461,7 +455,7 @@ final class MatterSkills {
                 player.serverLevel().playSound(null, BlockPos.containing(point), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, .6f, 1.8f);
                 for (LivingEntity target : nearby(player, point, 1.2, 1.25)) {
                     if (!visible(player, point, target)) continue;
-                    if (hit(player, target, a.total() * (a.matter ? 3 : 2), a.weapons, true)) {
+                    if (hit(player, target, a.total() * (a.matter ? 3 : 2), a.weapons, true, 1)) {
                         target.igniteForSeconds(4);
                         a.follow.add(target.getUUID());
                     }
@@ -486,11 +480,11 @@ final class MatterSkills {
             sling(player, a, age);
         if (a.mode == StyleMode.AWAKENED && (a.matter ? age == 16 || age == 24 : age == 26)) {
             for (UUID uuid : a.follow) {
-                if (!(a.level.getEntity(uuid) instanceof LivingEntity target) || !SantoryuSkills.validTarget(player, target)) continue;
+                if (!(a.level.getEntity(uuid) instanceof LivingEntity target) || !CombatTargets.valid(player, target)) continue;
                 if (a.matter) {
                     bolt(player, target.position(), 8);
-                    hit(player, target, a.total() * 1.5f, a.weapons, true);
-                } else if (hit(player, target, a.total(), a.weapons, true)) {
+                    hit(player, target, a.total() * 1.5f, a.weapons, true, 1);
+                } else if (hit(player, target, a.total(), a.weapons, true, 1)) {
                     Vec3 direction = target.position().subtract(player.position()).multiply(1, 0, 1).normalize();
                     push(target, direction.scale(1.35).add(0, 1.05, 0));
                     effect(player, SPARK, target.getBoundingBox().getCenter(), target.position(), 9, .86f);
@@ -505,7 +499,7 @@ final class MatterSkills {
                 if (age < 65 && (motion.y >= 0 || a.level.noCollision(living,
                         living.getBoundingBox().move(motion.x, motion.y * 2 - .35, motion.z)))) return false;
                 bolt(player, pos, 12);
-                hit(player, living, a.total(), a.weapons, true);
+                hit(player, living, a.total(), a.weapons, true, 1);
                 return true;
             });
         }
@@ -519,7 +513,7 @@ final class MatterSkills {
         Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
         Vec3 back = hand.subtract(forward.scale(2.05)).add(side.scale(.75)).add(0, .30, 0);
         LivingEntity target = a.follow.stream().map(a.level::getEntity).filter(LivingEntity.class::isInstance)
-                .map(LivingEntity.class::cast).filter(t -> SantoryuSkills.validTarget(player, t)).findFirst().orElse(null);
+                .map(LivingEntity.class::cast).filter(t -> CombatTargets.valid(player, t)).findFirst().orElse(null);
         Vec3 contact = target == null ? hand.add(forward.scale(4)) : target.getBoundingBox().getCenter();
         Vec3 there;
         if (age <= 22) there = hand.lerp(back, (age - 18) / 4.0);
@@ -534,7 +528,7 @@ final class MatterSkills {
     private static void collectBlade(ServerPlayer player, Action a, Vec3 from, Vec3 to, float damage, List<ItemStack> weapon) {
         for (LivingEntity target : segment(player, from, to, .58)) {
             if (!a.bladeHits.add(target.getUUID())) continue;
-            if (hit(player, target, damage * (a.matter ? 1.5f : 1), weapon, false)) a.follow.add(target.getUUID());
+            if (hit(player, target, damage * (a.matter ? 1.5f : 1), weapon, false, 1)) a.follow.add(target.getUUID());
         }
     }
 
@@ -544,7 +538,7 @@ final class MatterSkills {
             Vec3 origin = allCuts ? a.origin.add(0, .25, 0) : a.origin;
             Vec3 previous = a.right == null || (allCuts && age <= 1) ? origin : a.right;
             LivingEntity locked = a.level.getEntity(a.lockedTarget) instanceof LivingEntity living
-                    && SantoryuSkills.validTarget(player, living) ? living : null;
+                    && CombatTargets.valid(player, living) ? living : null;
             Vec3 aim = locked == null ? a.aim : locked.getBoundingBox().getCenter().subtract(origin).normalize();
             Vec3 end = origin.add(aim.scale(.8 * age));
             var block = clip(player, previous, end);
@@ -553,7 +547,7 @@ final class MatterSkills {
                 LivingEntity target = locked;
                 a.right = target.getBoundingBox().getCenter();
                 a.contact = true;
-                if (hit(player, target, a.rightDamage, a.weapons.subList(0, 1), false)) {
+                if (hit(player, target, a.rightDamage, a.weapons.subList(0, 1), false, 2)) {
                     a.target = target.getUUID();
                     effect(player, SPARK, a.right, a.right, 10, .7f);
                     if (a.matter) {
@@ -563,7 +557,7 @@ final class MatterSkills {
                 }
             } else if (block.getType() != HitResult.Type.MISS || age == 10) a.contact = true;
         } else if (a.target != null && a.level.getEntity(a.target) instanceof LivingEntity target
-                && SantoryuSkills.validTarget(player, target)) {
+                && CombatTargets.valid(player, target)) {
             if (a.matter) {
                 if (++a.contactAge == 7) {
                     Vec3 inward = player.position().subtract(target.position()).multiply(1, 0, 1).normalize();
@@ -615,7 +609,7 @@ final class MatterSkills {
         if (age % 10 == 0) {
             for (LivingEntity target : nearby(player, player.position().add(0, .9, 0), 5, 1.65))
                 if (visible(player, player.getEyePosition(), target)) hit(player, target,
-                        a.rightDamage * 1.5f, a.weapons.subList(0, 1), true);
+                        a.rightDamage * 1.5f, a.weapons.subList(0, 1), true, 3);
         }
         if (age % 20 == 0 && a.mode == StyleMode.AWAKENED) {
             Vec3 start = player.position().add(0, 1, 0);
@@ -634,7 +628,7 @@ final class MatterSkills {
         if (!player.serverLevel().hasChunkAt(BlockPos.containing(point))) return;
         bolt(player, point, 6);
         for (LivingEntity target : nearby(player, point.add(0, .8, 0), .85, 2.4))
-            if (line.hits.add(target.getUUID())) hit(player, target, a.total(), a.weapons, true);
+            if (line.hits.add(target.getUUID())) hit(player, target, a.total(), a.weapons, true, 3);
     }
 
     private static void startGrapple(ServerPlayer player, State s, StyleMode mode, long now) {
@@ -877,7 +871,7 @@ final class MatterSkills {
             Vec3 start = from.add(offset);
             Vec3 finish = clip(player, start, end.add(offset)).getLocation();
             for (LivingEntity target : segment(player, start, finish, wave.depth > 1 ? .52 : .35))
-                if (wave.hit.add(target.getUUID())) hit(player, target, wave.damage, wave.weapons, false);
+                if (wave.hit.add(target.getUUID())) hit(player, target, wave.damage, wave.weapons, false, wave.depth > 1 ? 6 : 3);
         }
     }
 
@@ -932,12 +926,35 @@ final class MatterSkills {
     private static void groundCut(ServerPlayer player, Action a, Vec3 forward, int step) {
         Vec3 point = ground(player, a.anchor.add(forward.scale(step)), 6);
         if (!player.serverLevel().hasChunkAt(BlockPos.containing(point))) return;
-        if (step == 0) effect(player, CROSS, point.add(0, .5, 0), point.add(forward), 14, 2.8f);
+        if (step == 0) {
+            effect(player, CROSS, point.add(0, .5, 0), point.add(forward), 14, 2.8f);
+            CombatFeedback.frame(player, CombatFeedback.Kind.CROSS, point, forward);
+        }
         double height = (step + 1) * 1.5;
         bolt(player, point, Math.max(5, height));
         effect(player, GROUND_CUT, point, point.add(forward), 12, (float) height);
         for (var target : segment(player, point, point.add(0, height, 0), .7))
-            if (a.bladeHits.add(target.getUUID())) hit(player, target, a.total() * 1.5f, a.weapons, true);
+            if (a.bladeHits.add(target.getUUID())) hit(player, target, a.total() * 1.5f, a.weapons, true, 7);
+    }
+
+    static boolean bladesAway(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && state.strike != null && state.strike.caught != state.strike.combo;
+    }
+
+    static long basicReadyAt(ServerPlayer player, long now) {
+        State state = STATES.get(player.getUUID());
+        if (state == null || state.angelStart >= 0 || MatterChainRide.riding(player)
+                || state.action != null && (state.action.id != 2 && state.action.id != 4 || availableHands(state, false) == 0))
+            return Long.MAX_VALUE;
+        if (state.angelEnd > 0) return state.attackReady;
+        if (!bladesAway(player)) return now;
+        Strike strike = state.strike;
+        int arrival = 0;
+        for (int hand = 0; hand < 2; hand++) {
+            if ((strike.combo & (1 << hand)) != 0) arrival = Math.max(arrival, strike.blades[hand].arrival);
+        }
+        return strike.start + arrival;
     }
 
     static void attack(ServerPlayer player) {
@@ -949,16 +966,25 @@ final class MatterSkills {
                 || StyleDefense.guarding(player) || StyleDefense.disarmed(player)) return;
         if (s.action != null && s.action.id != 2 && s.action.id != 4) return;
         if (s.angelEnd <= 0) {
-            if (s.strike != null && s.strike.caught != s.strike.combo) return;
+            if (bladesAway(player)) {
+                // Input can reach the server just before the return is processed in this tick.
+                CombatBuffer.offer(player, StyleId.MATERIA, null, Math.max(now + 1, basicReadyAt(player, now)));
+                return;
+            }
             int hand = s.action == null ? 0 : availableHands(s);
             if (s.action != null && hand == 0) return;
+            CombatBuffer.clear(player);
             int combo = s.action != null ? (hand & 1) != 0 ? 1 : 2
                     : now - style.comboStart() > 55 ? 1 : style.combo() % 3 + 1;
             s.strike = new Strike(combo, now, player.getLookAngle(), StyleWeapons.of(player).matterBlades());
             StyleService.matterCombo(player, combo, now);
             return;
         }
-        if (now < s.attackReady) return;
+        if (now < s.attackReady) {
+            CombatBuffer.offer(player, StyleId.MATERIA, null, s.attackReady);
+            return;
+        }
+        CombatBuffer.clear(player);
         int hand = s.nextAngelHand++ % 2;
         s.attackReady = now + 16;
         List<ItemStack> blades = StyleWeapons.of(player).matterBlades();
@@ -977,7 +1003,11 @@ final class MatterSkills {
             effect(player, FIRE, target.position(), end, 20, 1);
         } else {
             effect(player, BOLT, end, start, 9, .55f);
-            hit(player, target, damage, blades, true);
+            float healthBefore = StyleWeaponEffects.healthWithAbsorption(target);
+            if (hit(player, target, damage, blades, true, 6))
+                CombatFeedback.confirmedFrame(player, target, CombatFeedback.Kind.ANGEL_HIT, start,
+                        end.subtract(start).normalize(), healthBefore);
+            CombatFeedback.frame(player, CombatFeedback.Kind.ANGEL, end, end.subtract(start).normalize());
         }
     }
 
@@ -990,6 +1020,9 @@ final class MatterSkills {
             return;
         }
         if (age < MatterAnimationTiming.HIT_RELEASE_TICK) return;
+        if (age == MatterAnimationTiming.HIT_RELEASE_TICK)
+            player.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS,
+                    .27f, strike.combo == 3 ? .87f : 1.16f);
         if (strike.caught == strike.combo) {
             var view = strike.view();
             int last = Math.max(view.rightArrival(), view.leftArrival());
@@ -1084,9 +1117,9 @@ final class MatterSkills {
         s.fires.removeIf(fire -> {
             long age = now - fire.start;
             if (age > 100 || !(player.serverLevel().getEntity(fire.target) instanceof LivingEntity target)
-                    || !SantoryuSkills.validTarget(player, target)) return true;
+                    || !CombatTargets.valid(player, target)) return true;
             if (age > 0 && age % 20 == 0) {
-                hit(player, target, 5, List.of(), true);
+                hit(player, target, 5, List.of(), true, 6);
                 effect(player, FIRE, target.position(), target.getBoundingBox().getCenter(), 20, 1);
             }
             return age == 100;
@@ -1152,7 +1185,7 @@ final class MatterSkills {
         if (!s.angelLightning || (s.angelEnd - now) % 20 != 0) return;
         for (var target : nearby(player, player.position(), 10, 8)) {
             bolt(player, target.position(), 9);
-            hit(player, target, 8, List.of(), true);
+            hit(player, target, 8, List.of(), true, 6);
         }
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, .65f);
     }
@@ -1358,14 +1391,18 @@ final class MatterSkills {
     }
 
     private static boolean basicHit(ServerPlayer player, LivingEntity target, float damage, List<ItemStack> weapons) {
-        return SantoryuSkills.validTarget(player, target)
-                && SantoryuSkills.hitWithWeapon(player, target, player.damageSources().playerAttack(player), damage, false, weapons);
+        return CombatTargets.valid(player, target)
+                && SantoryuSkills.hitWithWeapon(player, target, StyleDeathMessage.source(player.damageSources().playerAttack(player), "materia_basic"), damage, false, weapons);
     }
 
-    private static boolean hit(ServerPlayer player, LivingEntity target, float damage, List<ItemStack> weapons, boolean pulse) {
-        if (!SantoryuSkills.validTarget(player, target)) return false;
+    private static boolean hit(ServerPlayer player, LivingEntity target, float damage, List<ItemStack> weapons, boolean pulse, int deathSkill) {
+        if (!CombatTargets.valid(player, target)) return false;
         DamageSource source = pulse ? source(player, PULSE, player) : player.damageSources().playerAttack(player);
-        return SantoryuSkills.hitWithWeapon(player, target, source, damage, true, weapons);
+        return SantoryuSkills.hitWithWeapon(player, target, StyleDeathMessage.source(source, "materia_" + deathSkill), damage, true, weapons);
+    }
+
+    static boolean ambientPulse(DamageSource source, List<ItemStack> weapons) {
+        return weapons.isEmpty() && source.is(PULSE);
     }
 
     private static DamageSource source(ServerPlayer player, ResourceKey<DamageType> key, ServerPlayer attacker) {
@@ -1375,7 +1412,7 @@ final class MatterSkills {
     private static List<LivingEntity> nearby(ServerPlayer player, Vec3 point, double radius, double height) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 new AABB(point, point).inflate(radius, height, radius),
-                target -> SantoryuSkills.validTarget(player, target)
+                target -> CombatTargets.valid(player, target)
                         && target.position().subtract(point).horizontalDistanceSqr() <= radius * radius);
     }
 
@@ -1383,7 +1420,7 @@ final class MatterSkills {
         var result = player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(radius),
                 target -> {
                     AABB box = target.getBoundingBox().inflate(radius);
-                    return SantoryuSkills.validTarget(player, target) && (box.contains(from) || box.clip(from, to).isPresent())
+                    return CombatTargets.valid(player, target) && (box.contains(from) || box.clip(from, to).isPresent())
                             && visible(player, from, target);
                 });
         result.sort(java.util.Comparator.comparingDouble(target -> target.distanceToSqr(from)));

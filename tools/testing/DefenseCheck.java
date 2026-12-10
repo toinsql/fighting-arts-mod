@@ -156,10 +156,10 @@ final class DefenseCheck {
                 require(StyleDefense.disarmed(front) && !SantoryuSkills.stunned(front), "parry disables attacks only");
                 require(!front.doHurtTarget(back), "parried mob cannot attack another target");
             }
-            if (now == parryTick + 19) require(StyleDefense.disarmed(front), "disarm still active after 19 ticks");
-            if (now >= parryTick + 20 && !checkedRecovery) {
+            if (now == parryTick + StyleDefense.DISARM_TICKS - 1) require(StyleDefense.disarmed(front), "disarm lasts through the final tick");
+            if (now >= parryTick + StyleDefense.DISARM_TICKS && !checkedRecovery) {
                 checkedRecovery = true;
-                require(!StyleDefense.disarmed(front) && front.doHurtTarget(back), "attacker recovers after 20 ticks");
+                require(!StyleDefense.disarmed(front) && front.doHurtTarget(back), "attacker recovers at the end of the opening");
                 require(energy(p) == 0, "energy did not passively regenerate while guarding");
                 float health = p.getHealth();
                 require(!front.doHurtTarget(p) && p.getHealth() == health, "held guard cancels frontal hit");
@@ -208,11 +208,11 @@ final class DefenseCheck {
                 p.setSwimming(true);
                 require(!p.isSwimming(), "common mode prevents swimming");
             }
-            if (now >= playerParry + 20 && !commonEnergyTest) {
+            if (now >= playerParry + StyleDefense.DISARM_TICKS && !commonEnergyTest) {
                 commonEnergyTest = true;
                 float health = front.getHealth();
                 attacker.attack(front);
-                require(!StyleDefense.disarmed(attacker) && front.getHealth() < health, "player recovers attacks after one second");
+                require(!StyleDefense.disarmed(attacker) && front.getHealth() < health, "player recovers attacks after the opening");
                 require(energy(p) == 165, "no passive recovery during common guard");
                 setEnergy(p, 34);
                 p.invulnerableTime = 0;

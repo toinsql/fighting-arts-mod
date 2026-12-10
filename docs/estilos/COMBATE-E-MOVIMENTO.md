@@ -57,13 +57,24 @@ Se a mira realmente cortar uma entidade (`struckAimedTarget` após dano confirma
 
 `STUNS` segura XYZ do mob/jogador na âncora de impacto durante o stun, para o uso de item e bloqueia ataques via [CombatRestrictions](../../src/main/java/fightingarts/CombatRestrictions.java), [StunnedMovementMixin](../../src/main/java/fightingarts/mixin/StunnedMovementMixin.java), [StunnedMobMixin](../../src/main/java/fightingarts/mixin/StunnedMobMixin.java) e [StunnedCreeperMixin](../../src/main/java/fightingarts/mixin/StunnedCreeperMixin.java). Reproduza com arco em uso, creeper iniciando o pavio e um jogador. Prove início, intervalo e recuperação no servidor. A checagem baseada em ticks do cliente já oscilou. Consulte a [matriz](TESTES-E-REGRESSOES.md).
 
+## Dash e fila de ataques básicos
+
+O dash compartilhado usa quatro passos horizontais resolvidos pelo servidor após o tick da conexão. O impulso percorre 46%, 29%, 17% e 8% da distância para arrancar rápido e desacelerar até a retomada da passada. A camada de pose usa as pernas e o Z do torso. Fitas brancas de geometria translúcida se abrem ao longo do trecho percorrido e se dissipam após a frenagem. O HUD mostra impulso, recarga e disponibilidade. O alcance máximo é de 3 blocos no chão e 2,4 no ar. O relógio de recarga é de 28 ticks e o uso aéreo volta depois de detectar apoio no chão por dois ticks. Golpes e habilidades conservam seus próprios deslocamentos e tempos de recuperação.
+
+Um clique nos últimos 3 ticks de recuperação fica na fila por jogador. A Matéria mede a recuperação pelo retorno da última lâmina em voo. Um alvo direto do Santoryu é revalidado no momento da execução. Guarda, skill, dash e perda da condição de agir limpam a fila.
+
 ## Outros padrões
 
 | Padrão | Modelo e teste mínimo |
 | --- | --- |
 | Vendaval com pivô compartilhado | Tecla 3. Giro em `SwordModel.renderSpin` usa o ponto entre punhos em FP e centro à frente em terceira pessoa. Impacto no tick 43, dash 10, tremor e três cortes juntos em primeira pessoa, agora verde-menta. Giro mantém verdes variados e prata. `fireStart` +12 ticks, impactos 4 e 1, 40 ticks de fogo. Despertado puxa alvos na preparação e agenda três raios de 5 por alvo, nos ticks 8/18/28 após registro. Teste pivô e escala em F5/FP, acerto e raios uma vez no tempo certo. |
-| Defesa e parry | Segure botão direito. `StyleDefense.setHeld/block` verifica frente e exceções de escudo e só gasta no bloqueio. Um parry dentro de 2 ticks desarma o atacante por 20, com 8 ticks de rearme após soltar. Guarda solta no cancelamento e libera regeneração. Teste frente, costas, arco perfurante, bloqueio frontal com recurso insuficiente e espada da boca intacta. |
+| Defesa e parry | Segure botão direito. `StyleDefense.setHeld/block` verifica frente e exceções de escudo e só gasta no bloqueio. Um parry dentro de 2 ticks desarma o atacante por 26 ticks, com 8 ticks de rearme após soltar. Guarda solta no cancelamento e libera regeneração. Teste frente, costas, arco perfurante, bloqueio frontal com recurso insuficiente e espada da boca intacta. |
 | Corrida canalizada | Segure 5, solte para enviar `-5`. `tickRush` mantém até 200 ticks, cobra a cada dois ticks, varre volume entre posições e alterna mão a cada tentativa elegível. Reataque após 20 ticks por UUID. Empurrão busca até 7 blocos com colisão. O caminho de jogador usa velocidade sincronizada e o de mob usa `move`. `endRush` restaura atributos e zera X/Z, preservando Y. Teste soltura precoce, degrau e segundo contato. |
 | Visão como toggle | Pressione 6 para entrar/sair. `scanTargets` envia dados só ao jogador, e `endVision` limpa targets, remove lentidão, inicia recarga e marca janela da Fenda profunda. Guarda e golpes bloqueados, 4 permitido após a preparação. `BlindSight` faz transição de shader, mãos e HUD. Teste cancelamento por energia e saída manual com dano bruto/efetivo. |
 | Dragão com trajetória e penetração | Tecla 7. `advanceDragon` guia a cabeça pela mira após a subida, clipa o movimento e testa caixas expandidas. O dano diminui com o giro acumulado e com os acertos. Os alvos são ordenados pelo contato e deduplicados. A parede encerra o voo, e o corpo segue os pontos da cabeça com atraso antes de atravessar o plano de contato. Teste mira em voo, dois alvos em sequência e parede atrás. |
 | Despertar com espectadores | V do comum no chão. `StyleService.awakeningWave` aplica dano uma vez e cresce até 20 blocos. `AwakeningEffects` e `AwakeningStorm` reconstroem a cena pelo snapshot e pela semente, renderizam nuvens, raios, fuligem e céu. Alcance cosmético 30. Teste caster em FP/F5, espectador dentro e fora do raio, e cancelamento removendo arma. |
+
+
+## Mensagens de morte
+
+Golpes dos estilos carregam a identidade do ataque na fonte de dano; `StyleDeathMessage` fornece a mensagem traduzível para vítimas jogadoras, e o anúncio continua sob as regras normais do Minecraft. Efeitos posteriores, como sangramento, espinhos, ondas, eco e raios, conservam a habilidade que os originou. Ao acrescentar um golpe que causa dano, passe sua chave própria e inclua traduções em `pt_br` e `en_us`. Danos ambientais e fogo vanilla mantêm suas mensagens normais.

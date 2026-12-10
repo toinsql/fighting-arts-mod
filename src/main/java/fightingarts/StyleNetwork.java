@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 public final class StyleNetwork {
     public static Consumer<StyleState> clientReceiver = state -> {};
     public static Consumer<DamageNumber> clientDamageReceiver = damage -> {};
+    public static Consumer<CombatFeedback.Cue> clientCombatFeedback = cue -> {};
     public static Consumer<DashImpulse> clientDashReceiver = impulse -> {};
     public static Consumer<AirJump> clientJumpReceiver = jump -> {};
     public static Consumer<StyleDefense.Pose> clientGuardReceiver = pose -> {};
@@ -29,10 +30,20 @@ public final class StyleNetwork {
     public static void registerPayloads(IEventBus bus) { bus.addListener(StyleNetwork::register); }
     public static void requestToggle(StyleMode mode) { PacketDistributor.sendToServer(new Toggle(mode)); }
     public static void requestAttack(boolean fallingOnly) { PacketDistributor.sendToServer(new Attack(fallingOnly)); }
+    public static void requestDash(int forward, int left) { PacketDistributor.sendToServer(new DashInput(forward, left)); }
+    public static void requestBufferedBasic(int target) { PacketDistributor.sendToServer(new BufferInput(target)); }
     public static void requestGuard(boolean held) { PacketDistributor.sendToServer(new GuardInput(held)); }
     public static void requestConsumable(boolean held) { PacketDistributor.sendToServer(new ConsumableInput(held)); }
     private static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r=e.registrar("14");
+        PayloadRegistrar r=e.registrar("18");
+        r.playToServer(DashInput.TYPE, DashInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) CombatDash.request(player, packet.forward(), packet.left());
+        }));
+        r.playToServer(BufferInput.TYPE, BufferInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) StyleService.requestBufferedBasic(player, packet.target());
+        }));
+        r.playToClient(CombatFeedback.Cue.TYPE, CombatFeedback.Cue.CODEC,
+                (packet, context) -> context.enqueueWork(() -> clientCombatFeedback.accept(packet)));
         r.playToServer(ConsumableInput.TYPE, ConsumableInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) CombatConsumables.setHeld(player, packet.held());
         }));
@@ -120,7 +131,8 @@ public final class StyleNetwork {
     }
 
     public static void sendDamageNumber(ServerPlayer attacker, Vec3 position, float amount) {
-        PacketDistributor.sendToPlayer(attacker, new DamageNumber(position, amount));
+        if (!(attacker instanceof net.neoforged.neoforge.common.util.FakePlayer))
+            PacketDistributor.sendToPlayer(attacker, new DamageNumber(position, amount));
     }
 
     public static void sendDashImpulse(ServerPlayer player, double x, double z) {
@@ -149,6 +161,22 @@ public final class StyleNetwork {
         }, buf -> new DamageNumber(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat()));
 
         @Override public Type<DamageNumber> type() { return TYPE; }
+    }
+
+    private record DashInput(int forward, int left) implements CustomPacketPayload {
+        static final Type<DashInput> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "dash_input"));
+        static final StreamCodec<RegistryFriendlyByteBuf, DashInput> CODEC = StreamCodec.of((buf, packet) -> {
+            buf.writeByte(packet.forward);
+            buf.writeByte(packet.left);
+        }, buf -> new DashInput(buf.readByte(), buf.readByte()));
+        @Override public Type<DashInput> type() { return TYPE; }
+    }
+
+    private record BufferInput(int target) implements CustomPacketPayload {
+        static final Type<BufferInput> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "buffer_basic"));
+        static final StreamCodec<RegistryFriendlyByteBuf, BufferInput> CODEC = StreamCodec.of(
+                (buf, packet) -> buf.writeVarInt(packet.target), buf -> new BufferInput(buf.readVarInt()));
+        @Override public Type<BufferInput> type() { return TYPE; }
     }
 
     private record Toggle(StyleMode mode) implements CustomPacketPayload {

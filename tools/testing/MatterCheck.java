@@ -1419,7 +1419,7 @@ final class MatterCheck {
             case 13 -> {
                 if (!cutRecallStarted) {
                     if (elevatedPullStart == null) {
-                        if (lastDiagonalSlashEnd < WALL.getZ() + 9.9 && ticks < next + 20) return;
+                        if (MatterSkills.busy(player) || lastDiagonalSlashEnd < WALL.getZ() + 9.9 && ticks < next + 20) return;
                         require(target.getHealth() <= 184 && origin.getBlockState(WALL).isAir(),
                                 "the diagonal damages a target and cuts into the wall: " + target.getHealth());
                         for (int depth = 0; depth < 10; depth++)
@@ -1539,8 +1539,9 @@ final class MatterCheck {
             else jumpKeyTicks = 2;
             return false;
         }
-        if ((MatterSkills.busy(player) || player.getY() <= releasePosition.y + .23) && ticks < releaseRequestedAt + 13)
-            return false;
+        // Wait for both components of the controlling client's release to reach the server.
+        if ((MatterSkills.busy(player) || player.getY() <= releasePosition.y + .23
+                || player.getZ() <= releasePosition.z + .12) && ticks < releaseRequestedAt + 13) return false;
         require(!MatterSkills.busy(player) && player.getY() > releasePosition.y + .23,
                 mode + " space releases the hook with jump height: " + player.position());
         require(player.getZ() > releasePosition.z + .12,

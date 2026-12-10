@@ -1,6 +1,8 @@
 # Começar um estilo novo
 
-Comece pela ficha preenchida no [prompt](PROMPT-NOVO-ESTILO.md). Antes de editar, leia [Base compartilhada](BASE-COMPARTILHADA.md) e [Prevenção de erros](PREVENCAO-DE-ERROS.md). Associe cada requisito a uma rota de código e a um teste. Os exemplos de Santoryu e Akker cobrem, respectivamente, três espadas e uma ferramenta vanilla.
+Use a [skill de integração](../../.agents/skills/combat-style-creation/SKILL.md) com a ficha preenchida no [prompt](PROMPT-NOVO-ESTILO.md). Este guia mapeia os pontos técnicos e traz dois exemplos de implementação.
+
+**Entrega obrigatória:** implemente e valide as [mensagens de morte do estilo](BASE-COMPARTILHADA.md#mensagens-de-morte-obrigatórias) para o ataque básico e cada habilidade que cause dano, incluindo seus efeitos atrasados e as traduções.
 
 ## Ordem de integração
 
@@ -9,7 +11,7 @@ Comece pela ficha preenchida no [prompt](PROMPT-NOVO-ESTILO.md). Antes de editar
 3. Escolha o caminho visual pelo anexo inicial. Com `.bbmodel`, use clipes desse estilo, valide tempo e pivôs e componha locomoção, golpes, gestos e guarda por canal. Reuse a [base de pouso do Santoryu](ANIMACAO-E-ASSETS.md#base-de-pouso-fall_ground). Sem o modelo de animação, mantenha o render vanilla e estabeleça os tempos de gameplay no servidor. Teste primeiro entrada, saída, pouso e um combo FP/F5 para detectar montagem incorreta antes das skills. [Animação](ANIMACAO-E-ASSETS.md)
 4. Complete as habilidades da ficha. Valide custo e recarga, impacto, terreno, direção e seleção no servidor. Deixe a base de movimento trabalhar em paralelo com as poses que podem coexistir. Marque duração, fase ativa, cancelamento e retorno do controle. Use as [receitas de combate](COMBATE-E-MOVIMENTO.md).
 5. Complete HUD e cenários. Reuse a âncora e a abertura da HUD, aplique o tema por peças, confira o recurso do simples e renderize o emblema do despertar. Use `AwakeningAtmosphere` quando houver escurecimento. Confira objeto, arma, combo e VFX em jogo com as verificações da [prevenção](PREVENCAO-DE-ERROS.md).
-6. Faça build e teste ambos os estilos existentes quando alterar infraestrutura comum. Teste a ficha por caminho normal e exerça perda do kit, morte, logout/login e mudança de dimensão. Informe o que a fixture comprovou. Sessões reais com dois clientes são do usuário e podem cobrir rastreamento tardio, PvP e atraso. [Testes](TESTES-E-REGRESSOES.md)
+6. Execute a [suíte e a matriz](TESTES-E-REGRESSOES.md) para o novo kit e para Santoryu, Akker e Matéria quando alterar infraestrutura comum.
 
 ## Modelo preenchível
 

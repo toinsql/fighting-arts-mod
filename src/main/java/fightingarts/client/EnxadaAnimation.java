@@ -214,7 +214,7 @@ final class EnxadaAnimation {
         String footfallGait = null;
         float attackAim = 0;
         if (active(cue, now)) {
-            double age = Math.max(0, (now - cue.start()) / 20);
+            double age = Math.max(0, (CombatFeedbackClient.poseTick(player.getUUID(), now) - cue.start()) / 20);
             action = EnxadaNetwork.Animation.values()[cue.data()];
             String name = actionClip(action, age);
             var skill = fp && action == EnxadaNetwork.Animation.SLIDE ? firstPersonSlide(age, player.onGround())

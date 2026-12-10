@@ -144,6 +144,9 @@ final class VisualCheck {
             MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             MC.player.setYRot(0);
         }
+        // Sample the same pose used by the player renderer, even when several
+        // client ticks run between draws on a slow frame.
+        if (tick >= 10 && tick <= 26) AnimationRenderer.updateFirstPerson(MC.player, 0);
         if (tick == 17) checkSideWalk(true);
         if (tick == 26) checkSideWalk(false);
         if (tick == 27) {
@@ -418,7 +421,8 @@ final class VisualCheck {
         var id = player.getUUID();
         double displacement = player.getX() - player.xo;
         require(direction * displacement > .02, side + " movement, measured x displacement: " + displacement);
-        require(direction * AnimationRenderer.transform(id, "body")[5] > 2, side + " walk uses the authored body lean");
+        float lean = AnimationRenderer.transform(id, "body")[5];
+        require(direction * lean > 2, side + " walk uses the authored body lean: " + lean);
         require(direction * AnimationRenderer.transform(id, "right_leg")[3] > 7,
                 side + " walk uses the authored leg stance throughout the stride");
         for (String bone : new String[]{"left_item", "right_item"}) {

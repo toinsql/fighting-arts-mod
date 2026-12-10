@@ -10,6 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -34,6 +35,7 @@ final class ConsumablesCheck {
     private static Vec3 launchPosition;
     private static double upgradeHeight;
     private static int launchEnergy;
+    private static volatile boolean prepared;
 
     static void install() {
         var receiver = StyleNetwork.clientConsumableReceiver;
@@ -44,6 +46,10 @@ final class ConsumablesCheck {
                 else stop = snapshot;
             }
         };
+        FixtureCommands.prepareAfterClearingKit(player -> {
+            prepare(player);
+            prepared = true;
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post event) -> {
             if (capture == null) return;
@@ -57,15 +63,18 @@ final class ConsumablesCheck {
         if (MC.player == null || MC.getSingleplayerServer() == null) return;
         MC.options.pauseOnLostFocus = false;
         if (MC.screen != null) MC.setScreen(null);
-        require(++timeout < 700, "fixture timeout at stage " + stage);
         var inventory = MC.player.getInventory();
+        require(++timeout < 700, "fixture timeout at stage " + stage + " style=" + StyleClient.local()
+                + " food=" + MC.player.getFoodData().getFoodLevel()
+                + " first=" + CombatConsumables.firstSlot(inventory) + " selected=" + inventory.selected
+                + " clientTick=" + MC.level.getGameTime());
         switch (stage) {
             case 0 -> {
-                server(ConsumablesCheck::prepare);
-                stage++;
+                if (prepared) stage++;
             }
             case 1 -> {
-                if (!active(StyleMode.SIMPLE, 12) || CombatConsumables.firstSlot(inventory) != 2) return;
+                if (!active(StyleMode.SIMPLE, 12) || CombatConsumables.firstSlot(inventory) != 2 || inventory.selected != 8
+                        || MC.player.getFoodData().getFoodLevel() != 8) return;
                 capture = "consumable-simple-slot";
                 press();
                 release();
@@ -73,7 +82,7 @@ final class ConsumablesCheck {
             }
             case 2 -> {
                 if (start == null) return;
-                require(start.stack().is(Items.APPLE), "leftmost slot must be used before the potion");
+                require(start.stack().is(Items.APPLE), "leftmost slot must be used before the potion, got " + start.stack());
                 require(start.duration() == 22, "vanilla 32-tick food becomes 22 ticks");
                 stage++;
             }
@@ -229,6 +238,9 @@ final class ConsumablesCheck {
 
     private static void prepare(ServerPlayer player) {
         player.setGameMode(GameType.SURVIVAL);
+        // Saturation and Speed can be inherited from the copied player's save.
+        player.removeAllEffects();
+        player.setHealth(player.getMaxHealth());
         player.serverLevel().setDayTime(6000);
         for (int x = 214; x <= 227; x++) for (int z = -297; z <= -263; z++) {
             player.level().setBlock(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState(), 3);
@@ -242,8 +254,15 @@ final class ConsumablesCheck {
         player.getInventory().setItem(5, PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS));
         player.getInventory().setItem(7, new ItemStack(Items.COOKED_BEEF));
         player.getFoodData().setFoodLevel(8);
+        player.getFoodData().setSaturation(0);
+        player.connection.send(new ClientboundSetCarriedItemPacket(8));
         for (int i = 0; i < 3; i++) StyleWeapons.of(player).setItem(i, new ItemStack(Items.IRON_SWORD));
         StyleService.toggle(player, StyleMode.SIMPLE);
+        var state = StyleService.current(player);
+        require(state != null && state.mode() == StyleMode.SIMPLE,
+                "Simple accepts prepared kit: selected=" + player.getInventory().selected + " main=" + player.getMainHandItem()
+                        + " off=" + player.getOffhandItem() + " living=" + player.isAlive()
+                        + " valid=" + StyleService.validKit(player, StyleId.SANTORYU));
         MC.execute(() -> {
             MC.options.setCameraType(CameraType.FIRST_PERSON);
             bindDrop(GLFW.GLFW_KEY_Q);

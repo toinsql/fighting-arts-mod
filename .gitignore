@@ -3,5 +3,8 @@ build/
 run/
 run-client2/
 logs/
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/combat-style-creation/
 CONTEXTO-PARA-OUTRA-IA.md

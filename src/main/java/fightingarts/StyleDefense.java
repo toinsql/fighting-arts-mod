@@ -24,7 +24,8 @@ public final class StyleDefense {
     public static final int CHARGE_COOLDOWN_TICKS = 15 * 20;
     private static final int PARRY_TICKS = 2;
     private static final int PARRY_REARM_TICKS = 8;
-    private static final int DISARM_TICKS = 20;
+    public static final int DISARM_TICKS = 26;
+    private static final Map<ServerPlayer, Opening> OPENINGS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Guard> GUARDS = new WeakHashMap<>();
     private static final Map<LivingEntity, Long> DISARMED = new WeakHashMap<>();
 
@@ -41,6 +42,15 @@ public final class StyleDefense {
     }
 
     private record Guard(Pose pose, long parryUntil) {}
+    private record Opening(UUID target, net.minecraft.world.level.Level level, long expires) {}
+
+    static boolean consumeOpening(ServerPlayer attacker, LivingEntity target) {
+        Opening opening = OPENINGS.get(attacker);
+        if (opening == null || opening.level != attacker.level() || opening.expires <= attacker.level().getGameTime()
+                || !opening.target.equals(target.getUUID())) return false;
+        OPENINGS.remove(attacker);
+        return true;
+    }
 
     public static boolean guarding(ServerPlayer player) {
         Guard guard = GUARDS.get(player);
@@ -64,6 +74,7 @@ public final class StyleDefense {
         Pose pose;
         long parryUntil = 0;
         if (held) {
+            CombatBuffer.clear(player);
             long retained = previous == null ? 0 : Math.round(previous.pose.raiseProgress(now) * RAISE_TICKS);
             pose = new Pose(player.getUUID(), now - retained, -1);
             if (previous == null || now - previous.pose.releasedAt >= PARRY_REARM_TICKS) parryUntil = now + PARRY_TICKS;
@@ -86,17 +97,21 @@ public final class StyleDefense {
 
         event.setCanceled(true);
         long now = defender.level().getGameTime();
+        var towardAttack = event.getSource().getSourcePosition().subtract(defender.position()).multiply(1, 0, 1).normalize();
+        var contact = defender.getEyePosition().add(0, -.32, 0).add(towardAttack.scale(.60));
         if (now < guard.parryUntil && event.getSource().getEntity() instanceof LivingEntity attacker
                 && attacker != defender && attacker.isAlive()) {
-            DISARMED.put(attacker, now + DISARM_TICKS);
+            DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
+            OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
             attacker.stopUsingItem();
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .9f, 1.65f);
-            var towardAttack = event.getSource().getSourcePosition().subtract(defender.position()).multiply(1, 0, 1).normalize();
-            var contact = defender.getEyePosition().add(0, -.32, 0).add(towardAttack.scale(.60));
+            CombatFeedback.emit(defender, attacker, CombatFeedback.Kind.PARRY, contact, towardAttack, DISARM_TICKS);
             if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
             else SantoryuSkills.parryEffect(defender, contact, towardAttack);
         } else {
+            CombatFeedback.emit(defender, event.getSource().getEntity() instanceof LivingEntity living ? living : null,
+                    CombatFeedback.Kind.BLOCK, contact, towardAttack, 0);
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .7f, 1f);
         }
     }
@@ -113,6 +128,9 @@ public final class StyleDefense {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        Opening opening = OPENINGS.get(player);
+        if (opening != null && (!player.isAlive() || opening.level != player.level()
+                || opening.expires <= player.level().getGameTime() || StyleService.current(player) == null)) OPENINGS.remove(player);
         var guard = GUARDS.get(player);
         if (guard == null) return;
         if (guard.pose.held() && !StyleService.canRaiseGuard(player)) setHeld(player, false);
@@ -131,7 +149,10 @@ public final class StyleDefense {
     @SubscribeEvent
     public static void leave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (event.getEntity() instanceof ServerPlayer player) GUARDS.remove(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            GUARDS.remove(player);
+            OPENINGS.remove(player);
+        }
         if (event.getEntity() instanceof LivingEntity entity) DISARMED.remove(entity);
     }
 }

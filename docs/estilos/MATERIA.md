@@ -16,7 +16,6 @@ Equipe duas `fightingarts:matter_blade` nos dois primeiros encaixes do inventár
 - O Despertar Matéria começa com **0 de energia**. Na Matéria, o jogador recebe **2/3 do dano recebido**, recupera energia apenas passivamente a **12 por segundo** fora da guarda e pode voar por até **10 s** por início de voo. Duplo Espaço inicia o voo. Depois de encerrar o voo, aguarde **5 s** para voar novamente. Permanecer em **200 de energia** causa **5 PV de sobrecarga por segundo**.
 - O clique esquerdo encadeia a lâmina direita, a esquerda e as duas juntas. O próximo golpe fica disponível assim que todas as lâminas do golpe anterior voltam à mão. O arremesso acompanha a mira com uma curva gradual. As lâminas alcançam até **5 blocos** e causam **8, 8 e 16 PV** antes de mitigação. A forma Matéria dobra esse dano e limita cada golpe a um alvo. Cada acerto básico aplica um empurrão maior e renova **1 s de Lentidão I**. O Anjo tem ataques próprios. A esquerda fica disponível durante a puxada da skill 2. No gancho, a mão livre ainda pode atacar ou defender. Cada acerto básico dá 2 de energia nos modos que ganham energia por golpe. O estilo fica sem ataque em queda e usa as animações de salto, queda e pouso da base.
 - O estilo usa clipes próprios e restaura a perspectiva escolhida ao terminar a cinemática.
-- `/fightingarts debug reset` também limpa as recargas das sete skills da Matéria, inclusive as que foram salvas no jogador.
 
 ## Habilidades
 

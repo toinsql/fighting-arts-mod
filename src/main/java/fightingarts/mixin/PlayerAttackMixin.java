@@ -8,6 +8,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import fightingarts.StyleService;
+import fightingarts.StyleDeathMessage;
 import fightingarts.StyleWeaponEffects;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +43,11 @@ abstract class PlayerAttackMixin {
             "Lnet/minecraft/world/damagesource/DamageSources;playerAttack(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/damagesource/DamageSource;"))
     private DamageSource fightingarts$weaponSource(DamageSource original,
                                                    @Share("styleWeapons") LocalRef<List<ItemStack>> kit) {
-        return kit.get() == null ? original : StyleWeaponEffects.source(original, kit.get());
+        if (kit.get() == null) return original;
+        ServerPlayer player = (ServerPlayer)(Object)this;
+        var state = StyleService.current(player);
+        DamageSource source = state == null ? original : StyleDeathMessage.source(original, state.style().id() + "_basic");
+        return StyleWeaponEffects.source(source, kit.get());
     }
 
     @WrapOperation(method = "attack", at = @At(value = "INVOKE", target =
@@ -88,7 +93,7 @@ abstract class PlayerAttackMixin {
         float healthBefore = victim == null ? 0 : StyleWeaponEffects.healthWithAbsorption(victim);
         boolean damaged = hurt.call(target, source, damage);
         if (damaged && victim != null && (Object)this instanceof ServerPlayer player)
-            StyleWeaponEffects.showDamage(player, victim, healthBefore);
+            StyleWeaponEffects.showDamage(player, victim, source, healthBefore, true, false);
         if (damaged && (Object)this instanceof ServerPlayer player && StyleService.confirmHit(player, target)) {
             fallingDash.set(true);
             fallingHitDamage.set(damage);

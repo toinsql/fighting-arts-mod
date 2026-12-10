@@ -4,30 +4,31 @@ Protocolo para Minecraft 1.21.1, NeoForge 21.1.265 e Java 21. Consulte a revisã
 
 ## Executar
 
-1. Abra PowerShell na raiz, com Java 21 e `javac` no PATH, Node e dependências Gradle e assets do jogo disponíveis. Use um mundo de teste fechado, com `level.dat`. Os runners de cliente usam cache Gradle em modo offline. Prepare dependências e assets primeiro.
-2. Rode build e verificador. Para exportação em temporário e uso da fonte em outro caminho, veja [Animação](ANIMACAO-E-ASSETS.md#fontes-de-autoria-e-exportação).
-3. Escolha a fixture pela cobertura. O script copia o mundo para `%TEMP%\fightingarts-client-check-…\saves\FA Test`, copia complementos de `run/mods` quando presentes, e inicia o cliente nessa pasta. Deixe a sessão rodar sem interagir com a janela. O parâmetro `-ClientRun client2` escolhe o perfil `Dev2` para o **mesmo teste integrado**.
+Abra PowerShell na raiz com Java 21, `javac`, Node e um mundo de teste fechado que contenha `level.dat`. Prepare o cache de dependências e assets uma vez com `.\gradlew.bat :build :prepareClientRun`. A suíte usa o Wrapper em modo offline. Mantenha as execuções do projeto em série para evitar disputa pelos arquivos de build do ModDevGradle.
 
 ```powershell
-node .\tools\verify-assets.js
-.\gradlew.bat build
-.\gradlew.bat prepareClientRun
 $mundo = 'C:\caminho\mundo-de-teste'
-.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture VisualCheck
-.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture AwakenedSkillsCheck -ClientRun client2
-.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture EnxadaCheck
-.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture MatterCheck
-.\tools\testing\run-server-check.ps1
+.\tools\testing\run-style-suite.ps1 -WorldPath $mundo
 ```
 
-[Runner integrado](../../tools/testing/run-client-check.ps1) exige saída zero, `FA-REVIEW PASS` e ausência de `FA-…FAIL` em `check-output.log`. Prints estão em `screenshots/` ao lado do log, no caminho impresso pelo runner. `-OutputRoot` direciona a cópia, o log e as capturas para uma unidade com espaço disponível. [Runner dedicado](../../tools/testing/run-server-check.ps1) cria mundo temporário, aceita EULA nessa pasta, liga em loopback com porta automática e encerra ao receber `ServerStartedEvent`. Seu oráculo exige saída zero, `FA-DEDICATED PASS` e ausência de `[FATAL]` e `Failed to create mod instance`. Cliente e servidor usam o mod da revisão do checkout. O relatório dedicado fica em `%TEMP%\fightingarts-server-check-…\check-output.log`.
+A execução padrão faz build, verifica assets versionados e isolamento do JAR, inicia o dedicado, roda a base e as fixtures dos três estilos. O `report.json` tem categoria, estado, duração, marcadores, log e inventário de capturas por fixture. A suíte continua pelos casos independentes e devolve erro se algum falhar. Selecione uma execução menor para corrigir e repetir um caso.
 
-Para preparar um cenário manual, use modo Survival e cheats, chão livre, uma parede de pedra e alvos com vida suficiente para medir dano. Ponha espadas de diamante, ouro e ferro no kit, da esquerda para a direita, e deixe a offhand vazia. Use um slot da hotbar vazio para F. Comece cada cenário com o equipamento e as fases indicadas. Os comandos de debug em [SantoryuSkills.registerDebugCommand](../../src/main/java/fightingarts/SantoryuSkills.java) exigem jogador operador de nível 2.
+```powershell
+.\tools\testing\run-style-suite.ps1 -WorldPath $mundo -Style enxada
+.\tools\testing\run-style-suite.ps1 -WorldPath $mundo -Fixture EnxadaCheck -SkipDedicated
+.\tools\testing\run-style-suite.ps1 -WorldPath $mundo -Full -MutationProof
+.\tools\testing\run-style-suite.ps1 -StaticOnly
+```
 
-| Comando | Efeito |
-| --- | --- |
-| `/fightingarts debug reset` | Energia para 200, zera as sete recargas e libera as cinco cargas simples, com atualização de NBT/snapshot. A fase e a barra de despertar mantêm seus valores. |
-| `/fightingarts debug awakening` | Seta 65 acertos e sincroniza 100% de carga. Ainda é preciso entrar no comum e cumprir os gates de V. |
+O [manifesto](../../tools/testing/style-suites.json) define as fixtures por estilo e as complementares de `-Full`. `-MutationProof` espera rejeições específicas de dano duplicado e contato através de parede. O comparador com as fontes locais do Blockbench roda sob demanda pelo [comando de autoria](ANIMACAO-E-ASSETS.md#fontes-de-autoria-e-exportação).
+
+O [runner integrado](../../tools/testing/run-client-check.ps1) copia o mundo e os complementos locais de `run/mods` quando presentes. Cada lançamento usa uma pasta nova, com limite de tempo e o marcador `FA-REVIEW PASS`. `-OutputRoot` escolhe o volume dos resultados. Em uma execução isolada do runner, `-ClientRun client2` escolhe Dev2 no mesmo teste integrado. O [runner dedicado](../../tools/testing/run-server-check.ps1) cria seu próprio mundo, inicia em loopback com porta automática, verifica a ausência do comando de fixture e encerra no marcador `FA-DEDICATED PASS`.
+
+Se o cenário exige começar com outro kit, limpe o equipamento herdado na cópia e aguarde um tick em que `StyleService.current` esteja vazio antes de equipar e pedir a entrada. Para assertivas que leem HUD ou mapeamento de teclas, meça no tick do cliente e confirme o recebimento antes de avançar a etapa do servidor.
+
+O comando `/fightingarts debug` existe nas sessões do runner integrado. `reset` recarrega energia e limpa recargas e cargas. `awakening` prepara os 65 acertos. O setup fica em [FixtureCommands](../../tools/testing/FixtureCommands.java) e o JAR de produção é verificado separadamente.
+
+Use [run-mctest-check.ps1](../../tools/testing/run-mctest-check.ps1) para diagnosticar reconexão e captura pela API WebSocket com um JAR local compatível. Informe `-WorldPath $mundo -MCTestJar $jar`. O runner usa a cópia do mundo, uma porta loopback própria, Node 22 ou posterior e um relatório separado. Veja a [verificação da versão](EVIDENCIAS.md#mctest-e-mcdev-mcp). A matriz de combate usa as fixtures Java.
 
 ## Níveis de evidência
 
@@ -55,10 +56,13 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 | [ConsumablesCheck](../../tools/testing/ConsumablesCheck.java) | Q real, duração de 22 ticks em comida/poção de 32, cancelamento, uso em todos os modos, offhand e seleção preservadas, carga e alcance do leap simples, upgrade no ar. |
 | [CombatContinuityCheck](../../tools/testing/CombatContinuityCheck.java) | Golpe FP confirmado, 64/65 acertos, salvar/restaurar modos e saldo despertado sem desconectar fisicamente, 1,5× energia, expiração, HUD, Dragão a 125 e troca de dimensão no comum ativo e durante a entrada. |
 | [WaterSightCheck](../../tools/testing/WaterSightCheck.java) | Afundar sem estado de nado, silhuetas submersas e alcance ocluso abaixo/acima de 25 em ambiente real, Visão em queda. |
+| [NextStyleCheck](../../tools/testing/NextStyleCheck.java) | Técnica de fixture montada sobre o kit Akker. Mede aceite, custo, preparação, recuperação, alvo válido, parede, alcance, lado, cancelamento e morte. `-MutationProof` injeta duas falhas e verifica as assertivas correspondentes. |
+| [DeathMessageCheck](../../tools/testing/DeathMessageCheck.java) | Chaves de mensagens dos estilos, vítima, atacante, wrapper de arma e tratamento de vítimas que não são jogadores. |
+| [CombatFeedbackCheck](../../tools/testing/CombatFeedbackCheck.java) | [Fotogramas, resposta de combate e opções de ensaio](#fotogramas-e-resposta-de-combate). |
 
 ## Matriz de reprodução
 
-Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) para selecionar os cenários da ficha. Quando alterar uma peça compartilhada, rode a fixture do Akker e a do Santoryu que passa por essa mesma peça. Para ambiente, combine `AwakeningCheck` e `EnxadaCheck`, compare um frame no início, no pico e no fim, e verifique um observador além do raio. Um efeito local no cliente deve ter valor zero fora da área e após o fade.
+Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) para selecionar os cenários da ficha. Quando alterar uma peça compartilhada, rode as fixtures do Santoryu, Akker e Matéria que passam pela peça. Para ambiente, combine `AwakeningCheck` e `EnxadaCheck`, compare um frame no início, no pico e no fim, e verifique um observador além do raio. Um efeito local no cliente deve ter valor zero fora da área e após o fade.
 
 `MatterCheck` também mede os **124 ticks** do Corta-Tudo e **330 ticks** da Matéria, confirma o dano após o arremesso do combo e verifica a preparação do Anjo. A tecla **4** aciona o gancho no Simples e abre a prévia da reconstrução no Despertar Matéria. A fixture compara o tick de chegada dos grupos e captura a cobertura branca antes, durante e depois do fade. No teleporte, verifica a distância máxima, a preservação da vista local e a propagação da orientação da cabeça. A cópia de teste recebe Regeneração VIII para suportar a sobrecarga durante a coleta das capturas.
 
@@ -79,11 +83,21 @@ Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) p
 | Tirar arma deixa HUD ou movimento presos. Remova espada durante 3 ou durante V e depois tente minerar/mudar de perspectiva. | `OFF`, controle e HUD restaurados, skill cancelada, mineração vanilla volta. | `StyleService.tick`, `StyleClient.restore`. Visual e Awakening. | Repetir em corrida/Visão, troca de dimensão e login. |
 | Corte falha em canto, chão quebra ao mirar mob ou fluido é aceito. Prepare parede dupla, desnível, água e alvo no centro. | Mancha cobre formas atingidas, mira direta exclui terreno, água fica fora, eco quebra em 2/10 camadas de 3 ticks. | `MoonSlashSurface.project`, `struckAimedTarget`, `tickEcho`. Visual/Geometry e AwakenedSkills. | Proteção de terceiros e troca de bloco durante delay em servidor real. |
 | Mob ou jogador ainda ataca no stun. Prepare arco e creeper, aplique Fenda e conte 30 ticks desde contato. | Movimento e ataque/uso travados, recuperação no servidor e visual correto. | `SERVER_STUNS`, `CLIENT_STUNS`, `CombatRestrictions`, mixins de stun. Visual mede a duração no relógio do impacto e verifica bloqueio e retomada do arco, do dano e do pavio. | Repetir combate no dedicado. |
-| Parry aceita costas ou usa carga duas vezes. Segure RMB, receba pancada frontal/traseira, tente reabrir a janela rapidamente. | 35 energia ou uma carga, frente apenas, desarme de 20 ticks e recuperação independente. | `StyleDefense.block/setHeld`. Defense e Geometry. | PvP e projéteis de mod. |
+| Parry aceita costas ou usa carga duas vezes. Segure RMB, receba pancada frontal/traseira, tente reabrir a janela rapidamente. | 35 energia ou uma carga, frente apenas, desarme de 26 ticks e recuperação independente. | `StyleDefense.block/setHeld`. Defense e Geometry. | PvP e projéteis de mod. |
 | Q não funciona ou exibe ombro. Comida no slot 2, poção no 5 e seleção vazia no 8. | Clique começa, soltar cedo cancela, efeito e recipiente corretos, offhand real vazia. A mão enquadra como punho e mastiga mais devagar. | `CombatConsumables`, `ConsumableClient`, `renderConsumable`. Consumables e fotos FP. | Skins slim/normal, mão dominante e visual remoto. |
 | Corrida não reatinge, dragão mira errado ou atravessa parede. Em 5, recontate após 1 s. Lance 7 e curve depois da subida, inclusive no leap. | Reataque com dano/empurrão até 7. Dragão responde à mira em voo, perde dano por giro e por alvo atingido e para em parede. Leap dá emissão imediata. | `tickRush`, `advanceDragon`. AwakenedSkills. | Acerto em alvo parcialmente obstruído e impulso em jogadores conectados. |
 | Visão fica presa ou quebra física. Abra caindo, ao lado de água e barreira, com mob portando item. Alterne RMB e 6. | Queda continua, alvo submerso aparece, 25 ocluso/30 livre, olho branco, HUD volta com fade, silhueta sem quadrado do item. | `scanTargets`, `BlindSight`, `endVision`. WaterSight/AwakenedSkills. | Modelos de terceiros, comparação visual por escala da GUI e regressão em materiais com formas incompletas. |
 | Despertar perde barra, mantém V ou trava após reconectar. Use 64/65 hits, V, desligue e volte, espere expirar. | 65 exigidos, barra vira temporizador sem V, mantém saldo salvo, volta ao comum e solta fumaça. | `consumeAwakening`, `restoreMode`, `expireAwakening`. Continuity/Awakening. | Desconectar do servidor dedicado de verdade e máquina de observador. |
+
+### Fotogramas e resposta de combate
+
+Execute `CombatFeedbackCheck` em uma cópia do mundo com `run-client-check.ps1`. A fixture aciona o Vendaval e o raio manual do Anjo em primeira pessoa e F5, grava antes, impacto e recuperação e verifica os pixels das duas paletas com HUD oculto e confirma que o cliente reteve a imagem do impacto. O log também registra p95 do quadro com o passe desligado e ligado na mesma tomada. A fixture mede os quatro passos decrescentes do dash no chão, o deslocamento no ar, o limite de uso aéreo e a fila do básico no primeiro tick de recuperação. A captura `dash-vento-hud-f5.png` registra a passada, as fitas de vento e o HUD durante a ação.
+
+Para conferir a rajada de contato, rode a mesma fixture com `FA_HIT_FLAME=1`. Ela registra pico e dissipação de dano leve e pesado com uma câmera lateral fixa, repete o pesado em um Ravager e captura o clarão branco em primeira pessoa. A prova confere a face oposta e a largura recebidas pelo cliente, o aumento da área amarela com a força do golpe e a extensão lateral contra o alvo mais largo. As capturas contato-pesado-sem-bloom e contato-pesado-com-bloom comparam a mesma batida antes e depois do passe e verificam o brilho localizado.
+
+Com FA_PVP_FEEDBACK=1, a fixture usa um adversário de servidor simulado e o jogador do cliente integrado. Valide dano real nas duas direções, caixa de jogador no pacote e posição do aviso direcional. A fixture também envia uma pista de parry ao atacante para conferir a resposta visual. O ensaio com dois clientes verifica visibilidade remota, entrega sob latência e a percepção de ambos os lados. Adicione FA_PVP_FRAME=1 para conferir as paletas na vítima, a ausência de fotograma quando não houve dano confirmado e a vista ao vivo de quem observa o Vendaval. Contra um mob, confirme que o raio manual do Anjo aplica a paleta bicolor ao observador voltado para o impacto e deixa a visão ao vivo para quem olha para o outro lado.
+
+Para todo estilo novo, confirme o acerto, o vazio, a guarda, o parry e um golpe de assinatura repetido. Capture o fotograma em primeira e terceira pessoa, verifique as duas cores da cena e sua imobilidade durante o efeito e confira a retomada da câmera e dos controles. Rode também os cenários de dash no chão e no ar e de execução do básico enfileirado.
 
 ### Paridade entre estilos
 
@@ -115,6 +129,8 @@ Num mundo descartável crie uma piscina de quatro blocos de profundidade, cinco 
 
 Para análise visual, guarde antes, impacto e recuperação. Comece com FP e F5 no mesmo local. No giro, enquadre as duas mãos antes de 0,67 s, no giro e no dash do tick 43. Nas entradas, confira chão/ar, perspectiva restaurada, título no alto e HUD que desce/sobe. No despertar, confira os seis estágios em oito ângulos e um observador perto/longe. Em água e obstáculos, guarde a prévia, condição no lançamento, posição final e oclusões. Para avaliação de HUD, use duas escalas de GUI, observe eye ativo, textura/alpha e retomada do painel.
 
+Para reunir a seleção, use [new-frame-sheet.ps1](../../tools/testing/new-frame-sheet.ps1) com `-Frame $arquivos -Label $legendas -OutputPath $png`. As legendas seguem a ordem dos arquivos. Use ação, perspectiva e tick quando a fixture registrar esse marco. Inspecione a captura original para detalhes pequenos.
+
 No teste reservado ao usuário, rode `.\gradlew.bat runClient` e `.\gradlew.bat runClient2` em terminais distintos, com saves e opções separados em `run/` e `run-client2/`. O segundo perfil recebe `--username Dev2`. Use uma cópia do mundo em LAN, ou um servidor de teste configurado para os dois clientes e um mundo descartável. `runServer` inicia o servidor de desenvolvimento sem GUI, mas o runner dedicado encerra automaticamente, então não serve como sessão de dois jogadores. Use a mesma build/versão e guarde logs caso a conexão falhe. O histórico registra tentativa de conexão sem sucesso, e a rodada real permanece pendente.
 
 1. Um jogador entra na área só depois de começar a cinemática ou levantar guarda. Confira relógio da pose, item em uso, efeito do céu dentro/fora de 30 e a fase recebida.
@@ -125,3 +141,10 @@ No teste reservado ao usuário, rode `.\gradlew.bat runClient` e `.\gradlew.bat 
 ## Histórico e revisão auditada
 
 O [relatório do modo comum](../QA_SANTORYU.md) descreve a etapa entre `d5eaf62` e `c9548df`, com 48 clipes na época. [PROGRESS](../../PROGRESS.md) retém os ensaios anteriores de 47 clipes e os valores históricos. Para a revisão atual, consulte [Evidências da auditoria](EVIDENCIAS.md).
+
+
+### Mensagens de morte
+
+Para cada estilo novo, amplie [DeathMessageCheck](../../tools/testing/DeathMessageCheck.java) com todas as suas chaves e acrescente verificações dos caminhos reais de dano: ataque básico, cada habilidade letal e efeitos atrasados ou periódicos depois que a ação original terminou ou outra começou. Confirme a habilidade correta, vítima e atacante, tipo de dano e arma; verifique as traduções em `pt_br` e `en_us`, a preservação da mensagem de vítimas que não são jogadores e das causas vanilla. Quando necessário, complemente a fixture para exercitar o golpe de ponta a ponta; a simples existência de uma chave não comprova sua associação ao dano.
+
+Execute a fixture em uma cópia do mundo: `.\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture DeathMessageCheck`. Registre o que foi efetivamente verificado. O teste real do anúncio no chat entre dois jogadores permanece na rodada manual.

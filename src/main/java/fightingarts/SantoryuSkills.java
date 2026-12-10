@@ -4,7 +4,6 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.Consumer;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.*;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.*;
@@ -209,7 +207,8 @@ public final class SantoryuSkills {
         boolean previous = state.skillDamage;
         state.skillDamage = skill;
         try {
-            return StyleWeaponEffects.hurt(player, target, source, amount, weapons);
+            return StyleWeaponEffects.hurt(player, target, source, amount, weapons, !skill,
+                    MatterSkills.ambientPulse(source, weapons));
         } finally {
             state.skillDamage = previous;
         }
@@ -275,7 +274,7 @@ public final class SantoryuSkills {
     public static boolean leapStrike(ServerPlayer player, Entity target) {
         Combat c=combat(player);
         return c.skill == 4 && !player.onGround() && !stunned(player)
-                && (target == null || target instanceof LivingEntity living && validTarget(player, living));
+                && (target == null || target instanceof LivingEntity living && CombatTargets.valid(player, living));
     }
     public static void interruptLeap(ServerPlayer player) {
         Combat c=combat(player);c.skill=0;sync(player,c);
@@ -304,33 +303,6 @@ public final class SantoryuSkills {
         return state.awakeningHits * 100 / AWAKENING_REQUIRED_HITS;
     }
 
-    @SubscribeEvent
-    public static void registerDebugCommand(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("fightingarts")
-                .then(Commands.literal("debug").requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("reset").executes(context -> {
-                            ServerPlayer player = context.getSource().getPlayerOrException();
-                            Combat state = combat(player);
-                            Arrays.fill(state.ready, 0);
-                            Arrays.fill(state.guardReady, 0);
-                            player.getPersistentData().putLongArray(GUARD_CHARGES, state.guardReady);
-                            state.energy = MAX_ENERGY;
-                            EnxadaSkills.resetCooldowns(player);
-                            MatterSkills.resetCooldowns(player);
-                            sync(player, state);
-                            context.getSource().sendSuccess(
-                                    () -> Component.literal("Recargas zeradas. Energia: " + MAX_ENERGY + "/" + MAX_ENERGY), false);
-                            return 1;
-                        }))
-                        .then(Commands.literal("awakening").executes(context -> {
-                            ServerPlayer player = context.getSource().getPlayerOrException();
-                            Combat state = combat(player);
-                            state.awakeningHits = AWAKENING_REQUIRED_HITS;
-                            sync(player, state);
-                            context.getSource().sendSuccess(() -> Component.literal("Barra de despertar: 100/100"), false);
-                            return 1;
-                        }))));
-    }
     private static void effect(ServerPlayer p,int kind,Vec3 from,Vec3 to,int target) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new Effect(kind,from,to,target));
     }
@@ -370,6 +342,7 @@ public final class SantoryuSkills {
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(NAMES[id-1]),true);
         c.preparationTicks = id == 7 && !leapDragon ? 40 : id == 1 && !quickDash ? DASH_PREPARATION_TICKS : 0;
         c.awakened = style.mode() == StyleMode.AWAKENED;
+        CombatBuffer.clear(p);
         c.skill=id; c.start=now; c.anchor=p.position(); c.level=p.serverLevel();
         c.skillWeapons = StyleService.findSwords(p);
         c.hit.clear();c.swing=-1;c.dashed=false;
@@ -454,42 +427,38 @@ public final class SantoryuSkills {
     private static double skillDamage(int skill,double right,double left,double mouth){
         return switch(skill){case 1->(right+left+mouth)*1.35;case 2->left+right*.5;case 3->(right+left+mouth)*1.5;case 7->(right+left+mouth)*3.5;default->0;};
     }
-    static boolean validTarget(ServerPlayer p,LivingEntity target) {
-        return target!=p && target.isAlive() && target.isAttackable() && !target.isSpectator()
-                && !p.isAlliedTo(target) && (!(target instanceof Player other) || p.canHarmPlayer(other));
-    }
     private static boolean visible(ServerPlayer p,Vec3 start,LivingEntity target) {
         return p.level().clip(new ClipContext(start,target.getBoundingBox().getCenter(),
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS;
     }
     private static void strike(ServerPlayer p,Combat c,Vec3 start,Vec3 end,double radius,float damage,boolean fire) {
         AABB area=new AABB(start,end).inflate(radius);
-        for(var target:p.level().getEntitiesOfClass(LivingEntity.class,area,t->validTarget(p,t)&&!c.hit.contains(t.getUUID()))) {
+        for(var target:p.level().getEntitiesOfClass(LivingEntity.class,area,t->CombatTargets.valid(p,t)&&!c.hit.contains(t.getUUID()))) {
             AABB expanded=target.getBoundingBox().inflate(radius*.5);
             if(!expanded.contains(start) && expanded.clip(start,end).isEmpty())continue;
             Vec3 nearest=start.add(end.subtract(start).scale(Math.clamp(
                     target.position().subtract(start).dot(end.subtract(start))/Math.max(.001,start.distanceToSqr(end)),0,1)));
             if(!visible(p,nearest,target))continue;
             c.hit.add(target.getUUID());
-            if (hurtWithSkill(p,c,target,damage,fire,fire ? List.of() : c.skillWeapons) && c.awakened && c.skill == 3 && !fire) {
+            float healthBefore = StyleWeaponEffects.healthWithAbsorption(target);
+            if (hurtWithSkill(p,c,target,damage,fire,fire ? List.of() : c.skillWeapons, fire ? 3 : c.skill) && c.skill == 3 && !fire) {
+                CombatFeedback.confirmedFrame(p, target, CombatFeedback.Kind.VENDAVAL_HIT, start,
+                        end.subtract(start).normalize(), healthBefore);
+                if (!c.awakened) continue;
                 c.storms.put(target.getUUID(),p.level().getGameTime());
                 effect(p,CLOUD,target.position(),Vec3.ZERO,target.getId());
             }
         }
     }
 
-    private static boolean hurtWithSkill(ServerPlayer player, Combat combat, LivingEntity target, float damage, boolean fire) {
-        return hurtWithSkill(player, combat, target, damage, fire, List.of());
-    }
-
     private static boolean hurtWithSkill(ServerPlayer player, Combat combat, LivingEntity target, float damage, boolean fire,
-                                         List<ItemStack> weapons) {
+                                         List<ItemStack> weapons, int deathSkill) {
         combat.skillDamage = true;
         int immunity = target.invulnerableTime;
         // The delayed flame is a separate impact, even inside the dash's hurt cooldown.
         if (fire) target.invulnerableTime = 0;
         try {
-            return StyleWeaponEffects.hurt(player, target, player.damageSources().playerAttack(player), damage, weapons);
+            return StyleWeaponEffects.hurt(player, target, StyleDeathMessage.source(player.damageSources().playerAttack(player), "santoryu_" + deathSkill), damage, weapons);
         } finally {
             combat.skillDamage = false;
             if (fire) target.invulnerableTime = Math.max(immunity, target.invulnerableTime);
@@ -519,10 +488,10 @@ public final class SantoryuSkills {
         Vec3 aimEnd=eye.add(player.getLookAngle().scale(radius));
         boolean struckAimedTarget=false;
         for (var target : player.level().getEntitiesOfClass(LivingEntity.class,
-                new AABB(eye, eye).inflate(radius, radius + 1.25, radius), target -> validTarget(player, target))) {
+                new AABB(eye, eye).inflate(radius, radius + 1.25, radius), target -> CombatTargets.valid(player, target))) {
             AABB box = target.getBoundingBox();
             if (!insideMoonSlash(eye, direction, reach, box) || !visible(player, eye, target)
-                    || !hurtWithSkill(player, combat, target, damage, false, combat.skillWeapons.subList(0, 2))) continue;
+                    || !hurtWithSkill(player, combat, target, damage, false, combat.skillWeapons.subList(0, 2), 2)) continue;
             marked.add(target.getUUID());
             var pickBox=box.inflate(target.getPickRadius());
             if(pickBox.contains(eye) || pickBox.clip(eye,aimEnd).isPresent())struckAimedTarget=true;
@@ -564,12 +533,12 @@ public final class SantoryuSkills {
                 for(int point=0;point<=4;point++){
                     Vec3 a=previous[0].lerp(previous[1],point/4.0),b=next[0].lerp(next[1],point/4.0);
                     for(var target:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.2),
-                            entity->validTarget(p,entity)&&!c.swingHits.contains(entity.getUUID()))) {
+                            entity->CombatTargets.valid(p,entity)&&!c.swingHits.contains(entity.getUUID()))) {
                         var box=target.getBoundingBox().inflate(.18);
                         if(!box.contains(a)&&box.clip(a,b).isEmpty() || !visible(p,p.getEyePosition(),target))continue;
                         c.swingHits.add(target.getUUID());
                         List<ItemStack> weapons = c.combo == 3 ? swords.subList(0, 2) : List.of(swords.get(hand));
-                        StyleWeaponEffects.hurt(p,target,p.damageSources().playerAttack(p),dmg,weapons);
+                        StyleWeaponEffects.hurt(p,target,StyleDeathMessage.source(p.damageSources().playerAttack(p), "santoryu_basic"),dmg,weapons,true,false);
                     }
                 }
                 previous=next;
@@ -700,6 +669,8 @@ public final class SantoryuSkills {
         Vec3 to = safeMove(p, destination, kind == 1 ? Set.of(RelativeMovement.Y) : Set.of());
         strike(p,c,from.add(0,1,0),to.add(0,1,0),1.2f,(float)(damage(p,kind) * (kind == 1 && c.awakened ? 1.25 : 1)),false);
         effect(p,kind,from,to,p.getId());
+        CombatFeedback.frame(p, kind == 3 ? CombatFeedback.Kind.VENDAVAL : CombatFeedback.Kind.CHARGE,
+                to.add(0, 1, 0), c.direction);
         if (c.awakened && kind == 1) {
             Vec3 origin = to.add(0,p.getEyeHeight()*.78,0);
             c.waves.add(new Wave(nextWaveId++,p.serverLevel(),origin,p.getLookAngle(),
@@ -875,7 +846,7 @@ public final class SantoryuSkills {
             int hitsToDefeatPlayer=threat.afterDefense>0
                     ? Math.max(1,(int)Math.ceil(playerHealth/threat.afterDefense)) : 0;
             int tint=SIGHT_YELLOW;
-            if(validTarget(p,mob)){
+            if(CombatTargets.valid(p,mob)){
                 float effectiveHit=(predictedDamage(p.serverLevel(),mob,strikeSource,weakest)
                         +predictedDamage(p.serverLevel(),mob,strikeSource,strongest))*.5f;
                 tint=sightThreatTint(typicalHit,effectiveHit,mob.getHealth()+mob.getAbsorptionAmount(),playerHealth,threat.afterDefense,hitsToDefeatPlayer);
@@ -1044,12 +1015,12 @@ public final class SantoryuSkills {
         var swords=StyleService.findSwords(p);
         if(swords.size()!=3){endRush(p,c,now);return;}
         for(var target:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(previous,c.anchor).inflate(1.15,1.5,1.15),
-                t->validTarget(p,t) && c.rushHitReady.getOrDefault(t.getUUID(),0L)<=now)){
+                t->CombatTargets.valid(p,t) && c.rushHitReady.getOrDefault(t.getUUID(),0L)<=now)){
             if(!visible(p,p.getEyePosition(),target))continue;
             c.rushHitReady.put(target.getUUID(),now+RUSH_REPEAT_TICKS);
             int hand=c.rushCombo++%2;
             StyleService.rushSwing(p,hand+1);
-            if(hurtWithSkill(p,c,target,(float)(swordDamage(p,swords.get(hand))*1.5),false,List.of(swords.get(hand)))){
+            if(hurtWithSkill(p,c,target,(float)(swordDamage(p,swords.get(hand))*1.5),false,List.of(swords.get(hand)),5)){
                 // Distribute seven horizontal blocks over a short ease-out. Gravity and block collision stay vanilla.
                 c.rushPushes.put(target.getUUID(),new RushPush(target.position(),look,now));
             }
@@ -1093,6 +1064,7 @@ public final class SantoryuSkills {
         combat.dragonTurn = 0;
         combat.dragonTick=now;
         combat.dragonHits.clear();
+        combat.dragonFramePlayed = false;
         combat.dragonMinimumDamage=combat.dragonDamage*.4f;
         effect(player,DRAGON,combat.dragonOrigin,combat.dragonAim,player.getId());
     }
@@ -1127,7 +1099,7 @@ public final class SantoryuSkills {
         effect(player, DRAGON_STEP, previous, end, player.getId());
         AABB sweep=new AABB(from,end).inflate(DRAGON_HEAD_WIDTH,DRAGON_HEAD_HEIGHT,DRAGON_HEAD_WIDTH);
         var contacts=new ArrayList<DragonContact>();
-        for(var target:level.getEntitiesOfClass(LivingEntity.class,sweep,e->validTarget(player,e)
+        for(var target:level.getEntitiesOfClass(LivingEntity.class,sweep,e->CombatTargets.valid(player,e)
                 && !combat.dragonHits.contains(e.getUUID()))){
             var body=target.getBoundingBox();
             var expanded=body.inflate(DRAGON_HEAD_WIDTH,DRAGON_HEAD_HEIGHT,DRAGON_HEAD_WIDTH);
@@ -1140,11 +1112,16 @@ public final class SantoryuSkills {
                     .getType()==HitResult.Type.MISS)contacts.add(new DragonContact(target,head,surface));
         }
         contacts.sort(Comparator.comparingDouble(hit->hit.head.distanceToSqr(from)+.001*hit.surface.distanceToSqr(hit.head)));
+        if (!combat.dragonFramePlayed && (!contacts.isEmpty() || wall.getType() == HitResult.Type.BLOCK)) {
+            combat.dragonFramePlayed = true;
+            Vec3 contact = contacts.isEmpty() ? end : contacts.getFirst().surface;
+            CombatFeedback.frame(player, CombatFeedback.Kind.DRAGON, contact, to.subtract(from).normalize());
+        }
         for(var hit:contacts){
             combat.dragonHits.add(hit.target.getUUID());
             float health=hit.target.getHealth();
             float damage = dragonDamageAfterTurning(combat.dragonDamage, combat.dragonMinimumDamage, combat.dragonTurn);
-            if(hurtWithSkill(player,combat,hit.target,damage,false,combat.dragonWeapons)){
+            if(hurtWithSkill(player,combat,hit.target,damage,false,combat.dragonWeapons,7)){
                 combat.dragonDamage=dragonDamageAfterHit(combat.dragonDamage,combat.dragonMinimumDamage,health);
                 effect(player,DRAGON_HIT,hit.surface,Vec3.ZERO,player.getId());
             }
@@ -1176,7 +1153,7 @@ public final class SantoryuSkills {
         Vec3 front = Vec3.directionFromRotation(0,p.getYRot());
         if (age == 13) effect(p, WIND, p.position(), front, p.getId());
         for (var target : p.level().getEntitiesOfClass(LivingEntity.class,
-                p.getBoundingBox().expandTowards(front.scale(10)).inflate(4,2,4), t -> validTarget(p,t))) {
+                p.getBoundingBox().expandTowards(front.scale(10)).inflate(4,2,4), t -> CombatTargets.valid(p,t))) {
             Vec3 offset = target.position().subtract(p.position());
             double along = offset.dot(front);
             if (along < 0 || along > 10 || offset.subtract(front.scale(along)).lengthSqr() > 16
@@ -1199,12 +1176,12 @@ public final class SantoryuSkills {
         c.waves.removeIf(wave -> advanceWave(p,c,wave));
         if (c.echo != null) tickEcho(p,c,now);
         c.storms.entrySet().removeIf(entry -> {
-            if (!(level.getEntity(entry.getKey()) instanceof LivingEntity target) || !validTarget(p,target)) return true;
+            if (!(level.getEntity(entry.getKey()) instanceof LivingEntity target) || !CombatTargets.valid(p,target)) return true;
             long age = now-entry.getValue();
             if (age == 8 || age == 18 || age == 28) {
                 Vec3 hit = target.getBoundingBox().getCenter();
                 effect(p, BOLT, hit.add(0,target.getBbHeight()*.5+3,0), hit, target.getId());
-                hurtWithSkill(p,c,target,5,true);
+                hurtWithSkill(p,c,target,5,true,List.of(),3);
             }
             return age >= 28;
         });
@@ -1225,10 +1202,10 @@ public final class SantoryuSkills {
         boolean impact = contact.getType() == HitResult.Type.BLOCK;
         Vec3 to = impact ? contact.getLocation() : next;
         for (var target : level.getEntitiesOfClass(LivingEntity.class,new AABB(from,to).inflate(1.15),
-                entity -> validTarget(player,entity) && !wave.hits.contains(entity.getUUID()))) {
+                entity -> CombatTargets.valid(player,entity) && !wave.hits.contains(entity.getUUID()))) {
             if (!visible(player,from,target)) continue;
             wave.hits.add(target.getUUID());
-            hurtWithSkill(player,combat,target,wave.damage,false,wave.weapons);
+            hurtWithSkill(player,combat,target,wave.damage,false,wave.weapons,1);
         }
 
         // Send to observers along the path, including players too far away to track the caster.
@@ -1258,8 +1235,8 @@ public final class SantoryuSkills {
         if (time < 0) return;
         if (time == 0) {
             for (var id : echo.targets)
-                if (level.getEntity(id) instanceof LivingEntity target && validTarget(player,target))
-                    hurtWithSkill(player,combat,target,echo.damage,true,echo.weapons);
+                if (level.getEntity(id) instanceof LivingEntity target && CombatTargets.valid(player,target))
+                    hurtWithSkill(player,combat,target,echo.damage,true,echo.weapons,2);
         }
         var iterator = echo.blocks.iterator();
         while (iterator.hasNext()) {
@@ -1301,6 +1278,7 @@ public final class SantoryuSkills {
         List<ItemStack> skillWeapons = List.of(), dragonWeapons = List.of();
         float dragonDamage, dragonMinimumDamage;
         final Set<UUID> dragonHits=new HashSet<>();
+        boolean dragonFramePlayed;
         Echo echo;
         final List<Wave> waves = new ArrayList<>();
         final Map<UUID, Long> storms = new HashMap<>();

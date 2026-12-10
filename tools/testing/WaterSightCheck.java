@@ -33,8 +33,13 @@ final class WaterSightCheck {
     private static double surfaceHeight;
     private static double castHeight;
     private static String capture;
+    private static volatile boolean prepared;
 
     static void install() {
+        FixtureCommands.prepareAfterClearingKit(player -> {
+            prepare(player);
+            prepared = true;
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post event) -> {
             if (capture == null) return;
@@ -51,7 +56,7 @@ final class WaterSightCheck {
         require(++timeout < 800, "timeout at stage " + stage + ", skill status " + SkillHud.local());
         long now = MC.level.getGameTime();
         switch (stage) {
-            case 0 -> { server(WaterSightCheck::prepare); stage++; }
+            case 0 -> { if (prepared) stage++; }
             case 1 -> {
                 if (!active(StyleMode.SIMPLE) || !MC.player.isInWater()) return;
                 surfaceHeight = MC.player.getY();

@@ -75,7 +75,8 @@ final class MatterAnimation {
         var playback = ACTORS.computeIfAbsent(player, ignored -> new Playback());
         var status = MatterClient.status(player.getUUID());
         int action = status == null ? 0 : status.action();
-        double actionAge = status == null ? 0 : Math.max(0, (now - status.start()) / 20);
+        double actionAge = status == null ? 0 : Math.max(0,
+                (CombatFeedbackClient.poseTick(player.getUUID(), now) - status.start()) / 20);
         boolean matter = matter(player);
         double age = age(player, style, partial);
         String phase = style.phase();

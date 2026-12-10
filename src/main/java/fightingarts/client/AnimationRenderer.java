@@ -338,7 +338,7 @@ public final class AnimationRenderer {
 
     private static Pose skillPose(Pose base, SantoryuSkills.Status skill, double tick, boolean firstPerson) {
         if (skill == null) return base;
-        double age = (tick - skill.start()) / 20;
+        double age = (CombatFeedbackClient.poseTick(skill.player(), tick) - skill.start()) / 20;
         var skillPlayer = net.minecraft.client.Minecraft.getInstance().level == null ? null
                 : net.minecraft.client.Minecraft.getInstance().level.getPlayerByUUID(skill.player());
         var state=skillPlayer==null?null:STATES.get(skill.player());

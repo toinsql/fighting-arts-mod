@@ -5,53 +5,9 @@ Copie o bloco inteiro e edite só a ficha. Preencha o que define seu estilo. Nos
 ```markdown
 Implemente um novo estilo de luta jogável no Fighting Arts a partir da ficha abaixo. Integre o equipamento, os modos, os ataques, as habilidades e a apresentação numa única entrega.
 
-## Arquivos que você deve ler
+Use $combat-style-creation em .agents/skills/combat-style-creation/SKILL.md para integrar e validar a ficha. Siga os contratos do repositório indicados pela skill. Onde eu escrever base, herde o comportamento do Fighting Arts.
 
-Os caminhos abaixo partem da raiz do repositório. Leia cada arquivo da primeira lista antes de editar código. Depois consulte os arquivos da segunda lista na etapa indicada.
-
-### Antes de implementar
-
-- `AGENTS.md` — instruções do repositório para integrar, preservar e testar estilos.
-- `docs/estilos/README.md` — índice técnico da base e mapa das referências.
-- `docs/estilos/NOVO-ESTILO.md` — ordem de integração, ficha técnica e exemplos completos.
-- `docs/estilos/BASE-COMPARTILHADA.md` — regras e código que o estilo herda.
-- `docs/estilos/PREVENCAO-DE-ERROS.md` — regressões conhecidas e como evitá-las.
-- `docs/estilos/ARQUITETURA.md` — registro do estilo, kit, inventário, fases, física e sincronização.
-- `docs/estilos/COMBATE-E-MOVIMENTO.md` — combos, hitboxes, mira, terreno, movimento e interrupções.
-- `docs/estilos/ANIMACAO-E-ASSETS.md` — composição de poses, primeira e terceira pessoa, rig, HUD e efeitos.
-- `docs/estilos/TESTES-E-REGRESSOES.md` — matriz de validação e escolha de fixtures.
-- `docs/estilos/EVIDENCIAS.md` — correções confirmadas em jogo, divergências conhecidas e testes pendentes.
-- `.agents/skills/minecraft-modding/SKILL.md` — fluxo de trabalho para implementar o mod no loader do projeto.
-
-### Referências para cada etapa
-
-- `docs/estilos/SANTORYU.md` e `docs/estilos/ENXADA.md` — leia as duas fichas para comparar como kits, modos e skills diferentes usam a mesma base.
-- `docs/RIG.md` — consulte ao usar clipes próprios, pivôs ou encaixes de arma.
-- `docs/SANTORYU_ART.md` — consulte ao integrar HUD, texturas e efeitos novos, como referência da organização dos assets.
-- `.agents/skills/minecraft-imagegen/SKILL.md` — leia antes de gerar a arte raster pedida na ficha.
-- `docs/TESTING.md`, `tools/testing/README.md` e `.agents/skills/minecraft-testing/SKILL.md` — leia os três antes de testar. Eles cobrem o ambiente de validação, a execução das fixtures e o fluxo de testes no Minecraft.
-
-## Regras de integração
-
-- Aplique as [regras comuns de jogo](BASE-COMPARTILHADA.md#regras-comuns-de-jogo) desde a primeira versão jogável. Rode a [matriz de paridade](TESTES-E-REGRESSOES.md#paridade-entre-estilos) junto dos testes da ficha.
-
-
-- Reutilize o código compartilhado. Dê ao novo estilo uma identidade própria e preserve os estilos e mundos salvos existentes.
-- Trate os campos em branco ou marcados como `base` como herança da base, quando houver uma regra compartilhada. Para decisões pequenas e reversíveis sem padrão, prossiga e registre a escolha. Pergunte se uma lacuna mudar a mecânica central.
-
-## Animações e assets
-
-- Se a primeira mensagem vier com um `.bbmodel` de animação para este estilo, use os clipes dele. Para ações sem clipe correspondente, mantenha a animação vanilla.
-- Se a primeira mensagem vier sem um `.bbmodel` de animação, use as animações vanilla do Minecraft em todo o estilo. Defina os marcos de preparação, impacto, recuperação e cancelamento no código. Um modelo estático de arma, imagem ou vídeo continua valendo como referência visual.
-- Preserve as regras compartilhadas de composição das poses. As pernas continuam a passada na entrada do simples e na saída dos três modos enquanto houver movimento. Para clipes próprios, use a base de queda real de `fall_ground` documentada em `docs/estilos/ANIMACAO-E-ASSETS.md`, com as variantes de pouso em terceira pessoa e a mão e a arma livres em primeira pessoa.
-- Use `minecraft-imagegen` para os ícones, texturas e outros assets raster novos que a ficha pedir. Integre a arte no tamanho em que será vista no jogo e divida as peças que precisam se adaptar ao layout.
-
-## Implementação e testes
-
-- Use `minecraft-modding` e `minecraft-testing`. Valide dano, custo, recarga, impacto e cancelamento no servidor. Sincronize o necessário para HUD, efeitos e poses.
-- Faça o build e rode as fixtures pertinentes numa cópia do mundo. Teste o caminho normal do jogador desde equipar a arma até sair do modo ataque. Confira ataques, skills, recursos, colisões, transições, visuais e restauração de câmera/HUD em FP e F5 conforme aplicável.
-- Corrija as falhas e rode de novo os testes relevantes. Quando mudar a base compartilhada, verifique também Santoryu e Akker. Eu faço o teste real com dois clientes conectados.
-- Na entrega, liste as mecânicas e os valores finais, as decisões assumidas e o que foi verificado em jogo.
+Use o .bbmodel de animação anexado nesta mensagem, quando houver. Sem esse anexo, mantenha as animações vanilla e os marcos de gameplay no servidor. Decida detalhes reversíveis, rode a suíte e devolva os resultados da ficha. Eu faço a sessão real com dois clientes.
 
 ## Ficha do novo estilo
 

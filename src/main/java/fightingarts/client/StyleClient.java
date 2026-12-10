@@ -20,6 +20,13 @@ public final class StyleClient {
  private static double entryImpactTick = Long.MIN_VALUE;
  public static void install(IEventBus bus){
   installAnimationIntent();
+  CombatFeedbackClient.install();
+  CombatDashClient.install(bus);
+  bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
+          (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+              CombatScreenPass.reload();
+              CombatContactWorld.reload();
+          }));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(TOGGLE));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(AWAKEN));
   bus.addListener(SwordLayer::register);
@@ -92,7 +99,13 @@ public final class StyleClient {
    }
    StyleState s=local();
    long age=MC.level==null||s==null?0:MC.level.getGameTime()-s.comboStart();
-   if(s!=null&&StyleService.isAttackLocked(s.phase(),s.combo(),age)){e.setSwingHand(false);e.setCanceled(true);return;}
+   if(s!=null&&StyleService.isAttackLocked(s.phase(),s.combo(),age)){
+    if (s.phase().equals("ACTIVE") && s.style() == StyleId.SANTORYU)
+     StyleNetwork.requestBufferedBasic(MC.hitResult instanceof net.minecraft.world.phys.EntityHitResult entity
+             ? entity.getEntity().getId() : -1);
+    else if (s.phase().equals("ACTIVE") && s.style() == StyleId.ENXADA) StyleNetwork.requestAttack(false);
+    e.setSwingHand(false);e.setCanceled(true);return;
+   }
    if(s!=null&&s.phase().equals("ACTIVE")&&MC.hitResult!=null&&MC.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.MISS) StyleNetwork.requestAttack(false);
   });
  }
@@ -147,6 +160,7 @@ public final class StyleClient {
  public static void handleCombatKeys() {
   if (MC.player == null || MC.player.isSpectator()) return;
   MatterClient.globalKeys();
+  CombatDashClient.keys();
   boolean active = attackMode();
   if (active) {
    DefenseClient.tick();

@@ -22,6 +22,9 @@ public final class StyleWeaponEffects {
         return new DamageSource(original.typeHolder(), original.getDirectEntity(), original.getEntity(),
                 original.sourcePositionRaw()) {
             @Override public ItemStack getWeaponItem() { return weapon; }
+            @Override public net.minecraft.network.chat.Component getLocalizedDeathMessage(LivingEntity victim) {
+                return original.getLocalizedDeathMessage(victim);
+            }
         };
     }
 
@@ -56,17 +59,26 @@ public final class StyleWeaponEffects {
         return target.getHealth() + target.getAbsorptionAmount();
     }
 
-    public static void showDamage(ServerPlayer player, LivingEntity target, float healthBefore) {
+    public static void showDamage(ServerPlayer player, LivingEntity target, DamageSource source, float healthBefore,
+                                  boolean basic, boolean ambient) {
         float amount = healthBefore - healthWithAbsorption(target);
-        if (amount > 0) StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(), amount);
+        if (amount > 0) {
+            StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(), amount);
+            CombatFeedback.damage(player, target, source, amount, basic, ambient);
+        }
     }
 
     static boolean hurt(ServerPlayer player, LivingEntity target, DamageSource original, float base, List<ItemStack> weapons) {
+        return hurt(player, target, original, base, weapons, false, false);
+    }
+
+    static boolean hurt(ServerPlayer player, LivingEntity target, DamageSource original, float base, List<ItemStack> weapons,
+                        boolean basic, boolean ambient) {
         float healthBefore = healthWithAbsorption(target);
         DamageSource source = weapons.isEmpty() ? original : source(original, weapons);
         ServerLevel level = player.serverLevel();
         if (!target.hurt(source, damage(level, weapons, target, source, base))) return false;
-        showDamage(player, target, healthBefore);
+        showDamage(player, target, source, healthBefore, basic, ambient);
         if (weapons.isEmpty()) return true;
         if (!source.is(DamageTypeTags.NO_KNOCKBACK)) {
             float force = knockback(level, weapons, target, source);

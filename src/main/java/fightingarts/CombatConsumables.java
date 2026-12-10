@@ -39,6 +39,11 @@ public final class CombatConsumables {
         return blockedFood;
     }
 
+    static boolean using(ServerPlayer player) {
+        Use use = USES.get(player.getUUID());
+        return use != null && !use.stack.isEmpty();
+    }
+
     static void setHeld(ServerPlayer player, boolean held) {
         if (!held || !StyleService.inAttackMode(player)) {
             Use use = USES.remove(player.getUUID());

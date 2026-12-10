@@ -1,14 +1,32 @@
 param([Parameter(Mandatory=$true)][string]$WorldPath,
-    [ValidateSet('VisualCheck','AwakeningCheck','DefenseCheck','AwakenedSkillsCheck','ConsumablesCheck','CombatContinuityCheck','WaterSightCheck','EnxadaCheck','StyleWeaponCheck','MatterCheck','SharedBaseCheck')][string]$Fixture = 'VisualCheck',
+    [ValidatePattern('^[A-Z][A-Za-z0-9]*Check$')][string]$Fixture = 'VisualCheck',
     [ValidateSet('client','client2')][string]$ClientRun = 'client',
-    [string]$OutputRoot = $env:TEMP)
+    [string]$OutputRoot = $env:TEMP,
+    [string]$RunDirectory,
+    [switch]$SkipBuild,
+    [ValidateRange(1, 60)][int]$TimeoutMinutes = 12,
+    [switch]$Structured,
+    [hashtable]$SystemProperty = @{})
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $sourceWorld = (Resolve-Path -LiteralPath $WorldPath).Path
 $ClientRun = $ClientRun.ToLowerInvariant()
 $runTask = if ($ClientRun -eq 'client2') { 'runClient2' } else { 'runClient' }
 if (!(Test-Path -LiteralPath (Join-Path $sourceWorld 'level.dat'))) { throw 'Informe uma pasta de mundo com level.dat.' }
-$testRoot = Join-Path (Resolve-Path -LiteralPath $OutputRoot).Path ('fightingarts-client-check-' + [guid]::NewGuid().ToString('N'))
+if (!(Test-Path -LiteralPath "$PSScriptRoot/$Fixture.java" -PathType Leaf) -or $Fixture -eq 'GeometryCheck') {
+    throw "Fixture de cliente desconhecida: $Fixture"
+}
+$testRoot = if ($RunDirectory) { [IO.Path]::GetFullPath($RunDirectory) }
+    else { Join-Path (Resolve-Path -LiteralPath $OutputRoot).Path ('fightingarts-client-check-' + [guid]::NewGuid().ToString('N')) }
+if (Test-Path -LiteralPath $testRoot) { throw "Use um diretório de execução novo: $testRoot" }
+if ($testRoot.StartsWith($sourceWorld.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Escolha uma pasta de resultados fora do mundo original.'
+}
+foreach ($key in $SystemProperty.Keys) {
+    if ($key -cnotmatch '^fa\.fixture\.[a-z]+$' -or $SystemProperty[$key] -cnotmatch '^[a-z-]+$') {
+        throw "Propriedade de fixture inválida: $key"
+    }
+}
 New-Item -ItemType Directory -Path $testRoot,"$testRoot/classes","$testRoot/source","$testRoot/empty","$testRoot/saves" | Out-Null
 New-Item -ItemType Directory -Path "$testRoot/config" | Out-Null
 'earlyWindowControl = false' | Set-Content "$testRoot/config/fml.toml"
@@ -16,8 +34,10 @@ New-Item -ItemType Directory -Path "$testRoot/config" | Out-Null
 Copy-Item -LiteralPath $sourceWorld -Destination "$testRoot/saves/FA Test" -Recurse
 Push-Location $projectRoot
 try {
-    & ./gradlew.bat :build :prepareClientRun --offline
-    if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+    if (!$SkipBuild) {
+        & ./gradlew.bat :build :prepareClientRun --offline
+        if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+    }
     Copy-Item -Path build/classes/java/main/* -Destination "$testRoot/classes" -Recurse
     if (Test-Path run/mods) { Copy-Item -LiteralPath run/mods -Destination $testRoot -Recurse }
     if (Test-Path run/options.txt) { Copy-Item -LiteralPath run/options.txt -Destination $testRoot }
@@ -31,19 +51,25 @@ try {
         New-Item -ItemType Directory -Path "$testRoot/config/punchy_moves" | Out-Null
         Copy-Item -LiteralPath $punchyTutorial -Destination "$testRoot/config/punchy_moves/"
     }
-    Copy-Item -LiteralPath "$PSScriptRoot/$Fixture.java","$PSScriptRoot/GeometryCheck.java" -Destination "$testRoot/source"
+    Copy-Item -LiteralPath "$PSScriptRoot/$Fixture.java","$PSScriptRoot/GeometryCheck.java","$PSScriptRoot/FixtureCommands.java" -Destination "$testRoot/source"
     if ($Fixture -eq 'AwakenedSkillsCheck') { Copy-Item "$PSScriptRoot/VisualCheck.java" -Destination "$testRoot/source" }
-    $entry = Get-Content src/main/java/fightingarts/FightingArts.java -Raw
-    $entry.Replace('if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus);',
-        "if (FMLEnvironment.dist == Dist.CLIENT) { ClientHooks.install(modBus); $Fixture.install(); }") |
-        Set-Content "$testRoot/source/FightingArts.java"
+    $entry = Get-Content src/main/java/fightingarts/FightingArts.java -Raw -Encoding UTF8
+    $hook = 'if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus, container);'
+    if ([regex]::Matches($entry, [regex]::Escape($hook)).Count -ne 1) { throw 'Ponto de instalação da fixture mudou.' }
+    $instrumented = $entry.Replace($hook,
+        "if (FMLEnvironment.dist == Dist.CLIENT) { ClientHooks.install(modBus, container); FixtureCommands.install(); $Fixture.install(); }")
+    [IO.File]::WriteAllText("$testRoot/source/FightingArts.java", $instrumented)
     $fixtureSources = (Get-ChildItem "$testRoot/source/*.java").FullName
     $artifacts = Get-ChildItem build/moddev/artifacts -Filter '*.jar' | Where-Object Name -NotMatch 'sources|client-extra'
     $classpath = (@("$testRoot/classes") + (Get-Content build/moddev/clientLegacyClasspath.txt) + $artifacts.FullName) -join ';'
-    & javac -proc:none -sourcepath "$testRoot/source;$testRoot/empty" -encoding UTF-8 -cp $classpath -d "$testRoot/classes" `
-        @fixtureSources
-    if ($LASTEXITCODE -ne 0) { throw 'Fixture compilation failed.' }
+    $ErrorActionPreference = 'Continue'
+    try {
+        & javac -proc:none -sourcepath "$testRoot/source;$testRoot/empty" -encoding UTF-8 -cp $classpath -d "$testRoot/classes" `
+            @fixtureSources *> "$testRoot/compile.log"
+        if ($LASTEXITCODE -ne 0) { throw "Fixture compilation failed: $testRoot/compile.log" }
+    } finally { $ErrorActionPreference = 'Stop' }
     $groovyRoot = $testRoot.Replace('\','/').Replace("'","\'")
+    $properties = ($SystemProperty.GetEnumerator() | ForEach-Object { "    run.systemProperty('$($_.Key)', '$($_.Value)')" }) -join [Environment]::NewLine
     @"
 gradle.projectsEvaluated {
     def p=gradle.rootProject
@@ -52,6 +78,8 @@ gradle.projectsEvaluated {
     run.gameDirectory = p.file('$groovyRoot')
     run.programArgument('--quickPlaySingleplayer')
     run.programArgument('FA Test')
+$properties
+    p.tasks.named('$runTask').configure { timeout.set(java.time.Duration.ofMinutes($TimeoutMinutes)) }
 }
 "@ | Set-Content "$testRoot/check.init.gradle"
     # Windows PowerShell wraps native stderr as ErrorRecords. Preserve the JVM log and exit code
@@ -66,7 +94,10 @@ gradle.projectsEvaluated {
     if ($runExit -ne 0 -or $log -match 'FA-.*FAIL' -or $log -notmatch 'FA-REVIEW PASS') {
         throw "Client check failed: $testRoot/check-output.log"
     }
-    Write-Output "PASS. Log e capturas: $testRoot"
+    if ($Structured) {
+        $screenshots = @(Get-ChildItem -LiteralPath "$testRoot/screenshots" -Filter '*.png' -ErrorAction SilentlyContinue)
+        [ordered]@{ directory = $testRoot; captures = $screenshots.Count; screenshots = @($screenshots.Name) }
+    } else { Write-Output "PASS. Log e capturas: $testRoot" }
 } finally {
     Pop-Location
 }

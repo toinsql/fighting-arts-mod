@@ -39,13 +39,15 @@ public final class SkillImpact {
     static void camera(ViewportEvent.ComputeCameraAngles event) {
         if (MC.getCameraEntity() != MC.player) return;
         Motion motion = current(event.getPartialTick());
-        event.setYaw(event.getYaw() + (float) motion.yaw);
-        event.setPitch(event.getPitch() + (float) motion.pitch);
-        event.setRoll(event.getRoll() + (float) motion.roll);
+        double scale = CombatFeedbackClient.cameraScale() * MC.options.damageTiltStrength().get();
+        event.setYaw(event.getYaw() + (float)(motion.yaw * scale));
+        event.setPitch(event.getPitch() + (float)(motion.pitch * scale));
+        event.setRoll(event.getRoll() + (float)(motion.roll * scale));
     }
 
     static void fov(ViewportEvent.ComputeFov event) {
-        if (MC.getCameraEntity() == MC.player)
-            event.setFOV(event.getFOV() + current(event.getPartialTick()).fov * MC.options.fovEffectScale().get());
+        if (MC.getCameraEntity() == MC.player && event.usedConfiguredFov())
+            event.setFOV(event.getFOV() + current(event.getPartialTick()).fov * MC.options.fovEffectScale().get()
+                    * CombatFeedbackClient.cameraScale());
     }
 }

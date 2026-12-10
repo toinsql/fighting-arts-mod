@@ -14,6 +14,8 @@ O Fighting Arts inclui Santoryu, Akker (Enxada) e Lâminas de Matéria. O ambien
 
 Os resultados da rodada, divergências e pendências estão em [Evidências](EVIDENCIAS.md).
 
+Para implementar a partir de uma ficha, use [combat-style-creation](../../.agents/skills/combat-style-creation/SKILL.md). Para executar a matriz local em um comando, consulte [Testes e regressões](TESTES-E-REGRESSOES.md#executar).
+
 ## Proveniência
 
 O histórico do Santoryu parte de `336c46b` e usa `694f728e39cc1c36315d6f5392fd3a224b093f86` como referência da primeira auditoria. As páginas vigentes incorporam os ajustes posteriores e a integração do Akker no workspace. Os resultados históricos conservam a revisão correspondente. [Evidências](EVIDENCIAS.md)

@@ -112,3 +112,72 @@ A última execução de SharedBaseCheck também confirmou o bloqueio dos clipes 
 A rodada de guarda passou em Simples, Comum e Despertado após iniciar a fixture com o modo desligado. A primeira tentativa herdou a configuração de combate do mundo copiado e parou na preparação. A fixture limpa o kit anterior e espera o modo desligar antes de equipar o Santoryu.
 
 O verificador de assets encontrou os clipes laterais do Santoryu com duração diferente na fonte local e no pacote versionado. A fonte tem 0,83333 s para `walk_right` e `walk_left` e o pacote tem 1 s. A revisão da base de gameplay não alterou os clipes.
+
+## Preparação do próximo estilo · 07/12/2026
+
+A revisão começou em `e4c4ae2` com alterações locais de feedback, defesa, dash, fila e mensagens de morte. Os resultados desta seção se referem ao checkout com essas alterações. O [Wrapper](../../gradle/wrapper/gradle-wrapper.properties), o build e os artefatos resolvidos confirmaram Minecraft 1.21.1, NeoForge 21.1.265 e Java 21. `tasks --all` mostrou :runClient, :runClient2, :runServer e :prepareClientRun. O :test veio sem fontes. As fixtures em Java rodam sobre Minecraft real por meio dos runners.
+
+| Área | Decisão a partir do código atual |
+| --- | --- |
+| Registro, equipamento e controles | Reutilizar `StyleId`, `StyleWeapons`, `StyleService`, os gates e as rotas de rede. Kits com 3, 1 e 2 armas já exercitam políticas distintas. |
+| Ataque e defesa | A elegibilidade de alvo aparecia em Santoryu, Akker, Matéria e na mira da Matéria. Ela passou a `CombatTargets`. Os volumes, feixes, oclusão específica, dano e janelas seguem as regras de cada kit. |
+| Recursos, combos e movimento | `SantoryuSkills` ainda hospeda energia, cargas e stun comuns. Migrar seu estado agora mexeria em persistência, snapshots e consumidores em todos os kits. Dash, fila, defesa, consumíveis e física de entrada já têm pontos comuns exercitados pelas fixtures. |
+| Animações, impacto e apresentação | Usar os manifests de clipes e relógios exportados, as camadas existentes de poses e os eventos compartilhados de dano e contato. Os dois despertares da Matéria, as poses do Akker, a Visão e as demais mecânicas exclusivas conservam seus provedores. |
+| Persistência, rede e ciclo de vida | Preservar IDs, ordem de codec, attachments, NBT e handlers dos respectivos estados. Cancelamento e painel têm asserts locais. Sincronia sob latência e observador conectado dependem da sessão com dois clientes. |
+
+Os contratos declarativos existentes são os clipes, rig, relógios e estágios de apresentação exportados. Nas habilidades, colisão, autoridade e efeitos atrasados variam por ação. A auditoria encontrou ganho concreto ao declarar a seleção de fixtures em [style-suites.json](../../tools/testing/style-suites.json).
+
+### Linha de base
+
+- `SharedBaseCheck` passou para os três kits antes da extração em `fightingarts-client-check-623edc721d104f9388f21ade6d0895c1`.
+- `VisualCheck` parou na inclinação do tronco ao andar para a esquerda, em `fightingarts-client-check-2adcc3c7f47741f0aa0430700136d9b3`. A fixture lia a pose em cache do último render durante o tick.
+- `EnxadaCheck` parou após enviar o segundo ataque, esperando o combo 2, em `fightingarts-client-check-1f8d45fb48174438b1fdad352d86e86f`. O primeiro ataque feito pelo cliente passou. A repetição do caso usa o primeiro tick de enfileiramento no relógio do servidor e exige o primeiro tick de recuperação, dentro da mesma janela.
+
+Na rodada posterior, `VisualCheck` passou ao amostrar a pose do mesmo renderizador a cada tick do trecho lateral. A validação preservou o limiar de inclinação, as duas direções e os encaixes das três armas. `EnxadaCheck` passou com a sequência do segundo golpe cronometrada no servidor. `CombatContinuityCheck` passou com mudança real de dimensão e restauração do controle no cliente integrado. [Relatório da matriz](<F:/Fighting Arts Testes Codex/fightingarts-suite-c56a7814940c448aa622ca577074e96d/report.json>)
+
+### Fontes dos assets
+
+`node tools/verify-assets.js --packaged` passou com 52 clipes no Santoryu, 50 no Akker e 66 na Matéria. A comparação contra os arquivos locais foi mais específica. O Santoryu reproduziu as seis diferenças de duração registradas acima. No Akker oito faixas de `run2`, `fall_ground` e `fall_ground_walk_transition` divergiram em keyframes. Na Matéria as 198 faixas e o rig coincidiram. A tabela local exportada omitiu `skillslash` e `fp_skillslash`, que estão no pacote a 1,5 s. Os assets distribuídos foram preservados como referência de comportamento.
+
+### MCTest e MCDev MCP
+
+A [documentação do MCTest](https://mctest.coolerpromc.com/guide/getting-started) lista 1.21.1. O metadado e o JAR do artefato NeoForge 1.21.1 retornaram HTTP 404 no Maven do projeto. O código da [branch 1.21.1](https://github.com/CoolerProYT/MC-Test/tree/8f15a59bd236270778938bea3d918f48390f0f15) declara Java 21 e NeoForge 21.1.218 e compilou em pasta temporária com `-Pneoforge_version=21.1.265`. O [protocolo direto](https://mctest.coolerpromc.com/reference/protocol) permite sair, entrar de novo, consultar o jogador e capturar uma tela. A suíte local usa o acesso Java das fixtures para assertivas específicas sobre o relógio e os snapshots do mod.
+
+Com o JAR local 1.21.1.1, `run-mctest-check.ps1` confirmou a versão do loader e a presença do Fighting Arts, abriu uma cópia de mundo, consultou o jogador, voltou ao título, reconectou, conferiu jogador e dimensão, salvou uma captura e encerrou o cliente. A dependência fica na pasta descartável da execução. [Relatório WebSocket](<F:/Fighting Arts Testes Codex/fightingarts-mctest-3bba8c2fe39b4c22b2b2ca6e1edb0276/report.json>)
+
+[MCDev MCP](https://github.com/use-ai-for-mc/mcdev-mcp) oferece consulta de fontes e captura de sequência. O ModDevGradle já resolveu os fontes de Minecraft e NeoForge usados aqui. As fixtures capturam estados do render nos marcos de combate. O MCP fica como opção de investigação para casos que precisem de uma sequência contínua.
+
+### Prova da skill e da fixture
+
+Uma revisão independente partiu da skill e de uma ficha curta de técnica, antes de consultar `NextStyleCheck`. Ela encontrou o kit Akker, o caminho de entrada no Comum, o gate, o relógio do servidor, a validação de alvo e o runner. A comparação indicou duas assertivas que precisavam ficar explícitas. A fixture passou a conferir o modo Comum e a retirar a arma no segundo tick da preparação. O cenário usa quatro alvos em jogo, dos quais um é elegível. O código específico da técnica é uma preparação de seis ticks, custo de sete, recuperação de 14 ticks e filtro frontal. Equipamento, ativação, recurso, contato, dano, indicador e encerramento passam pelos sistemas existentes. O teste da técnica chama o caminho de servidor diretamente. As fixtures dos estilos exercitam os seus controles jogáveis.
+
+O [relatório focal](<F:/Fighting Arts Testes Codex/fightingarts-suite-b4e4814effb14fc6a0fe79939bbb8e64/report.json>) registrou build, assets, JAR, dedicado, repetição da paridade, primeiro cenário do protótipo e as duas mutações. A introdução de dano duplicado disparou `FA-NEXT-STYLE FAIL double-hit`. A remoção da oclusão disparou `FA-NEXT-STYLE FAIL ignore-wall`. O validador da skill aceitou a estrutura e o frontmatter.
+
+A [folha de referência](<F:/Fighting Arts Testes Codex/fightingarts-suite-b4e4814effb14fc6a0fe79939bbb8e64/revisao-visual-referencias.png>) reúne seis frames. Nesta revisão foram observados a entrada do Santoryu em F5 e o equipamento e HUD do Akker em FP. As referências históricas mostram asas e círculo da Matéria, o contraste entre pico e dissipação do contato pesado em FP e o dash em F5. O conjunto combina capturas de datas diferentes, sem afirmar a continuidade dos efeitos entre elas.
+
+A [sequência atual do Vendaval](<F:/Fighting Arts Testes Codex/fightingarts-suite-c56a7814940c448aa622ca577074e96d/revisao-vendaval.png>) reúne preparação, fotograma de impacto e recuperação em FP e F5. Os dois impactos mostram a paleta verde e escura sobre a cena com o HUD legível. A cor do mundo retorna na recuperação. O rastro ainda é visível na amostra de recuperação em F5.
+
+A [folha de marcos do VisualCheck](<F:/Fighting Arts Testes Codex/fightingarts-suite-c56a7814940c448aa622ca577074e96d/revisao-marcos-e-cancelamento.png>) mostra o preparo em FP, o cruzamento visível no impacto e o rastro mais tênue 22 ticks depois. A tomada de cancelamento mostra a hotbar vanilla e o item na mão. A fixture verifica no mesmo cenário que a habilidade terminou, a trava de movimento foi liberada e o modo de ataque se encerrou.
+
+`CombatFeedbackCheck` passou com 13 capturas, oito leituras do framebuffer congelado e os cenários de paleta, repetição, dash e fila. O p95 medido na tomada de 854 × 480 foi 15,21 ms com o passe desligado e 15,92 ms com ele ligado. Essa medida descreve a tomada da fixture. `DeathMessageCheck` passou na mesma suíte. [Relatório da matriz](<F:/Fighting Arts Testes Codex/fightingarts-suite-c56a7814940c448aa622ca577074e96d/report.json>)
+
+`MatterCheck` passou nessa matriz com os casos de kit, transições, dano, gancho, dois despertares, reconstrução, Domínio e HUD. O relatório contém o inventário bruto de 127 capturas da fixture para inspeção seletiva.
+
+Na repetição, a fixture da técnica passou com remoção da arma durante o preparo, morte real do jogador durante dash ativo e observação após o tick previsto de impacto. `WaterSightCheck` passou após aguardar a saída do modo salvo antes de preparar o kit de teste. [Repetição da fixture e da água](<F:/Fighting Arts Testes Codex/fightingarts-suite-46d56651ab7e4dd5958c96e13a231202/report.json>)
+
+`AwakenedSkillsCheck` passou após duas correções na fixture. As cores e o comportamento de clique mantido são verificados no relógio do cliente, após receber as projeções. A checagem da perna líder lê o playback próprio da Matéria em vez do cache do Akker e mantém a simulação do salto remoto para os três estilos. [Repetição das habilidades despertadas](<F:/Fighting Arts Testes Codex/fightingarts-suite-f7f8d06c65c544349cc950c045b3a54f/report.json>)
+
+Em 08/12/2026, a reprodução de `ConsumablesCheck` encontrou Saturação com duração infinita no save original. O servidor passou de 8 a 20 pontos de fome no tick seguinte à preparação e escolheu a poção do slot 5, apesar da maçã no slot 2. A fixture agora limpa efeitos herdados apenas no jogador do mundo copiado, antes de definir a fome, e sincroniza o slot inicial pelo pacote vanilla. [Log da reprodução](<F:/Fighting Arts Testes Codex/fightingarts-suite-0e6a0dcb8d2f4e6c90e7d859d8cfde19/ConsumablesCheck/check-output.log>)
+
+A repetição passou com Q nos três modos, cancelamento do primeiro uso, efeito da poção, salto com carga e upgrade no ar. O último resultado de cada um dos 14 casos integrados do manifesto é aprovado, considerando a matriz e as repetições dirigidas. As duas mutações têm rejeição confirmada. O dedicado passou na inicialização e no encerramento, com verificação do isolamento dos comandos. A sincronização entre dois clientes e uma medição de desempenho representativa continuam reservadas para a revisão em ambiente de jogo. [Repetição final de consumíveis](<F:/Fighting Arts Testes Codex/fightingarts-suite-9db264cd6d3c4cc8a876ce93fe7d4bde/report.json>)
+
+Os comandos executados incluíram `gradlew.bat tasks --all`, `gradlew.bat :build :prepareClientRun --offline`, `node tools/verify-assets.js --packaged`, o comparador com os três modelos locais, `run-style-suite.ps1 -WorldPath $mundo -Full`, repetições com `-Fixture`, a prova com `-MutationProof` e `run-mctest-check.ps1 -WorldPath $mundo -MCTestJar $jar`. O build e as fixtures usaram as versões confirmadas no Wrapper e no loader.
+
+### Arquivos do trabalho
+
+| Área | Arquivos |
+| --- | --- |
+| Integração | `.gitignore`, `AGENTS.md`, `.agents/skills/combat-style-creation/SKILL.md` e os guias `README.md`, `NOVO-ESTILO.md`, `PROMPT-NOVO-ESTILO.md`, `BASE-COMPARTILHADA.md`, `ANIMACAO-E-ASSETS.md`, `MATERIA.md`, `TESTES-E-REGRESSOES.md` e `EVIDENCIAS.md` em `docs/estilos`. |
+| Combate | `CombatTargets.java`, `CombatBuffer.java`, `StyleService.java`, `SantoryuSkills.java`, `EnxadaSkills.java`, `MatterSkills.java` e `MatterTargeting.java`. |
+| Fixtures | `NextStyleCheck.java`, `FixtureCommands.java`, `VisualCheck.java`, `AwakenedSkillsCheck.java`, `EnxadaCheck.java`, `ConsumablesCheck.java` e `WaterSightCheck.java` em `tools/testing`. |
+| Runners e validação | `tools/verify-assets.js` e, em `tools/testing`, `README.md`, `style-suites.json`, `run-style-suite.ps1`, `run-client-check.ps1`, `run-server-check.ps1`, `verify-production-jar.js`, `run-mctest-check.ps1`, `mctest-check.mjs` e `new-frame-sheet.ps1`. |
