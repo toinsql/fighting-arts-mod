@@ -35,7 +35,7 @@ public final class StyleNetwork {
     public static void requestGuard(boolean held) { PacketDistributor.sendToServer(new GuardInput(held)); }
     public static void requestConsumable(boolean held) { PacketDistributor.sendToServer(new ConsumableInput(held)); }
     private static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r=e.registrar("18");
+        PayloadRegistrar r=e.registrar("19");
         r.playToServer(DashInput.TYPE, DashInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) CombatDash.request(player, packet.forward(), packet.left());
         }));

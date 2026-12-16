@@ -49,6 +49,7 @@ public final class CombatConsumables {
             Use use = USES.remove(player.getUUID());
             if (use != null) stop(player, use, false);
         } else if (!USES.containsKey(player.getUUID())) {
+            HighwoodSkills.cancel(player);
             Use use = new Use(player.level());
             USES.put(player.getUUID(), use);
             long now = player.level().getGameTime();
@@ -60,7 +61,7 @@ public final class CombatConsumables {
         StyleState style = StyleService.current(player);
         return style != null && StyleService.canAct(player, style.style())
                 && !StyleService.isAttackLocked(style.phase(), style.combo(), now - style.comboStart())
-                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player)
+                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player)
                 && !MatterSkills.busy(player) && !MatterDomain.restricted(player)
                 && !SantoryuSkills.visionActive(player) && !StyleDefense.guarding(player)
                 && !player.isUsingItem() && player.containerMenu == player.inventoryMenu;

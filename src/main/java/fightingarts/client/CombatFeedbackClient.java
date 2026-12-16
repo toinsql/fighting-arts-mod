@@ -162,6 +162,8 @@ public final class CombatFeedbackClient {
         var particle = dash ? cue.value() > 0 ? ParticleTypes.CLOUD : ParticleTypes.POOF : switch (cue.style()) {
             case SANTORYU -> ParticleTypes.CRIT;
             case ENXADA -> dash && cue.value() > 0 ? ParticleTypes.POOF : ParticleTypes.COMPOSTER;
+            case HIGHWOOD -> ParticleTypes.CRIT;
+            case KUNGFU -> ParticleTypes.SPLASH;
             case MATERIA -> ParticleTypes.END_ROD;
         };
         int count = CombatHitFlame.isHit(cue.kind()) ? 0 : cue.kind() == Kind.PERIODIC ? 1 : priority(cue.kind()) >= 3 ? 9 : 5;
@@ -187,6 +189,8 @@ public final class CombatFeedbackClient {
         var sound = switch (cue.style()) {
             case SANTORYU -> SoundEvents.CHAIN_HIT;
             case ENXADA -> SoundEvents.WOOD_HIT;
+            case HIGHWOOD -> SoundEvents.ARROW_HIT_PLAYER;
+            case KUNGFU -> SoundEvents.PLAYER_ATTACK_STRONG;
             case MATERIA -> SoundEvents.AMETHYST_BLOCK_HIT;
         };
         float strength = cue.pvp() && participant ? CombatHitFlame.strength(cue) : 0;

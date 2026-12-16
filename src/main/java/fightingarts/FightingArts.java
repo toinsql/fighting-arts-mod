@@ -18,6 +18,8 @@ public final class FightingArts {
         SantoryuSkills.register(modBus);
         EnxadaNetwork.register(modBus);
         MatterItems.register(modBus);
+        KungFu.register(modBus);
+        Highwood.register(modBus);
         MatterNetwork.register(modBus);
         NeoForge.EVENT_BUS.register(MatterSkills.class);
         NeoForge.EVENT_BUS.register(MatterChainRide.class);
@@ -32,6 +34,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);
         NeoForge.EVENT_BUS.register(CombatConsumables.class);
         NeoForge.EVENT_BUS.register(StyleWeapons.class);
+        if (FMLEnvironment.dist == Dist.CLIENT && !FMLEnvironment.production) NeoForge.EVENT_BUS.addListener(DebugCommands::register);
         if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus, container);
     }
 }

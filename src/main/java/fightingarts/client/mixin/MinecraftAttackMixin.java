@@ -18,6 +18,15 @@ abstract class MinecraftAttackMixin {
     private void fightingarts$blockClick(CallbackInfoReturnable<Boolean> callback) {
         if(fightingarts.client.SkillHud.sightActive()){callback.setReturnValue(false);return;}
         Minecraft mc=(Minecraft)(Object)this;
+        if (fightingarts.client.HighwoodClient.equipped()) {
+            callback.setReturnValue(false);
+            return;
+        }
+        if (fightingarts.client.KungFuClient.equipped()) {
+            StyleNetwork.requestAttack(false);
+            callback.setReturnValue(false);
+            return;
+        }
         if (fightingarts.client.MatterClient.interceptAttack()) {
             callback.setReturnValue(false);
             return;

@@ -17,21 +17,21 @@ abstract class VanillaHandSlideMixin {
     @ModifyExpressionValue(method = "renderHandsWithItems", at = @At(value = "FIELD", target =
             "Lnet/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection;renderMainHand:Z"))
     private boolean fightingarts$keepStyleHands(boolean vanillaMainHand, float partialTick) {
-        return vanillaMainHand || FirstPersonStyleRenderer.usesStyleHands(partialTick) || EnxadaClient.mainHandOnly()
+        return vanillaMainHand || FirstPersonStyleRenderer.usesStyleHands(partialTick) || (EnxadaClient.mainHandOnly() || fightingarts.client.KungFuClient.equipped() || fightingarts.client.HighwoodClient.equipped())
                 || fightingarts.client.MatterClient.hands();
     }
 
     @ModifyExpressionValue(method = "renderHandsWithItems", at = @At(value = "FIELD", target =
             "Lnet/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection;renderOffHand:Z"))
     private boolean fightingarts$enxadaHandOnly(boolean vanillaOffHand) {
-        return vanillaOffHand && !fightingarts.client.MatterClient.hands() && !EnxadaClient.mainHandOnly();
+        return vanillaOffHand && !fightingarts.client.MatterClient.hands() && !(EnxadaClient.mainHandOnly() || fightingarts.client.KungFuClient.equipped() || fightingarts.client.HighwoodClient.equipped());
     }
 
     @WrapMethod(method = "renderHandsWithItems")
     private void fightingarts$slide(float partialTick, PoseStack pose, MultiBufferSource.BufferSource buffers,
                                     LocalPlayer player, int light, Operation<Void> original) {
         double offset = FirstPersonStyleRenderer.vanillaHandOffset(partialTick);
-        if (offset == 0 || EnxadaClient.mainHandOnly() || fightingarts.client.MatterClient.hands()) {
+        if (offset == 0 || (EnxadaClient.mainHandOnly() || fightingarts.client.KungFuClient.equipped() || fightingarts.client.HighwoodClient.equipped()) || fightingarts.client.MatterClient.hands()) {
             original.call(partialTick, pose, buffers, player, light);
             return;
         }

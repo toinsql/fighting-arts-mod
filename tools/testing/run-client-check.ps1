@@ -57,7 +57,7 @@ try {
     $hook = 'if (FMLEnvironment.dist == Dist.CLIENT) ClientHooks.install(modBus, container);'
     if ([regex]::Matches($entry, [regex]::Escape($hook)).Count -ne 1) { throw 'Ponto de instalação da fixture mudou.' }
     $instrumented = $entry.Replace($hook,
-        "if (FMLEnvironment.dist == Dist.CLIENT) { ClientHooks.install(modBus, container); FixtureCommands.install(); $Fixture.install(); }")
+        "if (FMLEnvironment.dist == Dist.CLIENT) { ClientHooks.install(modBus, container); $Fixture.install(); }")
     [IO.File]::WriteAllText("$testRoot/source/FightingArts.java", $instrumented)
     $fixtureSources = (Get-ChildItem "$testRoot/source/*.java").FullName
     $artifacts = Get-ChildItem build/moddev/artifacts -Filter '*.jar' | Where-Object Name -NotMatch 'sources|client-extra'

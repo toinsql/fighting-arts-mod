@@ -1,0 +1,13 @@
+{
+  "enter_mode_simple": 0.58333,
+  "enter_mode_common": 1.66667,
+  "enter_mode_common2": 1.66667,
+  "enter_mode_full": 8,
+  "exit_mode_simple": 0.58333,
+  "exit_mode": 0.58333,
+  "hit_start": 0.5,
+  "hit_final": 2.125,
+  "flecha": 0.91667,
+  "skill5": 1.5,
+  "fp_flecha": 0.75
+}

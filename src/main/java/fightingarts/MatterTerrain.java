@@ -42,6 +42,7 @@ final class MatterTerrain {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void breaking(BlockEvent.BreakEvent event) {
+        if (HighwoodEffects.checking(event)) return;
         if (event.getLevel() instanceof ServerLevel level && !MatterDomain.isArena(level)
                 && !(event.getPlayer() instanceof ServerPlayer player && EnxadaSoil.checking(player, event.getPos())))
             capture(level, event.getPos(), event.getState(), event.getPlayer().getUUID());
@@ -238,7 +239,7 @@ final class MatterTerrain {
             MatterFire.register(level, position, player.getUUID());
     }
 
-    private static boolean place(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+    static boolean place(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         if (level.captureBlockSnapshots || level.restoringBlockSnapshots) return false;
         var snapshot = net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos);
         level.captureBlockSnapshots = true;

@@ -5,29 +5,13 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Sets up fixture state without adding commands or hooks to the production mod. */
 final class FixtureCommands {
     private FixtureCommands() {}
-
-    static void install() {
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
-                event.getDispatcher().register(Commands.literal("fightingarts")
-                        .then(Commands.literal("debug").requires(source -> source.hasPermission(2))
-                                .then(Commands.literal("reset").executes(context -> {
-                                    reset(context.getSource().getPlayerOrException());
-                                    return 1;
-                                }))
-                                .then(Commands.literal("awakening").executes(context -> {
-                                    charge(context.getSource().getPlayerOrException());
-                                    return 1;
-                                })))));
-    }
 
     static void prepareAfterClearingKit(Consumer<ServerPlayer> setup) {
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, new Consumer<PlayerTickEvent.Post>() {

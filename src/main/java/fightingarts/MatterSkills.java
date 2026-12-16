@@ -167,6 +167,17 @@ final class MatterSkills {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, snapshot(player, s));
     }
 
+    static void debugReset(ServerPlayer player) {
+        State s = state(player);
+        Arrays.fill(s.ready, 0);
+        s.flightReady = 0;
+        s.attackReady = 0;
+        s.selectReady = 0;
+        s.nextHookArm = 1;
+        player.getPersistentData().remove(READY);
+        sync(player);
+    }
+
     private static MatterNetwork.Status snapshot(ServerPlayer player, State s) {
         Action action = s.action;
         int flags = (s.selected ? MatterNetwork.SELECTED : 0) | (matter(player) ? MatterNetwork.MATTER : 0)
@@ -327,7 +338,7 @@ final class MatterSkills {
         sync(player);
     }
 
-    private static int drainForTick(int rate, long age) {
+    static int drainForTick(int rate, long age) {
         return (int)(((age + 1) * rate + 19) / 20 - (age * rate + 19) / 20);
     }
 

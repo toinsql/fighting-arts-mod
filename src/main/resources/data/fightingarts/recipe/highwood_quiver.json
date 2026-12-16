@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["S L","L L"," LL"],
+  "key": {"S":{"item":"minecraft:string"},"L":{"item":"minecraft:leather"}},
+  "result": {"id":"fightingarts:highwood_quiver","count":1}
+}

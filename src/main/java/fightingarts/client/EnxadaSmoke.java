@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 final class EnxadaSmoke {
     private static final ResourceLocation SOLID = EnxadaClient.texture("white");
     private static final ResourceLocation CLOUDS = ResourceLocation.fromNamespaceAndPath(
-            "fightingarts", "textures/effect/awakening_clouds.png");
+            "fightingarts", "textures/enxada/awakening_clouds.png");
     private static final int RINGS = 26;
     private static final int SIDES = 88;
 

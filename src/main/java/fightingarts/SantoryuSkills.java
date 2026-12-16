@@ -191,6 +191,21 @@ public final class SantoryuSkills {
     public static boolean busy(ServerPlayer p){return combat(p).skill!=0 || stunned(p);}
     static int energy(ServerPlayer player) { return combat(player).energy; }
 
+    static void debugReset(ServerPlayer player) {
+        Combat state = combat(player);
+        Arrays.fill(state.ready, 0);
+        Arrays.fill(state.guardReady, 0);
+        state.energy = MAX_ENERGY;
+        player.getPersistentData().putLongArray(GUARD_CHARGES, state.guardReady);
+        sync(player, state);
+    }
+
+    static void debugFillAwakening(ServerPlayer player) {
+        Combat state = combat(player);
+        state.awakeningHits = AWAKENING_REQUIRED_HITS;
+        sync(player, state);
+    }
+
     static boolean spendEnergy(ServerPlayer player, int amount) {
         Combat state = combat(player);
         if (state.energy < amount) return false;
@@ -560,7 +575,7 @@ public final class SantoryuSkills {
         int recovery = recoveryTick && !MatterDomain.restricted(p) ? 1 : 0;
         if (style != null && style.style() == StyleId.MATERIA)
             recovery = MatterSkills.passiveRecovery(p, recovery, now);
-        if(recovery > 0 && p.isAlive() && c.energy<MAX_ENERGY && !StyleDefense.guarding(p) && c.skill!=5 && c.visionStart<0) {
+        if(recovery > 0 && !KungFuSkills.draining(p) && p.isAlive() && c.energy<MAX_ENERGY && !StyleDefense.guarding(p) && c.skill!=5 && c.visionStart<0) {
             c.energy = Math.min(MAX_ENERGY, c.energy + recovery);
             sync(p,c);
         }
@@ -696,19 +711,22 @@ public final class SantoryuSkills {
         if (living instanceof Mob mob) mob.getNavigation().stop();
     }
     @SubscribeEvent public static void gain(LivingDamageEvent.Post event) {
-        if(event.getNewDamage()<=0 || !(event.getSource().getEntity() instanceof ServerPlayer p)
+        if(HighwoodEffects.indirect(event.getSource()) || event.getNewDamage()<=0 || !(event.getSource().getEntity() instanceof ServerPlayer p)
                 || MatterSkills.energyLocked(p))return;
-        if (event.getSource().is(EnxadaSkills.PERIODIC_DAMAGE) || event.getSource().is(EnxadaSkills.FOG_DAMAGE)) return;
+        if (event.getSource().is(EnxadaSkills.PERIODIC_DAMAGE) || event.getSource().is(EnxadaSkills.FOG_DAMAGE)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.DROWN) && StyleService.current(p)!=null
+                && StyleService.current(p).style()==StyleId.KUNGFU) return;
         StyleState state=StyleService.current(p);
         if(state==null || !state.phase().equals("ACTIVE") || MatterSkills.awakenedMatter(p,state))return;
         Combat c=combat(p);
-        c.energy=Math.min(MAX_ENERGY,c.energy+(c.skillDamage?SKILL_HIT_ENERGY:NORMAL_HIT_ENERGY));
+        if (!KungFuSkills.draining(p) && !HighwoodFlight.rainDamage(event.getSource()))
+            c.energy=Math.min(MAX_ENERGY,c.energy+(c.skillDamage?SKILL_HIT_ENERGY:NORMAL_HIT_ENERGY));
         if (state.mode() != StyleMode.AWAKENED)
             c.awakeningHits=Math.min(AWAKENING_REQUIRED_HITS,c.awakeningHits+1);
         sync(p,c);
     }
     @SubscribeEvent public static void killed(LivingDeathEvent event) {
-        if(event.getEntity() instanceof Monster && event.getSource().getEntity() instanceof ServerPlayer p
+        if(!HighwoodFlight.rainDamage(event.getSource()) && event.getEntity() instanceof Monster && event.getSource().getEntity() instanceof ServerPlayer p
                 && !event.getSource().is(EnxadaSkills.FOG_DAMAGE) && !MatterSkills.energyLocked(p)
                 && !MatterSkills.awakenedMatter(p, StyleService.current(p))){
             Combat c=combat(p);c.energy=Math.min(MAX_ENERGY,c.energy+MONSTER_KILL_ENERGY);sync(p,c);

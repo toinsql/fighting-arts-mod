@@ -109,7 +109,34 @@ final class SkillEffects {
         }
     }
 
+    private static final org.joml.Matrix4f highwoodView=new org.joml.Matrix4f();
+    private static final org.joml.Matrix4f highwoodProjection=new org.joml.Matrix4f();
     static void render(RenderLevelStageEvent event) {
+        if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            highwoodView.set(RenderSystem.getModelViewMatrix());
+            highwoodProjection.set(RenderSystem.getProjectionMatrix());
+        }
+        if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_LEVEL && MC.level!=null) {
+            var stack=new PoseStack();
+            var view=RenderSystem.getModelViewStack();
+            view.pushMatrix().set(highwoodView);
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(highwoodProjection,com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+            try {
+            var cam=event.getCamera();
+            var eyePos=cam.getPosition();
+            float dt=event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            stack.pushPose();
+            stack.translate(-eyePos.x,-eyePos.y,-eyePos.z);
+            HighwoodVisuals.render(stack,MC.renderBuffers().bufferSource(),cam,MC.level.getGameTime()+dt,dt,event.getProjectionMatrix(),event.getModelViewMatrix());
+            stack.popPose();
+            } finally {
+                RenderSystem.restoreProjectionMatrix();
+                view.popMatrix();
+                RenderSystem.applyModelViewMatrix();
+            }
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level == null) return;
         if (world != MC.level) clear();
         double now = MC.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -122,6 +149,8 @@ final class SkillEffects {
         var buffers = MC.renderBuffers().bufferSource();
         WAVES.values().removeIf(frame -> now-frame.tick >= 4);
         WAVES.values().forEach(frame -> renderWave(pose,buffers,camera,frame,now-frame.tick));
+
+        KungFuWater.render(pose,buffers,camera,now,event.getPartialTick().getGameTimeDeltaPartialTick(false));
         RiftDragon.render(pose,buffers,camera,now);
         for (Timed timed : EFFECTS) {
             double age = (now - timed.start) / 20;

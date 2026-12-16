@@ -20,7 +20,7 @@ abstract class FirstPersonHandMixin {
         try {
             double recoil = fightingarts.client.CombatFeedbackClient.handRecoil();
             if (recoil > 0) pose.translate(0, -recoil * .45, recoil);
-            if (fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
+            if (fightingarts.client.HighwoodAnimation.hand(event) || fightingarts.client.KungFuAnimation.hand(event) || fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
             else FirstPersonStyleRenderer.render(event, cir);
         } finally {
             pose.popPose();

@@ -15,7 +15,7 @@ abstract class PunchyArmRendererMixin {
     private static void fightingarts$hidePunchyHands(CallbackInfo ci) {
         float partialTick = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         if (fightingarts.client.MatterClient.hands() || fightingarts.client.MatterClient.domainTargetView()
-                || fightingarts.client.EnxadaClient.mainHandOnly()
+                || (fightingarts.client.EnxadaClient.mainHandOnly() || fightingarts.client.KungFuClient.equipped() || fightingarts.client.HighwoodClient.equipped())
                 || FirstPersonStyleRenderer.ownsHands() && !FirstPersonStyleRenderer.loweringVanillaHand(partialTick)) ci.cancel();
     }
 }

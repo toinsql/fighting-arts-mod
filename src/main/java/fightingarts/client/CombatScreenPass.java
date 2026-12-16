@@ -41,7 +41,8 @@ final class CombatScreenPass {
             scene.bindWrite(true);
             return;
         }
-        Palette palette = palette(cue.kind());
+        Palette palette = cue.style()==fightingarts.StyleId.HIGHWOOD ? new Palette(0xff061e19,0xffffd68a) : cue.style()==fightingarts.StyleId.KUNGFU
+                ? new Palette(0xff061733,0xffadffff) : palette(cue.kind());
         boolean dither = GL11.glIsEnabled(GL11.GL_DITHER);
         if (frame && dither) GL11.glDisable(GL11.GL_DITHER);
         RenderSystem.disableDepthTest();

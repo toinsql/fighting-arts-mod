@@ -23,4 +23,7 @@ neoForge {
     mods { fightingarts { sourceSet(sourceSets.main) } }
 }
 
+// Only local development clients register the setup commands.
+tasks.named('jar') { exclude 'fightingarts/DebugCommands*.class' }
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

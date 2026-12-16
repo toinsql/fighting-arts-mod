@@ -8,7 +8,7 @@ const assets = path.join(__dirname, '../src/main/resources/assets/fightingarts')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const animationFile = (root, style) => path.join(root, 'animations', style + '.json');
 const styleFile = (root, style, kind) => path.join(root, 'styles', style + '_' + kind + '.json');
-const styles = ['santoryu', 'enxada', 'matter'];
+const styles = ['santoryu', 'enxada', 'matter', 'kungfu', 'arco'];
 
 function requireAsset(condition, message) {
     if (!condition) throw new Error(message);
@@ -105,7 +105,7 @@ try {
     if (source === '--packaged') {
         for (const id of styles) verifyPackaged(id);
     } else {
-        requireAsset(styles.includes(style), 'usage: node tools/verify-assets.js [--packaged | FILE.bbmodel [santoryu|enxada|matter]]');
+        requireAsset(styles.includes(style), 'usage: node tools/verify-assets.js [--packaged | FILE.bbmodel [santoryu|enxada|matter|kungfu|arco]]');
         verifySource(path.resolve(source), style, verifyPackaged(style));
     }
 } catch (error) {

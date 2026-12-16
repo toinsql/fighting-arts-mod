@@ -526,6 +526,8 @@ final class CombatFeedbackCheck {
             }
             case 7 -> {
                 require(!player.onGround(), "airborne setup");
+                // Wait for a client movement packet after the teleport, before measuring the four steps.
+                if (player.getY() >= FLOOR.y + 24) return;
                 origin = player.position();
                 CombatDash.request(player, 1, 0);
                 require(CombatDash.moving(player), "air dash accepted");

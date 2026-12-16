@@ -39,7 +39,7 @@ public final class DefenseClient {
         if (level == null || MC.player == null || MC.getConnection() == null) return;
         StyleState state = StyleClient.local();
         long now = level.getGameTime();
-        boolean held = MC.screen == null && !BlindSight.active() && MC.options.keyUse.isDown() && state != null && state.phase().equals("ACTIVE")
+        boolean held = MC.screen == null && !BlindSight.active() && (HighwoodClient.equipped() ? HighwoodClient.guard.isDown() : MC.options.keyUse.isDown()) && state != null && state.phase().equals("ACTIVE")
                 && MC.player.isAlive() && !MC.player.isSpectator() && MC.player.getOffhandItem().isEmpty()
                 && !SantoryuSkills.stunned(MC.player) && (state.style() == fightingarts.StyleId.MATERIA
                         ? MatterClient.local() != null && MatterClient.local().availableHands() != 0

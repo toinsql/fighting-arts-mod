@@ -7,6 +7,7 @@
 | `C:\Users\toins\OneDrive\Documentos\animações\santoryu_cespada.bbmodel` | Fonte moderna salva, formato `modded_entity`, 52 clipes, 348 cubos, textura embutida 256×128. Em outra máquina, localize este nome e confirme contagem e locators com [Rig](../RIG.md). A fonte vive fora do repositório. |
 | `C:\Users\toins\OneDrive\Documentos\animações\santoryu.bbmodel` | Modelo anterior de 16 clipes e 16 elementos, textura 64×64. Identifique pelos clipes `desembainhar` e `embainhar`. Útil como referência histórica. |
 | `enxada.bbmodel` | Fonte do Akker com 50 clipes. O export gera 150 faixas, a hierarquia de grupos e durações de entrada, saída e agarre. Veja o comando em [Akker](ENXADA.md#validação-e-autoria). |
+| `chunli.bbmodel` | Fonte do [Kung-Fu](KUNG-FU.md) com 51 clipes. O perfil `kungfu` gera 153 faixas, rig e durações. O salto usa a pose no quadro zero de `skill4` com rotação procedural. |
 | `laminamateria.bbmodel` | Fonte das Lâminas de Matéria com 66 clipes na revisão atual. O perfil `matter` gera 198 faixas, a hierarquia com `right_item_copia` e `left_item_copia` e as durações. [Matéria](MATERIA.md#animação-e-cinemáticas) |
 | [rift_dragon.bbmodel](../../tools/assets/rift_dragon.bbmodel) | Fonte Bedrock com 71 elementos e sem clipes. |
 | [rift_dragon.geo.json](../../src/main/resources/assets/fightingarts/styles/rift_dragon.geo.json) | Geometria entregue, textura 64×64, cabeça e `spine1`…`spine11`, somando 71 cubos. |
@@ -22,7 +23,7 @@ git diff --no-index -- '.\src\main\resources\assets\fightingarts\animations\sant
 node .\tools\verify-assets.js $fonte
 ```
 
-Use [export-santoryu.js](../../tools/export-santoryu.js) e leia o diff antes de instalar o candidato. Código 1 no diff sinaliza diferenças. [verify-assets.js](../../tools/verify-assets.js) compara o asset do checkout com uma exportação temporária da fonte. Passe o caminho e, para Akker ou Matéria, acrescente `enxada` ou `matter`. A opção `--packaged` verifica clipes, máscaras, rig e relógios dos três conjuntos usando os arquivos versionados. Depois de trocar um asset, confira o comportamento no cliente.
+Use [export-santoryu.js](../../tools/export-santoryu.js) e leia o diff antes de instalar o candidato. Código 1 no diff sinaliza diferenças. [verify-assets.js](../../tools/verify-assets.js) compara o asset do checkout com uma exportação temporária da fonte. Passe o caminho e, para Akker, Matéria ou Kung-Fu, acrescente `enxada`, `matter` ou `kungfu`, respectivamente. A opção `--packaged` verifica clipes, máscaras, rig e relógios dos quatro conjuntos usando os arquivos versionados. Depois de trocar um asset, confira o comportamento no cliente.
 
 Para a Matéria, execute `node .\tools\export-santoryu.js $fonte $saida matter` com a sua cópia de `laminamateria.bbmodel`. Compare `matter.json` e os dois arquivos `matter_*.json` da pasta irmã `styles`. A câmera e o servidor leem o tempo exportado e somam a pausa correspondente. Durante a subida do despertar de Matéria, preserve a trajetória da cópia da espada em relação à raiz que acompanha o jogador. Os localizadores convergem para as mãos no fim do voo. O voo jogável usa o Punchy! Moves com Fluid & Foolish quando disponível.
 

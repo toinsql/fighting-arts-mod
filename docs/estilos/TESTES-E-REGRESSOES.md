@@ -11,7 +11,7 @@ $mundo = 'C:\caminho\mundo-de-teste'
 .\tools\testing\run-style-suite.ps1 -WorldPath $mundo
 ```
 
-A execução padrão faz build, verifica assets versionados e isolamento do JAR, inicia o dedicado, roda a base e as fixtures dos três estilos. O `report.json` tem categoria, estado, duração, marcadores, log e inventário de capturas por fixture. A suíte continua pelos casos independentes e devolve erro se algum falhar. Selecione uma execução menor para corrigir e repetir um caso.
+A execução padrão faz build, verifica assets versionados e isolamento do JAR, inicia o dedicado, roda a base e as fixtures dos quatro estilos. O `report.json` tem categoria, estado, duração, marcadores, log e inventário de capturas por fixture. A suíte continua pelos casos independentes e devolve erro se algum falhar. Selecione uma execução menor para corrigir e repetir um caso.
 
 ```powershell
 .\tools\testing\run-style-suite.ps1 -WorldPath $mundo -Style enxada
@@ -26,7 +26,7 @@ O [runner integrado](../../tools/testing/run-client-check.ps1) copia o mundo e o
 
 Se o cenário exige começar com outro kit, limpe o equipamento herdado na cópia e aguarde um tick em que `StyleService.current` esteja vazio antes de equipar e pedir a entrada. Para assertivas que leem HUD ou mapeamento de teclas, meça no tick do cliente e confirme o recebimento antes de avançar a etapa do servidor.
 
-O comando `/fightingarts debug` existe nas sessões do runner integrado. `reset` recarrega energia e limpa recargas e cargas. `awakening` prepara os 65 acertos. O setup fica em [FixtureCommands](../../tools/testing/FixtureCommands.java) e o JAR de produção é verificado separadamente.
+Os comandos `/fightingarts debug reset` e `/fightingarts debug awakening` também ficam disponíveis em execuções de desenvolvimento (`runClient`), para jogadores com permissão nível 2. `reset` restaura energia e limpa recargas dos estilos; `awakening` preenche os 65 acertos. O registro só ocorre fora do ambiente de produção e os comandos não entram no JAR distribuído. O runner integrado continua usando seu setup isolado em [FixtureCommands](../../tools/testing/FixtureCommands.java).
 
 Use [run-mctest-check.ps1](../../tools/testing/run-mctest-check.ps1) para diagnosticar reconexão e captura pela API WebSocket com um JAR local compatível. Informe `-WorldPath $mundo -MCTestJar $jar`. O runner usa a cópia do mundo, uma porta loopback própria, Node 22 ou posterior e um relatório separado. Veja a [verificação da versão](EVIDENCIAS.md#mctest-e-mcdev-mcp). A matriz de combate usa as fixtures Java.
 
@@ -50,6 +50,7 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 | [GeometryCheck](../../tools/testing/GeometryCheck.java) | Classe auxiliar, sem opção própria no runner. Visual chama geometria da Fenda, cortes simultâneos e FP. Awakening chama storm/soot, Defense prova pose da boca e Continuity chama FP. |
 | [AwakeningCheck](../../tools/testing/AwakeningCheck.java) | Gates, onda e alcance, relógio da câmera, primeira pessoa limpa, transição e cancelamento. 48 vistas do ator em oito ângulos e seis estágios, além da cena real, raios e aura de mãos. |
 | [AwakenedSkillsCheck](../../tools/testing/AwakenedSkillsCheck.java) | Dash/onda e parede, eco e camadas, vento/raios, leap, corrida e recontato, Visão e ameaça, Dragão com mira e penetração, e amostragem remota de salto. |
+| [KungFuCheck](../../tools/testing/KungFuCheck.java) | Pergaminho e persistência, transições, R, combo, guarda, parry, agachamento, queda, dois conjuntos de técnicas, custos, terreno, limite da barragem e retirada do kit. A prova do calcanhar compara pixels do alvo de renderização em FP e F5, inclusive na retomada da cena. [Valores e roteiro de dois clientes](KUNG-FU.md). |
 | [MatterCheck](../../tools/testing/MatterCheck.java) | Kit e bainha vista de frente, perfil, cima e três quartos, gancho de mais de 30 blocos com reutilização imediata, salto de três blocos na puxada, soltura com impulso, dupla pressão para estilingue, alternância de mão, duas âncoras, travessia e salto de quatro blocos por jogador simulado, guarda pela mão livre, combo no tick de retorno, retorno por impacto, débito gradual, giro e cortes, fogo próprio, arremesso e stun com gravidade, reconstrução de pedra e mato, esquiva de flecha, Anjo e Domínio. Capturas do painel e dos medidores em FP/F5, esfera ligada e apagada, piscada do olho, Anjo sob nuvens e tela preta do Domínio. A foto do inventário usa itens da fixture. A seleção de efeito segue o fluxo real. |
 | [StyleWeaponCheck](../../tools/testing/StyleWeaponCheck.java) | Fire Aspect e Sharpness das armas dos estilos, incluindo a proteção contra encantamento da hotbar oculta. |
 | [DefenseCheck](../../tools/testing/DefenseCheck.java) | Guarda/parry, cinco cargas simples, frente/costas, consumo de energia, boca preservada e estados de nado. |
@@ -103,7 +104,7 @@ Para todo estilo novo, confirme o acerto, o vazio, a guarda, o parry e um golpe 
 
 Rode os cenários com cada kit em uma cópia do mundo. Inclua as duas variantes despertadas da Matéria nos testes de fase.
 
-A fixture [SharedBaseCheck](../../tools/testing/SharedBaseCheck.java) verifica os três kits no servidor integrado. Ela mede energia por ataque básico, dano exibido contra armadura, bloqueio de montaria, componentes da velocidade na entrada comum, movimento vertical na água, seleção de pose aérea por perspectiva e recuperação após simular logout durante a cinemática.
+A fixture [SharedBaseCheck](../../tools/testing/SharedBaseCheck.java) verifica os quatro kits no servidor integrado. Ela mede energia por ataque básico, dano exibido contra armadura, bloqueio de montaria, componentes da velocidade na entrada comum, movimento vertical na água, seleção de pose aérea por perspectiva e recuperação após simular logout durante a cinemática.
 
 ```powershell
 .\tools\testing\run-client-check.ps1 -WorldPath $mundo -Fixture SharedBaseCheck

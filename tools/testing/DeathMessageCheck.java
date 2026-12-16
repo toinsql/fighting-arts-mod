@@ -21,7 +21,10 @@ final class DeathMessageCheck {
             var weapon = new ItemStack(Items.IRON_SWORD);
             for (String key : List.of("santoryu_basic", "santoryu_1", "santoryu_2", "santoryu_3", "santoryu_5", "santoryu_7", "santoryu_awakening",
                     "enxada_basic", "enxada_1", "enxada_2", "enxada_3", "enxada_6", "enxada_7", "enxada_awakening",
-                    "materia_basic", "materia_1", "materia_2", "materia_3", "materia_6", "materia_7", "materia_awakening")) {
+                    "materia_basic", "materia_1", "materia_2", "materia_3", "materia_6", "materia_7", "materia_awakening",
+                    "kungfu_basic", "kungfu_awakening", "kungfu_kicks", "kungfu_fists",
+                    "kungfu_throw", "kungfu_palm", "kungfu_heel", "kungfu_surge",
+                    "kungfu_drown", "kungfu_pool", "kungfu_dragons", "kungfu_rain")) {
                 var source = StyleWeaponEffects.source(StyleDeathMessage.source(original, key), List.of(weapon));
                 var message = source.getLocalizedDeathMessage(player);
                 if (!(message.getContents() instanceof TranslatableContents translated)

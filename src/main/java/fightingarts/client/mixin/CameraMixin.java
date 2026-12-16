@@ -17,8 +17,33 @@ abstract class CameraMixin {
  @Shadow protected abstract void move(float forward, float up, float left);
  @Shadow private float getMaxZoom(float distance) { throw new AssertionError(); }
  @Inject(method="setup",at=@At("TAIL")) private void fightingarts$camera(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo ci) {
+  float orbit=fightingarts.client.KungFuClient.orbit(partialTick);
+  if(detached && orbit!=0 && entity==Minecraft.getInstance().player) {
+   var eye=fightingarts.client.KungFuClient.grabFocus(partialTick);
+   setPosition(eye.x,eye.y,eye.z);
+   float yaw=entity.getViewYRot(partialTick);
+   // On the downward leg the grabbed body lies directly between camera and
+   // fighter. Shift the pivot to the shoulder, sweeping against walls first.
+   float shoulder=.86f*Math.max(0f,(float)Math.sin(Math.toRadians(orbit)));
+   if(shoulder>0) {
+    setRotation(yaw+90,0);
+    move(-getMaxZoom(shoulder),0,0);
+   }
+   setRotation(yaw,entity.getViewXRot(partialTick)-orbit);
+   move(-getMaxZoom(4),0,0);
+   return;
+  }
   double[] pose=StyleClient.camera(partialTick); if(pose!=null){setPosition(pose[0],pose[1],pose[2]);setRotation((float)pose[3],(float)pose[4]);}
   else if(entity == Minecraft.getInstance().player && Minecraft.getInstance().player != null) {
+   if(detached && !mirrored && fightingarts.client.HighwoodClient.shouldAim()) {
+    var camera=(Camera)(Object)this;
+    var start=camera.getPosition();
+    var end=start.add(net.minecraft.world.phys.Vec3.directionFromRotation(0,camera.getYRot()+90).scale(1.12)).add(0,.24,0);
+    var hit=level.clip(new net.minecraft.world.level.ClipContext(start,end,net.minecraft.world.level.ClipContext.Block.VISUAL,
+      net.minecraft.world.level.ClipContext.Fluid.NONE,entity));
+    var point=start.lerp(hit.getLocation(),.9);
+    setPosition(point.x,point.y,point.z);
+   }
    double offset = AnimationRenderer.landingCameraOffset(Minecraft.getInstance().player, partialTick);
    var position = ((Camera)(Object)this).getPosition();
    setPosition(position.x, position.y + offset, position.z);

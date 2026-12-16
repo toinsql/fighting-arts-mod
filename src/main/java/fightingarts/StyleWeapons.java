@@ -58,6 +58,18 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return getItems().subList(0, 2).stream().map(ItemStack::copy).toList();
     }
 
+    public boolean archery() {
+        return getItem(0).is(net.minecraft.world.item.Items.BOW) || getItem(1).is(Highwood.QUIVER.get());
+    }
+
+    public boolean highwood() {
+        return getItem(0).is(net.minecraft.world.item.Items.BOW) && getItem(1).is(Highwood.QUIVER.get()) && getItem(2).isEmpty();
+    }
+
+    public boolean kungFu() {
+        return getItem(0).is(KungFu.SCROLL.get()) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
     public boolean hasHoe() {
         return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
@@ -67,7 +79,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : hasHoe() ? 1 : hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

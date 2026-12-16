@@ -45,6 +45,15 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,float swing,float amount,float partial,float age,float yaw,float pitch){
         StyleState s=AnimationRenderer.STATES.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
+        if (s.style() == fightingarts.StyleId.HIGHWOOD) {
+            HighwoodModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.KUNGFU) {
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
         if (s.style() == fightingarts.StyleId.MATERIA) {
             MatterClient.thirdPerson(pose, buffers, light, p, getParentModel(), s, partial);
             return;

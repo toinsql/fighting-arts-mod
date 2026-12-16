@@ -93,6 +93,16 @@ final class AttackHotbar {
         int y = graphics.guiHeight() - 20;
         graphics.pose().pushPose();
         graphics.pose().translate(0, offset, 0);
+        if (state.style() == StyleId.HIGHWOOD) {
+            HighwoodClient.hotbar(graphics,state,x,y,now);
+            graphics.pose().popPose();
+            return;
+        }
+        if (state.style() == StyleId.KUNGFU) {
+            KungFuClient.hotbar(graphics,state,x,y,now);
+            graphics.pose().popPose();
+            return;
+        }
         if (state.style() == StyleId.MATERIA) {
             MatterClient.hotbar(graphics, state, x, y, now);
             graphics.pose().popPose();
@@ -117,7 +127,7 @@ final class AttackHotbar {
         graphics.pose().popPose();
     }
 
-    private static void drawGuardCharges(GuiGraphics graphics, int x, int y, double now, SantoryuSkills.Status status) {
+    static void drawGuardCharges(GuiGraphics graphics, int x, int y, double now, SantoryuSkills.Status status) {
         for (int i = 0; i < SantoryuSkills.SIMPLE_CHARGES; i++) {
             int left = x + i * 4;
             graphics.fill(left, y, left + 2, y + 2, 0xff221e29);

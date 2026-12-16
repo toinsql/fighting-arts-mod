@@ -27,6 +27,14 @@ public final class LeapTrajectory {
             default -> 20;
         };
         double height = mode == StyleMode.AWAKENED ? 20 : 10;
+        return aim(player,start,eye,look,range,height);
+    }
+
+    public static Plan acrobat(Player player, Vec3 start, Vec3 eye, Vec3 look) {
+        return aim(player,start,eye,look,7,7);
+    }
+
+    private static Plan aim(Player player, Vec3 start, Vec3 eye, Vec3 look, double range, double height) {
         Vec3 horizontal = new Vec3(look.x, 0, look.z).normalize();
         if (horizontal.lengthSqr() < .001) horizontal = Vec3.directionFromRotation(0, player.getYRot());
         var hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(80)),

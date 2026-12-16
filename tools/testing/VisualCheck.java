@@ -35,6 +35,7 @@ final class VisualCheck {
     static final Minecraft MC = Minecraft.getInstance();
 
     static void install() {
+        FixtureCommands.prepareAfterClearingKit(VisualCheck::prepare);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> run());
         NeoForge.EVENT_BUS.addListener((MovementInputUpdateEvent event) -> {
             if (event.getEntity() != MC.player || tick < 10 || tick >= 26) return;
@@ -117,7 +118,6 @@ final class VisualCheck {
             tick++;
             MC.options.pauseOnLostFocus = false;
             MC.options.setCameraType(CameraType.FIRST_PERSON);
-            server(VisualCheck::prepare);
             return;
         }
         if (!ready || ++warmup < 40) return;
@@ -499,6 +499,9 @@ final class VisualCheck {
 
     static void prepare(ServerPlayer p) {
         var level = p.serverLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,ItemStack.EMPTY);
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         level.setDayTime(6000);
         for (var existing : level.getEntitiesOfClass(Cow.class,
                 new net.minecraft.world.phys.AABB(200,90,-310,245,115,-260))) existing.discard();

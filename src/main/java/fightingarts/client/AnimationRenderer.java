@@ -56,6 +56,14 @@ public final class AnimationRenderer {
 
     public static void apply(PlayerModel<?> model, AbstractClientPlayer player, float partialTick) {
         var current = STATES.get(player.getUUID());
+        if (current != null && current.style() == fightingarts.StyleId.HIGHWOOD) {
+            HighwoodAnimation.apply(model,player,current,partialTick);
+            return;
+        }
+        if (current != null && current.style() == fightingarts.StyleId.KUNGFU) {
+            KungFuAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         if (current != null && current.style() == fightingarts.StyleId.MATERIA) {
             MatterAnimation.apply(model, player, current, partialTick);
             return;
@@ -91,7 +99,7 @@ public final class AnimationRenderer {
 
     static void recordAttack(StyleState previous, StyleState current) {
         UUID player = current.playerId();
-        if (current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
+        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
             ATTACKS.remove(player);
             return;
         }
@@ -318,6 +326,11 @@ public final class AnimationRenderer {
     static boolean usesAirPose(Player player, boolean firstPerson) {
         return !player.getAbilities().flying && !player.isPassenger() && !player.onGround()
                 && (!firstPerson || !player.isInWater());
+    }
+
+    static Clip firstPersonReference(String name) {
+        ensureLoaded();
+        return CLIPS.get("fa_"+name);
     }
 
     static Pose firstPersonIdlePose() {
@@ -918,6 +931,10 @@ public final class AnimationRenderer {
         StyleState state = STATES.get(player.getUUID());
         if (state != null && state.style() == fightingarts.StyleId.MATERIA) {
             MatterAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.KUNGFU) {
+            KungFuAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.HIGHWOOD) {
+            HighwoodAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.ENXADA) {
             EnxadaAnimation.remoteJump(player, event.rightLeading());
         } else {

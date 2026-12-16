@@ -43,7 +43,7 @@ public final class CombatRestrictions {
     }
     @SubscribeEvent public static void breakBlock(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
         if (event.getPlayer() instanceof ServerPlayer p && (MatterDomain.restricted(p) || active(p) && !SantoryuSkills.cuttingBlock(p,event.getPos())
-                && !EnxadaSoil.checking(p, event.getPos()) && !MatterTerrain.cutting(p, event.getPos()))) event.setCanceled(true);
+                && !HighwoodEffects.checking(event) && !EnxadaSoil.checking(p, event.getPos()) && !MatterTerrain.cutting(p, event.getPos()))) event.setCanceled(true);
     }
     @SubscribeEvent public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
         if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);

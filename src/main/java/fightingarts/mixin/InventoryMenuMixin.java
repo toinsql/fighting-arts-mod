@@ -23,7 +23,11 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
     @Override
     public void clicked(int index, int button, ClickType click, Player player) {
         if (index >= 0 && isValidSlotIndex(index) && getSlot(index) instanceof StyleWeaponSlot weapon
-                && weapon.locked()) return;
+                && weapon.locked()) {
+            if(button==1 && click==ClickType.PICKUP && fightingarts.HighwoodQuiver.refill(player,weapon,getCarried()))
+                broadcastChanges();
+            return;
+        }
         super.clicked(index, button, click, player);
     }
 

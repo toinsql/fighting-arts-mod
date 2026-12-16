@@ -273,8 +273,13 @@ public final class MatterClient {
                 || before.mode() != next.mode()) && next.mode().hasSkills()) titleAt = next.phaseStart();
     }
 
+    static net.minecraft.network.chat.Component formKey() { return FORM.getTranslatedKeyMessage(); }
+
     static void globalKeys() {
-        while (FORM.consumeClick()) if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
+        while (FORM.consumeClick()) {
+            if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
+            else if (KungFuClient.equipped()) fightingarts.KungFu.input(fightingarts.KungFu.SWITCH);
+        }
     }
 
     static void keys() {

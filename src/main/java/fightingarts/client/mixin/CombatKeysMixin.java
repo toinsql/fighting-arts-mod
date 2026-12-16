@@ -16,6 +16,6 @@ abstract class CombatKeysMixin {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void fightingarts$reserveUseForGuard(CallbackInfo ci) {
-        if (StyleClient.attackMode()) ci.cancel();
+        if (StyleClient.attackMode() || fightingarts.client.HighwoodClient.usingRope()) ci.cancel();
     }
 }

@@ -43,15 +43,19 @@ final class SkillMesh {
     }
 
     static void aimRibbon(PoseStack pose,MultiBufferSource buffers,Knot[] knots) {
-        var out=buffers.getBuffer(layer(AIM));
+        aimRibbon(pose,buffers,knots,AIM,0xffffff);
+    }
+
+    static void aimRibbon(PoseStack pose,MultiBufferSource buffers,Knot[] knots,ResourceLocation texture,int tint) {
+        var out=buffers.getBuffer(layer(texture));
         // Use the bright middle cross-section of the artwork as a continuous beam.
         // Stretching the entire curved sprite over the trajectory displaced its apparent center.
         for(int i=1;i<knots.length;i++) {
             Knot a=knots[i-1],b=knots[i];
-            point(pose,out,a.center.subtract(a.side),.5f,.85f,a.alpha,0xffffff);
-            point(pose,out,b.center.subtract(b.side),.5f,.85f,b.alpha,0xffffff);
-            point(pose,out,b.center.add(b.side),.5f,.25f,b.alpha,0xffffff);
-            point(pose,out,a.center.add(a.side),.5f,.25f,a.alpha,0xffffff);
+            point(pose,out,a.center.subtract(a.side),.5f,.85f,a.alpha,tint);
+            point(pose,out,b.center.subtract(b.side),.5f,.85f,b.alpha,tint);
+            point(pose,out,b.center.add(b.side),.5f,.25f,b.alpha,tint);
+            point(pose,out,a.center.add(a.side),.5f,.25f,a.alpha,tint);
         }
     }
 

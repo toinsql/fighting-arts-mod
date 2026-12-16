@@ -74,6 +74,7 @@ public final class StyleDefense {
         Pose pose;
         long parryUntil = 0;
         if (held) {
+            HighwoodSkills.cancel(player);
             CombatBuffer.clear(player);
             long retained = previous == null ? 0 : Math.round(previous.pose.raiseProgress(now) * RAISE_TICKS);
             pose = new Pose(player.getUUID(), now - retained, -1);

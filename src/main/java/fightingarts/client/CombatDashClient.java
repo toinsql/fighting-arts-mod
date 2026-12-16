@@ -88,7 +88,13 @@ final class CombatDashClient {
         int width = 20 + MC.font.width(name);
         int x = gui.guiWidth() / 2 + 98;
         int y = gui.guiHeight() - 22;
-        if (x + width + 3 > gui.guiWidth()) {
+        if (KungFuClient.equipped() && style.mode().hasSkills() && x + width + 3 > gui.guiWidth() - 81) {
+            x = gui.guiWidth() / 2 - 98 - width;
+            if (x < 3) {
+                x = 3;
+                y -= 25;
+            }
+        } else if (x + width + 3 > gui.guiWidth()) {
             x = gui.guiWidth() / 2 + 89 - width;
             y -= 25;
         }

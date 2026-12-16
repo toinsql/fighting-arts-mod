@@ -29,6 +29,14 @@ public final class StyleWeaponSlot extends Slot {
     public boolean mayPlace(ItemStack stack) {
         if (locked()) return false;
         StyleWeapons weapons = StyleWeapons.of(owner);
+        if (stack.is(net.minecraft.world.item.Items.BOW)) return position == 0 && weapons.getItem(2).isEmpty()
+                && (weapons.getItem(1).isEmpty() || weapons.getItem(1).is(Highwood.QUIVER.get()));
+        if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()
+                && (weapons.getItem(0).isEmpty() || weapons.getItem(0).is(net.minecraft.world.item.Items.BOW));
+        if (weapons.archery()) return false;
+        if (weapons.kungFu() && position != 0) return false;
+        if (stack.is(KungFu.SCROLL.get()))
+            return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (stack.is(MatterItems.BLADE.get())) {
             int slot = extra ? 0 : position;
             if (slot >= 2 || !weapons.getItem(2).isEmpty() || extra && !weapons.isEmpty()) return false;

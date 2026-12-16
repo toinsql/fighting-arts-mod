@@ -14,7 +14,7 @@ abstract class EnxadaOutlineMixin {
     private void fightingarts$showEnxadaTarget(Entity entity, CallbackInfoReturnable<Boolean> callback) {
         float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         if (EnxadaEffects.occludedByFog(entity, partial)) callback.setReturnValue(false);
-        else if (fightingarts.client.MatterClient.outlinedTarget(entity) || EnxadaEffects.outlineColor(entity) >= 0)
+        else if (fightingarts.client.KungFuClient.outline(entity) || fightingarts.client.MatterClient.outlinedTarget(entity) || EnxadaEffects.outlineColor(entity) >= 0)
             callback.setReturnValue(true);
     }
 
@@ -23,7 +23,7 @@ abstract class EnxadaOutlineMixin {
         @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
         private void fightingarts$enxadaTargetColor(CallbackInfoReturnable<Integer> callback) {
             Entity entity = (Entity) (Object) this;
-            int color = fightingarts.client.MatterClient.outlinedTarget(entity) ? 0xffffff : EnxadaEffects.outlineColor(entity);
+            int color = fightingarts.client.KungFuClient.outline(entity) ? 0x56efff : fightingarts.client.MatterClient.outlinedTarget(entity) ? 0xffffff : EnxadaEffects.outlineColor(entity);
             if (color >= 0) callback.setReturnValue(color);
         }
     }

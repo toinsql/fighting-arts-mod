@@ -111,6 +111,9 @@ public final class SkillHud {
         BlindSight.clear();
         pendingLandings.clear();
         aiming = rushHeld = rushReleasePending = false;
+        clearPanel();
+    }
+    static void clearPanel() {
         panelVisible = false;
         slideFrom = 0;
     }
@@ -176,6 +179,18 @@ public final class SkillHud {
         if (MC.options.hideGui || MatterClient.domainBlack(now) >= 1) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double visibility = panelVisibility(now);
+        if (style != null && (style.style()==StyleId.HIGHWOOD || style.style() == StyleId.KUNGFU)) {
+            if (status!=null && visibility>0 && style.mode().hasSkills()) {
+                updateMeters(style,status,now);
+                if(style.style()==StyleId.HIGHWOOD)
+                    HighwoodClient.panel(event.getGuiGraphics(),style,status,now,visibility,energyFill,awakeningFill);
+                else KungFuClient.panel(event.getGuiGraphics(),style,status,now,visibility,energyFill,awakeningFill);
+            } else if (style.phase().equals("ACTIVE") && style.mode()==StyleMode.SIMPLE) {
+                ConsumableClient.renderSlot(event.getGuiGraphics(),event.getGuiGraphics().guiWidth()-64,
+                        event.getGuiGraphics().guiHeight()-24,partialTick);
+            }
+            return;
+        }
         if (style != null && style.style() == StyleId.MATERIA) {
             if (status != null && visibility > 0 && style.mode().hasSkills()) {
                 updateMeters(style, status, now);

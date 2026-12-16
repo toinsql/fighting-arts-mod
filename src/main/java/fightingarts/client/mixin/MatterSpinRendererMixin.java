@@ -15,6 +15,7 @@ abstract class MatterSpinRendererMixin {
     @Inject(method = "setupRotations", at = @At("TAIL"))
     private void fightingarts$matterSpin(LivingEntity entity, PoseStack pose, float age, float yaw,
                                          float partial, float scale, CallbackInfo callback) {
+        fightingarts.client.KungFuClient.rotation(entity, pose, yaw, partial);
         float spin = MatterClient.spin(entity, partial);
         if (spin != 0) pose.mulPose(Axis.YP.rotationDegrees(spin));
         MatterClient.grappleRotation(entity, pose, yaw, partial);

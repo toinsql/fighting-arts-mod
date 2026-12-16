@@ -61,7 +61,7 @@ public final class CombatFeedback {
         boolean periodic = ambient || source.is(EnxadaSkills.PERIODIC_DAMAGE)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE);
         boolean counter = basic && !periodic && !EnxadaSkills.fogAttackOnly(player) && StyleDefense.consumeOpening(player, target);
-        int lastCombo = style.style() == StyleId.ENXADA ? 2 : 3;
+        int lastCombo = style.style() == StyleId.ENXADA || style.style() == StyleId.KUNGFU ? 2 : 3;
         boolean heavy = basic ? style.combo() == lastCombo : amount >= 8;
         Kind kind = periodic ? Kind.PERIODIC : counter ? Kind.COUNTER : heavy ? Kind.HEAVY : Kind.CONTACT;
         Vec3 sourcePoint = source.sourcePositionRaw();

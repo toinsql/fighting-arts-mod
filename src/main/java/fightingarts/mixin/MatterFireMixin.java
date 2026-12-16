@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MatterFireMixin {
     @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
     private void fightingarts$skipOwnFlame(BlockState state, Level level, BlockPos pos, Entity entity, CallbackInfo ci) {
-        if (MatterFire.protects(level, pos, entity)) ci.cancel();
+        if (fightingarts.HighwoodEffects.flame(level,pos,entity) || MatterFire.protects(level, pos, entity)) ci.cancel();
     }
 }

@@ -929,6 +929,13 @@ public final class EnxadaSkills {
 
     static void sync(ServerPlayer player) { sync(player, combat(player)); }
 
+    static void debugReset(ServerPlayer player) {
+        Combat state = combat(player);
+        Arrays.fill(state.ready, 0);
+        Arrays.fill(state.crowReady, 0);
+        sync(player, state);
+    }
+
     private static void sync(ServerPlayer player, Combat c) {
         Action action = c.action;
         player.getPersistentData().putLongArray(READY, c.ready);

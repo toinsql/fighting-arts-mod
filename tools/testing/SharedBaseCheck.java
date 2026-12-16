@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/** Compares shared rules across the three kits in a copy of the test world. */
+/** Compares shared rules across all kits in a copy of the test world. */
 final class SharedBaseCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static volatile int stage;
@@ -112,6 +112,7 @@ final class SharedBaseCheck {
                             for (int slot = 0; slot < 3; slot++) kit.setItem(slot, new ItemStack(Items.IRON_SWORD));
                         }
                         case 1 -> kit.setItem(0, new ItemStack(Items.IRON_HOE));
+                        case 3 -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
                         case 2 -> {
                             for (int slot = 0; slot < 2; slot++) kit.setItem(slot, new ItemStack(MatterItems.BLADE.get()));
                         }
@@ -187,7 +188,7 @@ final class SharedBaseCheck {
                     age = 0;
                 }
                 case 6 -> {
-                    if (age < (index == 2 ? 155 : 105)) return;
+                    if (age < (index == 3 ? 32 : index == 2 ? 155 : 105)) return;
                     if (index != 0) require(p.getY() >= anchor.y + 1, "exercise logout during the actual lift");
                     NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
                     require(p.position().distanceTo(anchor) < .25 && p.fallDistance == 0 && p.getDeltaMovement().equals(Vec3.ZERO),
@@ -200,7 +201,7 @@ final class SharedBaseCheck {
                     System.out.println("FA-SHARED-BASE REFUND "+s.style());
                     StyleWeapons.of(p).clearContent();
                     index++;
-                    stage = index == 3 ? 7 : 0;
+                    stage = index == 4 ? 7 : 0;
                     age = 0;
                 }
             }

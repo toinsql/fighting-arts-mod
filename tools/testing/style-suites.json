@@ -3,7 +3,9 @@
   "styles": {
     "santoryu": ["VisualCheck", "AwakenedSkillsCheck", "CombatContinuityCheck"],
     "enxada": ["EnxadaCheck"],
-    "materia": ["MatterCheck"]
+    "materia": ["MatterCheck"],
+    "kungfu": ["KungFuCheck"],
+    "highwood": ["HighwoodBowCheck"]
   },
   "extended": ["AwakeningCheck", "DefenseCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
 }

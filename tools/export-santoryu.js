@@ -5,7 +5,7 @@ const [inputFile, outputDir, asset = 'santoryu'] = process.argv.slice(2);
 if (!inputFile || !outputDir || !/^[a-z_]+$/.test(asset)) throw new Error('Usage: node export-santoryu.js model.bbmodel output-dir [asset]');
 const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
 const supported = new Set(['body', 'torso', 'head', 'right_arm', 'left_arm', 'right_leg', 'left_leg', 'right_item', 'left_item', 'right_item2', 'left_item2']);
-const exportRig = asset === 'enxada' || asset === 'matter';
+const exportRig = asset === 'arco' || asset === 'kungfu' || asset === 'enxada' || asset === 'matter';
 if (exportRig) {
   supported.add('root');
 }
@@ -36,6 +36,7 @@ function sampleBezier(key, next, start, end, axis, span, t) {
 }
 
 for (const animation of input.animations || []) {
+  if (asset === 'arco' && /^(n+|.*falling.*|fp_(?!idle|hitstart|hitloop|hitfinal|flecha).*)$/.test(animation.name)) continue;
   const loop = animation.loop === 'loop';
   const bones = {};
   let lastKeyTime = 0;
@@ -105,7 +106,9 @@ if (exportRig) {
   fs.mkdirSync(rig, { recursive: true });
   fs.writeFileSync(path.join(rig, asset + '_rig.json'), JSON.stringify({ groups: read(input.outliner) }, null, 2));
   const transitions = ['enter_mode_simple', 'enter_mode_common', 'enter_mode_common2'];
-  if (asset === 'enxada') transitions.push('enter_mode_full', 'exit_mode_simple', 'exit_mode', 'skill1');
+  if (asset === 'arco') transitions.push('enter_mode_full','exit_mode_simple','exit_mode','hit_start','hit_final','flecha','skill5','fp_flecha');
+  else if (asset === 'kungfu') transitions.push('enter_mode_full','exit_mode_simple','exit_mode','skill2','skill3');
+  else if (asset === 'enxada') transitions.push('enter_mode_full', 'exit_mode_simple', 'exit_mode', 'skill1');
   else {
     transitions.push('exit_mode_simple', 'exit_mode', 'enter_mode_full_all_cuts', 'enter_mode_full_matter', 'skill6');
     transitions.push(...(input.animations || [])

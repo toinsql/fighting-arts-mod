@@ -173,8 +173,13 @@ final class AwakenedSkillsCheck {
                     case SANTORYU -> "AnimationRenderer";
                     case ENXADA -> "EnxadaAnimation";
                     case MATERIA -> "MatterAnimation";
+                    case KUNGFU -> "KungFuAnimation";
                 });
-                var field = animator.getDeclaredField(style == StyleId.MATERIA ? "ACTORS" : "LEG_CYCLES");
+                var field = animator.getDeclaredField(switch (style) {
+                    case MATERIA -> "ACTORS";
+                    case KUNGFU -> "legs";
+                    case SANTORYU, ENXADA -> "LEG_CYCLES";
+                });
                 field.setAccessible(true);
                 var cycles=(java.util.Map<?,?>)field.get(null);
                 for(int jump=0;jump<2;jump++){
@@ -604,13 +609,18 @@ final class AwakenedSkillsCheck {
         if(t==1378)Minecraft.getInstance().execute(AwakenedSkillsCheck::verifyRemoteJump);
         if(t==1400){
             VisualCheck.reset(p);
+            // Isolate the projection from the previous airborne launch and terrain effects.
+            p.setDeltaMovement(Vec3.ZERO);
+            p.fallDistance=0;
+            for(var pos:BlockPos.betweenClosed(230,99,-297,238,103,-290))
+                level.setBlockAndUpdate(pos,pos.getY()==99?Blocks.STONE.defaultBlockState():Blocks.AIR.defaultBlockState());
             p.connection.teleport(234.5,100,-295.5,0,15);
             level.setBlockAndUpdate(AIMED_SLASH_WALL,Blocks.STONE.defaultBlockState());
             aimedSlash=VisualCheck.cow(p,234.5,-293.3);
         }
         if(t==1405){
             var eye=p.getEyePosition();
-            require(!MoonSlashSurface.project(p,eye,eye.add(0,-.7,4.24)).isEmpty(),"aimed slash fixture includes solid terrain");
+            require(!MoonSlashSurface.project(p,eye,eye.add(0,-.7,4.24)).isEmpty(),"aimed slash fixture includes solid terrain at "+eye);
             VisualCheck.use(p,2,0);
         }
         if(t==1440){

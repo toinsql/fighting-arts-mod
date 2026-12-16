@@ -5,6 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "PlayerAttackMixin",
+    "HighwoodAttribution",
+    "HighwoodLightning",
+    "HighwoodWeb",
+    "HighwoodMending",
+    "HighwoodArrowAccess",
     "InventoryMenuMixin",
     "CreativeWeaponSlotPacketMixin",
     "StunnedMovementMixin",

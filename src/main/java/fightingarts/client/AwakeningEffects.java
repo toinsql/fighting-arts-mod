@@ -27,7 +27,7 @@ import org.joml.Vector3f;
 public final class AwakeningEffects {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/effect/awakening_atlas.png");
-    private static final int ATLAS_CELL = 64;
+    private static final int ATLAS_CELL = 128;
     private static final ResourceLocation SYMBOL = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/style_symbol.png");
     private static final ResourceLocation AWAKENED_SYMBOL = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/style_symbol_awakened.png");
     private static final AwakeningAtmosphere.Profile ATMOSPHERE =
