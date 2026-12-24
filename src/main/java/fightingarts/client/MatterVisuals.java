@@ -64,6 +64,8 @@ final class MatterVisuals {
         start(effect);
     }
 
+    private static long fullBolt = -100;
+
     /** Drawings that run on their own once they started. */
     private static void start(MatterNetwork.Effect effect) {
         Vec3 at = effect.point(), end = effect.end();
@@ -91,9 +93,17 @@ final class MatterVisuals {
             case LIGHTNING -> {
                 double wide = size > 0 ? size : .72;
                 StyleBolts.expect(at);
+                // Rows of lightning strike every tick. A full bolt opens each beat, thin ones keep the row going.
+                boolean near = SkillEffects.firstPerson() && MC.player != null && at.distanceToSqr(MC.player.position()) < 9;
+                if (near || Math.abs(effect.start() - fullBolt) < 4) {
+                    Vec3 top = at.add(Pen.polar(seed, 1.2, 9 + Math.floorMod(seed, 5)));
+                    FxStage.play(at, 8, (p, t) -> MatterFx.lightning(p, top, at, wide * (near ? .20 : .55), 1, t, 8, seed));
+                    FxStage.play(at, 14, (p, t) -> MatterFx.impact(p, at, .55, light, t, seed));
+                    return;
+                }
+                fullBolt = effect.start();
                 FxStage.play(at, 12, (p, t) -> {
-                    // Lines of lightning start at the feet of the fighter. Near the own eyes they stay thin.
-                    double slim = wide * (SkillEffects.firstPerson() ? Math.clamp(at.distanceTo(p.eye) / 9, .22, 1) : 1);
+                    double slim = wide * (SkillEffects.firstPerson() ? Math.clamp(at.distanceTo(p.eye) / 9, .3, 1) : 1);
                     MatterFx.lightning(p, end, at, slim * 1.25, 2, t, 12, seed);
                     for (int i = 0; i < 2; i++) {
                         Vec3 stray = at.add(Pen.polar(seed + i * 2.6, 2.4 + i, 0));
