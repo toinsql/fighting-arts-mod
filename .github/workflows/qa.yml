@@ -22,7 +22,7 @@ jobs:
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; }
+          pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; echo; }
           { echo build; pick shots | sed 's/^/shots:/'; pick fixtures | sed 's/^/fixture:/'; } | grep -v ':$' \
             | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   qa:
@@ -73,4 +73,4 @@ jobs:
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/$name"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/base-$name"
