@@ -167,6 +167,8 @@ final class AwakenedSkillsCheck {
             // Keep the remote position airborne between the two announcements, as if a bounce arrived in one update.
             remote.setOnGround(false);
             for (StyleId style : StyleId.values()) {
+                // The bow keeps its own fixture for the legs.
+                if (style == StyleId.HIGHWOOD) continue;
                 states.put(remote.getUUID(),new StyleState(remote.getUUID(),"ACTIVE",now,0,now,swords,-1,-1,
                         false,StyleMode.AWAKENED,-1,style));
                 Class<?> animator = Class.forName("fightingarts.client." + switch (style) {
@@ -174,11 +176,12 @@ final class AwakenedSkillsCheck {
                     case ENXADA -> "EnxadaAnimation";
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
+                    default -> throw new IllegalStateException();
                 });
                 var field = animator.getDeclaredField(switch (style) {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
-                    case SANTORYU, ENXADA -> "LEG_CYCLES";
+                    default -> "LEG_CYCLES";
                 });
                 field.setAccessible(true);
                 var cycles=(java.util.Map<?,?>)field.get(null);

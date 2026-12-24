@@ -46,7 +46,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :build :qaClasses --console=plain --stacktrace 2>&1 | tee out/build.log
       - name: Signatures
-        if: ${{ matrix.job == 'build' && contains(github.event.head_commit.message, '[api]') }}
+        if: ${{ !cancelled() && matrix.job == 'build' && contains(github.event.head_commit.message, '[api]') }}
         run: ./gradlew :apiDump && cp build/api.txt out/
       - name: Play
         if: ${{ matrix.job != 'build' }}
@@ -68,7 +68,7 @@ jobs:
         env:
           JOB: ${{ matrix.job }}
         run: |
-          cp build/libs/*.jar out/ 2>/dev/null || true
+          if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
