@@ -5,8 +5,7 @@ Use [Animação e assets](estilos/ANIMACAO-E-ASSETS.md#arte-em-jogo-e-verificaç
 | Recurso | Como entra no jogo |
 | --- | --- |
 | `gui/santoryu_skill_icons.png` | 64×16, quatro células 16×16 para as skills 1–4. As outras usam `rush`, `sight`, `rift_dragon` e `sight_closed` em PNGs 16×16. `SkillHud.skillIcon` recorta a célula, com sombra de recarga e número desenhados pelo jogo. |
-| `gui/santoryu_skills.png` | 1254×1254, grade 4×4, amostragem sem suavizar. 4–5 são katanas laterais, 6 vertical, 8 fogo do Vendaval, 9 fumaça. Outras células preservam arte anterior. Os ícones vigentes vêm do atlas separado. |
-| `gui/santoryu_hud_*.png`, molduras e preenchimentos | Metais escuros por célula de 96×40 em `santoryu_hud_materials`, ornamentos separados, barras recortadas proporcionalmente da esquerda para a direita. O código mantém a moldura fixa e interpola energia/despertar. |
+| `gui/hud/santoryu.png` e `gui/hud/common.png` | Anéis, emblema e enfeites desenhados por `tools/art/hud_art.py`, 128×160 por estilo. `CombatHud` recorta e interpola energia e despertar. |
 | `gui/style_symbol.png` e `gui/style_symbol_awakened.png` | 1254² e 256². Emblema normal na hotbar e nos títulos, emblema alternativo na entrada despertada. `StyleClient.titleTop` ancora no alto. |
 | `effect/awakening_atlas.png` | 256², 4×4 com células 64². Grupos de chamas com linha de base consistente, faíscas/flash nas últimas células. Planos cruzados e deslocados por altura usam quadros para dar volume. |
 | `effect/awakening_clouds.png`, `awakening_soot.png` | Nuvem cinza 192² em quatro células, fuligem 64² recortada sobre superfícies. Raios atmosféricos seguem malha animada sincronizada. |

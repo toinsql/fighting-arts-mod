@@ -1,6 +1,7 @@
 # Builds the mod and, when the commit message asks for it, plays it on a virtual screen and takes pictures.
 #   [shots:santoryu,combat]   one job per name, scenes that start with that name
 #   [fixtures:KungFuCheck]    the fixtures of tools/testing
+#   [env:FA_HIT_FLAME]        switches of those fixtures, set to 1
 #   [api]                     signatures of the classes in ci/api-classes.txt
 # The results go to branches named ci/<job>.
 name: qa
@@ -52,7 +53,9 @@ jobs:
         if: ${{ matrix.job != 'build' }}
         env:
           JOB: ${{ matrix.job }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
+          for name in $(printf '%s' "$MSG" | tr '\n' ' ' | sed -n 's/.*\[env:\([A-Z_,]*\)\].*/\1/p' | tr ',' ' '); do export "$name=1"; done
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}

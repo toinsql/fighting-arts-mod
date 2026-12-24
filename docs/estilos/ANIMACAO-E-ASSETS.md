@@ -82,11 +82,32 @@ Use a oscilação de câmera do Santoryu nos três estilos. Em FP, siga o fluxo 
 
 ### HUD e arte adaptável
 
-Use `SkillHud.panelLayout` para posicionar o painel de habilidades no canto inferior direito. Forneça topo e base fixos, bordas e miolo repetíveis, ícones e barras. `HudTile.draw/fill` desenha na escala da peça, espelha quando pedido e recorta a última repetição. Em GUI mais baixa, adapte altura das linhas e recortes como faz o Akker. No simples, integre a ação e as cargas à hotbar. Renderize custos e contadores extras a partir da ação disponível e do saldo sincronizado. Verifique o painel durante entrada, saída e redimensionamento. [Base compartilhada](BASE-COMPARTILHADA.md)
+[CombatHud](../../src/main/java/fightingarts/client/CombatHud.java) desenha a HUD de todos os estilos com um texel por pixel de GUI.
+
+| Parte | Regra |
+| --- | --- |
+| Discos | Ficam no lugar da hotbar, lado a lado, com 30 pixels cada, ou 26 quando há seis ou mais. Mostram ícone, tecla em cima e custo embaixo. A recarga escurece o disco como um relógio e mostra os segundos. Sem energia, o disco e o custo apagam. O disco em uso acende. |
+| Barras do Minecraft | `CombatHud.lift` sobe vida, fome, armadura, XP e a mensagem da hotbar pela altura dos discos. Não as redesenhe. |
+| Canto inferior direito | Emblema do estilo, energia ou cargas, despertar, esquiva e utilitários. `Tool` recebe arte, tecla, preenchimento, brilho e, quando existe, saldo ou pontos. |
+| Estilo | `Skin` guarda as cores. A folha `textures/gui/hud/<estilo>.png` tem anel normal e desperto, emblema e o enfeite das pontas. O enfeite some quando a tela é estreita. |
+
+As folhas saem de [hud_art.py](../../tools/art/hud_art.py). Rode `python3 tools/art/hud_art.py` depois de mudar a arte e confira na tela pequena e na grande, com o número máximo de habilidades, sem energia, em recarga e desperto. Tire custos e saldos da ação disponível e do estado sincronizado. [Base compartilhada](BASE-COMPARTILHADA.md)
+
+### Motor de efeitos
+
+Os efeitos de combate e de habilidade passam por [Pen](../../src/main/java/fightingarts/client/fx/Pen.java) e pelo shader `fx`. [FxStage](../../src/main/java/fightingarts/client/FxStage.java) junta tudo do quadro e desenha em três passes, sólido, translúcido e luz.
+
+- **Cor.** `Ramp` tem cinco tons por tema, do escuro ao quase branco. A textura guarda só o tom, e a rampa pinta. Um estilo novo pede uma rampa nova e reaproveita as peças.
+- **Peças.** `Cell` lista as animações da folha `textures/fx/shapes.png`, como estrela, fumaça, lasca, corte, chama e gota. [fx_art.py](../../tools/art/fx_art.py) gera a folha, o ruído, as rampas e os enums `Cell` e `Ramp`. Não edite os dois enums à mão.
+- **Formas.** `board` vira para a câmera, `floor` e `plane` deitam a peça numa superfície, `ring` abre num plano, `slash` é o corte curvo, `wake` e `streak` são rastros, `bolt` é raio, `sparks`, `smoke` e `dust` são grupos. As formas se dissolvem por ruído em vez de só perder opacidade.
+- **Tempo.** `FxStage.play(posição, duração, desenho)` toca um efeito solto. O que acompanha o jogador é redesenhado por quadro a partir do snapshot. Use o relógio do mundo, para o efeito parar junto com o jogo.
+- **Perto da câmera.** O shader apaga o que está a menos de 1,25 bloco dos olhos. Em primeira pessoa, desenhe à frente ou mais longe em vez de aumentar.
+- **Luz.** Passe `FxStage.light(posição)` a fumaça, poeira e terra. Brilho, lâmina e magia ignoram a luz do lugar.
+
 
 ### Assets do Santoryu
 
-Veja o [mapa da arte vigente](../SANTORYU_ART.md). O pedido final da conversa substituiu ícones de itens vanilla por versões simplificadas dos ícones anteriores. Os ícones usam células 16×16, e HUD e espadas antigas conservam os tamanhos originais. Efeitos grandes usam resolução proporcional ao tamanho em jogo. Verde e violeta combinados migraram para verdes nos efeitos temáticos, com nuvens e fumaça cinza, mira vermelha e moldura preservadas. A skill 2 ficou preta/grafite, a skill 3 usa menta nos três cortes FP e tint variado no giro, o olho fechado ativo é branco. O emblema de entrada foi para o alto.
+Veja o [mapa da arte vigente](../SANTORYU_ART.md). O pedido final da conversa substituiu ícones de itens vanilla por versões simplificadas dos ícones anteriores. Os ícones usam células 16×16, e as espadas antigas conservam os tamanhos originais. Efeitos grandes usam resolução proporcional ao tamanho em jogo. Verde e violeta combinados migraram para verdes nos efeitos temáticos, com nuvens e fumaça cinza, mira vermelha e moldura preservadas. A skill 2 ficou preta/grafite, a skill 3 usa menta nos três cortes FP e tint variado no giro, o olho fechado ativo é branco. O emblema de entrada foi para o alto.
 
 Use a skill local `minecraft-imagegen` em `C:\Projetos\Fighting Arts\.agents\skills\minecraft-imagegen\SKILL.md` para gerar/editar bitmaps. Em outra máquina, procure a skill pela pasta e nome ou use a ferramenta de geração instalada para o projeto. Separe células, preserve bordas alpha, valide em fundos claros/escuros e em escalas de GUI distintas. Use UV contínuo nas fitas e decalques. Retoque de cor da Fenda exige alfa idêntico para conservar o terreno atingido.
 

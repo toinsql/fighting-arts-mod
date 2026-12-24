@@ -30,6 +30,18 @@ Os comandos `/fightingarts debug reset` e `/fightingarts debug awakening` també
 
 Use [run-mctest-check.ps1](../../tools/testing/run-mctest-check.ps1) para diagnosticar reconexão e captura pela API WebSocket com um JAR local compatível. Informe `-WorldPath $mundo -MCTestJar $jar`. O runner usa a cópia do mundo, uma porta loopback própria, Node 22 ou posterior e um relatório separado. Veja a [verificação da versão](EVIDENCIAS.md#mctest-e-mcdev-mcp). A matriz de combate usa as fixtures Java.
 
+## Rodar no GitHub sem abrir o jogo no PC
+
+O fluxo [qa.yml](../../.github/workflows/qa.yml) compila, abre o jogo num servidor com tela virtual e devolve fotos ou o log de uma fixture. Ele roda nos ramos `repaginada` e lê pedidos na mensagem do commit.
+
+| Pedido | Resultado |
+| --- | --- |
+| `[shots:combat,santoryu]` | Fotos das cenas de [QaScenes](../../src/qa/java/fightingarts/QaScenes.java) com esse começo de nome |
+| `[fixtures:SlideCheck,KungFuCheck]` | Log de cada fixture |
+| `[env:FA_HIT_FLAME]` | Liga a opção nas fixtures desse envio |
+
+Cada resultado vai para um ramo próprio com `ci/` no começo do nome, e o JAR fica em `ci/build`. O código de `src/qa` não entra no JAR. O servidor desenha por software, então ele serve para conferir imagem e regra e não mede desempenho.
+
 ## Níveis de evidência
 
 | Nível | O que comprova | Como registrar |
@@ -59,6 +71,7 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 | [WaterSightCheck](../../tools/testing/WaterSightCheck.java) | Afundar sem estado de nado, silhuetas submersas e alcance ocluso abaixo/acima de 25 em ambiente real, Visão em queda. |
 | [NextStyleCheck](../../tools/testing/NextStyleCheck.java) | Técnica de fixture montada sobre o kit Akker. Mede aceite, custo, preparação, recuperação, alvo válido, parede, alcance, lado, cancelamento e morte. `-MutationProof` injeta duas falhas e verifica as assertivas correspondentes. |
 | [DeathMessageCheck](../../tools/testing/DeathMessageCheck.java) | Chaves de mensagens dos estilos, vítima, atacante, wrapper de arma e tratamento de vítimas que não são jogadores. |
+| [SlideCheck](../../tools/testing/SlideCheck.java) | Terreno cedido no bloqueio leve e pesado, parry que empurra só o atacante, resistência a knockback, três golpes do combo com o alvo ao alcance até o último, freada que perde velocidade até parar e momento em que o dash corta a recuperação. Mede a posição no servidor a cada tick. |
 | [CombatFeedbackCheck](../../tools/testing/CombatFeedbackCheck.java) | [Fotogramas, resposta de combate e opções de ensaio](#fotogramas-e-resposta-de-combate). |
 
 ## Matriz de reprodução
@@ -92,9 +105,9 @@ Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) p
 
 ### Fotogramas e resposta de combate
 
-Execute `CombatFeedbackCheck` em uma cópia do mundo com `run-client-check.ps1`. A fixture aciona o Vendaval e o raio manual do Anjo em primeira pessoa e F5, grava antes, impacto e recuperação e verifica os pixels das duas paletas com HUD oculto e confirma que o cliente reteve a imagem do impacto. O log também registra p95 do quadro com o passe desligado e ligado na mesma tomada. A fixture mede os quatro passos decrescentes do dash no chão, o deslocamento no ar, o limite de uso aéreo e a fila do básico no primeiro tick de recuperação. A captura `dash-vento-hud-f5.png` registra a passada, as fitas de vento e o HUD durante a ação.
+Execute `CombatFeedbackCheck` em uma cópia do mundo com `run-client-check.ps1`. A fixture aciona o Vendaval e o raio manual do Anjo em primeira pessoa e F5, grava antes, impacto e recuperação e verifica os pixels das duas paletas com HUD oculto e confirma que o cliente reteve a imagem do impacto. O log também registra p95 do quadro com o passe desligado e ligado na mesma tomada. A fixture mede os quatro passos decrescentes do dash no chão, o deslocamento no ar, o limite de uso aéreo e a fila do básico no primeiro tick de recuperação. A captura `dash-vento-hud-f5.png` registra a passada, os riscos de vento e o HUD durante a ação.
 
-Para conferir a rajada de contato, rode a mesma fixture com `FA_HIT_FLAME=1`. Ela registra pico e dissipação de dano leve e pesado com uma câmera lateral fixa, repete o pesado em um Ravager e captura o clarão branco em primeira pessoa. A prova confere a face oposta e a largura recebidas pelo cliente, o aumento da área amarela com a força do golpe e a extensão lateral contra o alvo mais largo. As capturas contato-pesado-sem-bloom e contato-pesado-com-bloom comparam a mesma batida antes e depois do passe e verificam o brilho localizado.
+Para conferir o efeito de contato, rode a mesma fixture com `FA_HIT_FLAME=1`. Ela registra pico e dissipação de dano leve e pesado com uma câmera lateral fixa, repete o pesado em um Ravager e captura o efeito em primeira pessoa. A prova confere a largura recebida pelo cliente, o aumento da área clara com a força do golpe e que o corpo largo não esconde o contato. As capturas contato-pesado-sem-bloom e contato-pesado-com-bloom comparam a mesma batida antes e depois do passe e verificam o brilho localizado.
 
 Com FA_PVP_FEEDBACK=1, a fixture usa um adversário de servidor simulado e o jogador do cliente integrado. Valide dano real nas duas direções, caixa de jogador no pacote e posição do aviso direcional. A fixture também envia uma pista de parry ao atacante para conferir a resposta visual. O ensaio com dois clientes verifica visibilidade remota, entrega sob latência e a percepção de ambos os lados. Adicione FA_PVP_FRAME=1 para conferir as paletas na vítima, a ausência de fotograma quando não houve dano confirmado e a vista ao vivo de quem observa o Vendaval. Contra um mob, confirme que o raio manual do Anjo aplica a paleta bicolor ao observador voltado para o impacto e deixa a visão ao vivo para quem olha para o outro lado.
 

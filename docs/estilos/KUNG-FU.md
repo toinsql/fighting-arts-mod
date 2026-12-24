@@ -2,7 +2,7 @@
 
 O estilo usa o pergaminho `fightingarts:kungfu_scroll` na aba Combate do Criativo ou por `/give @s fightingarts:kungfu_scroll`. Equipe-o sozinho no primeiro encaixe de estilo. Esvazie as mãos. F abre o Simples, X entra no Comum ou evolui o Simples e V desperta com os 65 acertos da base. F ou X encerram a forma correspondente. R alterna Chute e Soco nas três formas quando o personagem está livre. A tecla é a mesma da seleção de variante da Matéria e pode ser remapeada.
 
-Chute abre o estilo na primeira vez. O servidor guarda a última postura e as recargas por técnica. Mudar de postura preserva a recarga do pulo e permite usar a outra técnica do mesmo número. O HUD mostra a postura perto da hotbar, a energia e a barra de despertar ou tempo restante no painel. No Simples a guarda e o pulo dividem as cinco cargas.
+Chute abre o estilo na primeira vez. O servidor guarda a última postura e as recargas por técnica. Mudar de postura preserva a recarga do pulo e permite usar a outra técnica do mesmo número. O HUD mostra no canto inferior direito a postura, a energia e a barra de despertar ou tempo restante. No Simples a guarda e o pulo dividem as cinco cargas.
 
 ## Até o primeiro golpe
 
@@ -35,7 +35,7 @@ O arquivo fornecido `chunli.bbmodel` contém 51 clipes. Para conferir a distribu
 
 A pose em primeira pessoa parte do `fp_idle` do Kung-Fu. Para cada braço, amostre a locomoção e o `fp_idle` do Santoryu no mesmo instante. Some apenas a diferença à guarda do Kung-Fu. Aplique a caminhada, corrida, salto, queda e queda longa com limites de 10 graus e 1,6 unidade por eixo para evitar que o movimento de espada atravesse a visão. O modelo inclui só `fp_hitcombo1` para os socos em primeira pessoa. Os dois golpes usam o braço esquerdo, com a direita na guarda. O chute tem uma perna renderizada em primeira pessoa.
 
-A arte da HUD veio do Flow. A hotbar de 182 × 22 usa pontas espelhadas e preserva o medalhão no centro. O painel usa duas laterais de 9 pixels, tampas horizontais de 12 pixels e uma célula por técnica. O modo Comum tem três células e o Despertado tem seis. A folha `kungfu_seals.png` tem 16 sprites em quatro colunas de 32 pixels. Chute e soco usam o pé e o punho da quarta linha. Os ideogramas estão nas imagens das técnicas. A gota identifica energia e cargas. O selo 武 e a onda circular identificam as duas apresentações. A montagem preserva os pixels com amostragem pelo vizinho mais próximo.
+Os ícones da HUD vieram do Flow. Os anéis de água e as ondas das pontas saem de `tools/art/hud_art.py`. O modo Comum tem três discos e o Despertado tem seis. A folha `kungfu_seals.png` tem 16 sprites em quatro colunas de 32 pixels. Chute e soco usam o pé e o punho da quarta linha. Os ideogramas estão nas imagens das técnicas. A gota identifica energia e cargas. O selo 武 e a onda circular identificam as duas apresentações. A montagem preserva os pixels com amostragem pelo vizinho mais próximo.
 
 Cada dragão tem uma espinha de 32 segmentos e dez faces por seção, com crista, ventre, mandíbula, presas, chifres ramificados e bigodes. A cabeça acompanha a tangente da trajetória e não depende da direção do observador. A granulação vem do atlas de blocos ativo. A calcita acompanha a água e as escamas, e a lã branca dá variação aos volumes de fumaça. A camada emissiva do Kung-Fu testa e grava a profundidade antes das nuvens. Confira a subida em `clouds` contra o céu e a aproximação em `encircle`. A fumaça se espalha em dois rastros nos pés e sobe em volumes sobrepostos no choque com a parede. O arrasto dura 10 ticks por emissão e a nuvem de colisão dura 20 ticks. Confira `skid`, `wall`, `dust` e `plume` em sequência.
 
@@ -59,7 +59,7 @@ Na sessão com dois clientes, confira a guarda e o parry durante a primeira bati
 
 Na revisão de controles, animações e apresentação, a prova de jogo é `KungFuCheck`. O teste verifica o básico enfileirado no tick 7, a barragem com 8 pontos debitados em 10 ticks e 150 pontos em 200 ticks, avanço em relação ao ápice durante W, órbita do agarrão, restauração da perspectiva e remoção do contorno ao soltar a tecla. A perna em primeira pessoa, o mortal e a expansão da fumaça têm capturas próprias. Compare as imagens em ordem de tick.
 
-Compare `fp-idle`, `fp-walk`, `fp-jump` e `fp-fall` lado a lado com `fp-punch1` e `fp-punch2`. A mão de apoio deve acompanhar apenas a locomoção. Confira o painel na escala da partida e em `native-scale`. Compare `flight` com `dragons` para verificar a mudança do lançamento para a volta ao redor do alvo. Essas verificações visuais são manuais. A fixture não mede a latência entre dois clientes.
+Compare `fp-idle`, `fp-walk`, `fp-jump` e `fp-fall` lado a lado com `fp-punch1` e `fp-punch2`. A mão de apoio deve acompanhar apenas a locomoção. Confira os discos na escala da partida e em `native-scale`. Compare `flight` com `dragons` para verificar a mudança do lançamento para a volta ao redor do alvo. Essas verificações visuais são manuais. A fixture não mede a latência entre dois clientes.
 
 ### Histórico da integração inicial
 

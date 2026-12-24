@@ -58,7 +58,8 @@ final class ComboHud {
 
     static void behind(RenderGuiEvent.Pre event) {
         double age = time() - glow;
-        if (age < 0 || age >= 11 || hidden() || !CombatPresentationConfig.POST_PROCESSING.get()
+        // An impact frame shows two colours and nothing else.
+        if (age < 0 || age >= 11 || hidden() || CombatFeedbackClient.isSceneFrozen() || !CombatPresentationConfig.POST_PROCESSING.get()
                 || CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.OFF) return;
         float light = (float) (force * Math.min(1, age / 1.2) * Math.pow(1 - age / 11, 1.6));
         if (CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.REDUCED) light *= .4f;

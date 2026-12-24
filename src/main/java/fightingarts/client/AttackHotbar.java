@@ -79,7 +79,7 @@ final class AttackHotbar {
             return;
         }
         event.setCanceled(true);
-        if (!hotbar || offset >= SLIDE_DISTANCE) return;
+        if (!hotbar || offset >= SLIDE_DISTANCE || Minecraft.getInstance().options.hideGui) return;
         graphics.pose().pushPose();
         graphics.pose().translate(0, offset, 0);
         CombatHud.skills(graphics, state, now);

@@ -7,7 +7,7 @@ Revisão `694f728`. Um tick corresponde a 0,05 s com o servidor a 20 TPS. Dano �
 | Modo | Ativação e saída | Aparência, ação e recurso |
 | --- | --- | --- |
 | Desligado | Estado inicial sem registro ativo. Equipe três espadas no painel de armas e mantenha a offhand vazia para entrar. | Armas equipadas visíveis embainhadas, hotbar e ações vanilla. |
-| Simples | F com hotbar selecionada vazia. 20 ticks de saque, sem câmera forçada. F de novo embainha em 29 ticks. X faz upgrade pelo `enter_mode_common2`. | Duas espadas nas mãos, terceira na cintura. Combos, queda com D+E, guarda e leap. Cinco cargas compartilhadas entre guarda e leap, cada uma recupera em 300 ticks. A HUD tem duas katanas e ícone 4 discreto, sem painel de energia. |
+| Simples | F com hotbar selecionada vazia. 20 ticks de saque, sem câmera forçada. F de novo embainha em 29 ticks. X faz upgrade pelo `enter_mode_common2`. | Duas espadas nas mãos, terceira na cintura. Combos, queda com D+E, guarda e leap. Cinco cargas compartilhadas entre guarda e leap, cada uma recupera em 300 ticks. A HUD tem o disco 4 e as cargas no canto, sem barra de energia. |
 | Comum | X direto ou upgrade. `enter_mode_common` ou `enter_mode_common2`, 65 ticks de clipe/autoria retemporizada, mais 30 de cinemática. X sai em 50 ticks. | Três espadas nas mãos/boca, queda com D+E+B, skills 1–4 e guarda a energia. Quatro linhas de skills e tecla V na barra. |
 | Despertado | V somente do comum ativo no chão, sem montaria, barra completa e fora dos bloqueios. 130 ticks de entrada. F/X pode iniciar a saída quando livre. | Três espadas, sete habilidades e guarda, fogo nas katanas da hotbar e nas mãos. Barra sem V drena durante 6000 ticks ativos, voltando ao comum com fumaça no fim. |
 

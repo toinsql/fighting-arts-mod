@@ -64,7 +64,6 @@ final class CombatFeedbackCheck {
     private static int flameSample;
     private static int flamePeak;
     private static int lightPeak;
-    private static int heavyLeft;
     private static NativeImage beforeBloom;
     private static boolean bloomVerified;
     private static int flameLeft;
@@ -161,7 +160,7 @@ final class CombatFeedbackCheck {
                 stage = 21;
                 System.out.println(PVP_FRAME ? "FA-REVIEW PASS. Victim palettes, Vendaval world flash and visible Angel observer frame."
                         : PVP_FEEDBACK ? "FA-REVIEW PASS. PvP player bounds, directional hit and parry response."
-                        : HIT_FLAME ? "FA-REVIEW PASS. Dash and directional hit flame at two strengths."
+                        : HIT_FLAME ? "FA-REVIEW PASS. Dash and contact effect at two strengths."
                         : DASH_ONLY ? "FA-REVIEW PASS. Dash curve, wall, air use, HUD and wind."
                         : "FA-REVIEW PASS. Impact palettes, repetition, dash and combo buffer.");
                 MC.stop();
@@ -288,13 +287,13 @@ final class CombatFeedbackCheck {
             }
             if (receiving) {
                 int gold = 0;
-                for (int x = 6; x < middleX - 70; x += 2) {
+                for (int x = 6; x < image.getWidth() - 6; x += 2) {
                     for (int y = middleY / 2; y < middleY + 80; y += 2) {
-                        int color = rgb(image, x, y), red = color >> 16, green = color >> 8 & 255;
-                        if (red > 225 && green > 156 && green - (color & 255) > 83) gold++;
+                        int color = rgb(image, x, y);
+                        if (Math.min(color >> 16, Math.min(color >> 8 & 255, color & 255)) > 222) gold++;
                     }
                 }
-                require(gold > 20, "golden flame visible behind the struck player: " + gold);
+                require(gold > 20, "the hit is visible on the struck player: " + gold);
             }
             require(!fightingarts.client.CombatFeedbackClient.isSceneFrozen(), "PvP contact leaves victim's scene live");
             snapshot(key, null);
@@ -317,11 +316,8 @@ final class CombatFeedbackCheck {
             for (int y = image.getHeight() / 6; y < image.getHeight() * 5 / 6; y += 2) {
                 for (int x = 8; x < image.getWidth() - 8; x += 2) {
                     int color = rgb(image, x, y);
-                    int red = color >> 16, green = color >> 8 & 255, blue = color & 255;
-                    boolean bright = flameSample < 3 ? red > 225 && green > 145 && red >= green && green - blue > 68
-                            : Math.abs(x - image.getWidth() / 2) < 70 && Math.abs(y - image.getHeight() / 2) < 55
-                            && red > 239 && green > 224 && blue > 140;
-                    if (bright) {
+                    // The heart of the star, the cut and the ring are almost white in every style.
+                    if (Math.min(color >> 16, Math.min(color >> 8 & 255, color & 255)) > 222) {
                         yellow++;
                         left = Math.min(left, x);
                         right = Math.max(right, x);
@@ -340,12 +336,12 @@ final class CombatFeedbackCheck {
                 require(flamePeak > yellow + 6, name + " visibly dissipates: " + flamePeak + " / " + yellow);
                 int gain = flamePeak - yellow;
                 if (flameSample == 0) lightPeak = gain;
-                if (flameSample == 1) heavyLeft = flameLeft;
                 System.out.println("FA-COMBAT flame " + name + " peak=" + flamePeak + " after=" + yellow
                         + " span=" + flameSpan + " left=" + flameLeft);
-                if (flameSample == 1) require(gain > lightPeak * 1.5, "heavier hit has a larger yellow footprint: "
+                if (flameSample == 1) require(gain > lightPeak * 1.5, "heavier hit has a larger footprint: "
                         + gain + " vs " + lightPeak);
-                if (flameSample == 2) require(flameLeft < heavyLeft - 12, "wide mob sends flames farther across the side view");
+                if (flameSample == 2) require(gain > lightPeak, "the body of a wide mob does not hide the hit: "
+                        + gain + " vs " + lightPeak);
                 flameCue = null;
                 flameFinished = true;
             }

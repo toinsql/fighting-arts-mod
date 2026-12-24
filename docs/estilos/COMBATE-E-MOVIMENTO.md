@@ -57,9 +57,25 @@ Se a mira realmente cortar uma entidade (`struckAimedTarget` após dano confirma
 
 `STUNS` segura XYZ do mob/jogador na âncora de impacto durante o stun, para o uso de item e bloqueia ataques via [CombatRestrictions](../../src/main/java/fightingarts/CombatRestrictions.java), [StunnedMovementMixin](../../src/main/java/fightingarts/mixin/StunnedMovementMixin.java), [StunnedMobMixin](../../src/main/java/fightingarts/mixin/StunnedMobMixin.java) e [StunnedCreeperMixin](../../src/main/java/fightingarts/mixin/StunnedCreeperMixin.java). Reproduza com arco em uso, creeper iniciando o pavio e um jogador. Prove início, intervalo e recuperação no servidor. A checagem baseada em ticks do cliente já oscilou. Consulte a [matriz](TESTES-E-REGRESSOES.md).
 
+## Empurrão e freada
+
+[CombatSlide](../../src/main/java/fightingarts/CombatSlide.java) decide quem é empurrado. O empurrão é aplicado no fim do tick do servidor, depois do knockback vanilla. Criaturas andam no servidor. O jogador anda no próprio cliente com a mesma curva, em [SlideClient](../../src/main/java/fightingarts/client/SlideClient.java), para não brigar com a previsão de movimento. A velocidade cai por `(1 - idade / duração)^1,6`, em 6 ticks no empurrão leve e 11 no forte.
+
+| Situação | Quem anda | Velocidade inicial em blocos por tick |
+| --- | --- | --- |
+| Primeiro e segundo golpe do combo | Alvo, sem sair do chão | 0,21, para continuar ao alcance |
+| Terceiro golpe | Alvo, com salto de 0,25 | 0,48. Ao tocar o chão sobram 62% e começa a freada |
+| Contra-ataque na abertura do parry | Alvo, com salto de 0,28 | 0,56 |
+| Bloqueio | Quem defendeu e, menos, quem bateu | 0,25 mais 0,016 por ponto de dano, entre 0,28 e 0,54. Atacante 0,17 |
+| Parry | Só quem bateu | 0,38 |
+
+Resistência a knockback reduz o valor, e o que o encantamento ou a corrida acrescentam entra por cima. Montaria, água, lava, voo, stun e dash em curso recusam o empurrão. Durante a freada, o controle do jogador volta aos poucos. O pulo depois de 3 ticks e o dash encerram a freada. O corpo inclina contra o movimento, um pé trava à frente e o outro arrasta. Cada passo deixa no chão um risco quente que esfria, fumaça e o som do bloco pisado.
+
+O golpe básico de Santoryu, Akker e Kung-Fu também dá um passo curto até um alvo que ficou logo fora do alcance, entre 1,7 e 4,4 blocos na mira. Agachar cancela esse passo.
+
 ## Dash e fila de ataques básicos
 
-O dash compartilhado usa quatro passos horizontais resolvidos pelo servidor após o tick da conexão. O impulso percorre 46%, 29%, 17% e 8% da distância para arrancar rápido e desacelerar até a retomada da passada. A camada de pose usa as pernas e o Z do torso. Fitas brancas de geometria translúcida se abrem ao longo do trecho percorrido e se dissipam após a frenagem. O HUD mostra impulso, recarga e disponibilidade. O alcance máximo é de 3 blocos no chão e 2,4 no ar. O relógio de recarga é de 28 ticks e o uso aéreo volta depois de detectar apoio no chão por dois ticks. Golpes e habilidades conservam seus próprios deslocamentos e tempos de recuperação.
+O dash compartilhado usa quatro passos horizontais resolvidos pelo servidor após o tick da conexão. O impulso percorre 46%, 29%, 17% e 8% da distância para arrancar rápido e desacelerar até a retomada da passada. A camada de pose usa as pernas e o Z do torso. O dash também corta a recuperação de um golpe básico, a partir de 6 ticks do golpe ou de 9 no terceiro. Riscos de vento e poeira acompanham o trecho percorrido e uma marca de freada fecha o movimento. O disco de esquiva no canto da HUD mostra impulso, recarga e disponibilidade. O alcance máximo é de 3 blocos no chão e 2,4 no ar. O relógio de recarga é de 28 ticks e o uso aéreo volta depois de detectar apoio no chão por dois ticks. Golpes e habilidades conservam seus próprios deslocamentos e tempos de recuperação.
 
 Um clique nos últimos 3 ticks de recuperação fica na fila por jogador. A Matéria mede a recuperação pelo retorno da última lâmina em voo. Um alvo direto do Santoryu é revalidado no momento da execução. Guarda, skill, dash e perda da condição de agir limpam a fila.
 
