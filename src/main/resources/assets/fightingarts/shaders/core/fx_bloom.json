@@ -1,0 +1,6 @@
+{
+  "vertex": "fightingarts:fx_screen",
+  "fragment": "fightingarts:fx_bloom",
+  "samplers": [{"name": "Sampler0"}, {"name": "Sampler1"}, {"name": "Sampler2"}],
+  "uniforms": [{"name": "Strength", "type": "float", "count": 1, "values": [1.0]}]
+}
