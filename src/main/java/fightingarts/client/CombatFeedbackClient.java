@@ -170,23 +170,16 @@ public final class CombatFeedbackClient {
     private static void contactWorld(CombatFeedback.Cue cue, boolean participant) {
         var point = cue.point();
         boolean dash = cue.kind() == Kind.DASH_START;
-        var particle = switch (cue.style()) {
-            case SANTORYU -> ParticleTypes.CRIT;
-            case ENXADA -> ParticleTypes.COMPOSTER;
-            case HIGHWOOD -> ParticleTypes.CRIT;
-            case KUNGFU -> ParticleTypes.SPLASH;
-            case MATERIA -> ParticleTypes.END_ROD;
-        };
-        int count = dash || CombatContactWorld.isHit(cue.kind()) ? 0 : cue.kind() == Kind.PERIODIC ? 1 : priority(cue.kind()) >= 3 ? 9 : 5;
-        Vec3 side = cue.direction().cross(new Vec3(0, 1, 0)).normalize();
-        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
-        Vec3 up = cue.direction().cross(side).normalize();
-        for (int i = 0; i < count; i++) {
-            double angle = i * (Math.PI * 2 / count) + cue.sequence() * .7;
-            Vec3 spread = side.scale(Math.sin(angle)).add(up.scale(Math.cos(angle)));
-            Vec3 velocity = spread.scale(.16).subtract(cue.direction().scale(.09));
-            world.addParticle(particle, point.x, point.y, point.z,
-                    velocity.x, velocity.y, velocity.z);
+        // Every other contact has its own drawing. Vanilla sprites would only cover it, above all near the eyes.
+        if (cue.kind() == Kind.PERIODIC) {
+            var particle = switch (cue.style()) {
+                case SANTORYU, HIGHWOOD -> ParticleTypes.CRIT;
+                case ENXADA -> ParticleTypes.COMPOSTER;
+                case KUNGFU -> ParticleTypes.SPLASH;
+                case MATERIA -> ParticleTypes.END_ROD;
+            };
+            Vec3 velocity = cue.direction().scale(-.09);
+            world.addParticle(particle, point.x, point.y, point.z, velocity.x, velocity.y + .12, velocity.z);
         }
         if (dash) {
             world.playLocalSound(point.x, point.y, point.z, SoundEvents.PHANTOM_FLAP,

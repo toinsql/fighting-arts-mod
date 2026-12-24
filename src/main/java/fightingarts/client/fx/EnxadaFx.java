@@ -33,7 +33,7 @@ public final class EnxadaFx {
         Vec3 d = heading.normalize(), x = across.normalize(), n = d.cross(x);
         double fade = span(t, 2, 5);
         p.ink(Ramp.RUST, 1, fade).seed(seed);
-        SantoryuFx.crescent(p, at, d, x, half, Math.min(1.6, half * .34), .95);
+        SantoryuFx.leaf(p, at, d, x, half, Math.min(1.6, half * .34), 1.05, .08 + .10 * Math.min(2.4, half), fade);
         p.ink(Ramp.BLOOD, 1, fade).seed(seed + 1);
         SantoryuFx.crescent(p, at.add(n.scale(-.16)).subtract(d.scale(.22)), d, x, half * .92, Math.min(1.5, half * .32), .7);
         p.ink(Ramp.RUST, 1, fade);

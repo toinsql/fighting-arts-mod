@@ -15,9 +15,9 @@ public final class MatterFx {
         p.ink(Ramp.INK, 1, fade).seed(seed + 4);
         SantoryuFx.crescent(p, at.subtract(d.scale(.16)).add(n.scale(-.05)), d, x, half * 1.04, half * .30, deep * 1.25);
         p.ink(Ramp.PEARL, 1, fade).seed(seed);
-        SantoryuFx.crescent(p, at, d, x, half, half * .30, deep);
+        SantoryuFx.leaf(p, at, d, x, half, half * .30, deep * 1.3, .10 + .13 * half, fade);
         p.ink(Ramp.HOLY, 1, fade * 1.1).seed(seed + 2);
-        SantoryuFx.crescent(p, at.add(n.scale(.06)).add(d.scale(.05)), d, x, half * .9, half * .28, deep * .34);
+        SantoryuFx.crescent(p, at.add(d.scale(.05)), d, x, half * .9, half * .28, deep * .34);
         p.ink(Ramp.PEARL, 1, fade);
         for (int i = 0; i < 7; i++) {
             Vec3 o = at.add(x.scale((chance(seed, i) * 2 - 1) * half * .85)).subtract(d.scale(.4 + .5 * chance(seed, i + 7)));

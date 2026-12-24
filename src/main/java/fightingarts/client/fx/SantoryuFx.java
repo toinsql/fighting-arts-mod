@@ -68,7 +68,7 @@ public final class SantoryuFx {
             double w = i == 2 ? .05 : i == 0 ? .74 : -.74;
             Vec3 s = turn(x, y, w);
             p.ink(i == 0 ? Ramp.WIND : i == 1 ? Ramp.LIME : Ramp.STORM, 1, fade).seed(seed + i);
-            crescent(p, at.add(y.scale(i == 2 ? .3 : -.1)), d, s, 1.65, .62, .85);
+            leaf(p, at.add(y.scale(i == 2 ? .3 : -.1)), d, s, 1.65, .62, .95, i == 2 ? .14 : .22, fade);
         }
         p.ink(Ramp.WIND, .9, .25 + .75 * fade);
         for (int i = 0; i < 8; i++) {
@@ -88,6 +88,30 @@ public final class SantoryuFx {
             ribs[i] = new Rib(edge.subtract(ahead.scale(deep * Math.pow(c, .8) + .02)), edge, 1, .10 * (1 - c));
         }
         p.wake(ribs);
+    }
+
+    /**
+     * A blade of air with a body: two leaves share the edge and open behind it, and a thin shaft draws the edge itself.
+     * A flat crescent is a hairline to the eyes that threw it, since it flies straight away from them.
+     */
+    public static void leaf(Pen p, Vec3 at, Vec3 ahead, Vec3 across, double half, double bow, double deep, double open, double fade) {
+        Vec3 n = ahead.cross(across);
+        for (int i = -1; i <= 1; i += 2) {
+            Rib[] ribs = new Rib[23];
+            for (int k = 0; k < ribs.length; k++) {
+                double u = k / 11.0 - 1, c = 1 - u * u;
+                Vec3 edge = at.add(across.scale(u * half)).add(ahead.scale(bow * (c - .5) * 1.6));
+                ribs[k] = new Rib(edge.subtract(ahead.scale(deep * c + .02)).add(n.scale(i * open * c)), edge, 1, .10 * (1 - c));
+            }
+            p.wake(ribs);
+        }
+        Vec3 last = null;
+        for (int i = 0; i <= 14; i++) {
+            double u = i / 7.0 - 1, c = 1 - u * u;
+            Vec3 edge = at.add(across.scale(u * half)).add(ahead.scale(bow * (c - .5) * 1.6));
+            if (last != null) p.shaft(last, edge, (.012 + .030 * Math.sqrt(half) * c) * (1 - Math.min(1, fade)));
+            last = edge;
+        }
     }
 
     /** Skill 2. A wide half moon of violet ink. */
