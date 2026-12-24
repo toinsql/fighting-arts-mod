@@ -564,6 +564,7 @@ public final class SantoryuSkills {
     }
     private static void sweepHit(ServerPlayer p, Combat c, LivingEntity target, float damage, List<ItemStack> weapons) {
         c.swingHits.add(target.getUUID());
+        BasicArea.ready(p, target);
         StyleWeaponEffects.hurt(p, target, StyleDeathMessage.source(p.damageSources().playerAttack(p), "santoryu_basic"),
                 damage, weapons, true, false);
     }

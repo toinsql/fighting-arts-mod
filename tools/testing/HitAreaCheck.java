@@ -32,11 +32,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 final class HitAreaCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Vec3 ARENA = new Vec3(520.5, 100, -290.5);
-    private static final int IDLE = 62, BEAT = 12;
+    private static final int IDLE = 62;
 
-    private enum Scene { RING, WALL, PET, GRASS }
+    private enum Scene { RING, CHAIN, WALL, PET, GRASS }
 
     private record Case(StyleId style, int combo, boolean fist, Scene scene, Set<String> hit) {
+        /** The fastest rhythm the game accepts, or a little slower. */
+        int beat() { return scene == Scene.CHAIN ? StyleService.COMBO12_LOCK_TICKS : 12; }
+        int hits() { return scene == Scene.CHAIN ? combo : 1; }
         String name() { return style.id() + (fist ? " fists" : "") + " blow " + combo + " " + scene; }
     }
 
@@ -44,6 +47,7 @@ final class HitAreaCheck {
             new Case(StyleId.SANTORYU, 1, false, Scene.RING, Set.of("front", "right", "left")),
             new Case(StyleId.SANTORYU, 2, false, Scene.RING, Set.of("front", "right", "left")),
             new Case(StyleId.SANTORYU, 3, false, Scene.RING, Set.of("front", "right", "left")),
+            new Case(StyleId.SANTORYU, 3, false, Scene.CHAIN, Set.of("front", "right", "left")),
             new Case(StyleId.SANTORYU, 1, false, Scene.WALL, Set.of()),
             new Case(StyleId.SANTORYU, 1, false, Scene.PET, Set.of("front")),
             new Case(StyleId.SANTORYU, 1, false, Scene.GRASS, Set.of("front")),
@@ -116,10 +120,10 @@ final class HitAreaCheck {
             taken.merge(entry.getKey(), before - now, Float::sum);
             health.put(entry.getKey(), now);
         }
-        int last = IDLE + BEAT * (current.combo - 1);
+        int beat = current.beat(), last = IDLE + beat * (current.combo - 1);
         for (int blow = 1; blow < current.combo; blow++)
-            if (tick == IDLE + BEAT * (blow - 1)) StyleService.attack(p, false);
-        if (tick == last - 4) place(p);
+            if (tick == IDLE + beat * (blow - 1)) StyleService.attack(p, false);
+        if (tick == (current.scene == Scene.CHAIN ? IDLE : last) - 4) place(p);
         if (tick == last) {
             if (current.scene == Scene.GRASS) click = true;
             else StyleService.attack(p, false);
@@ -137,8 +141,8 @@ final class HitAreaCheck {
         var state = StyleService.current(p);
         check(state != null && state.combo() == current.combo, name + ": the blow is " + (state == null ? "off" : state.combo()));
         check(taken.keySet().equals(current.hit), name + " reaches " + taken.keySet() + ", expected " + current.hit);
-        for (var entry : times.entrySet()) check(entry.getValue() == 1, name + " hits " + entry.getKey() + " " + entry.getValue() + " times");
-        check(taken.values().stream().distinct().count() <= 1, name + " deals the same to everyone: " + taken);
+        for (var entry : times.entrySet()) check(entry.getValue() == current.hits(), name + " hits " + entry.getKey() + " " + entry.getValue() + " times");
+        check(taken.values().stream().map(Math::round).distinct().count() <= 1, name + " deals the same to everyone: " + taken);
         if (current.scene == Scene.GRASS) check(aimedAt.equals("plant"), name + ": the plant stands in the aim, not " + aimedAt);
         // The weapon crosses the arc from the side of the hand that strikes.
         if (current.scene == Scene.RING && first.containsKey("right") && first.containsKey("left")) {
@@ -212,6 +216,11 @@ final class HitAreaCheck {
                 spawn(p, EntityType.HUSK, "left", -60, 2.4);
                 spawn(p, EntityType.HUSK, "behind", 180, 1.6);
                 spawn(p, EntityType.HUSK, "far", 20, 5.6);
+            }
+            case CHAIN -> {
+                spawn(p, EntityType.HUSK, "right", 60, 2.4);
+                spawn(p, EntityType.HUSK, "left", -60, 2.4);
+                for (var mob : mobs.values()) mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
             }
             case WALL -> {
                 for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++)

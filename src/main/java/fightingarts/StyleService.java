@@ -264,6 +264,7 @@ public final class StyleService {
         int comboWindow = s.combo == 1 ? COMBO1_WINDOW_TICKS : COMBO_WINDOW_TICKS;
         s.combo = (s.combo == 1 || s.combo == 2) && now - s.comboStart < comboWindow ? s.combo % 3 + 1 : 1;
         s.comboStart = now;
+        if (target instanceof net.minecraft.world.entity.LivingEntity living) BasicArea.ready(player, living);
         SantoryuSkills.normalSweep(player, s.combo, target);
         if (target == null) player.level().playSound(null, player.blockPosition(),
                 net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS,

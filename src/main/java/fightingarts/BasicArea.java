@@ -72,6 +72,16 @@ final class BasicArea {
                         .thenComparingDouble(player::distanceToSqr)).toList();
     }
 
+    /**
+     * The weapon reaches the end of its arc some ticks later than the next blow reaches the start. Whoever stood there
+     * would still be shielded by the last blow of the same player and lose this one.
+     */
+    static void ready(ServerPlayer player, LivingEntity target) {
+        var last = target.getLastDamageSource();
+        if (target.invulnerableTime > 10 && target.invulnerableTime <= 13 && last != null && last.getEntity() == player)
+            target.invulnerableTime = 10;
+    }
+
     /** The own mount never takes a blow. The own pets and decorations only take one that aims at them. */
     static boolean spared(ServerPlayer player, LivingEntity target) {
         return target.isPassengerOfSameVehicle(player) || target instanceof ArmorStand

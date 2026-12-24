@@ -25,7 +25,7 @@ Os números abaixo são referência do Santoryu. Ao copiar uma receita, separe p
 | Punhos do Kung Fu | 3 | 24° | À frente, de uma vez |
 | Chutes do Kung Fu, também agachado e em queda | 3 | 62° | À frente, de uma vez |
 
-Quem está na mira leva primeiro. Só bloco com colisão para o golpe, então capim, samambaia, plantação e flor deixam passar. A montaria do próprio jogador nunca leva o golpe. Os bichos domados por ele e os suportes de armadura só levam quando estão na mira. A Matéria acerta quem está na rota das lâminas arremessadas e o Highwood, quem a flecha encontra.
+Quem está na mira leva primeiro. `BasicArea.ready` impede que a proteção vanilla de meio segundo engula o golpe seguinte em quem levou o anterior no fim do arco. Só bloco com colisão para o golpe, então capim, samambaia, plantação e flor deixam passar. A montaria do próprio jogador nunca leva o golpe. Os bichos domados por ele e os suportes de armadura só levam quando estão na mira. A Matéria acerta quem está na rota das lâminas arremessadas e o Highwood, quem a flecha encontra.
 
 **Lâmina do Santoryu.** `SantoryuSkills.normalSweep/sweepTick` agenda o golpe com o combo e exclui o alvo primário, que já levou o ataque vanilla. Além da área, a varredura testa a própria lâmina. [SwordSweepGeometry.blade](../../src/main/java/fightingarts/SwordSweepGeometry.java) lê clipe e rig, compõe o localizador e fornece base e ponta em mundo. Em cada um dos ticks 1 a 5, seis subpassos interpolam cinco pontos da lâmina. A lista da execução deduplica por UUID, inclusive se várias amostras cruzarem a entidade. Guarda, outra skill ou fase fora de `ACTIVE` cancelam a varredura.
 

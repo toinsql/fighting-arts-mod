@@ -1097,6 +1097,7 @@ public final class EnxadaSkills {
             var action = RESTRAINED.get(target);
             if (action != null && action.id == BURIED_ACTION) continue;
             strike.hits().add(target.getUUID());
+            BasicArea.ready(player, target);
             hit |= hurt(player, target, strike.damage(), false, null, strike.weapons(), 0);
         }
         if (begins || hit) sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
