@@ -406,13 +406,11 @@ final class KungFuSkills {
         e.setDeltaMovement(0,Math.min(0,vertical),0);
         if(e.onGround() || !e.level().noCollision(e,e.getBoundingBox().move(0,-.12,0))) {
             fx(p,DRAG,e,10,e.position(),push.step);
-            p.serverLevel().sendParticles(ParticleTypes.POOF,e.getX(),e.getY()+.08,e.getZ(),3,.23,.06,.23,.012);
         }
         if(e.distanceToSqr(pos)>.0025) {
             hit(p,e,push.damage,"palm");
             place(e,e.position());
             fx(p,WALL,e,20,e.position(),push.step);
-            p.serverLevel().sendParticles(ParticleTypes.POOF,e.getX(),e.getY()+.8,e.getZ(),24,.48,.6,.48,.08);
             BlockPos wall=BlockPos.containing(e.position().add(push.step.normalize().scale(e.getBbWidth()/2+.1)).add(0,.5,0));
             var block=p.level().getBlockState(wall);
             if(!block.isAir()) p.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,block),

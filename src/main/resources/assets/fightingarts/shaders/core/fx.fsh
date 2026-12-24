@@ -182,7 +182,8 @@ void main() {
     }
 
     light *= step(.994, col.g);                      // what takes the light of the place does not shine
-    a *= col.a * smoothstep(.30, 1.25, length(pos)); // nothing may cover the eyes of who is inside of it
+    float near = length(pos);                        // nothing may cover the eyes of who is inside of it, smoke least of all
+    a *= col.a * mix(smoothstep(.70, 1.90, near), smoothstep(.30, 1.25, near), light);
     if (a < .004) discard;
     vec3 c = ramp(v);
     if (Mask > .5) {

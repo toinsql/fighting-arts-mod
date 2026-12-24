@@ -897,7 +897,6 @@ final class MatterSkills {
         }
         ServerLevel level = player.serverLevel();
         level.sendParticles(ParticleTypes.LARGE_SMOKE, hit.x, hit.y + .12, hit.z, 13, .30, .18, .30, .019);
-        level.sendParticles(ParticleTypes.POOF, hit.x, hit.y + .16, hit.z, 10, .28, .22, .28, .021);
         level.playSound(null, BlockPos.containing(hit), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, .9f, 1.25f);
         effect(player, SPARK, hit, hit, 16, 2.2f);
     }
@@ -1491,8 +1490,6 @@ final class MatterSkills {
             }
         }
         effect(player, LIGHTNING, point, point.add(0, Math.max(30, height * 2.4), 0), 12, nativeStrike ? 0 : .72f);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, point.x, point.y + .18, point.z, 13, .45, .23, .45, .09);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, point.x, point.y + .1, point.z, 6, .25, .17, .25, .02);
         if (point.distanceToSqr(player.position()) >= 2.25)
             MatterTerrain.ignite(player, BlockPos.containing(point.x, point.y + .04, point.z));
     }

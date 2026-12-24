@@ -38,19 +38,21 @@ public final class KungFuFx {
     }
 
     /** Skill 2 of the fists: a palm of iron pushes a wall of air. */
-    public static void palm(Pen p, Vec3 at, Vec3 dir, boolean water, double light, double t, double life, long seed) {
+    public static void palm(Pen p, Vec3 at, Vec3 dir, boolean water, boolean own, double light, double t, double life, long seed) {
+        // The fighter looks through the rings, so in first person they are thinner and open sooner.
+        double slim = own ? .5 : 1, far = own ? 1.1 : 0;
         Vec3 d = dir.normalize(), x = side(d), y = x.cross(d);
         for (int i = 0; i < 4; i++) {
-            double own = (t - i * 1.1) / 9;
-            if (own <= 0 || own >= 1) continue;
-            p.ink(i % 2 == 0 ? water ? Ramp.FOAM : Ramp.WHITE : water ? Ramp.WATER : Ramp.AIR, 1, ease(own) * .97).seed(seed + i);
-            p.ring(at.add(d.scale(.4 + i * .75 + 1.2 * out(own))), x, y, .35 + (1.75 - .22 * i) * out(own), .42 * (1 - own) + .03, -.55 * (1 - own));
+            double k = (t - i * 1.1) / 9;
+            if (k <= 0 || k >= 1) continue;
+            p.ink(i % 2 == 0 ? water ? Ramp.FOAM : Ramp.WHITE : water ? Ramp.WATER : Ramp.AIR, 1, ease(k) * .97).seed(seed + i);
+            p.ring(at.add(d.scale(.4 + far + i * .75 + 1.2 * out(k))), x, y, .35 + (1.75 - .22 * i) * out(k), (.34 * (1 - k) + .03) * slim, -.40 * (1 - k) * slim);
         }
         if (t < 9) {
             p.ink(water ? Ramp.WATER : Ramp.GOLD).seed(seed);
-            p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, t / 9), at.add(d.scale(.5)), 1.35, seed);
+            p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, t / 9), at.add(d.scale(.5 + far)), own ? .85 : 1.35, seed);
         }
-        blow(p, at, d, water, 1.7, t, life, seed);
+        blow(p, at.add(d.scale(far)), d, water, own ? .9 : 1.7, t, life, seed);
         p.ink(Ramp.SPARK);
         p.sparks(at.add(d.scale(.5)), d, .8, 22, 4.0, t, 12, .028, seed);
         p.ink(Ramp.DUSTY).place(light);
@@ -187,10 +189,11 @@ public final class KungFuFx {
         if (r < .1) return;
         for (int i = 0; i < 3; i++) {
             double c = (t / 26 + i / 3.0) % 1;
-            p.ink(i == 0 ? Ramp.FOAM : Ramp.WATER, 1, Math.max(c, fade)).seed(seed + i);
+            p.ink(Ramp.WATER, i == 0 ? .95 : .7, Math.max(c, fade)).shade(i == 0 ? -.05 : -.24).seed(seed + i);
             p.front(at.add(0, .01 * i, 0), r);
         }
-        p.ink(Ramp.FOAM, .9, fade).seed(seed);
+        // Deep water with a clear sign in it, not a lamp under the feet.
+        p.ink(Ramp.WATER, .92, fade).shade(-.20).seed(seed);
         p.floor(Cell.SEAL_TIDE, 0, at, r * .82, t * .025);
         p.ink(Ramp.WATER, 1, fade).seed(seed + 5);
         p.water(u -> at.add(polar(u * Math.TAU - t * .05, r, .05 + .05 * Math.sin(u * 22 + t * .3))), u -> .10, 44);

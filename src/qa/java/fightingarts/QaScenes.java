@@ -84,7 +84,11 @@ final class QaScenes {
             skill("materia_cut", 1, v, 3, 4, 2, 6, 10, 14, 19, 25);
             skill("materia_cut", 2, v, 3, 6, 5, 8, 13, 18);
             skill("materia_cut", 3, v, 3, 5, 40, 12, 22, 30, 42);
-            skill("materia_cut", 5, v, 2, 7, 2, 6, 10, 14, 20);
+            scene("materia_cut_5", v, 24, () -> husk(new Vec3(0, 0, 4)), () -> {
+                tap(slot(5));
+                Qa.later(16, () -> tap(mc().options.keyAttack));
+            }, 8, 5, 12, 18, 21, 25, 30, 36);
+            skill("materia_cut", 6, v, 3, 5, 2, 8, 12, 15, 18, 22);
             skill("materia_cut", 7, v, 3, 5, 2, 6, 11, 16, 22, 30);
         }
         kit(StyleId.MATERIA);
@@ -96,12 +100,13 @@ final class QaScenes {
         pause(200);
         run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
         hud("materia_matter");
-        for (String v : new String[]{"fp", "wide"}) {
+        for (String v : new String[]{"wide", "fp"}) {
             skill("materia_matter", 1, v, 3, 4, 2, 6, 10, 14, 19, 25);
             skill("materia_matter", 2, v, 3, 6, 5, 8, 13, 18, 24);
             skill("materia_matter", 3, v, 3, 5, 40, 12, 22, 30, 42);
-            skill("materia_matter", 6, v, -4, 8, 2, 40, 90, 122, 150);
         }
+        // The angel empties the bar and ends the awakened state.
+        skill("materia_matter", 6, "f5", -4, 8, 2, 40, 90, 122, 150, 170);
         run("unsafe", () -> me(p -> p.getAbilities().invulnerable = false));
     }
 

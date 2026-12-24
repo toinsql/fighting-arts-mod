@@ -240,7 +240,7 @@ public final class EnxadaEffects {
             if (moved < .10 || moved > 2 || player.distanceToSqr(MC.gameRenderer.getMainCamera().getPosition()) > 48 * 48) continue;
             long seed = now * 7 + player.getId();
             boolean awakened = awakened(player.getId());
-            if (player == MC.player && now % 2 == 0) CombatContactWorld.rush(fightingarts.StyleId.ENXADA, action == EnxadaNetwork.Animation.CHARGE ? .8 : .55, 7, seed);
+            if (player == MC.player && now % 2 == 0) CombatContactWorld.rush(fightingarts.StyleId.ENXADA, action == EnxadaNetwork.Animation.CHARGE ? .62 : .42, 7, seed);
             if (action == EnxadaNetwork.Animation.CHARGE) FxStage.play(to, 18, (p, t) -> EnxadaFx.rush(p, from, to, awakened, light, t, seed));
             else FxStage.play(to, fightingarts.client.fx.CombatFx.SKID, (p, t) ->
                     fightingarts.client.fx.CombatFx.skid(p, from, to, Math.min(1, moved * 1.6), Ramp.RUST, light, t, seed));

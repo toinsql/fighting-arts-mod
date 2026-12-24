@@ -51,7 +51,7 @@ final class KungFuWater {
         switch (f.kind()) {
             case WIND, WATER -> FxStage.play(from, 10, (p, t) ->
                     KungFuFx.blow(p, hand, to, f.kind() == Effect.WATER, small, t, 10, seed));
-            case PALM -> FxStage.play(from, 16, (p, t) -> KungFuFx.palm(p, hand, to, awakened(f.actor()), light, t, 14, seed));
+            case PALM -> FxStage.play(from, 16, (p, t) -> KungFuFx.palm(p, hand, to, awakened(f.actor()), own, light, t, 14, seed));
             case HEEL -> FxStage.play(from, 20, (p, t) -> KungFuFx.heel(p, from.add(0, -.6, 0), to, light, t, 14, seed));
             case SLAM -> FxStage.play(from, 34, (p, t) -> KungFuFx.crash(p, from, Pen.UP, false, 1.35, light, t, seed));
             case WALL -> {

@@ -270,8 +270,6 @@ public final class HighwoodFlight {
         CombatFeedback.frame(p,CombatFeedback.Kind.VENDAVAL,start,dir);
         HighwoodSkills.sound(p,SoundEvents.WARDEN_SONIC_BOOM,1.25f);
         HighwoodSkills.sound(p,SoundEvents.TRIDENT_THUNDER.value(),.78f);
-        p.serverLevel().sendParticles(ParticleTypes.GUST,start.x,start.y,start.z,8,.58,.45,.52,.09);
-        p.serverLevel().sendParticles(ParticleTypes.CLOUD,start.x,start.y-.9,start.z,22,.7,.2,.7,.12);
         Path route=new Path(start,dir,0,homing?aim(p):null);
         Set<UUID> direct=new HashSet<>(),secondary=new HashSet<>();
         Vec3 segment=start;

@@ -66,7 +66,6 @@ public final class HighwoodEffects {
             fx(p,Effect.AFTERSHOCK,at,Vec3.ZERO,delay,23);
             if(delay%5==3) {
                 p.serverLevel().playSound(null,BlockPos.containing(at),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.45f,.74f+delay*.015f);
-                particles(p,at,ParticleTypes.GUST,2,.7);
             }
             for(var e:near(p,at,TRAIL_RADIUS,true)) if(hit.add(e.getUUID())) hurt(p,e,TRAIL_DAMAGE,"trail",true);
         });
@@ -285,7 +284,6 @@ public final class HighwoodEffects {
             steamUntil.put(e,now+20);
             fx(p,Effect.IMPACT,e.getBoundingBox().getCenter(),Vec3.ZERO,128,17);
             hurt(p,e,6,"steam",true);
-            particles(p,e.getEyePosition(),ParticleTypes.CLOUD,22,.48);
         }
         if(gust) fx(p,Effect.GUST,at,at.add(direction.scale(8)),context,18);
         if(blast) {
@@ -374,7 +372,7 @@ public final class HighwoodEffects {
         }
         if(gust) for(int n=1;n<=8;n++) {
             Vec3 pointAlong=at.add(direction.scale(n));
-            particles(p,pointAlong,ice?ParticleTypes.SNOWFLAKE:electric?ParticleTypes.ELECTRIC_SPARK:ParticleTypes.CLOUD,5,.32);
+            if(ice || electric) particles(p,pointAlong,ice?ParticleTypes.SNOWFLAKE:ParticleTypes.ELECTRIC_SPARK,5,.32);
             if(fire && (!ice || n>3)) {
                 particles(p,pointAlong.add(0,.28,0),ParticleTypes.SMALL_FLAME,4,.24);
                 place(p,surface(p,pointAlong),FIRE,full,now+(full?400:200));

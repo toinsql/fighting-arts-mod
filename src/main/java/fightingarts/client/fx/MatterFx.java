@@ -61,7 +61,7 @@ public final class MatterFx {
     /** Lightning of matter between two points, with the light it throws on the floor. */
     public static void lightning(Pen p, Vec3 from, Vec3 to, double width, int forks, double t, double life, long seed) {
         double burn = span(t, life * .35, life);
-        double half = Math.clamp(width * .16, .05, .22);
+        double half = Math.clamp(width * .16, .018, .22);
         p.ink(Ramp.VOLT, 1, burn);
         p.bolt(from, to, half * 1.35, seed, .85, forks);
         p.ink(Ramp.HOLY, 1, burn * 1.15);

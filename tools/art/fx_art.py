@@ -118,7 +118,7 @@ def flame(n, t, seed):
 
 # ---------------------------------------------------------------- hits
 def burst(n, k, seed, points=7, heavy=False):
-    """A star for two frames, then a broken ring with a cross, then dashes."""
+    """A star for two frames, then a broken ring with a glint, then dashes."""
     r = np.random.default_rng(seed)
     x, y = grid(n)
     rad = np.hypot(x, y)
@@ -152,14 +152,14 @@ def burst(n, k, seed, points=7, heavy=False):
             d = np.abs((ang - p + math.pi) % TAU - math.pi) * rad
             seg = (d < .045 * (1 - q) + .012) & (rad > R * .74 + .20 * l) & (rad < R * .74 + .20 * l + .30 * (1 - q))
             out = np.maximum(out, seg)
-        if k < 5:
-            arm = .34 - .08 * (k - 2)
-            c = ((np.abs(x) < .055) & (np.abs(y) < arm)) | ((np.abs(y) < .055) & (np.abs(x) < arm))
+        if k < 4:
+            # A thin glint that shrinks. Thick arms would read as a plus sign.
+            t = spikes[0]
+            u, v = x * math.cos(t) + y * math.sin(t), y * math.cos(t) - x * math.sin(t)
+            q = (.74 if heavy else .62) if k == 2 else .34
+            c = np.abs(u) ** .45 + np.abs(v) ** .45 < q ** .45
             out = np.maximum(out, c)
             shade = np.where(c, 1, shade)
-        if heavy and k < 4:
-            c = (np.abs(np.abs(x) - np.abs(y)) < .05) & (rad < .5 - .1 * (k - 2)) & (rad > .16)
-            out = np.maximum(out, c)
     return cell(shade, out, 1, None, seed)
 
 
