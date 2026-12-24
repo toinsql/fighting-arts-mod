@@ -71,7 +71,7 @@ Se a mira realmente cortar uma entidade (`struckAimedTarget` após dano confirma
 
 Resistência a knockback reduz o valor, e o que o encantamento ou a corrida acrescentam entra por cima. Montaria, água, lava, voo, stun e dash em curso recusam o empurrão. Durante a freada, o controle do jogador volta aos poucos. O pulo depois de 3 ticks e o dash encerram a freada. O corpo inclina contra o movimento, um pé trava à frente e o outro arrasta. Cada passo deixa no chão um risco quente que esfria, fumaça e o som do bloco pisado.
 
-O golpe básico de Santoryu, Akker e Kung-Fu também dá um passo curto até um alvo que ficou logo fora do alcance, entre 1,7 e 4,4 blocos na mira. Agachar cancela esse passo.
+O golpe básico de Santoryu, Akker e Kung-Fu também dá um passo curto até um alvo que ficou logo fora do alcance, entre 1,7 e 4,4 blocos na mira. Andar para trás cancela esse passo.
 
 ## Dash e fila de ataques básicos
 
