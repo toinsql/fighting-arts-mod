@@ -103,6 +103,10 @@ public final class Pen {
     }
 
     /** Horizontal vector to the right of a heading. */
+    public float partial() {
+        return (float) (now - Math.floor(now));
+    }
+
     public static Vec3 side(Vec3 ahead) {
         Vec3 s = ahead.cross(UP);
         return s.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : s.normalize();

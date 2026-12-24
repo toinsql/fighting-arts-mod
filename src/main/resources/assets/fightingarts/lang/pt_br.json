@@ -98,5 +98,6 @@
   "death.attack.fightingarts.highwood_spider": "%1$s serviu de lanche pras aranhas de %2$s",
   "death.attack.fightingarts.highwood_supreme": "%1$s descobriu que parede nenhuma segura a flecha de %2$s",
   "death.attack.fightingarts.highwood_trail": "%1$s ficou no rastro explosivo de %2$s",
-  "death.attack.fightingarts.highwood_awakening": "%1$s voou na entrada triunfal de %2$s"
+  "death.attack.fightingarts.highwood_awakening": "%1$s voou na entrada triunfal de %2$s",
+  "fightingarts.combo.blows": "golpes"
 }

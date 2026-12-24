@@ -30,6 +30,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(EnxadaSoil.class);
         NeoForge.EVENT_BUS.register(StyleService.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);
+        NeoForge.EVENT_BUS.register(CombatSlide.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);
         NeoForge.EVENT_BUS.register(CombatConsumables.class);

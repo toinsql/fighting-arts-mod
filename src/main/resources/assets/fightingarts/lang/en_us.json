@@ -98,5 +98,6 @@
   "death.attack.fightingarts.highwood_spider": "%1$s fed the eight-legged pets of %2$s",
   "death.attack.fightingarts.highwood_supreme": "%1$s hid behind one wall too few from %2$s",
   "death.attack.fightingarts.highwood_trail": "%1$s stood in the afterglow of %2$s",
-  "death.attack.fightingarts.highwood_awakening": "%1$s was blown away by the grand entrance of %2$s"
+  "death.attack.fightingarts.highwood_awakening": "%1$s was blown away by the grand entrance of %2$s",
+  "fightingarts.combo.blows": "hits"
 }

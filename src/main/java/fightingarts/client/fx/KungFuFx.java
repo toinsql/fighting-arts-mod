@@ -377,4 +377,29 @@ public final class KungFuFx {
             p.root(u -> o.add(x.scale(2.5 - 4.4 * u)).add(y.scale(.1 + .7 * Math.sin(6.28 * u + p.now * .18) * u)).add(z.scale(q * (.88 + 1.6 * Math.sin(2.4 * u)))), u -> x.length() * .10 * (1.05 - u), 12);
         }
     }
+
+    /** The throw: the two bodies roll through the air inside of a wheel of wind. */
+    public static void tumble(Pen p, Vec3 middle, Vec3 ahead, boolean water, double t, long seed) {
+        Vec3 d = new Vec3(ahead.x, 0, ahead.z).normalize(), x = side(d);
+        double grow = Math.min(1, t / 4);
+        for (int i = 0; i < 4; i++) {
+            double a = -t * .55 + i * Math.TAU / 4, r = (1.15 + .16 * i) * grow;
+            int n = 14;
+            Rib[] ribs = new Rib[n + 1];
+            for (int k = 0; k <= n; k++) {
+                double u = (double) k / n, w = a + 1.5 * (1 - u), wide = .20 * Math.pow(Math.sin(Math.PI * Math.clamp(u, .04, .96)), .7);
+                Vec3 o = d.scale(Math.cos(w)).add(0, Math.sin(w), 0), across = x.scale((i % 2 == 0 ? .22 : -.22) * Math.sin(w * .5 + i));
+                ribs[k] = new Rib(middle.add(across).add(o.scale(r - wide)), middle.add(across).add(o.scale(r + wide * .4)), 1, .6 * (1 - u));
+            }
+            p.ink(i % 2 == 0 ? water ? Ramp.WATER : Ramp.AIR : Ramp.WHITE, .95).seed(seed + i);
+            p.wake(ribs);
+        }
+        p.ink(Ramp.AIR, .9);
+        for (int i = 0; i < 6; i++) {
+            double c = (t * .11 + i / 6.0) % 1, a = i * 2.4 - t * .3;
+            Vec3 at = middle.add(d.scale(Math.cos(a) * 1.5)).add(0, Math.sin(a) * 1.5, 0).add(x.scale((chance(seed, i) - .5) * 1.4));
+            Vec3 turn = d.scale(-Math.sin(a)).add(0, Math.cos(a), 0);
+            p.streak(at.add(turn.scale(.45 * (1 - c))), at, .016 * (1 - c));
+        }
+    }
 }

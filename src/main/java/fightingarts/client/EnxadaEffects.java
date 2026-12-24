@@ -230,6 +230,22 @@ public final class EnxadaEffects {
         EnxadaSmoke.PLUMES.clear();
     }
 
+    /** The charge tears the ground and the slide brakes on it. */
+    private static void run(long now) {
+        for (var player : level.players()) {
+            var action = EnxadaAnimation.action(player);
+            if (action != EnxadaNetwork.Animation.CHARGE && action != EnxadaNetwork.Animation.SLIDE || !player.onGround()) continue;
+            Vec3 from = new Vec3(player.xo, player.yo, player.zo), to = player.position();
+            double moved = to.subtract(from).horizontalDistance(), light = FxStage.light(to);
+            if (moved < .10 || moved > 2 || player.distanceToSqr(MC.gameRenderer.getMainCamera().getPosition()) > 48 * 48) continue;
+            long seed = now * 7 + player.getId();
+            boolean awakened = awakened(player.getId());
+            if (action == EnxadaNetwork.Animation.CHARGE) FxStage.play(to, 18, (p, t) -> EnxadaFx.rush(p, from, to, awakened, light, t, seed));
+            else FxStage.play(to, fightingarts.client.fx.CombatFx.SKID, (p, t) ->
+                    fightingarts.client.fx.CombatFx.skid(p, from, to, Math.min(1, moved * 1.6), Ramp.RUST, light, t, seed));
+        }
+    }
+
     private static void tick(ClientTickEvent.Post event) {
         updateWorld();
         if (level == null) return;
@@ -237,6 +253,7 @@ public final class EnxadaEffects {
         EnxadaAnimation.tick(now);
         EnxadaCinematic.tick(now);
         EnxadaFootfalls.tick(level, now);
+        run(now);
         EFFECTS.removeIf(effect -> age(effect, now) >= effect.duration());
         TARGETED.values().removeIf(effect -> age(effect, now) >= effect.duration());
         CROW_MOTION.keySet().retainAll(TARGETED.keySet());

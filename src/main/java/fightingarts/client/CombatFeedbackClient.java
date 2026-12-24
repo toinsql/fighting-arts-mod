@@ -44,6 +44,8 @@ public final class CombatFeedbackClient {
         var events = NeoForge.EVENT_BUS;
         events.addListener(CombatFeedbackClient::tick);
         events.addListener(CombatFeedbackClient::hud);
+        events.addListener(ComboHud::behind);
+        events.addListener(ComboHud::render);
         events.addListener(CombatFeedbackClient::camera);
         events.addListener(CombatFeedbackClient::fov);
     }
@@ -69,6 +71,8 @@ public final class CombatFeedbackClient {
         sceneFrozen = false;
         lastIncomingFrame = 0;
         SEEN.clear();
+        HOLDS.clear();
+        ComboHud.clear();
         CombatContactWorld.clear();
         world = MC.level;
         CombatScreenPass.release();
@@ -103,6 +107,13 @@ public final class CombatFeedbackClient {
         }
         CombatContactWorld.receive(cue);
         if (own && (kind == Kind.DASH_START || kind == Kind.DASH_END)) CombatDashClient.cue(cue);
+        if (own && kind == Kind.DASH_START) SlideClient.dashed(MC.player);
+        if (own && CombatContactWorld.isHit(kind)) ComboHud.hit(cue);
+        double stop = stop(kind);
+        if (stop > 0) {
+            if (HOLDS.size() > 32) HOLDS.clear();
+            HOLDS.put(cue.actor(), new Hold(world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false), stop));
+        }
         if (kind.frame()) {
             if (own && (frame == null || !frameVisible()
                     || priority(kind) >= priority(frame.cue.kind()))) {
@@ -127,6 +138,7 @@ public final class CombatFeedbackClient {
             if (incoming == null || incoming.age() > .10 || priority(kind) >= priority(incoming.cue.kind())) {
                 incoming = pulse;
                 motion = pulse;
+                ComboHud.hurt(CombatContactWorld.strength(cue));
             }
             return;
         }
@@ -182,7 +194,13 @@ public final class CombatFeedbackClient {
             return;
         }
         if (cue.kind() == Kind.PERIODIC) return;
-        if (cue.kind() == Kind.BLOCK || cue.kind() == Kind.PARRY) return;
+        if (cue.kind() == Kind.BLOCK || cue.kind() == Kind.PARRY) {
+            boolean parry = cue.kind() == Kind.PARRY;
+            world.playLocalSound(point.x, point.y, point.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS,
+                    parry ? .34f : .20f, parry ? 1.95f : 1.45f, false);
+            if (parry) world.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.5f, false);
+            return;
+        }
         if (lastContactSound != null && lastContactSound.age() < .3 && sameContact(lastContactSound.cue, cue)) return;
         lastContactSound = new Pulse(cue, System.nanoTime(), false);
         var sound = switch (cue.style()) {
@@ -253,7 +271,31 @@ public final class CombatFeedbackClient {
         return gain * CombatPresentationConfig.CAMERA.get();
     }
 
+    /** Ticks for which the arm that struck stays in the body it hit. */
+    private static double stop(Kind kind) {
+        return switch (kind) {
+            case CONTACT -> .8;
+            case HEAVY, PARRY -> 1.7;
+            case COUNTER -> 2.2;
+            case BLOCK -> 1.1;
+            default -> 0;
+        };
+    }
+
+    private record Hold(double start, double length) {}
+    private static final java.util.Map<java.util.UUID, Hold> HOLDS = new java.util.HashMap<>();
+
+    /** Holds a pose at the moment of a hit and lets it catch up afterwards. */
     static double poseTick(java.util.UUID actor, double now) {
+        double framed = framedTick(actor, now);
+        Hold hold = HOLDS.get(actor);
+        if (framed != now || hold == null || !allowed()) return framed;
+        double elapsed = now - hold.start;
+        if (elapsed < 0 || elapsed >= hold.length * 2.54) return now;
+        return hold.start + Math.max(0, (elapsed - hold.length) * 1.65);
+    }
+
+    private static double framedTick(java.util.UUID actor, double now) {
         if (frame == null || !frame.own || !actor.equals(frame.cue.actor()) || !allowed()
                 || CombatPresentationConfig.PROFILE.get() != CombatPresentationConfig.Profile.STANDARD) return now;
         double elapsed = now - heldPoseTick;

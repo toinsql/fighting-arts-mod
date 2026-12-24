@@ -3,6 +3,8 @@ package fightingarts.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fightingarts.StyleState;
+import fightingarts.client.fx.Pen;
+import fightingarts.client.fx.Ramp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,7 +21,6 @@ import java.util.UUID;
 
 /** Camera-facing textured billboards positioned in world space around the fighter. */
 final class WorldEffects {
-    private static final ResourceLocation TRAIL = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/effect/trail.png");
     private static final ResourceLocation PARTICLE = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/effect/particle.png");
     private static final ResourceLocation AURA = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/aura_back.png");
     private static final ResourceLocation SLASH = ResourceLocation.fromNamespaceAndPath("fightingarts", "textures/gui/slash_front.png");
@@ -59,10 +60,6 @@ final class WorldEffects {
             float impactAge = (float)(impactAgeTicks / 20.0);
             drawEntry(pose, buffers.getBuffer(RenderType.entityTranslucent(PARTICLE)), impactAge,camera.rotation());
             drawRotatingPlanes(pose,buffers,impactAge,camera.rotation());
-        }
-        if (state.phase().equals("ACTIVE") && state.combo() > 0) {
-            drawTrails(pose, buffers.getBuffer(RenderType.entityTranslucent(TRAIL)), effectTime,
-                    mc.player.getYRot(), state.comboStart());
         }
         pose.popPose();
         buffers.endBatch();
@@ -108,33 +105,33 @@ final class WorldEffects {
         while(!h.isEmpty()&&time-h.peekFirst().time>TRAIL_LIFETIME)h.removeFirst();
     }
 
-    private static void drawTrails(PoseStack pose,VertexConsumer out,double now,float yawDegrees,long comboStart){
-        float yaw=(float)Math.PI-(float)Math.toRadians(yawDegrees);
+    /** Wakes of the own blades, along the way that the drawn swords really took. */
+    static void paint(Pen p, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        StyleState state = mc.player == null ? null : AnimationRenderer.STATES.get(mc.player.getUUID());
+        if (state == null || state.combo() == 0 || !state.phase().equals("ACTIVE")) return;
+        float yaw = (float) Math.PI - (float) Math.toRadians(mc.player.getYRot());
+        double now = tickTime(mc, partial);
+        Vec3 middle = mc.player.getPosition(partial).add(0, .95, 0);
         for (int sword = 0; sword < swordHistory.length; sword++) {
             Deque<TrailSample> history = swordHistory[sword];
-            while (!history.isEmpty() && (history.peekFirst().comboStart != comboStart
+            while (!history.isEmpty() && (history.peekFirst().comboStart != state.comboStart()
                     || now - history.peekFirst().time > TRAIL_LIFETIME)) history.removeFirst();
-            TrailSample previous = null;
+            if (history.size() < 2) continue;
+            var ribs = new Pen.Rib[history.size()];
+            int i = 0;
             for (TrailSample sample : history) {
-                if (previous != null) {
-                    float age = (float)Math.clamp((now - sample.time) / TRAIL_LIFETIME, 0, 1);
-                    float alpha = .88f * (1 - age);
-                    Vector3f b0 = toWorldAxes(previous.base, yaw), t0 = toWorldAxes(previous.tip, yaw);
-                    Vector3f b1 = toWorldAxes(sample.base, yaw), t1 = toWorldAxes(sample.tip, yaw);
-                    quadTrail(pose.last(), out, b0, t0, t1, b1, sword, alpha);
-                }
-                previous = sample;
+                Vec3 tip = middle.add(new Vec3(toWorldAxes(sample.tip, yaw)));
+                Vec3 base = middle.add(new Vec3(toWorldAxes(sample.base, yaw)));
+                ribs[i++] = new Pen.Rib(base.lerp(tip, .45), tip, 1, Math.clamp((now - sample.time) / TRAIL_LIFETIME, 0, 1));
             }
+            p.ink(sword == 1 ? Ramp.LIME : Ramp.WIND).seed(sword * 5L);
+            p.wake(ribs);
         }
     }
 
     private static Vector3f toPlayerAxes(Vector3f world,float inverseYaw){world.rotateY(inverseYaw);return world.mul(-1,-1,1);}
     private static Vector3f toWorldAxes(Vector3f local,float yaw){return new Vector3f(local).mul(-1,-1,1).rotateY(yaw).add(0,-.95f,0);}
-    private static void quadTrail(PoseStack.Pose matrix,VertexConsumer out,Vector3f a,Vector3f b,Vector3f c,Vector3f d,int sword,float alpha){
-        float r=sword==1?.75f:.9f,g=1f,bcol=sword==2?.7f:.88f;int packed=Math.max(0,Math.min(255,(int)(245*alpha)));
-        trailVertex(matrix,out,a,r,g,bcol,packed,0,1);trailVertex(matrix,out,b,r,g,bcol,packed,0,0);trailVertex(matrix,out,c,r,g,bcol,packed,1,0);trailVertex(matrix,out,d,r,g,bcol,packed,1,1);
-    }
-    private static void trailVertex(PoseStack.Pose matrix,VertexConsumer out,Vector3f p,float r,float g,float b,int alpha,float u,float v){out.addVertex(matrix,p.x,p.y,p.z).setColor(r,g,b,alpha/255f).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(matrix,0,1,0);}
     private static double tickTime(Minecraft mc,float partial){return mc.level==null?0:(mc.level.getGameTime()+partial)/20.0;}
     private static boolean trailWindow(StyleState state,int sword,double tick){
         if (state == null || !state.phase().equals("ACTIVE")) return false;

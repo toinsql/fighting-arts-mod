@@ -64,6 +64,7 @@ public final class CombatFeedback {
         int lastCombo = style.style() == StyleId.ENXADA || style.style() == StyleId.KUNGFU ? 2 : 3;
         boolean heavy = basic ? style.combo() == lastCombo : amount >= 8;
         Kind kind = periodic ? Kind.PERIODIC : counter ? Kind.COUNTER : heavy ? Kind.HEAVY : Kind.CONTACT;
+        if (basic && !periodic) CombatSlide.blow(player, target, style.combo() == lastCombo, counter);
         Vec3 sourcePoint = source.sourcePositionRaw();
         Vec3 origin = sourcePoint == null ? player.getEyePosition() : sourcePoint;
         Vec3 aim = sourcePoint == null ? player.getLookAngle() : Vec3.ZERO;

@@ -101,6 +101,9 @@ final class KungFuWater {
         } else if (style.mode() == StyleMode.AWAKENED && style.phase().equals("ACTIVE") && !flying && !inside) {
             KungFuFx.aura(p, feet, 1, 1, 1, p.now, p.eye.distanceToSqr(feet) < 24 * 24);
         }
+        if (k != null && k.action() == 2 && !k.fist() && !player.onGround() && !inside) {
+            KungFuFx.tumble(p, feet.add(0, 1.1, 0), player.getViewVector(partial), style.mode() == StyleMode.AWAKENED, p.now - k.start(), k.start());
+        }
         if (k != null && k.action() == 6 && k.fist()) {
             Vec3 look = player.getViewVector(partial), hub = player.getEyePosition(partial).add(look.scale(1.24));
             int next = (int) ((p.now - k.start()) / 2);

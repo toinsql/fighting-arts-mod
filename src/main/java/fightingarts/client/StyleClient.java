@@ -46,6 +46,7 @@ public final class StyleClient {
   ConsumableClient.install();
   AwakeningEffects.install(bus);
   FxStage.install(bus);
+  SlideClient.install();
   StyleNetwork.clientDamageReceiver = DamageNumbers::add;
   StyleNetwork.clientDashReceiver = impulse -> {
    if (MC.player != null) MC.player.setDeltaMovement(impulse.x(), MC.player.getDeltaMovement().y, impulse.z());
@@ -60,9 +61,11 @@ public final class StyleClient {
    AnimationRenderer.recordAttack(old,s);
    DefenseClient.stateChanged(s);
    WorldEffects.stateChanged(s);
+   SwingFx.changed(old, s);
    MatterClient.styleChanged(old, s);
    KungFuClient.changed(s);
    if (MC.player != null && s.playerId().equals(MC.player.getUUID())) {
+    SlideClient.stepIn(old, s);
     if (s.style() == StyleId.SANTORYU && MC.options.getCameraType().isFirstPerson()) AnimationRenderer.recordFirstPersonAttack(MC.player, old, s);
     AttackHotbar.stateChanged(old, s);
     // With the scroll removed the OFF snapshot resolves to the empty kit (Santoryu).

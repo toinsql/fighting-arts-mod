@@ -87,6 +87,14 @@ final class CombatHud {
 
     private CombatHud() {}
 
+    static int light(StyleId style) {
+        return Skin.of(style).light & 0xffffff;
+    }
+
+    static int accent(StyleId style) {
+        return Skin.of(style).accent & 0xffffff;
+    }
+
     // ---------------------------------------------------------------- what to show
 
     private static List<Skill> row(StyleState style, double now) {
@@ -143,7 +151,7 @@ final class CombatHud {
         int width = row.size() * size + (row.size() - 1) * gap;
         int left = (g.guiWidth() - width) / 2, top = g.guiHeight() - MARGIN - size;
         RenderSystem.enableBlend();
-        if (left - 56 > cornerWidth(g, width)) {
+        if (left - 56 >= cornerWidth(g, width)) {
             int y = top + size / 2 - 9;
             g.blit(skin.sheet, left - 54, y, 0, 44, 48, 20, 128, 160);
             mirrored(g, skin.sheet, left + width + 6, y, 0, 44, 48, 20);
@@ -166,7 +174,10 @@ final class CombatHud {
             memory = MEMORY[index] = new Memory();
             memory.cooling = cooling;
         }
-        if (cooling && !memory.cooling) memory.used = now;
+        if (cooling && !memory.cooling) {
+            memory.used = now;
+            if (StyleClient.local() != null) ComboHud.skill(StyleClient.local().style());
+        }
         if (!cooling && memory.cooling) memory.ready = now;
         memory.cooling = cooling;
         boolean pressed = MC.screen == null && MC.options.keyHotbarSlots[skill.key - 1].isDown();
@@ -203,9 +214,9 @@ final class CombatHud {
             String time = skill.left < 60 ? String.format(java.util.Locale.ROOT, "%.1f", Math.ceil(skill.left / 2) / 10) : Integer.toString(Mth.ceil(skill.left / 20));
             text(g, time, x + size / 2f, y + size / 2f - 4, 0xffffffff, skin.dark);
         }
-        text(g, label(MC.options.keyHotbarSlots[skill.key - 1].getTranslatedKeyMessage(), 16), x + size / 2f, y - 5, cooling ? 0xffa9a9b4 : skin.glare, skin.dark);
+        plate(g, label(MC.options.keyHotbarSlots[skill.key - 1].getTranslatedKeyMessage(), 16), x + size / 2f, y - 5, cooling ? 0xffa9a9b4 : skin.glare, skin.dark);
         if (!skill.cost.isEmpty())
-            text(g, skill.cost, x + size / 2f, y + size - 5, cooling ? 0xff9a9aa6 : skill.affordable ? skin.light : SHORT, skin.dark);
+            plate(g, skill.cost, x + size / 2f, y + size - 5, cooling ? 0xff9a9aa6 : skill.affordable ? skin.light : SHORT, skin.dark);
     }
 
     // ---------------------------------------------------------------- the corner
@@ -308,7 +319,7 @@ final class CombatHud {
         if (filling) arc(g, x, y, 20, 2, tool.fill, skin.light, 1);
         for (int i = 0; i < tool.pipCount; i++) pip(g, x - 1 + i * 5, y - 7, (tool.pips >> i & 1) != 0, (tool.pips >> i & 1) != 0 ? skin.light : 0xff6b6b78);
         if (tool.count >= 0) text(g, Integer.toString(tool.count), x + 17, y - 2, skin.glare, skin.dark);
-        if (!tool.key.isEmpty()) text(g, tool.key, x + 10, y + 15, tool.bright ? skin.glare : 0xffa9a9b4, skin.dark);
+        if (!tool.key.isEmpty()) plate(g, tool.key, x + 10, y + 16, tool.bright ? skin.glare : 0xffa9a9b4, skin.dark);
         g.pose().popPose();
     }
 
@@ -380,11 +391,19 @@ final class CombatHud {
     }
 
     /** Numbers stay readable over any scenery because of their dark rim. */
-    private static void text(GuiGraphics g, String text, float centerX, float y, int color, int rim) {
+    static void text(GuiGraphics g, String text, float centerX, float y, int color, int rim) {
         MC.font.drawInBatch8xOutline(Component.literal(text).getVisualOrderText(), Math.round(centerX - MC.font.width(text) / 2f), y,
                 color, rim, g.pose().last().pose(), g.bufferSource(), 0xf000f0);
         g.flush();
         RenderSystem.enableBlend();
+    }
+
+    /** The same on a small dark plate, where the ring passes behind the number. */
+    private static void plate(GuiGraphics g, String text, float centerX, float y, int color, int rim) {
+        int wide = MC.font.width(text), left = Math.round(centerX - wide / 2f), top = Math.round(y);
+        g.fill(left - 1, top, left + wide, top + 7, rim);
+        g.fill(left - 2, top + 1, left + wide + 1, top + 6, rim);
+        text(g, text, centerX, y, color, rim);
     }
 
     /** Key names such as "Left Alt" keep only their last word. */

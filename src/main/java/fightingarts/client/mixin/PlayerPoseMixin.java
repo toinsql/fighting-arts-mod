@@ -20,6 +20,7 @@ abstract class PlayerPoseMixin {
    AnimationRenderer.apply(model, player, partial);
    MatterClient.riderPose(player, model);
    fightingarts.client.CombatContactWorld.applyDashPose(model, player, partial);
+   fightingarts.client.SlideClient.pose(model, player, partial);
   }
  }
 }

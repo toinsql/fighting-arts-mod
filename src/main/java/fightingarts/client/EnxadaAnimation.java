@@ -70,6 +70,11 @@ final class EnxadaAnimation {
         else channel.put(effect.subject(), effect);
     }
 
+    static EnxadaNetwork.Animation action(Entity actor) {
+        var cue = ACTIONS.get(actor.getId());
+        return cue == null || actor.level().getGameTime() - cue.start() > cue.duration() ? null : EnxadaNetwork.Animation.values()[cue.data()];
+    }
+
     static void tick(long now) {
         ACTIONS.values().removeIf(effect -> now - effect.start() >= effect.duration());
         AIM_ARMS.values().removeIf(effect -> now - effect.start() >= effect.duration());

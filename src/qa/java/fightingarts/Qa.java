@@ -130,6 +130,7 @@ final class Qa {
             case "f5" -> own(CameraType.THIRD_PERSON_BACK);
             case "front" -> own(CameraType.THIRD_PERSON_FRONT);
             case "side" -> look(new Vec3(-5.4, Y + 2.3, -.4), new Vec3(.6, Y + 1.0, 3.2));
+            case "low" -> look(new Vec3(-4.2, Y + 1.1, -.6), new Vec3(.6, Y + .7, 2.6));
             case "wide" -> look(new Vec3(-8.6, Y + 4.0, -2.6), new Vec3(.9, Y + 1.2, 6));
             case "far" -> look(new Vec3(-20, Y + 11, -12), new Vec3(1, Y + 4, 9));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));
@@ -179,6 +180,8 @@ final class Qa {
     static void clearMobs() {
         server(w -> {
             for (Entity e : w.getAllEntities()) if (e != null && !(e instanceof ServerPlayer)) e.discard();
+            for (BlockPos p : BlockPos.betweenClosed(-14, -60, -13, 14, -56, 26))
+                if (w.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) w.removeBlock(p, false);
         });
     }
 
@@ -209,6 +212,7 @@ final class Qa {
             p.getFoodData().setFoodLevel(17);
             p.setDeltaMovement(Vec3.ZERO);
             p.fallDistance = 0;
+            p.clearFire();
             p.connection.teleport(0, Y, 0, 0, (float)pitch);
             SantoryuSkills.debugReset(p);
             EnxadaSkills.debugReset(p);
@@ -325,7 +329,10 @@ final class Qa {
             act.run();
         }, () -> {
             long age = mc().level.getGameTime() - trigger;
-            if (age >= hold) releaseAll();
+            if (age >= hold) {
+                releaseAll();
+                drive = 0;
+            }
             return SHOTS.isEmpty() && age >= hold;
         }, 90);
         step(full + " end", () -> {
@@ -334,6 +341,21 @@ final class Qa {
             clearMobs();
             wait = 0;
         }, () -> ++wait > 34, 20);
+    }
+
+    /** Another camera leaves the player without steering, so the run is pushed from here. */
+    static double drive;
+    private static final java.util.TreeMap<Long, Runnable> LATER = new java.util.TreeMap<>();
+
+    static void later(int ticks, Runnable act) {
+        LATER.put(mc().level.getGameTime() + ticks, act);
+    }
+
+    static void running(String prefix, int slot, String view, double speed, int hold, int... ticks) {
+        scene(prefix + "_" + slot, view, 3, () -> husk(new Vec3(0, 0, 11)), () -> {
+            tap(slot(slot));
+            drive = speed;
+        }, hold, ticks);
     }
 
     static void skill(String prefix, int slot, String view, double pitch, double distance, int hold, int... ticks) {
@@ -397,6 +419,8 @@ final class Qa {
             return;
         }
         if (!QaFixture.NAME.isEmpty()) return;
+        while (mc.level != null && !LATER.isEmpty() && LATER.firstKey() <= mc.level.getGameTime()) LATER.pollFirstEntry().getValue().run();
+        if (drive > 0 && mc.player != null) mc.player.setDeltaMovement(0, mc.player.getDeltaMovement().y, drive);
         if (System.currentTimeMillis() - began > 1000L * 60 * 26) {
             log("FAIL out of time at " + (at < 0 || at >= STEPS.size() ? "start" : STEPS.get(at).name));
             failed = true;

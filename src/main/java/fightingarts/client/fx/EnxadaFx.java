@@ -246,4 +246,26 @@ public final class EnxadaFx {
         p.ink(Ramp.BLOOD).place(.85);
         CombatFx.bits(p, Sink.SMOKE, Cell.DROP, chest, d.scale(-1).add(0, .4, 0), .8, 6, 1.4, t % 9, 9, .05, 1, seed + (long) (t / 9));
     }
+
+    /** One tick of the charge: torn air beside the body, earth and leaves thrown up by the feet. */
+    public static void rush(Pen p, Vec3 from, Vec3 to, boolean awakened, double light, double t, long seed) {
+        Vec3 d = to.subtract(from).normalize(), x = side(d);
+        p.ink(awakened ? Ramp.BLOOD : Ramp.RUST, .9);
+        for (int i = 0; i < 3; i++) {
+            double own = t / (5 + 3 * chance(seed, i));
+            if (own >= 1) continue;
+            double w = (chance(seed, i + 4) - .5) * 1.5, h = .25 + 1.5 * chance(seed, i + 8);
+            Vec3 at = to.add(x.scale(w + Math.signum(w) * .22)).add(0, h, 0);
+            p.streak(at.subtract(d.scale(1.5 * (1 - own * .5))), at.subtract(d.scale(1.4 * own)), .022 * (1 - own));
+        }
+        p.ink(Ramp.DUSTY).place(light);
+        p.dust(from.add(x.scale(.18 * ((seed & 1) == 0 ? 1 : -1))), .55, 3, .30, t / 13, seed);
+        p.ink(Ramp.LEAFY).place(light);
+        for (int i = 0; i < 2; i++) {
+            double own = t / (12 + 5 * chance(seed, i + 20));
+            if (own >= 1) continue;
+            Vec3 at = from.add(x.scale((chance(seed, i + 24) - .5) * (.6 + own))).subtract(d.scale(.5 * own)).add(0, .1 + 2.2 * own * (1 - own) * (.6 + chance(seed, i + 28)), 0);
+            p.board(Cell.LEAF, (int) (t * .8) + i * 3 & 7, at, .085, 0);
+        }
+    }
 }

@@ -100,8 +100,12 @@ public final class StyleDefense {
         long now = defender.level().getGameTime();
         var towardAttack = event.getSource().getSourcePosition().subtract(defender.position()).multiply(1, 0, 1).normalize();
         var contact = defender.getEyePosition().add(0, -.32, 0).add(towardAttack.scale(.60));
-        if (now < guard.parryUntil && event.getSource().getEntity() instanceof LivingEntity attacker
-                && attacker != defender && attacker.isAlive()) {
+        boolean parry = now < guard.parryUntil && event.getSource().getEntity() instanceof LivingEntity hitter
+                && hitter != defender && hitter.isAlive();
+        // Only who struck with the own body feels the clash.
+        CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
+                ? hitter : null, towardAttack, event.getAmount(), parry);
+        if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
             DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));

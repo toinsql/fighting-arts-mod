@@ -20,6 +20,7 @@ public final class StyleNetwork {
     public static Consumer<DamageNumber> clientDamageReceiver = damage -> {};
     public static Consumer<CombatFeedback.Cue> clientCombatFeedback = cue -> {};
     public static Consumer<DashImpulse> clientDashReceiver = impulse -> {};
+    public static Consumer<CombatSlide.Start> clientSlideReceiver = start -> {};
     public static Consumer<AirJump> clientJumpReceiver = jump -> {};
     public static Consumer<StyleDefense.Pose> clientGuardReceiver = pose -> {};
     public static Consumer<CombatConsumables.Snapshot> clientConsumableReceiver = snapshot -> {};
@@ -44,6 +45,8 @@ public final class StyleNetwork {
         }));
         r.playToClient(CombatFeedback.Cue.TYPE, CombatFeedback.Cue.CODEC,
                 (packet, context) -> context.enqueueWork(() -> clientCombatFeedback.accept(packet)));
+        r.playToClient(CombatSlide.Start.TYPE, CombatSlide.Start.CODEC,
+                (packet, context) -> context.enqueueWork(() -> clientSlideReceiver.accept(packet)));
         r.playToServer(ConsumableInput.TYPE, ConsumableInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) CombatConsumables.setHeld(player, packet.held());
         }));

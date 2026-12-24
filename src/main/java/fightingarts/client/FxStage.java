@@ -87,6 +87,7 @@ public final class FxStage {
         PAINTERS.add(KungFuWater::paint);
         PAINTERS.add(HighwoodVfx::paint);
         PAINTERS.add(CombatContactWorld::paint);
+        PAINTERS.add(WorldEffects::paint);
     }
 
     private static void load(RegisterShadersEvent event, String name, VertexFormat format, Consumer<ShaderInstance> done) {

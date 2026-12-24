@@ -29,10 +29,19 @@ public final class CombatContactWorld {
             if (dash != null && cue.tick() >= dash.start.tick()) {
                 dash.end = cue.point();
                 dash.endTick = cue.tick() + 1;
+                brake(dash, cue);
             }
         } else if (cue.kind() != Kind.PERIODIC && (!cue.kind().frame() || cue.kind().confirmedFrame())) {
             contact(cue);
         }
+    }
+
+    /** The last step of a sidestep leaves the mark of the braking foot. */
+    private static void brake(DashTrace dash, Cue cue) {
+        var player = MC.level.getPlayerByUUID(cue.actor());
+        Vec3 to = cue.point(), from = to.subtract(cue.direction().scale(Math.min(1.1, dash.start.point().distanceTo(to))));
+        if (player == null || !player.onGround() || from.distanceToSqr(to) < .1) return;
+        FxStage.play(to, CombatFx.SKID, (p, t) -> CombatFx.skid(p, from, to, .42, Ramp.AIR, dash.light, t, cue.sequence()));
     }
 
     static void clear() {

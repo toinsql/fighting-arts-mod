@@ -27,7 +27,8 @@ final class QaScenes {
             skill("santoryu_awakened", 1, v, 2, 5, 2, 10, 16, 20, 25);
             skill("santoryu_awakened", 2, v, 3, 2.6, 2, 4, 8, 22, 26);
             skill("santoryu_awakened", 3, v, 3, 5, 2, 26, 42, 45, 52, 66);
-            skill("santoryu_awakened", 5, v, 3, 5, 26, 6, 14, 22);
+            if (v.equals("fp")) skill("santoryu_awakened", 5, v, 3, 5, 26, 6, 14, 22);
+            else running("santoryu_awakened", 5, v, .42, 26, 6, 14, 22);
             skill("santoryu_awakened", 7, v, 0, 11, 2, 30, 44, 50, 56, 62);
         }
         skill("santoryu_awakened", 6, "fp", 3, 6, 2, 12, 26, 40);
@@ -41,10 +42,12 @@ final class QaScenes {
         hud("enxada_common");
         basics("enxada_common");
         for (String v : new String[]{"fp", "side"}) {
-            skill("enxada_common", 1, v, 3, 6, 24, 8, 14, 20);
+            if (v.equals("fp")) skill("enxada_common", 1, v, 3, 6, 24, 8, 14, 20);
+            else running("enxada_common", 1, v, .34, 24, 8, 14, 20);
             skill("enxada_common", 2, v, 3, 2.6, 2, 4, 7, 10, 14);
             skill("enxada_common", 3, v, 3, 2.4, 2, 6, 9, 12, 18);
-            skill("enxada_common", 4, v, 3, 14, 26, 8, 16, 24);
+            if (v.equals("fp")) skill("enxada_common", 4, v, 3, 14, 26, 8, 16, 24);
+            else running("enxada_common", 4, v, .36, 26, 8, 16, 24);
         }
         ceremony(StyleId.ENXADA, StyleMode.AWAKENED, "enxada_awaken", 40, 84, 98, 112, 140, 164);
         hud("enxada_awakened");
@@ -57,7 +60,8 @@ final class QaScenes {
             skill("enxada_awakened", 6, v, 6, 6, 10, 8, 20, 40, 70);
             skill("enxada_awakened", 7, v, 6, 9, 12, 10, 30, 60, 90);
         }
-        skill("enxada_awakened", 8, "wide", 3, 6, 2, 10, 24);
+        run("souls", () -> me(p -> p.getPersistentData().putInt("fightingarts_enxada_souls", 9)));
+        for (String v : new String[]{"fp", "side"}) skill("enxada_awakened", 8, v, 3, 6, 2, 10, 24, 40);
     }
 
     static void materia() {
@@ -88,6 +92,7 @@ final class QaScenes {
         hud("materia_orb");
         ceremony(StyleId.MATERIA, StyleMode.AWAKENED, "materia_pearl", 60, 120, 180, 230, 280);
         pause(200);
+        run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
         hud("materia_matter");
         for (String v : new String[]{"fp", "wide"}) {
             skill("materia_matter", 1, v, 3, 4, 2, 6, 10, 14, 19, 25);
@@ -95,6 +100,7 @@ final class QaScenes {
             skill("materia_matter", 3, v, 3, 5, 40, 12, 22, 30, 42);
             skill("materia_matter", 6, v, -4, 8, 2, 40, 90, 122, 150);
         }
+        run("unsafe", () -> me(p -> p.getAbilities().invulnerable = false));
     }
 
     static void kungfu() {
@@ -167,7 +173,10 @@ final class QaScenes {
     static void combat() {
         kit(StyleId.SANTORYU);
         enter(StyleId.SANTORYU, StyleMode.COMMON);
-        for (String v : new String[]{"fp", "f5", "side"}) {
+        for (String v : new String[]{"fp", "side"}) {
+            scene("combat_combo", v, 4, () -> husk(new Vec3(0, 0, 2)), () -> combo(0, 11, 22), 24, 2, 4, 7, 13, 15, 18, 24, 26, 28, 31, 34, 38, 42, 47);
+        }
+        for (String v : new String[]{"fp", "f5", "side", "low"}) {
             scene("combat_dash", v, 4, () -> husk(new Vec3(0, 0, 7)), () -> {
                 mc().options.keyUp.setDown(true);
                 tap(key("key.fightingarts.dash"));
@@ -179,18 +188,26 @@ final class QaScenes {
                 var mob = victimOf(p);
                 p.invulnerableTime = 0;
                 p.hurt(p.damageSources().mobAttack(mob), 6);
-            }), 30, 1, 2, 4, 6, 9, 14, 20);
+            }), 30, 1, 2, 4, 6, 9, 12, 16, 22);
             scene("combat_parry", v, 4, () -> husk(new Vec3(0, 0, 2)), () -> me(p -> {
                 StyleDefense.setHeld(p, true);
                 p.invulnerableTime = 0;
                 p.hurt(p.damageSources().mobAttack(victimOf(p)), 6);
                 StyleDefense.setHeld(p, false);
-            }), 30, 1, 2, 4, 6, 9, 14);
+            }), 30, 1, 2, 4, 6, 9, 14, 20);
             scene("combat_hurt", v, 4, () -> husk(new Vec3(0, 0, 2)), () -> me(p -> {
                 p.invulnerableTime = 0;
                 p.hurt(p.damageSources().mobAttack(victimOf(p)), 6);
             }), 20, 1, 2, 4, 8, 12);
         }
+    }
+
+    /** Blows of a combo at these ticks after now. The camera may stand beside the player, so the server strikes. */
+    private static void combo(int... ticks) {
+        for (int t : ticks) Qa.later(t, () -> me(p -> {
+            var mob = victimOf(p);
+            p.attack(mob);
+        }));
     }
 
     static net.minecraft.world.entity.Mob victimOf(net.minecraft.server.level.ServerPlayer p) {
