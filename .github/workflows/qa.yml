@@ -64,6 +64,12 @@ jobs:
           limit=2100; [ "$kind" = fixture ] && limit=600
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
+          # The game does not always close after a verdict. Give it a minute, then end it.
+          if [ "$kind" = fixture ]; then
+            (while sleep 5; do
+              if grep -qE 'FA-REVIEW PASS|AssertionError: FA-|IllegalStateException: FA-' out/run.log 2>/dev/null; then sleep 60; pkill -f runQa || true; pkill java || true; break; fi
+            done) &
+          fi
           timeout $limit xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runQa $args --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
           cp -r run/qa/crash-reports out/ 2>/dev/null || true
           mkdir -p out/screenshots && cp run/qa/screenshots/*.png out/screenshots/ 2>/dev/null || true

@@ -1,5 +1,6 @@
 package fightingarts.client;
 
+import fightingarts.CombatPresentationConfig;
 import fightingarts.CombatSlide;
 import fightingarts.StyleId;
 import fightingarts.StyleNetwork;
@@ -127,7 +128,8 @@ public final class SlideClient {
     private static void brace(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         Track track = TRACKS.isEmpty() || MC.player == null || MC.getCameraEntity() != MC.player ? null : TRACKS.get(MC.player.getId());
         if (track == null) return;
-        double k = weight(track, event.getPartialTick()) * MC.options.damageTiltStrength().get();
+        double k = weight(track, event.getPartialTick()) * MC.options.damageTiltStrength().get()
+                * (CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.OFF ? 0 : CombatPresentationConfig.CAMERA.get());
         Vec3 way = track.start.direction(), look = Vec3.directionFromRotation(0, event.getYaw());
         event.setPitch((float) (event.getPitch() - way.dot(look) * 2.6 * k));
         event.setRoll((float) (event.getRoll() + way.dot(new Vec3(look.z, 0, -look.x)) * 3.2 * k));
