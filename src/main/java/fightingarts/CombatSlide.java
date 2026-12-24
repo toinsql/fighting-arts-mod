@@ -59,7 +59,7 @@ public final class CombatSlide {
         if (way.lengthSqr() < 1e-4) way = Vec3.directionFromRotation(0, player.getYRot());
         if (counter) push(target, way, .56, .28);
         else if (last) push(target, way, .48, .25);
-        else push(target, way, .18, 0);
+        else push(target, way, .16, 0);
     }
 
     static void push(LivingEntity entity, Vec3 direction, double speed, double lift) {
