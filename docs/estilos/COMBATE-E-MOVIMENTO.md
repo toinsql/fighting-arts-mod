@@ -63,7 +63,7 @@ Se a mira realmente cortar uma entidade (`struckAimedTarget` após dano confirma
 
 | Situação | Quem anda | Velocidade inicial em blocos por tick |
 | --- | --- | --- |
-| Primeiro e segundo golpe do combo | Alvo, sem sair do chão | 0,21, para continuar ao alcance |
+| Primeiro e segundo golpe do combo | Alvo, sem sair do chão | 0,18, para continuar ao alcance |
 | Terceiro golpe | Alvo, com salto de 0,25 | 0,48. Ao tocar o chão sobram 62% e começa a freada |
 | Contra-ataque na abertura do parry | Alvo, com salto de 0,28 | 0,56 |
 | Bloqueio | Quem defendeu e, menos, quem bateu | 0,25 mais 0,016 por ponto de dano, entre 0,28 e 0,54. Atacante 0,17 |

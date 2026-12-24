@@ -23,6 +23,7 @@ final class QaScenes {
         skill("santoryu_common", 4, "fp", -8, 9, 14, 8, 13, 18);
         ceremony(StyleId.SANTORYU, StyleMode.AWAKENED, "santoryu_awaken", 24, 44, 62, 72, 100);
         hud("santoryu_awakened");
+        Qa.small("santoryu_awakened");
         for (String v : new String[]{"fp", "wide"}) {
             skill("santoryu_awakened", 1, v, 2, 5, 2, 10, 16, 20, 25);
             skill("santoryu_awakened", 2, v, 3, 2.6, 2, 4, 8, 22, 26);
@@ -40,6 +41,7 @@ final class QaScenes {
         hud("enxada_simple");
         ceremony(StyleId.ENXADA, StyleMode.COMMON, "enxada_entry", 40, 68, 80);
         hud("enxada_common");
+        Qa.small("enxada_common");
         basics("enxada_common");
         for (String v : new String[]{"fp", "side"}) {
             if (v.equals("fp")) skill("enxada_common", 1, v, 3, 6, 24, 8, 14, 20);
@@ -72,6 +74,7 @@ final class QaScenes {
         hud("materia_simple");
         ceremony(StyleId.MATERIA, StyleMode.COMMON, "materia_entry", 30, 50, 68);
         hud("materia_common");
+        Qa.small("materia_common");
         basics("materia_common");
         for (String v : new String[]{"fp", "side"}) {
             skill("materia_common", 1, v, 3, 4, 2, 5, 9, 13, 18);
@@ -124,6 +127,7 @@ final class QaScenes {
         skill("kungfu_common", 4, "side", 3, 4, 2, 4, 10, 16, 24);
         ceremony(StyleId.KUNGFU, StyleMode.AWAKENED, "kungfu_awaken", 14, 34, 48, 56, 78);
         hud("kungfu_awakened");
+        Qa.small("kungfu_awakened");
         for (String v : new String[]{"fp", "wide"}) {
             skill("kungfu_awakened", 1, v, 3, 2, 26, 6, 12, 20);
             skill("kungfu_awakened", 2, v, 3, 2.4, 2, 8, 16, 24, 40, 62);
@@ -161,6 +165,7 @@ final class QaScenes {
         }
         ceremony(StyleId.HIGHWOOD, StyleMode.AWAKENED, "highwood_awaken", 40, 90, 112, 124, 160);
         hud("highwood_awakened");
+        Qa.small("highwood_awakened");
         for (String v : new String[]{"fp", "far"}) {
             skill("highwood_awakened", 6, v, 0, 9, 2, 10, 40, 70);
             skill("highwood_awakened", 7, v, 0, 9, 2, 20, 50, 66, 76, 90);

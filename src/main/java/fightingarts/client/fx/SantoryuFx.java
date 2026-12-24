@@ -7,7 +7,7 @@ import static fightingarts.client.fx.Pen.*;
 
 /** Green wind, violet moon and the red heron. Times are in ticks. */
 public final class SantoryuFx {
-    public static final double FANG = 18, WAVE_TAIL = 5, MOON = 20, WHIRL = 24, FINISH = 26, FIRE = 46, STEP = 12, LEAP = 18,
+    public static final double FANG = 18, WAVE_TAIL = 5, MOON = 20, WHIRL = 24, FINISH = 26, FIRE = 46, STEP = 17, LEAP = 18,
             STRIKE = 11, ROAR = 16, BITE = 24;
 
     private SantoryuFx() {}
@@ -279,21 +279,32 @@ public final class SantoryuFx {
         if (l < .02) return;
         d = d.normalize();
         Vec3 x = side(d);
-        double burn = t / STEP;
-        if (burn < 1) for (int i = 0; i < 3; i++) {
-            double h = .45 + .55 * i + .15 * Math.sin(seed + i * 2), s = .36 * Math.sin(seed * 1.3 + i * 2.1);
-            Vec3 a = from.add(x.scale(s)).add(0, h, 0), b = to.add(x.scale(s * .8)).add(0, h + .05, 0), w = x.scale(.10).add(0, .15 - .05 * i, 0);
-            p.ink(i == 1 ? Ramp.LIME : Ramp.STORM).seed(seed + i);
-            Rib[] ribs = new Rib[7];
-            for (int k = 0; k < 7; k++) {
-                double u = k / 6.0;
-                ribs[k] = new Rib(a.lerp(b, u).subtract(w), a.lerp(b, u).add(w), 1, burn * 1.05 + .08);
+        double burn = Math.pow(t / STEP, 1.5);
+        if (burn < 1) {
+            // Two strands wind around the path. The angle comes from the place, so one stretch continues the other.
+            double turnA = from.dot(d) * 1.25, turnB = turnA + l * 1.25;
+            int n = Math.max(6, (int) (l * 7));
+            for (int i = 0; i < 2; i++) {
+                p.ink(i == 0 ? Ramp.STORM : Ramp.WIND).seed(seed + i * 5);
+                Rib[] ribs = new Rib[n + 1];
+                for (int k = 0; k <= n; k++) {
+                    double u = (double) k / n, w = turnA + (turnB - turnA) * u + i * Math.PI, r = .62 + .10 * burn;
+                    Vec3 o = from.lerp(to, u).add(0, 1.0, 0), s = x.scale(Math.cos(w)).add(0, Math.sin(w) * 1.15, 0);
+                    ribs[k] = new Rib(o.add(s.scale(r - .26 * (1 - .5 * burn))), o.add(s.scale(r)), 1, burn * 1.02 + .05);
+                }
+                p.wake(ribs);
             }
-            p.wake(ribs);
+            for (int i = 0; i < 3; i++) {
+                double h = .35 + .6 * i, s = .30 * Math.sin(i * 2.1 + 1);
+                Vec3 a = from.add(x.scale(s)).add(0, h, 0), b = to.add(x.scale(s)).add(0, h, 0);
+                p.ink(i == 1 ? Ramp.LIME : Ramp.AIR, .9, burn);
+                p.streak(a, b, .020 * (1 - burn) + .006);
+            }
         }
-        if (t < 6 && chance(seed, 3) > .35) {
-            p.ink(Ramp.STORM, 1, span(t, 3, 6));
-            p.bolt(from.add(x.scale(.4)).add(0, .3, 0), to.add(x.scale(-.5)).add(0, 1.7, 0), .045, seed, .6, 1);
+        if (t < 7) {
+            p.ink(Ramp.STORM, 1, span(t, 3, 7));
+            Vec3 a = from.add(x.scale(.8 * (chance(seed, 1) - .5))).add(0, .25 + 1.4 * chance(seed, 2), 0);
+            p.bolt(a, to.add(x.scale(.8 * (chance(seed, 3) - .5))).add(0, .25 + 1.4 * chance(seed, 4), 0), .05, seed, .45, 1);
         }
         if (seed % 3 == 0 && t < 8) {
             p.ink(Ramp.AIR, 1, ease(t / 8) * .97).seed(seed);

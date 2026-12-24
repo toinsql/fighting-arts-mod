@@ -370,6 +370,20 @@ final class Qa {
         scene(prefix + "_hud", "fp", 4, () -> husk(new Vec3(.4, 0, 6)), () -> {}, 0, 2);
     }
 
+    /** The same HUD on a wide interface, as on a big monitor. */
+    static void small(String prefix) {
+        if (!want(prefix + "_small_fp")) return;
+        run(prefix + " small", () -> {
+            mc().options.guiScale().set(2);
+            mc().resizeDisplay();
+        });
+        scene(prefix + "_small", "fp", 4, () -> husk(new Vec3(.4, 0, 6)), () -> {}, 0, 2);
+        run(prefix + " large", () -> {
+            mc().options.guiScale().set(3);
+            mc().resizeDisplay();
+        });
+    }
+
     static void basics(String prefix) {
         for (String v : new String[]{"fp", "close"}) {
             scene(prefix + "_basic", v, 4, () -> husk(new Vec3(0, 0, 1.9)), () -> tap(mc().options.keyAttack), 1, 2, 4, 6, 9);

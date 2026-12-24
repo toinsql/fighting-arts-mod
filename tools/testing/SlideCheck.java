@@ -151,13 +151,14 @@ final class SlideCheck {
             // Three blows, each one against the same target, with the time of a real combo.
             case 7 -> {
                 if (tick < 40) return;
+                if (tick >= 40 && tick % 10 == 2) System.out.println("FA-SLIDE reach tick=" + tick + " " + reach(p));
                 if (tick == 40) blow(p, 1);
                 else if (tick == 50) {
                     lightBlow = away(mob);
                     require(lightBlow > .3 && lightBlow < 1.4, "a light blow moves the target a little: " + lightBlow);
-                    require(p.canInteractWithEntity(mob, 0), "the target stays in reach of the second blow");
+                    require(p.canInteractWithEntity(mob, 0), "the target stays in reach of the second blow: " + reach(p));
                 } else if (tick == 51) blow(p, 2);
-                else if (tick == 61) require(p.canInteractWithEntity(mob, 0), "the target stays in reach of the last blow");
+                else if (tick == 61) require(p.canInteractWithEntity(mob, 0), "the target stays in reach of the last blow: " + reach(p));
                 else if (tick == 62) blow(p, 3);
                 else if (tick == 66) require(!mob.onGround(), "the last blow lifts the target");
                 else if (tick == 92) {
@@ -170,6 +171,11 @@ final class SlideCheck {
             }
             default -> { }
         }
+    }
+
+    /** From the eyes to the body of the target. The game allows three blocks. */
+    private static double reach(ServerPlayer p) {
+        return Math.sqrt(mob.getBoundingBox().distanceToSqr(p.getEyePosition()));
     }
 
     private static void blow(ServerPlayer p, int combo) {
