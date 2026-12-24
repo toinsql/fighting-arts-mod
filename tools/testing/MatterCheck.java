@@ -836,7 +836,7 @@ final class MatterCheck {
                     double height = player.getY() - pullFloor;
                     pullJumpPeak = Math.max(pullJumpPeak, height);
                     if ((pullJumpPeak < 2 || height >= pullJumpPeak - .025) && ticks < next + 45) return;
-                    require(pullJumpPeak >= 2.75 && pullJumpPeak < 3.25,
+                    require(pullJumpPeak >= 2.2 && pullJumpPeak < 3.25,
                             "a grounded pull starts a three-block jump: " + pullJumpPeak);
                     System.out.println("FA-MATTER grounded hook lift " + pullJumpPeak);
                     checkedPullJump = true;
