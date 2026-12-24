@@ -387,9 +387,9 @@ public final class KungFuFx {
             int n = 14;
             Rib[] ribs = new Rib[n + 1];
             for (int k = 0; k <= n; k++) {
-                double u = (double) k / n, w = a + 1.5 * (1 - u), wide = .20 * Math.pow(Math.sin(Math.PI * Math.clamp(u, .04, .96)), .7);
+                double u = (double) k / n, w = a + 1.9 * (1 - u), wide = .44 * Math.pow(Math.sin(Math.PI * Math.clamp(u, .04, .96)), .7);
                 Vec3 o = d.scale(Math.cos(w)).add(0, Math.sin(w), 0), across = x.scale((i % 2 == 0 ? .22 : -.22) * Math.sin(w * .5 + i));
-                ribs[k] = new Rib(middle.add(across).add(o.scale(r - wide)), middle.add(across).add(o.scale(r + wide * .4)), 1, .6 * (1 - u));
+                ribs[k] = new Rib(middle.add(across).add(o.scale(r - wide)), middle.add(across).add(o.scale(r + wide * .3)), 1, .42 * (1 - u));
             }
             p.ink(i % 2 == 0 ? water ? Ramp.WATER : Ramp.AIR : Ramp.WHITE, .95).seed(seed + i);
             p.wake(ribs);

@@ -176,21 +176,37 @@ public final class EnxadaFx {
 
     /** Skill 6: the floor swallows the target. */
     public static void grave(Pen p, Vec3 floor, double light, double t, double fade, long seed) {
-        double open = out(t / 6);
+        double open = out(t / 6), hot = 1 - ease((t - 8) / 26);
         p.ink(Ramp.SOOT, 1, 1 - fade).seed(seed);
-        p.floor(Cell.SPLAT, 1, floor.add(0, .01, 0), 1.15 * open, seed);
+        p.floor(Cell.SPLAT, 1, floor.add(0, .01, 0), 1.55 * open, seed);
         p.ink(Ramp.BARK, 1, ease(span(t, 20, 60)) * .9 + .1 * (1 - fade)).seed(seed + 2);
-        p.floor(Cell.CRACK_1, 0, floor, 1.9 * open, seed % 5);
+        p.floor(Cell.CRACK_1, 0, floor, 2.5 * open, seed % 5);
+        // The seal burns while the earth closes, then only its embers stay.
+        p.ink(Ramp.BLOOD, .55 + .45 * hot, 1 - fade * open).seed(seed + 4);
+        p.floor(Cell.SEAL_ROOTS, 0, floor.add(0, .02, 0), 1.95 * open, t * .02);
+        if (t < 14) {
+            p.ink(Ramp.RUST, 1, ease(t / 14)).seed(seed + 5);
+            p.ring(floor.add(0, .08, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), .6 + 2.4 * out(t / 13), .34 * (1 - t / 15));
+        }
         p.ink(Ramp.BARK).place(light);
-        CombatFx.bits(p, Sink.SMOKE, Cell.ROCK, floor.add(0, .1, 0), UP, .8, 18, 2.6, t, 20, .11, 1.0, seed);
+        CombatFx.bits(p, Sink.SMOKE, Cell.ROCK, floor.add(0, .1, 0), UP, .8, 26, 3.2, t, 22, .13, 1.0, seed);
         p.ink(Ramp.DUSTY).place(light);
-        p.dust(floor, 1.5, 10, .42, t / 18, seed);
-        for (int i = 0; i < 7; i++) {
-            double a = i * Math.TAU / 7 + chance(seed, i), h = (.55 + .5 * chance(seed, i + 8)) * open * fade;
-            Vec3 o = floor.add(polar(a, .74, -.08));
-            DoubleFunction<Vec3> claw = u -> o.add(polar(a, -.52 * u * u * open, h * Math.sin(u * 1.9)));
-            p.ink(Ramp.BARK, 1, 1 - fade).place(light).seed(seed + i);
-            p.root(claw, u -> .085 * (1.06 - u), 6);
+        p.dust(floor, 1.9, 14, .50, t / 20, seed);
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.TAU / 9 + .3 * chance(seed, i), h = (.95 + .75 * chance(seed, i + 8)) * open * fade, sway = .06 * Math.sin(t * .13 + i);
+            Vec3 o = floor.add(polar(a, .98, -.08));
+            DoubleFunction<Vec3> claw = u -> o.add(polar(a + sway * u, -.78 * u * u * open, h * Math.sin(u * 1.95)));
+            p.ink(Ramp.BARK, 1, 1 - fade).place(Math.max(light, .5)).seed(seed + i);
+            p.root(claw, u -> .115 * (1.06 - u), 7);
+            Vec3 tip = claw.apply(1);
+            p.ink(Ramp.BLOOD, 1, 1 - fade);
+            p.board(Cell.TWINKLE, (int) (t * .3 + i) % 6, tip, .10, 0);
+        }
+        p.ink(Ramp.SOUL, .85);
+        for (int i = 0; i < 5; i++) {
+            double c = (t * .02 + i / 5.0) % 1;
+            Vec3 at = floor.add(polar(i * 2.4 + t * .04, .7 - .3 * c, .1 + 1.7 * c));
+            p.board(Cell.PUFF_2, frame(Cell.PUFF_2, c), at, (.10 + .16 * c) * fade, 0);
         }
     }
 

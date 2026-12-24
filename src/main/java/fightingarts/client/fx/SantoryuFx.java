@@ -105,7 +105,9 @@ public final class SantoryuFx {
         // The moon opens for a moment behind the cut.
         double m = t / 12;
         if (m < 1) {
-            Vec3 c = o.add(d.scale(reach * .30)).add(0, 1.55, 0);
+            // Whoever draws the blade sees it far ahead and high, never in front of the target.
+            boolean own = p.eye.distanceToSqr(feet.add(0, 1.62, 0)) < .8;
+            Vec3 c = o.add(d.scale(own ? reach + 3.2 : reach * .30)).add(0, own ? 3.3 : 1.55, 0);
             p.ink(Ramp.MOON, .95, ease((m - .35) / .65)).seed(seed);
             p.board(Cell.MOON, 0, c, .30 + .55 * out(m * 1.6), 0);
             p.ink(Ramp.MOON, 1, ease(m)).seed(seed + 1);

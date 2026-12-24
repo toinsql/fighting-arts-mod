@@ -515,6 +515,12 @@ public final class StyleService {
         return isAttackLocked(s.phase, s.combo, now - s.comboStart);
     }
 
+    /** A sidestep may leave the recovery of a blow as soon as the blade went through. */
+    static boolean isDashLocked(String phase, int combo, long ticksSinceCombo) {
+        return isAttackLocked(phase, combo, ticksSinceCombo)
+                && (!phase.equals("ACTIVE") || ticksSinceCombo < (combo == 3 ? 9 : 6));
+    }
+
     public static boolean isAttackLocked(String phase, int combo, long ticksSinceCombo) {
         if (phase.equals(AWAKENING) || phase.equals("UPGRADING") || phase.equals("DRAWING") || phase.equals(SIMPLE_DRAWING) || phase.equals("SHEATHING")) return true;
         if (!phase.equals("ACTIVE")) return false;

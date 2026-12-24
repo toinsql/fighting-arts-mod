@@ -363,4 +363,33 @@ public final class HighwoodFx {
             p.board(Sink.SMOKE, Cell.LEAF, (int) (t * .4 + i) & 7, feet.add(polar(i * 2.4 + t * .08, 1.5 - .5 * c, c * 3)), .11 * strength * Math.sin(Math.PI * c), 0);
         }
     }
+
+    /** Skill 6. The eye of the forest opens over the archer and stays open while it watches. */
+    public static void watch(Pen p, Vec3 feet, double t, double left, boolean inside, double light) {
+        double open = out(t / 7), close = ease(left / 14), calm = ease((t - 16) / 14);
+        p.ink(Ramp.GOLD, 1 - .45 * calm, 1 - close * open).seed(6);
+        p.floor(Cell.SEAL_COMPASS, 0, feet, 1.75 * open, t * .025);
+        p.ink(Ramp.LEAFY, 1 - .5 * calm, 1 - close * open + .1).seed(8);
+        p.floor(Cell.SEAL_COMPASS, 0, feet.add(0, .01, 0), 1.05 * open, -t * .045);
+        if (t < 20) {
+            Vec3 eye = inside ? p.eye.add(p.look.scale(2.8)).add(p.up.scale(1.05)) : feet.add(0, 2.95, 0);
+            double size = (inside ? .46 : .95) * out(t / 5) * (1 + .10 * Math.sin(t * .8));
+            p.ink(Ramp.GOLD, 1, ease((t - 11) / 9)).seed(3);
+            p.plane(Sink.LIGHT, Cell.SEAL_EYE, 0, eye, p.right.scale(size), p.up.scale(size * Math.min(1, .15 + t / 5)));
+            p.ink(Ramp.LEAFY, 1, ease((t - 3) / 12)).seed(5);
+            p.ring(eye, p.right, p.up, size * (.9 + 1.4 * out(t / 13)), .13 * (1 - t / 20));
+            p.ink(Ramp.SPARK);
+            p.sparks(eye, inside ? p.look : UP, 3, 18, inside ? 1.1 : 1.9, t, 15, .016, 41);
+        }
+        p.ink(Ramp.LEAFY).place(Math.max(light, .6));
+        if (!inside || t < 24) for (int i = 0; i < 7; i++) {
+            double c = (t * .024 + i / 7.0) % 1;
+            p.board(Sink.SMOKE, Cell.LEAF, (int) (t * .4 + i) & 7, feet.add(polar(i * 2.4 + t * .07, 1.35 - .35 * c, c * 2.5)), .10 * close * open * Math.sin(Math.PI * c), 0);
+        }
+        if (!inside) {
+            Vec3 eye = feet.add(0, 2.42 + .05 * Math.sin(t * .12), 0);
+            p.ink(Ramp.GOLD, .9 * calm * close).seed(9);
+            p.board(Cell.SEAL_EYE, 0, eye, .26, 0);
+        }
+    }
 }

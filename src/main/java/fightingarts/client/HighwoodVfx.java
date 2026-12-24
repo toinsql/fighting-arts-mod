@@ -75,6 +75,9 @@ final class HighwoodVfx {
             if (s == null || s.style() != StyleId.HIGHWOOD || p.eye.distanceToSqr(player.position()) > 72 * 72) continue;
             Vec3 feet = player.getPosition(partial);
             double t = (p.now - s.phaseStart()) / 20, light = FxStage.light(feet);
+            var k = HighwoodClient.state(player);
+            if (k != null && k.mark() > p.now && s.phase().equals("ACTIVE"))
+                HighwoodFx.watch(p, feet, 600 - (k.mark() - p.now), k.mark() - p.now, player == MC.player && SkillEffects.firstPerson(), light);
             if (s.phase().equals(StyleService.AWAKENING)) awakening(p, player, feet, t, light);
             else if (s.phase().equals("DRAWING") || s.phase().equals("UPGRADING")) {
                 double age = t - Highwood.seconds(s.phase(), s.mode());

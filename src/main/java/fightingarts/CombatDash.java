@@ -53,7 +53,7 @@ public final class CombatDash {
         StyleState style = StyleService.current(player);
         long now = player.level().getGameTime();
         return style != null && StyleService.canActIgnoringDash(player, style.style())
-                && !StyleService.isAttackLocked(style.phase(), style.combo(), now - style.comboStart())
+                && !StyleService.isDashLocked(style.phase(), style.combo(), now - style.comboStart())
                 && !StyleService.specialMovement(player) && !StyleDefense.guarding(player) && !StyleDefense.disarmed(player)
                 && !CombatConsumables.using(player) && !player.isUsingItem()
                 && !SantoryuSkills.busy(player) && !SantoryuSkills.visionActive(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player)
