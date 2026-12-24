@@ -74,6 +74,7 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 | [NextStyleCheck](../../tools/testing/NextStyleCheck.java) | Técnica de fixture montada sobre o kit Akker. Mede aceite, custo, preparação, recuperação, alvo válido, parede, alcance, lado, cancelamento e morte. `-MutationProof` injeta duas falhas e verifica as assertivas correspondentes. |
 | [DeathMessageCheck](../../tools/testing/DeathMessageCheck.java) | Chaves de mensagens dos estilos, vítima, atacante, wrapper de arma e tratamento de vítimas que não são jogadores. |
 | [SlideCheck](../../tools/testing/SlideCheck.java) | Terreno cedido no bloqueio leve e pesado, parry que empurra só o atacante, resistência a knockback, três golpes do combo com o alvo ao alcance até o último, freada que perde velocidade até parar e momento em que o dash corta a recuperação. Mede a posição no servidor a cada tick. |
+| [HitAreaCheck](../../tools/testing/HitAreaCheck.java) | Quem cada golpe básico alcança: à frente, a 60° de cada lado, atrás e longe, com uma parede no meio, com um lobo domado ao lado e com o alvo dentro de capim alto, por clique real. Confere um acerto por alvo, dano igual para todos e a ordem do arco, da mão que bate para o outro lado. |
 | [CombatFeedbackCheck](../../tools/testing/CombatFeedbackCheck.java) | [Fotogramas, resposta de combate e opções de ensaio](#fotogramas-e-resposta-de-combate). |
 
 ## Matriz de reprodução

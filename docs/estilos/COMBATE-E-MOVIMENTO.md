@@ -13,7 +13,25 @@ Os números abaixo são referência do Santoryu. Ao copiar uma receita, separe p
 
 **Gatilho e recuperação.** O cliente intercepta ataque no vazio/bloco ou deixa a interação com a entidade chegar pela ação vanilla. [StyleService](../../src/main/java/fightingarts/StyleService.java) em `attackEvent`, `attack`, `isAttackLocked` e `styleAttackDamage` escolhe 1 (direita), 2 (esquerda), 3 (duas mãos). Janela de encadeamento de 40 ticks após o primeiro e 30 após o segundo. Os bloqueios são 10, 10 e 20 ticks, e o próximo golpe depois do terceiro volta ao primeiro. A janela e o tempo visível do clipe são independentes. O dano direto usa as armas selecionadas nos atributos e o pipeline vanilla. O terceiro usa as duas mãos em qualquer modo.
 
-**Acerto de arco.** `SantoryuSkills.normalSweep/sweepTick` agenda uma varredura com o combo e exclui o alvo primário. [SwordSweepGeometry.blade](../../src/main/java/fightingarts/SwordSweepGeometry.java) lê clipe e rig, compõe o localizador e fornece base e ponta em mundo. Em cada um dos ticks 1 a 5, seis subpassos interpolam cinco pontos da lâmina. O caminho amplia a busca, recorta a caixa do alvo e verifica linha de visão. A lista da execução deduplica por UUID, inclusive se várias amostras cruzarem a entidade. Isso permite acertar lateralmente sem mirar no centro. Guarda, outra skill ou fase fora de `ACTIVE` cancelam a varredura. Para luvas ou outro comprimento de lâmina substitua os pontos e calibre os intervalos. Comece com dois alvos laterais e um atrás de parede.
+**Acerto em área.** [BasicArea](../../src/main/java/fightingarts/BasicArea.java) guarda o espaço que cada golpe básico cobre à frente do jogador, com alcance, abertura para os lados e abertura vertical. A faixa segue a mira para cima e para baixo. Cada alvo dentro dela leva o dano inteiro do golpe, uma vez.
+
+| Golpe | Alcance | Abertura para cada lado | De onde vem |
+| --- | --- | --- | --- |
+| Espada direita (1) | 3 | 75° | Direita para a esquerda, em 3 ticks |
+| Espada esquerda (2) | 3 | 75° | Esquerda para a direita, em 3 ticks |
+| Duas espadas (3) | 3,4 | 85° | Dos dois lados para o meio |
+| Enxada de lado (1) | 3,2 | 90° | Direita para a esquerda, em 2 ticks |
+| Enxada de cima (2) | 3,6 | 32° | À frente, de uma vez |
+| Punhos do Kung Fu | 3 | 24° | À frente, de uma vez |
+| Chutes do Kung Fu | 3 | 62° | À frente, de uma vez |
+
+Quem está na mira leva primeiro. Só bloco com colisão para o golpe, então capim, samambaia, plantação e flor deixam passar. A montaria do próprio jogador nunca leva o golpe. Os bichos domados por ele e os suportes de armadura só levam quando estão na mira. A Matéria acerta quem está na rota das lâminas arremessadas e o Highwood, quem a flecha encontra.
+
+**Lâmina do Santoryu.** `SantoryuSkills.normalSweep/sweepTick` agenda o golpe com o combo e exclui o alvo primário, que já levou o ataque vanilla. Além da área, a varredura testa a própria lâmina. [SwordSweepGeometry.blade](../../src/main/java/fightingarts/SwordSweepGeometry.java) lê clipe e rig, compõe o localizador e fornece base e ponta em mundo. Em cada um dos ticks 1 a 5, seis subpassos interpolam cinco pontos da lâmina. A lista da execução deduplica por UUID, inclusive se várias amostras cruzarem a entidade. Guarda, outra skill ou fase fora de `ACTIVE` cancelam a varredura.
+
+**Alvo dentro de planta.** O jogo mira no contorno da planta antes de mirar no mob que está nela. [PlantAim](../../src/main/java/fightingarts/client/PlantAim.java) refaz essa mira no clique do Santoryu e ignora bloco sem colisão, dentro do alcance vanilla. Os outros estilos escolhem o alvo no servidor, que já ignora plantas.
+
+**Lado do corte.** [SwingFx](../../src/main/java/fightingarts/client/SwingFx.java) desenha o rastro do golpe. O corte nasce alto no lado da mão que bate e termina baixo no lado oposto, como a ponta da lâmina em `fa_hit_combo1` a `3`. Ao trocar um clipe, confira o lado do rastro e a coluna "De onde vem".
 
 **Queda normal.** `updateFallingAttack` acompanha topo, velocidade e chão por baixo. A preparação exige descida, mira para baixo (pitch mínimo 5°), diferença possível de pelo menos 3 blocos e uso único por queda, com até 2 ticks de graça no pouso. Voo, elytra, água, lava, montaria, escalada ou proteção do leap limpam o preparo. A pose usa `attack_falling` e loop. `attack` registra `fallingHitStart` ao usar a queda normal já preparada, inclusive num pedido vazio. O dano calcula duas espadas no simples ou três nos demais. Só o contato confirmado em `confirmHit`/`finishFallingDash` inicia avanço horizontal com Y preservado e deduplicação da varredura. O avanço secundário usa 25% do impacto primário. O clique durante o leap usa a regra própria abaixo, com promoção de pose no acerto. Reproduza as duas quedas para distinguir as regras.
 

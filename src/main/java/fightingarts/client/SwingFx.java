@@ -23,16 +23,16 @@ final class SwingFx {
         if (now.style() == StyleId.SANTORYU) {
             var ink = awakened ? Ramp.STORM : Ramp.WIND;
             switch (now.combo()) {
-                case 1 -> cut(player, 1.6, ink, .62, 2.4, true, seed);
-                case 2 -> cut(player, 1.6, ink, .62, 2.4, false, seed);
+                case 1 -> cut(player, 1.6, ink, .62, 2.15, true, seed);
+                case 2 -> cut(player, 1.6, ink, .62, 2.15, false, seed);
                 default -> {
-                    cut(player, 2.4, ink, .95, 2.65, true, seed);
-                    cut(player, 2.9, Ramp.LIME, .95, 2.65, false, seed + 3);
+                    cut(player, 2.4, ink, .95, 2.35, true, seed);
+                    cut(player, 2.9, Ramp.LIME, .95, 2.35, false, seed + 3);
                 }
             }
         } else if (now.style() == StyleId.ENXADA) {
-            if (now.combo() == 1) cut(player, 2.0, Ramp.RUST, .16, 2.8, true, seed);
-            else cut(player, .8, awakened ? Ramp.BLOOD : Ramp.RUST, 1.42, 2.6, false, seed);
+            if (now.combo() == 1) cut(player, 2.0, Ramp.RUST, .16, 2.5, true, seed);
+            else cut(player, .8, awakened ? Ramp.BLOOD : Ramp.RUST, 1.42, 2.4, false, seed);
         }
     }
 
@@ -52,11 +52,12 @@ final class SwingFx {
             if (own) high = across.cross(ahead);
             Vec3 x = across.scale((right ? 1 : -1) * Math.cos(tilt)).add(high.scale(Math.sin(tilt)));
             Vec3 o = player.getPosition(p.partial()).add(0, own ? .98 : 1.12, 0).add(flat.scale(own ? .35 : .10));
-            double k = t / LIFE;
+            // Up close, a longer cut would pass behind the target.
+            double r = own ? reach - .3 : reach, k = t / LIFE;
             p.ink(ink).seed(seed);
-            p.slash(o, x, ahead, reach, -.25, Math.PI + .1, own ? .46 : .30, k);
+            p.slash(o, x, ahead, r, -.25, Math.PI + .1, own ? .46 : .30, k);
             p.ink(Ramp.WHITE).seed(seed + 5);
-            p.slash(o, x, ahead, reach * 1.02, -.15, Math.PI, .045, k * 1.14);
+            p.slash(o, x, ahead, r * 1.02, -.15, Math.PI, .045, k * 1.14);
         });
     }
 }
