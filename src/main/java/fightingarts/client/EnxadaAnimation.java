@@ -70,7 +70,7 @@ final class EnxadaAnimation {
         else channel.put(effect.subject(), effect);
     }
 
-    static EnxadaNetwork.Animation action(Entity actor) {
+    static EnxadaNetwork.Animation action(net.minecraft.world.entity.Entity actor) {
         var cue = ACTIONS.get(actor.getId());
         return cue == null || actor.level().getGameTime() - cue.start() > cue.duration() ? null : EnxadaNetwork.Animation.values()[cue.data()];
     }

@@ -318,7 +318,10 @@ final class CombatHud {
         g.setColor(1, 1, 1, 1);
         if (filling) arc(g, x, y, 20, 2, tool.fill, skin.light, 1);
         for (int i = 0; i < tool.pipCount; i++) pip(g, x - 1 + i * 5, y - 7, (tool.pips >> i & 1) != 0, (tool.pips >> i & 1) != 0 ? skin.light : 0xff6b6b78);
-        if (tool.count >= 0) text(g, Integer.toString(tool.count), x + 17, y - 2, skin.glare, skin.dark);
+        if (tool.count >= 0) {
+            String count = Integer.toString(tool.count);
+            text(g, count, x + 21 - MC.font.width(count) / 2f, y - 3, skin.glare, skin.dark);
+        }
         if (!tool.key.isEmpty()) plate(g, tool.key, x + 10, y + 16, tool.bright ? skin.glare : 0xffa9a9b4, skin.dark);
         g.pose().popPose();
     }

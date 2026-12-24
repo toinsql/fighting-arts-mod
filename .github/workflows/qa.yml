@@ -22,7 +22,7 @@ jobs:
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; }
+          pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; echo; }
           { echo build; pick shots | sed 's/^/shots:/'; pick fixtures | sed 's/^/fixture:/'; } | grep -v ':$' \
             | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   qa:
