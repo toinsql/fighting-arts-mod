@@ -42,7 +42,7 @@ O fluxo [qa.yml](../../.github/workflows/qa.yml) compila, abre o jogo num servid
 
 Cada resultado vai para um ramo próprio com `ci/` no começo do nome, e o JAR fica em `ci/build`. O código de `src/qa` não entra no JAR. O servidor desenha por software, então ele serve para conferir imagem e regra e não mede desempenho.
 
-Nesse servidor, quatro fixtures já falhavam no mod de antes desta mudança (`4a4d9c9`): `VisualCheck` no stun da Fenda, `MatterCheck` no salto de três blocos e no recuo da lâmina desperta, `DefenseCheck` no parry de criatura e `WaterSightCheck` no mergulho. Compare com esse resultado antes de tratar a falha como regressão.
+Nesse servidor, quatro fixtures já falhavam no mod de antes desta mudança (`4a4d9c9`): `VisualCheck` no stun da Fenda, `MatterCheck` no salto de três blocos e no recuo da lâmina desperta, `DefenseCheck` no parry de criatura e `WaterSightCheck` no mergulho. As fixtures que contam ticks também oscilam quando o servidor engasga. O log traz os quadros por segundo e o quadro mais lento a cada 3 s, então repita a rodada antes de tratar a falha como regressão.
 
 ## Níveis de evidência
 
