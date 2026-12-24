@@ -23,7 +23,7 @@ Os números abaixo são referência do Santoryu. Ao copiar uma receita, separe p
 | Enxada de lado (1) | 3,2 | 90° | Direita para a esquerda, em 2 ticks |
 | Enxada de cima (2) | 3,6 | 32° | À frente, de uma vez |
 | Punhos do Kung Fu | 3 | 24° | À frente, de uma vez |
-| Chutes do Kung Fu | 3 | 62° | À frente, de uma vez |
+| Chutes do Kung Fu, também agachado e em queda | 3 | 62° | À frente, de uma vez |
 
 Quem está na mira leva primeiro. Só bloco com colisão para o golpe, então capim, samambaia, plantação e flor deixam passar. A montaria do próprio jogador nunca leva o golpe. Os bichos domados por ele e os suportes de armadura só levam quando estão na mira. A Matéria acerta quem está na rota das lâminas arremessadas e o Highwood, quem a flecha encontra.
 
