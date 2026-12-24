@@ -174,8 +174,8 @@ public final class HighwoodFlight {
         this.p=p; this.path=path; this.mask=mask; this.full=full; this.kind=kind; pierce=path.pierce;
         arrow=((ArrowItem)ammo.getItem()).createArrow(p.level(),ammo,p,bow.isEmpty()?null:bow.copy());
         critical=crit;
-        // Keep the critical damage roll. Magic trails replace the brown vanilla sparks.
-        arrow.setCritArrow(crit && mask==0);
+        // The critical roll is in the damage below. Every arrow has its own trail, so the brown vanilla sparks stay out.
+        arrow.setCritArrow(false);
         if(free) arrow.pickup=AbstractArrow.Pickup.CREATIVE_ONLY;
         arrow.setPos(path.pos);
         arrow.shoot(path.velocity.x,path.velocity.y,path.velocity.z,(float)path.velocity.length(),0);
