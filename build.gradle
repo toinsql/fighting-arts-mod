@@ -8,6 +8,15 @@ group = 'dev.fightingarts'
 base { archivesName = 'fighting-arts' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Development only: takes pictures of the running game and starts the fixtures of tools/testing. Never packed in the jar.
+sourceSets {
+    qa {
+        java.srcDir 'tools/testing'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
 neoForge {
     version = project.neo_version
     runs {
@@ -19,11 +28,44 @@ neoForge {
             programArgument 'Dev2'
         }
         server { server(); programArgument '--nogui' }
+        qa {
+            client()
+            gameDirectory = project.file('run/qa')
+            systemProperty 'fa.qa.scenes', providers.gradleProperty('scenes').getOrElse('')
+            systemProperty 'fa.qa.fixture', providers.gradleProperty('fixture').getOrElse('')
+            systemProperty 'fa.qa.scale', providers.gradleProperty('scale').getOrElse('0')
+            programArguments.addAll('--username', 'Toin', '--width', providers.gradleProperty('w').getOrElse('1280'),
+                    '--height', providers.gradleProperty('h').getOrElse('720'))
+            jvmArgument '-Xmx4G'
+        }
     }
-    mods { fightingarts { sourceSet(sourceSets.main) } }
+    mods {
+        fightingarts {
+            sourceSet(sourceSets.main)
+            if (gradle.startParameter.taskNames.any { it.endsWith('runQa') }) sourceSet(sourceSets.qa)
+        }
+    }
 }
 
 // Only local development clients register the setup commands.
 tasks.named('jar') { exclude 'fightingarts/DebugCommands*.class' }
 
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '400'
+}
+
+// Prints the signatures of a few game classes, to check calls against the real 1.21.1 names.
+tasks.register('apiDump') {
+    def cp = sourceSets.main.compileClasspath
+    inputs.files(cp)
+    doLast {
+        def names = file('ci/api-classes.txt').readLines().findAll { it && !it.startsWith('#') }
+        def out = file('build/api.txt'); out.parentFile.mkdirs(); out.text = ''
+        names.each { n ->
+            def p = new ProcessBuilder('javap', '-protected', '-cp', cp.asPath, n).redirectErrorStream(true).start()
+            out << p.inputStream.text + '\n'
+            p.waitFor()
+        }
+    }
+}

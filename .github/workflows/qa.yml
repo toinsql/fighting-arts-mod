@@ -1,0 +1,76 @@
+# Builds the mod and, when the commit message asks for it, plays it on a virtual screen and takes pictures.
+#   [shots:santoryu,combat]   one job per name, scenes that start with that name
+#   [fixtures:KungFuCheck]    the fixtures of tools/testing
+#   [api]                     signatures of the classes in ci/api-classes.txt
+# The results go to branches named ci/<job>.
+name: qa
+on:
+  push:
+    branches: [repaginada, 'repaginada-*']
+permissions:
+  contents: write
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - id: plan
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; }
+          { echo build; pick shots | sed 's/^/shots:/'; pick fixtures | sed 's/^/fixture:/'; } | grep -v ':$' \
+            | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+  qa:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Build
+        run: |
+          mkdir -p out
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew :build :qaClasses --console=plain --stacktrace 2>&1 | tee out/build.log
+      - name: Signatures
+        if: ${{ matrix.job == 'build' && contains(github.event.head_commit.message, '[api]') }}
+        run: ./gradlew :apiDump && cp build/api.txt out/
+      - name: Play
+        if: ${{ matrix.job != 'build' }}
+        env:
+          JOB: ${{ matrix.job }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
+          kind=${JOB%%:*} what=${JOB#*:}
+          if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
+          mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
+          timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runQa $args --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+          cp -r run/qa/crash-reports out/ 2>/dev/null || true
+          mkdir -p out/screenshots && cp run/qa/screenshots/*.png out/screenshots/ 2>/dev/null || true
+          find out/screenshots -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 70-95 --speed 6 || true
+          grep -E 'QA\]|FA-|FAIL|PASS|Exception|Caused by|^\s+at fightingarts' out/run.log | tail -120 || true
+      - name: Hand the results over
+        if: ${{ !cancelled() }}
+        env:
+          JOB: ${{ matrix.job }}
+        run: |
+          cp build/libs/*.jar out/ 2>/dev/null || true
+          name=$(printf '%s' "$JOB" | tr ':;' '--')
+          cd out && git init -q && git checkout -q -b out
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/$name"
