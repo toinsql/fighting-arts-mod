@@ -75,6 +75,15 @@ abstract class PlayerAttackMixin {
         else StyleWeaponEffects.postAttack(level, kit.get(), target, source);
     }
 
+    /** The blow of a style already shows its damage as a number, so the dark hearts would only cover the target. */
+    @WrapOperation(method = "attack", require = 0, at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/server/level/ServerLevel;sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I"))
+    private int fightingarts$noHearts(ServerLevel level, net.minecraft.core.particles.ParticleOptions type, double x, double y, double z,
+                                      int count, double dx, double dy, double dz, double speed, Operation<Integer> original,
+                                      @Share("styleWeapons") LocalRef<List<ItemStack>> kit) {
+        return kit.get() == null ? original.call(level, type, x, y, z, count, dx, dy, dz, speed) : 0;
+    }
+
     @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D", ordinal = 0))
     private double fightingarts$useStyleSwordDamage(double vanillaDamage, Entity target) {
