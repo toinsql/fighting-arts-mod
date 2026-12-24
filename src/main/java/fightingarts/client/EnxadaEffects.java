@@ -172,6 +172,8 @@ public final class EnxadaEffects {
                     FxStage.play(at, life, (p, t) -> EnxadaFx.crawl(p, at, to, light, t, Math.clamp((life - t) / 10, 0, 1), seed));
                     return;
                 }
+                Vec3 ground = floor(at, .6, 3);
+                if (ground != null) FxStage.play(ground, 40, (p, t) -> EnxadaFx.uproot(p, ground, light, t, 40, seed));
                 FxStage.play(at, life, (p, t) -> {
                     if (level.getEntity(effect.subject()) instanceof LivingEntity victim && victim.isAlive())
                         EnxadaFx.coil(p, victim.getPosition(SkillEffects.partial()), victim.getBbWidth(), victim.getBbHeight(),

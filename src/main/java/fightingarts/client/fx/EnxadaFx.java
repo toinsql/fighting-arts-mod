@@ -150,6 +150,37 @@ public final class EnxadaFx {
         }
     }
 
+    /** Skill 5 when it reaches the target: the vines burst out of the floor and tear it open under the throw. */
+    public static void uproot(Pen p, Vec3 floor, double light, double t, double life, long seed) {
+        double up = out(t / 5) * (1 - ease(span(t, life - 16, life - 2))), fade = span(t, life - 12, life);
+        p.ink(Ramp.BARK, 1, fade).seed(seed + 2);
+        p.floor(Cell.CRACK_1, 0, floor, 2.1 * out(t / 4), seed % 5);
+        if (t < 11) {
+            p.ink(Ramp.MOSS, 1, ease(t / 11)).seed(seed + 5);
+            p.ring(floor.add(0, .08, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), .5 + 2.3 * out(t / 10), .30 * (1 - t / 12));
+        }
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.TAU / 8 + .4 * chance(seed, i), h = (i % 2 == 0 ? 2.5 : 1.5) * (.8 + .4 * chance(seed, i + 8)) * up, lean = i % 2 == 0 ? .34 : .95;
+            if (h < .05) continue;
+            Vec3 o = floor.add(polar(a, .30, -.10));
+            double sway = .10 * Math.sin(t * .22 + i);
+            DoubleFunction<Vec3> vine = u -> o.add(polar(a + sway * u + .8 * u * u, lean * Math.sin(u * 2.3) * Math.min(1, up * 1.2), h * Math.sin(u * 1.85)));
+            p.ink(i % 2 == 0 ? Ramp.MOSS : Ramp.BARK, 1, fade).place(Math.max(light, .45)).seed(seed + i);
+            p.root(vine, u -> .13 * (1.04 - u), 10);
+            for (int j = 1; j < 4; j++) {
+                Vec3 q = vine.apply(j / 4.0);
+                p.ink(Ramp.MOSS, 1, fade).place(Math.max(light, .45));
+                p.board(Sink.SMOKE, Cell.LEAF, (int) Math.floorMod(seed + j * 3 + i, 8L), q.add(polar(a + j, .12, .04)), .17 * up, j + i);
+            }
+        }
+        p.ink(Ramp.BARK).place(light);
+        CombatFx.bits(p, Sink.SMOKE, Cell.ROCK, floor.add(0, .1, 0), UP, .75, 24, 4.4, t, 22, .12, 1.0, seed);
+        p.ink(Ramp.MOSS).place(light);
+        CombatFx.bits(p, Sink.SMOKE, Cell.LEAF, floor.add(0, .3, 0), UP, .9, 16, 3.4, t, 26, .11, .55, seed + 3);
+        p.ink(Ramp.DUSTY).place(light);
+        p.dust(floor, 1.5, 11, .46, t / 19, seed);
+    }
+
     /** Skill 5 on the target, and the briars of the awakened third skill: coils with thorns that climb the body. */
     public static void coil(Pen p, Vec3 feet, double width, double height, boolean thorns, double light, double t, double fade, long seed) {
         double grow = out(t / 9), r = width * .5 + .17, squeeze = .05 * Math.sin(t * .35);
