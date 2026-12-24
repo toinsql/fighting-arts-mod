@@ -9,10 +9,13 @@ import net.minecraft.world.phys.Vec3;
 
 final class EnxadaSmoke {
     private static final ResourceLocation SOLID = EnxadaClient.texture("white");
-    private static final ResourceLocation CLOUDS = ResourceLocation.fromNamespaceAndPath(
-            "fightingarts", "textures/enxada/awakening_clouds.png");
     private static final int RINGS = 26;
     private static final int SIDES = 88;
+
+    /** The soft outside of the fogs seen in this frame. The effect stage draws it after the world. */
+    static final java.util.List<Plume> PLUMES = new java.util.ArrayList<>();
+
+    record Plume(Vec3 at, double size, double opacity, boolean dark, int kind) {}
 
     private EnxadaSmoke() {}
 
@@ -41,7 +44,7 @@ final class EnxadaSmoke {
             return center.add(Math.cos(angle) * width, (height * 17 - 6) * growth, Math.sin(angle) * width);
         }
 
-        void render(PoseStack pose, MultiBufferSource buffers, Vec3 eye, Vec3 right, Vec3 up, long seed) {
+        void render(PoseStack pose, MultiBufferSource buffers, Vec3 eye, long seed) {
             // Seal both the roof and underside. The soft plumes are decoration and never provide the occlusion.
             var core = buffers.getBuffer(RenderType.entityCutoutNoCull(SOLID));
             Vec3[][] rings = new Vec3[RINGS + 1][SIDES];
@@ -69,7 +72,6 @@ final class EnxadaSmoke {
                     EnxadaMesh.vertex(pose, core, rings[row + 1][i], 0, 0, 1, tints[row + 1][i]);
                 }
             }
-            var plumes = EnxadaMesh.layer(buffers, CLOUDS);
             var random = RandomSource.create(seed);
             for (int row = 0; row < 5; row++) {
                 int count = 46 - row * 6;
@@ -85,13 +87,7 @@ final class EnxadaSmoke {
                     if (distance < .6) continue;
                     float opacity = (float)(Math.min(1, growth * 2.5)
                             * (.76 + .14 * Math.sin(time * .066 + wave)) * Math.clamp((distance - .55) / 1.45, 0, 1));
-                    Vec3 horizontal = right.scale(size), vertical = up.scale(size * .82);
-                    float u = (frame % 2) * .5f, v = (frame / 2) * .5f;
-                    int tint = row < 2 ? 0x59754c : row < 4 ? 0x678259 : 0x738b64;
-                    EnxadaMesh.vertex(pose, plumes, point.subtract(horizontal).subtract(vertical), u, v + .5f, opacity, tint);
-                    EnxadaMesh.vertex(pose, plumes, point.add(horizontal).subtract(vertical), u + .5f, v + .5f, opacity, tint);
-                    EnxadaMesh.vertex(pose, plumes, point.add(horizontal).add(vertical), u + .5f, v, opacity, tint);
-                    EnxadaMesh.vertex(pose, plumes, point.subtract(horizontal).add(vertical), u, v, opacity, tint);
+                    PLUMES.add(new Plume(point, size * .62, opacity, row < 2, frame + i * 4));
                 }
             }
         }

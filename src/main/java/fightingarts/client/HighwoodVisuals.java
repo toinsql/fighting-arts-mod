@@ -14,8 +14,6 @@ final class HighwoodVisuals {
     private static final Vec3 UP=new Vec3(0,1,0);
     static void render(PoseStack pose,MultiBufferSource.BufferSource buffers,Camera camera,double now,float partial,org.joml.Matrix4f projection,org.joml.Matrix4f view) {
         if(states.isEmpty() && pulses.isEmpty() && ropes.isEmpty()) return;
-        record Preview(SkillMesh.Knot[] ribbon,int tint) {}
-        var previews=new java.util.ArrayList<Preview>();
         var model=new HighwoodModel(pose,buffers,-1);
         var k=state(MC.player);
         if(equipped() && k!=null && k.ammo()>0 && k.nocked() && (zoom || k.action()==DRAW)) {
@@ -28,7 +26,7 @@ final class HighwoodVisuals {
             var target=k.mark()>now?HighwoodFlight.aim(MC.player,partial):null;
             for(int i=0;i<count;i++) {
                 var path=HighwoodFlight.launch(MC.player,k.action()==DRAW?max(4,now-k.start()):16,i,count,k.bounce()?(full?12:3):0,target,partial);
-                int color=color(mask[i]);
+                var touches=new java.util.ArrayList<HighwoodVfx.Touch>();
                 var points=new java.util.ArrayList<Vec3>();
                 if(origin==null) origin=world==null?path.pos:HighwoodModel.previewStart(path.pos,camera.getPosition(),world,now);
                 points.add(origin);
@@ -36,22 +34,10 @@ final class HighwoodVisuals {
                     points.add(leg.to());
                     if(leg.wall()!=null) {
                         var normal=Vec3.atLowerCornerOf(leg.wall().getDirection().getNormal());
-                        ring(model,leg.to().add(normal.scale(.045)),normal,leg.rebound()?.38:.22,.044,color);
+                        touches.add(new HighwoodVfx.Touch(leg.to().add(normal.scale(.045)),normal,leg.rebound()));
                     }
                 }
-                var ribbon=new SkillMesh.Knot[points.size()];
-                Vec3 last=Vec3.ZERO;
-                for(int n=0;n<points.size();n++) {
-                    var v=points.get(n);
-                    var tangent=points.get(min(points.size()-1,n+1)).subtract(points.get(max(0,n-1)));
-                    Vec3 side=SkillMesh.facingSide(tangent,v.subtract(camera.getPosition()));
-                    if(side.dot(last)<0) side=side.scale(-1);
-                    last=side;
-                    double d=v.distanceTo(camera.getPosition());
-                    ribbon[n]=new SkillMesh.Knot(v,side.scale(min(.28,.009+d*.0051)),0,.93f);
-                }
-                // Batch these separately: BufferSource changes builders on a layer switch.
-                previews.add(new Preview(ribbon,color));
+                HighwoodVfx.PREVIEWS.add(new HighwoodVfx.Preview(points,touches,mask[i]));
             }
         }
         for(var f:ropes.values()) {
@@ -107,9 +93,6 @@ final class HighwoodVisuals {
             }
         }
         buffers.endBatch(HighwoodModel.LAYER);
-        for(var preview:previews) SkillMesh.aimRibbon(pose,buffers,preview.ribbon(),SkillMesh.SLASH_WAKE,preview.tint());
-        if(!previews.isEmpty()) buffers.endBatch(SkillMesh.layer(SkillMesh.SLASH_WAKE));
-        new HighwoodVfx(pose,buffers,camera,now).draw();
         for(var f:pulses) if(f.kind()==Effect.DEBRIS) {
             double t=(now-f.start())/f.duration();
             if(t<0 || t>=1) continue;
@@ -130,14 +113,5 @@ final class HighwoodVisuals {
     static Vec3 ground(Vec3 point) {
         var hit=MC.level.clip(new ClipContext(point.add(0,3,0),point.add(0,-5,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,MC.player));
         return hit.getType()==HitResult.Type.MISS?point:hit.getLocation();
-    }
-    static int color(int mask) { return mask==0?0xffedb3:COLORS[Integer.numberOfTrailingZeros(mask)]; }
-    static void ring(HighwoodModel m,Vec3 o,Vec3 normal,double r,double width,int color) {
-        Vec3 x=SkillMesh.facingSide(normal,UP),z=normal.cross(x);
-        Vec3 prev=o.add(x.scale(r));
-        for(int i=1;i<=32;i++) {
-            Vec3 v=o.add(x.scale(cos(i*PI/16)*r)).add(z.scale(sin(i*PI/16)*r));
-            m.bar(prev,v,width,color); prev=v;
-        }
     }
 }

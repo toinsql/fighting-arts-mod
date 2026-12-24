@@ -46,7 +46,6 @@ public final class CombatFeedbackClient {
         events.addListener(CombatFeedbackClient::hud);
         events.addListener(CombatFeedbackClient::camera);
         events.addListener(CombatFeedbackClient::fov);
-        events.addListener(CombatContactWorld::render);
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -123,7 +122,7 @@ public final class CombatFeedbackClient {
         boolean deflectedAttack = victim && cue.pvp() && (kind == Kind.BLOCK || kind == Kind.PARRY);
         if ((own && kind != Kind.DASH_START) || deflectedAttack) marker = pulse;
         boolean vendavalAlreadyShakes = own && kind == Kind.HEAVY && SkillHud.local() != null && SkillHud.local().skill() == 3;
-        if (victim && cue.pvp() && CombatHitFlame.isHit(kind)) {
+        if (victim && cue.pvp() && CombatContactWorld.isHit(kind)) {
             // A real incoming hit gets its own response even during local attack or dash feedback.
             if (incoming == null || incoming.age() > .10 || priority(kind) >= priority(incoming.cue.kind())) {
                 incoming = pulse;
@@ -166,7 +165,7 @@ public final class CombatFeedbackClient {
             case KUNGFU -> ParticleTypes.SPLASH;
             case MATERIA -> ParticleTypes.END_ROD;
         };
-        int count = CombatHitFlame.isHit(cue.kind()) ? 0 : cue.kind() == Kind.PERIODIC ? 1 : priority(cue.kind()) >= 3 ? 9 : 5;
+        int count = CombatContactWorld.isHit(cue.kind()) ? 0 : cue.kind() == Kind.PERIODIC ? 1 : priority(cue.kind()) >= 3 ? 9 : 5;
         Vec3 side = cue.direction().cross(new Vec3(0, 1, 0)).normalize();
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         Vec3 up = cue.direction().cross(side).normalize();
@@ -193,7 +192,7 @@ public final class CombatFeedbackClient {
             case KUNGFU -> SoundEvents.PLAYER_ATTACK_STRONG;
             case MATERIA -> SoundEvents.AMETHYST_BLOCK_HIT;
         };
-        float strength = cue.pvp() && participant ? CombatHitFlame.strength(cue) : 0;
+        float strength = cue.pvp() && participant ? CombatContactWorld.strength(cue) : 0;
         world.playLocalSound(point.x, point.y, point.z, sound, SoundSource.PLAYERS,
                 cue.kind() == Kind.COUNTER ? .62f : .32f + .16f * strength,
                 .90f + (cue.sequence() % 5) * .045f - .12f * strength, false);
@@ -264,7 +263,7 @@ public final class CombatFeedbackClient {
 
     private static double envelope() {
         if (!allowed() || motion == null) return 0;
-        double duration = motion == incoming ? .18 + .05 * CombatHitFlame.strength(motion.cue)
+        double duration = motion == incoming ? .18 + .05 * CombatContactWorld.strength(motion.cue)
                 : priority(motion.cue.kind()) >= 2 ? .25 : .14;
         double age = motion.age();
         if (age >= duration) return 0;
@@ -283,7 +282,7 @@ public final class CombatFeedbackClient {
     private static void fov(ViewportEvent.ComputeFov event) {
         double amount = envelope();
         if (amount == 0 || !event.usedConfiguredFov()) return;
-        double degrees = motion == incoming ? 1.1 + 1.2 * CombatHitFlame.strength(motion.cue)
+        double degrees = motion == incoming ? 1.1 + 1.2 * CombatContactWorld.strength(motion.cue)
                 : motion.cue.kind() == Kind.DASH_START ? 5.5 : priority(motion.cue.kind()) >= 2 ? -3.2 : -.9;
         event.setFOV(event.getFOV() + degrees * amount * MC.options.fovEffectScale().get());
     }
@@ -341,7 +340,7 @@ public final class CombatFeedbackClient {
         Vec3 forward = Vec3.directionFromRotation(0, yaw);
         Vec3 right = new Vec3(-forward.z, 0, forward.x);
         float angle = (float)Math.atan2(toward.dot(right), toward.dot(forward));
-        float strength = CombatHitFlame.strength(incoming.cue);
+        float strength = CombatContactWorld.strength(incoming.cue);
         double time = incoming.age() / .30;
         int alpha = (int)((160 + 80 * strength) * Math.pow(1 - time, 1.45));
         int radius = 23 + (int)(time * 4);

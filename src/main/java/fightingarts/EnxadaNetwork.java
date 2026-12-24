@@ -19,7 +19,7 @@ public final class EnxadaNetwork {
     public static final int FOG_VIEW_DISTANCE = 80;
     public enum Visual {
         BLOOM, BLOOD, SLASH, WAVE, FURROW, ROOT, THORNS, HOLE, FOG, CROW, SMOKE, BURIED, GRABBED, SLIDING, PARRY,
-        ANIMATION, SLIDE_FLIGHT, FOG_END, AWAKENING
+        ANIMATION, SLIDE_FLIGHT, FOG_END, AWAKENING, CHOP
     }
     public enum Animation {
         CHARGE, SLIDE, HIT_ONE, HIT_TWO, CHOP_PREPARE, CHOP_HIT, CHOP_FAST_PREPARE, CHOP_FAST_HIT,

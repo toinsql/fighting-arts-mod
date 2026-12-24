@@ -6,7 +6,7 @@ import static fightingarts.client.fx.Pen.*;
 
 /** Contact, guard, parry, dash and slide. Times are in ticks. */
 public final class CombatFx {
-    public static final double HIT = 11, GUARD = 14, PARRY = 18, DASH = 12, SKID = 26;
+    public static final double HIT = 11, GUARD = 14, PARRY = 18, DASH = 12, SKID = 26, LANDING = 26, COUNTER = 16;
 
     private CombatFx() {}
 

@@ -36,6 +36,7 @@ public final class KungFuClient {
             if(f.duration()>20) effects.removeIf(e->e.kind()==f.kind() && e.target()==f.target() && e.actor()==f.actor());
             if(effects.size()>=384) effects.removeFirst();
             effects.add(f);
+            KungFuWater.start(f);
         };
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor e)->{
             if(submerged()) { e.setRed(.025f); e.setGreen(.24f); e.setBlue(.48f); }

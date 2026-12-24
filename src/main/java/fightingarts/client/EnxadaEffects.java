@@ -10,6 +10,10 @@ import fightingarts.EnxadaNetwork.Effect;
 import fightingarts.EnxadaNetwork.Visual;
 import fightingarts.EnxadaSkills;
 import fightingarts.SantoryuSkills;
+import fightingarts.client.fx.Cell;
+import fightingarts.client.fx.EnxadaFx;
+import fightingarts.client.fx.Pen;
+import fightingarts.client.fx.Ramp;
 import java.util.*;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -41,13 +45,6 @@ import org.joml.Vector3f;
 
 public final class EnxadaEffects {
     private static final Minecraft MC = Minecraft.getInstance();
-    private static final ResourceLocation ROOTS = EnxadaClient.texture("roots");
-    private static final ResourceLocation GRIT = EnxadaClient.texture("grit");
-    private static final ResourceLocation HOLE = EnxadaClient.texture("hole");
-    private static final ResourceLocation WHITE = EnxadaClient.texture("white");
-    private static final ResourceLocation VINE_TRAIL = EnxadaClient.texture("skill5_trail");
-    private static final ResourceLocation BRANCH = EnxadaClient.texture("branch");
-    private static final ResourceLocation BARK = EnxadaClient.texture("wood_vines");
     private static final ResourceLocation FOG = EnxadaClient.texture("fog");
     private static final ResourceLocation DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
     private static final ModelResourceLocation CROW = ModelResourceLocation.standalone(
@@ -116,16 +113,121 @@ public final class EnxadaEffects {
                     TARGETED.put(key, effect);
                 }
             }
-            case BLOOM -> BLOOMS.add(new Bloom(effect, flowers(effect.position())));
+            case BLOOM -> {
+                BLOOMS.add(new Bloom(effect, flowers(effect.position())));
+                Vec3 at = effect.position();
+                double light = FxStage.light(at);
+                FxStage.play(at, 44, (p, t) -> EnxadaFx.petals(p, at, 2.6, 46, light, t, 44, effect.start()));
+            }
             case BLOOD -> {
                 spawnBlood(effect);
+                Vec3 at = effect.position(), away = effect.direction();
+                double weight = effect.data() / 3.0;
+                long seed = effect.start() * 13 + effect.subject();
+                FxStage.play(at, 15, (p, t) -> EnxadaFx.wound(p, at, away, weight, t, seed));
                 if (effect.data() == 3 && level.getEntity(effect.subject()) instanceof LivingEntity target) {
                     int remaining = (int) (effect.duration() - Math.max(0, level.getGameTime() - effect.start()));
                     if (remaining > 0) SantoryuSkills.stun(target, remaining);
                 }
             }
-            default -> EFFECTS.add(effect);
+            case FURROW -> {
+                EFFECTS.add(effect);
+                start(effect);
+            }
+            default -> start(effect);
         }
+    }
+
+    /** Effects that run on their own once they started. */
+    private static void start(Effect effect) {
+        Vec3 at = effect.position();
+        Vec3 heading = effect.direction().lengthSqr() > .0001 ? effect.direction() : new Vec3(0, 0, 1);
+        Vec3 across = EnxadaSkills.slashAcross(heading);
+        double light = FxStage.light(at), life = effect.duration();
+        long seed = effect.start() * 31 + effect.owner() * 7L + (long) (at.x * 13 + at.z * 29);
+        switch (effect.visual()) {
+            case SLASH -> {
+                boolean awakened = awakened(effect.owner());
+                FxStage.play(at, 18, (p, t) -> EnxadaFx.slash(p, at, heading, across, awakened, light, t, seed));
+            }
+            case WAVE -> {
+                double half = effect.data() / 100.0;
+                FxStage.play(at, 5, (p, t) -> EnxadaFx.wave(p, at.add(heading.scale(t * .7)), heading, across, half, light, t, seed));
+                Vec3 floor = floor(at, .5, 3);
+                if (floor != null) FxStage.play(at, 21, (p, t) -> EnxadaFx.briars(p, floor, across, half, light, t, seed));
+            }
+            case CHOP -> {
+                Vec3 floor = floor(at, .6, 3), ground = floor == null ? at : floor;
+                boolean finish = effect.data() >= 3;
+                FxStage.play(at, 34, (p, t) -> EnxadaFx.chop(p, ground, heading, finish, light, t, seed));
+            }
+            case FURROW -> {
+                Vec3 to = at.add(effect.direction());
+                boolean awakened = (effect.data() & 1) != 0;
+                FxStage.play(at, 100, (p, t) -> EnxadaFx.furrow(p, at, to, awakened, light, t, seed));
+            }
+            case ROOT -> {
+                if (effect.subject() < 0) {
+                    Vec3 to = at.add(effect.direction());
+                    FxStage.play(at, life, (p, t) -> EnxadaFx.crawl(p, at, to, light, t, Math.clamp((life - t) / 10, 0, 1), seed));
+                    return;
+                }
+                FxStage.play(at, life, (p, t) -> {
+                    if (level.getEntity(effect.subject()) instanceof LivingEntity victim && victim.isAlive())
+                        EnxadaFx.coil(p, victim.getPosition(SkillEffects.partial()), victim.getBbWidth(), victim.getBbHeight(),
+                                false, light, t, Math.clamp((life - t) / 10, 0, 1), seed);
+                });
+            }
+            case HOLE -> FxStage.play(at, life, (p, t) -> EnxadaFx.grave(p, at, light, t, Math.clamp((life - t) / 14, 0, 1), seed));
+            case SMOKE -> FxStage.play(at, 22, (p, t) -> EnxadaFx.shade(p, at.add(0, -.3, 0), effect.data() != 0, light, t, 22, seed));
+            default -> {}
+        }
+    }
+
+    private static boolean awakened(int entity) {
+        var actor = level.getEntity(entity);
+        var style = actor == null ? null : AnimationRenderer.STATES.get(actor.getUUID());
+        return style != null && style.mode() == fightingarts.StyleMode.AWAKENED;
+    }
+
+    /** What follows a target or a scarecrow, the blood that flies, and the smoke that rolls over the fog. */
+    static void paint(Pen p, float partial) {
+        if (level == null || level != MC.level) return;
+        for (Droplet drop : BLOOD) {
+            Vec3 point = drop.previous.lerp(drop.position, partial);
+            p.ink(Ramp.BLOOD, 1, Math.clamp((drop.age - 22) / 12.0, 0, 1)).place(.8).seed(drop.seed);
+            if (drop.resting) p.floor(Cell.SPLAT, drop.seed % 3, point, drop.size * 3.4, drop.seed);
+            else p.board(Pen.Sink.SMOKE, Cell.DROP, drop.seed & 3, point, drop.size * 1.7, 0);
+        }
+        for (Effect effect : TARGETED.values()) {
+            double age = age(effect, p.now);
+            if (age >= effect.duration() || effect.position().distanceToSqr(p.eye) > 52 * 52) continue;
+            double fade = Math.clamp((effect.duration() - age) / 12, 0, 1);
+            switch (effect.visual()) {
+                case THORNS -> {
+                    if (level.getEntity(effect.subject()) instanceof LivingEntity target && target.isAlive()) {
+                        Vec3 feet = target.getPosition(partial);
+                        EnxadaFx.coil(p, feet, target.getBbWidth(), target.getBbHeight(), true, FxStage.light(feet), age, fade, target.getId());
+                    }
+                }
+                case GRABBED -> {
+                    if (level.getEntity(effect.subject()) instanceof LivingEntity target && level.getEntity(effect.owner()) instanceof Entity owner)
+                        EnxadaFx.grip(p, target.getPosition(partial).add(0, target.getBbHeight() * .6, 0),
+                                target.position().subtract(owner.position()), age, target.getId());
+                }
+                case CROW -> {
+                    var motion = CROW_MOTION.get(new EffectKey(Visual.CROW, effect.owner(), effect.subject()));
+                    if (effect.data() >= 0 && effect.owner() == MC.player.getId())
+                        EnxadaFx.soul(p, motion == null ? effect.position() : motion.position(p.now), 1 + effect.data(), p.now, effect.subject());
+                }
+                default -> {}
+            }
+        }
+        for (var plume : EnxadaSmoke.PLUMES) {
+            p.ink(plume.dark() ? Ramp.ROT : Ramp.MOSS, plume.opacity(), .10).place(.42).seed(plume.kind() * 13);
+            EnxadaFx.plume(p, plume.at(), plume.size(), p.now, plume.kind(), 1);
+        }
+        EnxadaSmoke.PLUMES.clear();
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -285,7 +387,6 @@ public final class EnxadaEffects {
         pose.pushPose();
         pose.translate(-eye.x, -eye.y, -eye.z);
         EnxadaCinematic.render(pose, buffers, eye, right, up, partial);
-        renderBlood(pose, buffers, partial, right, up);
         for (Bloom bloom : BLOOMS) renderBloom(pose, buffers, bloom, age(bloom.effect, now));
         for (Effect effect : EFFECTS) render(pose, buffers, effect, age(effect, now), partial, eye, right, up);
         for (Effect effect : TARGETED.values()) render(pose, buffers, effect, age(effect, now), partial, eye, right, up);
@@ -328,59 +429,12 @@ public final class EnxadaEffects {
         float fade = (float) Math.clamp((effect.duration() - age) / 12, 0, 1);
         Vec3 center = effect.position();
         Vec3 heading = effect.direction().lengthSqr() > .01 ? effect.direction() : new Vec3(0, 0, 1);
-        Vec3 across = new Vec3(heading.z, 0, -heading.x);
         switch (effect.visual()) {
-            case SLASH -> {
-                across = EnxadaSkills.slashAcross(heading);
-                float opacity = (float)(1 - age / effect.duration());
-                arc(pose, buffers, center, heading, across, age, opacity, false);
-                arc(pose, buffers, center, heading, across, age, opacity, true);
-            }
-            case WAVE -> {
-                across = EnxadaSkills.slashAcross(heading);
-                double width = effect.data() / 100.0;
-                Vec3 moving = center.add(heading.scale(age * .35));
-                float opacity = (float)(1 - age / 4);
-                wave(pose, buffers, moving, heading, across, width, opacity, false);
-                wave(pose, buffers, moving, heading, across, width, opacity, true);
-            }
             case FURROW -> furrow(pose, buffers, effect, age, fade);
-            case ROOT -> {
-                if (effect.subject() < 0) {
-                    vineTrail(pose, buffers, effect, fade);
-                    break;
-                }
-                if (effect.subject() >= 0) center = anchor(effect, partial).add(0, .04, 0);
-                ground(pose, buffers, ROOTS, center, across.scale(effect.data() == 2 ? .72 : .48),
-                        heading.scale(.48), fade, effect.data() == 2 ? 0x9afe71 : 0xffffff);
-                if (effect.data() == 2) {
-                    SkillMesh.sprite(pose, buffers, FOG, center.add(0, .08, 0),
-                            right.scale(.7), up.scale(.24), fade * .85f, 0x8eff69);
-                    if (level.getEntity(effect.subject()) instanceof LivingEntity victim)
-                        vineCoil(pose, buffers, center, victim.getBbWidth(), victim.getBbHeight(), age, fade);
-                }
-            }
-            case HOLE -> ground(pose, buffers, HOLE, center, across.scale(.57), heading.scale(.57), fade, 0xffffff);
-            case THORNS -> {
-                if (level.getEntity(effect.subject()) instanceof LivingEntity target && target.isAlive())
-                    brambles(pose, buffers, target.getPosition(partial), target.getBbWidth(), target.getBbHeight(),
-                            target.getId(), age, fade);
-            }
             case FOG, FOG_END -> cloud(pose, buffers, effect, anchor(effect, partial), age, fade, eye, right, up);
             case CROW -> {
                 var motion = CROW_MOTION.get(new EffectKey(Visual.CROW, effect.owner(), effect.subject()));
                 crow(pose, buffers, effect, motion == null ? center : motion.position(effect.start() + age), heading, fade);
-            }
-            case SMOKE -> {
-                double size = .6 + age * .033;
-                SkillMesh.sprite(pose, buffers, FOG, center.add(0, age * .03, 0), right.scale(size), up.scale(size),
-                        fade * .9f, effect.data() == 0 ? 0x292526 : 0x5a6934);
-            }
-            case PARRY -> {
-                double radius = .26 + age * .052;
-                Vec3 planeSide = across.lengthSqr() < .1 ? right : across;
-                SkillMesh.sprite(pose, buffers, GRIT, center, planeSide.scale(radius), UP.scale(radius),
-                        (float) (1 - age / 10), 0xffd2a2);
             }
             default -> { }
         }
@@ -393,8 +447,7 @@ public final class EnxadaEffects {
             Vec3 velocity = new Vec3(random.nextGaussian() * .075, .045 + random.nextDouble() * .11,
                     random.nextGaussian() * .075).add(effect.direction().scale(.026));
             BLOOD.add(new Droplet(effect.position().add(random.nextGaussian() * .09, random.nextGaussian() * .06,
-                    random.nextGaussian() * .09), velocity, .022 + random.nextDouble() * .025,
-                    i % 4 == 0 ? 0x961620 : i % 3 == 0 ? 0x68101b : 0x7b101a));
+                    random.nextGaussian() * .09), velocity, .022 + random.nextDouble() * .025, random.nextInt(900)));
         }
         if (BLOOD.size() > 1600) BLOOD.subList(0, BLOOD.size() - 1600).clear();
     }
@@ -415,16 +468,6 @@ public final class EnxadaEffects {
         return false;
     }
 
-    private static void renderBlood(PoseStack pose, MultiBufferSource buffers, float partial, Vec3 right, Vec3 up) {
-        for (Droplet drop : BLOOD) {
-            Vec3 point = drop.previous.lerp(drop.position, partial);
-            float alpha = (float)Math.clamp((34 - drop.age) / 12.0, 0, 1);
-            Vec3 x = drop.resting ? new Vec3(drop.size, 0, 0) : right.scale(drop.size);
-            Vec3 y = drop.resting ? new Vec3(0, 0, -drop.size) : up.scale(drop.size);
-            SkillMesh.sprite(pose, buffers, WHITE, point, x, y, alpha, drop.tint);
-        }
-    }
-
     private static void scatter(Vec3 origin, net.minecraft.core.particles.ParticleOptions option, int count, double spread) {
         var random = level.random;
         for (int i = 0; i < count; i++) level.addParticle(option, origin.x + random.nextGaussian() * .13 * spread,
@@ -432,71 +475,11 @@ public final class EnxadaEffects {
                 random.nextGaussian() * .09 * spread, .06 + random.nextDouble() * .15, random.nextGaussian() * .09 * spread);
     }
 
-    private static void arc(PoseStack pose, MultiBufferSource buffers, Vec3 origin, Vec3 heading, Vec3 across,
-                            double age, float alpha, boolean tip) {
-        // Match the server's aperture and outer radius. Advance the blade across the sector.
-        int sections = 28;
-        var layer = EnxadaMesh.layer(buffers, tip ? SkillMesh.SLASH_EDGE : SkillMesh.SLASH_WAKE);
-        double sliced = Math.clamp(age / 2.7 + .20, 0, 1);
-        Vec3 normal = heading.cross(across);
-        for (int i = 0; i < sections; i++) {
-            double u = i / (double)sections, v = (i + 1) / (double)sections;
-            if (u > sliced || u < sliced - .72 && sliced < 1) continue;
-            Vec3 a = polar(heading, across, Math.toRadians(65 * (u - .5)));
-            Vec3 b = polar(heading, across, Math.toRadians(65 * (v - .5)));
-            Vec3 base = origin.add(normal.scale(.10));
-            Vec3 outerA = base.add(a.scale(3)).add(normal.scale((u - .5) * .42));
-            Vec3 outerB = base.add(b.scale(3)).add(normal.scale((v - .5) * .42));
-            double inner = 2.97 - .44 * Math.sin(Math.PI * (u + v) * .5);
-            Vec3 wakeA = base.add(a.scale(inner)).add(normal.scale(-.24 + (u - .5) * .42));
-            Vec3 wakeB = base.add(b.scale(inner)).add(normal.scale(-.24 + (v - .5) * .42));
-            float edge = alpha * (float)Math.sin(Math.PI * (u + v) * .5);
-            if (tip) {
-                wakeA = outerA.add(a.scale(-.070)).add(normal.scale(-.075));
-                wakeB = outerB.add(b.scale(-.070)).add(normal.scale(-.075));
-            }
-            strip(pose, layer, wakeA, wakeB, outerB, outerA, (float)u, (float)v, tip ? edge : edge * .92f,
-                    tip ? 0xffe0ae : 0xb85132);
-        }
-    }
-
-    private static Vec3 polar(Vec3 heading, Vec3 across, double angle) {
-        return heading.scale(Math.cos(angle)).add(across.scale(Math.sin(angle)));
-    }
-
-    private static void wave(PoseStack pose, MultiBufferSource buffers, Vec3 center, Vec3 forward, Vec3 across,
-                             double width, float alpha, boolean edge) {
-        var out = EnxadaMesh.layer(buffers, edge ? SkillMesh.SLASH_EDGE : SkillMesh.SLASH_WAKE);
-        Vec3 normal = forward.cross(across);
-        Vec3 last = null;
-        for (int i = 0; i <= 18; i++) {
-            double u = i / 9.0 - 1;
-            Vec3 tip = center.add(across.scale(width * u)).add(forward.scale(-width * .36 * u * u))
-                    .add(normal.scale(-.33 + .64 * (1 - u * u)));
-            if (last != null) {
-                float fade = alpha * (float)Math.sqrt(Math.max(.05, 1 - u * u));
-                Vec3 trail = edge ? normal.scale(-.06) : forward.scale(-.44).add(normal.scale(-.17));
-                strip(pose, out, last.add(trail), tip.add(trail), tip, last, (i - 1) / 18f, i / 18f,
-                        edge ? fade : fade * .92f, edge ? 0xffce96 : 0xb85132);
-            }
-            last = tip;
-        }
-    }
-
-    private static void strip(PoseStack pose, VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
-                              float u0, float u1, float alpha, int color) {
-        vertex(pose, out, a, u0, 1, alpha, color);
-        vertex(pose, out, b, u1, 1, alpha, color);
-        vertex(pose, out, c, u1, 0, alpha, color);
-        vertex(pose, out, d, u0, 0, alpha, color);
-    }
-
     private static void furrow(PoseStack pose, MultiBufferSource buffers, Effect effect, double age, float fade) {
         Vec3 from = effect.position(), to = from.add(effect.direction());
         Vec3 along = to.subtract(from).multiply(1, 0, 1).normalize();
         if (along.lengthSqr() < .001) return;
         Vec3 across = new Vec3(-along.z, 0, along.x);
-        boolean awakened = (effect.data() & 1) != 0;
         var state = Block.stateById(effect.data() >> 1);
         var sprite = MC.getBlockRenderer().getBlockModel(state).getParticleIcon();
         var out = buffers.getBuffer(BLOCK_TEXTURE);
@@ -509,128 +492,12 @@ public final class EnxadaEffects {
             vertex(pose, out, to.add(inner), sprite.getU(.94f), sprite.getV(.58f), fade, 0x463933);
             vertex(pose, out, from.add(inner), sprite.getU(.06f), sprite.getV(.58f), fade, 0x463933);
         }
-        if (awakened) {
-            float reveal = fade * (float)AttackHotbar.ease(age / 7);
-            Vec3 center = from.lerp(to, .57);
-            for (int i : new int[]{-1, 1}) {
-                var stem = center.add(across.scale(.11 * i));
-                var joint = stem.add(across.scale(i * .31)).add(0, .32 * reveal, 0);
-                var tip = joint.add(along.scale(.23)).add(across.scale(i * .19)).add(0, .39 * reveal, 0);
-                EnxadaMesh.stem(pose, buffers, BARK, stem, joint, .065, .045, reveal, 0xa5a86a);
-                EnxadaMesh.stem(pose, buffers, BARK, joint, tip, .045, .012, reveal, 0x809850);
-                SkillMesh.sprite(pose, buffers, BRANCH, joint.lerp(tip, .32), across.scale(.27), UP.scale(.33),
-                        reveal, 0xb4bc7e);
-            }
-        }
-    }
-
-    private static void vineTrail(PoseStack pose, MultiBufferSource buffers, Effect effect, float fade) {
-        Vec3 start = effect.position().add(0, .015, 0), end = start.add(effect.direction());
-        Vec3 forward = effect.direction().multiply(1, 0, 1).normalize();
-        if (forward.lengthSqr() < .001) return;
-        Vec3 across = new Vec3(-forward.z, 0, forward.x);
-        var soil = EnxadaMesh.layer(buffers, VINE_TRAIL);
-        for (int step = 0; step < 4; step++) {
-            float u = step / 4f;
-            Vec3 from = start.lerp(end, u), to = start.lerp(end, u + .25);
-            for (int side : new int[]{-1, 1}) {
-                Vec3 a = across.scale(side * rootWidth(from, side)), b = across.scale(side * rootWidth(to, side));
-                float edge = side < 0 ? 0 : 1;
-                vertex(pose, soil, from.add(a), u, edge, fade * .09f, 0x9f9a83);
-                vertex(pose, soil, to.add(b), u + .25f, edge, fade * .09f, 0x9f9a83);
-                vertex(pose, soil, to, u + .25f, .5f, fade, 0xc2b79b);
-                vertex(pose, soil, from, u, .5f, fade, 0xc2b79b);
-            }
-        }
-
-        for (int branch : new int[]{-1, 1}) {
-            Vec3 previous = null;
-            for (int step = 0; step <= 4; step++) {
-                Vec3 floor = start.lerp(end, step / 4.0);
-                double phase = floor.x * 2.65 + floor.z * 2.51 + branch * Math.PI * .5;
-                Vec3 joint = floor.add(across.scale(.047 * branch + Math.sin(phase) * .067))
-                        .add(0, .048 + .045 * (1 + Math.cos(phase)), 0);
-                if (previous != null)
-                    EnxadaMesh.stem(pose, buffers, BARK, previous, joint, .039, .034, fade, branch < 0 ? 0x829a52 : 0x9cb86a);
-                previous = joint;
-            }
-        }
-        BlockPos tile = BlockPos.containing(end);
-        if ((tile.hashCode() & 1) == 0 && !tile.equals(BlockPos.containing(start))) {
-            Vec3 leaf = end.add(across.scale(.16)).add(0, .15, 0);
-            EnxadaMesh.stem(pose, buffers, BARK, end.add(0, .045, 0), leaf, .025, .006, fade, 0x819c50);
-            SkillMesh.sprite(pose, buffers, BRANCH, leaf, across.scale(.13), UP.scale(.14), fade, 0x9aaa64);
-        }
-    }
-
-    private static double rootWidth(Vec3 floor, int side) {
-        double phase = floor.x * 6.11 + floor.z * 4.57 + side * 1.91;
-        return .131 + .048 * Math.sin(phase) + .024 * Math.cos(phase * 1.62);
-    }
-
-    private static void vineCoil(PoseStack pose, MultiBufferSource buffers, Vec3 feet, double width, double height,
-                                 double age, float fade) {
-        double growth = AttackHotbar.ease(age / 9);
-        double radius = width * .5 + .16;
-        for (int branch = 0; branch < 2; branch++) {
-            double start = branch * Math.PI;
-            Vec3 previous = feet.add(Math.cos(start) * radius, 0, Math.sin(start) * radius);
-            for (int i = 1; i <= 9; i++) {
-                double fraction = i / 9.0 * growth;
-                double angle = start + fraction * Math.TAU * (branch == 0 ? 1 : -.82);
-                Vec3 tip = feet.add(Math.cos(angle) * radius, fraction * height * .70, Math.sin(angle) * radius);
-                double stem = .058 - .035 * fraction;
-                EnxadaMesh.stem(pose, buffers, BARK, previous, tip, stem + .007, stem, fade, 0x9aaa6d);
-                previous = tip;
-            }
-        }
-    }
-
-    private static void ground(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, Vec3 center,
-                               Vec3 across, Vec3 heading, float fade, int tint) {
-        quad(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture, false)),
-                center, across, heading, 0, 0, 1, 1, fade, tint);
-    }
-
-    private static void quad(PoseStack pose, VertexConsumer out, Vec3 center, Vec3 right, Vec3 up,
-                             float u0, float v0, float u1, float v1, float alpha, int tint) {
-        vertex(pose, out, center.subtract(right).subtract(up), u0, v1, alpha, tint);
-        vertex(pose, out, center.add(right).subtract(up), u1, v1, alpha, tint);
-        vertex(pose, out, center.add(right).add(up), u1, v0, alpha, tint);
-        vertex(pose, out, center.subtract(right).add(up), u0, v0, alpha, tint);
     }
 
     private static void vertex(PoseStack pose, VertexConsumer out, Vec3 point, float u, float v, float alpha, int tint) {
         out.addVertex(pose.last(), (float) point.x, (float) point.y, (float) point.z)
                 .setColor(tint >> 16 & 255, tint >> 8 & 255, tint & 255, Math.round(255 * alpha))
                 .setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xf000f0).setNormal(pose.last(), 0, 1, 0);
-    }
-
-    private static void brambles(PoseStack pose, MultiBufferSource buffers, Vec3 anchor, double width, double height,
-                                 int seed, double age, float fade) {
-        var random = RandomSource.create(seed * 7381L);
-        for (int i = 0; i < 7; i++) {
-            double angle = i * 2.399 + random.nextDouble() * .9;
-            double growth = AttackHotbar.ease((age - i * 1.6) / 11);
-            if (growth <= 0) continue;
-            double reach = width * .5 + .10 + random.nextDouble() * .21;
-            double vineHeight = height * (.52 + random.nextDouble() * .48) + .28;
-            Vec3 start = anchor.add(Math.cos(angle) * reach * 1.34, -.04, Math.sin(angle) * reach * 1.34);
-            for (int section = 1; section <= 6; section++) {
-                double t = growth * section / 6;
-                double turn = angle + t * (i % 2 == 0 ? 1.85 : -2.1);
-                double radius = reach * (1.22 - .46 * t) + .06 * Math.sin(t * 13 + age * .14 + i);
-                Vec3 out = new Vec3(Math.cos(turn), 0, Math.sin(turn));
-                Vec3 joint = anchor.add(out.scale(radius)).add(0, vineHeight * t, 0);
-                double thickness = .074 - .054 * t;
-                EnxadaMesh.stem(pose, buffers, BARK, start, joint, thickness + .01, thickness, fade, 0x92a16a);
-                if (section % 2 == 0) {
-                    Vec3 thorn = joint.add(out.scale(.19 + .08 * (1 - t))).add(0, .16, 0);
-                    EnxadaMesh.stem(pose, buffers, BARK, joint, thorn, thickness, .004, fade, 0xb29c70);
-                }
-                start = joint;
-            }
-        }
     }
 
     private static double fogStrength(Effect effect, double age) {
@@ -659,7 +526,7 @@ public final class EnxadaEffects {
         double phase = effect.visual() == Visual.FOG_END ? 300 + age : age;
         var volume = fogVolume(effect, center, age);
         if (!volume.contains(eye)) {
-            volume.render(pose, buffers, eye, right, up, seed);
+            volume.render(pose, buffers, eye, seed);
             return;
         }
         var random = RandomSource.create(seed);
@@ -766,15 +633,15 @@ public final class EnxadaEffects {
     private static final class Droplet {
         Vec3 position, previous, velocity;
         final double size;
-        final int tint;
+        final int seed;
         int age;
         boolean resting;
 
-        Droplet(Vec3 point, Vec3 motion, double size, int tint) {
+        Droplet(Vec3 point, Vec3 motion, double size, int seed) {
             position = previous = point;
             velocity = motion;
             this.size = size;
-            this.tint = tint;
+            this.seed = seed;
         }
     }
     private record Flower(Vec3 base, BlockState state, int delay, float yaw) {}

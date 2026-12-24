@@ -1,27 +1,21 @@
 package fightingarts.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.RenderType;
 import fightingarts.CombatFeedback.Cue;
 import fightingarts.CombatFeedback.Kind;
 import fightingarts.CombatPresentationConfig;
-import java.util.ArrayDeque;
-import java.util.Deque;
+import fightingarts.StyleId;
+import fightingarts.client.fx.CombatFx;
+import fightingarts.client.fx.Pen;
+import fightingarts.client.fx.Ramp;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 public final class CombatContactWorld {
     private static final Minecraft MC = Minecraft.getInstance();
-    private static final WorldBloom BLOOM = new WorldBloom("fightingarts:combat_bloom", 5.5f);
-    private static final ResourceLocation CONTACT = ResourceLocation.fromNamespaceAndPath(
-            "fightingarts", "textures/matter/spark.png");
-    private static final Deque<Cue> CONTACTS = new ArrayDeque<>();
+    private static final double REACH = 40, NEAR = 1.5;
     private static final Map<UUID, DashTrace> DASHES = new HashMap<>();
 
     private CombatContactWorld() {}
@@ -37,18 +31,13 @@ public final class CombatContactWorld {
                 dash.endTick = cue.tick() + 1;
             }
         } else if (cue.kind() != Kind.PERIODIC && (!cue.kind().frame() || cue.kind().confirmedFrame())) {
-            if (CONTACTS.size() >= 32) CONTACTS.removeFirst();
-            CONTACTS.addLast(cue);
+            contact(cue);
         }
     }
 
     static void clear() {
-        CONTACTS.clear();
         DASHES.clear();
-        BLOOM.release();
     }
-
-    static void reload() { BLOOM.reload(); }
 
     static boolean lookingAtImpact(net.minecraft.client.Camera camera, Vec3 point) {
         return point.subtract(camera.getPosition()).normalize().dot(new Vec3(camera.getLookVector())) >= .74;
@@ -111,163 +100,85 @@ public final class CombatContactWorld {
         }
     }
 
-    static void render(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            BLOOM.composite(MC.getMainRenderTarget());
-            return;
-        }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level == null
-                || CONTACTS.isEmpty() && DASHES.isEmpty()) return;
-        double now = MC.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        var camera = event.getCamera();
-        Vec3 eye = camera.getPosition();
-        Vec3 right = new Vec3(camera.getLeftVector()).scale(-1);
-        Vec3 up = new Vec3(camera.getUpVector());
-        var buffers = MC.renderBuffers().bufferSource();
-
-        CONTACTS.removeIf(cue -> now - cue.tick() >= (cue.kind().confirmedFrame() ? 2.6
-                : CombatHitFlame.isHit(cue.kind()) ? CombatHitFlame.duration(cue) : 5));
-        renderHits(event.getPoseStack(), buffers, eye, now, true);
-        renderHits(event.getPoseStack(), buffers, eye, now, false);
-        for (Cue cue : CONTACTS) {
-            double age = now - cue.tick();
-            if (CombatHitFlame.isHit(cue.kind()) || age < 0 || eye.distanceToSqr(cue.point()) > 32 * 32) continue;
-            if (cue.kind().confirmedFrame()) {
-                if (CombatPresentationConfig.PROFILE.get() != CombatPresentationConfig.Profile.OFF
-                        && lookingAtImpact(camera, cue.point())) {
-                    var light = buffers.getBuffer(CombatHitFlame.LAYER);
-                    CombatHitFlame.renderSignatureFlash(event.getPoseStack(), light, cue, eye, age);
-                }
-                continue;
-            }
-            if (MC.player != null && cue.actor().equals(MC.player.getUUID())
-                    && MC.options.getCameraType().isFirstPerson() && eye.distanceToSqr(cue.point()) < .36) continue;
-            float fade = (float)Math.pow(1 - age / 5, 2);
-            double size = (cue.kind() == Kind.PARRY ? .26 : .15)
-                    * (.65 + .85 * Math.min(1, age));
-            int color = switch (cue.kind()) {
-                case BLOCK -> 0x9bdbff;
-                case PARRY -> 0xffd381;
-                default -> 0xffffff;
-            };
-            SkillMesh.sprite(event.getPoseStack(), buffers, CONTACT,
-                    cue.point().subtract(eye).subtract(cue.direction().scale(.055)),
-                    right.scale(size * 1.25), up.scale(size), fade, color);
-        }
-        DASHES.values().removeIf(dash -> now - dash.start.tick() > 9);
+    /** Sidesteps follow the player until the server says where they ended. */
+    static void paint(Pen p, float partial) {
+        DASHES.values().removeIf(dash -> p.now - dash.start.tick() > CombatFx.DASH);
         for (var dash : DASHES.values()) {
             var player = MC.level.getPlayerByUUID(dash.start.actor());
             Vec3 from = dash.start.point();
-            Vec3 to = dash.end != null ? dash.end : player == null ? from
-                    : player.getPosition(event.getPartialTick().getGameTimeDeltaPartialTick(false));
-            double length = Math.clamp(to.subtract(from).dot(dash.start.direction()), 0, 3);
-            if (length < .1) continue;
-            float fade = 1 - smooth((now - dash.endTick) / 5);
-            if (fade <= 0 || eye.distanceToSqr(to) > 32 * 32) continue;
-            Vec3 side = dash.start.direction().cross(new Vec3(0, 1, 0)).scale(.35);
-            var wind = buffers.getBuffer(RenderType.dragonRays());
-            for (int lane = 0; lane < 5; lane++) {
-                double sign = lane % 2 == 0 ? -1 : 1;
-                double height = .29 + lane * .17 + (dash.start.value() > 0 ? .20 : 0);
-                Vec3 tangent = dash.start.direction();
-                Vec3 head = from.add(tangent.scale(length)).subtract(eye);
-                Vec3 span = SkillMesh.facingSide(tangent, head.scale(-1)).scale(lane < 2 ? .13 : .055);
-                var knots = new BreezePoint[9];
-                double tail = length * (.42 * (1 - fade) + lane * .08);
-                for (int i = 0; i < knots.length; i++) {
-                    float t = i / (float)(knots.length - 1);
-                    double distance = tail + (length - tail) * t;
-                    double spread = .75 + 1.35 * Math.pow(1 - t, 2) + .5 * (1 - fade);
-                    Vec3 center = from.subtract(eye).add(tangent.scale(distance))
-                            .add(side.scale(sign * spread))
-                            .add(0, height + (to.y - from.y) * distance / length
-                                    + .23 * Math.sin(t * Math.PI + lane * .42) + .26 * (1 - fade), 0);
-                    float taper = (float)Math.sin(t * Math.PI);
-                    knots[i] = new BreezePoint(center, span.scale(.13 + taper), taper * fade * (lane < 2 ? .20f : .10f));
-                    if (i > 0) drawWind(event.getPoseStack(), wind, knots[i - 1], knots[i]);
-                }
+            Vec3 to = dash.end != null ? dash.end : player == null ? from : player.getPosition(partial);
+            if (p.eye.distanceToSqr(to) > REACH * REACH || player == MC.player && SkillEffects.firstPerson() && p.now - dash.start.tick() < 1) continue;
+            CombatFx.dash(p, from, to, dash.start.direction(), dash.start.value() > 0, ramp(dash.start.style()), dash.light,
+                    p.now - dash.start.tick(), dash.start.sequence());
+        }
+    }
+
+    static Ramp ramp(StyleId style) {
+        return switch (style) {
+            case SANTORYU -> Ramp.WIND;
+            case ENXADA -> Ramp.RUST;
+            case MATERIA -> Ramp.PEARL;
+            case KUNGFU -> Ramp.WATER;
+            case HIGHWOOD -> Ramp.GOLD;
+        };
+    }
+
+    private static void contact(Cue cue) {
+        Vec3 at = cue.point(), dir = cue.direction();
+        Ramp style = ramp(cue.style());
+        long seed = cue.sequence();
+        switch (cue.kind()) {
+            case BLOCK -> FxStage.play(at, CombatFx.GUARD, (p, t) -> CombatFx.guard(p, away(p, at), dir, style, t, seed));
+            case PARRY -> FxStage.play(at, CombatFx.PARRY, (p, t) -> CombatFx.parry(p, away(p, at), dir, style, t, seed));
+            case COUNTER -> FxStage.play(at, CombatFx.COUNTER, (p, t) -> CombatFx.counter(p, away(p, at), dir, style, t, seed));
+            case ANGEL_HIT, VENDAVAL_HIT -> {
+                if (CombatPresentationConfig.PROFILE.get() != CombatPresentationConfig.Profile.OFF)
+                    FxStage.play(at, CombatFx.COUNTER, (p, t) -> CombatFx.counter(p, away(p, at), dir, style, t, seed));
             }
-        }
-        buffers.endBatch(SkillMesh.layer(CONTACT));
-        buffers.endBatch(CombatHitFlame.LAYER);
-        buffers.endBatch(RenderType.dragonRays());
-        if (CombatPresentationConfig.POST_PROCESSING.get()
-                && CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.STANDARD) {
-            renderBloomMask(event, buffers, eye, now);
-        }
-    }
-
-    private static void renderBloomMask(RenderLevelStageEvent event,
-                                        net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
-                                        Vec3 eye, double now) {
-        var sources = CONTACTS.stream().filter(cue -> cue.volume() != null && CombatHitFlame.isHit(cue.kind())
-                && now >= cue.tick() && eye.distanceToSqr(cue.point()) <= 32 * 32).limit(8).toList();
-        if (sources.isEmpty()) return;
-        var scene = MC.getMainRenderTarget();
-        var particles = event.getLevelRenderer().getParticlesTarget();
-        var output = particles == null ? scene : particles;
-        try {
-            if (!BLOOM.bindMask(scene)) return;
-            var light = buffers.getBuffer(CombatHitFlame.LAYER);
-            for (Cue cue : sources) CombatHitFlame.render(event.getPoseStack(), light, cue, eye, now - cue.tick(), false);
-            buffers.endBatch(CombatHitFlame.LAYER);
-        } finally {
-            output.bindWrite(false);
-        }
-    }
-
-    private static void renderHits(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
-                                   Vec3 eye, double now, boolean halo) {
-        RenderType layer = halo ? RenderType.dragonRays() : CombatHitFlame.LAYER;
-        for (Cue cue : CONTACTS) {
-            double age = now - cue.tick();
-            double distance = eye.distanceToSqr(cue.point());
-            if (!CombatHitFlame.isHit(cue.kind()) || age < 0 || distance > 32 * 32) continue;
-            var light = buffers.getBuffer(layer);
-            CombatHitFlame.render(pose, light, cue, eye, age, halo);
-            boolean nearCamera = MC.player != null && cue.actor().equals(MC.player.getUUID())
-                    && MC.options.getCameraType().isFirstPerson() && distance < .36;
-            if (age < 5 && !nearCamera) CombatHitFlame.renderFront(pose, light, cue, eye, age, halo);
-        }
-        buffers.endBatch(layer);
-    }
-
-    private static void drawWind(PoseStack pose, VertexConsumer vertices, BreezePoint from, BreezePoint to) {
-        for (int side = -1; side <= 1; side += 2) {
-            Vec3 outerFrom = from.center.add(from.width.scale(side));
-            Vec3 outerTo = to.center.add(to.width.scale(side));
-            if (side > 0) {
-                windVertex(pose, vertices, from.center, from.alpha);
-                windVertex(pose, vertices, outerFrom, 0);
-                windVertex(pose, vertices, outerTo, 0);
-                windVertex(pose, vertices, from.center, from.alpha);
-                windVertex(pose, vertices, outerTo, 0);
-                windVertex(pose, vertices, to.center, to.alpha);
-            } else {
-                windVertex(pose, vertices, from.center, from.alpha);
-                windVertex(pose, vertices, outerTo, 0);
-                windVertex(pose, vertices, outerFrom, 0);
-                windVertex(pose, vertices, from.center, from.alpha);
-                windVertex(pose, vertices, to.center, to.alpha);
-                windVertex(pose, vertices, outerTo, 0);
+            default -> {
+                double weight = weight(cue);
+                FxStage.play(at, CombatFx.HIT + 4 * weight, (p, t) -> CombatFx.hit(p, away(p, at), dir, weight, style, t, seed));
             }
         }
     }
 
-    private static void windVertex(PoseStack pose, VertexConsumer vertices, Vec3 point, float alpha) {
-        vertices.addVertex(pose.last(), (float)point.x, (float)point.y, (float)point.z)
-                .setColor(255, 255, 255, Math.round(alpha * 255));
+    static boolean isHit(Kind kind) {
+        return kind == Kind.CONTACT || kind == Kind.HEAVY || kind == Kind.COUNTER;
     }
 
-    private record BreezePoint(Vec3 center, Vec3 width, float alpha) {}
+    /** How hard a blow was, 0 to 1. */
+    static float strength(Cue cue) {
+        float damage = (float) Math.clamp(cue.value() / 14, 0, 1);
+        return switch (cue.kind()) {
+            case COUNTER -> 1;
+            case HEAVY -> Math.max(.62f, damage);
+            default -> .12f + .55f * damage;
+        };
+    }
+
+    private static double weight(Cue cue) {
+        return cue.kind() == Kind.HEAVY ? Math.max(.75, strength(cue)) : strength(cue);
+    }
+
+    /** A clash right in front of the eyes is drawn a step further, so that it never fills the view. */
+    private static Vec3 away(Pen p, Vec3 at) {
+        if (!SkillEffects.firstPerson()) return at;
+        Vec3 way = at.subtract(p.eye);
+        double far = way.length();
+        if (far >= NEAR) return at;
+        Vec3 ahead = far < .3 ? p.look : way.scale(1 / far).add(p.look).normalize();
+        return p.eye.add(ahead.scale(NEAR)).add(0, -.12, 0);
+    }
 
     private static final class DashTrace {
         final Cue start;
+        final double light;
         Vec3 end;
         long endTick;
 
         DashTrace(Cue start) {
             this.start = start;
+            this.light = FxStage.light(start.point());
             this.endTick = start.tick() + fightingarts.CombatDash.DURATION;
         }
     }

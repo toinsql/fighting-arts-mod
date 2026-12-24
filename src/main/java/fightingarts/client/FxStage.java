@@ -29,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -79,7 +80,7 @@ public final class FxStage {
             load(event, "fx_blur", DefaultVertexFormat.POSITION, s -> blur = s);
             load(event, "fx_bloom", DefaultVertexFormat.POSITION, s -> bloom = s);
         });
-        NeoForge.EVENT_BUS.addListener(FxStage::render);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FxStage::render);
         PAINTERS.add(SkillEffects::paint);
         PAINTERS.add(EnxadaEffects::paint);
         PAINTERS.add(MatterVisuals::paint);

@@ -229,6 +229,56 @@ public final class KungFuFx {
         p.board(Cell.BURST_0, frame(Cell.BURST_0, k), to, .42, seed);
     }
 
+    /** A shot of water that breaks on something. */
+    public static void burst(Pen p, Vec3 at, Vec3 dir, double light, double t, long seed) {
+        Vec3 d = dir.lengthSqr() < .01 ? Z : dir.normalize(), x = side(d), y = x.cross(d);
+        if (t < 8) {
+            p.ink(Ramp.WATER).seed(seed);
+            p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, t / 8), at, 1.05, seed);
+        }
+        for (int i = 0; i < 2; i++) {
+            double own = (t - i * 1.5) / 9;
+            if (own <= 0 || own >= 1) continue;
+            p.ink(i == 0 ? Ramp.FOAM : Ramp.WATER, 1, ease(own) * .97).seed(seed + i);
+            p.ring(at, x, y, .3 + (1.5 - .4 * i) * out(own), .28 * (1 - own) + .02, -.5 * (1 - own));
+        }
+        drops(p, at, d.scale(-1).add(0, .6, 0), 1.2, 18, 2.6, t, 18, .075, seed);
+        p.ink(Ramp.STEAM, .8).place(light);
+        p.smoke(at, .6, .6, 5, .34, (t - 2) / 14, seed);
+    }
+
+    /** Three springs that open on the floor and feed the awakening. */
+    public static void spring(Pen p, Vec3 floor, double open, double gone, double now) {
+        p.ink(Ramp.WATER, .9, 1 - open + gone).seed(4);
+        p.floor(Cell.SEAL_TIDE, 0, floor, 2.7 * open, now * .03);
+        for (int i = 0; i < 3; i++) {
+            Vec3 o = floor.add(polar(i * Math.TAU / 3, 1.65, .02));
+            double c = (now / 17 + i / 3.0) % 1;
+            p.ink(Ramp.WATER, 1, Math.max(c, gone)).seed(i);
+            p.front(o, .95 * open);
+            p.ink(i % 2 == 0 ? Ramp.WATER : Ramp.FOAM, 1, gone).seed(i + 3);
+            p.standing(Sink.SMOKE, i % 2 == 0 ? Cell.SPLASH_0 : Cell.SPLASH_1, frame(Cell.SPLASH_0, (now * .07 + i * .4) % 1), o, 1.1 * open, 1.2 * open);
+        }
+    }
+
+    /** Skill 6 of the fists: the drops wait on a turning ring in front of the fighter. */
+    public static void gather(Pen p, Vec3 hub, Vec3 look, Vec3[] drops, double now) {
+        Vec3 x = side(look), y = x.cross(look);
+        p.ink(Ramp.WATER, 1, .1).seed(2);
+        p.water(u -> hub.add(turn(x, y, u * Math.TAU + now * .2)), u -> .035 + .02 * Math.sin(u * 31 + now * .5), 40);
+        p.ink(Ramp.FOAM, 1, .35).seed(5);
+        p.ring(hub, x, y, 1.12 + .03 * Math.sin(now * .6), .07);
+        for (int i = 0; i < drops.length; i++) {
+            Vec3 o = drops[i];
+            p.ink(Ramp.WATER).seed(i);
+            p.water(u -> o.add(look.scale((u - .5) * .30)), u -> .085 * Math.sin(Math.PI * Math.clamp(u, .06, .94)), 6);
+            if (i % 2 == 0) {
+                p.ink(Ramp.FOAM);
+                p.board(Cell.TWINKLE, p.loop(Cell.TWINKLE, .4, i * 3), o.add(y.scale(.06)), .08, 0);
+            }
+        }
+    }
+
     /** The three streams that live around the awakened fighter. */
     public static void aura(Pen p, Vec3 feet, double size, double emerge, double detach, double now, boolean near) {
         for (int i = 0; i < 3; i++) {

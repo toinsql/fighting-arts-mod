@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import fightingarts.MatterAnimationTiming;
 import fightingarts.MatterNetwork;
 import fightingarts.StyleId;
+import fightingarts.client.fx.MatterFx;
+import fightingarts.client.fx.Pen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -32,11 +34,11 @@ final class MatterVisuals {
     private static Vec3 privateMark;
     private static final AwakeningAtmosphere.Profile LIGHT = new AwakeningAtmosphere.Profile(new Vec3(1, .99, 1), 30, 12);
     private static final Vec3 UP = new Vec3(0, 1, 0);
-    private static final int WHITE = 0xffffff, LILAC = 0xc9c2f5;
+    private static final int WHITE = 0xffffff;
 
     private MatterVisuals() {}
 
-    static void clear() { EFFECTS.clear(); clearEyes(); privateMark = null; MatterDissolve.clear(); MatterChainPhysics.clear(); }
+    static void clear() { EFFECTS.clear(); THROWN.clear(); clearEyes(); privateMark = null; MatterDissolve.clear(); MatterChainPhysics.clear(); }
 
     private static void clearEyes() {
         EYES.clear();
@@ -59,7 +61,92 @@ final class MatterVisuals {
         }
         if (EFFECTS.size() >= 320) EFFECTS.removeFirst();
         EFFECTS.add(effect);
+        start(effect);
     }
+
+    /** Drawings that run on their own once they started. */
+    private static void start(MatterNetwork.Effect effect) {
+        Vec3 at = effect.point(), end = effect.end();
+        double size = effect.size(), life = effect.duration(), light = FxStage.light(at);
+        long seed = effect.start() * 31 + effect.owner() * 7L + (long) (at.x * 13 + at.z * 29);
+        Vec3 ahead = end.subtract(at).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : end.subtract(at);
+        switch (effect.visual()) {
+            case SLASH, STRAIGHT_SLASH -> {
+                boolean straight = effect.visual() == MatterNetwork.Visual.STRAIGHT_SLASH;
+                Vec3 side = Pen.side(ahead), high = ahead.normalize().cross(side);
+                Vec3 across = straight ? side : side.scale(.79).add(high.scale(.61)).normalize();
+                boolean own = MC.player != null && effect.owner() == MC.player.getId();
+                FxStage.play(at, life, (p, t) -> {
+                    Vec3 now = at.lerp(end, Math.min(1, t));
+                    // The cut leaves the hand of the fighter who looks through his own eyes.
+                    double near = own && SkillEffects.firstPerson() ? 1 - AttackHotbar.ease((now.distanceTo(p.eye) - .5) / 1.6) : 0;
+                    MatterFx.blade(p, now, ahead, across, size * .5, straight ? .22 : .55, Math.max(near, .25 * t + .20 * Math.max(0, t - 1)), seed);
+                });
+            }
+            case CROSS -> FxStage.play(at, 25, (p, t) -> MatterFx.cross(p, at, ahead, size, t, life, seed));
+            case BOLT -> {
+                FxStage.play(at, 10, (p, t) -> MatterFx.lightning(p, at, end, size, 1, t, 10, seed));
+                FxStage.play(at, 10, (p, t) -> MatterFx.spark(p, at, 1.4, t, 10, seed));
+            }
+            case LIGHTNING -> {
+                if (size > 0) FxStage.play(at, 12, (p, t) -> {
+                    MatterFx.lightning(p, end, at, size * 1.25, 2, t, 12, seed);
+                    for (int i = 0; i < 2; i++) {
+                        Vec3 stray = at.add(Pen.polar(seed + i * 2.6, 2.4 + i, 0));
+                        MatterFx.lightning(p, at.lerp(end, .55 - .2 * i), stray, size * .6, 1, t * 1.5, 12, seed + 7 + i);
+                    }
+                });
+                FxStage.play(at, 18, (p, t) -> MatterFx.impact(p, at, 1.3, light, t, seed));
+            }
+            case SPARK -> FxStage.play(at, Math.max(8, life), (p, t) -> MatterFx.spark(p, at, size, t, life, seed));
+            case HAND -> FxStage.play(at, 27, (p, t) -> MatterFx.hand(p, at, size, light, t, seed));
+            case FIRE -> FxStage.play(at, life, (p, t) -> MatterFx.fire(p, at, size, t, life, seed));
+            case ANGEL, AWAKEN, MATTER_AWAKEN -> FxStage.play(at, life, (p, t) -> MatterFx.ascend(p, at, size,
+                    effect.visual() == MatterNetwork.Visual.ANGEL, light, t, life, seed));
+            case GROUND_CUT -> FxStage.play(at, 18, (p, t) -> MatterFx.groundCut(p, at, ahead, size, light, t, life, seed));
+            default -> {}
+        }
+    }
+
+    /** What follows a fighter: spinning chains, thrown blades, motes, marks and the mist of the domain. */
+    static void paint(Pen p, float partial) {
+        for (var effect : EFFECTS) {
+            if (effect.visual() != MatterNetwork.Visual.ANGEL_CHARGE) continue;
+            var caster = MC.level.getEntity(effect.owner());
+            if (caster == null || caster.isInvisible() || !MatterClient.visibleInDomain(effect.owner())
+                    || caster == MC.player && SkillEffects.firstPerson()) continue;
+            double age = p.now - effect.start();
+            MatterFx.gather(p, caster.getPosition(partial).add(0, .95, 0), MatterCinematic.chargePower(age), age);
+        }
+        for (var player : MC.level.players()) {
+            if (player.distanceToSqr(p.eye) > 48 * 48 || player.isInvisible() || !MatterClient.visibleInDomain(player.getId())) continue;
+            var style = AnimationRenderer.STATES.get(player.getUUID());
+            var state = MatterClient.status(player.getUUID());
+            if (style == null || style.style() != StyleId.MATERIA || state == null) continue;
+            Vec3 feet = player.getPosition(partial);
+            double tail = MatterClient.spinTail(player.getUUID(), p.now);
+            if (state.action() == 3 || tail > .003) {
+                double age = MatterClient.spinAge(player.getUUID(), p.now), strength = state.action() == 3 ? 1 : tail;
+                MatterFx.spin(p, feet.add(0, .78, 0), fightingarts.MatterSpin.angle(age),
+                        fightingarts.MatterSpin.extend(age) * (.32 + .68 * strength), AttackHotbar.ease(age / 6) * strength,
+                        FxStage.light(feet), age);
+            }
+            if (state.has(MatterNetwork.MATTER) && style.phase().equals("ACTIVE") && !(player == MC.player && SkillEffects.firstPerson()))
+                MatterFx.motes(p, feet.add(0, .75, 0), p.now, player.getId());
+        }
+        for (var blade : THROWN) MatterFx.thrown(p, blade.at, blade.travel, p.now, blade.hand);
+        THROWN.clear();
+        Vec3 aimMark = MatterClient.markAim();
+        if (aimMark != null) MatterFx.mark(p, aimMark, .6, p.now);
+        if (privateMark != null && privateMark.distanceToSqr(p.eye) < 55 * 55) MatterFx.mark(p, privateMark, 1, p.now);
+        var view = MatterClient.domain();
+        if (view != null && MatterClient.blackSky() && MC.level.getEntity(view.target()) instanceof net.minecraft.world.entity.Entity target)
+            MatterFx.mist(p, target.getPosition(partial).multiply(1, 0, 1).add(0, 1.02, 0), p.now);
+    }
+
+    private record Thrown(Vec3 at, Vec3 travel, int hand) {}
+
+    private static final List<Thrown> THROWN = new ArrayList<>();
 
     static AwakeningAtmosphere.Sample atmosphere(Vec3 viewer, float partial) {
         if (MC.level == null) return AwakeningAtmosphere.Sample.brighten(0);
@@ -102,7 +189,7 @@ final class MatterVisuals {
         for (var effect : EFFECTS) {
             double age = now - effect.start();
             if (age >= 0 && effect.point().distanceToSqr(eye) < 100 * 100)
-                draw(pose, buffers, effect, age, eye, right, up, partial);
+                draw(pose, buffers, effect, age, eye, partial);
         }
         for (var player : MC.level.players()) {
             if (player.distanceToSqr(eye) > 48 * 48 || player.isInvisible()
@@ -117,33 +204,14 @@ final class MatterVisuals {
                 MatterBirds.luminous(pose, buffers, player.getPosition(partial).add(0, .45, 0),
                         eye, player.getId(), age, MatterAnimationTiming.ANGEL_FORM_TICKS);
             }
-            double spinTail = MatterClient.spinTail(player.getUUID(), now);
-            if (state != null && (state.action() == 3 || spinTail > .003)) {
-                double elapsed = MatterClient.spinAge(player.getUUID(), now);
-                Vec3 point = player.getPosition(partial).add(0, .78, 0);
-                spinField(pose, buffers, point, elapsed, state.action() == 3 ? 1 : spinTail);
-            }
-            if (state != null && state.has(MatterNetwork.MATTER) && style.phase().equals("ACTIVE")) {
-                Vec3 center = player.getPosition(partial).add(0, .75, 0);
-                for (int i = 0; i < 6; i++) {
-                    double angle = i * 1.047 + now * .04;
-                    Vec3 at = center.add(Math.cos(angle) * (.6 + i * .12), ((now + i * 8) % 35) / 20, Math.sin(angle) * (.6 + i * .12));
-                    if (at.distanceToSqr(eye) > .6) sprite(pose, buffers, "spark", at, right, up, .12, .13,
-                            (float)(.25 + .30 * Math.sin(Math.PI * ((now + i * 8) % 35) / 35)), WHITE);
-                }
-            }
         }
         MatterCinematic.render(pose, buffers, eye, right, up, partial);
-        Vec3 aimMark = MatterClient.markAim();
-        if (aimMark != null) mark(pose, buffers, aimMark, now, .59f);
-        if (privateMark != null && privateMark.distanceToSqr(eye) < 55 * 55)
-            mark(pose, buffers, privateMark, now, .94f);
         MatterDissolve.render(pose, buffers, now, eye);
         MatterRebuildEffects.render(pose, buffers, eye, event.getFrustum(), event.getLevelRenderer().getParticlesTarget(), now);
         domain(event, pose, buffers, now, partial, eye, right, up);
         buffers.endBatch();
         try {
-            lightMask(event, pose, buffers, eye, right, up, now, partial);
+            lightMask(event, pose, buffers, eye, right, up);
         } finally {
             EYES.clear();
         }
@@ -151,35 +219,13 @@ final class MatterVisuals {
     }
 
     private static void lightMask(RenderLevelStageEvent event, PoseStack pose, MultiBufferSource.BufferSource buffers,
-                                  Vec3 eye, Vec3 right, Vec3 up, double now, float partial) {
-        var sources = EFFECTS.stream().filter(effect -> {
-            double age = now - effect.start();
-            return age >= 0 && age < effect.duration()
-                    && (effect.visual() == MatterNetwork.Visual.ANGEL_CHARGE || effect.point().distanceToSqr(eye) > 1)
-                    && effect.point().distanceToSqr(eye) < 48 * 48 && switch (effect.visual()) {
-                        case ANGEL, ANGEL_CHARGE, AWAKEN, MATTER_AWAKEN, BOLT, LIGHTNING, SPARK -> true;
-                        default -> false;
-                    };
-        }).limit(8).toList();
-        if (sources.isEmpty() && EYES.isEmpty()) return;
+                                  Vec3 eye, Vec3 right, Vec3 up) {
+        if (EYES.isEmpty()) return;
         var main = MC.getMainRenderTarget();
         var particles = event.getLevelRenderer().getParticlesTarget();
         var output = particles == null ? main : particles;
         try {
             if (!MatterBloom.bindMask(main)) return;
-            for (var effect : sources) {
-                float fade = (float)(1 - (now - effect.start()) / effect.duration());
-                if (effect.visual() == MatterNetwork.Visual.ANGEL_CHARGE) {
-                    chargeHalo(pose, buffers, effect, eye, right, up, now - effect.start(), partial, true);
-                } else if (effect.visual() == MatterNetwork.Visual.BOLT || effect.visual() == MatterNetwork.Visual.LIGHTNING && effect.size() > 0) {
-                    lightning(pose, buffers, effect.point(), effect.end(), eye, effect.start(), fade * .43f, effect.size());
-                } else {
-                    double size = effect.visual() == MatterNetwork.Visual.LIGHTNING ? 1.6 : Math.min(3.5, effect.size() * .85);
-                    Vec3 point = effect.point().add(0,
-                            effect.visual() == MatterNetwork.Visual.SPARK || effect.visual() == MatterNetwork.Visual.LIGHTNING ? 0 : 1.4, 0);
-                    sprite(pose, buffers, "spark", point, right, up, size, size, fade * .55f, WHITE);
-                }
-            }
             var eyeLight = EnxadaMesh.layer(buffers, MatterClient.texture("white"));
             for (EyeEmitter emitter : EYES) {
                 Vec3 center = emitter.center.add(eye);
@@ -219,57 +265,12 @@ final class MatterVisuals {
     private record EyeEmitter(Vec3 center, Vec3 forward, float power) {}
 
     private static void draw(PoseStack pose, MultiBufferSource buffers, MatterNetwork.Effect effect,
-                             double age, Vec3 eye, Vec3 right, Vec3 up, float partial) {
+                             double age, Vec3 eye, float partial) {
         Vec3 point = effect.point(), end = effect.end();
         double size = effect.size();
         double life = Math.clamp(age / effect.duration(), 0, 1);
         float fade = (float)(1 - life);
         switch (effect.visual()) {
-            case SLASH, STRAIGHT_SLASH -> {
-                boolean straight = effect.visual() == MatterNetwork.Visual.STRAIGHT_SLASH;
-                Vec3 front = end.subtract(point).normalize();
-                if (front.lengthSqr() < .01) front = point.subtract(eye).normalize();
-                Vec3 side = new Vec3(-front.z, 0, front.x).normalize();
-                if (side.lengthSqr() < .01) side = right;
-                Vec3 high = front.cross(side).normalize();
-                Vec3 diagonal = straight ? side : side.scale(.79).add(high.scale(.61)).normalize();
-                Vec3 center = point.lerp(end, Math.min(1, age));
-                double ghost = Math.max(0, age - 1);
-                double clearance = effect.owner() == MC.player.getId() && MC.options.getCameraType().isFirstPerson()
-                        ? AttackHotbar.ease((center.distanceTo(eye) - .50) / 1.55) : 1;
-                cuttingArc(pose, buffers, center, front, diagonal, size * .50, size * (straight ? .12 : .27),
-                        fade * (float)(clearance * Math.pow(.53, ghost)), straight ? 0 : 1);
-                if (!straight && ghost < .2) {
-                    Vec3 lifted = center.add(front.scale(.055));
-                    cuttingArc(pose, buffers, lifted, front, diagonal, size * .49, size * .095,
-                            fade * (float)clearance * .88f, 1.5);
-                }
-            }
-            case CROSS -> {
-                Vec3 front = end.subtract(point).multiply(1, 0, 1).normalize();
-                if (front.lengthSqr() < .01) front = point.subtract(eye).multiply(1, 0, 1).normalize();
-                Vec3 side = UP.cross(front);
-                Vec3 center = point.add(front.scale(.52 * AttackHotbar.ease(age / 4)));
-                cuttingArc(pose, buffers, center, front, side.add(UP).normalize(), size * .63, size * .30, fade);
-                cuttingArc(pose, buffers, center.subtract(front.scale(.11)), front, side.subtract(UP).normalize(),
-                        size * .63, size * .30, fade * .94f);
-            }
-            case BOLT -> lightningCluster(pose, buffers, point, end, eye, effect.start(), fade, size, 3);
-            case LIGHTNING -> {
-                if (size > 0) lightningCluster(pose, buffers, point, end, eye, effect.start(), fade, size, 5);
-                float flash = (float)Math.max(0, 1 - age / 4);
-                sprite(pose, buffers, "spark", point.add(0, .22, 0), right, up, 2.3 - life, 2.3 - life, flash, WHITE);
-                ring(pose, buffers, "slash", point.add(0, .058, 0), .25 + life * 1.5, 0, fade * .78f, 8);
-            }
-            case SPARK -> {
-                sprite(pose, buffers, "spark", point, right, up, size * (1.1 + life), size * (1.1 + life), fade, WHITE);
-                for (int i = 0; i < 6; i++) {
-                    double angle = Math.PI * 2 * i / 6 + effect.start() * .29;
-                    Vec3 at = point.add(Math.cos(angle) * life * size, Math.sin(angle * 2) * life - life * life * .45,
-                            Math.sin(angle) * life * size);
-                    sprite(pose, buffers, "spark", at, right, up, size * .35, size * .35, fade, LILAC);
-                }
-            }
             case HAND -> {
                 double rise = AttackHotbar.ease(age / 6);
                 var caster = MC.level.getEntity(effect.owner());
@@ -278,140 +279,14 @@ final class MatterVisuals {
                         .add(0, (rise - 1) * size * .9, 0);
                 double curl = .65 * Math.sin(Math.PI * Math.clamp(age / 12, 0, 1));
                 sculptedHand(pose, buffers, root, facing, size * .85, curl, 1, (float)Math.min(1, fade * 2));
-                ring(pose, buffers, "slash", point.add(0, .06, 0), size * Math.min(1, .4 + life), age * .22, fade, 7);
             }
-            case FIRE -> {
-                for (int i = 0; i < 8; i++) {
-                    double a = i * Math.PI / 4 + life * 3;
-                    double radius = life * .85;
-                    Vec3 at = point.add(Math.cos(a) * radius, (i / 8.0 + life * .45) * size, Math.sin(a) * radius);
-                    sprite(pose, buffers, "slash",
-                            at, right, up, .43, .61, fade * .87f, WHITE);
-                }
+            case MATTER_AWAKEN -> {
+                var owner = MC.level.getEntity(effect.owner());
+                MatterBirds.luminous(pose, buffers, owner == null ? point : owner.getPosition(partial), eye, effect.owner(), age, effect.duration());
             }
-            case ANGEL, AWAKEN, MATTER_AWAKEN -> {
-                Vec3 center = point.add(0, 1.5, 0);
-                double growth = .2 + Math.min(1, life * 2) * size;
-                ring(pose, buffers, "slash", point.add(0, .07, 0), growth, age * .10, fade * .88f, 15);
-                double flashSize = effect.visual() == MatterNetwork.Visual.ANGEL ? growth * .87 : growth * 1.7;
-                sprite(pose, buffers, "spark", center, right, up, flashSize, flashSize, fade * .28f, LILAC);
-                ring(pose, buffers, "beam", center.add(0, .65 + life * 1.3, 0), growth * .64,
-                        -age * .13, fade * .63f, 22);
-                for (int i = 0; i < 5; i++) {
-                    double angle = i * Math.PI * 2 / 5 + age * .025;
-                    Vec3 at = point.add(Math.cos(angle) * growth * .75, 0, Math.sin(angle) * growth * .75);
-                    lightning(pose, buffers, at, at.add(0, growth * .55, 0), eye, effect.start() + i, fade * .63f, .28);
-                }
-                if (effect.visual() == MatterNetwork.Visual.MATTER_AWAKEN) {
-                    var owner = MC.level.getEntity(effect.owner());
-                    Vec3 feet = owner == null ? point : owner.getPosition(partial);
-                    MatterBirds.luminous(pose, buffers, feet, eye, effect.owner(), age, effect.duration());
-                }
-            }
-            case ANGEL_CHARGE -> chargeHalo(pose, buffers, effect, eye, right, up, age, partial, false);
             case IRON_ENTRY -> MatterBirds.entry(pose, buffers, effect, age, eye);
-            case GROUND_CUT -> {
-                Vec3 front = end.subtract(point).multiply(1, 0, 1).normalize();
-                double growth = .55 + .45 * AttackHotbar.ease(age / 2.4);
-                double halfHeight = size * .50 * growth;
-                cuttingArc(pose, buffers, point.add(0, halfHeight, 0), front, UP, halfHeight, .73 + life,
-                        fade * .86f);
-            }
+            default -> {}
         }
-    }
-
-    private static void chargeHalo(PoseStack pose, MultiBufferSource buffers, MatterNetwork.Effect effect,
-                                   Vec3 eye, Vec3 right, Vec3 up, double age, float partial, boolean mask) {
-        var caster = MC.level.getEntity(effect.owner());
-        if (caster == null || caster.isInvisible() || !MatterClient.visibleInDomain(effect.owner())) return;
-        Vec3 body = caster.getPosition(partial).add(0, .92, 0);
-        double distance = body.distanceTo(eye);
-        float power = MatterCinematic.chargePower(age) * (float)AttackHotbar.ease((distance - 1.15) / .9);
-        if (power < .004f) return;
-        Vec3 center = body.add(eye.subtract(body).normalize().scale(.59));
-        double radius = (mask ? 1.26 : 1.87) * (1 + .04 * Math.sin(age * .22));
-        float intensity = power * (mask ? .66f : .24f);
-        var out = EnxadaMesh.layer(buffers, MatterClient.texture("white"));
-        for (int ring = 0; ring < 6; ring++) {
-            double inner = ring / 6.0, outer = (ring + 1) / 6.0;
-            float innerAlpha = chargeFalloff(inner) * intensity, outerAlpha = chargeFalloff(outer) * intensity;
-            for (int i = 0; i < 28; i++) {
-                double a = i * Math.TAU / 28, b = (i + 1) * Math.TAU / 28;
-                Vec3 first = right.scale(radius * Math.cos(a)).add(up.scale(radius * 1.27 * Math.sin(a)));
-                Vec3 next = right.scale(radius * Math.cos(b)).add(up.scale(radius * 1.27 * Math.sin(b)));
-                EnxadaMesh.vertex(pose, out, center.add(first.scale(inner)), .5f, .5f, innerAlpha, WHITE);
-                EnxadaMesh.vertex(pose, out, center.add(first.scale(outer)), .5f, .5f, outerAlpha, WHITE);
-                EnxadaMesh.vertex(pose, out, center.add(next.scale(outer)), .5f, .5f, outerAlpha, WHITE);
-                EnxadaMesh.vertex(pose, out, center.add(next.scale(inner)), .5f, .5f, innerAlpha, WHITE);
-            }
-        }
-    }
-
-    private static float chargeFalloff(double radius) {
-        double edge = 1 - radius * radius;
-        return (float)(edge * edge * Math.exp(-2.4 * radius * radius));
-    }
-
-    private static void cuttingArc(PoseStack pose, MultiBufferSource buffers, Vec3 center, Vec3 forward,
-                                   Vec3 across, double halfSpan, double depth, float alpha) {
-        cuttingArc(pose, buffers, center, forward, across, halfSpan, depth, alpha, 1);
-    }
-
-    private static void cuttingArc(PoseStack pose, MultiBufferSource buffers, Vec3 center, Vec3 forward,
-                                   Vec3 across, double halfSpan, double depth, float alpha, double curve) {
-        Vec3 normal = forward.cross(across).normalize();
-        if (normal.lengthSqr() < .01 || alpha <= .005f) return;
-        var surface = EnxadaMesh.layer(buffers, MatterClient.texture("pearl"));
-        var wake = new SkillMesh.Knot[25];
-        int[] bevel = {0xffffff, 0xe8f6ff, 0xa6b8d6, 0x687d9f, 0xbacdea, 0xf2f7ff};
-        Vec3[] previous = null;
-        float previousAlpha = 0;
-        for (int i = 0; i < wake.length; i++) {
-            float u = i / (float)(wake.length - 1);
-            double x = 2 * u - 1;
-            double shape = curve == 0 ? Math.sqrt(Math.max(0, 1 - x * x)) : Math.pow(Math.max(0, 1 - x * x), .72);
-            Vec3 leading = center.add(across.scale(x * halfSpan))
-                    .subtract(forward.scale(depth * curve * .64 * x * x))
-                    .add(normal.scale(.18 * depth * curve * Math.sin(x * Math.PI)));
-            double thickness = Math.min(.36, depth * .22) * shape;
-            double chord = depth * shape;
-            // Connected rails form the cutting edge, two bevels on each side, and the rear.
-            Vec3[] section = {
-                    leading,
-                    leading.subtract(forward.scale(chord * .26)).add(normal.scale(thickness)),
-                    leading.subtract(forward.scale(chord * .79)).add(normal.scale(thickness * .58)),
-                    leading.subtract(forward.scale(chord)),
-                    leading.subtract(forward.scale(chord * .79)).subtract(normal.scale(thickness * .58)),
-                    leading.subtract(forward.scale(chord * .26)).subtract(normal.scale(thickness))
-            };
-            float sectionAlpha = alpha * (float)Math.min(1, shape * 1.6);
-            if (previous != null) {
-                float priorU = (i - 1) / (float)(wake.length - 1);
-                for (int face = 0; face < section.length; face++) {
-                    int next = (face + 1) % section.length;
-                    Vec3 n = section[face].subtract(previous[face])
-                            .cross(previous[next].subtract(previous[face])).normalize();
-                    slashVertex(pose, surface, previous[face], n, priorU, 0, previousAlpha, bevel[face]);
-                    slashVertex(pose, surface, section[face], n, u, 0, sectionAlpha, bevel[face]);
-                    slashVertex(pose, surface, section[next], n, u, 1, sectionAlpha, bevel[face]);
-                    slashVertex(pose, surface, previous[next], n, priorU, 1, previousAlpha, bevel[face]);
-                }
-            }
-            Vec3 tail = section[3];
-            Vec3 spread = forward.scale(chord * -.51).add(normal.scale(thickness * .79));
-            wake[i] = new SkillMesh.Knot(tail.add(spread), spread, u, sectionAlpha * .49f);
-            previous = section;
-            previousAlpha = sectionAlpha;
-        }
-        SkillMesh.ribbon(pose, buffers, SkillMesh.SLASH_WAKE, wake, 0xb6c2f3);
-    }
-
-    private static void slashVertex(PoseStack pose, VertexConsumer out, Vec3 v, Vec3 normal,
-                                    float u, float w, float alpha, int color) {
-        out.addVertex(pose.last(), (float)v.x, (float)v.y, (float)v.z)
-                .setColor(color >> 16 & 255, color >> 8 & 255, color & 255, Math.round(255 * alpha))
-                .setUv(u, w).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose.last(), (float)normal.x, (float)normal.y, (float)normal.z);
     }
 
     static void lightningShake(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
@@ -463,69 +338,6 @@ final class MatterVisuals {
                                     double firstWidth, double lastWidth, float alpha, int color) {
         Vec3 a = side.scale(firstWidth), b = side.scale(lastWidth);
         EnxadaMesh.quad(pose, out, start.subtract(a), start.add(a), end.add(b), end.subtract(b), alpha, color);
-    }
-
-    private static void lightningCluster(PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
-                                         Vec3 eye, long seed, float alpha, double width, int amount) {
-        Vec3 axis = to.subtract(from);
-        if (axis.lengthSqr() < .01) return;
-        Vec3 side = SkillMesh.facingSide(axis, eye.subtract(from));
-        Vec3 cross = axis.normalize().cross(side);
-        double spread = Math.min(4.5, axis.length() * .25);
-        for (int i = 0; i < amount; i++) {
-            double angle = seed * .82 + i * 2.399963;
-            Vec3 end = i == 0 ? to : to.add(side.scale(Math.cos(angle) * spread)).add(cross.scale(Math.sin(angle) * spread));
-            lightning(pose, buffers, from, end, eye, seed + i * 317L, alpha * (i == 0 ? 1 : .79f), width * (i == 0 ? 1 : .55));
-        }
-    }
-
-    private static void mark(PoseStack pose, MultiBufferSource buffers, Vec3 point, double now, float strength) {
-        ring(pose, buffers, "beam", point.add(0, .041, 0), .48, now * .11, strength, 16);
-        ring(pose, buffers, "beam", point.add(0, .057, 0), .69, -now * .07, strength * .68f, 24);
-        Vec3 end = point.add(0, .82 + .14 * Math.sin(now * .19), 0);
-        EnxadaMesh.stem(pose, buffers, MatterClient.texture("beam"), point.add(0, .04, 0), end, .064, .008, strength, WHITE);
-    }
-
-    private static void spinField(PoseStack pose, MultiBufferSource buffers, Vec3 center, double age, double tail) {
-        double front = AttackHotbar.ease(age / 6);
-        float alpha = (float)(front * tail);
-        if (alpha <= 0) return;
-        double angle = fightingarts.MatterSpin.angle(age);
-        double reach = fightingarts.MatterSpin.extend(age) * (.32 + .68 * tail);
-        for (int band = 0; band < 4; band++) {
-            double radius = .72 + (band + .5) * 1.06 * reach;
-            spinRing(pose, buffers, center.add(0, band * .036, 0), radius, angle - band * .22,
-                    1.52 * reach, (.27f + .09f * band) * alpha, 0xbfc7dd);
-        }
-        spinRing(pose, buffers, center.add(0, .19, 0), 4.78 * reach, angle, .70 * reach, .88f * alpha, WHITE);
-    }
-
-    private static void spinRing(PoseStack pose, MultiBufferSource buffers, Vec3 center,
-                                 double radius, double rotation, double width, float alpha, int color) {
-        for (int strip = 0; strip < 4; strip++) {
-            var knots = new SkillMesh.Knot[17];
-            for (int segment = 0; segment <= 16; segment++) {
-                float u = segment / 16f;
-                double angle = rotation + (strip + u) * Math.PI / 2;
-                Vec3 radial = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-                double ripple = .075 * Math.sin(angle * 9 - rotation * 1.7);
-                Vec3 point = center.add(radial.scale(radius + ripple)).add(0, .09 * Math.cos(3 * angle), 0);
-                Vec3 halfWidth = radial.scale(width * .36).add(0, width * .25, 0);
-                knots[segment] = new SkillMesh.Knot(point, halfWidth, u, alpha);
-            }
-            SkillMesh.ribbon(pose, buffers, MatterClient.texture("spin_band"), knots, color);
-        }
-    }
-
-    private static void ring(PoseStack pose, MultiBufferSource buffers, String material, Vec3 center,
-                             double radius, double angle, float alpha, int count) {
-        double width = Math.max(.22, radius * Math.PI * 2 / count * 1.27);
-        for (int i = 0; i < count; i++) {
-            double a = i * Math.PI * 2 / count + angle;
-            Vec3 radial = new Vec3(Math.cos(a), 0, Math.sin(a));
-            sprite(pose, buffers, material, center.add(radial.scale(radius)), new Vec3(-radial.z, 0, radial.x), radial,
-                    width, Math.min(.62, .21 + radius * .11), alpha * (.65f + .35f * (i % 3) / 2), WHITE);
-        }
     }
 
     private static void sprite(PoseStack pose, MultiBufferSource buffers, String texture, Vec3 center,
@@ -720,14 +532,7 @@ final class MatterVisuals {
         MatterWeaponRig.draw(pose, buffers, light, player, item, ItemDisplayContext.NONE, false, partial);
         pose.popPose();
         if (!pinned) {
-            Vec3 side = SkillMesh.facingSide(travel, camera.subtract(position));
-            var ribbon = new SkillMesh.Knot[9];
-            for (int i = 0; i <= 8; i++) {
-                float f = i / 8f;
-                ribbon[i] = new SkillMesh.Knot(position.subtract(travel.scale(2.15 * (1 - f))),
-                        side.scale(.19 * Math.sin(Math.PI * f)), f, .76f * f * f);
-            }
-            SkillMesh.ribbon(pose, buffers, MatterClient.texture("spin_band"), ribbon, 0xd1dfff);
+            THROWN.add(new Thrown(position, travel, index));
         }
         return pinned ? fightingarts.MatterGrapple.pinnedPommel(position, n)
                 : position.subtract(n.scale((pivot - MatterWeaponRig.POMMEL) * Math.sqrt(2) * modelScale));
@@ -754,14 +559,6 @@ final class MatterVisuals {
         double x = eye.x, z = eye.z;
         MatterLightMesh.quad(pose, floor, new Vec3(x-72,1.012,z-72), new Vec3(x-72,1.012,z+72),
                 new Vec3(x+72,1.012,z+72), new Vec3(x+72,1.012,z-72), 1, 0x000000);
-        for (int mist = 0; mist < 20; mist++) {
-            double angle = mist * 2.399963 + now * .006;
-            double radius = 6 + (mist * 7 % 14);
-            Vec3 place = center.add(Math.cos(angle) * radius, -.015 + .24 * Math.sin(angle + now * .017),
-                    Math.sin(angle) * radius);
-            Vec3 along = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
-            sprite(pose, buffers, "beam", place, along, UP, 4.8, .35, .19f, 0x302d3c);
-        }
         for (int i = 0; i < 5; i++) {
             double a = i * Math.PI * 2 / 5 + .38;
             Vec3 at = center.add(Math.cos(a) * .91, .10 + .17 * (i % 3), Math.sin(a) * .91);

@@ -7,7 +7,8 @@ import static fightingarts.client.fx.Pen.*;
 
 /** Green wind, violet moon and the red heron. Times are in ticks. */
 public final class SantoryuFx {
-    public static final double FANG = 18, WAVE_TAIL = 5, MOON = 20, WHIRL = 24, FINISH = 26, FIRE = 46, STEP = 12, LEAP = 18;
+    public static final double FANG = 18, WAVE_TAIL = 5, MOON = 20, WHIRL = 24, FINISH = 26, FIRE = 46, STEP = 12, LEAP = 18,
+            STRIKE = 11, ROAR = 16, BITE = 24;
 
     private SantoryuFx() {}
 
@@ -126,9 +127,11 @@ public final class SantoryuFx {
     }
 
     /** Skill 3 while the blades spin: walls of wind that climb and tighten. */
-    public static void whirl(Pen p, Vec3 feet, boolean awakened, double light, double t, double total) {
+    public static void whirl(Pen p, Vec3 feet, boolean awakened, boolean inside, double light, double t, double total) {
         double grow = ease(t / 9), end = span(t, total - 3, total), spin = t * (.62 + .30 * grow);
         for (int i = 0; i < 7; i++) {
+            // From inside, the walls at the height of the eyes would hide the aim.
+            if (inside && i > 2 && i < 6) continue;
             double h = .10 + i * .34, r = (.75 + .16 * i + .18 * Math.sin(t * .4 + i)) * (.45 + .75 * grow) * (1 - .35 * end);
             double a = spin * (i % 2 == 0 ? 1 : .82) + i * 1.9;
             p.ink(i % 3 == 1 ? Ramp.LIME : awakened && i % 3 == 2 ? Ramp.STORM : Ramp.WIND, 1, 1 - grow + .10 * (i % 2) + end).seed(i * 11);
@@ -154,7 +157,7 @@ public final class SantoryuFx {
     }
 
     /** Arc of wind around a vertical axis. The leading end is at the given angle. */
-    static void arc(Pen p, Vec3 c, double r, double head, double length, double wide, double slope) {
+    public static void arc(Pen p, Vec3 c, double r, double head, double length, double wide, double slope) {
         int n = 20;
         Rib[] ribs = new Rib[n + 1];
         for (int i = 0; i <= n; i++) {
@@ -338,6 +341,135 @@ public final class SantoryuFx {
         if ((int) (t * .5) % 3 == 0) {
             p.ink(Ramp.STORM, show);
             p.bolt(at.add(-.7, 0, .1), at.add(.7, -.1, -.1), .04, (long) t, .5, 1);
+        }
+    }
+
+    /** The blow of the third skill as the fighter sees it: three cuts that cross the whole view. */
+    public static void finishInside(Pen p, double t) {
+        double k = t / 16;
+        if (k >= 1) return;
+        for (int i = 0; i < 3; i++) {
+            double w = new double[]{-.50, .50, -.03}[i], head = out((t - i * .7) / 3.0), tail = .30 * ease(span(t, 7, 16));
+            if (t < i * .7) continue;
+            Vec3 s = turn(p.right, p.up, w), n = turn(p.right, p.up, w + Math.PI / 2);
+            Vec3 o = p.eye.add(p.look.scale(1.25)).add(p.up.scale(-.03 + .02 * i));
+            p.ink(i == 2 ? Ramp.LIME : Ramp.WIND, 1, ease(span(t, 4, 16)) * 1.05).seed(i * 31 + 5);
+            int m = 34;
+            Rib[] ribs = new Rib[m + 1];
+            for (int q = 0; q <= m; q++) {
+                double u = tail + (head - tail) * q / m, c = Math.sin(Math.PI * Math.clamp(u, .01, .99));
+                Vec3 at = o.add(s.scale((u - .5) * 4.4)).add(n.scale(.17 * c + .012 * t * (i - 1)));
+                double wide = .115 * Math.pow(c, .7) * (1 - .35 * k);
+                ribs[q] = new Rib(at.subtract(n.scale(wide)), at.add(n.scale(wide * .55)), 1, .12 * (1 - (double) q / m));
+            }
+            p.wake(ribs);
+        }
+        p.ink(Ramp.WIND);
+        for (int i = 0; i < 22; i++) {
+            double own = t / (7 + 8 * chance(3, i)), a = i * 2.4, r = .25 + 1.5 * out(own) * (.4 + .6 * chance(4, i));
+            if (own >= 1) continue;
+            Vec3 d = turn(p.right, p.up, a), at = p.eye.add(p.look.scale(1.25)).add(d.scale(r));
+            p.ink(i % 3 == 0 ? Ramp.LIME : Ramp.WIND, 1, own * .8);
+            p.streak(at.subtract(d.scale(.16 * (1 - own))), at, .010);
+        }
+    }
+
+    /** The dragon leaves the swords. */
+    public static void roar(Pen p, Vec3 at, Vec3 heading, double t, long seed) {
+        Vec3 d = heading.normalize(), x = side(d), y = x.cross(d);
+        for (int i = 0; i < 4; i++) {
+            double own = (t - i * 1.6) / 9;
+            if (own <= 0 || own >= 1) continue;
+            p.ink(i % 2 == 0 ? Ramp.STORM : Ramp.WIND, 1, ease(own) * .97).seed(seed + i);
+            p.ring(at.add(d.scale(1.2 + i * .7 + out(own))), x, y, .4 + (1.9 - .25 * i) * out(own), .32 * (1 - own) + .02, .7 * (1 - own));
+        }
+        p.ink(Ramp.WIND);
+        p.sparks(at.add(d.scale(1)), d, .7, 30, 4.6, t, 14, .03, seed);
+        if (t < 8) {
+            p.ink(Ramp.STORM, 1, span(t, 3, 8));
+            for (int i = 0; i < 3; i++) p.bolt(at.add(d.scale(.8)), at.add(d.scale(2.6)).add(turn(x, y, seed + i * 2.1).scale(1.4)), .05, seed + i, .7, 1);
+        }
+    }
+
+    /** The jaws close: a white flash, walls of air, broken floor and what is left of the storm. */
+    public static void bite(Pen p, Vec3 at, Vec3 heading, double light, double t, long seed) {
+        burst(p, at, heading, light, t, seed);
+        Vec3 d = heading.lengthSqr() < .01 ? new Vec3(0, 0, 1) : heading.normalize(), x = side(d);
+        for (int i = 0; i < 2; i++) {
+            Vec3 lean = turn(x, UP, i == 0 ? .8 : -.8);
+            p.ink(i == 0 ? Ramp.STORM : Ramp.LIME).seed(seed + 40 + i);
+            p.slash(at.subtract(d.scale(1.2)), lean, d, 2.9, 2.6, -.2, Math.PI + .2, .45, (t - i) / 13, 0);
+        }
+        if (t < 11) {
+            p.ink(Ramp.STORM, 1, span(t, 5, 11));
+            for (int i = 0; i < 6; i++) {
+                double a = i * Math.TAU / 6 + chance(seed, i);
+                p.bolt(at, at.add(polar(a, 2.2 + chance(seed, i + 9), -.6 + 2.2 * chance(seed, i + 19))), .075, seed + i, .8, 2);
+            }
+        }
+        p.ink(Ramp.SOOT, .9).place(light);
+        p.smoke(at, 1.6, 1.8, 14, .85, (t - 2) / 22, seed + 3);
+    }
+
+    /** End of a flying wave. */
+    public static void burst(Pen p, Vec3 at, Vec3 heading, double light, double t, long seed) {
+        Vec3 d = heading.lengthSqr() < .01 ? new Vec3(0, 0, 1) : heading.normalize(), x = side(d), y = x.cross(d);
+        if (t < 9) {
+            p.ink(Ramp.WIND).seed(seed);
+            p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, t / 9), at, 1.7, chance(seed, 1) * 3);
+        }
+        for (int i = 0; i < 3; i++) {
+            double own = (t - i * 1.2) / 11;
+            if (own <= 0 || own >= 1) continue;
+            p.ink(i == 1 ? Ramp.AIR : Ramp.WIND, 1, ease(own) * .97).seed(seed + i * 3);
+            p.ring(at.subtract(d.scale(.2)), x, y, .4 + (2.7 - .5 * i) * out(own), .36 * (1 - own) + .02, -.5 * (1 - own));
+        }
+        p.ink(Ramp.LIME);
+        p.sparks(at, d.scale(-1).add(0, .5, 0), 1.4, 28, 3.8, t, 15, .032, seed);
+        p.ink(Ramp.DUSTY).place(light);
+        CombatFx.bits(p, Sink.SMOKE, Cell.ROCK, at, UP.subtract(d.scale(.8)), 1.0, 14, 2.6, t, 19, .09, .9, seed);
+        p.dust(at.add(0, -.6, 0), 1.5, 9, .48, (t - 1) / 18, seed);
+    }
+
+    /** A small discharge where the dragon goes through someone. */
+    public static void spark(Pen p, Vec3 at, double t, long seed) {
+        p.ink(Ramp.STORM, 1, span(t, 3, 8));
+        for (int i = 0; i < 3; i++) p.bolt(at, at.add(polar(seed + i * 2.2, .9, -.5 + chance(seed, i))), .04, seed + i, .8, 1);
+        p.sparks(at, UP, 1.6, 12, 2.0, t, 8, .024, seed);
+    }
+
+    /** Wind, embers and lightning around the body of the dragon, along points from the head to the tail. */
+    public static void dragonWind(Pen p, java.util.List<Vec3> body, double fade) {
+        int n = body.size();
+        if (n < 3) return;
+        for (int s = 0; s < 3; s++) {
+            Rib[] ribs = new Rib[n];
+            for (int i = 0; i < n; i++) {
+                double u = i / (n - 1.0), a = p.now * .42 - i * .62 + s * Math.TAU / 3;
+                Vec3 d = body.get(Math.max(0, i - 1)).subtract(body.get(Math.min(n - 1, i + 1))).normalize(), x = side(d), y = x.cross(d);
+                Vec3 r = turn(x, y, a);
+                double far = .62 + .30 * Math.sin(Math.PI * u), wide = .42 * Math.pow(Math.sin(Math.PI * Math.clamp(u, .04, .96)), .6);
+                Vec3 o = body.get(i).add(0, .12, 0).add(r.scale(far));
+                ribs[n - 1 - i] = new Rib(o.subtract(r.scale(wide * .4)).subtract(d.scale(wide * .5)), o.add(r.scale(wide)), 1, .75 * u * u + fade);
+            }
+            p.ink(s == 0 ? Ramp.LIME : s == 1 ? Ramp.WIND : Ramp.STORM).seed(s * 17 + 2);
+            p.wake(ribs);
+        }
+        Vec3 head = body.get(0), d = head.subtract(body.get(2)).normalize(), x = side(d), y = x.cross(d);
+        for (int i = 0; i < 2; i++) {
+            double c = (p.now * .16 + i * .5) % 1;
+            p.ink(Ramp.AIR, .9, ease(c) + fade).seed(i + 3);
+            p.ring(head.add(d.scale(.5 - 1.6 * c)), x, y, .35 + 1.05 * out(c), .16 * (1 - c) + .02, .8);
+        }
+        for (int i = 0; i < n; i += 2) {
+            double c = (p.now * .11 + chance(8, i)) % 1;
+            Vec3 at = body.get(i).add(turn(x, y, i * 2.3 + p.now * .1).scale(.7 + .6 * c)).add(0, .5 * c, 0);
+            p.ink(i % 4 == 0 ? Ramp.LIME : Ramp.WIND, 1, c * .7 + fade);
+            p.board(Cell.TWINKLE, frame(Cell.TWINKLE, c), at, .13, 0);
+            if (chance((long) (p.now * .5), i) > .62 && i + 3 < n) {
+                p.ink(Ramp.STORM, 1, fade);
+                p.bolt(body.get(i).add(x.scale(.5)), body.get(i + 3).add(y.scale(.7)), .04, i + (long) p.now, .7, 1);
+            }
         }
     }
 }

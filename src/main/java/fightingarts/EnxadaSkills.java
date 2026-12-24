@@ -480,6 +480,7 @@ public final class EnxadaSkills {
             if ((a.step == 0 || a.step == 3) && StyleWeaponEffects.healthWithAbsorption(target) < before)
                 CombatFeedback.frame(player, a.step == 0 ? CombatFeedback.Kind.CHOP : CombatFeedback.Kind.CHOP_FINISH,
                         target.getBoundingBox().getCenter(), forward(player));
+            visual(player, CHOP, target.position(), forward(player), target.getId(), 34, a.step == 0 && !a.awakened ? 2 : a.step);
             boolean more = a.awakened && a.step < 3;
             animate(player, more ? EnxadaNetwork.Animation.CHOP_FAST_PREPARE
                     : a.step == 0 ? EnxadaNetwork.Animation.CHOP_HIT : EnxadaNetwork.Animation.CHOP_FAST_HIT, more ? 5 : 10);

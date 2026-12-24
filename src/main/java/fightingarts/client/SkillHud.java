@@ -211,7 +211,6 @@ public final class SkillHud {
         if(status!=null && BlindSight.normalHudCover(now)>=1){
             BlindSight.hud(event.getGuiGraphics(),status,now);return;
         }
-        SkillEffects.screen(event.getGuiGraphics(), partialTick);
         GuiGraphics g=event.getGuiGraphics();
         boolean awakened = style != null && style.mode() == StyleMode.AWAKENED;
         int rows = awakened ? 7 : 4;

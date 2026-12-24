@@ -129,8 +129,8 @@ final class Qa {
             case "fp" -> own(CameraType.FIRST_PERSON);
             case "f5" -> own(CameraType.THIRD_PERSON_BACK);
             case "front" -> own(CameraType.THIRD_PERSON_FRONT);
-            case "side" -> look(new Vec3(-6.4, Y + 2.7, .2), new Vec3(.6, Y + 1.0, 3.6));
-            case "wide" -> look(new Vec3(-13, Y + 6.5, -5), new Vec3(1, Y + 1.8, 7));
+            case "side" -> look(new Vec3(-5.4, Y + 2.3, -.4), new Vec3(.6, Y + 1.0, 3.2));
+            case "wide" -> look(new Vec3(-8.6, Y + 4.0, -2.6), new Vec3(.9, Y + 1.2, 6));
             case "far" -> look(new Vec3(-20, Y + 11, -12), new Vec3(1, Y + 4, 9));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));
             default -> throw new IllegalArgumentException(v);
@@ -178,7 +178,7 @@ final class Qa {
 
     static void clearMobs() {
         server(w -> {
-            for (Entity e : w.getAllEntities()) if (!(e instanceof ServerPlayer)) e.discard();
+            for (Entity e : w.getAllEntities()) if (e != null && !(e instanceof ServerPlayer)) e.discard();
         });
     }
 

@@ -74,7 +74,10 @@ public final class HighwoodClient {
                 var map=f.kind()==Effect.ROPE?ropes:riders;
                 if(f.duration()==0 || f.kind()==Effect.RIDER && f.target()==0) map.remove(f.actor());
                 else map.put(f.actor(),f);
-            } else pulses.add(f);
+            } else {
+                pulses.add(f);
+                HighwoodVfx.start(f);
+            }
         };
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov e)->{
             if(e.usedConfiguredFov()) {

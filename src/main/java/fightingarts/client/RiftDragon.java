@@ -4,8 +4,9 @@ import com.google.gson.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import fightingarts.SantoryuSkills;
+import fightingarts.client.fx.Pen;
+import fightingarts.client.fx.SantoryuFx;
 import java.util.*;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,19 +15,17 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 final class RiftDragon {
     private static final Minecraft MC=Minecraft.getInstance();
     private static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath("fightingarts",path);}
     private static ResourceLocation texture(String name){return id("textures/effect/"+name+".png");}
-    private static final ResourceLocation SKIN=texture("rift_scales"), FLASH=texture("rift_impact"),
-            MIST=texture("rift_mist"), EMBERS=texture("rift_embers"), LIGHTNING=texture("rush_lightning");
+    private static final ResourceLocation SKIN=texture("rift_scales");
     private static final Map<Integer,Flight> flights=new HashMap<>();
     private static List<List<ModelPart.Cube>> bones;
     private static Object resources;
     private static final class Flight {
-        final List<Vec3> path = new ArrayList<>();
+        final List<Vec3> path = new ArrayList<>(), body = new ArrayList<>();
         final long born;
         long updated;
         boolean finished;
@@ -78,19 +77,17 @@ final class RiftDragon {
         int from = (int)sample;
         return f.path.get(from).lerp(f.path.get(Math.min(from + 1, f.path.size() - 1)), sample - from);
     }
-    static void render(PoseStack pose,MultiBufferSource buffers,Camera camera,double now){
+    static void render(PoseStack pose,MultiBufferSource buffers,double now){
         flights.values().removeIf(f -> now - f.updated > 27);
         if(flights.isEmpty())return;
         var parts=model();
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
-        var wisps=new ArrayList<Vec3>();
-        var wakes=new ArrayList<SkillMesh.Knot[]>();
         for(var f:flights.values()){
+            f.body.clear();
             if (f.path.size() < 2) continue;
             double age = now - f.born - 1.5;
             double stop = f.path.size() - 1;
             double t = f.finished ? age : Math.min(age, stop);
-            var wake=new ArrayList<SkillMesh.Knot>();
             for(int i=0;i<parts.size();i++){
                 if(t<0)break;
                 double sample=Math.min(t,stop);
@@ -99,16 +96,7 @@ final class RiftDragon {
                 double penetration=Math.max(0,t-stop)*speedAtContact;
                 if(penetration<.76){
                     Vec3 pos=spine(f,sample).add(tangent.scale(penetration));
-                    Vec3 across=tangent.cross(new Vec3(0,1,0)).normalize();
-                    double twist=age*.36-i*.72;
-                    Vec3 crest=pos.add(across.scale(.67*Math.cos(twist))).add(0,.35+.49*Math.sin(twist),0);
-                    wake.add(new SkillMesh.Knot(crest,SkillMesh.facingSide(tangent,camera.getPosition().subtract(crest)).scale(.13),
-                            i/(float)(parts.size()-1),.75f));
-                    if(i%2==0 && penetration==0){
-                        double phase=age*.32+i*1.6;
-                        Vec3 side=tangent.cross(new Vec3(0,1,0)).normalize();
-                        wisps.add(pos.add(side.scale(Math.cos(phase)*.68)).add(0,Math.sin(phase)*.54,0));
-                    }
+                    f.body.add(pos);
                     pose.pushPose();pose.translate(pos.x,pos.y,pos.z);
                     pose.mulPose(Axis.YP.rotation((float)Math.atan2(-tangent.x,-tangent.z)));
                     pose.mulPose(Axis.XP.rotation((float)Math.asin(Math.clamp(tangent.y,-1,1))));
@@ -130,41 +118,13 @@ final class RiftDragon {
                 double speed=spine(f,Math.clamp(t,1,stop)).distanceTo(spine(f,Math.clamp(t,1,stop)-1));
                 t-=.86/Math.max(.36,speed);
             }
-            if(wake.size()>1)wakes.add(wake.toArray(SkillMesh.Knot[]::new));
-        }
-        for(var wake:wakes)SkillMesh.ribbon(pose,buffers,SkillMesh.LIME,wake,0xa9e78b);
-        Vec3 right=new Vec3(camera.rotation().transform(new Vector3f(1,0,0)));
-        Vec3 up=new Vec3(camera.rotation().transform(new Vector3f(0,1,0)));
-        for(int i=0;i<wisps.size();i++){
-            boolean spark=i%2==0;
-            double radius=spark?.28:.36;
-            SkillMesh.sprite(pose,buffers,spark?LIGHTNING:MIST,wisps.get(i),right.scale(radius),up.scale(radius),
-                    spark?.75f:.42f,0xffffff);
         }
     }
-    static void particles(PoseStack pose,MultiBufferSource buffers,Camera cam,SantoryuSkills.Effect fx,double age,long seed){
-        boolean rush=fx.kind()==SantoryuSkills.RUSH,impact=fx.kind()==SantoryuSkills.DRAGON_IMPACT;
-        boolean hit=fx.kind()==SantoryuSkills.DRAGON_HIT;
-        double life=rush?.22:impact?.85:hit?.35:1;
-        if(age<0 || age>=life)return;
-        double t=age/life;
-        var rand=new Random(seed);
-        Vec3 right=new Vec3(cam.rotation().transform(new Vector3f(1,0,0)));
-        Vec3 up=new Vec3(cam.rotation().transform(new Vector3f(0,1,0)));
-        int count=rush?5:impact?20:hit?7:12;
-        for(int i=0;i<count;i++){
-            double angle=rand.nextDouble()*2*Math.PI, radius=(rush?.42:.65+t*2.8)*(.45+rand.nextDouble());
-            Vec3 p=fx.from().add(Math.cos(angle)*radius,(rush?rand.nextDouble()*1.8:1.1+t*rand.nextDouble()*2.2),Math.sin(angle)*radius);
-            if(rush)p=p.subtract(fx.to().scale(t*.9));
-            double size=rush?.25:impact?.27:.53;
-            size*=.75+rand.nextDouble()*.6;
-            var tex=rush?LIGHTNING:hit?(i%2==0?LIGHTNING:EMBERS):impact?(i%3==0?FLASH:i%3==1?LIGHTNING:EMBERS):MIST;
-            SkillMesh.sprite(pose,buffers,tex,p,right.scale(size),up.scale(size*(rush?1.55:1)),(float)Math.pow(1-t,.8),0xffffff);
-        }
-        if(impact)SkillMesh.sprite(pose,buffers,FLASH,fx.from(),right.scale(1+t*3),up.scale(1+t*3),(float)Math.pow(1-t,2),0xffffff);
+    /** Wind and lightning around the bodies that were drawn in this frame. */
+    static void paint(Pen p){
+        for(var f:flights.values()) SantoryuFx.dragonWind(p,f.body,f.finished?Math.clamp((p.now-f.updated)/14,0,1):0);
     }
     static void flush(MultiBufferSource.BufferSource buffers){
         buffers.endBatch(RenderType.entityCutoutNoCull(SKIN));
-        for(var texture:List.of(FLASH,MIST,EMBERS,LIGHTNING))buffers.endBatch(SkillMesh.layer(texture));
     }
 }

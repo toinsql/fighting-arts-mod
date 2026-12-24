@@ -161,6 +161,14 @@ public final class HighwoodFx {
         p.sparks(c, UP, 2.6, 10, 1.2 * s, t, 12, .016, seed);
     }
 
+    /** Ice and fire meet. */
+    public static void steam(Pen p, Vec3 o, double light, double t, double life, long seed) {
+        p.ink(Ramp.STEAM).place(Math.max(light, .6));
+        p.smoke(o.add(0, -.3, 0), .8, 1.6, 9, .52, t / life, seed);
+        p.ink(Ramp.ICE, 1, ease(t / 10) * .97).seed(seed);
+        if (t < 10) p.ring(o, X, Z, .3 + 1.6 * out(t / 10), .26 * (1 - t / 10) + .02, .3);
+    }
+
     /** Gust that lifts and carries. */
     public static void gust(Pen p, Vec3 a, Vec3 b, int mask, double light, double t, double life, long seed) {
         double k = t / life;

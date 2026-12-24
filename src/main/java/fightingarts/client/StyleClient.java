@@ -25,7 +25,6 @@ public final class StyleClient {
   bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
           (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
               CombatScreenPass.reload();
-              CombatContactWorld.reload();
           }));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(TOGGLE));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(AWAKEN));
@@ -46,6 +45,7 @@ public final class StyleClient {
   DefenseClient.install();
   ConsumableClient.install();
   AwakeningEffects.install(bus);
+  FxStage.install(bus);
   StyleNetwork.clientDamageReceiver = DamageNumbers::add;
   StyleNetwork.clientDashReceiver = impulse -> {
    if (MC.player != null) MC.player.setDeltaMovement(impulse.x(), MC.player.getDeltaMovement().y, impulse.z());
