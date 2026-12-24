@@ -1,4 +1,5 @@
-# Runs the plain `gradlew build` of the README on a clean Windows, with no Gradle cache.
+# Repeats, on a clean Windows, a build with a stray com\toin package that needs a library the project does not have,
+# then takes the folder out of the project and builds again.
 name: windows
 on:
   push:
@@ -6,46 +7,45 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  stray:
     name: ${{ matrix.name }}
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: main, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'true', dir: 'fa' }
-          - { name: antes, ref: 4a4d9c9, crlf: 'true', dir: 'fa' }
-          - { name: main-lf, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'false', dir: 'fa' }
-          - { name: main-pasta-com-acento, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'true', dir: 'Área de Trabalho\Fighting Arts' }
+          - { name: main, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743 }
+          - { name: antes, ref: 4a4d9c9 }
     steps:
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '21' }
-      - name: Clone
+      - name: Clone and add the stray package
         shell: pwsh
         run: |
-          git config --global core.autocrlf ${{ matrix.crlf }}
-          git clone -q "https://github.com/$env:GITHUB_REPOSITORY" "C:\t\${{ matrix.dir }}"
-          cd "C:\t\${{ matrix.dir }}"
+          git config --global core.autocrlf true
+          git clone -q "https://github.com/$env:GITHUB_REPOSITORY" "C:\Projetos\Mod\Toin-Fighting-Arts"
+          cd "C:\Projetos\Mod\Toin-Fighting-Arts"
           git checkout -q ${{ matrix.ref }}
-          git log --oneline -1
-          git ls-files --eol gradlew.bat
-          java -version
-      - name: Build
+          $dir = New-Item -ItemType Directory -Force "src\main\java\com\toin\fightingarts\client"
+          $lines = @('package com.toin.fightingarts.client;', 'final class StyleAnimations {')
+          1..150 | ForEach-Object { $lines += "    com.zigythebird.playeranim.animation.PlayerAnimationController c$_;" }
+          $lines += '}'
+          Set-Content "$dir\StyleAnimations.java" $lines
+      - name: Build with it
         shell: powershell
         run: |
-          cd "C:\t\${{ matrix.dir }}"
-          .\gradlew.bat build
+          cd "C:\Projetos\Mod\Toin-Fighting-Arts"
+          .\gradlew build
+          if ($LASTEXITCODE -eq 0) { "it was expected to fail"; exit 1 }
+          exit 0
+      - name: Move it out and build
+        shell: powershell
+        run: |
+          cd "C:\Projetos\Mod\Toin-Fighting-Arts"
+          move src\main\java\com ..\fighting-arts-com
+          .\gradlew build
           "exit $LASTEXITCODE"
-          exit $LASTEXITCODE
-      - name: Again, with the stack
-        if: failure()
-        shell: powershell
-        run: |
-          cd "C:\t\${{ matrix.dir }}"
-          .\gradlew.bat build --stacktrace
-          exit $LASTEXITCODE
-      - name: Jars
-        if: always()
-        shell: pwsh
-        run: Get-ChildItem "C:\t" -Recurse -Filter *.jar -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like '*libs*' } | Select-Object FullName, Length | Format-Table -Wrap
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git status --short
+          Get-ChildItem build\libs, animation-preview\build\libs, ..\fighting-arts-com -Recurse -File | Select-Object FullName, Length | Format-Table -Wrap
