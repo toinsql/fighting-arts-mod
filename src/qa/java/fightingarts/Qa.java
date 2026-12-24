@@ -97,7 +97,7 @@ final class Qa {
 
     static void pause(int ticks) { step("wait", () -> wait = ticks, () -> --wait <= 0, 60); }
 
-    private static boolean want(String name) {
+    static boolean want(String name) {
         if (WANT.contains("all")) return true;
         for (String w : WANT) if (!w.isEmpty() && (name.equals(w) || name.startsWith(w + "_") || w.startsWith(name + "_"))) return true;
         return false;
@@ -133,6 +133,7 @@ final class Qa {
             case "low" -> look(new Vec3(-4.2, Y + 1.1, -.6), new Vec3(.6, Y + .7, 2.6));
             case "wide" -> look(new Vec3(-8.6, Y + 4.0, -2.6), new Vec3(.9, Y + 1.2, 6));
             case "far" -> look(new Vec3(-20, Y + 11, -12), new Vec3(1, Y + 4, 9));
+            case "back" -> look(new Vec3(1.1, Y + 3.3, -3.6), new Vec3(0, Y + .9, 1.6));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));
             default -> throw new IllegalArgumentException(v);
         }
@@ -181,7 +182,9 @@ final class Qa {
         server(w -> {
             for (Entity e : w.getAllEntities()) if (e != null && !(e instanceof ServerPlayer)) e.discard();
             for (BlockPos p : BlockPos.betweenClosed(-14, -60, -13, 14, -56, 26))
-                if (w.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) w.removeBlock(p, false);
+                if (w.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock
+                        || w.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock)
+                    w.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
         });
     }
 
@@ -403,6 +406,7 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("combat")) QaScenes.combat();
+        if (want("area")) QaScenes.area();
     }
 
     // ---- engine ----

@@ -527,7 +527,7 @@ public final class SantoryuSkills {
         effect(player, 6, eye, end, player.getId());
     }
 
-    /** Sweep the blade's arc through successive server ticks, keeping one hit per target. */
+    /** Sweep the area of the blow and the blade itself through successive server ticks, keeping one hit per target. */
     public static void normalSweep(ServerPlayer p,int combo,Entity primary) {
         Combat c=combat(p);
         c.swing=p.level().getGameTime();c.combo=combo;c.swingYaw=p.getYRot();c.swingHits.clear();
@@ -540,6 +540,10 @@ public final class SantoryuSkills {
         if(swords.size()!=3)return;
         float dmg=(float)(c.combo==1?swordDamage(p,swords.get(0)):c.combo==2?swordDamage(p,swords.get(1)):
                 swordDamage(p,swords.get(0))+swordDamage(p,swords.get(1)));
+        List<ItemStack> weapons = c.combo == 3 ? swords.subList(0, 2) : List.of(swords.get(c.combo - 1));
+        if (age <= 3) for (var target : BasicArea.reached(p, BasicArea.Blow.sword(c.combo), age / 3.0, c.swingHits))
+            sweepHit(p, c, target, dmg, weapons);
+        // The blade itself also counts, wherever the pose takes it.
         int first=c.combo==2?1:0,last=c.combo==1?0:1;
         for(int hand=first;hand<=last;hand++){
             Vec3[] previous=SwordSweepGeometry.blade(p,c.combo,hand,(age-1)/20.0,1);
@@ -548,17 +552,20 @@ public final class SantoryuSkills {
                 for(int point=0;point<=4;point++){
                     Vec3 a=previous[0].lerp(previous[1],point/4.0),b=next[0].lerp(next[1],point/4.0);
                     for(var target:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.2),
-                            entity->CombatTargets.valid(p,entity)&&!c.swingHits.contains(entity.getUUID()))) {
+                            entity->CombatTargets.valid(p,entity)&&!BasicArea.spared(p,entity)&&!c.swingHits.contains(entity.getUUID()))) {
                         var box=target.getBoundingBox().inflate(.18);
                         if(!box.contains(a)&&box.clip(a,b).isEmpty() || !visible(p,p.getEyePosition(),target))continue;
-                        c.swingHits.add(target.getUUID());
-                        List<ItemStack> weapons = c.combo == 3 ? swords.subList(0, 2) : List.of(swords.get(hand));
-                        StyleWeaponEffects.hurt(p,target,StyleDeathMessage.source(p.damageSources().playerAttack(p), "santoryu_basic"),dmg,weapons,true,false);
+                        sweepHit(p, c, target, dmg, weapons);
                     }
                 }
                 previous=next;
             }
         }
+    }
+    private static void sweepHit(ServerPlayer p, Combat c, LivingEntity target, float damage, List<ItemStack> weapons) {
+        c.swingHits.add(target.getUUID());
+        StyleWeaponEffects.hurt(p, target, StyleDeathMessage.source(p.damageSources().playerAttack(p), "santoryu_basic"),
+                damage, weapons, true, false);
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
         if(!(event.getEntity() instanceof ServerPlayer p))return;

@@ -37,6 +37,12 @@ abstract class MinecraftAttackMixin {
             return;
         }
         if (!StyleClient.attackMode() || !(mc.hitResult instanceof BlockHitResult hit)) return;
+        var hidden = fightingarts.client.PlantAim.behind(mc, hit);
+        if (hidden != null) {
+            mc.hitResult = hidden;
+            mc.crosshairPickEntity = hidden.getEntity();
+            return;
+        }
         // During a leap, consume an empty swing before vanilla's miss delay can swallow it.
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
                 && (fightingarts.client.SkillHud.local() == null || fightingarts.client.SkillHud.local().skill() != 4)) return;

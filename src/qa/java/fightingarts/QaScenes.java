@@ -218,6 +218,36 @@ final class QaScenes {
         }
     }
 
+    /** The side that every blow comes from, and who it reaches. */
+    static void area() {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.KUNGFU}) {
+            String name = "area_" + style.id();
+            if (!Qa.want(name)) continue;
+            kit(style);
+            enter(style, StyleMode.COMMON);
+            int[] ticks = {1, 2, 3, 4, 5, 6, 8, 12, 13, 14, 15, 16, 17, 19, 23, 24, 25, 26, 27, 28, 30};
+            for (String v : new String[]{"fp", "back", "f5"}) {
+                scene(name, v, 4, () -> {
+                    for (int side = -1; side <= 1; side++) husk(new Vec3(side * 2.0, 0, side == 0 ? 2.3 : 1.2));
+                }, () -> blows(0, 11, 22), 24, ticks);
+                scene(name + "_grass", v, 8, () -> {
+                    husk(new Vec3(0, 0, 2.3));
+                    Qa.server(w -> {
+                        for (int x = -2; x <= 2; x++) for (int z = 1; z <= 3; z++) for (int y = 0; y < 2; y++)
+                            w.setBlock(net.minecraft.core.BlockPos.containing(x, Qa.Y + y, z), net.minecraft.world.level.block.Blocks.TALL_GRASS
+                                    .defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, y == 0
+                                            ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                                            : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2 | 16);
+                    });
+                }, () -> blows(0, 11, 22), 24, ticks);
+            }
+        }
+    }
+
+    private static void blows(int... ticks) {
+        for (int t : ticks) Qa.later(t, () -> me(p -> StyleService.attack(p, false)));
+    }
+
     /** Blows of a combo at these ticks after now. The camera may stand beside the player, so the server strikes. */
     private static void combo(int... ticks) {
         for (int t : ticks) Qa.later(t, () -> me(p -> {

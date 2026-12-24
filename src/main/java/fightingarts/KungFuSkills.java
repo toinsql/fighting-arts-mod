@@ -199,7 +199,10 @@ final class KungFuSkills {
                 if (age==3) {
                     var e=aim(p,action==FALL?5:3,.38);
                     strike(p,awake,combo);
-                    if(e!=null) hit(p,e,awake?8:5,"basic");
+                    var done=new HashSet<UUID>();
+                    if(e!=null) { done.add(e.getUUID()); hit(p,e,awake?8:5,"basic"); }
+                    for(var near:BasicArea.reached(p,fist?BasicArea.Blow.PUNCH:BasicArea.Blow.KICK,1,done))
+                        hit(p,near,awake?8:5,"basic");
                 }
             }
             case 1 -> {

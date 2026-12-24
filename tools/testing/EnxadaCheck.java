@@ -724,7 +724,8 @@ final class EnxadaCheck {
             case 12 -> {
                 if (!attacked || state.combo() != 1 || now - state.comboStart() < 4) return;
                 requireHealth(target, 194, "first normal hit");
-                requireHealth(side, 200, "normal hits only one target");
+                requireHealth(side, 194, "the sideways cut also reaches who stands beside the target");
+                side.discard();
                 comboAt = state.comboStart();
                 StyleService.attack(p, false);
                 require(StyleService.current(p).comboStart() == comboAt, "normal hit is locked for ten ticks");
@@ -744,7 +745,6 @@ final class EnxadaCheck {
                 require(now - comboAt <= EnxadaSkills.COMBO_WINDOW + 4, "queued second strike never entered the combo window");
                 if (state.combo() != 2 || now - state.comboStart() < 4) return;
                 requireHealth(target, 188, "second normal hit");
-                side.discard();
                 require(state.comboStart() - comboAt == StyleService.COMBO12_LOCK_TICKS, "second hit starts on the first recovered tick");
                 target.discard();
                 target = mob(p, 0, 1);

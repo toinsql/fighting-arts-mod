@@ -23,21 +23,26 @@ final class SwingFx {
         if (now.style() == StyleId.SANTORYU) {
             var ink = awakened ? Ramp.STORM : Ramp.WIND;
             switch (now.combo()) {
-                case 1 -> cut(player, 1.6, ink, .62, 1.85, false, seed);
-                case 2 -> cut(player, 1.6, ink, -.62, 1.85, true, seed);
+                case 1 -> cut(player, 1.6, ink, .62, 2.4, true, seed);
+                case 2 -> cut(player, 1.6, ink, .62, 2.4, false, seed);
                 default -> {
-                    cut(player, 2.4, ink, .95, 2.05, false, seed);
-                    cut(player, 2.9, Ramp.LIME, -.95, 2.05, true, seed + 3);
+                    cut(player, 2.4, ink, .95, 2.65, true, seed);
+                    cut(player, 2.9, Ramp.LIME, .95, 2.65, false, seed + 3);
                 }
             }
         } else if (now.style() == StyleId.ENXADA) {
-            if (now.combo() == 1) cut(player, 2.0, Ramp.RUST, .16, 2.3, false, seed);
-            else cut(player, 2.2, awakened ? Ramp.BLOOD : Ramp.RUST, 1.42, 2.2, true, seed);
+            if (now.combo() == 1) cut(player, 2.0, Ramp.RUST, .16, 2.8, true, seed);
+            else cut(player, .8, awakened ? Ramp.BLOOD : Ramp.RUST, 1.42, 2.6, false, seed);
         }
     }
 
-    /** @param tilt how far the cut leans from the horizon, in radians */
-    private static void cut(AbstractClientPlayer player, double delay, Ramp ink, double tilt, double reach, boolean leftward, long seed) {
+    /**
+     * A cut starts on the side of the hand that strikes, high, and ends low on the other side, like the blade.
+     *
+     * @param tilt  how far the cut leans from the horizon, in radians
+     * @param right whether the blade comes from the right of the player
+     */
+    private static void cut(AbstractClientPlayer player, double delay, Ramp ink, double tilt, double reach, boolean right, long seed) {
         FxStage.play(player.position(), delay, LIFE, (p, t) -> {
             Vec3 look = player.getViewVector(p.partial()), flat = new Vec3(look.x, look.y * .5, look.z).normalize();
             Vec3 across = Pen.side(flat), high = across.cross(flat);
@@ -45,7 +50,7 @@ final class SwingFx {
             // A cut at the height of the eyes would be a line. It starts lower and rises, so that its face can be seen.
             Vec3 ahead = own ? flat.scale(Math.cos(RISE)).add(high.scale(Math.sin(RISE))) : flat;
             if (own) high = across.cross(ahead);
-            Vec3 x = across.scale((leftward ? 1 : -1) * Math.cos(tilt)).add(high.scale(Math.abs(Math.sin(tilt)))).normalize();
+            Vec3 x = across.scale((right ? 1 : -1) * Math.cos(tilt)).add(high.scale(Math.sin(tilt)));
             Vec3 o = player.getPosition(p.partial()).add(0, own ? .98 : 1.12, 0).add(flat.scale(own ? .35 : .10));
             double k = t / LIFE;
             p.ink(ink).seed(seed);

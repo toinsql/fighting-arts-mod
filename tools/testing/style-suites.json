@@ -7,5 +7,5 @@
     "kungfu": ["KungFuCheck"],
     "highwood": ["HighwoodBowCheck"]
   },
-  "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
+  "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
 }

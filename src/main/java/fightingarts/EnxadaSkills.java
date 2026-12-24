@@ -157,7 +157,7 @@ public final class EnxadaSkills {
     }
 
     static void normalAttack(ServerPlayer player, int combo) {
-        combat(player).strike = new Strike(combo, player.level().getGameTime() + 2, weaponDamage(player), weapon(player));
+        combat(player).strike = new Strike(combo, player.level().getGameTime() + 2, weaponDamage(player), weapon(player), new HashSet<>());
     }
 
     private static List<ItemStack> weapon(ServerPlayer player) {
@@ -301,11 +301,10 @@ public final class EnxadaSkills {
         if (c.hasCrows()) followCrows(player, c, now);
         if (c.strike != null && now >= c.strike.impact()) {
             Strike hit = c.strike;
-            c.strike = null;
-            if (player.isAlive() && !StyleDefense.disarmed(player) && !StyleDefense.guarding(player)) {
-                boolean first = hit.combo() == 1;
-                strike(player, first ? 2.75 : 3, first ? .75 : .65, hit.damage(), hit.weapons());
-            }
+            boolean across = hit.combo() == 1, begins = now == hit.impact();
+            if (!across || !begins) c.strike = null;
+            if (player.isAlive() && !StyleDefense.disarmed(player) && !StyleDefense.guarding(player))
+                strike(player, hit, across ? BasicArea.Blow.HOE_ACROSS : BasicArea.Blow.HOE_DOWN, begins ? .6 : 1, begins);
         }
         if (c.action != null) tickAction(player, c, c.action, now);
         if (now % 20 == 0) sync(player, c);
@@ -1090,13 +1089,17 @@ public final class EnxadaSkills {
         return SantoryuSkills.hitWithWeapon(player, target, StyleDeathMessage.source(source, "enxada_" + (deathSkill == 0 ? "basic" : deathSkill)), amount, skill, weapons);
     }
 
-    private static void strike(ServerPlayer player, double range, double cos, float damage, List<ItemStack> weapons) {
-        player.swing(InteractionHand.MAIN_HAND, true);
-        LivingEntity target = targets(player, player.getBoundingBox().inflate(range, 1.35, range)).stream()
-                .filter(candidate -> inSector(player, candidate, range, cos))
-                .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-        boolean hit = target != null && hurt(player, target, damage, false, null, weapons, 0);
-        sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
+    /** The sideways cut runs from the right to the left over two ticks. The one from above lands at once. */
+    private static void strike(ServerPlayer player, Strike strike, BasicArea.Blow blow, double progress, boolean begins) {
+        if (begins) player.swing(InteractionHand.MAIN_HAND, true);
+        boolean hit = false;
+        for (LivingEntity target : BasicArea.reached(player, blow, progress, strike.hits())) {
+            var action = RESTRAINED.get(target);
+            if (action != null && action.id == BURIED_ACTION) continue;
+            strike.hits().add(target.getUUID());
+            hit |= hurt(player, target, strike.damage(), false, null, strike.weapons(), 0);
+        }
+        if (begins || hit) sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
     }
 
     private static boolean inSector(ServerPlayer player, LivingEntity target, double range, double cos) {
@@ -1280,7 +1283,7 @@ public final class EnxadaSkills {
         }
     }
 
-    private record Strike(int combo, long impact, float damage, List<ItemStack> weapons) {}
+    private record Strike(int combo, long impact, float damage, List<ItemStack> weapons, Set<UUID> hits) {}
 
     private static final class Action {
         int id, step;
