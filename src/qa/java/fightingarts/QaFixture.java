@@ -15,6 +15,7 @@ final class QaFixture {
     @SubscribeEvent
     static void setup(FMLClientSetupEvent event) {
         if (NAME.isEmpty()) return;
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QaFixture::frame);
         event.enqueueWork(() -> {
             try {
                 var install = Class.forName("fightingarts." + NAME).getDeclaredMethod("install");
@@ -25,5 +26,22 @@ final class QaFixture {
                 throw new IllegalStateException("Cannot install fixture " + NAME, error);
             }
         });
+    }
+
+    private static long last, since, slowest;
+    private static int frames;
+
+    /** The software renderer is slow, and a fixture that counts ticks can fail for that alone. This tells both apart. */
+    private static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        long now = System.nanoTime();
+        if (last != 0) slowest = Math.max(slowest, now - last);
+        last = now;
+        frames++;
+        if (since == 0) since = now;
+        if (now - since < 3_000_000_000L) return;
+        System.out.printf("[QA] %d frames per second, slowest %d ms%n", frames * 1_000_000_000L / (now - since), slowest / 1_000_000);
+        since = now;
+        frames = 0;
+        slowest = 0;
     }
 }
