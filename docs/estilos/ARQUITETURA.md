@@ -63,6 +63,6 @@ Durante o combate, números alimentam as skills, e roda e seleção de hotbar fi
 
 ## Como introduzir o próximo estilo
 
-O Santoryu e o Akker já compartilham identidade, fase, snapshot, defesa, consumo, transições de pose e a posição básica da HUD. O layout aceita linhas variáveis. `AwakeningAtmosphere` e `HudTile` permitem integrar clima e arte do próximo estilo com parâmetros e peças próprias. [Base compartilhada](BASE-COMPARTILHADA.md)
+O Santoryu e o Akker já compartilham identidade, fase, snapshot, defesa, consumo, transições de pose e a posição básica da HUD. O layout aceita linhas variáveis. `AwakeningAtmosphere` e `CombatHud` permitem integrar clima e arte do próximo estilo com parâmetros e peças próprias. [Base compartilhada](BASE-COMPARTILHADA.md)
 
 A dispatch atual ainda tem ramos explícitos por estilo em `StyleService`, `SkillHud` e nos renderizadores. Ao introduzir outro kit, atualize seleção, validação, serialização, slots e restauração em conjunto. Passe o mesmo perfil de kit para ataque e consumo. Se a ficha pedir desarmado, forneça geometria de punhos e declare o kit vazio válido. Quando faltar um clipe, escolha o fallback vanilla explicitamente. Os métodos `findSwords` e `SwordSweepGeometry` são específicos do Santoryu. [Novo estilo](NOVO-ESTILO.md) · [Prevenção de erros](PREVENCAO-DE-ERROS.md)
