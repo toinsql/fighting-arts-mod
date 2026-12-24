@@ -1,0 +1,51 @@
+# Runs the plain `gradlew build` of the README on a clean Windows, with no Gradle cache.
+name: windows
+on:
+  push:
+    branches: [teste-windows]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: main, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'true', dir: 'fa' }
+          - { name: antes, ref: 4a4d9c9, crlf: 'true', dir: 'fa' }
+          - { name: main-lf, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'false', dir: 'fa' }
+          - { name: main-pasta-com-acento, ref: ddcf5f43358402fac6a2caa82936e6bf248a0743, crlf: 'true', dir: 'Área de Trabalho\Fighting Arts' }
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Clone
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf ${{ matrix.crlf }}
+          git clone -q "https://github.com/$env:GITHUB_REPOSITORY" "C:\t\${{ matrix.dir }}"
+          cd "C:\t\${{ matrix.dir }}"
+          git checkout -q ${{ matrix.ref }}
+          git log --oneline -1
+          git ls-files --eol gradlew.bat
+          java -version
+      - name: Build
+        shell: powershell
+        run: |
+          cd "C:\t\${{ matrix.dir }}"
+          .\gradlew.bat build
+          "exit $LASTEXITCODE"
+          exit $LASTEXITCODE
+      - name: Again, with the stack
+        if: failure()
+        shell: powershell
+        run: |
+          cd "C:\t\${{ matrix.dir }}"
+          .\gradlew.bat build --stacktrace
+          exit $LASTEXITCODE
+      - name: Jars
+        if: always()
+        shell: pwsh
+        run: Get-ChildItem "C:\t" -Recurse -Filter *.jar -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like '*libs*' } | Select-Object FullName, Length | Format-Table -Wrap
