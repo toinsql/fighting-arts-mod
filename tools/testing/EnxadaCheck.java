@@ -186,7 +186,8 @@ final class EnxadaCheck {
                     MC.options.simulationDistance().set(5);
                     MC.options.chatOpacity().set(0.0);
                 }
-                if (offFrames < 35) return;
+                // The world still loads. The slide below runs on the client and needs steady frames.
+                if (offFrames < 35 || MC.getFps() < 25 && offFrames < 400) return;
                 if (!offShot) {
                     capture = "enxada-embainhada";
                     return;
@@ -631,7 +632,11 @@ final class EnxadaCheck {
                 stage = 3;
             }
             case 4 -> {
-                if (p.getZ() - startZ < 2) {
+                // A slow frame moves the slide by more than the three blocks per tick that the furrow accepts. It goes on after.
+                boolean tilled = false;
+                for (double z = startZ + 1; z < p.getZ(); z++)
+                    tilled |= p.level().getBlockState(BlockPos.containing(X, Y - 1, z)).is(Blocks.FARMLAND);
+                if (p.getZ() - startZ < 2 || !tilled && now - at < 55) {
                     require(now - at < 55, "4 moves the local player from the real keyboard input");
                     return;
                 }
@@ -639,10 +644,10 @@ final class EnxadaCheck {
                 require(!SantoryuSkills.hasSimpleCharge(p, now) || p.getPersistentData()
                         .getLongArray("fightingarts_guard_charges")[0] > now, "simple slide spends a shared dot");
                 require(p.getAttributeValue(Attributes.STEP_HEIGHT) >= 1.04, "slide steps up full blocks");
-                require(p.level().getBlockState(BlockPos.containing(X, Y - 1, startZ + 1)).is(Blocks.FARMLAND),
-                        "slide tills the dirt under its path");
+                require(tilled, "slide tills the dirt under its path");
                 crest = Y;
-                slideWallZ = (int)Math.ceil(p.getZ() + .35);
+                // Far enough for a client that runs some ticks ahead. A wall inside its way would throw it back.
+                slideWallZ = (int)Math.ceil(p.getZ() + 3.35);
                 for (int x = (int)X - 2; x <= (int)X + 2; x++) {
                     p.level().setBlockAndUpdate(new BlockPos(x, (int)Y, slideWallZ), Blocks.STONE.defaultBlockState());
                     p.level().setBlockAndUpdate(new BlockPos(x, (int)Y + 1, slideWallZ), Blocks.STONE.defaultBlockState());
