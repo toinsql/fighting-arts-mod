@@ -42,14 +42,7 @@ public final class HighwoodClient {
     static boolean zoom;
     private static float zoomAmount, previousZoomAmount;
     private static int menu,hold,choice=-1;
-    private static final HudTile WING=new HudTile(ResourceLocation.fromNamespaceAndPath("fightingarts",
-            "textures/gui/highwood_wing.png"),4096,1024,0,0,4096,1024,48);
     private static final ResourceLocation FLOW=ResourceLocation.fromNamespaceAndPath("fightingarts","textures/gui/highwood_flow.png");
-    private static final ResourceLocation PANEL=ResourceLocation.fromNamespaceAndPath("fightingarts","textures/gui/highwood_panel.png");
-    private static final HudTile CROWN=panelSlice(0,37), RAILS=panelSlice(1634,58), FOOT=panelSlice(3602,38);
-    private static HudTile panelSlice(int v,int height) {
-        return new HudTile(PANEL,1024,4096,5,v,1014,13*height,13);
-    }
     public static boolean shouldAim() {
         var s=state(MC.player);
         return equipped() && (zoom || s!=null && (s.action()==DRAW || s.action()==7 || s.action()==RELEASE && level.getGameTime()-s.start()<9));
@@ -248,61 +241,35 @@ public final class HighwoodClient {
             if(order>0 || wait>0) g.drawString(MC.font,wait>0?(wait+19)/20+"s":""+order,a+8,b-11,0xffffffff);
         }
     }
-    static void hotbar(GuiGraphics g,StyleState s,int x,int y,double now) {
+    static List<CombatHud.Skill> row(StyleState style,SantoryuSkills.Status shared,double now) {
+        var row=new ArrayList<CombatHud.Skill>();
         var k=state(MC.player);
-        if(k==null) return;
-        RenderSystem.enableBlend();
-        WING.draw(g,x-WING.width(),y-2,false);
-        WING.draw(g,x+18,y-2,true);
-        g.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"),x,y,18,18);
-        if(!s.swords().isEmpty()) {
-            var bow=s.swords().getFirst();
-            g.renderItem(bow,x+1,y+1);
-            g.renderItemDecorations(MC.font,bow,x+1,y+1);
-        }
-        icon(g,0,x-57,y,16);
-        g.drawString(MC.font,""+k.ammo(),x-36,y+5,0xffffe7b5);
-        if(s.mode()==StyleMode.SIMPLE && SkillHud.local()!=null) {
-            AttackHotbar.drawGuardCharges(g,x,y-3,now,SkillHud.local());
-            icon(g,6,x+35,y,16);
-            g.drawString(MC.font,k.ready()[4]>now?"1s":"4",x+54,y+5,0xffffffff);
-        }
-    }
-    static void panel(GuiGraphics g,StyleState s,SantoryuSkills.Status shared,double now,double visible,float energy,float meter) {
-        var k=state(MC.player);
-        if(k==null) return;
-        int rows=0;
-        while(rows+1<COST.length && s.mode().allowsSkill(rows+1)) rows++;
-        if(rows==0) return;
-        int step=Math.clamp((g.guiHeight()-117)/rows,16,24);
-        var panel=SkillHud.panelLayout(g,rows,step,visible);
-        int x=panel.x()-10,y=panel.y()-12;
-        int bottom=y+rows*step;
-        int left=x-7;
-        RenderSystem.enableBlend();
-        CROWN.draw(g,left,y-37,false);
-        RAILS.fill(g,left,y,RAILS.width(),rows*step+29,false);
-        FOOT.draw(g,left,bottom+29,false);
-        for(int i=1;i<=rows;i++) {
-            int top=y+(i-1)*step+(step-16)/2;
-            boolean active=i==1 && k.fan() || i==3 && k.bounce() || i==2 && k.order()!=0 || i==6 && now<k.mark() || i==k.action();
-            if(active) g.fill(x+6,top,x+58,top+16,0x80437046);
-            g.drawString(MC.font,""+i,x+9,top+4,0xffddd6ad);
-            icon(g,i<=5?i+2:i+8,x+21,top,16);
-            long wait=k.ready()[i]-(long)now;
-            if(i==6 && k.mark()>now) wait=k.mark()-(long)now;
+        if(k==null) return row;
+        boolean simple=style.mode()==StyleMode.SIMPLE;
+        for(int i=1;i<COST.length;i++) {
+            if(!style.mode().allowsSkill(i)) continue;
+            int cell=i<=5?i+2:i+8;
+            double wait=k.ready()[i]-now;
+            // The third jump of the fifth skill and the mark of the sixth stay open for a while.
+            if(i==6 && k.mark()>now) wait=k.mark()-now;
             if(i==5 && wait>600) wait-=600;
-            if(i==7 && k.action()==7) wait=60+k.start()-(long)now;
-            String text=wait>0?(wait+19)/20+"s":""+COST[i];
-            g.drawString(MC.font,text,x+56-MC.font.width(text),top+4,wait>0?0xffb1beb2:shared.energy()>=COST[i]?0xffffcf76:0xffff8672);
+            if(i==7 && k.action()==7) wait=60+k.start()-now;
+            boolean active=i==1 && k.fan() || i==3 && k.bounce() || i==2 && k.order()!=0 || i==6 && now<k.mark() || i==k.action();
+            row.add(new CombatHud.Skill(i,(g,x,y,size)->icon(g,cell,x,y,size),Math.max(0,wait),Math.max(1,total[i]=wait<=0?0:Math.max(total[i],wait)),
+                    simple?"":Integer.toString(COST[i]),simple?shared.hasSimpleCharge(now):shared.energy()>=COST[i],active));
         }
-        g.drawCenteredString(MC.font,""+shared.energy(),x+32,bottom,0xffe7ffd0);
-        for(int i=0;i<2;i++) {
-            int top=bottom+12+8*i;
-            g.fill(x+9,top,x+55,top+5,0xff071414);
-            g.fill(x+9,top,x+9+Math.round(46*(i==0?energy:meter)),top+5,i==0?0xff75cf89:0xfff6b856);
+        return row;
+    }
+    /** The longest wait seen since each skill was last ready. */
+    private static final double[] total=new double[COST.length];
+    static void tools(List<CombatHud.Tool> tools) {
+        var k=state(MC.player);
+        if(k==null) return;
+        tools.add(new CombatHud.Tool((g,x,y,size)->icon(g,0,x-1,y-1,size+2),"",1,k.ammo()>0,k.ammo()));
+        for(int order=k.order();order>0;order>>=3) {
+            int element=(order&7)-1;
+            if(element>=0 && element<6) tools.add(new CombatHud.Tool((g,x,y,size)->icon(g,8+element,x,y,size),"",1,true,-1));
         }
-        ConsumableClient.renderSlot(g,x-52,bottom+28,MC.getTimer().getGameTimeDeltaPartialTick(false));
     }
     static double[] camera(float heading,Vec3 feet,StyleState s,double t) {
         boolean full=s.phase().equals(StyleService.AWAKENING);

@@ -6,11 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +18,6 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ConsumableClient {
     private static final Minecraft MC = Minecraft.getInstance();
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final Map<UUID, Use> USES = new HashMap<>();
     private static ClientLevel level;
     private static boolean sentHeld;
@@ -114,43 +110,21 @@ public final class ConsumableClient {
         return elapsed * ((float)Math.PI / 6);
     }
 
-    static void renderSlot(GuiGraphics graphics, int panelX, int panelTop, float partialTick) {
+    /** The food or potion that Q uses, filling while it is being used. Null without one. */
+    static CombatHud.Tool tool(float partialTick) {
         int slot = CombatConsumables.firstSlot(MC.player.getInventory());
         Frame frame = frame(MC.player, partialTick);
         boolean using = frame != null && frame.active();
-        if (slot < 0 && !using) return;
+        if (slot < 0 && !using) return null;
         ItemStack stack = using ? frame.stack() : MC.player.getInventory().getItem(slot);
-        var key = Component.literal("Q");
-        int keyWidth = MC.font.width(key);
-        int size = Math.clamp(panelTop - 3, 11, 18);
-        int x = panelX + (64 - size) / 2;
-        int y = panelTop - size - 2;
-        int keyX = x + size + 3;
-        if (y < 1) {
-            size = 18;
-            x = panelX - size - keyWidth - 7;
-            y = Math.max(2, panelTop + 3);
-            keyX = x + size + 3;
-        } else if (y < 26) {
-            long effects = MC.player.getActiveEffects().stream().filter(effect -> effect.getEffect().value().isBeneficial()).count();
-            x = Math.max(keyWidth + 4, Math.min(x, graphics.guiWidth() - 4 - 25 * (int)effects - size));
-            keyX = x - keyWidth - 3;
-        }
-        graphics.blitSprite(SLOT, x, y, size, size);
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(x + 1, y + 1, 0);
-        float itemScale = (size - 2) / 16f;
-        pose.scale(itemScale, itemScale, 1);
-        graphics.renderItem(stack, 0, 0);
-        graphics.renderItemDecorations(MC.font, stack, 0, 0);
-        pose.popPose();
-        graphics.drawString(MC.font, key, keyX, y + (size - 8) / 2, 0xfff3d394);
-        if (using) {
-            int bottom = y + size;
-            graphics.fill(x + 1, bottom - 1, x + size - 1, bottom, 0xff211b26);
-            graphics.fill(x + 1, bottom - 1, x + 1 + Math.round((size - 2) * frame.progress()), bottom, 0xff91edaf);
-        }
+        return new CombatHud.Tool((graphics, x, y, size) -> {
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(x, y, 0);
+            pose.scale(size / 16f, size / 16f, 1);
+            graphics.renderItem(stack, 0, 0);
+            pose.popPose();
+        }, "Q", using ? frame.progress() : 1, true, stack.getCount() > 1 ? stack.getCount() : -1);
     }
 
     record Frame(ItemStack stack, float draw, float progress, boolean active) {}

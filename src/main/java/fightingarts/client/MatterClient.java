@@ -12,7 +12,9 @@ import fightingarts.StyleId;
 import fightingarts.StyleMode;
 import fightingarts.StyleService;
 import fightingarts.StyleState;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
@@ -35,7 +37,6 @@ import org.lwjgl.glfw.GLFW;
 public final class MatterClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final KeyMapping FORM = new KeyMapping("key.fightingarts.matter.form", GLFW.GLFW_KEY_R, "Fighting Arts");
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final Map<UUID, TimedStatus> STATES = new HashMap<>();
     private static final Map<UUID, Lean> LEANS = new HashMap<>();
     private static ClientLevel world;
@@ -674,53 +675,51 @@ public final class MatterClient {
         return style != null && style.style() == StyleId.MATERIA && isMatter(style, local());
     }
 
-    static void hotbar(GuiGraphics g, StyleState style, int x, int y, double now) {
-        int center = x + 9;
-        int left = center - 19, right = center + 1;
-        int wingLeft = left - 84, wingRight = right + 18, wingY = y - 5;
+    static boolean angel(StyleState style) {
         var status = local();
-        boolean eye = hotbarEye(style);
-        boolean luminous = style.mode() == StyleMode.AWAKENED && status != null && !eye;
-        float pulse = (float)(.78 + .17 * Math.sin(now * .115));
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        if (luminous) {
-            g.setColor(1, 1, 1, pulse);
-            hotbarArt(g, "hotbar_wing_glow", wingLeft - 4, wingY - 4, 92, 30, 184, 60, false);
-            hotbarArt(g, "hotbar_wing_glow", wingRight - 4, wingY - 4, 92, 30, 184, 60, true);
-            g.setColor(1, 1, 1, 1);
+        return style.style() == StyleId.MATERIA && status != null && status.has(MatterNetwork.ANGEL);
+    }
+
+    static List<CombatHud.Skill> row(StyleState style, SantoryuSkills.Status shared, double now) {
+        var row = new ArrayList<CombatHud.Skill>();
+        var status = local();
+        if (status == null) return row;
+        boolean simple = style.mode() == StyleMode.SIMPLE, pearl = isMatter(style, status);
+        for (int slot = 1; slot <= 7; slot++) {
+            if (!style.mode().allowsSkill(slot)) continue;
+            int skill = MatterSkillSpec.skillForSlot(slot, style.mode(), pearl);
+            var spec = MatterSkillSpec.get(skill, pearl);
+            boolean angel = skill == 4 && status.has(MatterNetwork.ANGEL);
+            boolean active = aimingSkill == skill || status.action() == skill || angel || skill == 6 && status.has(MatterNetwork.MARK);
+            row.add(new CombatHud.Skill(slot, (g, x, y, size) -> sprite(g, spec.icon(), x, y, size, size, false),
+                    angel ? 0 : Math.max(0, status.ready().get(skill - 1) - now), spec.cooldownSeconds() * 20,
+                    simple ? "" : spec.cost() + (spec.sustained() ? "/s" : ""),
+                    simple ? shared.hasSimpleCharge(now) : shared.energy() >= (spec.sustained() ? 1 : spec.cost()), active));
         }
-        hotbarArt(g, "hotbar_wing", wingLeft, wingY, 84, 22, 168, 44, false);
-        hotbarArt(g, "hotbar_wing", wingRight, wingY, 84, 22, 168, 44, true);
-        for (int position : new int[]{left, right}) {
-            g.fill(position - 1, y - 1, position + 19, y + 19, luminous ? 0xffecf5ff : 0xffaaa5b5);
-            g.blitSprite(SLOT, position, y, 18, 18);
-            if (luminous) {
-                int glint = Math.round(pulse * 236) << 24 | 0xd7eeff;
-                g.hLine(position - 2, position + 19, y - 1, glint);
-                g.hLine(position, position + 17, y + 18, glint);
-            }
+        return row;
+    }
+
+    static void tools(StyleState style, double now, List<CombatHud.Tool> tools) {
+        var status = local();
+        if (status == null) return;
+        String key = CombatHud.label(formKey(), 18);
+        if (style.mode() == StyleMode.COMMON) {
+            int form = status.has(MatterNetwork.SELECTED) ? 22 : 0;
+            tools.add(new CombatHud.Tool((g, x, y, size) -> g.blit(texture("panel_orb"), x + 1, y + 1, size - 2, size - 2, form, 0, 22, 22, 44, 22),
+                    key, 1, true, -1));
+        } else if (status.has(MatterNetwork.ANGEL)) {
+            tools.add(new CombatHud.Tool((g, x, y, size) -> sprite(g, "wing", x, y, size, size, false), key, 1,
+                    !status.has(MatterNetwork.ANGEL_SILENT), -1));
+        } else if (isMatter(style, status) && status.flightEnd() > now) {
+            tools.add(new CombatHud.Tool((g, x, y, size) -> sprite(g, "wing", x, y, size, size, false), "", 1,
+                    status.has(MatterNetwork.FLYING), (int)Math.ceil((status.flightEnd() - now) / 20)));
         }
-        if (eye) {
-            double elapsed = Math.max(0, now - style.phaseStart());
-            double blink = elapsed % 79;
-            double shut = AttackHotbar.ease((blink - 63) / 4) * (1 - AttackHotbar.ease((blink - 69) / 4));
-            hotbarEye(g, center, y - 8, shut);
-        }
-        itemSlot(g, style, 1, left + 1, y + 1, true);
-        itemSlot(g, style, 0, right + 1, y + 1, false);
-        var shared = SkillHud.local();
-        if (style.mode() == StyleMode.SIMPLE && shared != null) {
-            for (int i = 0; i < 5; i++) {
-                int xx = center - 14 + i * 6;
-                g.fill(xx, y - 5, xx + 4, y - 3, shared.guardReady(i) <= now ? 0xfff7f5ff : 0xff656176);
-            }
-            boolean available = status != null && shared.hasSimpleCharge(now) && status.ready().get(3) <= now;
-            int iconX = center + 108;
-            g.setColor(available ? 1 : .52f, available ? 1 : .52f, available ? 1 : .52f, 1);
-            sprite(g, "hook", iconX, y, 15, 15, false);
-            g.setColor(1, 1, 1, 1);
-            g.drawString(MC.font, skillKey(4, StyleMode.SIMPLE, false).getTranslatedKeyMessage(), iconX + 16, y + 4, 0xfff3f0fc);
-        }
+    }
+
+    /** The eye of the Matter form blinks where the emblem of the style stands. */
+    static void eye(GuiGraphics g, int x, int y, StyleState style, double now) {
+        double blink = Math.max(0, now - style.phaseStart()) % 79;
+        hotbarEye(g, x, y, AttackHotbar.ease((blink - 63) / 4) * (1 - AttackHotbar.ease((blink - 69) / 4)));
     }
 
     private static void hotbarEye(GuiGraphics g, int x, int y, double shut) {
@@ -747,18 +746,6 @@ public final class MatterClient {
                                   int textureWidth, int textureHeight, boolean mirror) {
         g.blit(texture(art), x, y, width, height, mirror ? textureWidth : 0, 0,
                 mirror ? -textureWidth : textureWidth, textureHeight, textureWidth, textureHeight);
-    }
-
-    private static void itemSlot(GuiGraphics g, StyleState style, int index, int x, int y, boolean mirror) {
-        if (index >= style.swords().size() || style.swords().get(index).isEmpty()) return;
-        // Both icons use the same iron texture. Mirrored UV turns the left point outward.
-        g.blit(ResourceLocation.withDefaultNamespace("textures/item/iron_sword.png"), x, y,
-                16, 16, mirror ? 16 : 0, 0, mirror ? -16 : 16, 16, 16, 16);
-    }
-
-    static void panel(GuiGraphics g, StyleState style, SantoryuSkills.Status shared, double now,
-                      double visibility, float energyFill, float awakeningFill) {
-        MatterHud.render(g, style, shared, local(), now, visibility, energyFill, awakeningFill, FORM, aimingSkill);
     }
 
     static void sprite(GuiGraphics g, String name, int x, int y, int w, int h, boolean mirror) {

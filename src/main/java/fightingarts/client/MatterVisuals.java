@@ -610,7 +610,7 @@ final class MatterVisuals {
         if (side.w <= .01f || top.w <= .01f) return 1;
         double x = middle.x / middle.w, y = middle.y / middle.w;
         int width = MC.getWindow().getGuiScaledWidth(), height = MC.getWindow().getGuiScaledHeight();
-        return MatterHud.crownClearance(width, height, (x + 1) * width / 2, (1 - y) * height / 2,
+        return CombatHud.clearance(width, height, (x + 1) * width / 2, (1 - y) * height / 2,
                 Math.abs(side.x / side.w - x) * width / 2, Math.abs(top.y / top.w - y) * height / 2);
     }
 

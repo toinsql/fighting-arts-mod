@@ -182,7 +182,7 @@ void main() {
     }
 
     light *= step(.994, col.g);                      // what takes the light of the place does not shine
-    a *= col.a;
+    a *= col.a * smoothstep(.30, 1.25, length(pos)); // nothing may cover the eyes of who is inside of it
     if (a < .004) discard;
     vec3 c = ramp(v);
     if (Mask > .5) {

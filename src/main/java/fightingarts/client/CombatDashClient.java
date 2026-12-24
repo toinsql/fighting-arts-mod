@@ -11,7 +11,6 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
@@ -28,7 +27,6 @@ final class CombatDashClient {
     static void install(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent event) -> event.register(DASH));
         NeoForge.EVENT_BUS.addListener(CombatDashClient::movement);
-        NeoForge.EVENT_BUS.addListener(CombatDashClient::hud);
     }
 
     static void keys() {
@@ -73,44 +71,11 @@ final class CombatDashClient {
         player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
     }
 
-    private static void hud(RenderGuiEvent.Post event) {
+    static CombatHud.Tool tool(double now) {
         updateLevel();
-        var style = StyleClient.local();
-        if (level == null || style == null || !style.phase().equals("ACTIVE") || MC.options.hideGui
-                || SkillHud.sightActive() || MatterClient.domain() != null) return;
-        double now = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double elapsed = now - start;
-        double fill = Math.clamp(elapsed / CombatDash.COOLDOWN, 0, 1);
-        boolean moving = now < stopped;
-        boolean ready = fill >= 1;
-        var gui = event.getGuiGraphics();
-        var name = DASH.getTranslatedKeyMessage();
-        int width = 20 + MC.font.width(name);
-        int x = gui.guiWidth() / 2 + 98;
-        int y = gui.guiHeight() - 22;
-        if (KungFuClient.equipped() && style.mode().hasSkills() && x + width + 3 > gui.guiWidth() - 81) {
-            x = gui.guiWidth() / 2 - 98 - width;
-            if (x < 3) {
-                x = 3;
-                y -= 25;
-            }
-        } else if (x + width + 3 > gui.guiWidth()) {
-            x = gui.guiWidth() / 2 + 89 - width;
-            y -= 25;
-        }
-        int accent = moving ? 0xfff0ffff : ready ? 0xffc2f5ee : 0xff83a4b1;
-        gui.fill(x + 1, y, x + width - 1, y + 17, 0xd52e4351);
-        gui.fill(x, y + 1, x + width, y + 16, 0xe61b242e);
-        gui.fill(x + 2, y + 2, x + width - 2, y + 13, 0xf01b2530);
-        for (int arrow = 0; arrow < 2; arrow++) {
-            for (int row = 0; row < 7; row++) {
-                int pixel = x + 4 + arrow * 5 + 3 - Math.abs(row - 3);
-                gui.fill(pixel, y + 3 + row, pixel + 2, y + 4 + row, accent);
-            }
-        }
-        gui.drawString(MC.font, name, x + 16, y + 3, accent);
-        gui.fill(x + 3, y + 13, x + width - 3, y + 15, 0xff374956);
-        int charge = (int)Math.round((width - 6) * (moving ? 1 : fill));
-        gui.fill(x + 3, y + 13, x + 3 + charge, y + 15, accent);
+        double fill = Math.clamp((now - start) / CombatDash.COOLDOWN, 0, 1);
+        boolean ready = fill >= 1 || now < stopped;
+        return new CombatHud.Tool((g, x, y, size) -> CombatHud.arrows(g, x, y, size), CombatHud.label(DASH.getTranslatedKeyMessage(), 24),
+                fill, ready, -1);
     }
 }

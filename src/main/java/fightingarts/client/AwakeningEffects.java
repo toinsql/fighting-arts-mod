@@ -381,16 +381,6 @@ public final class AwakeningEffects {
         g.setColor(1,1,1,1);
     }
 
-    static void hotbar(GuiGraphics g,int x,int y,double tick) {
-        RenderSystem.enableBlend();
-        for(int side=0;side<2;side++)for(int i=0;i<5;i++) {
-            int px=side==0?x-60+i*12:x+25+i*12;
-            int cell=8+Math.floorMod((int)(tick*.5)+i+side,4);
-            guiCell(g,cell,px,y-10,17,22,.87f);
-        }
-        for(int i=0;i<3;i++)guiCell(g,8+Math.floorMod((int)(tick*.5)+i,4),x+2,y-38+i*10,16,20,.85f);
-    }
-
     static void title(GuiGraphics g,float partial) {
         StyleState state=StyleClient.local();
         if(state==null || !state.phase().equals(StyleService.AWAKENING))return;

@@ -25,8 +25,6 @@ public final class KungFuClient {
     private static boolean forward;
     private static int held;
     private static Entity outlined;
-    private static final ResourceLocation SCROLL=ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID,"textures/gui/kungfu_scroll.png");
-    private static final ResourceLocation BAR=ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID,"textures/gui/kungfu_bar.png");
     private static final ResourceLocation SEALS=ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID,"textures/gui/kungfu_seals.png");
     private static final int[] SEAL_INDEX={0,1,2,3,4,5,6,7,8,3,9,10};
     static void install() {
@@ -244,82 +242,26 @@ public final class KungFuClient {
         }
     }
     // The Flow sheet has 32px cells with a four-pixel transparent margin.
-    private static void icon(GuiGraphics g,int cell,int cx,int cy,int size,float light) {
-        g.setColor(light,light,light,1);
+    private static void icon(GuiGraphics g,int cell,int cx,int cy,int size) {
         g.blit(SEALS,cx-size/2,cy-size/2,size,size,(cell%4)*32+3,(cell/4)*32+3,26,26,128,128);
-        g.setColor(1,1,1,1);
     }
-    static void hotbar(GuiGraphics g,StyleState style,int x,int y,double now) {
-        int middle=x+9;
-        RenderSystem.enableBlend();
-        g.blit(BAR,middle-91,y-2,0,0,182,22,182,22);
+    static List<CombatHud.Skill> row(StyleState style,SantoryuSkills.Status shared,double now) {
+        var row=new ArrayList<CombatHud.Skill>();
         var k=state(MC.player);
-        if(style.mode()==StyleMode.SIMPLE && SkillHud.local()!=null) {
-            modes(g,middle-43,y+9,k!=null && k.fist(),14);
-            for(int i=0;i<SantoryuSkills.SIMPLE_CHARGES;i++) {
-                icon(g,14,middle+19+i*6,y+9,6,SkillHud.local().guardReady(i)>now?.36f:1);
-            }
-            long wait=k==null?0:k.ready()[4]-(long)now;
-            icon(g,3,middle+54,y+9,14,wait>0?.45f:1);
-            g.drawCenteredString(MC.font,wait>0?(wait+19)/20+"s":"4",middle+67,y+5,0xffedfafa);
-        }
-        RenderSystem.disableBlend();
-    }
-    private static void modes(GuiGraphics g,int center,int cy,boolean fist,int size) {
-        icon(g,12,center-17,cy,size,fist?.42f:1);
-        icon(g,13,center+17,cy,size,fist?1:.42f);
-        g.drawCenteredString(MC.font,MatterClient.formKey(),center,cy-4,0xffffdf8c);
-    }
-    // Assemble the rails from whole texels. Each technique has its own inset
-    // and separator. Only the number of repeats changes between modes.
-    private static void slot(GuiGraphics g,int x,int y,int height) {
-        g.blit(SCROLL,x+9,y,9,26,62,height,80,80);
-        g.blit(SCROLL,x,y,0,28,9,height,80,80);
-        g.blit(SCROLL,x+71,y,71,28,9,height,80,80);
-        g.setColor(.31f,.45f,.68f,1);
-        g.blit(SCROLL,x+9,y+height-2,9,0,62,2,80,80);
-        g.setColor(1,1,1,1);
-    }
-    private static void gauge(GuiGraphics g,int x,int y,float progress,boolean energy) {
-        g.setColor(.29f,.32f,.43f,1);
-        g.blit(SCROLL,x,y,12,0,56,4,80,80);
-        int w=Math.round(Math.clamp(progress,0,1)*56);
-        g.setColor(energy?.42f:1,energy?1:.77f,energy?1:.4f,1);
-        if(w>0) g.blit(SCROLL,x,y,12,0,w,4,80,80);
-        g.setColor(1,1,1,1);
-    }
-    static void panel(GuiGraphics g,StyleState s,SantoryuSkills.Status shared,double now,double visibility,float energy,float meter) {
-        var k=state(MC.player);
-        if(k==null) return;
-        boolean full=s.mode()==StyleMode.AWAKENED;
-        int rows=full?6:3,step=Math.clamp((g.guiHeight()-96)/rows,16,28);
-        int x=g.guiWidth()-81+(int)Math.round((1-visibility)*81);
-        int y=g.guiHeight()-rows*step-74, center=x+40;
-        RenderSystem.enableBlend();
-        g.blit(SCROLL,x,y,0,0,80,12,80,80);
-        slot(g,x,y+12,22);
-        modes(g,center,y+22,k.fist(),18);
-        for(int i=0;i<rows;i++) {
-            int key=!full && i==2?4:i+1;
-            int top=y+34+i*step,cy=top+step/2-1;
-            slot(g,x,top,step);
+        if(k==null) return row;
+        boolean simple=style.mode()==StyleMode.SIMPLE;
+        for(int key=1;key<=6;key++) {
+            if(!KungFu.enabled(style.mode(),key)) continue;
             var move=move(k.fist(),key);
-            double wait=Math.max(0,k.ready()[key]-now);
-            int id=SEAL_INDEX[key-1+(k.fist()?6:0)];
-            g.drawCenteredString(MC.font,""+key,x+14,cy-4,0xffffd78b);
-            icon(g,id,x+31,cy,step-2,wait>0?.44f:1);
-            String cost=wait>0?(int)Math.ceil(wait/20)+"s":""+move.energy()+(key==1?"/s":"");
-            g.drawString(MC.font,cost,x+69-MC.font.width(cost),cy-4,wait>0?0xffa7b7c9:shared.energy()>=move.energy()?0xffadf1e2:0xffff9980);
+            int seal=SEAL_INDEX[key-1+(k.fist()?6:0)];
+            row.add(new CombatHud.Skill(key,(g,x,y,size)->icon(g,seal,x+size/2,y+size/2,size+4),Math.max(0,k.ready()[key]-now),move.cooldown(),
+                    simple?"":move.energy()+(key==1?"/s":""),simple?shared.hasSimpleCharge(now):shared.energy()>=move.energy(),k.action()==key));
         }
-        int foot=y+34+rows*step;
-        slot(g,x,foot,24);
-        icon(g,14,center-16,foot+6,10,1);
-        g.drawCenteredString(MC.font,""+shared.energy(),center+3,foot+2,0xffe2fff7);
-        gauge(g,x+12,foot+12,energy,true);
-        gauge(g,x+12,foot+17,meter,false);
-        g.blit(SCROLL,x,foot+24,0,68,80,12,80,80);
-        ConsumableClient.renderSlot(g,center-32,y,MC.getTimer().getGameTimeDeltaPartialTick(false));
-        RenderSystem.disableBlend();
+        return row;
+    }
+    static void tools(List<CombatHud.Tool> tools) {
+        var k=state(MC.player);
+        if(k!=null) tools.add(new CombatHud.Tool((g,x,y,size)->icon(g,k.fist()?13:12,x+size/2,y+size/2,size+4),
+                CombatHud.label(MatterClient.formKey(),18),1,true,-1));
     }
 }
-

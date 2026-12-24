@@ -10,22 +10,10 @@ import net.neoforged.neoforge.client.event.*;
 
 public final class SkillHud {
     public static final Map<UUID,SantoryuSkills.Status> STATUS=new HashMap<>();
-    public static final ResourceLocation ATLAS=ResourceLocation.fromNamespaceAndPath("fightingarts","textures/gui/santoryu_skills.png");
     private static final ResourceLocation ICONS = guiTexture("santoryu_skill_icons");
     private static final ResourceLocation[] AWAKENED_ICONS = {
             guiTexture("rush"), guiTexture("sight"), guiTexture("rift_dragon"), guiTexture("sight_closed")
     };
-    private static final ResourceLocation ENERGY_FRAME = guiTexture("energy_frame");
-    private static final ResourceLocation ENERGY_FILL = guiTexture("energy_fill");
-    private static final ResourceLocation AWAKENING_FRAME = guiTexture("awakening_frame");
-    private static final ResourceLocation AWAKENING_FILL = guiTexture("awakening_fill");
-    private static final ResourceLocation CREST = guiTexture("santoryu_hud_crest");
-    private static final ResourceLocation BASE = guiTexture("santoryu_hud_base");
-    private static final ResourceLocation RAIL = guiTexture("santoryu_hud_rail");
-    private static final ResourceLocation DIVIDER = guiTexture("santoryu_hud_divider");
-    private static final ResourceLocation PANEL_MATERIALS = guiTexture("santoryu_hud_materials");
-    private static final int MATERIAL_WIDTH = 96;
-    private static final int MATERIAL_HEIGHT = 40;
     private static ClientLevel world;
     private static boolean aiming, rushHeld, rushReleasePending;
     public static boolean sightActive(){return BlindSight.active();}
@@ -36,7 +24,6 @@ public final class SkillHud {
         pendingLandings.put(id, world.getGameTime());
     }
     private static final int SLIDE_TICKS = 8;
-    private static final int SLIDE_DISTANCE = 72;
     private static boolean panelVisible;
     private static double slideStart;
     private static double slideFrom;
@@ -145,11 +132,6 @@ public final class SkillHud {
         return status != null && status.ready(3) <= now && status.hasSimpleCharge(now);
     }
     static boolean aiming(){return aiming;}
-    public static void sprite(GuiGraphics g,int index,int x,int y,int width,int height) {
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        float cell = 1254f / 4;
-        g.blit(ATLAS, x, y, width, height, (index % 4) * cell, (index / 4) * cell, 313, 313, 1254, 1254);
-    }
     static void skillIcon(GuiGraphics graphics,int index,int x,int y,int w,int h){
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         if (index < 4) {
@@ -158,11 +140,28 @@ public final class SkillHud {
             graphics.blit(AWAKENED_ICONS[index - 4], x, y, w, h, 0, 0, 16, 16, 16, 16);
         }
     }
+    /** The sixth skill never leaves the row, because it also closes the sight. */
+    static List<CombatHud.Skill> row(StyleState style, SantoryuSkills.Status status, double now) {
+        var row = new ArrayList<CombatHud.Skill>();
+        boolean simple = style.mode() == StyleMode.SIMPLE;
+        for (int i = 0; i < SantoryuSkills.COST.length; i++) {
+            if (!style.mode().allowsSkill(i + 1)) continue;
+            int skill = i;
+            boolean lasting = i == 4 || i == 5;
+            boolean active = i == 5 ? status.visionStart() >= 0 : status.skill() == i + 1 || i == 3 && aiming;
+            row.add(new CombatHud.Skill(i + 1, (g, x, y, size) -> skillIcon(g, skill, x, y, size, size),
+                    Math.max(0, status.ready(i) - now), SantoryuSkills.COOLDOWN[i],
+                    simple ? "" : lasting ? "10/s" : Integer.toString(SantoryuSkills.COST[i]),
+                    simple ? status.hasSimpleCharge(now) : status.energy() >= SantoryuSkills.COST[i], active));
+        }
+        return row;
+    }
+
     private static void render(RenderGuiEvent.Post event) {
         if(MC.level==null || MatterClient.domainTargetView())return;
         var style = StyleClient.local();
         var status = local();
-        boolean show = style != null && style.mode().hasSkills() && style.phase().equals("ACTIVE")
+        boolean show = style != null && style.mode() != StyleMode.NONE && style.phase().equals("ACTIVE")
                 && status != null && !MC.player.isSpectator();
         double now = MC.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (show != panelVisible) {
@@ -176,102 +175,21 @@ public final class SkillHud {
                 awakeningFill = awakeningFill(style, status, now);
             }
         }
-        if (MC.options.hideGui || MatterClient.domainBlack(now) >= 1) return;
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (MC.options.hideGui || MatterClient.domainBlack(now) >= 1 || status == null || style == null) return;
+        GuiGraphics g = event.getGuiGraphics();
+        boolean blind = style.style() == StyleId.SANTORYU && BlindSight.normalHudCover(now) > 0;
+        if (blind && BlindSight.normalHudCover(now) >= 1) {
+            BlindSight.hud(g, status, now);
+            return;
+        }
         double visibility = panelVisibility(now);
-        if (style != null && (style.style()==StyleId.HIGHWOOD || style.style() == StyleId.KUNGFU)) {
-            if (status!=null && visibility>0 && style.mode().hasSkills()) {
-                updateMeters(style,status,now);
-                if(style.style()==StyleId.HIGHWOOD)
-                    HighwoodClient.panel(event.getGuiGraphics(),style,status,now,visibility,energyFill,awakeningFill);
-                else KungFuClient.panel(event.getGuiGraphics(),style,status,now,visibility,energyFill,awakeningFill);
-            } else if (style.phase().equals("ACTIVE") && style.mode()==StyleMode.SIMPLE) {
-                ConsumableClient.renderSlot(event.getGuiGraphics(),event.getGuiGraphics().guiWidth()-64,
-                        event.getGuiGraphics().guiHeight()-24,partialTick);
-            }
-            return;
+        if (visibility > 0 && style.mode() != StyleMode.NONE) {
+            updateMeters(style, status, now);
+            CombatHud.corner(g, style, status, now, visibility, energyFill, awakeningFill);
         }
-        if (style != null && style.style() == StyleId.MATERIA) {
-            if (status != null && visibility > 0 && style.mode().hasSkills()) {
-                updateMeters(style, status, now);
-                MatterClient.panel(event.getGuiGraphics(), style, status, now, visibility, energyFill, awakeningFill);
-            } else if (style.phase().equals("ACTIVE") && style.mode() == StyleMode.SIMPLE) {
-                ConsumableClient.renderSlot(event.getGuiGraphics(), event.getGuiGraphics().guiWidth() - 64,
-                        event.getGuiGraphics().guiHeight() - 24, partialTick);
-            }
-            return;
-        }
-        if (style != null && style.style() == StyleId.ENXADA) {
-            if (status != null && visibility > 0 && style.mode().hasSkills()) {
-                updateMeters(style, status, now);
-                EnxadaClient.hud(event.getGuiGraphics(), style, status, now, visibility, energyFill, awakeningFill);
-            }
-            return;
-        }
-        if(status!=null && BlindSight.normalHudCover(now)>=1){
-            BlindSight.hud(event.getGuiGraphics(),status,now);return;
-        }
-        GuiGraphics g=event.getGuiGraphics();
-        boolean awakened = style != null && style.mode() == StyleMode.AWAKENED;
-        int rows = awakened ? 7 : 4;
-        PanelLayout panel = panelLayout(g, rows, 24, visibility);
-        int x = panel.x(), y = panel.y(), extra = panel.extra();
-        if (style != null && style.phase().equals("ACTIVE") && !MC.player.isSpectator()) {
-            if (show && visibility > 0) ConsumableClient.renderSlot(g, x, y + 3, partialTick);
-            if (!style.mode().hasSkills()) ConsumableClient.renderSlot(g, g.guiWidth() - 64, g.guiHeight() - 24, partialTick);
-        }
-        if (status == null || visibility <= 0) return;
-        updateMeters(style, status, now);
-        if(status.skill()==7 && status.preparationTicks()>0)dragonReticle(g,now-status.start());
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        g.setColor(.77f, .77f, .77f, 1);
-        drawPanelMaterial(g, x + 6, y + 11, 3);
-        for (int skill = 0; skill < rows; skill++) {
-            drawMaterial(g, x + 6, y + 14 + skill * 24, 24, skill % 2, (skill / 2) % 2);
-        }
-        drawPanelMaterial(g, x + 6, y + 110 + extra, 32);
-        g.setColor(1, 1, 1, 1);
-        ornament(g, RAIL, x + 3, y + 15, 4, 126 + extra, 12, 96);
-        ornament(g, RAIL, x + 53, y + 15, 4, 126 + extra, 12, 96);
-        for (int i = 0; i < rows; i++) {
-            int row = y + 14 + i * 24;
-            int size = 18, center = x + 30;
-            int left = center - size / 2, top = row + 2;
-            if (i >= SantoryuSkills.COST.length) {
-                drawNumber(g, Integer.toString(i + 1), x + 13, row + 11, 0xff938774);
-                drawNumber(g, "—", center, row + 11, 0xff817484);
-                ornament(g, DIVIDER, x + 3, row + 21, 54, 4, 108, 12);
-                continue;
-            }
-            long remaining = Math.max(0, status.ready(i) - MC.level.getGameTime());
-            if (remaining > 0) {
-                int readyHeight = (int) (size * (1 - Math.min(1, remaining / (double) SantoryuSkills.COOLDOWN[i])));
-                g.setColor(.45f, .45f, .45f, 1);
-                skillIcon(g, i, left, top, size, size);
-                g.setColor(1, 1, 1, 1);
-                if (readyHeight > 0) {
-                    g.enableScissor(left, top, left + size, top + readyHeight);
-                    skillIcon(g, i, left, top, size, size);
-                    g.disableScissor();
-                }
-                drawNumber(g, Long.toString((remaining + 19) / 20), center, row + 11, 0xffffffff);
-            } else {
-                skillIcon(g, i, left, top, size, size);
-            }
-            drawNumber(g, Integer.toString(i + 1), x + 13, row + 11, 0xfff3d394);
-            drawNumber(g, (i==4 || i==5 ? "10/s" : Integer.toString(SantoryuSkills.COST[i])), x + 46, row + 11,
-                    status.energy()>=SantoryuSkills.COST[i]?0xff81efa7:0xffb86a72);
-            ornament(g, DIVIDER, x + 3, row + 21, 54, 4, 108, 12);
-        }
-        meter(g, ENERGY_FRAME, ENERGY_FILL, x + 8, y + 111+extra, 44, 9, energyFill);
-        g.drawCenteredString(MC.font, status.energy()+"/"+SantoryuSkills.MAX_ENERGY, x+30, y+120+extra, 0xffe5eadb);
-        meter(g, AWAKENING_FRAME, AWAKENING_FILL, x + 8, y + 130+extra, awakened ? 44 : 35, 8, awakeningFill);
-        if (!awakened) g.drawCenteredString(MC.font, "V", x+47, y+130+extra, 0xffcda9f0);
-        ornament(g, BASE, x + 1, y + 138+extra, 58, 13, 116, 32);
-        ornament(g, CREST, x - 2, y + 3, 64, 22, 128, 60);
-        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
-        BlindSight.fadeHud(g,BlindSight.normalHudCover(now));
-        if(BlindSight.symbolOpacity(now)>0)BlindSight.hud(g,status,now);
+        if (status.skill() == 7 && status.preparationTicks() > 0) dragonReticle(g, now - status.start());
+        if (blind) BlindSight.fadeHud(g, BlindSight.normalHudCover(now));
+        if (BlindSight.symbolOpacity(now) > 0) BlindSight.hud(g, status, now);
     }
 
     private static float awakeningFill(StyleState style, SantoryuSkills.Status status, double now) {
@@ -291,14 +209,6 @@ public final class SkillHud {
         meterTick = now;
     }
 
-    static PanelLayout panelLayout(GuiGraphics graphics, int rows, int rowHeight, double visibility) {
-        int extra = rows * rowHeight - 96;
-        int x = graphics.guiWidth() - 64 + (int)Math.round((1 - visibility) * SLIDE_DISTANCE);
-        return new PanelLayout(x, graphics.guiHeight() - 157 - extra, extra);
-    }
-
-    record PanelLayout(int x, int y, int extra) {}
-
     private static void dragonReticle(GuiGraphics graphics,double age) {
         if(age<0 || age>=40)return;
         int x=graphics.guiWidth()/2,y=graphics.guiHeight()/2;
@@ -312,44 +222,8 @@ public final class SkillHud {
         }
     }
 
-    static void drawNumber(GuiGraphics graphics, String text, int centerX, int centerY, int color) {
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(centerX, centerY, 0);
-        float scale=text.endsWith("/s")?.64f:.8f;
-        pose.scale(scale,scale,1);
-        graphics.drawCenteredString(MC.font, text, 0, -4, color);
-        pose.popPose();
-    }
-
     private static double panelVisibility(double now) {
         double destination = panelVisible ? 1 : 0;
         return slideFrom + (destination - slideFrom) * AttackHotbar.ease((now - slideStart) / SLIDE_TICKS);
-    }
-
-    private static void drawPanelMaterial(GuiGraphics graphics, int x, int y, int height) {
-        drawMaterial(graphics, x, y, height, 0, 2);
-    }
-
-    private static void drawMaterial(GuiGraphics graphics, int x, int y, int height, int column, int row) {
-        graphics.blit(PANEL_MATERIALS, x, y, 48, height, column * MATERIAL_WIDTH, row * MATERIAL_HEIGHT,
-                MATERIAL_WIDTH, MATERIAL_HEIGHT, 2 * MATERIAL_WIDTH, 3 * MATERIAL_HEIGHT);
-    }
-
-    private static void ornament(GuiGraphics graphics, ResourceLocation texture, int x, int y,
-                                 int width, int height, int textureWidth, int textureHeight) {
-        graphics.blit(texture, x, y, width, height, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
-    }
-
-    private static void meter(GuiGraphics g, ResourceLocation frame, ResourceLocation fill, int x, int y,
-                              int width, int height, float amount) {
-        ornament(g, frame, x, y, width, height, 144, 32);
-        int cap = Math.round(width * .11f);
-        int channelX = x + cap, channelY = y + 2, channelWidth = width - 2 * cap, channelHeight = height - 4;
-        int reveal = Math.round(channelWidth * Math.clamp(amount, 0, 1));
-        if (reveal == 0) return;
-        g.enableScissor(channelX, channelY, channelX + reveal, channelY + channelHeight);
-        ornament(g, fill, channelX, channelY, channelWidth, channelHeight, 120, 16);
-        g.disableScissor();
     }
 }
