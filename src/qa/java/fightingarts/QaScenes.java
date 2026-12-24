@@ -87,21 +87,25 @@ final class QaScenes {
             skill("materia_cut", 1, v, 3, 4, 2, 6, 10, 14, 19, 25);
             skill("materia_cut", 2, v, 3, 6, 5, 8, 13, 18);
             skill("materia_cut", 3, v, 3, 5, 40, 12, 22, 30, 42);
-            scene("materia_cut_5", v, 24, () -> husk(new Vec3(0, 0, 4)), () -> {
+            // The mark saves the fighter from the next blow of somebody else.
+            scene("materia_cut_5", v, 16, () -> husk(new Vec3(1.6, 0, 1.6)), () -> {
                 tap(slot(5));
-                Qa.later(16, () -> tap(mc().options.keyAttack));
+                Qa.later(16, () -> me(p -> {
+                    p.invulnerableTime = 0;
+                    p.hurt(p.damageSources().mobAttack(victimOf(p)), 6);
+                }));
             }, 8, 5, 12, 18, 21, 25, 30, 36);
             skill("materia_cut", 6, v, 3, 5, 2, 8, 12, 15, 18, 22);
             skill("materia_cut", 7, v, 3, 5, 2, 6, 11, 16, 22, 30);
         }
         kit(StyleId.MATERIA);
+        run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
         enter(StyleId.MATERIA, StyleMode.COMMON);
         run("materia pearl", () -> tap(key("key.fightingarts.matter.form")));
         pause(20);
         hud("materia_orb");
         ceremony(StyleId.MATERIA, StyleMode.AWAKENED, "materia_pearl", 60, 120, 180, 230, 280);
         pause(200);
-        run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
         hud("materia_matter");
         for (String v : new String[]{"wide", "fp"}) {
             skill("materia_matter", 1, v, 3, 4, 2, 6, 10, 14, 19, 25);
