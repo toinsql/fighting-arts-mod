@@ -142,9 +142,24 @@ public final class FxStage {
                 new Vec3(camera.getLookVector()), now);
         SHOWS.removeIf(show -> now - show.start >= show.life || show.start - now > 200);
         try {
-            for (Painter painter : PAINTERS) painter.paint(pen, partial);
-            for (Show show : SHOWS)
-                if (now >= show.start && show.at.distanceToSqr(eye) < REACH * REACH) show.act.draw(pen, now - show.start);
+            // One drawing that fails leaves the stage alone, the others go on.
+            for (Painter painter : List.copyOf(PAINTERS)) {
+                try {
+                    painter.paint(pen, partial);
+                } catch (RuntimeException error) {
+                    PAINTERS.remove(painter);
+                    LogUtils.getLogger().error("A combat drawing stopped after an error", error);
+                }
+            }
+            for (Show show : List.copyOf(SHOWS)) {
+                if (now < show.start || show.at.distanceToSqr(eye) >= REACH * REACH) continue;
+                try {
+                    show.act.draw(pen, now - show.start);
+                } catch (RuntimeException error) {
+                    SHOWS.remove(show);
+                    LogUtils.getLogger().error("A combat effect stopped after an error", error);
+                }
+            }
             boolean any = false;
             for (int i = 0; i < PASSES; i++) any |= OPEN[i] != null;
             if (any) flush(event, now);
