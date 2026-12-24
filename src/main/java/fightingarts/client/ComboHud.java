@@ -18,7 +18,7 @@ final class ComboHud {
     private static final ResourceLocation EDGES = ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
     private static int blows, tint;
     private static double last = -999, glow = -999;
-    private static float force;
+    private static float force, health;
 
     private ComboHud() {}
 
@@ -56,7 +56,19 @@ final class ComboHud {
                 || MatterClient.domain() != null;
     }
 
+    /** Any wound while a style is out tints the edges, not only the blow of another fighter. */
+    private static void wounds() {
+        var player = MC.player;
+        if (player == null) return;
+        float life = player.getHealth() + player.getAbsorptionAmount();
+        var style = StyleClient.local();
+        if (life < health - .01f && player.hurtTime > 0 && style != null && style.phase().equals("ACTIVE"))
+            hurt(Math.min(1, (health - life) / 12));
+        health = life;
+    }
+
     static void behind(RenderGuiEvent.Pre event) {
+        wounds();
         double age = time() - glow;
         // An impact frame shows two colours and nothing else.
         if (age < 0 || age >= 11 || hidden() || CombatFeedbackClient.isSceneFrozen() || !CombatPresentationConfig.POST_PROCESSING.get()

@@ -36,9 +36,9 @@ public final class SantoryuFx {
         if (t < 9) {
             double k = t / 9;
             p.ink(Ramp.AIR, 1, ease(k) * .97).seed(seed);
-            p.ring(a.add(d.scale(.3)), x, y, .4 + 1.3 * out(k), .26 * (1 - k) + .02, .5);
+            p.ring(a.add(d.scale(.3)), x, y, .4 + 1.3 * out(k), .15 * (1 - k) + .02, .12);
             p.ink(Ramp.WIND, 1, ease(k) * .97).seed(seed + 2);
-            p.ring(a.lerp(b, .45), x, y, .35 + .8 * out(k), .18 * (1 - k) + .02, .4);
+            p.ring(a.lerp(b, .45), x, y, .35 + .8 * out(k), .12 * (1 - k) + .02, .12);
         }
         double bite = (t - 2) / 11;
         if (bite > 0 && bite < 1) {
@@ -196,7 +196,7 @@ public final class SantoryuFx {
             double own = (t - i * 1.1) / 10;
             if (own <= 0 || own >= 1) continue;
             p.ink(i % 2 == 0 ? Ramp.WIND : Ramp.AIR, 1, ease(own) * .97).seed(seed + 20 + i);
-            p.ring(a.lerp(b, i / 3.0), x, UP, .7 + (2.6 - .3 * i) * out(own), .42 * (1 - own) + .03, .6 * (1 - own));
+            p.ring(a.lerp(b, i / 3.0), x, UP, .7 + (2.6 - .3 * i) * out(own), .24 * (1 - own) + .03, .16 * (1 - own));
         }
         if (t < 9) {
             p.ink(Ramp.LIME).seed(seed);
@@ -297,7 +297,7 @@ public final class SantoryuFx {
         }
         if (seed % 3 == 0 && t < 8) {
             p.ink(Ramp.AIR, 1, ease(t / 8) * .97).seed(seed);
-            p.ring(to.add(0, .95, 0), x, UP, .45 + .6 * out(t / 8), .15 * (1 - t / 8) + .02, .35);
+            p.ring(to.add(0, .95, 0), x, UP, .45 + .6 * out(t / 8), .11 * (1 - t / 8) + .02, .12);
         }
         p.ink(Ramp.DUSTY).place(light);
         p.dust(from, .5, 3, .26, t / 12, seed);
@@ -360,9 +360,10 @@ public final class SantoryuFx {
             Rib[] ribs = new Rib[m + 1];
             for (int q = 0; q <= m; q++) {
                 double u = tail + (head - tail) * q / m, c = Math.sin(Math.PI * Math.clamp(u, .01, .99));
-                Vec3 at = o.add(s.scale((u - .5) * 4.4)).add(n.scale(.17 * c + .012 * t * (i - 1)));
-                double wide = .115 * Math.pow(c, .7) * (1 - .35 * k);
-                ribs[q] = new Rib(at.subtract(n.scale(wide)), at.add(n.scale(wide * .55)), 1, .12 * (1 - (double) q / m));
+                Vec3 at = o.add(s.scale((u - .5) * 3.5)).add(n.scale(.34 * (c - .75) + .012 * t * (i - 1)));
+                // Points at both ends, and the wake is wider than its white edge.
+                double wide = .17 * Math.pow(c, 1.25) * (1 - .45 * k);
+                ribs[q] = new Rib(at.subtract(n.scale(wide)), at.add(n.scale(wide * .3)), 1, .30 * (1 - (double) q / m));
             }
             p.wake(ribs);
         }
@@ -383,7 +384,7 @@ public final class SantoryuFx {
             double own = (t - i * 1.6) / 9;
             if (own <= 0 || own >= 1) continue;
             p.ink(i % 2 == 0 ? Ramp.STORM : Ramp.WIND, 1, ease(own) * .97).seed(seed + i);
-            p.ring(at.add(d.scale(1.2 + i * .7 + out(own))), x, y, .4 + (1.9 - .25 * i) * out(own), .32 * (1 - own) + .02, .7 * (1 - own));
+            p.ring(at.add(d.scale(1.2 + i * .7 + out(own))), x, y, .4 + (1.9 - .25 * i) * out(own), .24 * (1 - own) + .02, .3 * (1 - own));
         }
         p.ink(Ramp.WIND);
         p.sparks(at.add(d.scale(1)), d, .7, 30, 4.6, t, 14, .03, seed);
@@ -424,7 +425,7 @@ public final class SantoryuFx {
             double own = (t - i * 1.2) / 11;
             if (own <= 0 || own >= 1) continue;
             p.ink(i == 1 ? Ramp.AIR : Ramp.WIND, 1, ease(own) * .97).seed(seed + i * 3);
-            p.ring(at.subtract(d.scale(.2)), x, y, .4 + (2.7 - .5 * i) * out(own), .36 * (1 - own) + .02, -.5 * (1 - own));
+            p.ring(at.subtract(d.scale(.2)), x, y, .4 + (2.7 - .5 * i) * out(own), .26 * (1 - own) + .02, -.25 * (1 - own));
         }
         p.ink(Ramp.LIME);
         p.sparks(at, d.scale(-1).add(0, .5, 0), 1.4, 28, 3.8, t, 15, .032, seed);

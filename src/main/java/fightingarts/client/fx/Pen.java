@@ -242,7 +242,7 @@ public final class Pen {
     /** With a slope, the inner side of the ring is pulled along the axis, which makes a cone. */
     public void ring(Vec3 o, Vec3 x, Vec3 y, double r, double w, double slope) {
         if (r <= .01 || w <= .004) return;
-        int k = Math.clamp((int) (r * 14), 18, 72);
+        int k = Math.clamp((int) (r * 24), 36, 96);
         Vec3 n = x.cross(y).scale(slope);
         Rib[] ribs = new Rib[k + 1];
         for (int i = 0; i <= k; i++) {

@@ -896,7 +896,6 @@ final class MatterSkills {
             MatterTerrain.cut(player, blocks, 2);
         }
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.EXPLOSION, hit.x, hit.y, hit.z, 2, .28, .22, .28, 0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, hit.x, hit.y + .12, hit.z, 13, .30, .18, .30, .019);
         level.sendParticles(ParticleTypes.POOF, hit.x, hit.y + .16, hit.z, 10, .28, .22, .28, .021);
         level.playSound(null, BlockPos.containing(hit), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, .9f, 1.25f);

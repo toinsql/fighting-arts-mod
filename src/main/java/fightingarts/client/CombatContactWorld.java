@@ -24,6 +24,7 @@ public final class CombatContactWorld {
         if (cue.kind() == Kind.DASH_START) {
             if (DASHES.size() >= 32) DASHES.clear();
             DASHES.put(cue.actor(), new DashTrace(cue));
+            if (MC.player != null && cue.actor().equals(MC.player.getUUID())) rush(cue.style(), .95, 8, cue.sequence());
         } else if (cue.kind() == Kind.DASH_END) {
             var dash = DASHES.get(cue.actor());
             if (dash != null && cue.tick() >= dash.start.tick()) {
@@ -42,6 +43,13 @@ public final class CombatContactWorld {
         Vec3 to = cue.point(), from = to.subtract(cue.direction().scale(Math.min(1.1, dash.start.point().distanceTo(to))));
         if (player == null || !player.onGround() || from.distanceToSqr(to) < .1) return;
         FxStage.play(to, CombatFx.SKID, (p, t) -> CombatFx.skid(p, from, to, .42, Ramp.AIR, dash.light, t, cue.sequence()));
+    }
+
+    /** Streaks of air at the edges of the own view, for every fast move. */
+    static void rush(StyleId style, double force, double life, long seed) {
+        FxStage.play(MC.player.position(), life, (p, t) -> {
+            if (SkillEffects.firstPerson()) CombatFx.speed(p, ramp(style), force, t, life, seed);
+        });
     }
 
     static void clear() {
@@ -146,7 +154,8 @@ public final class CombatContactWorld {
             }
             default -> {
                 double weight = weight(cue);
-                FxStage.play(at, CombatFx.HIT + 4 * weight, (p, t) -> CombatFx.hit(p, away(p, at), dir, weight, style, t, seed));
+                FxStage.play(at, CombatFx.HIT + 4 * weight, (p, t) ->
+                        CombatFx.hit(p, away(p, at), dir, weight, SkillEffects.firstPerson() ? .74 : 1, style, t, seed));
             }
         }
     }

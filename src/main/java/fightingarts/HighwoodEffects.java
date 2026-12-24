@@ -64,7 +64,6 @@ public final class HighwoodEffects {
     static void blastLater(ServerPlayer p,Vec3 at,int delay,Set<UUID> hit) {
         later(p,delay,()->{
             fx(p,Effect.AFTERSHOCK,at,Vec3.ZERO,delay,23);
-            if(delay%2==0) particles(p,at,ParticleTypes.EXPLOSION,1,.47);
             if(delay%5==3) {
                 p.serverLevel().playSound(null,BlockPos.containing(at),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.45f,.74f+delay*.015f);
                 particles(p,at,ParticleTypes.GUST,2,.7);
@@ -290,7 +289,6 @@ public final class HighwoodEffects {
         }
         if(gust) fx(p,Effect.GUST,at,at.add(direction.scale(8)),context,18);
         if(blast) {
-            particles(p,at,ParticleTypes.EXPLOSION_EMITTER,1,0);
             l.playSound(null,BlockPos.containing(at),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,2,.9f);
             int r=(int)Math.ceil(radius);
             for(var b:BlockPos.betweenClosed(BlockPos.containing(at).offset(-r,-r,-r),BlockPos.containing(at).offset(r,r,r))) {

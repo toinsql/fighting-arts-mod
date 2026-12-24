@@ -89,11 +89,13 @@ final class MatterVisuals {
                 FxStage.play(at, 10, (p, t) -> MatterFx.spark(p, at, 1.4, t, 10, seed));
             }
             case LIGHTNING -> {
-                if (size > 0) FxStage.play(at, 12, (p, t) -> {
-                    MatterFx.lightning(p, end, at, size * 1.25, 2, t, 12, seed);
+                double wide = size > 0 ? size : .72;
+                StyleBolts.expect(at);
+                FxStage.play(at, 12, (p, t) -> {
+                    MatterFx.lightning(p, end, at, wide * 1.25, 2, t, 12, seed);
                     for (int i = 0; i < 2; i++) {
                         Vec3 stray = at.add(Pen.polar(seed + i * 2.6, 2.4 + i, 0));
-                        MatterFx.lightning(p, at.lerp(end, .55 - .2 * i), stray, size * .6, 1, t * 1.5, 12, seed + 7 + i);
+                        MatterFx.lightning(p, at.lerp(end, .55 - .2 * i), stray, wide * .6, 1, t * 1.5, 12, seed + 7 + i);
                     }
                 });
                 FxStage.play(at, 18, (p, t) -> MatterFx.impact(p, at, 1.3, light, t, seed));

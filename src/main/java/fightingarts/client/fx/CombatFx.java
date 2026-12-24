@@ -11,9 +11,9 @@ public final class CombatFx {
     private CombatFx() {}
 
     /** A hit on flesh. The weight goes from 0 (a scratch) to 1 (the end of a combo). */
-    public static void hit(Pen p, Vec3 at, Vec3 dir, double weight, Ramp style, double t, long seed) {
+    public static void hit(Pen p, Vec3 at, Vec3 dir, double weight, double size, Ramp style, double t, long seed) {
         Vec3 d = dir.normalize(), x = side(d), y = x.cross(d);
-        double big = .55 + .75 * weight, roll = chance(seed, 1) * Math.PI;
+        double big = (.55 + .75 * weight) * size, roll = chance(seed, 1) * Math.PI;
         Cell star = weight > .55 ? Cell.BURST_BIG : seed % 2 == 0 ? Cell.BURST_0 : Cell.BURST_1;
         double k = t / (weight > .55 ? 8 : 6.5);
         if (k < 1) {
@@ -108,7 +108,7 @@ public final class CombatFx {
 
     /** First strike into the opening left by a parry. */
     public static void counter(Pen p, Vec3 at, Vec3 dir, Ramp style, double t, long seed) {
-        hit(p, at, dir, 1, style, t, seed);
+        hit(p, at, dir, 1, .9, style, t, seed);
         Vec3 d = dir.normalize(), x = side(d), y = x.cross(d);
         double k = t / 10;
         if (k < 1) {
@@ -127,9 +127,9 @@ public final class CombatFx {
         double k = t / 9, l = Math.max(.1, to.subtract(from).dot(d));
         if (k < 1) {
             p.ink(style, 1, ease((k - .15) / .85) * .98).seed(seed);
-            p.ring(chest, x, UP, .35 + .75 * out(k), .17 * (1 - k) + .02, .25);
+            p.ring(chest, x, UP, .35 + .75 * out(k), .11 * (1 - k) + .02, .08);
             p.ink(Ramp.AIR, 1, ease(k) * .98).seed(seed + 3);
-            p.ring(chest.add(d.scale(Math.min(l, 1.1))), x, UP, .25 + .55 * out(k), .13 * (1 - k) + .02, .2);
+            p.ring(chest.add(d.scale(Math.min(l, 1.1))), x, UP, .25 + .55 * out(k), .09 * (1 - k) + .02, .08);
         }
         double fade = span(t, 3, 10);
         if (fade < 1) {
@@ -153,9 +153,9 @@ public final class CombatFx {
         Vec3 d = b.subtract(a);
         if (d.lengthSqr() < 1e-5) return;
         Vec3 f = d.normalize(), x = side(f);
-        double hot = 1 - span(t, 2, 9);
+        double hot = 1 - span(t, 3, 11);
         for (int s = -1; s <= 1; s += 2) {
-            Vec3 o = x.scale(.13 * s).add(0, .022, 0), w = x.scale(.050);
+            Vec3 o = x.scale(.13 * s).add(0, .022, 0), w = x.scale(.072);
             p.ink(hot > .02 ? Ramp.SPARK : Ramp.SOOT, hot > .02 ? heat : .75 * (1 - span(t, 14, SKID)), hot > .02 ? (1 - hot) * .5 : 0).seed(seed);
             Vec3 from = a.add(o).subtract(f.scale(.04)), to = b.add(o).add(f.scale(.04));
             p.scratch(from, to, w, hot > .02);
@@ -172,6 +172,22 @@ public final class CombatFx {
         if (heat > .35) {
             p.ink(Ramp.SPARK);
             p.sparks(b.add(0, .05, 0), f.scale(-1).add(0, .55, 0), .7, 4, 1.1 * heat, t, 7, .016, seed);
+        }
+    }
+
+    /** Air that rushes past the eyes of a fighter in first person. The middle of the view stays free. */
+    public static void speed(Pen p, Ramp style, double force, double t, double life, long seed) {
+        double k = t / life;
+        if (k < 0 || k >= 1) return;
+        Vec3 o = p.eye.add(p.look.scale(1.45));
+        for (int i = 0; i < 26; i++) {
+            double own = (k - .35 * chance(seed, i + 40)) / .65;
+            if (own <= 0 || own >= 1) continue;
+            double a = Math.TAU * (i + chance(seed, i)) / 26, r = .66 + .30 * chance(seed, i + 20) + .60 * own;
+            // Wider than high, like the screen.
+            Vec3 d = p.right.scale(Math.cos(a) * 1.45).add(p.up.scale(Math.sin(a) * .92));
+            p.ink(i % 3 == 0 ? style : Ramp.AIR, force * (1 - own), 0);
+            p.streak(o.add(d.scale(r)), o.add(d.scale(r + (.20 + .34 * chance(seed, i + 60)) * (.5 + own))), .007 + .010 * chance(seed, i + 80));
         }
     }
 

@@ -38,6 +38,7 @@ final class HighwoodVfx {
         int mask = f.target();
         switch (f.kind()) {
             case IMPACT -> {
+                if (mask != 128 && (mask & HighwoodFx.LIGHTNING) != 0) StyleBolts.expect(a);
                 if (mask == 128) FxStage.play(a, 20, (p, t) -> HighwoodFx.steam(p, a, light, t, 20, seed));
                 else FxStage.play(a, life + 4, (p, t) -> HighwoodFx.impact(p, a, mask & 63, ((mask & 64) != 0 ? 1.75 : .95) * near(p, a), light, t, life + 4, seed));
             }

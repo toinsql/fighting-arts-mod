@@ -42,6 +42,7 @@ public final class SlideClient {
         bus.addListener(EventPriority.LOWEST, SlideClient::input);
         bus.addListener(EventPriority.LOWEST, SlideClient::lean);
         bus.addListener(SlideClient::upright);
+        bus.addListener(SlideClient::brace);
     }
 
     private static void follow() {
@@ -120,6 +121,16 @@ public final class SlideClient {
         if (nearest >= 4.4 || nearest <= 1.7) return;
         Vec3 step = look.scale(Math.min(.42, (nearest - 1.5) * .22));
         MC.player.setDeltaMovement(MC.player.getDeltaMovement().add(step.x, 0, step.z));
+    }
+
+    /** The head follows the body for a moment, so that the brake is felt in first person too. */
+    private static void brace(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        Track track = TRACKS.isEmpty() || MC.player == null || MC.getCameraEntity() != MC.player ? null : TRACKS.get(MC.player.getId());
+        if (track == null) return;
+        double k = weight(track, event.getPartialTick()) * MC.options.damageTiltStrength().get();
+        Vec3 way = track.start.direction(), look = Vec3.directionFromRotation(0, event.getYaw());
+        event.setPitch((float) (event.getPitch() - way.dot(look) * 2.6 * k));
+        event.setRoll((float) (event.getRoll() + way.dot(new Vec3(look.z, 0, -look.x)) * 3.2 * k));
     }
 
     // ---------------------------------------------------------------- the body

@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Wakes of the ordinary blows. Matter, Kung Fu and Highwood already draw theirs with the blow itself. */
 final class SwingFx {
-    private static final double LIFE = 7.5;
+    private static final double LIFE = 8, RISE = .24;
 
     private SwingFx() {}
 
@@ -41,14 +41,17 @@ final class SwingFx {
         FxStage.play(player.position(), delay, LIFE, (p, t) -> {
             Vec3 look = player.getViewVector(p.partial()), flat = new Vec3(look.x, look.y * .5, look.z).normalize();
             Vec3 across = Pen.side(flat), high = across.cross(flat);
-            Vec3 x = across.scale((leftward ? 1 : -1) * Math.cos(tilt)).add(high.scale(Math.abs(Math.sin(tilt)))).normalize();
             boolean own = player == Minecraft.getInstance().player && SkillEffects.firstPerson();
-            Vec3 o = player.getPosition(p.partial()).add(0, own ? 1.28 : 1.12, 0).add(flat.scale(own ? .55 : .10));
+            // A cut at the height of the eyes would be a line. It starts lower and rises, so that its face can be seen.
+            Vec3 ahead = own ? flat.scale(Math.cos(RISE)).add(high.scale(Math.sin(RISE))) : flat;
+            if (own) high = across.cross(ahead);
+            Vec3 x = across.scale((leftward ? 1 : -1) * Math.cos(tilt)).add(high.scale(Math.abs(Math.sin(tilt)))).normalize();
+            Vec3 o = player.getPosition(p.partial()).add(0, own ? .98 : 1.12, 0).add(flat.scale(own ? .35 : .10));
             double k = t / LIFE;
             p.ink(ink).seed(seed);
-            p.slash(o, x, flat, reach, -.25, Math.PI + .1, .30, k);
+            p.slash(o, x, ahead, reach, -.25, Math.PI + .1, own ? .46 : .30, k);
             p.ink(Ramp.WHITE).seed(seed + 5);
-            p.slash(o, x, flat, reach * 1.02, -.15, Math.PI, .045, k * 1.14);
+            p.slash(o, x, ahead, reach * 1.02, -.15, Math.PI, .045, k * 1.14);
         });
     }
 }

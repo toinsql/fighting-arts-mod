@@ -118,6 +118,7 @@ final class SkillEffects {
                         : from.subtract(Pen.flat(to).scale(.6));
                 STRIDES.put(effect.target(), new Stride(from, now));
                 FxStage.play(from, SantoryuFx.STEP, (p, t) -> SantoryuFx.step(p, back, from, light, t, seed));
+                if (MC.player != null && effect.target() == MC.player.getId()) CombatContactWorld.rush(fightingarts.StyleId.SANTORYU, .85, 8, seed);
             }
             case SantoryuSkills.DRAGON -> {
                 RiftDragon.event(effect);

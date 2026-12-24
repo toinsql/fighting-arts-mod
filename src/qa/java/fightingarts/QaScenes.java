@@ -52,10 +52,12 @@ final class QaScenes {
         ceremony(StyleId.ENXADA, StyleMode.AWAKENED, "enxada_awaken", 40, 84, 98, 112, 140, 164);
         hud("enxada_awakened");
         for (String v : new String[]{"fp", "wide"}) {
-            skill("enxada_awakened", 1, v, 3, 6, 24, 12, 22, 34, 46);
+            if (v.equals("fp")) skill("enxada_awakened", 1, v, 3, 6, 24, 12, 22, 34, 46);
+            else running("enxada_awakened", 1, v, .36, 26, 8, 14, 22);
             skill("enxada_awakened", 2, v, 3, 5, 2, 5, 9, 13, 18);
             skill("enxada_awakened", 3, v, 3, 2.4, 2, 9, 16, 26, 40);
-            skill("enxada_awakened", 4, v, 3, 14, 26, 10, 20);
+            if (v.equals("fp")) skill("enxada_awakened", 4, v, 3, 14, 26, 10, 20);
+            else running("enxada_awakened", 4, v, .38, 26, 10, 20);
             skill("enxada_awakened", 5, v, 8, 5, 2, 8, 16, 26, 40);
             skill("enxada_awakened", 6, v, 6, 6, 10, 8, 20, 40, 70);
             skill("enxada_awakened", 7, v, 6, 9, 12, 10, 30, 60, 90);

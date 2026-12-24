@@ -95,7 +95,7 @@ As folhas saem de [hud_art.py](../../tools/art/hud_art.py). Rode `python3 tools/
 
 ### Motor de efeitos
 
-Os efeitos de combate e de habilidade passam por [Pen](../../src/main/java/fightingarts/client/fx/Pen.java) e pelo shader `fx`. [FxStage](../../src/main/java/fightingarts/client/FxStage.java) junta tudo do quadro e desenha em três passes, sólido, translúcido e luz.
+Os efeitos de combate e de habilidade passam por [Pen](../../src/main/java/fightingarts/client/fx/Pen.java) e pelo shader `fx`. [FxStage](../../src/main/java/fightingarts/client/FxStage.java) junta tudo do quadro e desenha em quatro passes, sólido, marca no chão, fumaça e luz. O que é luz também alimenta o brilho.
 
 - **Cor.** `Ramp` tem cinco tons por tema, do escuro ao quase branco. A textura guarda só o tom, e a rampa pinta. Um estilo novo pede uma rampa nova e reaproveita as peças.
 - **Peças.** `Cell` lista as animações da folha `textures/fx/shapes.png`, como estrela, fumaça, lasca, corte, chama e gota. [fx_art.py](../../tools/art/fx_art.py) gera a folha, o ruído, as rampas e os enums `Cell` e `Ramp`. Não edite os dois enums à mão.

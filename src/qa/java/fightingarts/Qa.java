@@ -421,6 +421,10 @@ final class Qa {
         if (!QaFixture.NAME.isEmpty()) return;
         while (mc.level != null && !LATER.isEmpty() && LATER.firstKey() <= mc.level.getGameTime()) LATER.pollFirstEntry().getValue().run();
         if (drive > 0 && mc.player != null) mc.player.setDeltaMovement(0, mc.player.getDeltaMovement().y, drive);
+        // The game only reports the position of the player that owns the camera.
+        if (mc.player != null && mc.getCameraEntity() != mc.player)
+            mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(),
+                    mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot(), mc.player.onGround()));
         if (System.currentTimeMillis() - began > 1000L * 60 * 26) {
             log("FAIL out of time at " + (at < 0 || at >= STEPS.size() ? "start" : STEPS.get(at).name));
             failed = true;

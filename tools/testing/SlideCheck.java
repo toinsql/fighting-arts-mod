@@ -114,7 +114,6 @@ final class SlideCheck {
                 if (tick == 10) {
                     record(p);
                     p.invulnerableTime = 0;
-                    StyleService.canAct(p);
                     p.hurt(p.damageSources().mobAttack(mob), 18);
                 } else if (tick == 30) {
                     double moved = away(p);
