@@ -92,9 +92,11 @@ def cane():
         box("collar", (7.05, 4.0, 7.05), (8.95, 4.7, 8.95), 1), box("neck", (7.25, 3.2, 7.25), (8.75, 4.0, 8.75), 2, 2),
         box("ring", (7.1, 2.8, 7.1), (8.9, 3.2, 8.9), 1, 4), box("handle", (7.25, -1.0, 7.25), (8.75, 2.8, 8.75), 2),
         box("band", (7.1, -1.5, 7.1), (8.9, -1.0, 8.9), 1, 2),
-        # The handle of the cane bends to one side like the head of a bird.
-        box("knuckle", (7.15, -2.5, 7.25), (8.95, -1.5, 8.75), 3), box("back", (8.75, -2.75, 7.4), (10.1, -1.85, 8.6), 3, 3), box("beak", (9.95, -2.5, 7.55), (10.95, -1.75, 8.45), 3, 5),
-        box("beaktip", (10.8, -2.2, 7.7), (11.35, -1.35, 8.3), 3, 6), box("heel", (6.65, -2.35, 7.45), (7.3, -1.7, 8.55), 3, 2), box("eye", (9.2, -2.45, 7.3), (9.5, -2.15, 8.7), 1, 1),
+        # The crook of the cane: dark wood that turns back on itself and ends in a small ivory cap.
+        box("stem", (7.4, -2.3, 7.4), (8.6, -1.5, 8.6), 2, 1), box("bend", (7.6, -3.0, 7.4), (8.7, -2.1, 8.6), 2, 3),
+        box("arch", (8.4, -3.3, 7.4), (10.1, -2.4, 8.6), 2, 5), box("turn", (9.8, -3.0, 7.4), (10.8, -1.9, 8.6), 2, 2),
+        box("hook", (10.0, -2.1, 7.4), (11.0, -.7, 8.6), 2, 4), box("cap", (9.9, -.8, 7.3), (11.1, -.3, 8.7), 1, 3),
+        box("tipcap", (10.1, -.3, 7.5), (10.9, .1, 8.5), 3, 2),
     ]
     display = {"thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, .5], "scale": [.85, .85, .85]}, "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
                "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]},

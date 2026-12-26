@@ -549,7 +549,7 @@ public final class EsgrimaFx {
     public static void reverence(Pen p, Vec3 feet, Vec3 blade, double t, double life, long seed) {
         if (t < 8) {
             p.ink(Ramp.WHITE);
-            p.board(Cell.TWINKLE, frame(Cell.TWINKLE, t / 8), blade, .5, .3);
+            p.board(Cell.TWINKLE, frame(Cell.TWINKLE, t / 8), blade, .3, .3);
         }
         double k = t / life;
         p.ink(Ramp.PEARL, 1, ease(k)).seed(seed);

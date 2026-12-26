@@ -91,7 +91,7 @@ final class EsgrimaVfx {
             case STICK -> FxStage.play(from, life, (p, t) -> EsgrimaFx.stick(p, from, cold, light, t, seed));
             case REVERENCE -> FxStage.play(here, life, (p, t) -> {
                 Vec3 feet = actor.getPosition(p.partial()), look = Vec3.directionFromRotation(0, actor.getYRot());
-                EsgrimaFx.reverence(p, feet, feet.add(look.scale(.7)).add(0, 1.6, 0), t, life, seed);
+                EsgrimaFx.reverence(p, feet, feet.add(look.scale(.45)).add(look.cross(new Vec3(0, 1, 0)).scale(.85)).add(0, .55, 0), t, life, seed);
             });
             case HUSH -> FxStage.play(from, life, (p, t) -> EsgrimaFx.hush(p, from, HUSH_RADIUS, t, life, seed));
             case BREAK -> {

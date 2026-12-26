@@ -695,7 +695,7 @@ public final class EsgrimaSkills {
         bleeding.entrySet().removeIf(entry -> {
             var e = entry.getKey();
             if (!valid(p, e) || now >= entry.getValue()) return true;
-            if ((entry.getValue() - now) % 20 == 0) {
+            if ((entry.getValue() - now) % 20 == 1) {
                 var type = p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(EnxadaSkills.PERIODIC_DAMAGE);
                 var source = StyleDeathMessage.source(new DamageSource(type, p), "esgrima_bleed");
                 int previous = e.invulnerableTime;
