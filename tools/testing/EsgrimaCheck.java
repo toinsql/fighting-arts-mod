@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 final class EsgrimaCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Vec3 BASE = new Vec3(411.5, 105, -290.5);
-    private record Step(int wait, String name, Consumer<ServerPlayer> act) {}
+    private record Step(int after, String name, Consumer<ServerPlayer> act) {}
     private static final List<Step> STEPS = new ArrayList<>();
     private static volatile boolean ready, done, sawBlue, sawFree;
     private static ServerPlayer actor;
@@ -119,7 +119,7 @@ final class EsgrimaCheck {
             System.out.println("[QA] esgrima " + step.name);
             step.act.accept(actor);
             if (++at == STEPS.size()) done = true;
-            else left = STEPS.get(at).wait;
+            else left = STEPS.get(at).after;
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             if (MC.player == null) return;

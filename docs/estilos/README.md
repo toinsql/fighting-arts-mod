@@ -1,6 +1,6 @@
 # Estilos de luta no Fighting Arts
 
-O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu e Arco da Mata Alta. O ambiente é Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21, com motor de animação próprio. O manifesto declara Minecraft `[1.21.1,1.21.2)` e NeoForge mínimo 21.1.0. Confira [Gradle](../../gradle.properties), [toolchain e tarefas](../../build.gradle) e [metadados](../../src/main/resources/META-INF/neoforge.mods.toml).
+O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, Arco da Mata Alta e Esgrima. O ambiente é Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21, com motor de animação próprio. O manifesto declara Minecraft `[1.21.1,1.21.2)` e NeoForge mínimo 21.1.0. Confira [Gradle](../../gradle.properties), [toolchain e tarefas](../../build.gradle) e [metadados](../../src/main/resources/META-INF/neoforge.mods.toml).
 
 | Objetivo | Caminho de leitura |
 | --- | --- |
@@ -10,6 +10,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu e
 | Jogar com as lâminas em dupla | [Lâminas de Matéria](MATERIA.md) |
 | Jogar desarmado e alternar Chute e Soco | [Kung-Fu](KUNG-FU.md) |
 | Jogar com arco e aljava | [Arco da Mata Alta](HIGHWOOD.md) |
+| Jogar com uma espada longa e leve e sua bainha | [Esgrima](ESGRIMA.md) |
 | Adicionar uma habilidade | [Receitas de combate](COMBATE-E-MOVIMENTO.md) → [Ficha do Santoryu](SANTORYU.md) → [Modelo e exemplos](NOVO-ESTILO.md#modelo-preenchível) |
 | Exportar uma animação | [Animação e assets](ANIMACAO-E-ASSETS.md) → [Rig](../RIG.md) → [Testes visuais](TESTES-E-REGRESSOES.md) |
 | Evitar erros recorrentes | [Prevenção de erros](PREVENCAO-DE-ERROS.md) → [Matriz de testes](TESTES-E-REGRESSOES.md#matriz-de-reprodução) |
