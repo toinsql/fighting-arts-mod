@@ -45,8 +45,14 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,float swing,float amount,float partial,float age,float yaw,float pitch){
         StyleState s=AnimationRenderer.STATES.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
+        partial = SlowView.real(p, partial);
         if (s.style() == fightingarts.StyleId.HIGHWOOD) {
             HighwoodModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.ESGRIMA) {
+            EsgrimaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
             if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
             return;
         }
@@ -74,7 +80,7 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             drawSword(pose,buffers,light,p,partial,"left_main",getParentModel().leftArm,transform(p,"left_item"),s.swords().get(1),1);
             drawSword(pose,buffers,light,p,partial,"right_main",getParentModel().rightArm,transform(p,"right_item"),s.swords().get(t>=1.29167 && t<1.66667?2:0),t>=1.29167 && t<1.66667?2:0);
             drawSword(pose,buffers,light,p,partial,"left_extra",getParentModel().leftArm,transform(p,"left_item2"),s.swords().get(0),0);
-            if(t < 1.29167) drawWaist(pose,buffers,light,p,s.swords(),"SIMPLE_ACTIVE",t);
+            drawWaist(pose,buffers,light,p,s.swords(),t < 1.29167?"SIMPLE_ACTIVE":"EMPTY",t);
             drawSword(pose,buffers,light,p,partial,"mouth",getParentModel().head,transform(p,"right_item2"),s.swords().get(2),2);
             return;
         }
@@ -99,6 +105,7 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             drawSword(pose,buffers,light,p,partial,"left_extra",getParentModel().leftArm,transform(p,"left_item2"),s.swords().get(2),2);
             return;
         }
+        if (s.mode().hasSkills()) drawWaist(pose,buffers,light,p,s.swords(),"EMPTY",t);
         double spin = SwordModel.spinAge(p, partial);
         if (spin >= 0) {
             SwordModel.renderSpin(pose, buffers, light, p, s.swords(), false, spin);
@@ -146,7 +153,6 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
 
     private void drawWaist(PoseStack stack,MultiBufferSource buffers,int light,AbstractClientPlayer p,List<ItemStack> swords,String phase,double elapsed){
         for(int i=0;i<3;i++){
-            if(!waistVisible(i,phase,elapsed))continue;
             stack.pushPose();
             getParentModel().body.translateAndRotate(stack);
             // Keep the top sheath outermost and fan the three hilts around the forward axis.
@@ -154,7 +160,13 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             stack.mulPose(Axis.XP.rotationDegrees((i - 1) * 10));
             stack.mulPose(Axis.YP.rotationDegrees(90));
             stack.mulPose(Axis.ZP.rotationDegrees(-45));
-            SwordModel.render(stack,buffers,light,p,swords.get(i),false);
+            // The sheath stays at the hip while its sword is out.
+            stack.pushPose();
+            stack.mulPose(Axis.ZP.rotationDegrees(180));
+            stack.scale(SwordModel.ITEM_SCALE,SwordModel.ITEM_SCALE,SwordModel.ITEM_SCALE);
+            ScabbardModel.render(stack,buffers,light,swords.get(i));
+            stack.popPose();
+            if(waistVisible(i,phase,elapsed))SwordModel.render(stack,buffers,light,p,swords.get(i),false);
             stack.popPose();
         }
     }

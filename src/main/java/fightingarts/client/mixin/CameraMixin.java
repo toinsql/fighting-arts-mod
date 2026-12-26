@@ -16,7 +16,10 @@ abstract class CameraMixin {
  @Shadow protected abstract void setRotation(float yaw,float pitch);
  @Shadow protected abstract void move(float forward, float up, float left);
  @Shadow private float getMaxZoom(float distance) { throw new AssertionError(); }
+ @org.spongepowered.asm.mixin.injection.ModifyVariable(method="setup",at=@At("HEAD"),argsOnly=true)
+ private float fightingarts$slowEyes(float partial, BlockGetter level, Entity entity) { return fightingarts.client.SlowView.partial(entity,partial); }
  @Inject(method="setup",at=@At("TAIL")) private void fightingarts$camera(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo ci) {
+  partialTick=fightingarts.client.SlowView.real(entity,partialTick);
   float orbit=fightingarts.client.KungFuClient.orbit(partialTick);
   if(detached && orbit!=0 && entity==Minecraft.getInstance().player) {
    var eye=fightingarts.client.KungFuClient.grabFocus(partialTick);

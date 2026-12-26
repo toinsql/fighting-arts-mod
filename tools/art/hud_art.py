@@ -117,6 +117,7 @@ STYLES = {
     "materia": dict(tone=(0x0d0d14, 0x5a5f78, 0x9da5bf, 0xdfe5f2, 0xffffff), accent=(0x10101a, 0x3c4566, 0x7d8fc4, 0xbcd2ff, 0xffffff), extra=(0x23232e, 0x6d6f86, 0xf4f0e6)),
     "kungfu": dict(tone=(0x06121f, 0x14447e, 0x2684c8, 0x5fd4f0, 0xe6fffb), accent=(0x1e1206, 0x7a4a12, 0xcf8f2a, 0xf7cf62, 0xfff4c4), extra=(0x3a1008, 0xa8351d, 0xf0713a)),
     "highwood": dict(tone=(0x100b06, 0x4b3018, 0x855a2c, 0xc2904a, 0xf1d790), accent=(0x0b1a0c, 0x27592b, 0x4f9a42, 0x9bd866, 0xeeffc0), extra=(0x5a3408, 0xc98526, 0xffd766)),
+    "esgrima": dict(tone=(0x0d0a18, 0x322a52, 0x6a5c9c, 0xb3a4e0, 0xf4eeff), accent=(0x07162a, 0x1d4f86, 0x3f9ad8, 0x9be4ff, 0xf0fdff), extra=(0x4a3410, 0xa87c34, 0xf0cf86)),
 }
 
 WING = """
@@ -256,6 +257,17 @@ ohm.oomlho.
 .o...omlho.
 .....omlho.
 """, {"o": o, "h": h, "l": l, "m": m}, int(c + n * .16), int(c - n / 2) - 3)
+    elif style == "esgrima":     # guard of a rapier: a thin hoop, a second one crossing it, a small button of gold
+        shade_ring(img, base, 1.7 if not small else 1.4, s["tone"], off)
+        if not small:
+            swing = base + 1.15 * np.cos(2 * a + .6)
+            put(img, (np.abs(r - swing) < .62) & (np.cos(2 * a + .6) > -.35), l)
+            put(img, (np.abs(r - swing) < .62) & (np.cos(2 * a + .6) > .55) & (dy < 0), h)
+            for q in (0, math.pi):
+                near = (np.abs(np.angle(np.exp(1j * (a - q)))) * r < 1.7) & (np.abs(r - base) < 1.7)
+                put(img, near, e[0])
+                put(img, near & (np.abs(np.angle(np.exp(1j * (a - q)))) * r < 1.1) & (np.abs(r - base) < 1.1), e[1])
+                put(img, near & (np.abs(np.angle(np.exp(1j * (a - q)))) * r < .6) & (r > base - .4) & (r < base + .8), e[2])
     else:                        # bent branch with rings of growth, two leaves, a golden nock
         shade_ring(img, base, 2.6 if not small else 1.9, s["tone"], off)
         grain = (np.abs(r - base) < 1.2) & (np.sin(a * 13 + np.sin(a * 3) * 2) > .78)
@@ -317,6 +329,23 @@ mmddddddddddddddddddddddddmmmmmmmm
 """, {"o": o, "h": h, "l": l, "m": m, "d": d}, 13, 4)
         for x, y in ((9, 9), (6, 13), (14, 4)):
             img[y:y + 2, x:x + 2] = (*rgb(al), 255)
+    elif style == "esgrima":     # a rapier on a stave with two notes
+        for k in range(5):
+            for x in range(8 + k * 2, 46 - abs(k - 2)):
+                y = 3 + k * 3 + round(1.3 * math.sin(x * .17 + .4))
+                img[y, x] = (*rgb(d if x < 18 + k * 2 else m), 170 if x < 14 + k * 2 else 235)
+        stamp(img, """
+...................................ggo.....
+.................................ogGGgo....
+ooooooooooooooooooooooooooooooooooGooGoooo.
+hhsssssssssssssssssssssssssssssssgGllmdmdgo
+otttttttttttttttttttttttttttttttttGddodod go
+.oooooooooooooooooooooooooooooooooGooGoooo.
+.................................ogGGgo....
+...................................ggo.....
+""".replace(" ", ""), {"o": o, "l": l, "m": m, "d": d, "s": 0xe6ecf4, "t": 0x9aa7bd, "h": 0xffffff, "g": e[1], "G": e[2]}, 5, 2)
+        for x, y in ((14, 12), (25, 14)):
+            stamp(img, "..hh\n..h.\n..h.\nolho\nlllo\n.oo.", {"h": al, "l": ah, "o": ao}, x, y)
     else:
         for x in range(4, 46):
             y = 10 + round(1.6 * math.sin(x * .16))
@@ -338,7 +367,7 @@ def bar(style, w, h, big):
     e = s["extra"]
     cut = {"santoryu": lambda y: (h - 1 - y) * 1.0, "enxada": lambda y: abs(y - (h - 1) / 2) * 1.1,
            "materia": lambda y: y * 1.0, "kungfu": lambda y: 2.2 + 2.2 * math.cos(y * math.tau / max(3, h - 1)) if big else abs(y - (h - 1) / 2),
-           "highwood": lambda y: abs(y - (h - 1) / 2) * 1.6}[style]
+           "highwood": lambda y: abs(y - (h - 1) / 2) * 1.6, "esgrima": lambda y: abs(y - (h - 1) / 2) * 2.6}[style]
     frame = np.zeros((h, w, 4), np.uint8)
     fill = np.zeros((h, w, 4), np.uint8)
     for y in range(h):
@@ -372,6 +401,8 @@ def bar(style, w, h, big):
                     tone = c[4]
                 elif style == "highwood" and (x + abs(y - h // 2) * 2) % 12 < 2:
                     tone = s["accent"][3] if t < .6 else s["accent"][2]
+                elif style == "esgrima" and (y % 2 == 0 and t < .9 or (x * 7 + y * 3) % 23 < 2):
+                    tone = c[4] if t < .5 else c[3]
             elif y == 1:
                 tone = c[4] if (x // 3) % 4 == 0 else c[3]
             fill[y, x] = (*rgb(tone), 255)
@@ -385,7 +416,8 @@ def emblem(style):
         return im.crop(box) if box else im
     im = {"santoryu": lambda: load("gui/style_symbol.png"), "enxada": lambda: load("enxada/crest.png"),
           "materia": lambda: load("matter/eye.png"), "kungfu": lambda: load("gui/kungfu_seals.png", (96, 96, 128, 128)),
-          "highwood": lambda: load("gui/highwood_flow.png", (1024, 0, 1536, 512))}[style]()
+          "highwood": lambda: load("gui/highwood_flow.png", (1024, 0, 1536, 512)),
+          "esgrima": lambda: load("gui/esgrima_seals.png", (96, 32, 128, 64))}[style]()
     a = np.asarray(im)[..., 3] > 150
     ys, xs = np.where(a)
     im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))

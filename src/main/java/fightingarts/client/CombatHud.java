@@ -45,7 +45,8 @@ final class CombatHud {
         ENXADA(0xfff6d59a, 0xffe0a864, 0xffe0484a, 0xff140a08),
         MATERIA(0xffffffff, 0xffdfe5f2, 0xffbcd2ff, 0xff0d0d14),
         KUNGFU(0xffe6fffb, 0xff5fd4f0, 0xfff7cf62, 0xff06121f),
-        HIGHWOOD(0xfff7e6ac, 0xffe0b160, 0xff9bd866, 0xff100b06);
+        HIGHWOOD(0xfff7e6ac, 0xffe0b160, 0xff9bd866, 0xff100b06),
+        ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -65,6 +66,7 @@ final class CombatHud {
                 case MATERIA -> MATERIA;
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
+                case ESGRIMA -> ESGRIMA;
             };
         }
     }
@@ -106,6 +108,7 @@ final class CombatHud {
             case MATERIA -> MatterClient.row(style, shared, now);
             case KUNGFU -> KungFuClient.row(style, shared, now);
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
+            case ESGRIMA -> EsgrimaClient.row(style, shared, now);
         };
     }
 
@@ -120,6 +123,7 @@ final class CombatHud {
             case MATERIA -> MatterClient.tools(style, now, tools);
             case KUNGFU -> KungFuClient.tools(tools);
             case HIGHWOOD -> HighwoodClient.tools(tools);
+            case ESGRIMA -> EsgrimaClient.tools(tools, now);
             default -> {}
         }
         return tools;

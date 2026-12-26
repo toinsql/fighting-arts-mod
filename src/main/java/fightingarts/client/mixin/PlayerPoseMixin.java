@@ -16,7 +16,7 @@ abstract class PlayerPoseMixin {
  private void fightingarts$pose(LivingEntity entity,float swing,float amount,float age,float yaw,float pitch,CallbackInfo ci) {
   if(entity instanceof AbstractClientPlayer player) {
    PlayerModel<?> model = (PlayerModel<?>)(Object)this;
-   float partial = age - player.tickCount;
+   float partial = fightingarts.client.SlowView.real(player, age - player.tickCount);
    AnimationRenderer.apply(model, player, partial);
    MatterClient.riderPose(player, model);
    fightingarts.client.CombatContactWorld.applyDashPose(model, player, partial);

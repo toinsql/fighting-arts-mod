@@ -64,6 +64,10 @@ public final class AnimationRenderer {
             KungFuAnimation.apply(model, player, current, partialTick);
             return;
         }
+        if (current != null && current.style() == fightingarts.StyleId.ESGRIMA) {
+            EsgrimaAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         if (current != null && current.style() == fightingarts.StyleId.MATERIA) {
             MatterAnimation.apply(model, player, current, partialTick);
             return;
@@ -99,7 +103,7 @@ public final class AnimationRenderer {
 
     static void recordAttack(StyleState previous, StyleState current) {
         UUID player = current.playerId();
-        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
+        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.ESGRIMA || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
             ATTACKS.remove(player);
             return;
         }
@@ -933,6 +937,8 @@ public final class AnimationRenderer {
             MatterAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.KUNGFU) {
             KungFuAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.ESGRIMA) {
+            EsgrimaAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.HIGHWOOD) {
             HighwoodAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.ENXADA) {

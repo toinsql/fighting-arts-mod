@@ -1,0 +1,146 @@
+{
+ "format_version": 1,
+ "units": "1/16 block, degrees",
+ "groups": [
+  {
+   "name": "body",
+   "parent": null,
+   "origin": [
+    0,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "body",
+   "origin": [
+    0,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "right_arm",
+   "parent": "torso",
+   "origin": [
+    5,
+    22,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "right_item",
+   "parent": "right_arm",
+   "origin": [
+    6,
+    13,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "left_arm",
+   "parent": "torso",
+   "origin": [
+    -5,
+    22,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "left_item",
+   "parent": "left_arm",
+   "origin": [
+    -6,
+    13,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "waist",
+   "parent": "torso",
+   "origin": [
+    -4.9,
+    12.6,
+    -2.2
+   ],
+   "rotation": [
+    204,
+    -9,
+    0
+   ]
+  },
+  {
+   "name": "right_leg",
+   "parent": "body",
+   "origin": [
+    2,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "left_leg",
+   "parent": "body",
+   "origin": [
+    -2,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -34,7 +34,9 @@ public enum Cell {
     SEAL_ROOTS(704, 464, 128, 1),
     SEAL_EYE(832, 464, 128, 1),
     SEAL_TIDE(0, 592, 128, 1),
-    SEAL_COMPASS(128, 592, 128, 1);
+    SEAL_COMPASS(128, 592, 128, 1),
+    SEAL_STAVE(256, 592, 128, 1),
+    NOTE(384, 592, 32, 4);
 
     static final float WIDTH = 1024, HEIGHT = 1024;
     final int x, y, size;

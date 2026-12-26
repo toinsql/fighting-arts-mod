@@ -445,6 +445,23 @@ def seal(kind, n=128):
             a = np.maximum(a, m)
         a = circle(a, .13, p, x, y)
         a = np.maximum(a, (np.abs(x) + np.abs(y) < .07).astype(float))
+    elif kind == 'stave':         # five lines bent into a circle, with notes that walk on them
+        for i in range(5):
+            a = circle(a, .52 + i * .095, p * .62, x, y)
+        a = circle(a, .97, p * 1.1, x, y)
+        a = ring_marks(a, .52, .90, 4, 0, .010, x, y)
+        for i, step in enumerate((1, 3, 0, 4, 2, 3, 1, 2)):
+            q = (i + .5) * TAU / 8
+            r0 = .52 + step * .095
+            u, v = rot(x, y, q)
+            head = ((u - r0) / .048) ** 2 + (v / .062) ** 2 < 1
+            stem = (np.abs(v - .054) < .010) & (u > r0) & (u < r0 + .22)
+            flag = (np.abs(v - .054 - (r0 + .22 - u) * .9) < .018) & (u > r0 + .12) & (u < r0 + .22)
+            a = np.maximum(a, head | stem | flag)
+        for i in range(12):           # a small rose of blades in the middle
+            u, v = rot(x, y, i * TAU / 12)
+            c, l, w = (.24, .17, .030) if i % 3 else (.26, .24, .045)
+            a = np.maximum(a, np.abs(v) < w * np.clip(1 - ((u - c) / l) ** 2, 0, 1))
     a = (a > .3).astype(float)
     order = (ang + math.pi) / TAU * .8 + .2 * noise(n, 3, 12, 2)
     return cell(.80 + .2 * (rad < .3), a, 1, order, 1)
@@ -494,6 +511,34 @@ def snow(n, k):
                 a |= (np.abs(np.abs(vv) - np.maximum(0, s * uu)) < .06) & (s * uu > 0) & (s * uu < .2)
     a |= rad < .14
     return cell(np.where(rad < .3, 1, .8), a.astype(float), .8, None, 1)
+
+
+def note(k, n=32):
+    """Quaver, two beamed quavers, crotchet and a sharp, drawn in whole pixels."""
+    a = np.zeros((n, n))
+    y, x = np.mgrid[0:n, 0:n]
+
+    def head(cx, cy):
+        return ((x - cx) * .92 + (y - cy) * .38) ** 2 / 20 + ((y - cy) * .92 - (x - cx) * .38) ** 2 / 9.5 < 1
+
+    if k == 0:
+        a[head(11, 25) | ((x >= 14) & (x <= 15) & (y > 3) & (y < 25))] = 1
+        a[(x >= 16) & (x < 24) & (np.abs(y - 5 - (x - 16) * .95) < 2.4) & (y > 3)] = 1
+        a[(x >= 21) & (x < 24) & (y > 10) & (y < 17)] = 1
+    elif k == 1:
+        for cx in (7, 21):
+            a[head(cx, 25) | ((x >= cx + 3) & (x <= cx + 4) & (y > 5) & (y < 25))] = 1
+        a[(x >= 10) & (x <= 25) & (y >= 4) & (y < 9)] = 1
+    elif k == 2:
+        a[head(13, 24) | ((x >= 16) & (x <= 17) & (y > 3) & (y < 24))] = 1
+    else:
+        for c in (11, 19):
+            a[(np.abs(x - c) < 1.2) & (y > 4) & (y < 28)] = 1
+            a[(np.abs(y - c - 1 + (x - 15) * .22) < 1.9) & (x > 5) & (x < 26)] = 1
+    core = binary_erosion(a > 0, iterations=1)
+    shell = np.pad(a, 1)
+    wide = np.maximum.reduce([shell[1:-1, 1:-1], shell[:-2, 1:-1], shell[2:, 1:-1], shell[1:-1, :-2], shell[1:-1, 2:]])
+    return cell(np.where(core, 1.0, np.where(a > 0, .82, .22)), wide, np.where(a > 0, 1., .2), None, 20 + k)
 
 
 # ---------------------------------------------------------------- packing
@@ -546,6 +591,8 @@ def build():
     put('MOON', [moon(128)])
     for k in ('blades', 'roots', 'eye', 'tide', 'compass'):
         put('SEAL_' + k.upper(), [seal(k)])
+    put('SEAL_STAVE', [seal('stave')])
+    put('NOTE', [note(i) for i in range(4)])
 
 
 def noises(n=256):

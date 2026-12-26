@@ -99,5 +99,22 @@
   "death.attack.fightingarts.highwood_supreme": "%1$s hid behind one wall too few from %2$s",
   "death.attack.fightingarts.highwood_trail": "%1$s stood in the afterglow of %2$s",
   "death.attack.fightingarts.highwood_awakening": "%1$s was blown away by the grand entrance of %2$s",
-  "fightingarts.combo.blows": "hits"
+  "fightingarts.combo.blows": "hits",
+  "item.fightingarts.cane_sword": "Cane Rapier",
+  "fightingarts.esgrima.name": "Fencing",
+  "fightingarts.esgrima.awake": "Fencing • Waltz of the Soul",
+  "fightingarts.esgrima.fetch": "The sheath is on the ground. Go and get it!",
+  "effect.fightingarts.bleeding": "Bleeding",
+  "effect.fightingarts.blurred": "Blurred vision",
+  "death.attack.fightingarts.esgrima_basic": "%1$s lost the duel against %2$s",
+  "death.attack.fightingarts.esgrima_notes": "%1$s only noticed the cut of %2$s when the guard clicked",
+  "death.attack.fightingarts.esgrima_throw": "%1$s caught a sheath with the forehead, courtesy of %2$s",
+  "death.attack.fightingarts.esgrima_recall": "%1$s stood between %2$s and the sheath",
+  "death.attack.fightingarts.esgrima_pierce": "%1$s was run through the circle of %2$s",
+  "death.attack.fightingarts.esgrima_cut": "%1$s went up in smoke in the cut of %2$s",
+  "death.attack.fightingarts.esgrima_dive": "%2$s landed point first on %1$s",
+  "death.attack.fightingarts.esgrima_waltz": "%1$s was already cut when %2$s walked by",
+  "death.attack.fightingarts.esgrima_hush": "%1$s felt every cut of %2$s at once",
+  "death.attack.fightingarts.esgrima_bleed": "%1$s bled out after the duel with %2$s",
+  "death.attack.fightingarts.esgrima_awakening": "%1$s froze before the soul of %2$s"
 }

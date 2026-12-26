@@ -47,7 +47,9 @@ public final class StyleWeaponSlot extends Slot {
         if (StyleWeapons.isHoe(stack))
             return (position == 0 || extra) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty()
                     && (!extra || weapons.isEmpty());
-        return stack.is(ItemTags.SWORDS) && (position == 0 || !weapons.hasHoe())
+        boolean sword = stack.is(ItemTags.SWORDS) || (position == 0 || extra) && Esgrima.blade(stack)
+                && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        return sword && (position == 0 || !weapons.hasHoe())
                 && (!extra || weapons.isEmpty());
     }
 

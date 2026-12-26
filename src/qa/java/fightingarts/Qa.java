@@ -134,6 +134,7 @@ final class Qa {
             case "wide" -> look(new Vec3(-8.6, Y + 4.0, -2.6), new Vec3(.9, Y + 1.2, 6));
             case "far" -> look(new Vec3(-20, Y + 11, -12), new Vec3(1, Y + 4, 9));
             case "back" -> look(new Vec3(1.1, Y + 3.3, -3.6), new Vec3(0, Y + .9, 1.6));
+            case "left" -> look(new Vec3(3.0, Y + 1.5, 1.9), new Vec3(.15, Y + .95, 0));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));
             default -> throw new IllegalArgumentException(v);
         }
@@ -222,6 +223,8 @@ final class Qa {
             MatterSkills.debugReset(p);
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
+            EsgrimaSkills.reset(p);
+            p.removeAllEffects();
         });
     }
 
@@ -249,6 +252,7 @@ final class Qa {
                     kit.setItem(0, new ItemStack(MatterItems.BLADE.get()));
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
+                case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
                 case KUNGFU -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
                 case HIGHWOOD -> {
                     kit.setItem(0, new ItemStack(Items.BOW));
@@ -405,6 +409,8 @@ final class Qa {
         if (want("materia")) QaScenes.materia();
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
+        if (want("esgrima")) QaScenes.esgrima();
+        if (want("sheaths")) QaScenes.sheaths();
         if (want("combat")) QaScenes.combat();
         if (want("area")) QaScenes.area();
     }

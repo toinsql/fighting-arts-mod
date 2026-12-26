@@ -177,6 +177,86 @@ final class QaScenes {
         shot("highwood_awakened_fire", "far", 0, () -> me(p -> HighwoodSkills.input(p, Highwood.ELEMENT)), 10);
     }
 
+    static void esgrima() {
+        kit(StyleId.ESGRIMA);
+        enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
+        hud("esgrima_simple");
+        ceremony(StyleId.ESGRIMA, StyleMode.COMMON, "esgrima_entry", 12, 26, 42, 56);
+        hud("esgrima_common");
+        for (String v : new String[]{"fp", "close"})
+            scene("esgrima_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 3, 6, 12, 14, 17, 23, 26, 29, 34, 36, 40);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("esgrima_common", 1, v, 3, 6, 2, 4, 7, 10, 24);
+            skill("esgrima_common", 2, v, 3, 4, 2, 5, 9, 12, 14, 18);
+            skill("esgrima_common", 3, v, 3, 7, 2, 5, 8, 11, 16);
+        }
+        scene("esgrima_common_4", "fp", -6, () -> husk(new Vec3(0, 0, 8)), () -> tap(slot(4)), 12, 8, 11, 14, 22);
+        scene("esgrima_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> EsgrimaSkills.input(p, Esgrima.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.ESGRIMA, StyleMode.AWAKENED, "esgrima_awaken", 10, 28, 42, 56, 60, 66, 80);
+        hud("esgrima_awakened");
+        Qa.small("esgrima_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("esgrima_awakened", 1, v, 3, 6, 2, 5, 8, 14, 26);
+            skill("esgrima_awakened", 2, v, 3, 4, 2, 6, 10, 12, 15, 20);
+            skill("esgrima_awakened", 3, v, 3, 7, 2, 7, 11, 14, 19);
+            skill("esgrima_awakened", 5, v, 3, 4, 2, 4, 10, 18, 25, 28);
+            skill("esgrima_awakened", 6, v, 3, 4, 2, 10, 22, 33, 40);
+            scene("esgrima_awakened_7", v, 3, () -> {
+                husk(new Vec3(0, 0, 2.6));
+                husk(new Vec3(1.7, 0, 3.2));
+                husk(new Vec3(-2.2, 0, 6));
+            }, () -> {
+                tap(slot(7));
+                blowsAt(24, 34, 46);
+                Qa.later(70, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
+            }, 2, 6, 12, 18, 30, 44, 62, 84, 98, 104, 105, 106, 108, 112, 118);
+        }
+        // The other side of the seventh skill: somebody else stops the time.
+        scene("esgrima_slowed", "fp", 3, () -> {
+            husk(new Vec3(0, 0, 4));
+            husk(new Vec3(2, 0, 6));
+        }, () -> me(p -> {
+            var other = java.util.UUID.randomUUID();
+            long now = p.level().getGameTime();
+            var center = new Vec3(0, Qa.Y + 1, 3);
+            SlowField.open(new SlowField.Field(other, p.level().dimension(), center, Esgrima.HUSH_RADIUS, now + 60));
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Esgrima.Area(other, center, now, now + 60));
+            Qa.later(50, () -> me(q -> {
+                SlowField.close(other);
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(q, new Esgrima.Area(other, center, now, -1));
+                q.addEffect(new net.minecraft.world.effect.MobEffectInstance(Esgrima.BLURRED, 110));
+                q.addEffect(new net.minecraft.world.effect.MobEffectInstance(Esgrima.BLEEDING, 110));
+            }));
+        }), 2, 4, 20, 40, 56, 70, 100);
+    }
+
+    /** Every kind of sword at the hip, worn and drawn. */
+    static void sheaths() {
+        var swords = new net.minecraft.world.item.Item[]{Esgrima.CANE_SWORD.get(), net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.GOLDEN_SWORD,
+                net.minecraft.world.item.Items.NETHERITE_SWORD, net.minecraft.world.item.Items.STONE_SWORD};
+        for (var item : swords) {
+            String name = "sheaths_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+            if (!Qa.want(name)) continue;
+            kit(StyleId.ESGRIMA);
+            run(name, () -> me(p -> StyleWeapons.of(p).setItem(0, new net.minecraft.world.item.ItemStack(item))));
+            pause(20);
+            for (String v : new String[]{"left", "close"}) scene(name + "_worn", v, 3, () -> {}, () -> {}, 0, 4);
+            enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
+            for (String v : new String[]{"left", "fp"}) scene(name + "_drawn", v, 3, () -> {}, () -> {}, 0, 4);
+        }
+        kit(StyleId.SANTORYU);
+        for (String v : new String[]{"left", "close"}) scene("sheaths_santoryu_worn", v, 3, () -> {}, () -> {}, 0, 4);
+        enter(StyleId.SANTORYU, StyleMode.COMMON);
+        for (String v : new String[]{"left", "close"}) scene("sheaths_santoryu_drawn", v, 3, () -> {}, () -> {}, 0, 4);
+    }
+
+    private static void blowsAt(int... ticks) {
+        for (int t : ticks) Qa.later(t, () -> me(p -> StyleService.attack(p, false)));
+    }
+
     private static void shot(String name, String view, double pitch, Runnable prepare, double distance) {
         scene(name, view, pitch, () -> {
             husk(new Vec3(0, 0, distance));

@@ -27,7 +27,9 @@ final class BasicArea {
         HOE_ACROSS(3.2, 90, 12, From.RIGHT),
         HOE_DOWN(3.6, 32, 40, From.FRONT),
         PUNCH(3, 24, 14, From.FRONT),
-        KICK(3, 62, 20, From.FRONT);
+        KICK(3, 62, 20, From.FRONT),
+        RAPIER(4.1, 17, 12, From.FRONT),
+        SABRE(3.5, 82, 18, From.LEFT);
 
         final double reach, half, rise;
         private final From from;

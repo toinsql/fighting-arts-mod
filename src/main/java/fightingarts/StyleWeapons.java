@@ -70,6 +70,11 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return getItem(0).is(KungFu.SCROLL.get()) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
 
+    /** One long and light sword alone is a fencer. Three swords stay Santoryu. */
+    public boolean fencing() {
+        return Esgrima.blade(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
     public boolean hasHoe() {
         return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }

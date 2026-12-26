@@ -46,6 +46,15 @@ public final class CombatFeedback {
         emit(player, null, kind, point, direction, 0);
     }
 
+    /** The same frame for everybody it happens to. */
+    static void share(ServerPlayer player, java.util.Collection<ServerPlayer> viewers, Kind kind, Vec3 point, Vec3 direction) {
+        StyleState style = StyleService.current(player);
+        if (style == null) return;
+        Cue cue = new Cue(++sequence, player.level().dimension(), player.level().getGameTime(), player.getUUID(), null, style.style(), kind,
+                point, direction, 0, player.level().getGameTime(), false, null);
+        for (ServerPlayer viewer : viewers) if (!(viewer instanceof FakePlayer)) PacketDistributor.sendToPlayer(viewer, cue);
+    }
+
     static void confirmedFrame(ServerPlayer player, LivingEntity target, Kind kind, Vec3 origin, Vec3 direction,
                                float healthBefore) {
         if (target == player || !kind.confirmedFrame() || (kind != Kind.ANGEL_HIT && !(target instanceof ServerPlayer))

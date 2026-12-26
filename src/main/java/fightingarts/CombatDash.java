@@ -56,7 +56,7 @@ public final class CombatDash {
                 && !StyleService.isDashLocked(style.phase(), style.combo(), now - style.comboStart())
                 && !StyleService.specialMovement(player) && !StyleDefense.guarding(player) && !StyleDefense.disarmed(player)
                 && !CombatConsumables.using(player) && !player.isUsingItem()
-                && !SantoryuSkills.busy(player) && !SantoryuSkills.visionActive(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player)
+                && !SantoryuSkills.busy(player) && !SantoryuSkills.visionActive(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !EsgrimaSkills.busy(player) && !EsgrimaSkills.walksOnly(player) && !HighwoodSkills.busy(player)
                 && !MatterSkills.busy(player) && !MatterSkills.bladesAway(player) && !MatterChainRide.riding(player)
                 && !player.getAbilities().flying && !player.isFallFlying() && !player.onClimbable()
                 && !player.isInWater() && !player.isInLava() && player.containerMenu == player.inventoryMenu;

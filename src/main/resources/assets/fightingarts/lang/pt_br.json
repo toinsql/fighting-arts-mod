@@ -99,5 +99,22 @@
   "death.attack.fightingarts.highwood_supreme": "%1$s descobriu que parede nenhuma segura a flecha de %2$s",
   "death.attack.fightingarts.highwood_trail": "%1$s ficou no rastro explosivo de %2$s",
   "death.attack.fightingarts.highwood_awakening": "%1$s voou na entrada triunfal de %2$s",
-  "fightingarts.combo.blows": "golpes"
+  "fightingarts.combo.blows": "golpes",
+  "item.fightingarts.cane_sword": "Bengala-Florete",
+  "fightingarts.esgrima.name": "Esgrima",
+  "fightingarts.esgrima.awake": "Esgrima • Valsa da Alma",
+  "fightingarts.esgrima.fetch": "A bainha está no chão. Vá buscar!",
+  "effect.fightingarts.bleeding": "Sangramento",
+  "effect.fightingarts.blurred": "Visão turva",
+  "death.attack.fightingarts.esgrima_basic": "%1$s perdeu o duelo para %2$s",
+  "death.attack.fightingarts.esgrima_notes": "%1$s só percebeu o corte de %2$s quando a guarda estalou",
+  "death.attack.fightingarts.esgrima_throw": "%1$s levou uma bainha na testa, cortesia de %2$s",
+  "death.attack.fightingarts.esgrima_recall": "%1$s estava entre %2$s e a bainha",
+  "death.attack.fightingarts.esgrima_pierce": "%1$s foi atravessado pelo círculo de %2$s",
+  "death.attack.fightingarts.esgrima_cut": "%1$s virou fumaça no corte de %2$s",
+  "death.attack.fightingarts.esgrima_dive": "%2$s pousou com a ponta da espada em %1$s",
+  "death.attack.fightingarts.esgrima_waltz": "%1$s já estava cortado quando %2$s passou",
+  "death.attack.fightingarts.esgrima_hush": "%1$s sentiu todos os cortes de %2$s de uma vez",
+  "death.attack.fightingarts.esgrima_bleed": "%1$s sangrou até o fim do duelo com %2$s",
+  "death.attack.fightingarts.esgrima_awakening": "%1$s congelou com a alma de %2$s"
 }

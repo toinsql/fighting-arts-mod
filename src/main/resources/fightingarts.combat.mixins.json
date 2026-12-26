@@ -21,7 +21,9 @@
     "CombatWaterPlayerMixin",
     "CombatWaterVisualMixin",
     "MatterWorldDimensionsMixin",
-    "MatterFireMixin"
+    "MatterFireMixin",
+    "SlowServerMixin",
+    "SlowPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

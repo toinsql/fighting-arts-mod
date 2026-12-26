@@ -1,0 +1,109 @@
+{
+ "enter_mode_simple": {
+  "length": 0.9,
+  "draw": 0.36,
+  "see": [
+   0,
+   0.5
+  ]
+ },
+ "enter_mode_common": {
+  "length": 3.1,
+  "draw": 2.05,
+  "hand": [
+   0,
+   2.66
+  ]
+ },
+ "enter_mode_common2": {
+  "length": 1.5
+ },
+ "enter_mode_full": {
+  "length": 4.6,
+  "sheath": 0.6,
+  "draw": 2.88,
+  "impact": 2.96
+ },
+ "exit_mode_simple": {
+  "length": 1.1,
+  "sheath": 0.7,
+  "see": [
+   0.3,
+   1.1
+  ]
+ },
+ "exit_mode": {
+  "length": 1.8,
+  "sheath": 1.18,
+  "see": [
+   0.38,
+   1.8
+  ]
+ },
+ "hit3": {
+  "length": 1.25,
+  "sheath": 0.66,
+  "draw": 0.92,
+  "see": [
+   0.53,
+   0.95
+  ]
+ },
+ "catch": {
+  "length": 0.8,
+  "hand": [
+   0.1,
+   0.26
+  ],
+  "sheath": 0.38,
+  "draw": 0.56,
+  "see": [
+   0,
+   0.6
+  ]
+ },
+ "throw": {
+  "length": 0.9,
+  "hand": [
+   0.05,
+   0.25
+  ],
+  "see": [
+   0.04,
+   0.25
+  ]
+ },
+ "waltz": {
+  "length": 1.7,
+  "sheath": 1.2,
+  "draw": 1.47,
+  "see": [
+   0.68,
+   1.5
+  ]
+ },
+ "lullaby": {
+  "length": 2.3,
+  "hand": [
+   0.1,
+   2.15
+  ],
+  "see": [
+   0.08,
+   2.18
+  ]
+ },
+ "finale": {
+  "length": 2.5,
+  "hand": [
+   0.2,
+   2.3
+  ],
+  "sheath": 1.76,
+  "draw": 2.07,
+  "see": [
+   0.2,
+   2.3
+  ]
+ }
+}

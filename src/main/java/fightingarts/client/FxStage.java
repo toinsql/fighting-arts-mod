@@ -86,6 +86,7 @@ public final class FxStage {
         PAINTERS.add(MatterVisuals::paint);
         PAINTERS.add(KungFuWater::paint);
         PAINTERS.add(HighwoodVfx::paint);
+        PAINTERS.add(EsgrimaVfx::paint);
         PAINTERS.add(CombatContactWorld::paint);
         PAINTERS.add(WorldEffects::paint);
     }

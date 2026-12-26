@@ -7,7 +7,7 @@
 name: qa
 on:
   push:
-    branches: [repaginada, 'repaginada-*']
+    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*']
 permissions:
   contents: write
 concurrency:

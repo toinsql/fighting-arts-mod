@@ -15,12 +15,13 @@ import net.minecraft.world.item.ItemStack;
 abstract class FirstPersonHandMixin {
     @Inject(method = "renderSpecificFirstPersonHand(Lnet/minecraft/world/InteractionHand;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFFFLnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private static void fightingarts$renderBothHands(InteractionHand hand,PoseStack pose,MultiBufferSource buffers,int light,float partial,float pitch,float swing,float equip,ItemStack stack,CallbackInfoReturnable<Boolean> cir) {
-        var event = new net.neoforged.neoforge.client.event.RenderHandEvent(hand,pose,buffers,light,partial,pitch,swing,equip,stack);
+        var event = new net.neoforged.neoforge.client.event.RenderHandEvent(hand,pose,buffers,light,
+                fightingarts.client.SlowView.real(net.minecraft.client.Minecraft.getInstance().player,partial),pitch,swing,equip,stack);
         pose.pushPose();
         try {
             double recoil = fightingarts.client.CombatFeedbackClient.handRecoil();
             if (recoil > 0) pose.translate(0, -recoil * .45, recoil);
-            if (fightingarts.client.HighwoodAnimation.hand(event) || fightingarts.client.KungFuAnimation.hand(event) || fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
+            if (fightingarts.client.EsgrimaAnimation.hand(event) || fightingarts.client.HighwoodAnimation.hand(event) || fightingarts.client.KungFuAnimation.hand(event) || fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
             else FirstPersonStyleRenderer.render(event, cir);
         } finally {
             pose.popPose();

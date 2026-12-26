@@ -173,7 +173,7 @@ public final class CombatFeedbackClient {
         // Every other contact has its own drawing. Vanilla sprites would only cover it, above all near the eyes.
         if (cue.kind() == Kind.PERIODIC) {
             var particle = switch (cue.style()) {
-                case SANTORYU, HIGHWOOD -> ParticleTypes.CRIT;
+                case SANTORYU, HIGHWOOD, ESGRIMA -> ParticleTypes.CRIT;
                 case ENXADA -> ParticleTypes.COMPOSTER;
                 case KUNGFU -> ParticleTypes.SPLASH;
                 case MATERIA -> ParticleTypes.END_ROD;
@@ -197,7 +197,7 @@ public final class CombatFeedbackClient {
         if (lastContactSound != null && lastContactSound.age() < .3 && sameContact(lastContactSound.cue, cue)) return;
         lastContactSound = new Pulse(cue, System.nanoTime(), false);
         var sound = switch (cue.style()) {
-            case SANTORYU -> SoundEvents.CHAIN_HIT;
+            case SANTORYU, ESGRIMA -> SoundEvents.CHAIN_HIT;
             case ENXADA -> SoundEvents.WOOD_HIT;
             case HIGHWOOD -> SoundEvents.ARROW_HIT_PLAYER;
             case KUNGFU -> SoundEvents.PLAYER_ATTACK_STRONG;
@@ -214,6 +214,7 @@ public final class CombatFeedbackClient {
 
     public static void renderScreen() {
         updateWorld();
+        if (replay == null) SlowView.renderScreen();
         if (replay != null) {
             CombatScreenPass.render(replay, 1, true);
             replay = null;
