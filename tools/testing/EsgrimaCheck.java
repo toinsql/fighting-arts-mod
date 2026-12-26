@@ -239,8 +239,9 @@ final class EsgrimaCheck {
 
         // It also ends by itself.
         then(80, "hush again", p -> { fresh(p, 2.4); EsgrimaSkills.input(p, Esgrima.HUSH); });
-        then(14, "choose", p -> StyleService.attack(p, false));
-        then(Esgrima.HUSH_TICKS + Esgrima.FINALE_CLICK + 8, "ended alone", p -> {
+        then(40, "choose", p -> StyleService.attack(p, false));
+        then(8, "chosen", p -> require(EsgrimaSkills.chosen(p).containsKey(target), "chosen in the second one"));
+        then(Esgrima.HUSH_TICKS + Esgrima.FINALE_CLICK - 26, "ended alone", p -> {
             lost(power(p) * 3, "own end");
             require(SlowField.fields(false).isEmpty(), "own end");
         });

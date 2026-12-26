@@ -376,12 +376,12 @@ public final class EsgrimaFx {
             Vec3 a = turn(p.right, p.up, w), off = turn(p.right, p.up, w + Math.PI / 2).scale((chance(seed, i + 20) - .5) * size * .8);
             double l = size * (1.1 + .5 * chance(seed, i + 40)), head = out(own * 3), tail = ease((own - .35) / .65);
             Vec3 from = o.add(off).add(a.scale(l * (2 * tail - 1))), to = o.add(off).add(a.scale(l * (2 * head - 1)));
-            p.ink(i % 3 == 1 ? ink(awake) : Ramp.WHITE, 1, tail * .6).seed(seed + i);
-            p.beam(from, to, .11 * (1 - .6 * own));
+            p.ink(i % 3 == 1 ? Ramp.WHITE : ink(awake), 1, tail * .6).seed(seed + i);
+            p.beam(from, to, .075 * (1 - .6 * own));
         }
         if (t < 8) {
             p.ink(blood ? Ramp.FLESH : Ramp.WHITE).seed(seed);
-            p.board(Cell.BURST_0, frame(Cell.BURST_0, t / 8), o, size * .95, seed);
+            p.board(Cell.BURST_0, frame(Cell.BURST_0, t / 8), o, size * .7, seed);
         }
         if (blood) {
             p.ink(Ramp.BLOOD);
@@ -601,7 +601,7 @@ public final class EsgrimaFx {
     public static void shatter(Pen p, Vec3 center, double radius, double t, double life, long seed) {
         double k = t / life;
         if (t < 12) {
-            p.ink(Ramp.WHITE, 1, ease(t / 12)).seed(seed);
+            p.ink(Ramp.ICE, .5, ease(t / 12)).seed(seed);
             p.bubble(center, radius * (1 + .06 * t / 12));
         }
         for (int i = 0; i < 90; i++) {
@@ -617,7 +617,7 @@ public final class EsgrimaFx {
         for (int i = 0; i < 3; i++) {
             double own = (t - i * 1.5) / 14;
             if (own <= 0 || own >= 1) continue;
-            p.ink(i == 1 ? Ramp.WHITE : Ramp.THUNDER, 1, ease(own)).seed(seed + i);
+            p.ink(i == 1 ? Ramp.ICE : Ramp.THUNDER, 1, ease(own)).seed(seed + i);
             p.ring(floor.add(0, .2 + .5 * i, 0), X, Z, radius * 1.15 * out(own), .9 * (1 - own) + .03, .2);
         }
         // One long cut across the whole place
@@ -627,8 +627,8 @@ public final class EsgrimaFx {
             Vec3 d = polar(i * .63 + seed, 1, 0);
             double head = out(own * 2.5), tail = ease((own - .3) / .7);
             Vec3 o = center.add(0, -.3 + .35 * i, 0);
-            p.ink(i % 2 == 0 ? Ramp.WHITE : Ramp.ICE, 1, tail * .7).seed(seed + i);
-            p.beam(o.add(d.scale(radius * (2 * tail - 1))), o.add(d.scale(radius * (2 * head - 1))), .12 * (1 - own));
+            p.ink(i % 2 == 0 ? Ramp.THUNDER : Ramp.ICE, .85, tail * .7).seed(seed + i);
+            p.beam(o.add(d.scale(radius * (2 * tail - 1))), o.add(d.scale(radius * (2 * head - 1))), .06 * (1 - own));
         }
     }
 
