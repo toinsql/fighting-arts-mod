@@ -460,7 +460,7 @@ def seal(kind, n=128):
             a = np.maximum(a, head | stem | flag)
         for i in range(12):           # a small rose of blades in the middle
             u, v = rot(x, y, i * TAU / 12)
-            c, l, w = (.24, .17, .030) if i % 3 else (.26, .24, .045)
+            c, l, w = (.36, .06, .016) if i % 3 else (.36, .11, .024)
             a = np.maximum(a, np.abs(v) < w * np.clip(1 - ((u - c) / l) ** 2, 0, 1))
     a = (a > .3).astype(float)
     order = (ang + math.pi) / TAU * .8 + .2 * noise(n, 3, 12, 2)

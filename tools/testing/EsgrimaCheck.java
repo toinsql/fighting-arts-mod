@@ -202,8 +202,8 @@ final class EsgrimaCheck {
         });
         then(10, "through them", p -> { require(p.getZ() > target.getZ() + 1, "passed"); lost(0, "not yet"); });
         then(20, "and only then", p -> lost(power(p) * 2.3, "waltz"));
-        then(20, "lullaby", p -> { fresh(p, 4); cost(p, Esgrima.LULLABY); });
-        then(36, "asleep", p -> require(SantoryuSkills.stunned(target), "sleep"));
+        then(20, "lullaby", p -> { fresh(p, 4); target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150); target.setHealth(150); cost(p, Esgrima.LULLABY); });
+        then(36, "asleep", p -> require(SantoryuSkills.stunned(target) && !SantoryuSkills.stunned(other), "sleep, and giants only get slow"));
 
         // ---- the silence
         then(30, "hush", p -> { fresh(p, 2.4); cost(p, Esgrima.HUSH); });

@@ -23,7 +23,7 @@ Dano em múltiplos do dano da espada. Tempos em segundos.
 | 6 | Cantiga | 75 | 26 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. |
 | 7 | Silêncio | 110 | 75 | Só despertado. Ver abaixo. |
 
-O Simples libera 4, o Comum 1 a 4 e o Despertado todas. As técnicas 5, 6 e 7 chamam a bainha de volta sozinhas.
+O Simples libera 4, o Comum 1 a 4 e o Despertado todas. Correndo, o Despertado passa por cima da água. As técnicas 5, 6 e 7 chamam a bainha de volta sozinhas.
 
 ## Silêncio (tecla 7)
 

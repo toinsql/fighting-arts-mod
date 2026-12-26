@@ -76,7 +76,7 @@ def cane():
             tex[y, x + 8, :3] = rgb([0xf6d489, 0xdcae58, 0xc9973f, 0x9a6d2c][(x + y) % 4])
             wind = (x + y * 2) % 11
             tex[y, x + 16, :3] = rgb(0x7f63b8 if wind == 0 else 0x4a3a78 if wind == 1 else 0x1a2430 if (x * 3 + y) % 5 else 0x314358)
-            tex[y, x + 24, :3] = rgb([0xf7efdc, 0xeadfc6, 0xf1e7d0, 0xd9c8a4][(x * 2 + y * 3 + (y // 5)) % 4])
+            tex[y, x + 24, :3] = rgb([0xe9dcc0, 0xd6c6a2, 0xe0d2b2, 0xc2ae86][(x * 2 + y * 3 + (y // 5)) % 4])
     Image.fromarray(tex).save(ROOT / "textures/item/cane_sword_model.png")
 
     def box(name, a, b, col, up=0):
@@ -93,8 +93,8 @@ def cane():
         box("ring", (7.1, 2.8, 7.1), (8.9, 3.2, 8.9), 1, 4), box("handle", (7.25, -1.0, 7.25), (8.75, 2.8, 8.75), 2),
         box("band", (7.1, -1.5, 7.1), (8.9, -1.0, 8.9), 1, 2),
         # The handle of the cane bends to one side like the head of a bird.
-        box("knuckle", (6.9, -3.0, 7.0), (9.2, -1.5, 9.0), 3), box("back", (8.9, -3.2, 7.15), (10.6, -1.9, 8.85), 3, 3), box("beak", (10.4, -2.9, 7.4), (11.8, -2.0, 8.6), 3, 5),
-        box("beaktip", (11.6, -2.6, 7.65), (12.5, -1.8, 8.35), 3, 6), box("heel", (6.0, -2.8, 7.3), (7.0, -1.9, 8.7), 3, 2), box("eye", (9.5, -2.8, 7.05), (9.9, -2.4, 8.95), 1, 1),
+        box("knuckle", (7.15, -2.5, 7.25), (8.95, -1.5, 8.75), 3), box("back", (8.75, -2.75, 7.4), (10.1, -1.85, 8.6), 3, 3), box("beak", (9.95, -2.5, 7.55), (10.95, -1.75, 8.45), 3, 5),
+        box("beaktip", (10.8, -2.2, 7.7), (11.35, -1.35, 8.3), 3, 6), box("heel", (6.65, -2.35, 7.45), (7.3, -1.7, 8.55), 3, 2), box("eye", (9.2, -2.45, 7.3), (9.5, -2.15, 8.7), 1, 1),
     ]
     display = {"thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, .5], "scale": [.85, .85, .85]}, "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
                "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]},

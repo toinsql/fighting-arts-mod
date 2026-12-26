@@ -165,11 +165,37 @@ public final class EsgrimaClient {
         var k = state(MC.player);
         if (k == null || !equipped()) return;
         var input = event.getInput();
-        // The stroll after the step, and the slow hand of the first moves.
+        overWater();
+        // The stroll after the step.
         if (k.action() == WALTZ && k.combo() == 0) {
             input.forwardImpulse *= .45f;
             input.leftImpulse *= .45f;
         }
+    }
+
+    /** Top of the water under the feet of an awakened runner, or NaN. A soul weighs nothing as long as it runs. */
+    static double water(net.minecraft.world.entity.player.Player p) {
+        var s = AnimationRenderer.STATES.get(p.getUUID());
+        if (s == null || s.style() != StyleId.ESGRIMA || s.mode() != StyleMode.AWAKENED || !s.phase().equals("ACTIVE") || !p.isSprinting() || p.isUnderWater()
+                || p.isPassenger() || p.getAbilities().flying) return Double.NaN;
+        for (double down : new double[]{-.3, .35}) {
+            var at = net.minecraft.core.BlockPos.containing(p.getX(), p.getY() - down, p.getZ());
+            var fluid = p.level().getFluidState(at);
+            if (!fluid.is(net.minecraft.tags.FluidTags.WATER) || !p.level().getFluidState(at.above()).isEmpty()) continue;
+            double top = at.getY() + fluid.getHeight(p.level(), at);
+            if (Math.abs(top - p.getY()) < .4) return top;
+        }
+        return Double.NaN;
+    }
+
+    private static void overWater() {
+        var p = MC.player;
+        double top = water(p);
+        if (Double.isNaN(top) || p.getDeltaMovement().y > .1) return;
+        var v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x, Math.clamp(top + .03 - p.getY(), -.1, .3), v.z);
+        p.setOnGround(true);
+        p.fallDistance = 0;
     }
 
     // ---------------------------------------------------------------- the sheath away from its owner

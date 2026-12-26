@@ -138,6 +138,7 @@ final class EsgrimaVfx {
         }
         if (s == null || !style.phase().equals("ACTIVE")) return;
         if (cold && !inside) EsgrimaFx.aura(p, feet, FxStage.light(feet), player.getId());
+        if (cold && !Double.isNaN(EsgrimaClient.water(player))) EsgrimaFx.ripples(p, feet, p.now, player.getId());
         if (s.action() == DIVE && !inside) EsgrimaFx.dive(p, feet.add(0, -.2, 0), player.getDeltaMovement().add(0, -1, 0), cold, p.now, player.getId());
         if (player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED) && player.isSprinting() && !inside)
             EsgrimaFx.rush(p, feet, player.getPosition(1).subtract(player.getPosition(0)), p.now, player.getId());
@@ -164,8 +165,9 @@ final class EsgrimaVfx {
                 p.board(Cell.NOTE, i & 3, a.lerp(b, p.now * .22 % 1), .15, 0);
             }
         }
-        p.ink(Ramp.THUNDER).seed(3);
+        p.ink(Ramp.THUNDER).place(.97).shade(-.2).seed(3);
         p.floor(Cell.SEAL_STAVE, 0, plan.landing(), 1.05 + .06 * Math.sin(p.now * .3), p.now * .05);
+        p.ink(Ramp.THUNDER);
         p.shaft(plan.landing(), plan.landing().add(0, 1.5, 0), .05);
     }
 }

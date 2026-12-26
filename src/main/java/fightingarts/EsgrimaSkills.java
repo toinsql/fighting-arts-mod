@@ -522,7 +522,7 @@ public final class EsgrimaSkills {
             }
         }
         if (age == 32) for (var friend : p.level().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(10), f -> f == p || p.isAlliedTo(f)))
-            friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+            friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
     }
 
     // ---------------------------------------------------------------- the silence
@@ -567,11 +567,11 @@ public final class EsgrimaSkills {
             if (!hit(p, e, power * 3, "hush")) continue;
             int ticks = Math.min(180, 80 + 20 * entry.getValue());
             bleeding.put(e, now + ticks);
-            e.addEffect(new MobEffectInstance(Esgrima.BLEEDING, ticks), p);
-            e.addEffect(new MobEffectInstance(Esgrima.BLURRED, 110), p);
+            e.addEffect(new MobEffectInstance(Esgrima.BLEEDING, ticks, 0, false, false, true), p);
+            e.addEffect(new MobEffectInstance(Esgrima.BLURRED, 110, 0, false, false, true), p);
         }
         chosen.clear();
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 3));
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 3, false, false, true));
     }
 
     /** Gives the time back, whatever the reason. */
@@ -659,7 +659,7 @@ public final class EsgrimaSkills {
             fx(p, Effect.CATCH, null, 16, p.position(), Vec3.ZERO);
             open(p, power(p), awake ? 1.5 : 1.15);
             if (awake) for (var e : around(p, p.position(), 4.2)) freeze(e, 50);
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, false, false, true));
             if (action == 0 || action == BASIC && combo == 0) {
                 action = CATCH;
                 start = since;
@@ -806,7 +806,7 @@ public final class EsgrimaSkills {
         e.hurtMarked = true;
     }
 
-    private static void slow(LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level)); }
+    private static void slow(LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level, false, false, true)); }
 
     private static void freeze(LivingEntity e, int ticks) {
         slow(e, ticks, 2);

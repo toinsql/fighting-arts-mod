@@ -214,6 +214,14 @@ final class QaScenes {
                 Qa.later(70, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
             }, 2, 6, 12, 18, 30, 44, 62, 84, 98, 104, 105, 106, 108, 112, 118);
         }
+        run("day", () -> Qa.cmd("time set 3000"));
+        for (int n : new int[]{1, 2, 3, 5, 6}) skill("esgrima_day", n, "front", 3, 5, 2, 3, 6, 9, 12, 16, 22, 27);
+        scene("esgrima_day_7", "front", 3, () -> husk(new Vec3(1.5, 0, 2.0)), () -> {
+            me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
+            blowsAt(24, 34, 46);
+            Qa.later(70, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
+        }, 2, 5, 9, 14, 26, 36, 47, 52, 78, 90, 100, 104, 107, 112);
+        run("dusk", () -> Qa.cmd("time set 12800"));
         // The other side of the seventh skill: somebody else stops the time.
         scene("esgrima_slowed", "fp", 3, () -> {
             husk(new Vec3(0, 0, 4));
@@ -235,6 +243,7 @@ final class QaScenes {
 
     /** Every kind of sword at the hip, worn and drawn. */
     static void sheaths() {
+        run("day", () -> Qa.cmd("time set 3000"));
         var swords = new net.minecraft.world.item.Item[]{Esgrima.CANE_SWORD.get(), net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.GOLDEN_SWORD,
                 net.minecraft.world.item.Items.NETHERITE_SWORD, net.minecraft.world.item.Items.STONE_SWORD};
         for (var item : swords) {

@@ -23,7 +23,7 @@ public final class EsgrimaFx {
         int n = 14;
         for (int i = 0; i < 5; i++) {
             Vec3 shift = across.scale((i - 2) * wide / 4);
-            p.ink(ramp, 1 - .25 * Math.abs(i - 2) / 2, gone).seed(i * 13);
+            p.ink(ramp, .9 - .25 * Math.abs(i - 2) / 2, gone).shade(-.12).seed(i * 13);
             Vec3 last = null;
             for (int k = 0; k <= n; k++) {
                 double u = from + (to - from) * k / n;
@@ -32,6 +32,12 @@ public final class EsgrimaFx {
                 last = at;
             }
         }
+    }
+
+    /** The circle of the stave. Its lines are already bright, so the ink is held back. */
+    private static void seal(Pen p, Ramp ramp, double alpha, double gone, Vec3 at, double size, double yaw, long seed) {
+        p.ink(ramp, alpha, gone).place(.97).shade(-.24).seed(seed);
+        p.floor(Cell.SEAL_STAVE, 0, at, size, yaw);
     }
 
     private static void note(Pen p, Ramp ramp, int kind, Vec3 at, double size, double roll, double gone) {
@@ -106,9 +112,9 @@ public final class EsgrimaFx {
         double grow = out(t / 7), r = (awake ? 1.75 : 1.4) * (.55 + .45 * grow), turn = t * .10, pull = in(span(t, 7, 11));
         Vec3 at = o.add(d.scale(.25 * pull));
         r *= 1 - .22 * pull;
-        p.ink(awake ? Ramp.ICE : Ramp.THUNDER, Math.min(1, grow * 1.2), 1 - Math.min(1, t / 6)).seed(seed);
+        p.ink(awake ? Ramp.ICE : Ramp.THUNDER, Math.min(1, grow * 1.2), 1 - Math.min(1, t / 6)).shade(-.22).seed(seed);
         p.plane(Sink.LIGHT, Cell.SEAL_STAVE, 0, at, turn(x, y, turn).scale(r), turn(x, y, turn + Math.PI / 2).scale(r));
-        p.ink(Ramp.WHITE, 1, 0).seed(seed + 1);
+        p.ink(ink(awake), 1, 0).seed(seed + 1);
         p.ring(at, x, y, r * 1.04, .035 + .05 * pull);
         p.ink(air(awake), .95, .15).seed(seed + 2);
         p.ring(at, x, y, r * (1.5 - .45 * grow), .09 * (1 - grow) + .02, .3);
@@ -398,11 +404,10 @@ public final class EsgrimaFx {
         for (int i = 0; i < 3; i++) {
             double own = r * out((t - i * 1.6) / life);
             if (own < .2) continue;
-            p.ink(i == 1 ? Ramp.WHITE : Ramp.PEARL, .9, ease((k - .35) / .65)).seed(seed + i);
+            p.ink(i == 1 ? Ramp.THUNDER : Ramp.PEARL, .9, ease((k - .35) / .65)).seed(seed + i);
             p.ring(feet.add(0, .5 + .32 * i + .15 * Math.sin(t * .4 + i), 0), X, Z, own, .16 * (1 - k) + .03);
         }
-        p.ink(Ramp.THUNDER, 1, ease((k - .3) / .7)).seed(seed);
-        p.floor(Cell.SEAL_STAVE, 0, feet, .6 + far * .55, t * .03);
+        seal(p, Ramp.THUNDER, .8, ease((k - .3) / .7), feet, .6 + far * .55, t * .03, seed);
         for (int i = 0; i < 20; i++) {
             double w = i * 2.39996 + seed, q = .35 + .65 * chance(seed, i);
             note(p, i % 4 == 0 ? Ramp.WHITE : i % 2 == 0 ? Ramp.PEARL : Ramp.THUNDER, i, feet.add(polar(w + t * .03, far * q, .7 + 1.5 * chance(seed, i + 30) + .22 * Math.sin(t * .3 + i))), .19, .3 * Math.sin(t * .25 + i), ease((k - .4) / .6));
@@ -525,11 +530,10 @@ public final class EsgrimaFx {
         double a = Math.clamp((far - 2.5) / 4, 0, 1);
         if (a <= 0) return;
         p.ink(air(awake), .75 * a, .15).seed(5);
-        p.shaft(at.add(0, 1.1, 0), at.add(0, 5.5 + Math.min(8, far * .3), 0), .035 + far * .0016);
+        p.shaft(at.add(0, 1.1, 0), at.add(0, 2.4 + Math.min(3, far * .12), 0), .03 + far * .0014);
         p.ink(Ramp.WHITE, a);
         p.board(Cell.NOTE, 0, at.add(0, 1.55 + .1 * Math.sin(p.now * .15), 0), .16 + far * .006, 0);
-        p.ink(ink(awake), .8 * a, .1).seed(5);
-        p.floor(Cell.SEAL_STAVE, 0, at, .8, p.now * .02);
+        seal(p, ink(awake), .8 * a, 0, at, .8, p.now * .02, 5);
     }
 
     public static void caught(Pen p, Vec3 feet, boolean awake, double t, double life, long seed) {
@@ -567,8 +571,7 @@ public final class EsgrimaFx {
             p.ink(i % 2 == 0 ? Ramp.ICE : Ramp.THUNDER, 1, ease((k - .3) / .7)).seed(seed + i);
             p.ring(floor.add(0, .2 + .5 * i, 0), X, Z, own, .5 * (1 - k) + .03);
         }
-        p.ink(Ramp.ICE, 1, ease((k - .5) / .5)).seed(seed);
-        p.floor(Cell.SEAL_STAVE, 0, floor.add(0, .05, 0), Math.max(.2, r * .5), -t * .05);
+        seal(p, Ramp.ICE, .75, ease((k - .5) / .5), floor.add(0, .05, 0), Math.max(.2, r * .5), -t * .05, seed);
     }
 
     /** What is inside hangs in the air. Seen from outside the border is a thin glass. */
@@ -579,8 +582,7 @@ public final class EsgrimaFx {
         p.ink(Ramp.ICE, (inside ? .22 : .55) * a, .30).seed(seed);
         p.bubble(center, radius);
         Vec3 floor = center.add(0, -.93, 0);
-        p.ink(Ramp.ICE, .8 * a, .22).seed(seed);
-        p.floor(Cell.SEAL_STAVE, 0, floor, radius * .5, p.now * .003);
+        seal(p, Ramp.ICE, .42 * a, .12, floor, radius * .5, p.now * .003, seed);
         p.ink(Ramp.FOAM, .9 * a, .20).seed(seed + 1);
         p.ring(floor.add(0, .1, 0), X, Z, radius, .16);
         // Notes, dust and drops that forgot how to fall
@@ -626,8 +628,19 @@ public final class EsgrimaFx {
             double head = out(own * 2.5), tail = ease((own - .3) / .7);
             Vec3 o = center.add(0, -.3 + .35 * i, 0);
             p.ink(i % 2 == 0 ? Ramp.WHITE : Ramp.ICE, 1, tail * .7).seed(seed + i);
-            p.beam(o.add(d.scale(radius * (2 * tail - 1))), o.add(d.scale(radius * (2 * head - 1))), .20 * (1 - own));
+            p.beam(o.add(d.scale(radius * (2 * tail - 1))), o.add(d.scale(radius * (2 * head - 1))), .12 * (1 - own));
         }
+    }
+
+    /** Steps that freeze the water for a moment. */
+    public static void ripples(Pen p, Vec3 feet, double now, long seed) {
+        for (int i = 0; i < 3; i++) {
+            double k = (now * .12 + i / 3.0) % 1;
+            p.ink(i == 0 ? Ramp.WHITE : Ramp.ICE, 1, k).seed(seed + i);
+            p.ring(feet.add(0, .04, 0), X, Z, .2 + 1.1 * k, .14 * (1 - k) + .02);
+        }
+        p.ink(Ramp.ICE, .8, .25).seed((long) (now / 3));
+        p.floor(Cell.CRACK_1, 0, feet, .7, now * .5);
     }
 
     /** Wind behind feet that finally may run. */
