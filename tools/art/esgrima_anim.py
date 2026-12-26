@@ -162,13 +162,16 @@ def lerp_spec(a, b, f):
     """Blends two poses before the hands are solved, so that hands travel on lines and grips stay on the sheath."""
     out = P()
     for k in set(a) | set(b):
+        if k == "line":
+            out[k] = True
+            continue
         u, v = a.get(k, b.get(k)), b.get(k, a.get(k))
         if k in ("r", "l"):
             if (u[0] == "t") != (v[0] == "t"):
                 out[k] = u if f < .5 else v
                 continue
             t = u[0] == "t"
-            q = np.array(u[1:] if t else u, float) * (1 - f) + np.array(v[1:] if t else v, float) * f
+            q = arc(np.array(u[1:] if t else u, float), np.array(v[1:] if t else v, float), f, 0 if a.get("line") or b.get("line") else 1)
             out[k] = ("t", *q) if t else tuple(q)
         elif k in ("sword", "sheath"):
             u2, v2 = [(x if isinstance(x[0], (tuple, list, np.ndarray)) else (x, UP)) for x in (u, v)]
@@ -195,13 +198,79 @@ def lerp_spec(a, b, f):
     return out
 
 
+def arc(a, b, f, bend):
+    """Hands swing around the chest. A straight way between two far points looks like a machine."""
+    hub = np.array([0, 19.0, 0])
+    line = a * (1 - f) + b * f
+    if not bend:
+        return line
+    u, v = a - hub, b - hub
+    nu, nv = np.linalg.norm(u), np.linalg.norm(v)
+    if nu < 1 or nv < 1:
+        return line
+    angle = math.acos(max(-1, min(1, float(u @ v) / (nu * nv))))
+    if angle < .12 or angle > 2.6:
+        return line
+    d = (math.sin((1 - f) * angle) * u / nu + math.sin(f * angle) * v / nv) / math.sin(angle)
+    return hub + d * (nu * (1 - f) + nv * f)
+
+
+def spring(values, hertz, damping):
+    """Weight: the part comes late, goes a little too far and settles."""
+    w, dt, sub = math.tau * hertz, 1 / FPS, 12
+    x, v = np.array(values[0], float), np.zeros(len(values[0]))
+    out = [x.copy()]
+    for a, b in zip(values, values[1:]):
+        for i in range(sub):
+            goal = a + (b - a) * (i + 1) / sub
+            v += (w * w * (goal - x) - 2 * damping * w * v) * dt / sub
+            x += v * dt / sub
+        out.append(x.copy())
+    return out
+
+
+def alive(specs):
+    """Overlap: the trunk leads, the head and the free hand follow one after the other and settle later."""
+    for key, hertz, damping in (("body", 8.5, .55), ("head", 5.5, .50)):
+        for part in (0, 1):
+            done = spring([np.array(p[key][part], float) for p in specs], hertz, damping)
+            for p, x in zip(specs, done):
+                p[key] = (x, p[key][1]) if part == 0 else (p[key][0], x)
+    # The hand on the sheath stays on it. Only a free hand trails.
+    run = []
+    for i, p in enumerate(specs + [None]):
+        free = p is not None and "l" in p and p["l"][0] == "t" and "sheath" not in p and not p.get("line")
+        if free:
+            run.append(p)
+            continue
+        if len(run) > 3:
+            for q, x in zip(run, spring([np.array(q["l"][1:], float) for q in run], 4.2, .48)):
+                q["l"] = ("t", *x)
+        run = []
+
+
+def stretched(samples):
+    """A fast hand pulls its arm long for a frame and the arm gets thin for it."""
+    hands = []
+    for _, s in samples:
+        w = world(s)
+        r, p = w["right_arm"]
+        tr, tp = w["torso"]
+        hands.append(tr.T @ (p + r @ np.array([1, -9, 0.0]) - tp))
+    for i, (_, s) in enumerate(samples):
+        fast = np.linalg.norm(hands[i] - hands[i - 1]) * FPS if i else 0
+        y = 1 + .15 * min(1, max(0, fast - 90) / 330)
+        s["scale:right_arm"] = np.array([y ** -.5, y, y ** -.5])
+
+
 CLIPS, SAMPLES = {}, {}
+UPPER = set("hit1 hit2 hit3 throw catch pierce cut cut_awake waltz lullaby hush finale".split())
 
 
 def clip(name, length, keys, loop=False, over=None):
     """keys: [(time, pose, easing into it)]. over(t, pose) may add to a solved sample."""
     n = max(1, round(length * FPS))
-    last, samples = {}, []
+    last, samples, specs = {}, [], []
     for i in range(n + 1):
         t = length * i / n
         j = max(0, sum(1 for k in keys if k[0] <= t + 1e-9) - 1)
@@ -210,30 +279,54 @@ def clip(name, length, keys, loop=False, over=None):
             f = ease((t - a[0]) / (b[0] - a[0]), b[2] if len(b) > 2 else "s")
             spec = lerp_spec(a[1], b[1], f)
         else:
-            spec = keys[-1][1]
+            spec = P(**keys[-1][1])
+        # Blows are played by the trunk and the arms on legs that go their own way.
+        if name in UPPER:
+            spec = P(**spec)
+            for key in ("root", "right_leg", "left_leg"):
+                spec[key] = GUARD[key] if key != "root" else ((0, 0, 0), (0, 0, 0))
+        # Poses count a bend forward as positive, the rig counts it the other way.
+        spec = P(**spec)
+        for key in ("body", "head"):
+            v = spec.get(key, ((0, 0, 0), (0, 0, 0)))
+            spec[key] = (np.array(v[0], float) * (-1, 1, 1), v[1] if len(v) > 1 else (0, 0, 0))
+        specs.append(spec)
+    if not loop and not name.startswith("defend"):
+        alive(specs)
+        # A pose gives the lean of the trunk to where the fighter looks, whatever its turn.
+        for spec in specs:
+            x, y, z = spec["body"][0]
+            spec["body"] = (euler(rot((x, 0, 0)) @ rot((0, y, z))), spec["body"][1])
+    for i, spec in enumerate(specs):
+        t = length * i / n
         s = solve(spec, last)
         if over:
             over(t, s)
         samples.append((t, s))
+    if not loop:
+        stretched(samples)
     store(name, length, loop, samples)
 
 
 def store(name, length, loop, samples):
     SAMPLES[name] = (length, loop, samples)
     bones = {}
-    for bone in sorted({b for _, s in samples for b in s}):
+    for bone in sorted({b for _, s in samples for b in s if ":" not in b}):
         r = {f"{t:.4f}": [round(float(v), 3) for v in s[bone][0]] for t, s in samples if bone in s}
         x = {f"{t:.4f}": [round(float(v), 3) for v in s[bone][1]] for t, s in samples if bone in s}
         entry = {"rotation": thin(r)}
         if any(any(abs(c) > 1e-3 for c in v) for v in x.values()):
             entry["position"] = thin(x)
+        size = {f"{t:.4f}": [round(float(v), 3) for v in s["scale:" + bone]] for t, s in samples if "scale:" + bone in s}
+        if any(any(abs(c - 1) > .008 for c in v) for v in size.values()):
+            entry["scale"] = thin(size, .008)
         bones[bone] = entry
     legs = {b: v for b, v in bones.items() if b.endswith("_leg")}
     for part, chosen in (("", bones), ("_upper", {b: v for b, v in bones.items() if b not in legs}), ("_legs", legs)):
         CLIPS["fa_" + name + part] = {"animation_length": round(length, 4), "loop": loop, "bones": chosen}
 
 
-def thin(keys):
+def thin(keys, slack=.06):
     """Leaves out what the game would interpolate anyway."""
     ts = list(keys)
     if len({tuple(v) for v in keys.values()}) == 1:
@@ -245,7 +338,7 @@ def thin(keys):
         while j + 1 < len(ts):
             a, b = np.array(keys[ts[i]]), np.array(keys[ts[j + 1]])
             ta, tb = float(ts[i]), float(ts[j + 1])
-            if any(np.abs(a + (b - a) * (float(ts[k]) - ta) / (tb - ta) - np.array(keys[ts[k]])).max() > .06 for k in range(i + 1, j + 1)):
+            if any(np.abs(a + (b - a) * (float(ts[k]) - ta) / (tb - ta) - np.array(keys[ts[k]])).max() > slack for k in range(i + 1, j + 1)):
                 break
             j += 1
         keep.append(ts[j])
@@ -281,7 +374,7 @@ def moving(name, arms, source=None, lean=(0, 0, 0), sway=(0, 0, 0), keep=1.0):
     for i in range(n + 1):
         t = length * i / n
         phase = math.sin(math.tau * i / n) if loop else 0
-        body = base(source, "body", "rotation", t) * keep + np.array(lean, float)
+        body = base(source, "body", "rotation", t) * keep + np.array(lean, float) * (-1, 1, 1)
         spec = P(root=(base(source, "root", "rotation", t), base(source, "root", "position", t)),
                  body=(body, base(source, "body", "position", t)), head=(base(source, "head", "rotation", t) * keep, base(source, "head", "position", t)),
                  right_leg=(base(source, "right_leg", "rotation", t), base(source, "right_leg", "position", t)),
@@ -308,7 +401,7 @@ def first_person():
         out = []
         for t, s in samples:
             w = world(s)
-            f = {k: v for k, v in s.items() if k.endswith("item")}
+            f = {k: v for k, v in s.items() if k.endswith("item") or ":" in k}
             for arm in ("right_arm", "left_arm"):
                 f[arm] = (s[arm][0], w[arm][1] - BIND[arm][1])
             out.append((t, f))

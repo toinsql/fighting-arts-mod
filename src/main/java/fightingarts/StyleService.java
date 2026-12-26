@@ -562,7 +562,7 @@ public final class StyleService {
         return validKit(player, equippedStyle(player));
     }
 
-    private static StyleId equippedStyle(Player player) {
+    static StyleId equippedStyle(Player player) {
         StyleWeapons equipment = StyleWeapons.of(player);
         if (equipment.archery()) return StyleId.HIGHWOOD;
         if (equipment.kungFu()) return StyleId.KUNGFU;

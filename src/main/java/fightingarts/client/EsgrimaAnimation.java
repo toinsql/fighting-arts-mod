@@ -164,20 +164,20 @@ public final class EsgrimaAnimation {
             if (!fp) {
                 boolean walking = AnimationRenderer.keepsLegMotion(s.phase()) && (moving || air);
                 Pose scene = CLIPS.get(walking ? transition + "_upper" : transition).sampleOnce(age);
-                over(pose, scene, walking, false);
+                over(pose, scene, walking, false, walking);
             } else pose = CLIPS.getOrDefault("fp_" + transition, CLIPS.get("fp_idle")).sampleOnce(age);
         }
         Move move = acting ? current(p, now) : null;
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
-            boolean flight = move.clip.equals("leap") || move.clip.equals("dive");
-            boolean walking = !flight && (moving || air || p.isCrouching());
+            // A blow belongs to the trunk and the arms. The legs keep their own stance or their own steps under it.
+            boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
             if (fp) {
                 pose = CLIPS.get("fp_" + move.clip).sampleOnce(t);
                 name = "fp_" + move.clip + "@" + move.start;
             } else {
-                over(pose, CLIPS.get(walking ? move.clip + "_upper" : move.clip).sampleOnce(t), walking, p.isCrouching() && !air);
-                name = move.clip + "@" + move.start + (walking ? "|" + gait : "");
+                over(pose, CLIPS.get(whole ? move.clip : move.clip + "_upper").sampleOnce(t), !whole, p.isCrouching() && !air, moving);
+                name = move.clip + "@" + move.start + (whole ? "" : "|" + gait);
             }
         }
         var guard = DefenseClient.pose(p, s);
@@ -208,11 +208,11 @@ public final class EsgrimaAnimation {
     }
 
     /** While the legs walk, the blow keeps the turn of the trunk but not its step, and a crouch keeps its bend. */
-    private static void over(Pose pose, Pose action, boolean walking, boolean crouching) {
+    private static void over(Pose pose, Pose action, boolean apart, boolean crouching, boolean stepping) {
         take(pose, action, ARMS);
-        pose.overlayChannels(action, "body", crouching ? Pose.Y | Pose.Z : Pose.ALL, walking ? 0 : Pose.ALL, Pose.ALL);
-        pose.overlayChannels(action, "head", Pose.ALL, walking ? 0 : Pose.ALL, Pose.ALL);
-        if (walking) return;
+        pose.overlayChannels(action, "body", crouching ? Pose.Y | Pose.Z : Pose.ALL, stepping || crouching ? 0 : Pose.ALL, Pose.ALL);
+        pose.overlayChannels(action, "head", Pose.ALL, stepping ? 0 : Pose.ALL, Pose.ALL);
+        if (apart) return;
         pose.overlayChannels(action, "root", Pose.ALL, Pose.ALL, Pose.ALL);
         take(pose, action, LEGS);
     }
@@ -222,11 +222,12 @@ public final class EsgrimaAnimation {
         AnimationRenderer.tickMotion(p);
         var pose = frame(p, s, partial, false);
         boolean active = s.phase().equals("ACTIVE");
-        // The head already looks where the player looks. The clip only adds its nod.
-        if (active) {
-            float[] head = pose.transform("head");
+                if (active) {
             boolean flip = pose.rotation().containsKey("root") && Math.abs(pose.transform("root")[3]) > 30;
-            pose.rotation().put("head", flip ? new float[]{0, 0, 0} : new float[]{0, -pose.transform("body")[4], head[5] * .5f});
+            float[] trunk = pose.transform("body");
+            var level = new Quaternionf().rotationZYX((float) Math.toRadians(trunk[5]), (float) Math.toRadians(trunk[4]), (float) Math.toRadians(trunk[3])).invert().getEulerAnglesZYX(new org.joml.Vector3f());
+            // The eyes stay on the opponent while the trunk bends under them. A little of the bend goes along.
+            pose.rotation().put("head", flip ? new float[]{0, 0, 0} : new float[]{(float) Math.toDegrees(level.x) * .8f, (float) Math.toDegrees(level.y), (float) Math.toDegrees(level.z) * .7f});
         }
         AnimationRenderer.apply(model, pose, active, RIG);
         if (active) {

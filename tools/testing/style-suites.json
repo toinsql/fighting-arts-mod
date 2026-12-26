@@ -5,7 +5,8 @@
     "enxada": ["EnxadaCheck"],
     "materia": ["MatterCheck"],
     "kungfu": ["KungFuCheck"],
-    "highwood": ["HighwoodBowCheck"]
+    "highwood": ["HighwoodBowCheck"],
+    "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
 }

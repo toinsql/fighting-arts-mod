@@ -122,7 +122,7 @@ public final class EsgrimaFx {
         for (int i = 0; i < 4; i++) {
             double w = turn * 2.2 + i * Math.PI / 2;
             p.ink(Ramp.WHITE, grow);
-            p.board(Cell.TWINKLE, loop(Cell.TWINKLE, .7, i * 2), at.add(turn(x, y, w).scale(r * 1.04)), .20, w);
+            p.board(Cell.TWINKLE, p.loop(Cell.TWINKLE, .7, i * 2), at.add(turn(x, y, w).scale(r * 1.04)), .20, w);
         }
         if (awake) for (int i = 0; i < 8; i++) {
             Vec3 w = turn(x, y, i * Math.PI / 4 - turn * .6);
