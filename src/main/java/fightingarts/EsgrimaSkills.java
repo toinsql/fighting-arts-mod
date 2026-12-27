@@ -732,7 +732,8 @@ public final class EsgrimaSkills {
                 wave.hit.add(e.getUUID());
                 if (!hit(p, e, power(p) * CUT_POWER[wave.cold ? 1 : 0], "cut")) continue;
                 note(p, e, 1);
-                shove(e, d.multiply(1, 0, 1).normalize().scale(.30).add(0, .20, 0));
+                // The three cold ones hold their prey where the giant can still reach it.
+                shove(e, d.multiply(1, 0, 1).normalize().scale(wave.cold ? .06 : .30).add(0, wave.cold ? .06 : .20, 0));
                 if (!wave.cold) stun(p, e, 10, true);
                 if (wave.cold) freeze(e, 60);
             }
