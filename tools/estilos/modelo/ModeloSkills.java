@@ -132,7 +132,9 @@ public final class ModeloSkills {
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .9f, second ? .8f : 1.2f);
         for (var e : around(p, p.position(), radius)) {
             if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0] * (awake ? .5 : 1), "3")) continue;
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.30).add(0, .42, 0));
+            // Vem outro estouro: quem apanhou do primeiro fica no lugar.
+            if (awake && !second) gather(e, e.position());
+            else shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.30).add(0, .42, 0));
             stun(p, e, 14, true);
         }
     }
@@ -149,8 +151,10 @@ public final class ModeloSkills {
             if (end) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(way.scale(2)), way);
             for (var e : around(p, p.position().add(way.scale(2)), end ? 3.4 : 2.8)) {
                 if (!hit(p, e, power * FLURRY_POWER[n], "5")) continue;
-                shove(e, way.scale(end ? 1.1 : .12).add(0, end ? .36 : .08, 0));
-                if (n == 0) stun(p, e, 18, true);
+                // Os primeiros seguram o alvo na frente. Sem isso ele voa e os outros golpes erram.
+                if (end) shove(e, way.scale(1.1).add(0, .36, 0));
+                else gather(e, p.position().add(way.scale(2)));
+                if (n == 0 || n == 2) stun(p, e, 16, true);
             }
         }
     }
@@ -470,6 +474,14 @@ public final class ModeloSkills {
         if (hold <= 0) return;
         e.push(push.x * hold, push.y * hold, push.z * hold);
         e.hurtMarked = true;
+    }
+
+    /** Segura quem vai levar mais golpes: tira o empurrao do dano e puxa de leve para um lugar. */
+    private static void gather(LivingEntity e, Vec3 spot) {
+        if (e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1) return;
+        e.setDeltaMovement(Vec3.ZERO);
+        Vec3 way = spot.subtract(e.position()).multiply(1, 0, 1);
+        shove(e, way.scale(Math.min(.2, .5 / Math.max(.1, way.length()))).add(0, .06, 0));
     }
 
     private static void slow(LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level, false, false, true)); }

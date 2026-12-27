@@ -50,6 +50,7 @@ Para trocar o que uma tecla faz, mude o **corpo** do método ou troque qual mét
 | `BasicArea.reached(p, golpe, avanço, done)` | alvos do golpe comum, inclusive dentro de mato |
 | `hit(p, e, dano, "2")` | dá o dano. Devolve `false` se não pegou (defendeu, aliado, imune). O texto é o fim da mensagem de morte |
 | `shove(e, vetor)` | empurra |
+| `gather(e, lugar)` | tira o empurrão do dano e segura o alvo ali. Use em **todo golpe que não é o último** de uma sequência |
 | `stun(p, e, ticks, true)` | atordoa. `true` = ainda pode ser empurrado. Só os 2 primeiros da sequência seguram |
 | `slow(e, ticks, nivel)` | lentidão |
 | `still(p)` | o jogador não anda neste tick |

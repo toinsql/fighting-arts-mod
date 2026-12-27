@@ -16,6 +16,7 @@ Todos estes apareceram fazendo a Esgrima ou os outros estilos. O modelo já vem 
 | Skill final fraca, ninguém usava | Barata e igual às outras | Cara, demorada e forte ([9.3](09-EQUILIBRIO-E-COMBOS.md#93-orçamento-para-o-seu-estilo)) |
 | Grupo de inimigos pagava a skill cara | Energia por cada acerto | O motor só devolve por 2 acertos |
 | Alvo preso para sempre | Atordoar somava | Só com `stun`. Ele conta |
+| Rajada dava um terço do dano num inimigo de verdade, e o teste passava | O primeiro golpe jogava o alvo para fora do alcance dos outros. O teste usa alvo parado | `gather` em todo golpe menos o último, e medir com `[shots:balance_<id>]` |
 | Combo não saía | A skill travava até o fim mesmo acertando | `leaveAt` logo depois do último impacto |
 | Ninguém via o limite da área | Só tinha um anel no chão | Área que dura precisa de parede ou bola colorida visível |
 | Quem usava não sentia o golpe | Impacto só para quem apanhava | `CombatFeedback.frame` com o próprio jogador |

@@ -58,6 +58,8 @@ Quem apanha precisa conseguir sair: a soma dos atordoamentos de um combo fica ab
 
 `[shots:balance_<id>]` na mensagem do commit faz o jogo usar cada skill e escrever o dano no registro da execução, em linhas que começam com `[QA]`. Compare com a tabela do 9.2 e guarde os números na ficha do estilo.
 
+A linha `BALANCE balance <id> AWAKENED 5: 44.8 damage` é a tecla 5 desperta num inimigo **que anda e é empurrado**. O `<Nome>Check` usa uma vaca parada. Se o Check passa e aqui o dano é bem menor (um pouco menor é a armadura do inimigo), os primeiros golpes estão jogando o alvo para longe dos outros: use `gather`.
+
 ## 9.6 Pronto quando
 
 - [ ] Cada número está no orçamento, ou o motivo está escrito.
