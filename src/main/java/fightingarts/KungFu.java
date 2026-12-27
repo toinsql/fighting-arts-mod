@@ -77,9 +77,9 @@ public final class KungFu {
         Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(range));
         LivingEntity result = null;
         double best = Double.MAX_VALUE;
-        for (var e : player.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(eye,end).inflate(radius),
-                l -> CombatTargets.valid(player,l) && player.hasLineOfSight(l))) {
-            var box = e.getBoundingBox().inflate(radius);
+        for (var e : Bodies.near(player, new net.minecraft.world.phys.AABB(eye,end).inflate(radius),
+                l -> CombatTargets.valid(player,l) && Bodies.sees(player, l))) {
+            var box = Bodies.box(e).inflate(radius);
             Vec3 contact = box.contains(eye) ? eye : box.clip(eye,end).orElse(null);
             if (contact != null && eye.distanceToSqr(contact) < best) {
                 result = e;

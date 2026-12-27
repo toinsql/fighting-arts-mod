@@ -145,8 +145,8 @@ final class KungFuSkills {
                 k.pools.add(new Pool(floor,now));
                 fx(p,POOL,null,POOL_TICKS,p.getEyePosition(),floor);
             } else {
-                for (var e : p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(15),
-                        e -> valid(p,e) && p.distanceToSqr(e)<=225 && p.hasLineOfSight(e))) {
+                for (var e : Bodies.near(p, p.getBoundingBox().inflate(15),
+                        e -> valid(p,e) && Bodies.distanceToSqr(p,e)<=225 && Bodies.sees(p, e))) {
                     k.drowned.put(e,now);
                     fx(p,DROWN,e,400,p.getEyePosition(),e.getEyePosition());
                     drown(p,e);
@@ -204,19 +204,21 @@ final class KungFuSkills {
                     if(e!=null) { done.add(e.getUUID()); hit(p,e,awake?8:5,"basic"); }
                     for(var near:BasicArea.reached(p,blow,1,done))
                         hit(p,near,awake?8:5,"basic");
+                    BasicArea.smash(p,blow,1,awake?8:5,done);
                 }
             }
             case 1 -> {
                 if (age>0 && !SantoryuSkills.spendEnergy(p,MatterSkills.drainForTick(move(fist,1).energy(),age))) { end(p); return; }
                 place(p,anchor);
-                caught.entrySet().removeIf(e->!valid(p,e.getKey()) || !p.hasLineOfSight(e.getKey()));
+                caught.entrySet().removeIf(e->!valid(p,e.getKey()) || !Bodies.sees(p, e.getKey()));
                 caught.forEach((e,pos)->{ place(e,pos); SantoryuSkills.stun(e,2); });
                 if (age%4==3) {
                     strike(p,awake,age/4);
                     Vec3 eye=p.getEyePosition(), end=eye.add(p.getLookAngle().scale(3.8));
-                    for (var e : p.level().getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(1.25),
-                            l->valid(p,l) && p.hasLineOfSight(l))) {
-                        AABB box=e.getBoundingBox().inflate(1.15);
+                    Bodies.smash(p,eye,end,1.15,awake?10.5f:6,null);
+                    for (var e : Bodies.near(p, new AABB(eye,end).inflate(1.25),
+                            l->valid(p,l) && Bodies.sees(p, l))) {
+                        AABB box=Bodies.box(e).inflate(1.15);
                         if (!box.contains(eye) && box.clip(eye,end).isEmpty()) continue;
                         if (hit(p,e,awake?10.5f:6,fist?"fists":"kicks")) {
                             caught.putIfAbsent(e,e.position());
@@ -239,7 +241,7 @@ final class KungFuSkills {
                         slow(e,65,2);
                         place(e,e.position());
                         int ticks=awake?7:10;
-                        push=new Push(e,e.position(),dir.scale((awake?15.:8.)/ticks),now,ticks,damage);
+                        if(!Bodies.unshaken(e)) push=new Push(e,e.position(),dir.scale((awake?15.:8.)/ticks),now,ticks,damage);
                     }
                 }
             }
@@ -292,12 +294,23 @@ final class KungFuSkills {
             if(age<2) return;
             target=aim(p,2.3,1.35);
             if(target==null) return;
+            if(Bodies.unshaken(target)) {
+                // Nobody throws a colossus. The fighter drives the same blow into it and stays on the own feet.
+                if(hit(p,target,10,"throw")) {
+                    if(awake) pin=new Pin(target,now+40,true);
+                    Vec3 at=Bodies.feet(target);
+                    fx(p,SLAM,null,20,at,Vec3.directionFromRotation(0,p.getYRot()));
+                    CombatFeedback.frame(p,CombatFeedback.Kind.CHOP,at,Vec3.directionFromRotation(0,p.getYRot()));
+                }
+                end(p);
+                return;
+            }
             contact=now;
             limit=age+31;
             anchor=target.position();
             sync(p);
         }
-        if(!valid(p,target) || !p.hasLineOfSight(target) || p.distanceToSqr(target)>25) { end(p); return; }
+        if(!valid(p,target) || !Bodies.sees(p, target) || p.distanceToSqr(target)>25) { end(p); return; }
         int elapsed=(int)(now-contact);
         double turn=ease(elapsed/20.);
         Vec3 radial=Vec3.directionFromRotation(0,p.getYRot());
@@ -324,7 +337,7 @@ final class KungFuSkills {
         end(p);
     }
     private void dragons(ServerPlayer p,int age) {
-        if (!valid(p,target) || p.distanceToSqr(target)>1600 || !p.hasLineOfSight(target)) { end(p); return; }
+        if (!valid(p,target) || p.distanceToSqr(target)>1600 || !Bodies.sees(p, target)) { end(p); return; }
         if(age<12) return;
         if(age==12) anchor=target.position();
         if(age==24) {
@@ -360,8 +373,8 @@ final class KungFuSkills {
             long age=now-pool.start;
             if (age>POOL_TICKS || !loaded(p,pool.center)) return true;
             LivingEntity victim=null;
-            for(var e:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(pool.center,pool.center).inflate(POOL_RADIUS,1,POOL_RADIUS),
-                    l->valid(p,l) && l.position().subtract(pool.center).horizontalDistance()<=POOL_RADIUS
+            for(var e:Bodies.near(p, new AABB(pool.center,pool.center).inflate(POOL_RADIUS,1,POOL_RADIUS),
+                    l->valid(p,l) && Bodies.feet(l).subtract(pool.center).horizontalDistance()<=POOL_RADIUS
                         && clear(p,pool.center.add(0,.2,0),l.getEyePosition()))) {
                 if(age%5==0) slow(e,10,4);
                 if(victim==null || e.distanceToSqr(pool.center)<victim.distanceToSqr(pool.center)) victim=e;
@@ -381,17 +394,18 @@ final class KungFuSkills {
             LivingEntity first=null;
             double nearest=Double.MAX_VALUE;
             double radius=s.rapid?.22:.6;
-            for(var e:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(s.pos,stop).inflate(radius),l->valid(p,l))) {
-                AABB box=e.getBoundingBox().inflate(radius);
+            for(var e:Bodies.near(p, new AABB(s.pos,stop).inflate(radius),l->valid(p,l))) {
+                AABB box=Bodies.box(e).inflate(radius);
                 Vec3 point=box.contains(s.pos)?s.pos:box.clip(s.pos,stop).orElse(null);
-                if(point!=null && point.distanceToSqr(s.pos)<nearest && clear(p,s.pos,e.getBoundingBox().getCenter())) {
+                if(point!=null && point.distanceToSqr(s.pos)<nearest && clear(p,s.pos,Bodies.box(e).getCenter())) {
                     nearest=point.distanceToSqr(s.pos);
                     first=e;
                 }
             }
+            boolean broke=first==null && Bodies.smash(p,s.pos,stop,radius,s.rapid?3:12.5f,null);
             if(first!=null) stop=s.pos.add(s.step.normalize().scale(Math.sqrt(nearest)));
             fx(p,s.rapid?RAIN:SURGE,first,3,s.pos,stop);
-            if(first!=null || wall.getType()!=HitResult.Type.MISS || s.life<=1) {
+            if(first!=null || broke || wall.getType()!=HitResult.Type.MISS || s.life<=1) {
                 if(first!=null) hit(p,first,s.rapid?3:12.5f,s.rapid?"rain":"surge");
                 fx(p,SPLASH,first,7,stop,s.step);
                 shots.remove(i);
@@ -408,7 +422,7 @@ final class KungFuSkills {
         double vertical=e.getDeltaMovement().y;
         place(e,pos);
         e.setDeltaMovement(0,Math.min(0,vertical),0);
-        if(e.onGround() || !e.level().noCollision(e,e.getBoundingBox().move(0,-.12,0))) {
+        if(e.onGround() || !e.level().noCollision(e,Bodies.box(e).move(0,-.12,0))) {
             fx(p,DRAG,e,10,e.position(),push.step);
         }
         if(e.distanceToSqr(pos)>.0025) {
@@ -443,7 +457,7 @@ final class KungFuSkills {
                 ? null : ground.getLocation().add(0,.025,0);
     }
     static void place(LivingEntity entity,Vec3 wanted) {
-        if (!entity.level().hasChunkAt(BlockPos.containing(wanted))) return;
+        if (Bodies.unshaken(entity) || !entity.level().hasChunkAt(BlockPos.containing(wanted))) return;
         Vec3 step=Entity.collideBoundingBox(entity,wanted.subtract(entity.position()),entity.getBoundingBox(),entity.level(),List.of());
         Vec3 to=entity.position().add(step);
         if (!entity.level().getWorldBorder().isWithinBounds(BlockPos.containing(to))) return;

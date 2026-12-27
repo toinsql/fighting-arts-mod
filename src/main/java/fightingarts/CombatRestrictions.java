@@ -24,7 +24,8 @@ public final class CombatRestrictions {
 
     @SubscribeEvent
     public static void mount(EntityMountEvent event) {
-        if (event.isMounting() && event.getEntityMounting() instanceof Player player
+        // A prison of a boss still closes around a fighter. Nobody climbs into one.
+        if (event.isMounting() && event.getEntityMounting() instanceof Player player && !Bodies.strikable(event.getEntityBeingMounted())
                 && (active(player) || blocksCombatActions(player))) event.setCanceled(true);
     }
 
@@ -46,7 +47,8 @@ public final class CombatRestrictions {
                 && !HighwoodEffects.checking(event) && !EnxadaSoil.checking(p, event.getPos()) && !MatterTerrain.cutting(p, event.getPos()))) event.setCanceled(true);
     }
     @SubscribeEvent public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())
+                && !event.getLevel().getBlockState(event.getPos()).is(Bodies.USABLE)) event.setCanceled(true);
     }
     @SubscribeEvent public static void useItem(PlayerInteractEvent.RightClickItem event) {
         if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);

@@ -173,6 +173,12 @@ public final class StyleClient {
   return state != null && !state.phase().equals("OFF");
  }
 
+ /** The rites and harpoons of a boss fight answer to the hand even with the weapons drawn. */
+ public static boolean usesBlock() {
+  return MC.level != null && MC.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+          && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && MC.level.getBlockState(hit.getBlockPos()).is(Bodies.USABLE);
+ }
+
  public static void handleCombatKeys() {
   if (MC.player == null || MC.player.isSpectator()) return;
   MatterClient.globalKeys();

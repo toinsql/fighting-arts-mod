@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import fightingarts.Bodies;
 import fightingarts.StyleService;
 import fightingarts.StyleDeathMessage;
 import fightingarts.StyleWeaponEffects;
@@ -98,7 +99,7 @@ abstract class PlayerAttackMixin {
                                                    @Share("styleWeapons") LocalRef<List<ItemStack>> kit,
                                                    @Share("fallingDash") LocalBooleanRef fallingDash,
                                                    @Share("fallingHitDamage") LocalFloatRef fallingHitDamage) {
-        LivingEntity victim = kit.get() != null && target instanceof LivingEntity living ? living : null;
+        LivingEntity victim = kit.get() == null ? null : Bodies.living(target);
         float healthBefore = victim == null ? 0 : StyleWeaponEffects.healthWithAbsorption(victim);
         boolean damaged = hurt.call(target, source, damage);
         if (damaged && victim != null && (Object)this instanceof ServerPlayer player)

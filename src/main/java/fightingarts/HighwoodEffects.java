@@ -83,9 +83,9 @@ public final class HighwoodEffects {
         if(previous==null || end>=previous.end) frozen.put(e,new Field(p,end,ICE,false));
     }
     private static List<LivingEntity> near(ServerPlayer p,Vec3 at,double radius,boolean visible) {
-        return p.level().getEntitiesOfClass(LivingEntity.class,new AABB(at,at).inflate(radius),e->
-                valid(p,e) && e.getBoundingBox().distanceToSqr(at)<=radius*radius
-                && (!visible || clear(p,at,e.getBoundingBox().getCenter())));
+        return Bodies.near(p, new AABB(at,at).inflate(radius),e->
+                valid(p,e) && Bodies.box(e).distanceToSqr(at)<=radius*radius
+                && (!visible || clear(p,at,Bodies.box(e).getCenter())));
     }
     private static boolean clear(ServerPlayer p,Vec3 a,Vec3 b) {
         return HighwoodFlight.clip(p,a,b).getType()==HitResult.Type.MISS;
@@ -282,7 +282,7 @@ public final class HighwoodEffects {
         if(cold && contact!=null) freeze(p,contact,full?400:200);
         for(var e:shocks) {
             steamUntil.put(e,now+20);
-            fx(p,Effect.IMPACT,e.getBoundingBox().getCenter(),Vec3.ZERO,128,17);
+            fx(p,Effect.IMPACT,Bodies.box(e).getCenter(),Vec3.ZERO,128,17);
             hurt(p,e,6,"steam",true);
         }
         if(gust) fx(p,Effect.GUST,at,at.add(direction.scale(8)),context,18);
@@ -297,7 +297,7 @@ public final class HighwoodEffects {
             }
         }
         for(var e:targets) {
-            double d=e.getBoundingBox().getCenter().distanceTo(at);
+            double d=Bodies.box(e).getCenter().distanceTo(at);
             boolean push=gust && d<=8, explode=blast && d<radius*2;
             if(explode) {
                 double exposure=1-d/(radius*2);
@@ -308,6 +308,7 @@ public final class HighwoodEffects {
             if(push || explode) {
                 Vec3 outward=e.position().subtract(at).multiply(1,0,1).normalize();
                 Vec3 impulse=outward.scale((full?1.3:.75)*(explode?1.25:1)).add(direction.scale(wind?.42:0));
+                if (Bodies.unshaken(e)) continue;
                 e.setDeltaMovement(impulse.add(0,push?(full?1.5:1.19):full?.9:.55,0)); e.hurtMarked=true;
                 if(push) {
                     launched.put(e,new Field(p,now+160,WIND,full));

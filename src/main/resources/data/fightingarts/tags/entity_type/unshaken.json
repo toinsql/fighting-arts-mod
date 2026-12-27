@@ -1,0 +1,152 @@
+{
+  "values": [
+    {
+      "id": "zenith:vesper",
+      "required": false
+    },
+    {
+      "id": "zenith:heliarch",
+      "required": false
+    },
+    {
+      "id": "zenith:orogath",
+      "required": false
+    },
+    {
+      "id": "zenith:maravel",
+      "required": false
+    },
+    {
+      "id": "zenith:ignaroth",
+      "required": false
+    },
+    {
+      "id": "zenith:zephyra",
+      "required": false
+    },
+    {
+      "id": "zenith:sylvaris",
+      "required": false
+    },
+    {
+      "id": "zenith:noctavar",
+      "required": false
+    },
+    {
+      "id": "zenith:kronvael",
+      "required": false
+    },
+    {
+      "id": "zenith:mordrake",
+      "required": false
+    },
+    {
+      "id": "zenith:ismare",
+      "required": false
+    },
+    {
+      "id": "zenith:titan",
+      "required": false
+    },
+    {
+      "id": "tpirateswg:divindade",
+      "required": false
+    },
+    {
+      "id": "sableseas:arraia",
+      "required": false
+    },
+    {
+      "id": "sableseas:baiacu",
+      "required": false
+    },
+    {
+      "id": "sableseas:baleia",
+      "required": false
+    },
+    {
+      "id": "sableseas:barriga",
+      "required": false
+    },
+    {
+      "id": "sableseas:bernardo",
+      "required": false
+    },
+    {
+      "id": "sableseas:boiuna",
+      "required": false
+    },
+    {
+      "id": "sableseas:breu",
+      "required": false
+    },
+    {
+      "id": "sableseas:candeeiro",
+      "required": false
+    },
+    {
+      "id": "sableseas:carranca",
+      "required": false
+    },
+    {
+      "id": "sableseas:cavalo",
+      "required": false
+    },
+    {
+      "id": "sableseas:cipactra",
+      "required": false
+    },
+    {
+      "id": "sableseas:comelua",
+      "required": false
+    },
+    {
+      "id": "sableseas:fantasma",
+      "required": false
+    },
+    {
+      "id": "sableseas:jangada",
+      "required": false
+    },
+    {
+      "id": "sableseas:krakhul",
+      "required": false
+    },
+    {
+      "id": "sableseas:medusa",
+      "required": false
+    },
+    {
+      "id": "sableseas:nautilo",
+      "required": false
+    },
+    {
+      "id": "sableseas:peixelua",
+      "required": false
+    },
+    {
+      "id": "sableseas:raijura",
+      "required": false
+    },
+    {
+      "id": "sableseas:sombra",
+      "required": false
+    },
+    {
+      "id": "sableseas:sorvedouro",
+      "required": false
+    },
+    {
+      "id": "sableseas:tamarutaca",
+      "required": false
+    },
+    {
+      "id": "sableseas:tartaruga",
+      "required": false
+    },
+    {
+      "id": "sableseas:tubarao",
+      "required": false
+    }
+  ]
+}

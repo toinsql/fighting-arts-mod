@@ -56,9 +56,9 @@ public final class HighwoodFlight {
     }
     public static LivingEntity aim(Player p,float partial) {
         Vec3 a=p.getEyePosition(partial),b=a.add(p.getViewVector(partial).scale(MARK_RANGE));
-        return p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.65),
-                e->valid(p,e) && p.hasLineOfSight(e) && e.getBoundingBox().inflate(.38).clip(a,b).isPresent())
-                .stream().min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+        return Bodies.near(p, new AABB(a,b).inflate(.65),
+                e->valid(p,e) && Bodies.sees(p, e) && Bodies.box(e).inflate(.38).clip(a,b).isPresent())
+                .stream().min(Comparator.comparingDouble(e->Bodies.distanceToSqr(p,e))).orElse(null);
     }
     public static Vec3 origin(Player p) {
         return origin(p,1);
@@ -97,20 +97,20 @@ public final class HighwoodFlight {
         }
         private LivingEntity replacement(Player p,boolean phase) {
             Vec3 forward=velocity.normalize();
-            return p.level().getEntitiesOfClass(LivingEntity.class,new AABB(pos,pos).inflate(MARK_RANGE),
-                    e->e!=target && valid(p,e) && e.getBoundingBox().getCenter().distanceToSqr(pos)<=MARK_RANGE*MARK_RANGE
-                            && (phase || clip(p,pos,e.getBoundingBox().getCenter()).getType()==HitResult.Type.MISS))
+            return Bodies.near(p, new AABB(pos,pos).inflate(MARK_RANGE),
+                    e->e!=target && valid(p,e) && Bodies.box(e).getCenter().distanceToSqr(pos)<=MARK_RANGE*MARK_RANGE
+                            && (phase || clip(p,pos,Bodies.box(e).getCenter()).getType()==HitResult.Type.MISS))
                     .stream().min(Comparator.<LivingEntity>comparingDouble(e->{
-                        var d=e.getBoundingBox().getCenter().subtract(pos);
+                        var d=Bodies.box(e).getCenter().subtract(pos);
                         return d.length()+16*(1-forward.dot(d.normalize()));
                     }).thenComparingInt(Entity::getId)).orElse(null);
         }
         Vec3 steer(Player p,boolean phase) {
             if(target==null || straight-->0) return velocity;
-            if(target.level()!=p.level() || target.getBoundingBox().getCenter().distanceToSqr(pos)>MARK_RANGE*MARK_RANGE)
+            if(target.level()!=p.level() || Bodies.box(target).getCenter().distanceToSqr(pos)>MARK_RANGE*MARK_RANGE)
                 target=replacement(p,phase);
             if(target==null || !valid(p,target)) { target=null; return velocity; }
-            Vec3 goal=target.getBoundingBox().getCenter();
+            Vec3 goal=Bodies.box(target).getCenter();
             Vec3 dir=goal.subtract(pos).normalize();
             if(!phase) {
                 var obstacle=clip(p,pos,goal);
@@ -144,10 +144,10 @@ public final class HighwoodFlight {
             boolean wall=hit.getType()!=HitResult.Type.MISS;
             if(wall) end=hit.getLocation();
             Vec3 a=pos,b=end;
-            var mobs=p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.4),e->valid(p,e));
-            mobs.sort(Comparator.comparingDouble(e->e.getBoundingBox().inflate(.22).clip(a,b).orElse(a).distanceToSqr(a)));
+            var mobs=Bodies.near(p, new AABB(a,b).inflate(.4),e->valid(p,e));
+            mobs.sort(Comparator.comparingDouble(e->Bodies.box(e).inflate(.22).clip(a,b).orElse(a).distanceToSqr(a)));
             for(var e:mobs) {
-                var box=e.getBoundingBox().inflate(.22);
+                var box=Bodies.box(e).inflate(.22);
                 Vec3 at=box.contains(a)?a:box.clip(a,b).orElse(null);
                 if(at==null || inside.contains(e.getId())) continue;
                 legs.add(new Leg(pos,at,null,e,false));
@@ -155,7 +155,7 @@ public final class HighwoodFlight {
                 inside.add(e.getId());
                 if(!pierce) { done=true; return legs; }
             }
-            inside.removeIf(id->!(p.level().getEntity(id) instanceof LivingEntity e) || !e.getBoundingBox().inflate(.22).contains(b));
+            inside.removeIf(id->!(p.level().getEntity(id) instanceof LivingEntity e) || !Bodies.box(e).inflate(.22).contains(b));
             boolean bounce=wall && remaining>0;
             legs.add(new Leg(pos,end,wall?hit:null,null,bounce));
             pos=end;
@@ -211,6 +211,11 @@ public final class HighwoodFlight {
                 if(life%2==1 || leg.wall!=null || leg.enemy!=null)
                     trails.computeIfAbsent(p.serverLevel(),l->new ArrayList<>()).add(new Fx(Effect.RAIN,p.getId(),mask,p.level().getGameTime(),7,leg.from,leg.to));
             } else if(mask!=0 || pierce || kind.equals("fan")) fx(p,Effect.VOLLEY,leg.from,leg.to,mask,7);
+            if(leg.enemy==null && Bodies.smash(p,leg.from,leg.to,.22,(float)Math.ceil(arrow.getBaseDamage()*arrow.getDeltaMovement().length()),null) && !pierce) {
+                if(mask!=0) HighwoodEffects.impact(p,leg.to,null,mask,full,arrow.getDeltaMovement());
+                abort();
+                return;
+            }
             if(leg.enemy!=null) {
                 arrow.setPos(leg.to);
                 hit(leg.enemy);
@@ -253,7 +258,7 @@ public final class HighwoodFlight {
         if(weapon!=null) {
             float kb=EnchantmentHelper.modifyKnockback(p.serverLevel(),weapon,e,source,0);
             Vec3 push=arrow.getDeltaMovement().multiply(1,0,1).normalize().scale(kb*.6);
-            if(kb>0) e.push(push.x,.1,push.z);
+            if(kb>0 && !Bodies.unshaken(e)) e.push(push.x,.1,push.z);
             EnchantmentHelper.doPostAttackEffectsWithItemSource(p.serverLevel(),e,source,weapon);
         }
         ((HighwoodArrowAccess)arrow).highwood$effect(e);
@@ -278,13 +283,14 @@ public final class HighwoodFlight {
             route.velocity=route.steer(p,true);
             Vec3 b=a.add(route.velocity);
             if(!loaded(p.level(),b)) break;
-            for(var e:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.6),t->valid(p,t))) {
-                var box=e.getBoundingBox().inflate(.48);
+            for(var e:Bodies.near(p, new AABB(a,b).inflate(.6),t->valid(p,t))) {
+                var box=Bodies.box(e).inflate(.48);
                 if((box.contains(a) || box.clip(a,b).isPresent()) && direct.add(e.getUUID())) {
                     if(route.target==e) route.target=null;
                     HighwoodEffects.hurt(p,e,SUPREME_DAMAGE,"supreme",false);
                 }
             }
+            Bodies.smash(p,a,b,.48,SUPREME_DAMAGE,secondary);
             if(i%3==2) {
                 fx(p,Effect.BURST,segment,b,i-2,24);
                 HighwoodEffects.blastLater(p,b,i/3+3,secondary);

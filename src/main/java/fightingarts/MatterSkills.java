@@ -498,7 +498,7 @@ final class MatterSkills {
                 } else if (hit(player, target, a.total(), a.weapons, true, 1)) {
                     Vec3 direction = target.position().subtract(player.position()).multiply(1, 0, 1).normalize();
                     push(target, direction.scale(1.35).add(0, 1.05, 0));
-                    effect(player, SPARK, target.getBoundingBox().getCenter(), target.position(), 9, .86f);
+                    effect(player, SPARK, Bodies.box(target).getCenter(), target.position(), 9, .86f);
                     a.thrown.add(uuid);
                 }
             }
@@ -508,7 +508,7 @@ final class MatterSkills {
                 if (!(a.level.getEntity(uuid) instanceof LivingEntity living) || !living.isAlive()) return true;
                 Vec3 pos = living.position(), motion = living.getDeltaMovement();
                 if (age < 65 && (motion.y >= 0 || a.level.noCollision(living,
-                        living.getBoundingBox().move(motion.x, motion.y * 2 - .35, motion.z)))) return false;
+                        Bodies.box(living).move(motion.x, motion.y * 2 - .35, motion.z)))) return false;
                 bolt(player, pos, 12);
                 hit(player, living, a.total(), a.weapons, true, 1);
                 return true;
@@ -525,7 +525,7 @@ final class MatterSkills {
         Vec3 back = hand.subtract(forward.scale(2.05)).add(side.scale(.75)).add(0, .30, 0);
         LivingEntity target = a.follow.stream().map(a.level::getEntity).filter(LivingEntity.class::isInstance)
                 .map(LivingEntity.class::cast).filter(t -> CombatTargets.valid(player, t)).findFirst().orElse(null);
-        Vec3 contact = target == null ? hand.add(forward.scale(4)) : target.getBoundingBox().getCenter();
+        Vec3 contact = target == null ? hand.add(forward.scale(4)) : Bodies.box(target).getCenter();
         Vec3 there;
         if (age <= 22) there = hand.lerp(back, (age - 18) / 4.0);
         else if (age <= 26) {
@@ -541,6 +541,7 @@ final class MatterSkills {
             if (!a.bladeHits.add(target.getUUID())) continue;
             if (hit(player, target, damage * (a.matter ? 1.5f : 1), weapon, false, 1)) a.follow.add(target.getUUID());
         }
+        Bodies.smash(player, from, to, .58, damage, a.bladeHits);
     }
 
     private static void throwRight(ServerPlayer player, State s, Action a, int age) {
@@ -550,13 +551,13 @@ final class MatterSkills {
             Vec3 previous = a.right == null || (allCuts && age <= 1) ? origin : a.right;
             LivingEntity locked = a.level.getEntity(a.lockedTarget) instanceof LivingEntity living
                     && CombatTargets.valid(player, living) ? living : null;
-            Vec3 aim = locked == null ? a.aim : locked.getBoundingBox().getCenter().subtract(origin).normalize();
+            Vec3 aim = locked == null ? a.aim : Bodies.box(locked).getCenter().subtract(origin).normalize();
             Vec3 end = origin.add(aim.scale(.8 * age));
             var block = clip(player, previous, end);
             a.right = block.getLocation();
             if (locked != null && segment(player, previous, a.right, .45).contains(locked)) {
                 LivingEntity target = locked;
-                a.right = target.getBoundingBox().getCenter();
+                a.right = Bodies.box(target).getCenter();
                 a.contact = true;
                 if (hit(player, target, a.rightDamage, a.weapons.subList(0, 1), false, 2)) {
                     a.target = target.getUUID();
@@ -584,7 +585,7 @@ final class MatterSkills {
                 Vec3 inward = player.position().subtract(target.position());
                 boolean close = inward.lengthSqr() <= 4 && (!allCuts || a.contactAge > 1);
                 if (close || a.contactAge >= 12 || (!allCuts
-                        && !a.level.noCollision(target, target.getBoundingBox().move(inward.normalize().scale(.65))))) {
+                        && !a.level.noCollision(target, Bodies.box(target).move(inward.normalize().scale(.65))))) {
                     if (allCuts) SantoryuSkills.stunWithMomentum(target, 30);
                     a.target = null;
                 } else {
@@ -595,7 +596,7 @@ final class MatterSkills {
                         motion = alongFloor.normalize().scale(Math.min(.68, alongFloor.length())).add(0, motion.y, 0);
                     }
                     push(target, motion);
-                    a.right = target.getBoundingBox().getCenter();
+                    a.right = Bodies.box(target).getCenter();
                 }
             }
         } else if (a.right != null) a.right = a.right.lerp(bladeHand(player, a.aim, false), .38);
@@ -883,6 +884,7 @@ final class MatterSkills {
             Vec3 finish = clip(player, start, end.add(offset)).getLocation();
             for (LivingEntity target : segment(player, start, finish, wave.depth > 1 ? .52 : .35))
                 if (wave.hit.add(target.getUUID())) hit(player, target, wave.damage, wave.weapons, false, wave.depth > 1 ? 6 : 3);
+            Bodies.smash(player, start, finish, wave.depth > 1 ? .52 : .35, wave.damage, wave.hit);
         }
     }
 
@@ -1004,7 +1006,7 @@ final class MatterSkills {
                 + SantoryuSkills.swordDamage(player, blades.get(1))));
         var target = firstTarget(player, start, aim, 16, .67);
         if (target == null) return;
-        Vec3 end = target.getBoundingBox().getCenter();
+        Vec3 end = Bodies.box(target).getCenter();
         if (!visible(player, start, target)) return;
         if (player.isShiftKeyDown()) {
             s.fires.removeIf(fire -> fire.target.equals(target.getUUID()));
@@ -1094,13 +1096,14 @@ final class MatterSkills {
                                 target.forceAddEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20), player);
                             }
                         }
-                        Vec3 at = target.getBoundingBox().inflate(.25).clip(previous, tip).orElse(tip);
+                        Vec3 at = Bodies.box(target).inflate(.25).clip(previous, tip).orElse(tip);
                         strikeImpact(player, flight, at, age, false);
                         break;
                     }
                     if (strike.hits.add(target.getUUID())) basicHit(player, target, damage, weapons);
                 }
             }
+            if (time <= .66) Bodies.smash(player, previous, tip, .52, damage, strike.hits);
             if (flight.impact == null && wallRecall && contact.getType() == HitResult.Type.BLOCK)
                 strikeImpact(player, flight, tip, age, true);
             flight.position = flight.impact == null ? tip : flight.impact;
@@ -1129,7 +1132,7 @@ final class MatterSkills {
                     || !CombatTargets.valid(player, target)) return true;
             if (age > 0 && age % 20 == 0) {
                 hit(player, target, 5, List.of(), true, 6);
-                effect(player, FIRE, target.position(), target.getBoundingBox().getCenter(), 20, 1);
+                effect(player, FIRE, target.position(), Bodies.box(target).getCenter(), 20, 1);
             }
             return age == 100;
         });
@@ -1419,16 +1422,15 @@ final class MatterSkills {
     }
 
     private static List<LivingEntity> nearby(ServerPlayer player, Vec3 point, double radius, double height) {
-        return player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                new AABB(point, point).inflate(radius, height, radius),
+        return Bodies.near(player, new AABB(point, point).inflate(radius, height, radius),
                 target -> CombatTargets.valid(player, target)
-                        && target.position().subtract(point).horizontalDistanceSqr() <= radius * radius);
+                        && Bodies.feet(target).subtract(point).horizontalDistanceSqr() <= radius * radius);
     }
 
     private static List<LivingEntity> segment(ServerPlayer player, Vec3 from, Vec3 to, double radius) {
-        var result = player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(radius),
+        var result = Bodies.near(player, new AABB(from, to).inflate(radius),
                 target -> {
-                    AABB box = target.getBoundingBox().inflate(radius);
+                    AABB box = Bodies.box(target).inflate(radius);
                     return CombatTargets.valid(player, target) && (box.contains(from) || box.clip(from, to).isPresent())
                             && visible(player, from, target);
                 });
@@ -1441,7 +1443,7 @@ final class MatterSkills {
     }
 
     private static boolean visible(ServerPlayer player, Vec3 start, LivingEntity target) {
-        return clip(player, start, target.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS;
+        return clip(player, start, Bodies.box(target).getCenter()).getType() == HitResult.Type.MISS;
     }
 
     private static BlockHitResult clip(ServerPlayer player, Vec3 start, Vec3 end) {
@@ -1470,6 +1472,7 @@ final class MatterSkills {
     }
 
     private static void push(LivingEntity target, Vec3 movement) {
+        if (Bodies.unshaken(target)) return;
         target.setDeltaMovement(movement);
         target.hurtMarked = true;
     }

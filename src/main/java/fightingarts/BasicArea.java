@@ -66,12 +66,12 @@ final class BasicArea {
      */
     static List<LivingEntity> reached(ServerPlayer player, Blow blow, double progress, Set<UUID> done) {
         double near = blow.reach + 2;
-        return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(near), target ->
+        return Bodies.near(player, player.getBoundingBox().inflate(near), target ->
                 CombatTargets.valid(player, target) && !done.contains(target.getUUID()) && !target.isPassengerOfSameVehicle(player)
-                        && (aimed(player, target, blow.reach) || !spared(player, target) && covers(player, target, blow, progress))
+                        && (aimed(player, target, blow.reach) || !spared(player, target) && covers(player, Bodies.box(target), blow, progress))
                         && open(player, target)).stream()
                 .sorted(Comparator.comparing((LivingEntity target) -> !aimed(player, target, blow.reach))
-                        .thenComparingDouble(player::distanceToSqr)).toList();
+                        .thenComparingDouble(target -> Bodies.distanceToSqr(player, target))).toList();
     }
 
     /**
@@ -91,13 +91,15 @@ final class BasicArea {
     }
 
     static boolean aimed(ServerPlayer player, LivingEntity target, double reach) {
+        return aimed(player, Bodies.box(target).inflate(target.getPickRadius() + .1), reach);
+    }
+
+    private static boolean aimed(ServerPlayer player, AABB box, double reach) {
         Vec3 eye = player.getEyePosition();
-        AABB box = target.getBoundingBox().inflate(target.getPickRadius() + .1);
         return box.contains(eye) || box.clip(eye, eye.add(player.getLookAngle().scale(reach))).isPresent();
     }
 
-    private static boolean covers(ServerPlayer player, LivingEntity target, Blow blow, double progress) {
-        AABB box = target.getBoundingBox();
+    private static boolean covers(ServerPlayer player, AABB box, Blow blow, double progress) {
         Vec3 feet = player.position();
         double eye = player.getEyeY();
         double dx = Math.clamp(feet.x, box.minX, box.maxX) - feet.x, dz = Math.clamp(feet.z, box.minZ, box.maxZ) - feet.z;
@@ -123,6 +125,12 @@ final class BasicArea {
         return blow.passed(least, most, progress);
     }
 
+    /** The same blow breaks the crystals and orbs of a boss fight. */
+    static boolean smash(ServerPlayer player, Blow blow, double progress, float damage, Set<UUID> done) {
+        return Bodies.smash(player, player.getBoundingBox().inflate(blow.reach + 2),
+                box -> aimed(player, box, blow.reach) || covers(player, box, blow, progress), damage, done);
+    }
+
     /** Yaw of a direction. It grows to the right of the player. */
     private static double angle(double x, double z) {
         return Math.toDegrees(Math.atan2(-x, z));
@@ -130,7 +138,7 @@ final class BasicArea {
 
     /** Only blocks with a body stop a blow, so grass, bushes and crops let it through. */
     private static boolean open(ServerPlayer player, LivingEntity target) {
-        AABB box = target.getBoundingBox();
+        AABB box = Bodies.box(target);
         Vec3 eye = player.getEyePosition(), center = box.getCenter();
         return clear(player, eye, center) || clear(player, eye, new Vec3(center.x, box.maxY - .1, center.z));
     }

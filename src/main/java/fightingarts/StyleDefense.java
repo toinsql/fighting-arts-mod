@@ -106,7 +106,7 @@ public final class StyleDefense {
         CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
                 ? hitter : null, towardAttack, event.getAmount(), parry);
         if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
-            DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
+            if (!Bodies.unshaken(attacker)) DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
             attacker.stopUsingItem();

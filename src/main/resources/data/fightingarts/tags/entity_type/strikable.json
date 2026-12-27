@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "zenith:prop",
+      "required": false
+    },
+    {
+      "id": "zenith:bolt",
+      "required": false
+    },
+    {
+      "id": "tpirateswg:selo_da_divindade",
+      "required": false
+    }
+  ]
+}

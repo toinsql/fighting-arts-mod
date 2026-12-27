@@ -420,6 +420,7 @@ public final class EsgrimaSkills {
             done.add(e.getUUID());
             if (hit(p, e, damage, "basic")) note(p, e, 1);
         }
+        BasicArea.smash(p, blow, progress, (float) damage, done);
     }
 
     // ---------------------------------------------------------------- notes: cuts that wait for the click
@@ -440,7 +441,7 @@ public final class EsgrimaSkills {
             var e = entry.getKey();
             if (!valid(p, e) || entry.getValue().until < now || p.distanceToSqr(e) > 32 * 32) return true;
             int count = entry.getValue().count;
-            fx(p, Effect.SLIT, e, 12, e.getBoundingBox().getCenter(), new Vec3(count, 0, 0));
+            fx(p, Effect.SLIT, e, 12, Bodies.box(e).getCenter(), new Vec3(count, 0, 0));
             hit(p, e, power * NOTE_POWER * count * force, "notes");
             return true;
         });
@@ -455,6 +456,7 @@ public final class EsgrimaSkills {
         sound(p, p.position(), SoundEvents.WIND_CHARGE_BURST.value(), 1.1f, awake ? .7f : .95f);
         sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .28f, 1.9f);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
+        Bodies.smash(p, from, to, radius, (float) (power * PIERCE_POWER[awake ? 1 : 0]), null);
         for (var e : line(p, from, to, radius)) {
             if (!hit(p, e, power * PIERCE_POWER[awake ? 1 : 0], "pierce")) continue;
             note(p, e, 1);
@@ -522,7 +524,7 @@ public final class EsgrimaSkills {
                 sound(p, from, SoundEvents.TRIDENT_THUNDER.value(), .45f, 1.5f - n * .2f);
                 sound(p, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, .55f);
                 for (var e : around(p, from, REQUIEM_REACH)) {
-                    Vec3 to = e.position().subtract(from).multiply(1, 0, 1);
+                    Vec3 to = Bodies.feet(e).subtract(from).multiply(1, 0, 1);
                     // Half a circle ahead, and whoever stands at the feet.
                     if (to.length() > 1.6 && to.normalize().dot(way) < -.05) continue;
                     if (!hit(p, e, power * REQUIEM_POWER[n], "requiem")) continue;
@@ -612,7 +614,7 @@ public final class EsgrimaSkills {
         for (var entry : Map.copyOf(chosen).entrySet()) {
             var e = entry.getKey();
             if (!valid(p, e) || p.distanceToSqr(e) > 80 * 80) continue;
-            fx(p, Effect.SLIT, e, 18, e.getBoundingBox().getCenter(), new Vec3(6, 0, 0));
+            fx(p, Effect.SLIT, e, 18, Bodies.box(e).getCenter(), new Vec3(6, 0, 0));
             if (!hit(p, e, power * hushPower(entry.getValue()), "hush")) continue;
             int ticks = 160;
             stun(p, e, 20, true);
@@ -665,7 +667,7 @@ public final class EsgrimaSkills {
             }
             if (first != null) {
                 done.add(first.getUUID());
-                stop = first.getBoundingBox().getCenter();
+                stop = Bodies.box(first).getCenter();
                 if (hit(p, first, power(p) * THROW_POWER[awake ? 1 : 0], "throw")) {
                     note(p, first, 1);
                     stun(p, first, awake ? 34 : 28, false);
@@ -729,21 +731,22 @@ public final class EsgrimaSkills {
             BlockHitResult wall = clip(p, wave.at, next);
             Vec3 stop = wall.getLocation(), middle = wave.at.lerp(stop, .5), d = wave.step.normalize();
             double deep = wave.at.distanceTo(stop) / 2 + .9;
-            for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(wave.at, stop).inflate(wave.half + 1), e -> valid(p, e) && !BasicArea.spared(p, e) && !wave.hit.contains(e.getUUID()))) {
-                Vec3 to = e.getBoundingBox().getCenter().subtract(middle);
-                double wide = e.getBbWidth() / 2;
-                if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > wave.half + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + e.getBbHeight() / 2
-                        || clip(p, wave.at, e.getBoundingBox().getCenter()).getType() != HitResult.Type.MISS) continue;
+            for (var e : Bodies.near(p, new AABB(wave.at, stop).inflate(wave.half + 1), e -> valid(p, e) && !BasicArea.spared(p, e) && !wave.hit.contains(e.getUUID()))) {
+                Vec3 to = Bodies.box(e).getCenter().subtract(middle);
+                double wide = Bodies.box(e).getXsize() / 2;
+                if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > wave.half + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + Bodies.box(e).getYsize() / 2
+                        || clip(p, wave.at, Bodies.box(e).getCenter()).getType() != HitResult.Type.MISS) continue;
                 wave.hit.add(e.getUUID());
                 Vec3 before = e.getDeltaMovement();
                 if (!hit(p, e, power(p) * CUT_POWER[wave.cold ? 1 : 0], "cut")) continue;
                 note(p, e, 1);
                 // The three cold ones hold their prey where the giant can still reach it.
-                if (wave.cold) e.setDeltaMovement(before.multiply(.3, 1, .3));
+                if (wave.cold && !Bodies.unshaken(e)) e.setDeltaMovement(before.multiply(.3, 1, .3));
                 shove(e, d.multiply(1, 0, 1).normalize().scale(wave.cold ? .06 : .30).add(0, wave.cold ? .06 : .20, 0));
                 if (!wave.cold) stun(p, e, 10, true);
                 if (wave.cold) freeze(e, 60);
             }
+            Bodies.smash(p, wave.at, stop, wave.half * .6, (float) (power(p) * CUT_POWER[wave.cold ? 1 : 0]), wave.hit);
             wave.at = stop;
             return --wave.life <= 0 || wall.getType() != HitResult.Type.MISS;
         });
@@ -808,17 +811,17 @@ public final class EsgrimaSkills {
     }
 
     private static List<LivingEntity> line(ServerPlayer p, Vec3 from, Vec3 to, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(radius), e -> {
+        return Bodies.near(p, new AABB(from, to).inflate(radius), e -> {
             if (!valid(p, e) || BasicArea.spared(p, e)) return false;
-            AABB box = e.getBoundingBox().inflate(radius);
-            return (box.contains(from) || box.clip(from, to).isPresent()) && clip(p, from, e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS;
+            AABB box = Bodies.box(e).inflate(radius);
+            return (box.contains(from) || box.clip(from, to).isPresent()) && clip(p, from, Bodies.box(e).getCenter()).getType() == HitResult.Type.MISS;
         });
     }
 
     private static List<LivingEntity> around(ServerPlayer p, Vec3 center, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius, 3, radius), e -> valid(p, e) && !BasicArea.spared(p, e)
-                && e.position().subtract(center).horizontalDistance() <= radius + e.getBbWidth() / 2
-                && clip(p, center.add(0, 1, 0), e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS);
+        return Bodies.near(p, new AABB(center, center).inflate(radius, 3, radius), e -> valid(p, e) && !BasicArea.spared(p, e)
+                && Bodies.feet(e).subtract(center).horizontalDistance() <= radius + Bodies.box(e).getXsize() / 2
+                && clip(p, center.add(0, 1, 0), Bodies.box(e).getCenter()).getType() == HitResult.Type.MISS);
     }
 
     private static void propel(ServerPlayer p, Vec3 velocity) {
@@ -856,7 +859,7 @@ public final class EsgrimaSkills {
 
     private static void shove(LivingEntity e, Vec3 push) {
         double hold = 1 - Math.clamp(e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-        if (hold <= 0) return;
+        if (hold <= 0 || Bodies.unshaken(e)) return;
         e.push(push.x * hold, push.y * hold, push.z * hold);
         e.hurtMarked = true;
     }

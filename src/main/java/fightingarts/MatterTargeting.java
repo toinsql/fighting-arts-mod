@@ -24,9 +24,8 @@ public final class MatterTargeting {
         Vec3 to = wall(player, from, from.add(direction.scale(range))).getLocation();
         double distance = from.distanceToSqr(to);
         LivingEntity selected = null;
-        for (LivingEntity candidate : player.level().getEntitiesOfClass(LivingEntity.class,
-                new AABB(from, to).inflate(margin), entity -> valid(player, entity))) {
-            AABB box = candidate.getBoundingBox().inflate(margin);
+        for (LivingEntity candidate : Bodies.near(player, new AABB(from, to).inflate(margin), entity -> valid(player, entity))) {
+            AABB box = Bodies.box(candidate).inflate(margin);
             var crossing = box.contains(from) ? from : box.clip(from, to).orElse(null);
             if (crossing == null) continue;
             double crossed = from.distanceToSqr(crossing);

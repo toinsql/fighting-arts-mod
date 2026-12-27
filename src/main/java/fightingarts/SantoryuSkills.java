@@ -178,6 +178,7 @@ public final class SantoryuSkills {
     }
 
     private static void applyStun(LivingEntity entity, int ticks, Vec3 anchor) {
+        if (Bodies.unshaken(entity)) return;
         entity.stopUsingItem();
         long until = entity.level().getGameTime() + ticks;
         Stun existing = stuns(entity).get(entity);
@@ -289,7 +290,7 @@ public final class SantoryuSkills {
     public static boolean leapStrike(ServerPlayer player, Entity target) {
         Combat c=combat(player);
         return c.skill == 4 && !player.onGround() && !stunned(player)
-                && (target == null || target instanceof LivingEntity living && CombatTargets.valid(player, living));
+                && (target == null || Bodies.strikable(target) || Bodies.living(target) != null && CombatTargets.valid(player, Bodies.living(target)));
     }
     public static void interruptLeap(ServerPlayer player) {
         Combat c=combat(player);c.skill=0;sync(player,c);
@@ -443,16 +444,17 @@ public final class SantoryuSkills {
         return switch(skill){case 1->(right+left+mouth)*1.35;case 2->left+right*.5;case 3->(right+left+mouth)*1.5;case 7->(right+left+mouth)*3.5;default->0;};
     }
     private static boolean visible(ServerPlayer p,Vec3 start,LivingEntity target) {
-        return p.level().clip(new ClipContext(start,target.getBoundingBox().getCenter(),
+        return p.level().clip(new ClipContext(start,Bodies.box(target).getCenter(),
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS;
     }
     private static void strike(ServerPlayer p,Combat c,Vec3 start,Vec3 end,double radius,float damage,boolean fire) {
         AABB area=new AABB(start,end).inflate(radius);
-        for(var target:p.level().getEntitiesOfClass(LivingEntity.class,area,t->CombatTargets.valid(p,t)&&!c.hit.contains(t.getUUID()))) {
-            AABB expanded=target.getBoundingBox().inflate(radius*.5);
+        if(!fire)Bodies.smash(p,start,end,radius,damage,c.hit);
+        for(var target:Bodies.near(p, area,t->CombatTargets.valid(p,t)&&!c.hit.contains(t.getUUID()))) {
+            AABB expanded=Bodies.box(target).inflate(radius*.5);
             if(!expanded.contains(start) && expanded.clip(start,end).isEmpty())continue;
             Vec3 nearest=start.add(end.subtract(start).scale(Math.clamp(
-                    target.position().subtract(start).dot(end.subtract(start))/Math.max(.001,start.distanceToSqr(end)),0,1)));
+                    Bodies.feet(target).subtract(start).dot(end.subtract(start))/Math.max(.001,start.distanceToSqr(end)),0,1)));
             if(!visible(p,nearest,target))continue;
             c.hit.add(target.getUUID());
             float healthBefore = StyleWeaponEffects.healthWithAbsorption(target);
@@ -502,9 +504,8 @@ public final class SantoryuSkills {
         List<UUID> marked = new ArrayList<>();
         Vec3 aimEnd=eye.add(player.getLookAngle().scale(radius));
         boolean struckAimedTarget=false;
-        for (var target : player.level().getEntitiesOfClass(LivingEntity.class,
-                new AABB(eye, eye).inflate(radius, radius + 1.25, radius), target -> CombatTargets.valid(player, target))) {
-            AABB box = target.getBoundingBox();
+        for (var target : Bodies.near(player, new AABB(eye, eye).inflate(radius, radius + 1.25, radius), target -> CombatTargets.valid(player, target))) {
+            AABB box = Bodies.box(target);
             if (!insideMoonSlash(eye, direction, reach, box) || !visible(player, eye, target)
                     || !hurtWithSkill(player, combat, target, damage, false, combat.skillWeapons.subList(0, 2), 2)) continue;
             marked.add(target.getUUID());
@@ -517,6 +518,7 @@ public final class SantoryuSkills {
             effect(player, 2, center, incoming, target.getId());
         }
 
+        Bodies.smash(player, new AABB(eye, eye).inflate(radius, radius + 1.25, radius), box -> insideMoonSlash(eye, direction, reach, box), damage, null);
         Vec3 end = eye.add(direction.scale(radius));
         if (combat.awakened) {
             float damageLater = (float)(swordDamage(player,weapons.get(1))*1.5*1.25);
@@ -531,7 +533,10 @@ public final class SantoryuSkills {
     public static void normalSweep(ServerPlayer p,int combo,Entity primary) {
         Combat c=combat(p);
         c.swing=p.level().getGameTime();c.combo=combo;c.swingYaw=p.getYRot();c.swingHits.clear();
-        if(primary!=null)c.swingHits.add(primary.getUUID());
+        if(primary!=null) {
+            LivingEntity body=Bodies.living(primary);
+            c.swingHits.add((body==null?primary:body).getUUID());
+        }
     }
     private static void sweepTick(ServerPlayer p,Combat c,long now) {
         long age=now-c.swing;
@@ -543,6 +548,7 @@ public final class SantoryuSkills {
         List<ItemStack> weapons = c.combo == 3 ? swords.subList(0, 2) : List.of(swords.get(c.combo - 1));
         if (age <= 3) for (var target : BasicArea.reached(p, BasicArea.Blow.sword(c.combo), age / 3.0, c.swingHits))
             sweepHit(p, c, target, dmg, weapons);
+        if (age <= 3) BasicArea.smash(p, BasicArea.Blow.sword(c.combo), age / 3.0, dmg, c.swingHits);
         // The blade itself also counts, wherever the pose takes it.
         int first=c.combo==2?1:0,last=c.combo==1?0:1;
         for(int hand=first;hand<=last;hand++){
@@ -551,9 +557,9 @@ public final class SantoryuSkills {
                 Vec3[] next=SwordSweepGeometry.blade(p,c.combo,hand,(age-1+step/6.0)/20,1);
                 for(int point=0;point<=4;point++){
                     Vec3 a=previous[0].lerp(previous[1],point/4.0),b=next[0].lerp(next[1],point/4.0);
-                    for(var target:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.2),
+                    for(var target:Bodies.near(p, new AABB(a,b).inflate(.2),
                             entity->CombatTargets.valid(p,entity)&&!BasicArea.spared(p,entity)&&!c.swingHits.contains(entity.getUUID()))) {
-                        var box=target.getBoundingBox().inflate(.18);
+                        var box=Bodies.box(target).inflate(.18);
                         if(!box.contains(a)&&box.clip(a,b).isEmpty() || !visible(p,p.getEyePosition(),target))continue;
                         sweepHit(p, c, target, dmg, weapons);
                     }
@@ -865,7 +871,7 @@ public final class SantoryuSkills {
         var strikeSource=p.damageSources().playerAttack(p);
         float playerHealth=p.getHealth()+p.getAbsorptionAmount();
         Set<Integer> seen=new HashSet<>();
-        for(var mob:p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(SIGHT_RANGE),
+        for(var mob:Bodies.near(p, p.getBoundingBox().inflate(SIGHT_RANGE),
                 e->e!=p && e.isAlive() && !e.isSpectator())){
             if(!sightReveals(p,mob))continue;
             DamageReadout threat=maximumThreat(p,mob);
@@ -1040,13 +1046,13 @@ public final class SantoryuSkills {
         if(age%3==0)effect(p,RUSH,p.position(),look,p.getId());
         var swords=StyleService.findSwords(p);
         if(swords.size()!=3){endRush(p,c,now);return;}
-        for(var target:p.level().getEntitiesOfClass(LivingEntity.class,new AABB(previous,c.anchor).inflate(1.15,1.5,1.15),
+        for(var target:Bodies.near(p, new AABB(previous,c.anchor).inflate(1.15,1.5,1.15),
                 t->CombatTargets.valid(p,t) && c.rushHitReady.getOrDefault(t.getUUID(),0L)<=now)){
             if(!visible(p,p.getEyePosition(),target))continue;
             c.rushHitReady.put(target.getUUID(),now+RUSH_REPEAT_TICKS);
             int hand=c.rushCombo++%2;
             StyleService.rushSwing(p,hand+1);
-            if(hurtWithSkill(p,c,target,(float)(swordDamage(p,swords.get(hand))*1.5),false,List.of(swords.get(hand)),5)){
+            if(hurtWithSkill(p,c,target,(float)(swordDamage(p,swords.get(hand))*1.5),false,List.of(swords.get(hand)),5) && !Bodies.unshaken(target)){
                 // Distribute seven horizontal blocks over a short ease-out. Gravity and block collision stay vanilla.
                 c.rushPushes.put(target.getUUID(),new RushPush(target.position(),look,now));
             }
@@ -1124,10 +1130,11 @@ public final class SantoryuSkills {
         combat.dragonHead = end;
         effect(player, DRAGON_STEP, previous, end, player.getId());
         AABB sweep=new AABB(from,end).inflate(DRAGON_HEAD_WIDTH,DRAGON_HEAD_HEIGHT,DRAGON_HEAD_WIDTH);
+        Bodies.smash(player,from,end,DRAGON_HEAD_WIDTH,combat.dragonDamage,combat.dragonHits);
         var contacts=new ArrayList<DragonContact>();
-        for(var target:level.getEntitiesOfClass(LivingEntity.class,sweep,e->CombatTargets.valid(player,e)
+        for(var target:Bodies.near(player, sweep,e->CombatTargets.valid(player,e)
                 && !combat.dragonHits.contains(e.getUUID()))){
-            var body=target.getBoundingBox();
+            var body=Bodies.box(target);
             var expanded=body.inflate(DRAGON_HEAD_WIDTH,DRAGON_HEAD_HEIGHT,DRAGON_HEAD_WIDTH);
             var contact=expanded.contains(from)?Optional.of(from):expanded.clip(from,end);
             if(contact.isEmpty())continue;
@@ -1178,8 +1185,7 @@ public final class SantoryuSkills {
     private static void pullWind(ServerPlayer p, int age) {
         Vec3 front = Vec3.directionFromRotation(0,p.getYRot());
         if (age == 13) effect(p, WIND, p.position(), front, p.getId());
-        for (var target : p.level().getEntitiesOfClass(LivingEntity.class,
-                p.getBoundingBox().expandTowards(front.scale(10)).inflate(4,2,4), t -> CombatTargets.valid(p,t))) {
+        for (var target : Bodies.near(p, p.getBoundingBox().expandTowards(front.scale(10)).inflate(4,2,4), t -> CombatTargets.valid(p,t) && !Bodies.unshaken(t))) {
             Vec3 offset = target.position().subtract(p.position());
             double along = offset.dot(front);
             if (along < 0 || along > 10 || offset.subtract(front.scale(along)).lengthSqr() > 16
@@ -1205,7 +1211,7 @@ public final class SantoryuSkills {
             if (!(level.getEntity(entry.getKey()) instanceof LivingEntity target) || !CombatTargets.valid(p,target)) return true;
             long age = now-entry.getValue();
             if (age == 8 || age == 18 || age == 28) {
-                Vec3 hit = target.getBoundingBox().getCenter();
+                Vec3 hit = Bodies.box(target).getCenter();
                 effect(p, BOLT, hit.add(0,target.getBbHeight()*.5+3,0), hit, target.getId());
                 hurtWithSkill(p,c,target,5,true,List.of(),3);
             }
@@ -1227,12 +1233,14 @@ public final class SantoryuSkills {
         var contact = level.clip(new ClipContext(from,next,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
         boolean impact = contact.getType() == HitResult.Type.BLOCK;
         Vec3 to = impact ? contact.getLocation() : next;
-        for (var target : level.getEntitiesOfClass(LivingEntity.class,new AABB(from,to).inflate(1.15),
+        for (var target : Bodies.near(player, new AABB(from,to).inflate(1.15),
                 entity -> CombatTargets.valid(player,entity) && !wave.hits.contains(entity.getUUID()))) {
             if (!visible(player,from,target)) continue;
             wave.hits.add(target.getUUID());
             hurtWithSkill(player,combat,target,wave.damage,false,wave.weapons,1);
         }
+
+        Bodies.smash(player,from,to,1.15,wave.damage,wave.hits);
 
         // Send to observers along the path, including players too far away to track the caster.
         PacketDistributor.sendToPlayersNear(level,null,from.x,from.y,from.z,64,

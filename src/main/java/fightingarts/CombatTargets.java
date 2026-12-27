@@ -15,7 +15,9 @@ final class CombatTargets {
     }
 
     static boolean direct(ServerPlayer attacker, Entity target) {
-        return target instanceof LivingEntity living && valid(attacker, living)
-                && attacker.canInteractWithEntity(living.getBoundingBox(), 1.0) && attacker.hasLineOfSight(living);
+        if (Bodies.strikable(target)) return attacker.canInteractWithEntity(target.getBoundingBox(), 1.0);
+        LivingEntity living = Bodies.living(target);
+        return living != null && valid(attacker, living)
+                && attacker.canInteractWithEntity(Bodies.box(living), 1.0) && Bodies.sees(attacker, living);
     }
 }

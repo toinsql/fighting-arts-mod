@@ -63,7 +63,7 @@ public final class StyleWeaponEffects {
                                   boolean basic, boolean ambient) {
         float amount = healthBefore - healthWithAbsorption(target);
         if (amount > 0) {
-            StyleNetwork.sendDamageNumber(player, target.getBoundingBox().getCenter(), amount);
+            StyleNetwork.sendDamageNumber(player, Bodies.box(target).getCenter(), amount);
             CombatFeedback.damage(player, target, source, amount, basic, ambient);
         }
     }
@@ -77,7 +77,7 @@ public final class StyleWeaponEffects {
         float healthBefore = healthWithAbsorption(target);
         DamageSource source = weapons.isEmpty() ? original : source(original, weapons);
         ServerLevel level = player.serverLevel();
-        if (!target.hurt(source, damage(level, weapons, target, source, base))) return false;
+        if (!Bodies.hurt(target, source, damage(level, weapons, target, source, base))) return false;
         showDamage(player, target, source, healthBefore, basic, ambient);
         if (weapons.isEmpty()) return true;
         if (!source.is(DamageTypeTags.NO_KNOCKBACK)) {

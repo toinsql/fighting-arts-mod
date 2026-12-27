@@ -72,7 +72,7 @@ public final class CombatSlide {
     }
 
     private static boolean movable(LivingEntity entity) {
-        return entity.isAlive() && !entity.isPassenger() && !entity.isInWater() && !entity.isInLava() && !entity.noPhysics
+        return entity.isAlive() && !Bodies.unshaken(entity) && !entity.isPassenger() && !entity.isInWater() && !entity.isInLava() && !entity.noPhysics
                 && !SantoryuSkills.stunned(entity) && !(entity instanceof ServerPlayer player
                 && (player.isSpectator() || player.getAbilities().flying || player.isFallFlying() || CombatDash.moving(player)));
     }

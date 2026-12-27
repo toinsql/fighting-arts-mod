@@ -65,7 +65,7 @@ final class MatterDomain {
     }
 
     static boolean canOpen(ServerPlayer caster, LivingEntity target) {
-        return target != null && target.isAlive() && !target.isPassenger() && !target.isVehicle()
+        return target != null && target.isAlive() && !Bodies.unshaken(target) && !target.isPassenger() && !target.isVehicle()
                 && !restricted(target) && !restricted(caster) && !isArena(caster.level())
                 && caster.serverLevel().getServer().getLevel(ARENA) != null
                 && (!(target instanceof ServerPlayer player) || caster.canHarmPlayer(player));

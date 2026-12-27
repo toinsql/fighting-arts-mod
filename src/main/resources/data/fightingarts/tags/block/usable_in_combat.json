@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "zenith:shrine",
+      "required": false
+    },
+    {
+      "id": "zenith:sun_mirror",
+      "required": false
+    },
+    {
+      "id": "zenith:wind_chime",
+      "required": false
+    },
+    {
+      "id": "zenith:drowned_bell",
+      "required": false
+    },
+    {
+      "id": "zenith:harpoon",
+      "required": false
+    },
+    {
+      "id": "zenith:x_mark",
+      "required": false
+    }
+  ]
+}

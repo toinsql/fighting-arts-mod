@@ -59,7 +59,7 @@ public final class CombatFeedback {
                                float healthBefore) {
         if (target == player || !kind.confirmedFrame() || (kind != Kind.ANGEL_HIT && !(target instanceof ServerPlayer))
                 || healthBefore <= StyleWeaponEffects.healthWithAbsorption(target)) return;
-        var contact = hitGeometry(target.getBoundingBox(), origin, direction);
+        var contact = hitGeometry(Bodies.box(target), origin, direction);
         emit(player, target, kind, contact.point, contact.direction, 0);
     }
 
@@ -77,7 +77,7 @@ public final class CombatFeedback {
         Vec3 sourcePoint = source.sourcePositionRaw();
         Vec3 origin = sourcePoint == null ? player.getEyePosition() : sourcePoint;
         Vec3 aim = sourcePoint == null ? player.getLookAngle() : Vec3.ZERO;
-        var contact = hitGeometry(target.getBoundingBox(), origin, aim);
+        var contact = hitGeometry(Bodies.box(target), origin, aim);
         emit(player, target, kind, contact.point, contact.direction, amount,
                 basic ? style.comboStart() : player.level().getGameTime(), periodic ? null : contact.volume);
     }

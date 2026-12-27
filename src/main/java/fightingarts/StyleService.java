@@ -190,7 +190,7 @@ public final class StyleService {
 
     static void requestBufferedBasic(ServerPlayer player, int targetId) {
         if (!canAct(player, StyleId.SANTORYU) || StyleDefense.guarding(player) || StyleDefense.disarmed(player)) return;
-        Entity target = targetId < 0 ? null : player.serverLevel().getEntity(targetId);
+        Entity target = targetId < 0 ? null : player.serverLevel().getEntityOrPart(targetId);
         if (targetId >= 0 && !CombatTargets.direct(player, target)) return;
         CombatBuffer.offer(player, StyleId.SANTORYU, target, basicReadyAt(player, StyleId.SANTORYU, player.level().getGameTime()));
     }
@@ -399,7 +399,7 @@ public final class StyleService {
         DashSweep dash = new DashSweep(level, forward, player.position(), hitDamage * FALLING_DASH_DAMAGE_RATIO,
                 FALLING_DASH_SPEED);
         // The primary target took the full sword hit and is excluded from every dash segment.
-        dash.hit.add(primaryTarget);
+        dash.hit.add(Bodies.living(primaryTarget) == null ? primaryTarget : Bodies.living(primaryTarget));
         state.dashSweep = dash;
         applyDashImpulse(player, dash);
         damageDashPath(player, state, dash, box, allowed);
@@ -452,14 +452,14 @@ public final class StyleService {
         Vec3 end = start.add(movement);
 
         var source = player.damageSources().playerAttack(player);
-        for (Mob mob : dash.level.getEntitiesOfClass(Mob.class, sweepBox.expandTowards(movement),
-                target -> !dash.hit.contains(target) && target.isAlive() && target.isAttackable())) {
+        for (var mob : Bodies.near(player, sweepBox.expandTowards(movement),
+                target -> target instanceof Mob && !dash.hit.contains(target) && target.isAlive() && target.isAttackable())) {
             // Expand each target by the dash hitbox so the ray tests the swept volume, even diagonally.
-            var targetBox = mob.getBoundingBox().inflate(
+            var targetBox = Bodies.box(mob).inflate(
                     sweepBox.getXsize() / 2, sweepBox.getYsize() / 2, sweepBox.getZsize() / 2);
             if (!targetBox.contains(start) && !targetBox.contains(end) && targetBox.clip(start, end).isEmpty()) continue;
 
-            Vec3 center = mob.getBoundingBox().getCenter();
+            Vec3 center = Bodies.box(mob).getCenter();
             double alongDash = Math.clamp(center.subtract(start).dot(movement) / movement.lengthSqr(), 0, 1);
             Vec3 nearest = start.add(movement.scale(alongDash));
             if (dash.level.clip(new ClipContext(nearest, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
@@ -888,14 +888,14 @@ public final class StyleService {
     private static void awakeningWave(ServerPlayer player, MutableState state, long age) {
         double radius = AWAKEN_RADIUS * Math.clamp(age / 16.0, 0, 1);
         AABB area = new AABB(state.anchor, state.anchor).inflate(radius, 4, radius);
-        for (var target : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, area,
+        for (var target : Bodies.near(player, area,
                 e -> e != player && e.isAlive() && !e.isSpectator() && !player.isAlliedTo(e))) {
-            double distance = target.position().distanceTo(state.anchor);
+            double distance = Bodies.feet(target).distanceTo(state.anchor);
             if (state.style == StyleId.HIGHWOOD && !Highwood.valid(player, target)) continue;
             if (distance > radius || state.awakeningHit.contains(target.getUUID())
                     || target instanceof Player other && !player.canHarmPlayer(other)) continue;
             state.awakeningHit.add(target.getUUID());
-            if (StyleWeaponEffects.hurt(player, target, StyleDeathMessage.source(player.damageSources().playerAttack(player), state.style.id() + "_awakening"), awakeningDamage(distance), List.of())) {
+            if (StyleWeaponEffects.hurt(player, target, StyleDeathMessage.source(player.damageSources().playerAttack(player), state.style.id() + "_awakening"), awakeningDamage(distance), List.of()) && !Bodies.unshaken(target)) {
                 Vec3 push = target.position().subtract(state.anchor).multiply(1, 0, 1).normalize();
                 target.push(push.x * .35, .12, push.z * .35);
             }

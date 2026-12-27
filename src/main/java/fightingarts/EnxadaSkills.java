@@ -348,7 +348,12 @@ public final class EnxadaSkills {
             sound(player, SoundEvents.PLAYER_ATTACK_STRONG);
             blood(player, target, false, 1, 14);
             BLEEDING.put(target, new Bleed(player, player.level().getGameTime(), 2, false));
-            if (action.awakened && target.isAlive() && !restrained(target)) {
+            if (action.awakened && target.isAlive() && Bodies.unshaken(target)) {
+                // It cannot be swung around, so the wound of the throw opens at once.
+                var wound = new Bleed(player, player.level().getGameTime(), 3, false);
+                BLEEDING.put(target, wound);
+            }
+            if (action.awakened && target.isAlive() && !restrained(target) && !Bodies.unshaken(target)) {
                 action.id = GRAB;
                 action.start = player.level().getGameTime();
                 action.anchor = player.position();
@@ -391,7 +396,7 @@ public final class EnxadaSkills {
         Vec3 direction = forward(player).yRot((float)-Math.toRadians(spinDegrees((now - a.start) / 20.0)));
         Vec3 wanted = player.position().add(direction.scale(.95)).add(0, .18, 0);
         Vec3 allowed = Entity.collideBoundingBox(target, wanted.subtract(target.position()),
-                target.getBoundingBox(), target.level(), List.of());
+                Bodies.box(target), target.level(), List.of());
         freezeAt(target, target.position().add(allowed));
     }
 
@@ -405,18 +410,19 @@ public final class EnxadaSkills {
         Vec3 origin = player.getEyePosition().add(0, -.37, 0);
         Set<UUID> hit = new HashSet<>();
         for (LivingEntity target : targets(player, new AABB(origin, origin).inflate(3))) {
-            var box = target.getBoundingBox();
+            var box = Bodies.box(target);
             Vec3 nearest = new Vec3(Math.clamp(origin.x, box.minX, box.maxX), Math.clamp(origin.y, box.minY, box.maxY),
                     Math.clamp(origin.z, box.minZ, box.maxZ));
             Vec3 offset = nearest.subtract(origin);
             if (offset.lengthSqr() > 9 || (!insideSector(direction, offset, CONE_COS)
                     && !insideSector(direction, box.getCenter().subtract(origin), CONE_COS))
-                    || !player.hasLineOfSight(target)) continue;
+                    || !Bodies.sees(player, target)) continue;
             if (hurt(player, target, damage, true, null, a.weapons, 2)) {
                 hit.add(target.getUUID());
                 blood(player, target, false, 2, 14);
             }
         }
+        Bodies.smash(player, origin, origin.add(direction.scale(3)), 1, damage, hit);
         sound(player, hit.isEmpty() ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_STRONG);
         if (c.action != a) return;
         visual(player, SLASH, origin, direction, -1, 10, 0);
@@ -438,18 +444,19 @@ public final class EnxadaSkills {
         visual(player, WAVE, next, wave.direction, -1, 4, (int) Math.round(width * 100));
         for (LivingEntity target : targets(player, new AABB(start, next).inflate(width + 1.35))) {
             if (wave.hit.contains(target.getUUID())) continue;
-            Vec3 point = target.getBoundingBox().getCenter();
+            Vec3 point = Bodies.box(target).getCenter();
             Vec3 delta = point.subtract(start);
-            double allowance = Math.max(target.getBbWidth() * .5, .15);
+            double allowance = Math.max(Bodies.box(target).getXsize() * .5, .15);
             double along = delta.dot(wave.direction);
             if (along < -allowance || along > 1 + allowance || Math.abs(delta.dot(across)) > width + allowance) continue;
-            if (Math.abs(delta.dot(up)) > Math.max(.72, target.getBbHeight() * .58)) continue;
+            if (Math.abs(delta.dot(up)) > Math.max(.72, Bodies.box(target).getYsize() * .58)) continue;
             Vec3 center = start.add(wave.direction.scale(Math.clamp(along, 0, 1)));
             if (clear(player, center, point) && hurt(player, target, wave.damage, true, null, wave.weapons, 2)) {
                 wave.hit.add(target.getUUID());
                 blood(player, target, false, 2, 12);
             }
         }
+        Bodies.smash(player, start, next, width, wave.damage, wave.hit);
         return ++wave.distance >= 15;
     }
 
@@ -478,7 +485,7 @@ public final class EnxadaSkills {
         if (hit) {
             if ((a.step == 0 || a.step == 3) && StyleWeaponEffects.healthWithAbsorption(target) < before)
                 CombatFeedback.frame(player, a.step == 0 ? CombatFeedback.Kind.CHOP : CombatFeedback.Kind.CHOP_FINISH,
-                        target.getBoundingBox().getCenter(), forward(player));
+                        Bodies.box(target).getCenter(), forward(player));
             visual(player, CHOP, target.position(), forward(player), target.getId(), 34, a.step == 0 && !a.awakened ? 2 : a.step);
             boolean more = a.awakened && a.step < 3;
             animate(player, more ? EnxadaNetwork.Animation.CHOP_FAST_PREPARE
@@ -613,7 +620,7 @@ public final class EnxadaSkills {
         LivingEntity target = aimedTarget(player, 10);
         Vec3 floor = target == null ? null : findSurface(target, target.position(), .18, .4,
                 target.getBbWidth(), target.getBbHeight() + .2);
-        if (!available(player, StyleService.current(player)) || floor == null || restrained(target)
+        if (!available(player, StyleService.current(player)) || floor == null || restrained(target) || Bodies.unshaken(target)
                 || Math.abs(target.getY() - floor.y) > .2 || !loaded(target, floor.add(0, -target.getBbHeight() - .24, 0))
                 || !SantoryuSkills.spendEnergy(player, COST[5])) {
             finish(player, c);
@@ -1100,18 +1107,19 @@ public final class EnxadaSkills {
             BasicArea.ready(player, target);
             hit |= hurt(player, target, strike.damage(), false, null, strike.weapons(), 0);
         }
+        hit |= BasicArea.smash(player, blow, progress, strike.damage(), strike.hits());
         if (begins || hit) sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
     }
 
     private static boolean inSector(ServerPlayer player, LivingEntity target, double range, double cos) {
         Vec3 origin = player.position();
-        AABB box = target.getBoundingBox();
+        AABB box = Bodies.box(target);
         Vec3 edge = new Vec3(Math.clamp(origin.x, box.minX, box.maxX) - origin.x, 0,
                 Math.clamp(origin.z, box.minZ, box.maxZ) - origin.z);
         Vec3 center = box.getCenter().subtract(origin).multiply(1, 0, 1);
         if (edge.lengthSqr() > range * range || box.minY > origin.y + 2.2 || box.maxY < origin.y - .65) return false;
         if (!insideSector(forward(player), edge, cos) && !insideSector(forward(player), center, cos)) return false;
-        return player.hasLineOfSight(target);
+        return Bodies.sees(player, target);
     }
 
     static boolean insideSector(Vec3 direction, Vec3 offset, double cos) {
@@ -1121,7 +1129,7 @@ public final class EnxadaSkills {
     private static LivingEntity frontalTarget(ServerPlayer player, double range) {
         return targets(player, player.getBoundingBox().inflate(range, 1.2, range)).stream()
                 .filter(target -> inSector(player, target, range, CONE_COS))
-                .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+                .min(Comparator.comparingDouble(target -> Bodies.distanceToSqr(player, target))).orElse(null);
     }
 
     private static LivingEntity contact(ServerPlayer player, Vec3 previous, double reach, LivingEntity only) {
@@ -1133,10 +1141,10 @@ public final class EnxadaSkills {
         return targets(player, new AABB(from, current).minmax(new AABB(current, to)).inflate(.7, .75, .7)).stream()
                 .filter(target -> only == null || target == only)
                 .filter(target -> {
-                    AABB box = target.getBoundingBox().inflate(.4, .18, .4);
+                    AABB box = Bodies.box(target).inflate(.4, .18, .4);
                     return (box.contains(from) || box.contains(current) || box.clip(from, current).isPresent()
-                            || box.contains(to) || box.clip(current, to).isPresent()) && player.hasLineOfSight(target);
-                }).min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+                            || box.contains(to) || box.clip(current, to).isPresent()) && Bodies.sees(player, target);
+                }).min(Comparator.comparingDouble(target -> Bodies.distanceToSqr(player, target))).orElse(null);
     }
 
     private static LivingEntity aimedTarget(ServerPlayer player, double range) {
@@ -1147,8 +1155,8 @@ public final class EnxadaSkills {
         LivingEntity selected = null;
         double nearest = eyes.distanceToSqr(stop) + .01;
         for (LivingEntity target : targets(player, new AABB(eyes, stop).inflate(.5))) {
-            if (!player.hasLineOfSight(target)) continue;
-            AABB bounds = target.getBoundingBox().inflate(.22);
+            if (!Bodies.sees(player, target)) continue;
+            AABB bounds = Bodies.box(target).inflate(.22);
             var hit = bounds.contains(eyes) ? Optional.of(eyes) : bounds.clip(eyes, stop);
             if (hit.isEmpty()) continue;
             double distance = hit.get().distanceToSqr(eyes);
@@ -1161,7 +1169,7 @@ public final class EnxadaSkills {
     }
 
     private static List<LivingEntity> targets(ServerPlayer player, AABB box) {
-        return player.level().getEntitiesOfClass(LivingEntity.class, box, target -> {
+        return Bodies.near(player, box, target -> {
             var action = RESTRAINED.get(target);
             return validTarget(player, target) && (action == null || action.id != BURIED_ACTION);
         });
@@ -1230,7 +1238,7 @@ public final class EnxadaSkills {
     }
 
     private static void blood(ServerPlayer player, LivingEntity target, boolean head, int density, int duration) {
-        Vec3 point = head ? target.getEyePosition() : target.getBoundingBox().getCenter();
+        Vec3 point = head ? target.getEyePosition() : Bodies.box(target).getCenter();
         visual(player, BLOOD, point, forward(player), target.getId(), duration, density);
     }
 
