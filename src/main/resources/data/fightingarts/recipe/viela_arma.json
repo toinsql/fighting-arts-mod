@@ -7,7 +7,7 @@
     "S  "
   ],
   "key": {
-    "A": {"item": "minecraft:amethyst_shard"},
+    "A": {"item": "minecraft:brick"},
     "D": {"item": "minecraft:diamond"},
     "I": {"item": "minecraft:iron_sword"},
     "S": {"item": "minecraft:stick"}

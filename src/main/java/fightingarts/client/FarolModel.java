@@ -114,8 +114,17 @@ final class FarolModel {
         pose.popPose();
     }
 
+    private static void secondary(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f hand) {
+        pose.pushPose();
+        pose.mulPose(hand);
+        pose.mulPose(Axis.XP.rotationDegrees(-90));
+        MC.getItemRenderer().renderStatic(p, stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, pose,
+                buffers, p.level(), light, OverlayTexture.NO_OVERLAY, p.getId());
+        pose.popPose();
+    }
+
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
-        if (s.swords().size() != 1) return;
+        if (s.swords().size() != 2) return;
         ItemStack stack = s.swords().getFirst();
         var place = place(p, s, p.level().getGameTime() + (double) partial);
         Pose frame = s.phase().equals("OFF") ? FarolAnimation.rest() : FarolAnimation.drawn(p);
@@ -131,13 +140,14 @@ final class FarolModel {
             part(pose, buffers, light, p, stack, mouth, !place.drawn, place.worn);
         }
         if (!place.drawn) return;
+        secondary(pose, buffers, light, p, s.swords().get(1), bone(m, p, frame, true));
         var hand = bone(m, p, frame, false);
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
     }
 
     /** Arma e bainha em primeira pessoa. As matrizes dizem onde estao os bracos. */
     static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
-        if (s.swords().size() != 1) return;
+        if (s.swords().size() != 2) return;
         ItemStack stack = s.swords().getFirst();
         var place = place(p, s, p.level().getGameTime() + (double) partial);
         Matrix4f mouth = null;
@@ -146,6 +156,7 @@ final class FarolModel {
             part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
         if (!place.drawn) return;
+        if (left != null) secondary(pose, buffers, light, p, s.swords().get(1), new Matrix4f(left).mul(FarolAnimation.inside(frame, "left_item", "left_arm")));
         var hand = right.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(FarolAnimation.inside(frame, "right_item", "right_arm"));
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
     }

@@ -86,13 +86,18 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     /** A arma do estilo sozinha no primeiro encaixe. */
+    static boolean straight(ItemStack item) {
+        return item.getItem() instanceof net.minecraft.world.item.SwordItem
+                && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).getNamespace().equals("minecraft");
+    }
+
     public boolean farol() {
-        return Farol.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+        return (Farol.weapon(getItem(0)) || straight(getItem(0))) && getItem(1).is(net.minecraft.world.item.Items.SHIELD) && getItem(2).isEmpty();
     }
 
     /** A arma do estilo sozinha no primeiro encaixe. */
     public boolean seda() {
-        return Seda.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+        return Seda.weapon(getItem(0)) && Seda.weapon(getItem(1)) && getItem(2).isEmpty();
     }
 
     /** A arma do estilo sozinha no primeiro encaixe. */
@@ -102,7 +107,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
 
     /** A arma do estilo sozinha no primeiro encaixe. */
     public boolean viela() {
-        return Viela.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+        return (Viela.weapon(getItem(0)) || straight(getItem(0))) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
 
     public boolean hasHoe() {
@@ -114,7 +119,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : sonda() || quilha() || farol() || seda() || neve() || viela() || hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : sonda() || quilha() || neve() || Viela.weapon(getItem(0)) || hasHoe() || kungFu() ? 1 : Farol.weapon(getItem(0)) || farol() || getItem(0).is(Seda.WEAPON.get()) || archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

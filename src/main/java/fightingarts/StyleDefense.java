@@ -91,6 +91,11 @@ public final class StyleDefense {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void block(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer defender) || !defender.isAlive() || event.getAmount() <= 0) return;
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != defender
+                && fromFront(defender, event.getSource()) && SchoolCombat.defend(defender, attacker)) {
+            event.setCanceled(true);
+            return;
+        }
         Guard guard = GUARDS.get(defender);
         if (guard == null || !guard.pose.held() || !StyleService.canRaiseGuard(defender)
                 || !fromFront(defender, event.getSource())
@@ -107,6 +112,7 @@ public final class StyleDefense {
                 ? hitter : null, towardAttack, event.getAmount(), parry);
         if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
             if (!Bodies.unshaken(attacker)) DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
+            if (StyleService.current(defender).style() == StyleId.FAROL) FarolSkills.of(defender).light(defender);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
             attacker.stopUsingItem();

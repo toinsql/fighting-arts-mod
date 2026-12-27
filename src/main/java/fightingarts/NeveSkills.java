@@ -30,48 +30,15 @@ import static fightingarts.Neve.*;
  * As skills no servidor. So este arquivo decide quem apanha e quanto. Caminho de uma tecla: input (pode?) -> begin (comeca)
  * -> advance (roda uma vez por tick e chama a skill com age = ticks desde o comeco) -> end.
  */
-public final class NeveSkills {
+public final class NeveSkills extends SchoolCombat {
     private static final Map<ServerPlayer, NeveSkills> ACTIVE = new WeakHashMap<>();
     private static final String PREFIX = "fightingarts_neve_";
 
-    private int action, combo, limit;
-    private long start, last = -1;
-    private boolean awake, landed;
-    private int repaid, queued;
-    private long queuedUntil;
-    private Vec3 aim = Vec3.ZERO;
-    /** Quem este golpe ja acertou. Limpe com done.clear() quando a skill tem mais de um golpe. */
-    private final Set<UUID> done = new HashSet<>();
-    private final List<Wave> waves = new ArrayList<>();
-    private final Map<LivingEntity, Chain> chains = new HashMap<>();
-
-    private static final class Chain {
-        final Set<String> moves = new HashSet<>();
-        long until;
-        int stuns;
-    }
-
-    /** Um corte que voa sozinho. */
-    private static final class Wave {
-        Vec3 at;
-        final Vec3 step, side;
-        final boolean awake;
-        final Set<UUID> hit = new HashSet<>();
-        int life;
-
-        Wave(Vec3 at, Vec3 step, int life, boolean awake) {
-            this.at = at;
-            this.step = step;
-            this.life = life;
-            this.awake = awake;
-            Vec3 across = step.cross(new Vec3(0, 1, 0));
-            side = across.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : across.normalize();
-        }
-    }
-
     private NeveSkills() {}
 
-    // ================================================================ AS SKILLS. Mexa aqui.
+    @Override void sign(ServerPlayer p, int shape, int duration, Vec3 a, Vec3 b) {
+        fx(p, Effect.SIGN, duration, shape, a, b);
+    }
 
     /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.NEVE_1 a NEVE_3. */
     private void blow(ServerPlayer p, int age, double power) {
@@ -81,116 +48,108 @@ public final class NeveSkills {
         var area = combo == 1 ? BasicArea.Blow.NEVE_1 : combo == 2 ? BasicArea.Blow.NEVE_2 : BasicArea.Blow.NEVE_3;
         for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
             done.add(e.getUUID());
-            hit(p, e, power * BLOW_POWER[combo], "basic");
+            if (hit(p, e, power * BLOW_POWER[combo], "basic")) contact(p,e,power);
         }
     }
 
-    /** Tecla 1: um corte que voa. Desperta: tres em leque. */
-    private void wave(ServerPlayer p, int age) {
-        for (int n = 0; n < (awake ? 3 : 1); n++) {
-            if (age != WAVE_AT[n]) continue;
-            Vec3 look = Vec3.directionFromRotation(p.getXRot() * .85f, p.getYRot() + (awake ? (n - 1) * 15 : 0));
-            Vec3 from = p.getEyePosition().add(0, -.45, 0).add(look.scale(.7));
-            if (clip(p, p.getEyePosition(), from).getType() != HitResult.Type.MISS) from = p.getEyePosition();
-            var wave = new Wave(from, look.scale(WAVE_SPEED), awake ? 13 : 11, awake);
-            waves.add(wave);
-            // O fim do voo ja e conhecido, entao o desenho recebe o caminho inteiro.
-            fx(p, Effect.WAVE, wave.life, n, from, clip(p, from, from.add(wave.step.scale(wave.life))).getLocation());
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .7f + n * .08f);
-            sound(p, p.position(), SoundEvents.BREEZE_SHOOT, .7f, 1.2f + n * .1f);
-        }
+    private long click, bank;
+    private boolean perfect;
+    private Vec3 draw;
+    private long lastDraw;
+
+    @Override void passive(ServerPlayer p,long now) {
+        if (now != click) return;
+        sound(p,p.position(),SoundEvents.TRIDENT_RETURN,.6f,1.9f);
+        sign(p,6,9,chest(p),chest(p).add(side(p).scale(.65)));
+        if (awake) bank = now+44;
     }
 
-    /** Tecla 2: carrega meio segundo parado e atravessa tudo em linha reta. */
-    private void thrust(ServerPlayer p, int age, double power) {
-        if (age == 0) {
-            fx(p, Effect.CHARGE, THRUST_AT + 3, 0, Vec3.ZERO, Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .9f, awake ? .8f : 1.1f);
-        }
-        if (age < THRUST_AT) still(p);
-        if (age != THRUST_AT) return;
-        Vec3 look = p.getLookAngle(), from = p.getEyePosition().add(0, -.25, 0);
-        Vec3 to = clip(p, from, from.add(look.scale(THRUST_REACH[awake ? 1 : 0]))).getLocation();
-        fx(p, Effect.THRUST, 18, 0, from, to);
-        sound(p, p.position(), SoundEvents.WIND_CHARGE_BURST.value(), 1.1f, awake ? .7f : .95f);
-        sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .28f, 1.9f);
-        CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
-        for (var e : line(p, from, to, awake ? 1.35 : 1)) {
-            if (!hit(p, e, power * THRUST_POWER[awake ? 1 : 0], "2")) continue;
-            shove(e, look.multiply(1, 0, 1).normalize().scale(awake ? 1.2 : .9).add(0, .28, 0));
-            stun(p, e, 12, true);
-        }
+    @Override void beginMove(ServerPlayer p,long now) {
+        perfect = click > 0 && now >= click && now < click+4 || awake && now < bank;
+        if (action == LEAP && awake) return;
+        click = now+11;
+        bank = 0;
     }
 
-    /** Tecla 3: golpe no chao que pega todo mundo em volta e levanta. Desperto: um segundo estouro maior. */
-    private void blast(ServerPlayer p, int age, double power) {
-        boolean second = awake && age == BLAST_AT + 7;
-        if (age != BLAST_AT && !second) return;
-        double radius = BLAST_RADIUS * (second ? 1.5 : 1);
-        done.clear();
-        fx(p, Effect.BLAST, 24, second ? 1 : 0, p.position(), new Vec3(radius, 0, 0));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .9f, second ? .8f : 1.2f);
-        for (var e : around(p, p.position(), radius)) {
-            if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0] * (awake ? .5 : 1), "3")) continue;
-            // Vem outro estouro: quem apanhou do primeiro fica no lugar.
-            if (awake && !second) gather(e, e.position());
-            else shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.30).add(0, .42, 0));
-            stun(p, e, 14, true);
+    @Override void contact(ServerPlayer p,LivingEntity e,double power) {
+        if (perfect && combo == 1) {
+            stun(p,e,8,true);
+            sign(p,8,12,chest(p),Bodies.box(e).getCenter());
         }
+        if (combo == 3) shove(e,forward(p).scale(.42));
     }
 
-    /** Tecla 5: rajada que anda com o jogador. O ultimo golpe joga longe. */
-    private void flurry(ServerPlayer p, int age, double power) {
-        for (int n = 0; n < FLURRY_AT.length; n++) {
-            if (age != FLURRY_AT[n]) continue;
-            boolean end = n == FLURRY_AT.length - 1;
-            Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
-            done.clear();
-            fx(p, Effect.FLURRY, 12, n, p.position(), way);
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .9f + n * .12f);
-            if (end) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(way.scale(2)), way);
-            for (var e : around(p, p.position().add(way.scale(2)), end ? 3.4 : 2.8)) {
-                if (!hit(p, e, power * FLURRY_POWER[n], "5")) continue;
-                // Os primeiros seguram o alvo na frente. Sem isso ele voa e os outros golpes erram.
-                if (end) shove(e, way.scale(1.1).add(0, .36, 0));
-                else gather(e, p.position().add(way.scale(2)));
-                if (n == 0 || n == 2) stun(p, e, 16, true);
+    @Override void counter(ServerPlayer p,LivingEntity e) {
+        if (perfect && awake) propel(p,side(p).scale(.86).add(forward(p).scale(.65)));
+        shove(e,forward(p).scale(.32));
+        bank = start+35;
+    }
+
+    @Override void technique(ServerPlayer p,int age,double power) {
+        Vec3 a = chest(p), d = forward(p);
+        int i = awake ? 1 : 0;
+        if (action >= 1 && action <= 7 && action != LEAP) {
+            if (age == 0 && action == FINISH) {
+                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
+                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
+            }
+            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
+            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
+                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
+            if (action == FINISH && age == FINISH_AT) {
+                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
+                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
             }
         }
-    }
-
-    /** Tecla 6: apoio. Tres ondas deixam inimigos lentos. A ultima atordoa e cura voce e os aliados. */
-    private void chant(ServerPlayer p, int age) {
-        still(p);
-        for (int n = 0; n < CHANT_AT.length; n++) {
-            if (age != CHANT_AT[n]) continue;
-            fx(p, Effect.CHANT, 24, n, p.position(), new Vec3(CHANT_RADIUS, 0, 0));
-            sound(p, p.position(), SoundEvents.BELL_RESONATE, .7f, .9f + n * .2f);
-            for (var e : around(p, p.position(), CHANT_RADIUS)) {
-                if (n < 2 || e.getMaxHealth() > 200) slow(e, 40, 1 + n);
-                else stun(p, e, e instanceof ServerPlayer ? 30 : 60, false);
+        switch (action) {
+            case WAVE -> {
+                if (age == 6) {
+                    draw = point(p,perfect ? 5.4 : 3.7);
+                    lastDraw = start;
+                    cut(p,a,draw,.72,power*WAVE_POWER[i]*(perfect ? 1.25 : 1));
+                }
+                if (awake && perfect && age == 10 && draw != null) {
+                    done.clear();
+                    cut(p,draw,a,.7,power*.85);
+                }
             }
-            if (n == 2) for (var friend : p.level().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(CHANT_RADIUS), f -> f == p || p.isAlliedTo(f)))
-                friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
-        }
-    }
-
-    /** Tecla 7: a mais cara e a mais forte. Junta energia parado e estoura em volta. */
-    private void finish(ServerPlayer p, int age, double power) {
-        still(p);
-        if (age == 0) {
-            fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
-            sound(p, p.position(), SoundEvents.BEACON_ACTIVATE, 1, 1.2f);
-        }
-        if (age != FINISH_AT) return;
-        fx(p, Effect.FINISH, 34, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
-        CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, .7f);
-        sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .8f, .9f);
-        for (var e : around(p, p.position(), FINISH_RADIUS)) {
-            if (!hit(p, e, power * FINISH_POWER, "7")) continue;
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.9).add(0, .55, 0));
-            stun(p, e, 20, true);
+            case THRUST -> {
+                if (age != 11) return;
+                if (awake) sign(p,2,36,a,d);
+                propel(p,d.scale(-.76).add(0,.13,0));
+                bank = start+27;
+                sound(p,a,SoundEvents.PLAYER_ATTACK_SWEEP,.6f,1.9f);
+            }
+            case BLAST -> {
+                if (age == 0) brace(p,perfect ? 12 : 6);
+                if (age == 10) cut(p,a,point(p,3),.63,power*BLAST_POWER[i]);
+            }
+            case FLURRY -> {
+                if (age != 8) return;
+                Vec3 decoy = point(p,5);
+                sign(p,2,25,decoy,d);
+                sound(p,decoy,SoundEvents.PLAYER_ATTACK_SWEEP,1.3f,.82f);
+                bank = start+46;
+                click = start+10;
+            }
+            case CHANT -> {
+                if (age == 6) {
+                    aim = draw != null && start-lastDraw < 80 ? draw : point(p,4);
+                    propel(p,aim.subtract(a).normalize().scale(.96).add(0,.1,0));
+                }
+                if (age == 12) cut(p,a,point(p,3.2),1,power*4);
+            }
+            case FINISH -> {
+                if (age == 0) {
+                    aim = point(p,p.isShiftKeyDown() ? 11 : 4.1);
+                    sign(p,7,26,a,aim);
+                }
+                boolean far = aim.distanceTo(a)>4.2;
+                if (age == (far ? 34 : 26)) {
+                    cut(p,a,aim,far ? .65 : 1.8,power*FINISH_POWER);
+                    sound(p,a,SoundEvents.TRIDENT_RETURN,1,.55f);
+                }
+            }
         }
     }
 
@@ -204,6 +163,7 @@ public final class NeveSkills {
                 sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
             }
             if (age == IMPACT) {
+                k.sign(p, 10, 40, chest(p), forward(p));
                 k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
@@ -220,7 +180,7 @@ public final class NeveSkills {
 
     // ================================================================ O MOTOR. So mexa se a skill pedir uma regra nova.
 
-    private static NeveSkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new NeveSkills()); }
+    static NeveSkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new NeveSkills()); }
 
     private static long ready(ServerPlayer p, int key) { return p.getPersistentData().getLong(PREFIX + key); }
 
@@ -229,7 +189,7 @@ public final class NeveSkills {
         var k = ACTIVE.get(p);
         if (k == null) return;
         k.action = k.queued = 0;
-        k.waves.clear();
+        ACTIVE.remove(p);
         k.chains.clear();
         sync(p);
     }
@@ -247,10 +207,6 @@ public final class NeveSkills {
     /** Manda um desenho para todos que veem o jogador. Vec3.ZERO em from quer dizer "siga o jogador". */
     private void fx(ServerPlayer p, Effect kind, int ticks, int n, Vec3 from, Vec3 to) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(kind, p.getId(), p.level().getGameTime(), ticks, awake, n, from, to));
-    }
-
-    private static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        p.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     static boolean busy(ServerPlayer p) {
@@ -296,7 +252,7 @@ public final class NeveSkills {
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
         LeapTrajectory.Plan leap = null;
         if (key == LEAP) {
-            leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
+            leap = LeapTrajectory.school(StyleId.NEVE, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
@@ -323,6 +279,7 @@ public final class NeveSkills {
         combo = repaid = queued = 0;
         landed = false;
         awake = s.mode() == StyleMode.AWAKENED;
+        beginMove(p,now);
         done.clear();
     }
 
@@ -360,7 +317,7 @@ public final class NeveSkills {
             }
         }
         k.chains.entrySet().removeIf(c -> c.getValue().until < now || !valid(p, c.getKey()));
-        k.fly(p);
+        k.passive(p, now);
     }
 
     private static double power(ServerPlayer p) { return SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); }
@@ -371,14 +328,22 @@ public final class NeveSkills {
         int age = (int) (now - start);
         if (age >= limit) { end(p); return; }
         double power = power(p);
+        if (action >= 1 && action <= 7 && action != LEAP) {
+            if (age == 0 && action == FINISH) {
+                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
+                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
+            }
+            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
+            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
+                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
+            if (action == FINISH && age == FINISH_AT) {
+                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
+                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
+            }
+        }
         switch (action) {
             case BASIC -> blow(p, age, power);
-            case WAVE -> wave(p, age);
-            case THRUST -> thrust(p, age, power);
-            case BLAST -> blast(p, age, power);
-            case FLURRY -> flurry(p, age, power);
-            case CHANT -> chant(p, age);
-            case FINISH -> finish(p, age, power);
+            case WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p, age, power);
             case LEAP -> {
                 p.fallDistance = 0;
                 if (age > 2 && p.onGround()) {
@@ -409,96 +374,11 @@ public final class NeveSkills {
         sync(p);
     }
 
-    /** Leva os cortes voadores adiante, para no bloco e acerta cada alvo uma vez. */
-    private void fly(ServerPlayer p) {
-        waves.removeIf(wave -> {
-            Vec3 next = wave.at.add(wave.step);
-            if (!p.level().hasChunkAt(BlockPos.containing(next))) return true;
-            BlockHitResult wall = clip(p, wave.at, next);
-            Vec3 stop = wall.getLocation(), middle = wave.at.lerp(stop, .5), d = wave.step.normalize();
-            double deep = wave.at.distanceTo(stop) / 2 + .9;
-            for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(wave.at, stop).inflate(WAVE_WIDE + 1), e -> valid(p, e) && !BasicArea.spared(p, e) && !wave.hit.contains(e.getUUID()))) {
-                Vec3 to = e.getBoundingBox().getCenter().subtract(middle);
-                double wide = e.getBbWidth() / 2;
-                if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > WAVE_WIDE + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + e.getBbHeight() / 2
-                        || clip(p, wave.at, e.getBoundingBox().getCenter()).getType() != HitResult.Type.MISS) continue;
-                wave.hit.add(e.getUUID());
-                if (!hit(p, e, power(p) * WAVE_POWER[wave.awake ? 1 : 0], "1")) continue;
-                shove(e, d.multiply(1, 0, 1).normalize().scale(.30).add(0, .20, 0));
-                stun(p, e, 10, true);
-            }
-            wave.at = stop;
-            return --wave.life <= 0 || wall.getType() != HitResult.Type.MISS;
-        });
-    }
-
-    // ================================================================ FERRAMENTAS para escrever skills
-
-    private static boolean valid(ServerPlayer p, LivingEntity e) {
-        return e != null && e.isAlive() && !e.isRemoved() && e.level() == p.level() && CombatTargets.valid(p, e);
-    }
-
-    /** Primeiro bloco solido entre dois pontos. */
-    private static BlockHitResult clip(ServerPlayer p, Vec3 a, Vec3 b) {
-        return p.level().clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-    }
-
-    /** Quem esta numa linha grossa, sem parede no meio. */
-    private static List<LivingEntity> line(ServerPlayer p, Vec3 from, Vec3 to, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(radius), e -> {
-            if (!valid(p, e) || BasicArea.spared(p, e)) return false;
-            AABB box = e.getBoundingBox().inflate(radius);
-            return (box.contains(from) || box.clip(from, to).isPresent()) && clip(p, from, e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS;
-        });
-    }
-
-    /** Quem esta em volta de um ponto, sem parede no meio. */
-    private static List<LivingEntity> around(ServerPlayer p, Vec3 center, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius, 3, radius), e -> valid(p, e) && !BasicArea.spared(p, e)
-                && e.position().subtract(center).horizontalDistance() <= radius + e.getBbWidth() / 2
-                && clip(p, center.add(0, 1, 0), e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS);
-    }
-
-    /** Muda a velocidade do proprio jogador e avisa o cliente dele. */
-    private static void propel(ServerPlayer p, Vec3 velocity) {
-        p.setDeltaMovement(velocity);
-        p.hasImpulse = true;
-        p.hurtMarked = true;
-    }
-
-    private static void still(ServerPlayer p) { if (p.onGround()) p.setDeltaMovement(0, p.getDeltaMovement().y, 0); }
-
-    /** Empurra respeitando a resistencia do alvo. */
-    private static void shove(LivingEntity e, Vec3 push) {
-        double hold = 1 - Math.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-        if (hold <= 0) return;
-        e.push(push.x * hold, push.y * hold, push.z * hold);
-        e.hurtMarked = true;
-    }
-
-    /** Segura quem vai levar mais golpes: tira o empurrao do dano e puxa de leve para um lugar. */
-    private static void gather(LivingEntity e, Vec3 spot) {
-        if (e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1) return;
-        e.setDeltaMovement(Vec3.ZERO);
-        Vec3 way = spot.subtract(e.position()).multiply(1, 0, 1);
-        shove(e, way.scale(Math.min(.2, .5 / Math.max(.1, way.length()))).add(0, .06, 0));
-    }
-
-    private static void slow(LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level, false, false, true)); }
-
-    /** Atordoa. So os dois primeiros de um combo seguram. moving = o corpo continua voando com o empurrao. */
-    private void stun(ServerPlayer p, LivingEntity e, int ticks, boolean moving) {
-        var chain = chains.get(e);
-        if (chain != null && ++chain.stuns > CHAIN_STUNS) return;
-        if (moving) SantoryuSkills.stunWithMomentum(e, ticks);
-        else SantoryuSkills.stun(e, ticks);
-    }
-
     /**
      * O unico jeito de dar dano. id vira a mensagem de morte death.attack.fightingarts.neve_ID, nos dois arquivos de idioma.
      * Devolve false quando o golpe foi defendido ou nao valeu: nesse caso nao empurre nem atordoe.
      */
-    private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id) {
+    @Override boolean hit(ServerPlayer p, LivingEntity e, double damage, String id) {
         if (!valid(p, e)) return false;
         boolean skill = !id.equals("basic");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);

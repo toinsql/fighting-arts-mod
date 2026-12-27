@@ -28,6 +28,7 @@ final class FarolVfx {
         double life = f.duration(), light = FxStage.light(from.equals(Vec3.ZERO) ? here : from);
         // p desenha, t = ticks desde o comeco do efeito.
         switch (f.kind()) {
+            case SIGN -> FxStage.play(from, life, (p, t) -> fightingarts.client.fx.SchoolFx.paint(p, StyleId.FAROL, f.n(), from, to, awake, t, life, seed));
             case SWING -> FxStage.play(here, life, (p, t) -> FarolFx.swing(p, actor.getPosition(p.partial()).add(0, own ? 1.0 : 1.15, 0), actor.getViewVector(p.partial()), f.n(), awake, own, t, life, seed));
             case WAVE -> FxStage.play(from.lerp(to, .5), life + 24, (p, t) -> FarolFx.wave(p, from, to, WAVE_WIDE, WAVE_SPEED, awake, light, t, life + 6, seed));
             case CHARGE -> FxStage.play(here, life, (p, t) -> {
@@ -69,7 +70,7 @@ final class FarolVfx {
     /** Arco do salto enquanto a tecla 4 esta apertada. */
     private static void aim(Pen p, float partial) {
         Vec3 start = MC.player.getPosition(partial);
-        var plan = fightingarts.LeapTrajectory.aim(MC.player, start, start.add(0, MC.player.getEyeHeight(), 0), MC.player.getViewVector(partial), StyleClient.local().mode());
+        var plan = fightingarts.LeapTrajectory.school(StyleId.FAROL, MC.player, start, start.add(0, MC.player.getEyeHeight(), 0), MC.player.getViewVector(partial), StyleClient.local().mode());
         if (plan != null) FarolFx.aim(p, plan.path(), plan.landing());
     }
 }

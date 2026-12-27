@@ -30,6 +30,21 @@ public final class LeapTrajectory {
         return aim(player,start,eye,look,range,height);
     }
 
+    /** Same ballistic preview and impulse, including a wall-assisted takeoff. */
+    public static Plan school(StyleId school, Player player, Vec3 start, Vec3 eye, Vec3 look, StyleMode mode) {
+        double boost = mode == StyleMode.AWAKENED ? 1.2 : mode == StyleMode.SIMPLE ? .85 : 1;
+        boolean wall = school == StyleId.VIELA && !player.level().noCollision(player, player.getBoundingBox().inflate(.75, 0, .75));
+        return switch (school) {
+            case SONDA -> aim(player,start,eye,look,11 * boost,6);
+            case QUILHA -> aim(player,start,eye,look,7 * boost,2.5);
+            case FAROL -> aim(player,start,eye,look,12 * boost,4);
+            case SEDA -> aim(player,start,eye,look.yRot(player.isShiftKeyDown() ? -.68f : .68f),9 * boost,3);
+            case NEVE -> aim(player,start,eye,look,10 * boost,1.8);
+            case VIELA -> aim(player,start,eye,look,(wall ? 14 : 7) * boost,wall ? 7 : 3);
+            default -> aim(player,start,eye,look,mode);
+        };
+    }
+
     public static Plan acrobat(Player player, Vec3 start, Vec3 eye, Vec3 look) {
         return aim(player,start,eye,look,7,7);
     }

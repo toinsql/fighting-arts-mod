@@ -23,7 +23,7 @@ final class SedaModel {
     private static final Minecraft MC = Minecraft.getInstance();
 
     /** true: a arma tem bainha, que fica na cintura e recebe a lamina. Serve para espadas. O mesmo valor tem que estar em BAINHA no arquivo de poses. */
-    static final boolean SHEATH = true;
+    static final boolean SHEATH = false;
     /** TROCAR se preciso: tamanho da arma na mao (1 = espada do jogo). */
     private static final float BIG = 1;
     /** TROCAR se preciso: onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
@@ -114,8 +114,12 @@ final class SedaModel {
         pose.popPose();
     }
 
+    private static void secondary(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f hand) {
+        part(pose, buffers, light, p, stack, hand.rotateX(-.48f).rotateY(.25f), true, false);
+    }
+
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
-        if (s.swords().size() != 1) return;
+        if (s.swords().size() != 2) return;
         ItemStack stack = s.swords().getFirst();
         var place = place(p, s, p.level().getGameTime() + (double) partial);
         Pose frame = s.phase().equals("OFF") ? SedaAnimation.rest() : SedaAnimation.drawn(p);
@@ -129,15 +133,17 @@ final class SedaModel {
             mouth = new Matrix4f(hip.last().pose()).mul(SedaAnimation.inside(frame, "waist", "torso"));
             if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, MOUTH), place.held);
             part(pose, buffers, light, p, stack, mouth, !place.drawn, place.worn);
+            if (!place.drawn) part(pose, buffers, light, p, s.swords().get(1), new Matrix4f(mouth).translate(.14f, .15f, 0), true, false);
         }
         if (!place.drawn) return;
+        secondary(pose, buffers, light, p, s.swords().get(1), bone(m, p, frame, true));
         var hand = bone(m, p, frame, false);
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
     }
 
     /** Arma e bainha em primeira pessoa. As matrizes dizem onde estao os bracos. */
     static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
-        if (s.swords().size() != 1) return;
+        if (s.swords().size() != 2) return;
         ItemStack stack = s.swords().getFirst();
         var place = place(p, s, p.level().getGameTime() + (double) partial);
         Matrix4f mouth = null;
@@ -146,6 +152,7 @@ final class SedaModel {
             part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
         if (!place.drawn) return;
+        if (left != null) secondary(pose, buffers, light, p, s.swords().get(1), new Matrix4f(left).mul(SedaAnimation.inside(frame, "left_item", "left_arm")));
         var hand = right.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(SedaAnimation.inside(frame, "right_item", "right_arm"));
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
     }

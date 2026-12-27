@@ -684,8 +684,8 @@ public final class StyleService {
             case ESGRIMA -> StyleWeapons.of(player).fencing() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case VIELA -> StyleWeapons.of(player).viela() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case NEVE -> StyleWeapons.of(player).neve() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
-            case SEDA -> StyleWeapons.of(player).seda() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
-            case FAROL -> StyleWeapons.of(player).farol() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case SEDA -> StyleWeapons.of(player).seda() ? List.of(StyleWeapons.of(player).getItem(0).copy(), StyleWeapons.of(player).getItem(1).copy()) : List.of();
+            case FAROL -> StyleWeapons.of(player).farol() ? List.of(StyleWeapons.of(player).getItem(0).copy(), StyleWeapons.of(player).getItem(1).copy()) : List.of();
             case QUILHA -> StyleWeapons.of(player).quilha() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case SONDA -> StyleWeapons.of(player).sonda() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case ENXADA -> List.of(StyleWeapons.of(player).getItem(0).copy());

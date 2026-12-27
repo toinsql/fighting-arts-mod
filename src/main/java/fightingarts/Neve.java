@@ -120,11 +120,11 @@ public final class Neve {
     /** Acoes que nao sao teclas. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
     /** TROCAR: os numeros de cada tecla. A posicao 0 nao existe. */
-    private static final Move[] MOVES = {null, new Move(35, 150), new Move(50, 240), new Move(45, 200), new Move(20, 90),
-            new Move(80, 400), new Move(60, 440), new Move(150, 1500)};
+    private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
+            new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
 
     /** Quantos ticks cada golpe do combo trava o proximo. Posicao 0 nao existe. */
-    static final int[] RECOVERY = {0, 9, 10, 18};
+    static final int[] RECOVERY = {0,10,10,16};
     /** Tick em que cada golpe do combo acerta. Tem que bater com o clipe hit1, hit2, hit3. */
     static final int[] BLOW_AT = {0, 3, 3, 5};
     /** Quanto dura cada skill em ticks: {normal, desperta}. O salto acaba no chao. */
@@ -134,7 +134,7 @@ public final class Neve {
     static final int THRUST_AT = 11, BLAST_AT = 10, FINISH_AT = 26;
 
     /** Dano em vezes o dano da arma: {normal, desperto}. Compare com docs/estilos/guia/09-EQUILIBRIO-E-COMBOS.md antes de mudar. */
-    static final double[] WAVE_POWER = {2.4, 1.6}, THRUST_POWER = {3.6, 5}, BLAST_POWER = {2.6, 3.6}, FLURRY_POWER = {1, 1, 1.2, 3.2};
+    static final double[] WAVE_POWER = {2.1, 2.8}, THRUST_POWER = {2.4, 3.2}, BLAST_POWER = {2.5, 3.3}, FLURRY_POWER = {1, 1, 1.2, 3.2};
     static final double[] BLOW_POWER = {0, .9, .95, 1.4};
     static final double DIVE_POWER = 2.2, FINISH_POWER = 9;
     /** Alcance em blocos. O desenho usa os mesmos numeros. */
@@ -161,14 +161,14 @@ public final class Neve {
             case WAVE -> awake ? WAVE_AT[2] + 3 : WAVE_AT[0] + 3;
             case THRUST -> THRUST_AT + 3;
             case BLAST -> BLAST_AT + 4;
-            case FLURRY -> FLURRY_AT[3] + 3;
-            case CHANT -> CHANT_AT[2] + 2;
+            case FLURRY -> FLURRY_AT[0] + 4;
+            case CHANT -> CHANT_AT[0] + 3;
             default -> Integer.MAX_VALUE;
         };
     }
 
     /** Skills cujo golpe sai da mao e segue sozinho. Podem emendar mesmo sem acertar. */
-    static boolean fliesAlone(int action) { return action == WAVE || action == CHANT; }
+    static boolean fliesAlone(int action) { return action == CHANT || action == FLURRY; }
 
     // ---------------------------------------------------------------- rede (nao precisa mexer)
     public static Consumer<Status> status = s -> {};
@@ -198,7 +198,7 @@ public final class Neve {
     }
 
     /** Efeitos que o servidor manda desenhar. Um nome novo entra aqui e ganha um case em NeveVfx.start. */
-    public enum Effect { SWING, WAVE, CHARGE, THRUST, BLAST, LAUNCH, LANDING, FLURRY, CHANT, GATHER, FINISH, READY, AWAKEN }
+    public enum Effect { SWING, WAVE, CHARGE, THRUST, BLAST, LAUNCH, LANDING, FLURRY, CHANT, GATHER, FINISH, READY, AWAKEN, SIGN }
 
     /** @param n numero livre: qual golpe, qual repeticao. @param from e @param to lugares no mundo. */
     public record Fx(Effect kind, int actor, long start, int duration, boolean awake, int n, Vec3 from, Vec3 to) implements CustomPacketPayload {

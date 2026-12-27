@@ -92,6 +92,8 @@ final class FarolCheck {
             require(Farol.weapon(Farol.sample()), "sample() precisa passar em weapon()");
             require(new StyleWeaponSlot(p, 0).mayPlace(Farol.sample()), "a arma entra no primeiro encaixe");
             StyleWeapons.of(p).setItem(0, Farol.sample());
+            require(new StyleWeaponSlot(p, 1).mayPlace(new ItemStack(net.minecraft.world.item.Items.SHIELD)), "segundo encaixe");
+            StyleWeapons.of(p).setItem(1, new ItemStack(net.minecraft.world.item.Items.SHIELD));
             require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.FAROL, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
             actor = p;
             left = 40;

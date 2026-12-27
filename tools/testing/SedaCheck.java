@@ -92,6 +92,8 @@ final class SedaCheck {
             require(Seda.weapon(Seda.sample()), "sample() precisa passar em weapon()");
             require(new StyleWeaponSlot(p, 0).mayPlace(Seda.sample()), "a arma entra no primeiro encaixe");
             StyleWeapons.of(p).setItem(0, Seda.sample());
+            require(new StyleWeaponSlot(p, 1).mayPlace(Seda.sample()), "segundo encaixe");
+            StyleWeapons.of(p).setItem(1, Seda.sample());
             require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.SEDA, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
             actor = p;
             left = 40;

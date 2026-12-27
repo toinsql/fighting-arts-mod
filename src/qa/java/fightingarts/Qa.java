@@ -265,8 +265,8 @@ final class Qa {
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
                 case VIELA -> kit.setItem(0, Viela.sample());
                 case NEVE -> kit.setItem(0, Neve.sample());
-                case SEDA -> kit.setItem(0, Seda.sample());
-                case FAROL -> kit.setItem(0, Farol.sample());
+                case SEDA -> { kit.setItem(0, Seda.sample()); kit.setItem(1, Seda.sample()); }
+                case FAROL -> { kit.setItem(0, Farol.sample()); kit.setItem(1, new ItemStack(net.minecraft.world.item.Items.SHIELD)); }
                 case QUILHA -> kit.setItem(0, Quilha.sample());
                 case SONDA -> kit.setItem(0, Sonda.sample());
                 case KUNGFU -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));

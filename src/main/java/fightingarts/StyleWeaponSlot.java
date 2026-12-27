@@ -34,16 +34,23 @@ public final class StyleWeaponSlot extends Slot {
         if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()
                 && (weapons.getItem(0).isEmpty() || weapons.getItem(0).is(net.minecraft.world.item.Items.BOW));
         if (weapons.archery()) return false;
-        if (weapons.viela() && position != 0) return false;
+        if (Viela.weapon(weapons.getItem(0)) && position != 0) return false;
         if (Viela.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.neve() && position != 0) return false;
         if (Neve.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
-        if (weapons.seda() && position != 0) return false;
-        if (Seda.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
-        if (weapons.farol() && position != 0) return false;
-        if (Farol.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.quilha() && position != 0) return false;
         if (Quilha.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        var first = weapons.getItem(0);
+        var second = weapons.getItem(1);
+        if (stack.is(net.minecraft.world.item.Items.SHIELD))
+            return position == 1 && weapons.getItem(2).isEmpty() && (StyleWeapons.straight(first) || Farol.weapon(first));
+        if (second.is(net.minecraft.world.item.Items.SHIELD))
+            return position == 0 && (Farol.weapon(stack) || StyleWeapons.straight(stack));
+        if (Farol.weapon(stack)) return (position == 0 || extra) && second.isEmpty() && weapons.getItem(2).isEmpty();
+        if (Farol.weapon(first) && position != 0) return false;
+        if (position == 1 && Seda.weapon(first) && Seda.weapon(stack) && weapons.getItem(2).isEmpty()) return true;
+        if (stack.is(Seda.WEAPON.get())) return (position == 0 || extra) && (second.isEmpty() || Seda.weapon(second)) && weapons.getItem(2).isEmpty();
+        if (first.is(Seda.WEAPON.get()) && position != 0 || second.is(Seda.WEAPON.get()) && !(position == 0 && Seda.weapon(stack))) return false;
         if (weapons.sonda() && position != 0) return false;
         if (Sonda.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.kungFu() && position != 0) return false;
