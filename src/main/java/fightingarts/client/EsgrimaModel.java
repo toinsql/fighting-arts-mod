@@ -25,6 +25,9 @@ import org.joml.Vector3f;
 final class EsgrimaModel {
     private static final Minecraft MC = Minecraft.getInstance();
 
+    /** How far the mouth of a held sheath stands out of the fist, as in tools/art/esgrima_anim.py. */
+    private static final float MOUTH = 2.6f / 16;
+
     private EsgrimaModel() {}
 
     /** @param drawn the blade is out, @param held how much the sheath is in the other hand, @param seen and the eyes meet it, @param led how much the sheath leads the blade, @param worn the sheath is with the fighter */
@@ -121,7 +124,7 @@ final class EsgrimaModel {
             hip.mulPose(Axis.ZP.rotationDegrees(180));
             hip.translate(0, -12 / 16f, 0);
             mouth = new Matrix4f(hip.last().pose()).mul(EsgrimaAnimation.inside(frame, "waist", "torso"));
-            if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, 1 / 16f), place.held);
+            if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, MOUTH), place.held);
             part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
         if (!place.drawn) return;
@@ -136,7 +139,7 @@ final class EsgrimaModel {
         var place = place(p, s, p.level().getGameTime() + (double) partial);
         Matrix4f mouth = null;
         if (place.seen && left != null) {
-            mouth = left.translate(SwordModel.slimHandOffset(p, true) / 16, 0, 0).mul(EsgrimaAnimation.inside(frame, "left_item", "left_arm")).translate(0, 0, 1 / 16f);
+            mouth = left.translate(SwordModel.slimHandOffset(p, true) / 16, 0, 0).mul(EsgrimaAnimation.inside(frame, "left_item", "left_arm")).translate(0, 0, MOUTH);
             part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
         if (!place.drawn) return;

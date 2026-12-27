@@ -136,6 +136,7 @@ final class Qa {
             case "back" -> look(new Vec3(1.1, Y + 3.3, -3.6), new Vec3(0, Y + .9, 1.6));
             case "near" -> look(new Vec3(.9, Y + 1.45, 2.7), new Vec3(.25, Y + 1.05, 0));
             case "nearleft" -> look(new Vec3(-1.9, Y + 1.75, 2.0), new Vec3(.1, Y + 1.0, .1));
+            case "tall" -> look(new Vec3(-8.5, Y + 3.2, 10.5), new Vec3(1.2, Y + 4.3, 0));
             case "sky" -> look(new Vec3(-22, Y + 6, 14), new Vec3(0, Y + 4, 1));
             case "left" -> look(new Vec3(3.0, Y + 1.5, 1.9), new Vec3(.15, Y + .95, 0));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));

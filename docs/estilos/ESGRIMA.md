@@ -14,26 +14,54 @@ Dano em múltiplos do dano da espada. Tempos em segundos.
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | Estocada 0,85, corte lateral 0,95 e três estocadas de 0,5. Cada acerto deixa uma nota no alvo (até 5, por 12 s). O terceiro golpe guarda a lâmina e o clique da guarda abre as notas: 0,2 por nota. |
-| 1 | Arremesso da bainha | 20 | 3 | 1,15 e atordoa. A bainha finca no chão e fica lá até 35 s. Buscar dá velocidade e abre as notas. Sem ela o combo não tem o clique. Despertado: 1,7 e gelo, e 1 de novo leva o jogador até a bainha cortando o caminho. |
-| 2 | Círculo da pauta | 55 | 14 | O círculo se escreve no ar e a ponta o atravessa meio segundo depois: 2,4 em 15 blocos. Despertado: 3,3 em 24 blocos, com gelo. |
-| 3 | Corte da névoa | 35 | 7,5 | Crescente que voa 19 blocos e deixa fumaça: 1,75. Despertado: três crescentes em leque de 1,05, com gelo. |
-| 4 | Salto | 20 ou 1 carga | 4,5 | Segure para ver o arco e solte. No ar, o clique mergulha com a ponta: 1,45 em volta da queda, sem dano ao cair. |
+| Clique | Combo de três | 0 | | Estocada 0,85, corte lateral 0,95 e três estocadas de 0,5. Cada acerto deixa uma nota no alvo (até 5, por 12 s). O terceiro golpe guarda a lâmina e o clique da guarda abre as notas: 0,25 por nota. |
+| 1 | Arremesso da bainha | 20 | 3 | 1,8 e atordoa. A bainha finca no chão e fica lá até 35 s. Buscar dá velocidade e abre as notas. Sem ela o combo não tem o clique. Despertado: 2,6 e gelo, e 1 de novo leva o jogador até a bainha cortando o caminho. |
+| 2 | Círculo da pauta | 55 | 14 | O círculo se escreve no ar e a ponta o atravessa meio segundo depois: 4,0 em 15 blocos. Despertado: 5,5 em 24 blocos, com gelo. |
+| 3 | Corte da névoa | 35 | 7,5 | Crescente que voa 19 blocos e deixa fumaça: 2,6. Despertado: três crescentes em leque de 1,8, com gelo. |
+| 4 | Salto | 20 ou 1 carga | 4,5 | Segure para ver o arco e solte. No ar, o clique mergulha com a ponta: 2,2 em volta da queda, sem dano ao cair. |
 | 5 | Alma gigante | 90 | 22 | Só despertado. Uma alma do tamanho de uma casa levanta atrás do portador e repete o braço dele: varre 2,0, varre de volta 2,2 e crava 4,0 numa linha de 16 blocos que levanta gelo. Dá pra andar devagar enquanto ela bate. |
-| 6 | Cantiga | 75 | 26 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. |
-| 7 | Silêncio | 110 | 75 | Só despertado. Ver abaixo. |
+| 6 | Cantiga | 60 | 22 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. |
+| 7 | Silêncio | 180 | 90 | Só despertado. Ver abaixo. |
 
 O Simples libera 4, o Comum 1 a 4 e o Despertado todas. Correndo, o Despertado passa por cima da água. As técnicas 5, 6 e 7 chamam a bainha de volta sozinhas.
+
+## Lugar entre os estilos e combos
+
+| Estilo | Forte em | Sofre com |
+| --- | --- | --- |
+| Santoryu | Dano por golpe com três espadas, parry, mobilidade | Preparos longos, pouco controle de longe |
+| Enxada | Sangramento, prender e cobrir área | Alvo que foge e quem fecha a distância rápido |
+| Matéria | Alcance médio, voo e controle de espaço | Energia zerada ao despertar, lâminas fora da mão |
+| Kung Fu | Pressão contínua e agarrão de perto | Alcance curto e canal que o parry interrompe |
+| Highwood | Distância e elementos | Quem chega perto, munição e preparo da Suprema |
+| Esgrima | Emendar golpes com precisão em um alvo | Errar, energia cara, uma espada só e a bainha longe |
+
+Uma técnica que **acertou** pode virar outra logo depois do impacto (`Esgrima.leaveAt`). A que **errou** vai até o fim. O corte, o arremesso e a cantiga saem da mão e podem emendar sempre. Tecla apertada até 0,4 s antes espera a vez.
+
+Cada técnica diferente que já pegou o mesmo alvo tira 12% da seguinte, até um piso de 64%, e só os dois primeiros atordoamentos da sequência seguram. Quem apanha volta a andar, esquivar e defender. Junto com a energia e as recargas, isso fecha qualquer sequência.
+
+Rotas conferidas em `EsgrimaCheck` contra um husk que revida:
+
+1. **Comum:** clique, clique, 1, 2. A bainha atordoa e o círculo pega parado. Buscar a bainha abre as notas.
+2. **Comum:** 3, 2. A névoa ergue e o círculo alcança.
+3. **Despertado:** 1, 2, 1. O segundo 1 leva até a bainha cortando o caminho e abre as notas.
+4. **Despertado:** 3, 5, 2. O gelo prende, o gigante levanta e o círculo pega no ar.
 
 ## Silêncio (tecla 7)
 
 Área de 12 blocos por 10 s. Quem está dentro, ou entra, vive um tick a cada seis, no servidor e em cada cliente. O ritmo do mundo não muda: `SlowField` só pula o tick das entidades de dentro, então mobs, jogadores, flechas e quedas ficam lentos juntos e nada fica gravado nelas. O cliente estica o tick parcial, pinta a tela de azul, arrasta a imagem, baixa o tom dos sons e a sensibilidade do mouse.
 
-O portador anda normal e não corre. Os golpes dele só escolhem alvos. Ao fim do tempo, ou com 7 de novo, ele guarda a espada devagar. No clique o tempo volta, aparece o fotograma de impacto e cada escolhido recebe 3 vezes o dano da espada, sangramento e visão turva. O portador ganha velocidade por 5 s.
+O portador anda normal e não corre. Os golpes dele só escolhem alvos. Ao fim do tempo, ou com 7 de novo, ele guarda a espada devagar. No clique o tempo volta, aparece o fotograma de impacto e cada escolhido recebe 6 vezes o dano da espada mais 2 por golpe marcado, até 6 golpes (18 vezes), com sangramento e visão turva. O portador ganha velocidade por 5 s.
 
 - Dois portadores ativos não ficam lentos um para o outro e podem se escolher. Quem termina primeiro passa a sentir a área que sobrou. Áreas sobrepostas não somam.
 - Morte, saída do estilo, perda da espada, desconexão, troca de dimensão e fechamento do mundo encerram a área.
+- A área é um domo violeta com pautas e notas que giram na parede (material 13 de `fx.fsh`, 704 faces, sem textura própria). O anel no chão marca o limite e o ponteiro mostra o tempo que resta. No clique o domo quebra.
+- No clique, quem usou e quem estava dentro veem três quadros de impacto seguidos (`Kind.SILENCE`).
 - Sem pós-processamento a tela usa um véu azul simples. O fotograma de impacto segue a opção geral.
+
+## Embainhar
+
+Toda volta da lâmina é a mesma pose (`noto` e `fn`): `within` 0 é a ponta na boca e 1 é a guarda no clique. No desenho, `EsgrimaModel.lead` põe a lâmina na linha da bainha e só aproveita da mão quanto ela saiu, então a ponta entra em qualquer espada. `slide` em `TIMING` diz quando.
 
 ## Autoria
 

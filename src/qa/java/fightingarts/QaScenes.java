@@ -216,7 +216,7 @@ final class QaScenes {
         }
         run("day", () -> Qa.cmd("time set 3000"));
         for (int n : new int[]{1, 2, 3, 6}) skill("esgrima_day", n, "front", 3, 5, 2, 3, 6, 9, 12, 16, 22, 27);
-        for (String v : new String[]{"far", "wide", "front"}) skill("esgrima_day", 5, v, 3, 5, 2, 8, 12, 14, 17, 22, 24, 32, 35, 39);
+        for (String v : new String[]{"tall", "wide", "fp"}) skill("esgrima_day", 5, v, 3, 5, 2, 8, 12, 14, 17, 22, 24, 32, 35, 39);
         // The ball of the seventh skill from outside, from far and from within
         for (String v : new String[]{"far", "sky", "fp"}) scene("esgrima_dome", v, 3, () -> { husk(new Vec3(0, 0, 2.6)); husk(new Vec3(-2, 0, 5)); husk(new Vec3(3, 0, 15)); }, () -> {
             me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
@@ -230,12 +230,12 @@ final class QaScenes {
             run(name, () -> me(p -> StyleWeapons.of(p).setItem(0, new net.minecraft.world.item.ItemStack(plain ? net.minecraft.world.item.Items.IRON_SWORD : Esgrima.CANE_SWORD.get()))));
             pause(20);
             if (plain) enter(StyleId.ESGRIMA, StyleMode.COMMON);
-            for (String v : new String[]{"near", "nearleft", "fp"}) {
-                scene(name + "_combo", v, 4, () -> {}, () -> blows(0, 10, 21), 24, 2, 4, 12, 14, 30, 31, 32, 33, 34, 36, 40, 41, 42, 44, 50);
+            for (String v : new String[]{"near", "fp"}) {
+                scene(name + "_combo", v, 4, () -> {}, () -> blows(0, 10, 21), 24, java.util.stream.IntStream.range(0, 48).toArray());
                 if (!plain) scene(name + "_slow", v, 4, () -> {}, () -> {
                     me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
                     Qa.later(30, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
-                }, 2, 26, 37, 40, 43, 46, 50, 54, 58, 62, 64, 65, 66, 68, 71, 73, 75, 80);
+                }, 2, java.util.stream.IntStream.range(17, 41).map(t -> t * 2).toArray());
             }
         }
         scene("esgrima_day_7", "front", 3, () -> husk(new Vec3(1.5, 0, 2.0)), () -> {
@@ -290,6 +290,8 @@ final class QaScenes {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {
+                pause(200);
+                run("free", () -> me(p -> { EsgrimaSkills.reset(p); SantoryuSkills.debugReset(p); }));
                 enter(style, mode);
                 String name = "balance " + style.id() + " " + mode;
                 Qa.measure(name + " blows 3s", 2.0, 60, 8, () -> { for (int t = 0; t < 60; t += 2) Qa.later(t, () -> me(p -> hitNearest(p, style))); });

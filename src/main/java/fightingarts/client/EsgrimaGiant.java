@@ -70,7 +70,7 @@ final class EsgrimaGiant {
     private void body(Vec3 feet, double up) {
         cloak();
         // Ribs around a spine
-        ink(Ramp.FOAM, -.10, 1);
+        ink(Ramp.PEARL, .20, 1);
         box("torso", -.9, 11.4, .1, .9, 23, 1.7);
         box("torso", -.8, 15, -2.4, .8, 22.4, -1.5);
         for (int i = 0; i < 5; i++) {
@@ -98,14 +98,14 @@ final class EsgrimaGiant {
             p.ink(i % 4 == 0 ? Ramp.THUNDER : Ramp.ICE, alpha * Math.sin(Math.PI * k), gone).seed(seed + i);
             p.board(i % 2 == 0 ? Cell.FLAME_0 : Cell.FLAME_1, p.loop(Cell.FLAME_0, .45, i), at, .75 - .25 * k, 0);
         }
-        p.ink(Ramp.ICE, 1, Math.max(gone, Pen.ease((t - 30) / 20) * .6)).place(.97).seed(seed);
+        p.ink(Ramp.THUNDER, .7, Math.max(gone, Pen.ease((t - 30) / 20) * .6)).place(.97).shade(-.22).seed(seed);
         p.floor(Cell.SEAL_STAVE, 0, feet.subtract(ahead.scale(.8)), 3.2 * up, p.now * .02);
     }
 
     private void arm(int s) {
         String bone = s > 0 ? "right_arm" : "left_arm";
         java.util.function.BiConsumer<double[], double[]> part = (a, b) -> box(bone, Math.min(s * a[0], s * b[0]), a[1], a[2], Math.max(s * a[0], s * b[0]), b[1], b[2]);
-        ink(Ramp.FOAM, -.10, 1);
+        ink(Ramp.PEARL, .20, 1);
         part.accept(new double[]{5.3, 17.2, -.7}, new double[]{6.7, 21.6, .7});
         part.accept(new double[]{5.0, 16.2, -1}, new double[]{7.0, 17.6, 1});
         part.accept(new double[]{5.0, 12.8, -.5}, new double[]{5.7, 16.3, .4});
@@ -121,7 +121,7 @@ final class EsgrimaGiant {
     }
 
     private void head() {
-        ink(Ramp.FOAM, 0, 1);
+        ink(Ramp.PEARL, .26, 1);
         box("head", -3.4, 27, -3.6, 3.4, 31.4, 3.4);
         box("head", -2.8, 25.4, -3.5, 2.8, 27.1, .6);
         // The jaw falls open when the blade comes down.

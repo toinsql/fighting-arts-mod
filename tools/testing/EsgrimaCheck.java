@@ -69,11 +69,11 @@ final class EsgrimaCheck {
 
     private static void press(ServerPlayer p, int key) { EsgrimaSkills.input(p, key); }
 
-    /** What a route took, in swords, and that the other one is free again afterwards. */
+    /** What a route took, in swords (the armour of the foe keeps a little), and that the other one is free again afterwards. */
     private static void route(ServerPlayer p, double least, String name) {
         double took = (health - target.getHealth()) / power(p);
         System.out.println(String.format(java.util.Locale.ROOT, "[QA] route %s: %.2f swords, %.1f damage, %d energy left, own health %.1f", name, took, took * power(p), SantoryuSkills.energy(p), p.getHealth()));
-        require(took >= least - .02, name + " took " + took + " swords, at least " + least);
+        require(took >= least * .95, name + " took " + took + " swords, at least " + least);
     }
 
     private static void home(ServerPlayer p) {
@@ -174,7 +174,7 @@ final class EsgrimaCheck {
             require(!EsgrimaSkills.busy(p), "simple gate");
             StyleService.attack(p, false);
         });
-        then(4, "first thrust", p -> lost(power(p) * 1.05, "thrust"));
+        then(4, "first thrust", p -> lost(power(p) * .85, "thrust"));
         then(30, "common mode", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(60, "upgrade", p -> {
             require(StyleService.current(p).mode() == StyleMode.COMMON && StyleService.current(p).phase().equals("ACTIVE"), "common");
@@ -183,8 +183,8 @@ final class EsgrimaCheck {
         });
         then(10, "second blow", p -> StyleService.attack(p, false));
         then(11, "third blow", p -> { require(StyleService.current(p).combo() == 2, "second blow"); StyleService.attack(p, false); });
-        then(11, "before the click", p -> lost(power(p) * (1.05 + 1.2 + 1.8), "combo without the notes"));
-        then(5, "the click opens the notes", p -> lost(power(p) * (1.05 + 1.2 + 1.8 + Esgrima.NOTE_POWER * 5), "combo with the notes"));
+        then(11, "before the click", p -> lost(power(p) * (.85 + .95 + 1.5), "combo without the notes"));
+        then(5, "the click opens the notes", p -> lost(power(p) * (.85 + .95 + 1.5 + Esgrima.NOTE_POWER * 5), "combo with the notes"));
 
         // ---- the sheath
         then(20, "throw", p -> { fresh(p, 7); cost(p, Esgrima.THROW); });
@@ -227,7 +227,7 @@ final class EsgrimaCheck {
         then(9, "a2", p -> StyleService.attack(p, false));
         then(3, "a3", p -> press(p, Esgrima.THROW));
         then(6, "a4", p -> press(p, Esgrima.PIERCE));
-        then(18, "a end", p -> route(p, 1.05 + 1.2 + 1.8 + 4 * .88, "blow, blow, sheath, circle"));
+        then(18, "a end", p -> route(p, .85 + .95 + 1.8 + 4 * .88, "blow, blow, sheath, circle"));
         then(20, "route b", p -> { rival(p, 5); press(p, Esgrima.CUT); });
         then(4, "b2", p -> press(p, Esgrima.PIERCE));
         then(22, "b end", p -> route(p, 2.6 + 4 * .88, "mist, circle"));

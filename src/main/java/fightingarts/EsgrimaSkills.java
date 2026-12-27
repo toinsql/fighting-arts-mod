@@ -387,13 +387,13 @@ public final class EsgrimaSkills {
                 if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.65f);
                 if (age == 2) {
                     fx(p, Effect.THRUST, null, 9, Vec3.ZERO, Vec3.ZERO);
-                    strike(p, BasicArea.Blow.RAPIER, 1, power * 1.05);
+                    strike(p, BasicArea.Blow.RAPIER, 1, power * .85);
                 }
             }
             case 2 -> {
                 if (age == 1) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .55f, 1.35f);
                 if (age == 2) fx(p, Effect.SWEEP, null, 9, Vec3.ZERO, Vec3.ZERO);
-                if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * 1.2);
+                if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * .95);
             }
             default -> {
                 if (age == 2 || age == 5 || age == 7) {
@@ -401,7 +401,7 @@ public final class EsgrimaSkills {
                     done.clear();
                     sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.6f + n * .14f);
                     fx(p, Effect.FLURRY, null, 8, new Vec3(n, 0, 0), Vec3.ZERO);
-                    strike(p, BasicArea.Blow.RAPIER, 1, power * .6);
+                    strike(p, BasicArea.Blow.RAPIER, 1, power * .5);
                 }
                 if (age == CLICK && sheath == Sheath.WORN) {
                     click(p, 1);

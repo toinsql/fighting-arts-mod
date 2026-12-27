@@ -95,7 +95,7 @@ UP = (0, 1, 0)
 
 # The cane sword in the hand: from the middle of the grip to where the blade leaves the guard, the blade, and how far
 # the mouth of the sheath stands behind the fist that holds it.
-GRIP, BLADE, MOUTH = 3.1, 12.2, 1.0
+GRIP, BLADE, MOUTH = 3.1, 12.2, 2.6
 PALM = 3.2
 
 
