@@ -25,7 +25,7 @@ final class ModeloModel {
     /** true: a arma tem bainha, que fica na cintura e recebe a lamina. Serve para espadas. O mesmo valor tem que estar em BAINHA no arquivo de poses. */
     static final boolean SHEATH = __BAINHA__;
     /** TROCAR se preciso: tamanho da arma na mao (1 = espada do jogo). */
-    private static final float BIG = 1;
+    private static final float BIG = __TAMANHO__;
     /** TROCAR se preciso: onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
     private static final float GRIP = 0;
 
