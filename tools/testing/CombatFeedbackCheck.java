@@ -471,9 +471,11 @@ final class CombatFeedbackCheck {
                 CombatDash.request(player, -1, 0);
                 require(!CombatDash.moving(player), "dash cooldown blocks double press");
                 stage = 200;
+                smooth = 0;
                 next = now + 9;
             }
             case 200 -> {
+                if (smooth < 14) return;
                 System.out.println("FA-DASH ground travel " + player.position().subtract(origin));
                 require(player.getZ() - origin.z > 2.4 && player.getZ() - origin.z < 4.5 && Math.abs(player.getY() - origin.y) < .1,
                         "ground dash travels about three blocks and lands: " + player.position().subtract(origin)

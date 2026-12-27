@@ -126,17 +126,35 @@ final class DashCheck {
                     require(p.getHealth() < health, "only a boss is dodged");
                 }
                 if (tick == 16) {
-                    double back = from.z - p.getZ();
-                    System.out.println("FA-DASH back " + back);
-                    require(back > 2 && back < 4.5, "it goes back, away from the foe: " + back);
                     CombatDash.request(p, 1, 0);
                     require(!CombatDash.moving(p), "still recharging one tick before");
                 }
                 if (tick == 17) {
                     CombatDash.request(p, 1, 0);
                     require(CombatDash.moving(p), "ready after 17 ticks");
-                    go(6);
+                    go(50);
                 }
+            }
+            // The effects are loaded by now. The body of the player moves on the client, so wait for its ticks.
+            case 50 -> {
+                if (tick < 30 || smooth < 40) return;
+                home(p, 0);
+                go(51);
+            }
+            case 51 -> {
+                if (tick < 20 || smooth < 20) return;
+                from = p.position();
+                CombatDash.request(p, 0, 0);
+                require(CombatDash.moving(p), "a dash to measure");
+                smooth = 0;
+                go(52);
+            }
+            case 52 -> {
+                if (tick < 14 || smooth < 14) return;
+                double back = from.z - p.getZ();
+                System.out.println("FA-DASH back " + back + " after " + tick + " ticks, height " + (p.getY() - from.y));
+                require(back > 2 && back < 4.5, "it goes back, away from the foe: " + back);
+                go(6);
             }
             case 6 -> {
                 if (tick == 25) {
@@ -169,10 +187,11 @@ final class DashCheck {
                 from = p.position();
                 CombatDash.request(p, 1, 0);
                 require(CombatDash.moving(p), "dash in the water");
+                smooth = 0;
                 go(9);
             }
             case 9 -> {
-                if (tick < 14) return;
+                if (tick < 14 || smooth < 14) return;
                 System.out.println("FA-DASH water " + (p.getZ() - from.z));
                 require(p.getZ() - from.z > 1.2, "the water lets it move: " + (p.getZ() - from.z));
                 go(100);
