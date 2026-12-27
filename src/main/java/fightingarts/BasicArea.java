@@ -29,7 +29,10 @@ final class BasicArea {
         PUNCH(3, 24, 14, From.FRONT),
         KICK(3, 62, 20, From.FRONT),
         RAPIER(4.1, 17, 12, From.FRONT),
-        SABRE(3.5, 82, 18, From.LEFT);
+        SABRE(3.5, 82, 18, From.LEFT),
+        LANCA_1(3.2, 70, 18, From.RIGHT),
+        LANCA_2(3.2, 70, 18, From.LEFT),
+        LANCA_3(3.6, 60, 26, From.FRONT);
 
         final double reach, half, rise;
         private final From from;

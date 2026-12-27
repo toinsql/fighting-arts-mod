@@ -6,6 +6,7 @@
     "materia": ["MatterCheck"],
     "kungfu": ["KungFuCheck"],
     "highwood": ["HighwoodBowCheck"],
+    "lanca": ["LancaCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

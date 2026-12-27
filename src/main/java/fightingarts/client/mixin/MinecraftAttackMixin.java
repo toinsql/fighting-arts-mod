@@ -22,7 +22,7 @@ abstract class MinecraftAttackMixin {
             callback.setReturnValue(false);
             return;
         }
-        if (fightingarts.client.KungFuClient.equipped() || fightingarts.client.EsgrimaClient.equipped()) {
+        if (fightingarts.client.KungFuClient.equipped() || fightingarts.client.LancaClient.equipped() || fightingarts.client.EsgrimaClient.equipped()) {
             StyleNetwork.requestAttack(false);
             callback.setReturnValue(false);
             return;

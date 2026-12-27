@@ -116,5 +116,16 @@
   "death.attack.fightingarts.esgrima_requiem": "%1$s was reaped by the giant soul of %2$s",
   "death.attack.fightingarts.esgrima_hush": "%1$s felt every cut of %2$s at once",
   "death.attack.fightingarts.esgrima_bleed": "%1$s bled out after the duel with %2$s",
-  "death.attack.fightingarts.esgrima_awakening": "%1$s froze before the soul of %2$s"
+  "death.attack.fightingarts.esgrima_awakening": "%1$s froze before the soul of %2$s",
+  "item.fightingarts.lanca_arma": "Thunder Lance",
+  "fightingarts.lanca.name": "Thunder Lance",
+  "fightingarts.lanca.awake": "Thunder Lance • Eye of the Storm",
+  "death.attack.fightingarts.lanca_basic": "%1$s lost the fight against %2$s",
+  "death.attack.fightingarts.lanca_1": "%1$s did not dodge the wave of %2$s",
+  "death.attack.fightingarts.lanca_2": "%1$s was run through by %2$s",
+  "death.attack.fightingarts.lanca_3": "%2$s broke the ground under %1$s",
+  "death.attack.fightingarts.lanca_5": "%1$s could not stand the flurry of %2$s",
+  "death.attack.fightingarts.lanca_7": "%1$s vanished in the last blow of %2$s",
+  "death.attack.fightingarts.lanca_dive": "%2$s landed on %1$s",
+  "death.attack.fightingarts.lanca_awakening": "%1$s stood too close to the awakening of %2$s"
 }

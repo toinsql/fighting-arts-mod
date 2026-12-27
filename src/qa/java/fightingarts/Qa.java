@@ -228,6 +228,7 @@ final class Qa {
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
             EsgrimaSkills.reset(p);
+            LancaSkills.reset(p);
             p.removeAllEffects();
         });
     }
@@ -257,6 +258,7 @@ final class Qa {
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+                case LANCA -> kit.setItem(0, Lanca.sample());
                 case KUNGFU -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
                 case HIGHWOOD -> {
                     kit.setItem(0, new ItemStack(Items.BOW));
@@ -434,6 +436,7 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
+        if (want("lanca")) QaScenes.lanca();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

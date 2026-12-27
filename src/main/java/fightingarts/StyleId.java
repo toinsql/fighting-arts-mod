@@ -6,7 +6,8 @@ public enum StyleId {
     MATERIA("materia"),
     KUNGFU("kungfu"),
     HIGHWOOD("highwood"),
-    ESGRIMA("esgrima");
+    ESGRIMA("esgrima"),
+    LANCA("lanca");
 
     private final String id;
 
