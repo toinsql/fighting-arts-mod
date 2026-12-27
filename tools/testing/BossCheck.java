@@ -125,7 +125,7 @@ final class BossCheck {
         if (p.position().horizontalDistance() > 30 || p.getY() < Y - 1 || p.getY() > Y + 40 && !stage.equals("parts"))
             p.connection.teleport(0, Y, 0, p.getYRot(), 0);
         // Bosses made of parts are climbed in play: stand right in front of the box that can be struck.
-        if (stage.equals("parts") && aim != null) {
+        if (stage.equals("parts") && step >= 0 && boss != null && aim != null) {
             Vec3 out = new Vec3(aim.x - boss.getX(), 0, aim.z - boss.getZ());
             out = out.lengthSqr() < .01 ? new Vec3(0, 0, 1) : out.normalize();
             Vec3 at = aim.add(out.scale(2.2)).subtract(0, p.getEyeHeight(), 0);
