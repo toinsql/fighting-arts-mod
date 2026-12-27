@@ -52,7 +52,8 @@ final class AttackHotbar {
         if (MatterClient.domainBlack(now) >= 1 || MatterClient.domainTargetView()) return;
         boolean hotbar = event.getName().equals(VanillaGuiLayers.HOTBAR);
         boolean itemName = event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME);
-        boolean statusLayer = STATUS_LAYERS.contains(event.getName());
+        // The saturation that AppleSkin draws belongs on top of the food, wherever that goes.
+        boolean statusLayer = STATUS_LAYERS.contains(event.getName()) || event.getName().getNamespace().equals("appleskin");
         if (!hotbar && !itemName && !statusLayer) return;
 
         StyleState state = StyleClient.local();
