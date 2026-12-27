@@ -63,7 +63,7 @@ jobs:
           case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
           if [ "$what" = BossCheck ]; then
             mkdir -p run/qa/mods
-            url=https://github.com/toinsql/FLOODBORN/releases/download/arquivos/8196e96ef2-zenith-bosses-2.1.3.jar
+            url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
