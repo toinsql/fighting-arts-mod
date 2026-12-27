@@ -176,11 +176,13 @@ final class AwakenedSkillsCheck {
                     case ENXADA -> "EnxadaAnimation";
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
+                    case ESGRIMA -> "EsgrimaAnimation";
                     default -> throw new IllegalStateException();
                 });
                 var field = animator.getDeclaredField(switch (style) {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
+                    case ESGRIMA -> "CYCLES";
                     default -> "LEG_CYCLES";
                 });
                 field.setAccessible(true);

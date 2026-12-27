@@ -227,6 +227,7 @@ final class QaScenes {
         for (boolean plain : new boolean[]{false, true}) {
             String name = plain ? "esgrima_home_iron" : "esgrima_home";
             if (!Qa.want(name)) continue;
+            if (plain) kit(StyleId.ESGRIMA);
             run(name, () -> me(p -> StyleWeapons.of(p).setItem(0, new net.minecraft.world.item.ItemStack(plain ? net.minecraft.world.item.Items.IRON_SWORD : Esgrima.CANE_SWORD.get()))));
             pause(20);
             if (plain) enter(StyleId.ESGRIMA, StyleMode.COMMON);

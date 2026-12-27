@@ -524,8 +524,9 @@ public final class EsgrimaSkills {
                     if (to.length() > 1.6 && to.normalize().dot(way) < -.05) continue;
                     if (!hit(p, e, power * REQUIEM_POWER[n], "requiem")) continue;
                     note(p, e, 1);
-                    Vec3 side = right(way).scale(n == 0 ? .55 : -.55);
-                    shove(e, side.scale(.6).add(0, .20, 0));
+                    // The sweeps gather everybody on the line that the last blow will take.
+                    Vec3 middle = from.add(way.scale(Math.clamp(to.dot(way), 2.5, 6))).subtract(e.position()).multiply(1, 0, 1);
+                    shove(e, middle.scale(Math.min(.16, .55 / Math.max(.1, middle.length()))).add(0, .18, 0));
                     if (n == 0) stun(p, e, 20, true);
                 }
             } else {
@@ -542,8 +543,6 @@ public final class EsgrimaSkills {
             }
         }
     }
-
-    private static Vec3 right(Vec3 way) { return new Vec3(-way.z, 0, way.x); }
 
     private static final int[] TUNE = {0, 7, 10, 12, 10, 7, 3, 5, 7, 0};
 
