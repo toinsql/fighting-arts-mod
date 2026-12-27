@@ -34,6 +34,8 @@ final class ScabbardModel {
             ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/item/scabbard.png"));
     private static final int BINS = 28;
     private static final float WALL = .017f;
+    /** Heights in the model of the cane, from tools/art/esgrima_art.py: end of the crook, middle of the grip, end of the guard. */
+    private static final float CROOK = -3.3f, HOLD = 1, GUARD = 4.7f;
     private static final Fit NONE = new Fit(new Vector3f(1, 1, 0).normalize(), new Vector3f(-1, 1, 0).normalize(), new Vector3f(0, 0, 1),
             new Vector3f(-.31f, -.31f, 0), new Vector3f(-.15f, -.15f, 0), .92f, List.of());
     private static final Map<BakedModel, Fit> FITS = new WeakHashMap<>();
@@ -171,6 +173,8 @@ final class ScabbardModel {
             start = guard;
             while (start < BINS * .6 && hi[start] - lo[start] > blade * 1.25f) start++;
         } else guard = start - 1;
+        // The crook of the cane would pass for a guard. Its real one is known: this many bins above the end of the crook.
+        if (cane) guard = (start = Math.round((GUARD - CROOK) / 16 / step(span))) - 1;
         float[] middle = new float[BINS], half = new float[BINS];
         for (int i = start; i < BINS; i++) {
             int n = 0;
@@ -189,11 +193,11 @@ final class ScabbardModel {
         thick = Math.clamp(thick, .02f, .12f);
         var axis = new Vector3f(ax, ay, 0);
         var edge = new Vector3f(-ay, ax, 0);
-        float step = span / BINS, mouthAt = from + start * step, gripAt = from + (guard > 2 ? guard * .5f : start * .45f) * step;
+        float step = span / BINS, mouthAt = from + start * step, gripAt = cane ? from + (HOLD - CROOK) / 16 : from + (guard > 2 ? guard * .5f : start * .45f) * step;
         float handle = 0;
         int count = 0;
         for (int i = 0; i < Math.max(1, guard - 1); i++, count++) handle += (lo[i] + hi[i]) / 2;
-        handle /= Math.max(1, count);
+        handle = cane ? 0 : handle / Math.max(1, count);
         var grip = point(axis, edge, gripAt, handle, deep);
         var mouth = point(axis, edge, mouthAt, middle[start], deep);
         int metal = average(tint, Math.max(0, guard - 1), guard + 1), leather = average(tint, 0, Math.max(2, guard - 1));
@@ -201,6 +205,8 @@ final class ScabbardModel {
         build(faces, axis, edge, mouthAt, step, start, middle, half, thick, deep, metal, leather, blade, cane);
         return new Fit(axis, edge, new Vector3f(0, 0, 1), grip, mouth, to - mouthAt, List.copyOf(faces));
     }
+
+    private static float step(float span) { return span / BINS; }
 
     private static Vector3f point(Vector3f axis, Vector3f edge, float t, float s, float z) {
         return new Vector3f(axis).mul(t).add(new Vector3f(edge).mul(s)).add(0, 0, z);

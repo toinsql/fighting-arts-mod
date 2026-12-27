@@ -89,20 +89,44 @@ public final class Esgrima {
     private static double attack(ItemStack stack) { return sum(stack, Attributes.ATTACK_DAMAGE); }
 
     // ---------------------------------------------------------------- clock of the clips
-    /** @param draw the blade is in the hand from here on, @param sheath and until here before. @param hand span in which the other hand holds the sheath, @param see the same for the eyes of the fighter */
-    public record Timing(double length, double draw, double sheath, double handFrom, double handTo, double seeFrom, double seeTo, double impact) {}
+    /** @param draw the blade is in the hand from here on, @param sheath and until here before. @param hand spans in which the other hand holds the sheath, @param see the same for the eyes of the fighter, @param slide when the tip is in the mouth on the way in and on the way out */
+    public record Timing(double length, double draw, double sheath, double[] hand, double[] see, double[] slide, double impact) {
+        private static double[] list(JsonObject o, String key) {
+            if (!o.has(key)) return new double[0];
+            var a = o.getAsJsonArray(key);
+            double[] out = new double[a.size()];
+            for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
+            return out;
+        }
+
+        private static double within(double[] spans, double t, double soft) {
+            double most = 0;
+            for (int i = 0; i + 1 < spans.length; i += 2) most = Math.max(most, Math.min(ease((t - spans[i]) / soft), ease((spans[i + 1] - t) / soft)));
+            return most;
+        }
+
+        /** How much the sheath is in the hand instead of at the hip, 0 to 1. */
+        public double held(double t) { return within(hand, t, .10); }
+
+        public boolean seen(double t) { return within(see, t, 1e-4) > 0; }
+
+        /** How much the sheath leads the blade, 0 to 1. Whole from the moment the tip is in the mouth until it leaves it. */
+        public double led(double t) {
+            if (slide.length < 2) return 0;
+            double in = slide[0] < 0 || sheath < 0 || t > sheath ? 0 : ease((t - slide[0]) / .08 + 1);
+            double out = slide[1] < 0 || draw < 0 || t < draw ? 0 : ease((slide[1] - t) / .08 + 1);
+            return Math.max(in, out);
+        }
+    }
 
     private static final java.util.Map<String, Timing> TIMINGS = new java.util.HashMap<>();
     static {
         try (var stream = Esgrima.class.getResourceAsStream("/assets/fightingarts/styles/esgrima_timing.json")) {
             JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(stream), StandardCharsets.UTF_8)).getAsJsonObject().entrySet().forEach(e -> {
                 JsonObject o = e.getValue().getAsJsonObject();
-                var hand = o.has("hand") ? o.getAsJsonArray("hand") : null;
-                var see = o.has("see") ? o.getAsJsonArray("see") : null;
                 TIMINGS.put(e.getKey(), new Timing(o.get("length").getAsDouble(), o.has("draw") ? o.get("draw").getAsDouble() : -1,
-                        o.has("sheath") ? o.get("sheath").getAsDouble() : -1, hand == null ? -1 : hand.get(0).getAsDouble(),
-                        hand == null ? -1 : hand.get(1).getAsDouble(), see == null ? -1 : see.get(0).getAsDouble(),
-                        see == null ? -1 : see.get(1).getAsDouble(), o.has("impact") ? o.get("impact").getAsDouble() : -1));
+                        o.has("sheath") ? o.get("sheath").getAsDouble() : -1, Timing.list(o, "hand"), Timing.list(o, "see"),
+                        Timing.list(o, "slide"), o.has("impact") ? o.get("impact").getAsDouble() : -1));
             });
         } catch (java.io.IOException e) {
             throw new ExceptionInInitializerError(e);
@@ -130,13 +154,54 @@ public final class Esgrima {
     // ---------------------------------------------------------------- moves
     public record Move(String id, int energy, int cooldown) {}
 
-    public static final int THROW = 1, PIERCE = 2, CUT = 3, LEAP = 4, WALTZ = 5, LULLABY = 6, HUSH = 7;
-    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, CATCH = 13, FINALE = 14;
+    public static final int THROW = 1, PIERCE = 2, CUT = 3, LEAP = 4, REQUIEM = 5, LULLABY = 6, HUSH = 7;
+    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, CATCH = 13, FINALE = 14, RECALL = 15;
     private static final Move[] MOVES = {null, new Move("throw", 20, 60), new Move("pierce", 55, 280), new Move("cut", 35, 150), new Move("leap", 20, 90),
-            new Move("waltz", 60, 240), new Move("lullaby", 75, 520), new Move("hush", 110, 1500)};
+            new Move("requiem", 90, 440), new Move("lullaby", 60, 440), new Move("hush", 180, 1800)};
     /** Ticks that every blow of the combo locks. The last one ends with the click of the guard. */
     static final int[] RECOVERY = {0, 8, 9, 19};
-    public static final int CLICK = 13, WALTZ_CLICK = 24, FINALE_CLICK = 35, HUSH_AT = 10;
+    public static final int CLICK = 13, FINALE_CLICK = 35, HUSH_AT = 10;
+    /** When the giant of the fifth skill strikes, how long it stands and how far its blade goes. */
+    static final int[] REQUIEM_AT = {13, 22, 33};
+    public static final int REQUIEM_TICKS = 46;
+    public static final double REQUIEM_REACH = 9, REQUIEM_LINE = 16;
+    /**
+     * Damage as shares of the sword. Santoryu counts three swords for one blow and the fencer has a single one, so the
+     * shares are higher here. The awakened value stands second where there are two.
+     */
+    static final double[] THROW_POWER = {1.8, 2.6}, PIERCE_POWER = {4, 5.5}, CUT_POWER = {2.6, 1.8}, REQUIEM_POWER = {2, 2.2, 4};
+    static final double DIVE_POWER = 2.2, NOTE_POWER = .25, RECALL_POWER = 1.6;
+    /** The silence: what the first choice is worth, what each blow adds and how many of them count. */
+    static final double HUSH_BASE = 6, HUSH_BLOW = 2;
+    static final int HUSH_BLOWS = 6;
+
+    /**
+     * A chain: a move that has struck may be left for the next one, a move that has missed runs to its end. Every other
+     * skill that already hit the same enemy takes a share off the next one, and only the first two of a chain stun, so a
+     * chain ends by itself and whoever is in it gets the feet back.
+     */
+    static final int CHAIN_TICKS = 40, CHAIN_STUNS = 2, QUEUE_TICKS = 8;
+    static final double CHAIN_LOSS = .12, CHAIN_FLOOR = .64;
+
+    static double chainShare(int before) { return Math.max(CHAIN_FLOOR, 1 - CHAIN_LOSS * before); }
+
+    /** From which tick on a move that has struck may be left. Moves whose blow flies on its own do not have to strike. */
+    static int leaveAt(int action, int combo, boolean awake) {
+        return switch (action) {
+            case BASIC -> combo == 3 ? 8 : 4;
+            case THROW -> 8;
+            case PIERCE -> 14;
+            case CUT -> awake ? 14 : 9;
+            case REQUIEM -> REQUIEM_AT[2] + 3;
+            case LULLABY -> 34;
+            default -> Integer.MAX_VALUE;
+        };
+    }
+
+    static boolean fliesAlone(int action) { return action == THROW || action == CUT || action == LULLABY; }
+
+    /** What the finale is worth: twice the sword for every blow that was laid while the time stood still, on top of six. */
+    static double hushPower(int blows) { return HUSH_BASE + HUSH_BLOW * Math.clamp(blows, 1, HUSH_BLOWS); }
     /** How long the time stands still, and how far. */
     public static final int HUSH_TICKS = 200;
     public static final double HUSH_RADIUS = 12;
@@ -186,7 +251,7 @@ public final class Esgrima {
         public Type<Status> type() { return TYPE; }
     }
 
-    public enum Effect { THRUST, SWEEP, FLURRY, CLICK, CIRCLE, PIERCE, WAVE, LAUNCH, LANDING, DASH, NOTE, SLIT, LULL, FROST, SOUL, HUSH, BREAK, CATCH, STICK, REVERENCE }
+    public enum Effect { THRUST, SWEEP, FLURRY, CLICK, CIRCLE, PIERCE, WAVE, LAUNCH, LANDING, DASH, NOTE, SLIT, LULL, FROST, SOUL, HUSH, BREAK, CATCH, STICK, REVERENCE, GIANT, REAP }
 
     public record Fx(Effect kind, int actor, int target, long start, int duration, boolean awake, Vec3 from, Vec3 to) implements CustomPacketPayload {
         static final Type<Fx> TYPE = id("effect");

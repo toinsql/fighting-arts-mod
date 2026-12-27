@@ -93,9 +93,43 @@ class P(dict):
 UP = (0, 1, 0)
 
 
+# The cane sword in the hand: from the middle of the grip to where the blade leaves the guard, the blade, and how far
+# the mouth of the sheath stands behind the fist that holds it.
+GRIP, BLADE, MOUTH = 3.1, 12.2, 1.0
+PALM = 3.2
+
+
+def seated(p):
+    """Hand and blade of a pose whose blade is on the way into the sheath. within: 0 the tip meets the mouth, 1 shut."""
+    w = world({k: (np.array(p[k][0], float) * ((-1, 1, 1) if k in ("body", "head") and not p.get("solved") else 1), np.array(p[k][1] if len(p[k]) > 1 else (0, 0, 0), float)) for k in ("root", "body", "head") if k in p})
+    tr, tp = w["torso"]
+    l = p["l"]
+    at = tp + tr @ (np.array(l[1:], float) - BIND["torso"][1]) if l[0] == "t" else np.array(l, float)
+    v = p["sheath"]
+    axis, up = (v[0], v[1]) if isinstance(v[0], (tuple, list, np.ndarray)) else (v, UP)
+    axis = unit(axis)
+    return at - axis * (MOUTH + GRIP + (1 - p["within"]) * BLADE), (tuple(axis), tuple(up))
+
+
+def free(p):
+    """The same pose with the place of the hand spelled out."""
+    if "within" not in p:
+        return p
+    q = P(**p)
+    at, blade = seated(p)
+    q["r"], q["sword"] = tuple(at), blade
+    del q["within"]
+    return q
+
+
 def solve(p, last):
     """From targets to angles. Targets are in the world, or in the frame of the torso with a leading 't'."""
     out = {}
+    if "within" in p:
+        p = P(**p)
+        p["solved"] = True
+        at, blade = seated(p)
+        p["r"], p["sword"] = tuple(at), blade
     for name in ("root", "body", "head", "right_leg", "left_leg", "waist"):
         if name in p:
             v = p[name]
@@ -112,6 +146,13 @@ def solve(p, last):
             goal = np.array(target, float)
         shoulder = tp + tr @ (BIND[arm][1] - BIND["torso"][1])
         local = tr.T @ (goal - shoulder)
+        lean = 0
+        if side == "r" and "sword" in p:
+            # A blade that goes on in the line of the arm starts at the end of the fist and not inside of the wrist.
+            v = p["sword"]
+            blade = tr.T @ unit(v[0] if isinstance(v[0], (tuple, list, np.ndarray)) else v)
+            lean = abs(float(unit(local) @ blade)) ** 1.5 * PALM
+            local = local - unit(local) * lean if "within" in p or p.get("exact") else local
         fist = np.array([s, -9, 0.0])
         # Turn the resting fist towards the goal, then move the shoulder for what is missing.
         a, b = unit(fist), unit(local)
@@ -139,7 +180,7 @@ def solve(p, last):
             rel = wr.T @ frame(ahead, up)
             e = near(euler(rel), last.get(item))
             last[item] = e
-            out[item] = (e, np.zeros(3))
+            out[item] = (e, np.array([0, -lean, 0.0]))
     return out
 
 
@@ -161,6 +202,8 @@ def ease(f, kind):
 def lerp_spec(a, b, f):
     """Blends two poses before the hands are solved, so that hands travel on lines and grips stay on the sheath."""
     out = P()
+    if ("within" in a) != ("within" in b):
+        a, b = free(a), free(b)
     for k in set(a) | set(b):
         if k == "line":
             out[k] = True
@@ -264,7 +307,7 @@ def stretched(samples):
 
 
 CLIPS, SAMPLES = {}, {}
-UPPER = set("hit1 hit2 hit3 throw catch pierce cut cut_awake waltz lullaby hush finale".split())
+UPPER = set("hit1 hit2 hit3 throw catch pierce cut cut_awake requiem lullaby hush finale".split())
 
 
 def clip(name, length, keys, loop=False, over=None):

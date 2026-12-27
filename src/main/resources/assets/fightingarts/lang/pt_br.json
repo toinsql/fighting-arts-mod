@@ -113,7 +113,7 @@
   "death.attack.fightingarts.esgrima_pierce": "%1$s foi atravessado pelo círculo de %2$s",
   "death.attack.fightingarts.esgrima_cut": "%1$s virou fumaça no corte de %2$s",
   "death.attack.fightingarts.esgrima_dive": "%2$s pousou com a ponta da espada em %1$s",
-  "death.attack.fightingarts.esgrima_waltz": "%1$s já estava cortado quando %2$s passou",
+  "death.attack.fightingarts.esgrima_requiem": "A alma gigante de %2$s levou %1$s",
   "death.attack.fightingarts.esgrima_hush": "%1$s sentiu todos os cortes de %2$s de uma vez",
   "death.attack.fightingarts.esgrima_bleed": "%1$s sangrou até o fim do duelo com %2$s",
   "death.attack.fightingarts.esgrima_awakening": "%1$s congelou com a alma de %2$s"

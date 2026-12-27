@@ -27,8 +27,8 @@ final class EsgrimaModel {
 
     private EsgrimaModel() {}
 
-    /** @param drawn the blade is out, @param held the other hand has the sheath, @param seen and the eyes meet it, @param worn the sheath is with the fighter */
-    private record Place(boolean drawn, boolean held, boolean seen, boolean worn) {}
+    /** @param drawn the blade is out, @param held how much the sheath is in the other hand, @param seen and the eyes meet it, @param led how much the sheath leads the blade, @param worn the sheath is with the fighter */
+    private record Place(boolean drawn, double held, boolean seen, double led, boolean worn) {}
 
     private static Place place(AbstractClientPlayer p, StyleState s, double now) {
         var status = EsgrimaClient.state(p);
@@ -42,12 +42,12 @@ final class EsgrimaModel {
             if (move != null) t = (now - move.start()) / 20;
         }
         var time = clip == null ? null : Esgrima.timing(clip);
-        if (time == null) return new Place(drawn, false, false, worn);
+        if (time == null) return new Place(drawn, 0, false, 0, worn);
         if (time.sheath() >= 0) drawn = t < time.sheath() || time.draw() >= 0 && t >= time.draw();
         else if (time.draw() >= 0) drawn = t >= time.draw();
         // Without its sheath the blade has nowhere to go.
         if (!worn) drawn = true;
-        return new Place(drawn, worn && t >= time.handFrom() && t < time.handTo(), worn && t >= time.seeFrom() && t < time.seeTo(), worn);
+        return new Place(drawn, worn ? time.held(t) : 0, worn && time.seen(t), worn ? time.led(t) : 0, worn);
     }
 
     static float size(ItemStack stack) {
@@ -70,58 +70,78 @@ final class EsgrimaModel {
         pose.popPose();
     }
 
-    static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
-        if (s.swords().size() != 1) return;
-        ItemStack stack = s.swords().getFirst();
-        double now = p.level().getGameTime() + (double) partial;
-        var place = place(p, s, now);
+    /** From one place to another, the turn along the shortest way. */
+    private static Matrix4f between(Matrix4f a, Matrix4f b, double k) {
+        if (k <= .001) return a;
+        if (k >= .999) return b;
+        var at = a.getTranslation(new Vector3f()).lerp(b.getTranslation(new Vector3f()), (float) k);
+        var turn = a.getNormalizedRotation(new Quaternionf()).slerp(b.getNormalizedRotation(new Quaternionf()), (float) k);
+        return new Matrix4f().translation(at).rotate(turn);
+    }
+
+    /**
+     * Lays the blade on the line of the sheath and keeps only how far the hand has pulled it out. So the tip meets the
+     * mouth and the steel goes in, whatever the length of the sword and wherever the arm of the pose ends.
+     */
+    private static Matrix4f lead(Matrix4f hand, Matrix4f mouth, ItemStack stack, double led) {
+        if (led <= .001) return hand;
         var fit = ScabbardModel.of(stack);
-        Pose frame = s.phase().equals("OFF") ? EsgrimaAnimation.rest() : EsgrimaAnimation.drawn(p);
-        if (frame == null) return;
-        if (place.drawn) {
-            pose.pushPose();
-            m.rightArm.translateAndRotate(pose);
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
-            pose.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0);
-            pose.mulPose(EsgrimaAnimation.inside(frame, "right_item", "right_arm"));
-            draw(pose, buffers, light, p, stack, true, false, fit.grip(), 0);
-            pose.popPose();
-        }
-        if (!place.worn) return;
+        // The grip seen from the mouth of a shut sheath.
+        var grip = fit.toBone(fit.mouth()).transformPosition(new Vector3f(fit.grip())).mul(size(stack));
+        var held = new Matrix4f(mouth).invert().transformPosition(hand.getTranslation(new Vector3f()));
+        float out = Math.max(0, held.z - grip.z);
+        return between(hand, new Matrix4f(mouth).translate(grip.x, grip.y, grip.z + out), led);
+    }
+
+    private static Matrix4f bone(PlayerModel<?> m, AbstractClientPlayer p, Pose frame, boolean left) {
+        var pose = new PoseStack();
+        (left ? m.leftArm : m.rightArm).translateAndRotate(pose);
+        pose.mulPose(Axis.ZP.rotationDegrees(180));
+        pose.translate(SwordModel.slimHandOffset(p, left) / 16, 0, 0);
+        return new Matrix4f(pose.last().pose()).mul(EsgrimaAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
+    }
+
+    private static void part(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
         pose.pushPose();
-        if (place.held) {
-            m.leftArm.translateAndRotate(pose);
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
-            pose.translate(SwordModel.slimHandOffset(p, true) / 16, 0, 0);
-            pose.mulPose(EsgrimaAnimation.inside(frame, "left_item", "left_arm"));
-            draw(pose, buffers, light, p, stack, !place.drawn, true, fit.mouth(), -1f / 16);
-        } else {
-            m.body.translateAndRotate(pose);
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
-            pose.translate(0, -12 / 16f, 0);
-            pose.mulPose(EsgrimaAnimation.inside(frame, "waist", "torso"));
-            draw(pose, buffers, light, p, stack, !place.drawn, true, fit.mouth(), 0);
-        }
+        pose.mulPose(at);
+        draw(pose, buffers, light, p, stack, sword, sheath, sheath ? ScabbardModel.of(stack).mouth() : ScabbardModel.of(stack).grip(), 0);
         pose.popPose();
     }
 
-    /** Called with the arm of the eyes on the stack. */
-    static void hand(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, boolean right, float partial) {
+    static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
         if (s.swords().size() != 1) return;
         ItemStack stack = s.swords().getFirst();
         var place = place(p, s, p.level().getGameTime() + (double) partial);
-        var fit = ScabbardModel.of(stack);
-        pose.pushPose();
-        pose.translate(SwordModel.slimHandOffset(p, !right) / 16, 0, 0);
-        if (right && place.drawn) {
-            pose.mulPose(EsgrimaAnimation.inside(frame, "right_item", "right_arm"));
-            draw(pose, buffers, light, p, stack, true, false, fit.grip(), 0);
+        Pose frame = s.phase().equals("OFF") ? EsgrimaAnimation.rest() : EsgrimaAnimation.drawn(p);
+        if (frame == null) return;
+        Matrix4f mouth = null;
+        if (place.worn) {
+            var hip = new PoseStack();
+            m.body.translateAndRotate(hip);
+            hip.mulPose(Axis.ZP.rotationDegrees(180));
+            hip.translate(0, -12 / 16f, 0);
+            mouth = new Matrix4f(hip.last().pose()).mul(EsgrimaAnimation.inside(frame, "waist", "torso"));
+            if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, 1 / 16f), place.held);
+            part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
-        if (!right && place.seen) {
-            pose.mulPose(EsgrimaAnimation.inside(frame, "left_item", "left_arm"));
-            draw(pose, buffers, light, p, stack, !place.drawn, true, fit.mouth(), -1f / 16);
+        if (!place.drawn) return;
+        var hand = bone(m, p, frame, false);
+        part(pose, buffers, light, p, stack, mouth == null ? hand : lead(hand, mouth, stack, place.led), true, false);
+    }
+
+    /** Blade and sheath before the eyes. The matrices say where the arms are. */
+    static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
+        if (s.swords().size() != 1) return;
+        ItemStack stack = s.swords().getFirst();
+        var place = place(p, s, p.level().getGameTime() + (double) partial);
+        Matrix4f mouth = null;
+        if (place.seen && left != null) {
+            mouth = left.translate(SwordModel.slimHandOffset(p, true) / 16, 0, 0).mul(EsgrimaAnimation.inside(frame, "left_item", "left_arm")).translate(0, 0, 1 / 16f);
+            part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
         }
-        pose.popPose();
+        if (!place.drawn) return;
+        var hand = right.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(EsgrimaAnimation.inside(frame, "right_item", "right_arm"));
+        part(pose, buffers, light, p, stack, mouth == null ? hand : lead(hand, mouth, stack, place.led), true, false);
     }
 
     /** The sheath away from its owner. The point is where its tip is and the way is where the tip goes. */

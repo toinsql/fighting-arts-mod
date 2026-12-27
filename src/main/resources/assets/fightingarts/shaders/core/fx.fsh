@@ -171,6 +171,38 @@ void main() {
         if (n.a < gone * 1.05) discard;
         light = .25 + .5 * step(.8, v);
         a = .92;
+    } else if (m == 13) {                           // wall of a silence: staves that turn on a sphere, uv in turns, par.y the radius
+        vec3 n3 = normalize(nor);
+        float away2 = abs(dot(n3, normalize(pos)));
+        float rim = 1.0 - away2;
+        float high = uv.y * par.y * 3.1416;                 // blocks from the top along the wall
+        float ring = sin(uv.y * 3.1416) * par.y * 6.2832;   // length of this circle of latitude
+        vec2 g = vec2(floor(uv.x * 512.0) / 512.0, floor(high * 8.0) / 8.0);
+        vec4 n = noise(vec2(g.x * 2.0 + seed + Time * .008, g.y * .09 - Time * .012));
+        vec4 n2 = noise(vec2(g.x * 6.0 - Time * .015, g.y * .23 + seed));
+        // Five lines to a stave, a wide gap, and again. Every second stave turns the other way.
+        float band = floor(high / 4.5), y = high - band * 4.5;
+        float turnw = Time * (mod(band, 2.0) < .5 ? .010 : -.013);
+        float line = 0.0;
+        for (int i = 0; i < 5; i++) line = max(line, step(abs(y - 1.0 - float(i) * .45), .055));
+        line *= step(.18, fract((uv.x + turnw) * 9.0 + band * .37));
+        // Notes of the atlas sit on the lines.
+        float cells = floor(max(ring, 6.0) / 3.2);
+        float at = (uv.x + turnw) * cells;
+        vec2 q = vec2(fract(at) * 3.2, (y - 1.0) / 1.8);
+        float note = 0.0;
+        if (q.x < 1.3 && q.y > -.2 && q.y < 1.1 && fract(sin(floor(at) * 12.9 + band * 4.1) * 43.7) > .45) {
+            float which = floor(fract(sin(floor(at) * 7.3 + band) * 91.7) * 4.0);
+            vec4 t = texture(Sampler0, vec2((384.0 + which * 32.0 + clamp(q.x / 1.3, .02, .98) * 32.0) / 1024.0, (592.0 + clamp((q.y + .2) / 1.3, .02, .98) * 32.0) / 1024.0));
+            note = step(.3, t.a) * (.5 + .5 * t.r);
+        }
+        float film = .16 + .20 * n.r + .55 * smoothstep(.45, 1.0, rim);
+        float vein = step(.80, n2.g * .75 + n.r * .3);
+        float foot = 1.0 - smoothstep(0.0, .9, soft(1.4)); // bright where the wall meets the ground and whoever stands in it
+        if (n.a < gone * 1.05) discard;
+        v = clamp(film + vein * .18 + line * .42 + note * .62 + foot * .55, 0.0, 1.0);
+        light = max(max(note, line * .7), max(foot, smoothstep(.80, 1.0, rim))) * .85;
+        a = clamp(.30 + .34 * smoothstep(.35, 1.0, rim) + .10 * vein + .34 * line + .65 * note + .5 * foot, 0.0, .95);
     } else {                                        // hard edged light, v across: pillars and thin lines
         float y = abs(uv.y * 2.0 - 1.0);
         vec4 n = noise(vec2(floor(uv.x * TEXELS) / TEXELS * .09 - Time * .9, floor(uv.y * 24.0) / 24.0 * .4 + seed));

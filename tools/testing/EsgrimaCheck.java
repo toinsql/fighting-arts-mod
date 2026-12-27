@@ -33,7 +33,7 @@ final class EsgrimaCheck {
     private static volatile boolean ready, done, sawBlue, sawFree;
     private static ServerPlayer actor;
     private static int at, left;
-    private static Cow target, other;
+    private static net.minecraft.world.entity.Mob target, other;
     private static float health;
     private static long mark;
     private static double height;
@@ -48,6 +48,32 @@ final class EsgrimaCheck {
 
     private static void near(double expected, double actual, String what) {
         require(Math.abs(expected - actual) < .02, what + ": expected " + expected + " got " + actual);
+    }
+
+    /** Somebody who walks up and hits back. */
+    private static void rival(ServerPlayer p, double z) {
+        fresh(p, z);
+        target.discard();
+        other.discard();
+        var foe = EntityType.HUSK.create(p.serverLevel());
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        foe.setHealth(500);
+        foe.setPos(BASE.add(0, 0, z));
+        foe.setYRot(180);
+        foe.setTarget(p);
+        p.serverLevel().addFreshEntity(foe);
+        target = foe;
+        health = 500;
+        SantoryuSkills.debugReset(p);
+    }
+
+    private static void press(ServerPlayer p, int key) { EsgrimaSkills.input(p, key); }
+
+    /** What a route took, in swords, and that the other one is free again afterwards. */
+    private static void route(ServerPlayer p, double least, String name) {
+        double took = (health - target.getHealth()) / power(p);
+        System.out.println(String.format(java.util.Locale.ROOT, "[QA] route %s: %.2f swords, %.1f damage, %d energy left, own health %.1f", name, took, took * power(p), SantoryuSkills.energy(p), p.getHealth()));
+        require(took >= least - .02, name + " took " + took + " swords, at least " + least);
     }
 
     private static void home(ServerPlayer p) {
@@ -148,7 +174,7 @@ final class EsgrimaCheck {
             require(!EsgrimaSkills.busy(p), "simple gate");
             StyleService.attack(p, false);
         });
-        then(4, "first thrust", p -> lost(power(p) * .85, "thrust"));
+        then(4, "first thrust", p -> lost(power(p) * 1.05, "thrust"));
         then(30, "common mode", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(60, "upgrade", p -> {
             require(StyleService.current(p).mode() == StyleMode.COMMON && StyleService.current(p).phase().equals("ACTIVE"), "common");
@@ -157,13 +183,13 @@ final class EsgrimaCheck {
         });
         then(10, "second blow", p -> StyleService.attack(p, false));
         then(11, "third blow", p -> { require(StyleService.current(p).combo() == 2, "second blow"); StyleService.attack(p, false); });
-        then(11, "before the click", p -> lost(power(p) * (.85 + .95 + 1.5), "combo without the notes"));
-        then(5, "the click opens the notes", p -> lost(power(p) * (.85 + .95 + 1.5 + .20 * 5), "combo with the notes"));
+        then(11, "before the click", p -> lost(power(p) * (1.05 + 1.2 + 1.8), "combo without the notes"));
+        then(5, "the click opens the notes", p -> lost(power(p) * (1.05 + 1.2 + 1.8 + Esgrima.NOTE_POWER * 5), "combo with the notes"));
 
         // ---- the sheath
         then(20, "throw", p -> { fresh(p, 7); cost(p, Esgrima.THROW); });
         then(16, "it hits and stays there", p -> {
-            lost(power(p) * 1.15, "throw");
+            lost(power(p) * Esgrima.THROW_POWER[0], "throw");
             var s = EsgrimaSkills.peek(p);
             require(s.sheath() == Esgrima.Sheath.DROPPED && Math.abs(s.at().y - BASE.y) < .1, "on the ground " + s);
             EsgrimaSkills.input(p, Esgrima.THROW);
@@ -183,9 +209,9 @@ final class EsgrimaCheck {
         // ---- the other common moves
         then(20, "pierce", p -> { fresh(p, 5); cost(p, Esgrima.PIERCE); });
         then(10, "the circle waits", p -> lost(0, "too early"));
-        then(4, "pierced", p -> { lost(power(p) * 2.4, "pierce"); require(other.getHealth() == 500, "only the line"); });
+        then(4, "pierced", p -> { lost(power(p) * Esgrima.PIERCE_POWER[0], "pierce"); require(other.getHealth() == 500, "only the line"); });
         then(20, "cut", p -> { fresh(p, 9); cost(p, Esgrima.CUT); });
-        then(18, "it flies far", p -> lost(power(p) * 1.75, "cut"));
+        then(18, "it flies far", p -> lost(power(p) * Esgrima.CUT_POWER[0], "cut"));
         then(20, "leap", p -> { fresh(p, 6); p.setXRot(-4); height = p.getY(); cost(p, Esgrima.LEAP); });
         then(12, "high", p -> { require(p.getY() > BASE.y + 5, "height " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
         then(24, "landed on the point", p -> {
@@ -193,15 +219,41 @@ final class EsgrimaCheck {
             require(!EsgrimaSkills.busy(p), "over");
         });
 
+        // ---- chains of the common mode against somebody who fights back
+        then(20, "miss", p -> { fresh(p, 5); target.discard(); other.discard(); cost(p, Esgrima.PIERCE); });
+        then(15, "a miss cannot be left", p -> { press(p, Esgrima.CUT); require(EsgrimaSkills.peek(p).action() == Esgrima.PIERCE, "the miss runs to its end"); });
+        then(9, "the early key waited", p -> require(EsgrimaSkills.peek(p).action() == Esgrima.CUT, "the key that waited"));
+        then(30, "route a", p -> { rival(p, 2.3); StyleService.attack(p, false); });
+        then(9, "a2", p -> StyleService.attack(p, false));
+        then(3, "a3", p -> press(p, Esgrima.THROW));
+        then(6, "a4", p -> press(p, Esgrima.PIERCE));
+        then(18, "a end", p -> route(p, 1.05 + 1.2 + 1.8 + 4 * .88, "blow, blow, sheath, circle"));
+        then(20, "route b", p -> { rival(p, 5); press(p, Esgrima.CUT); });
+        then(4, "b2", p -> press(p, Esgrima.PIERCE));
+        then(22, "b end", p -> route(p, 2.6 + 4 * .88, "mist, circle"));
+        then(20, "b free", p -> require(!SantoryuSkills.stunned(target), "free again"));
+
         // ---- awakened
         then(10, "awakening", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(120, "waltz", p -> {
+        then(120, "requiem", p -> {
             require(StyleService.current(p).mode() == StyleMode.AWAKENED && StyleService.current(p).phase().equals("ACTIVE"), "awakened " + StyleService.current(p));
             fresh(p, 4);
-            cost(p, Esgrima.WALTZ);
+            cost(p, Esgrima.REQUIEM);
         });
-        then(10, "through them", p -> { require(p.getZ() > target.getZ() + 1, "passed"); lost(0, "not yet"); });
-        then(20, "and only then", p -> lost(power(p) * 2.3, "waltz"));
+        then(11, "the giant lifts its blade", p -> lost(0, "not yet"));
+        then(4, "first sweep", p -> { lost(power(p) * Esgrima.REQUIEM_POWER[0], "first sweep"); require(other.getHealth() < 500, "both are in the sweep"); });
+        then(22, "all three", p -> lost(power(p) * (Esgrima.REQUIEM_POWER[0] + Esgrima.REQUIEM_POWER[1] + Esgrima.REQUIEM_POWER[2]), "the giant"));
+
+        // ---- awakened chains
+        then(30, "route c", p -> { rival(p, 3); press(p, Esgrima.THROW); });
+        then(5, "c2", p -> press(p, Esgrima.PIERCE));
+        then(12, "c3", p -> press(p, Esgrima.THROW));
+        then(14, "c end", p -> route(p, 2.6 + 5.5 * .88, "sheath, circle, back to the sheath"));
+        then(30, "route d", p -> { rival(p, 4); press(p, Esgrima.CUT); });
+        then(8, "d2", p -> press(p, Esgrima.REQUIEM));
+        then(38, "d3", p -> press(p, Esgrima.PIERCE));
+        then(22, "d end", p -> route(p, 1.8 + (2 + 2.2 + 4) * .88 + 5.5 * .76, "mist, giant, circle"));
+        then(26, "d free", p -> require(!SantoryuSkills.stunned(target), "free again"));
         then(20, "lullaby", p -> { fresh(p, 4); target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150); target.setHealth(150); cost(p, Esgrima.LULLABY); });
         then(36, "asleep", p -> require(SantoryuSkills.stunned(target) && !SantoryuSkills.stunned(other), "sleep, and giants only get slow"));
 
@@ -229,20 +281,20 @@ final class EsgrimaCheck {
         then(4, "seventh key again", p -> EsgrimaSkills.input(p, Esgrima.HUSH));
         then(Esgrima.FINALE_CLICK - 2, "the sheath is not shut", p -> { lost(0, "too early"); require(SlowField.slowed(target), "still slow"); });
         then(5, "click", p -> {
-            lost(power(p) * 3, "three times the sword");
+            lost(power(p) * Esgrima.hushPower(1), "the finale for one blow");
             require(other.getHealth() == 500, "the other one feels nothing");
             require(target.hasEffect(Esgrima.BLEEDING) && target.hasEffect(Esgrima.BLURRED) && !other.hasEffect(Esgrima.BLURRED), "marks");
             require(!SlowField.slowed(target) && SlowField.fields(false).isEmpty(), "the time is back");
             require(p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "fast feet");
         });
-        then(45, "bleeding", p -> require(health - target.getHealth() > power(p) * 3 + 2, "bleeds"));
+        then(45, "bleeding", p -> require(health - target.getHealth() > power(p) * Esgrima.hushPower(1) + 5, "bleeds"));
 
         // It also ends by itself.
         then(80, "hush again", p -> { fresh(p, 2.4); EsgrimaSkills.input(p, Esgrima.HUSH); });
         then(40, "choose", p -> StyleService.attack(p, false));
         then(8, "chosen", p -> require(EsgrimaSkills.chosen(p).containsKey(target), "chosen in the second one"));
         then(Esgrima.HUSH_TICKS + Esgrima.FINALE_CLICK - 26, "ended alone", p -> {
-            lost(power(p) * 3, "own end");
+            lost(power(p) * Esgrima.hushPower(1), "own end");
             require(SlowField.fields(false).isEmpty(), "own end");
         });
 

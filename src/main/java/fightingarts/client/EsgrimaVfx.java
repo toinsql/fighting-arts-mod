@@ -50,7 +50,7 @@ final class EsgrimaVfx {
             return;
         }
         if (f.kind() == Effect.SLIT) NOTES.remove(key(f));
-        if (actor == null && switch (f.kind()) { case THRUST, SWEEP, FLURRY, CLICK, CIRCLE, SOUL, CATCH, REVERENCE -> true; default -> false; }) return;
+        if (actor == null && switch (f.kind()) { case THRUST, SWEEP, FLURRY, CLICK, CIRCLE, SOUL, CATCH, REVERENCE, GIANT -> true; default -> false; }) return;
         Vec3 here = actor == null ? from : actor.position();
         double light = FxStage.light(from.equals(Vec3.ZERO) ? here : from);
         switch (f.kind()) {
@@ -93,6 +93,8 @@ final class EsgrimaVfx {
                 Vec3 feet = actor.getPosition(p.partial()), look = Vec3.directionFromRotation(0, actor.getYRot());
                 EsgrimaFx.reverence(p, feet, feet.add(look.scale(.45)).add(look.cross(new Vec3(0, 1, 0)).scale(.85)).add(0, .55, 0), t, life, seed);
             });
+            case GIANT -> FxStage.play(here, life, (p, t) -> EsgrimaGiant.draw(p, actor, t, life, own, seed));
+            case REAP -> FxStage.play(from, life, (p, t) -> EsgrimaFx.reap(p, from, Vec3.directionFromRotation(0, (float) to.y), (int) to.x, REQUIEM_REACH, REQUIEM_LINE, light, t, seed));
             case HUSH -> FxStage.play(from, life, (p, t) -> EsgrimaFx.hush(p, from, HUSH_RADIUS, t, life, seed));
             case BREAK -> {
                 NOTES.values().removeIf(n -> n.actor() == f.actor());

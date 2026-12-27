@@ -29,6 +29,17 @@ final class CombatScreenPass {
 
     private CombatScreenPass() {}
 
+    /** Seconds that the frames of the silence last: the cut in black, the same turned to light, and the cut again. */
+    static final double SILENCE = .24;
+    private static long opened;
+    private static int still = -1;
+
+    /** Which of the three pictures of the silence is due. They change in the rhythm of drawn frames, not of the machine. */
+    private static int still(Cue cue) {
+        if (cue.kind() != Kind.SILENCE || frozenSequence != cue.sequence()) return 0;
+        return Math.min(2, (int) ((System.nanoTime() - opened) * 1e-9 / (SILENCE / 3)));
+    }
+
     static boolean holding(long sequence) {
         return frozen != null && frozenSequence == sequence;
     }
@@ -37,11 +48,14 @@ final class CombatScreenPass {
         var mc = Minecraft.getInstance();
         var scene = mc.getMainRenderTarget();
         if (frame && holding(cue.sequence())) {
-            blit(frozen, scene);
-            scene.bindWrite(true);
-            return;
+            int due = still(cue);
+            if (due == still || due == 0) {
+                blit(frozen, scene);
+                scene.bindWrite(true);
+                return;
+            }
         }
-        Palette palette = cue.style()==fightingarts.StyleId.ESGRIMA ? new Palette(0xff0a0f24,0xffd9f3ff) : cue.style()==fightingarts.StyleId.HIGHWOOD ? new Palette(0xff061e19,0xffffd68a) : cue.style()==fightingarts.StyleId.KUNGFU
+        Palette palette = cue.kind() == Kind.SILENCE ? (still(cue) == 1 ? new Palette(0xfff2f4ff, 0xff2a0f63) : new Palette(0xff07041a, 0xffcdb8ff)) : cue.style()==fightingarts.StyleId.ESGRIMA ? new Palette(0xff0a0f24,0xffd9f3ff) : cue.style()==fightingarts.StyleId.HIGHWOOD ? new Palette(0xff061e19,0xffffd68a) : cue.style()==fightingarts.StyleId.KUNGFU
                 ? new Palette(0xff061733,0xffadffff) : palette(cue.kind());
         boolean dither = GL11.glIsEnabled(GL11.GL_DITHER);
         if (frame && dither) GL11.glDisable(GL11.GL_DITHER);
@@ -81,7 +95,8 @@ final class CombatScreenPass {
             copy = new TextureTarget(scene.width, scene.height, false, Minecraft.ON_OSX);
             copy.setFilterMode(GL11.GL_LINEAR);
         }
-        blit(scene, copy);
+        // The later pictures of a series are drawn from the scene of the first one.
+        if (!(frame && holding(cue.sequence()))) blit(scene, copy);
         scene.bindWrite(true);
         var camera = mc.gameRenderer.getMainCamera();
         Vec3 right = new Vec3(camera.getLeftVector()).scale(-1);
@@ -98,6 +113,7 @@ final class CombatScreenPass {
         shader.safeGetUniform("Style").set(switch (cue.kind()) {
             case VENDAVAL, VENDAVAL_HIT -> 2f;
             case ANGEL, ANGEL_HIT -> 1f;
+            case SILENCE -> 3f + still(cue);
             default -> 0f;
         });
         shader.safeGetUniform("Mode").set(frame ? 1f : cue.kind() == Kind.DASH_START ? 2f : 0f);
@@ -122,7 +138,10 @@ final class CombatScreenPass {
             frozen = new TextureTarget(scene.width, scene.height, false, Minecraft.ON_OSX);
         }
         blit(scene, frozen);
+        if (frozenSequence != cue.sequence()) opened = System.nanoTime();
+        still = 0;
         frozenSequence = cue.sequence();
+        still = still(cue);
     }
 
     private static void blit(RenderTarget from, RenderTarget to) {

@@ -134,6 +134,9 @@ final class Qa {
             case "wide" -> look(new Vec3(-8.6, Y + 4.0, -2.6), new Vec3(.9, Y + 1.2, 6));
             case "far" -> look(new Vec3(-20, Y + 11, -12), new Vec3(1, Y + 4, 9));
             case "back" -> look(new Vec3(1.1, Y + 3.3, -3.6), new Vec3(0, Y + .9, 1.6));
+            case "near" -> look(new Vec3(.9, Y + 1.45, 2.7), new Vec3(.25, Y + 1.05, 0));
+            case "nearleft" -> look(new Vec3(-1.9, Y + 1.75, 2.0), new Vec3(.1, Y + 1.0, .1));
+            case "sky" -> look(new Vec3(-22, Y + 6, 14), new Vec3(0, Y + 4, 1));
             case "left" -> look(new Vec3(3.0, Y + 1.5, 1.9), new Vec3(.15, Y + .95, 0));
             case "close" -> look(new Vec3(-3.2, Y + 1.7, 3.4), new Vec3(.1, Y + 1.0, 1.4));
             default -> throw new IllegalArgumentException(v);
@@ -373,6 +376,23 @@ final class Qa {
         }, () -> tap(slot(slot)), hold, ticks);
     }
 
+    /** One enemy, one act, and how much health it cost. */
+    static void measure(String name, double far, int hold, int after, Runnable act) {
+        step(name + " setup", () -> { rate(100); releaseAll(); clearMobs(); own(CameraType.FIRST_PERSON); home(3); wait = 0; },
+                () -> { if (++wait == 6) husk(new Vec3(0, 0, far)); return wait > 24; }, 20);
+        step(name, () -> { rate(40); trigger = mc().level.getGameTime(); act.run(); }, () -> {
+            long age = mc().level.getGameTime() - trigger;
+            if (age >= hold) releaseAll();
+            return age >= hold + after;
+        }, 60);
+        run(name + " result", () -> me(p -> {
+            double lost = 0;
+            for (Entity e : p.serverLevel().getAllEntities()) if (e instanceof net.minecraft.world.entity.monster.Husk h) lost += 1000 - h.getHealth();
+            log(String.format(java.util.Locale.ROOT, "BALANCE %s: %.1f damage, energy %d", name, lost, SantoryuSkills.energy(p)));
+        }));
+        pause(4);
+    }
+
     static void hud(String prefix) {
         scene(prefix + "_hud", "fp", 4, () -> husk(new Vec3(.4, 0, 6)), () -> {}, 0, 2);
     }
@@ -411,6 +431,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("sheaths")) QaScenes.sheaths();
+        if (want("balance")) QaScenes.balance();
         if (want("combat")) QaScenes.combat();
         if (want("area")) QaScenes.area();
     }

@@ -558,12 +558,69 @@ public final class EsgrimaFx {
         for (int i = 0; i < 5; i++) note(p, i % 2 == 0 ? Ramp.WHITE : Ramp.THUNDER, i, feet.add(polar(i * 1.26 + .4, .9, .7 + 1.1 * out(k))), .12, .2 * Math.sin(i + t * .3), ease(k));
     }
 
+    // ---------------------------------------------------------------- skill 5: what the giant leaves in the air
+    /** @param n the first and the second blow sweep half a circle, the third one nails a line */
+    public static void reap(Pen p, Vec3 feet, Vec3 ahead, int n, double reach, double line, double light, double t, long seed) {
+        Vec3 d = flat(ahead), x = side(d);
+        if (n < 2) {
+            double a = n == 0 ? Math.PI * 1.02 : -.02 * Math.PI, b = n == 0 ? -.02 * Math.PI : Math.PI * 1.02;
+            Vec3 o = feet.add(0, 1.3, 0), tilt = UP.scale(n == 0 ? .10 : -.04);
+            p.ink(Ramp.FOAM).seed(seed);
+            p.slash(o, x.add(tilt), d, reach, a, b, .30, t / 13);
+            p.ink(Ramp.THUNDER).seed(seed + 1);
+            p.slash(o.add(0, .35, 0), x.add(tilt), d, reach * .86, a, b, .22, (t - .8) / 13);
+            p.ink(Ramp.ICE).seed(seed + 2);
+            p.slash(o.add(0, -.5, 0), x.add(tilt), d, reach * .70, a, b, .16, (t - 1.4) / 13);
+            for (int i = 0; i < 9; i++) {
+                double u = (i + .5) / 9, w = a + (b - a) * u, own = t - 2 - u * 2.5;
+                Vec3 at = feet.add(turn(x, d, w).scale(reach * (.72 + .22 * chance(seed, i))));
+                p.ink(i % 2 == 0 ? Ramp.STEAM : Ramp.SMOKE).place(light).seed(seed + i);
+                p.dust(at, 1.0, 3, .55, own / 17, seed + i);
+                if (own > 0 && own < 14) {
+                    p.ink(Ramp.THUNDER, 1, ease(own / 14)).seed(seed + i * 3);
+                    Vec3 way = turn(x, d, w + (n == 0 ? -1 : 1) * Math.PI / 2);
+                    p.scratch(at.subtract(way.scale(.9)).add(0, .03, 0), at.add(way.scale(.9)).add(0, .03, 0), turn(x, d, w).scale(.07), true);
+                }
+            }
+            p.ink(Ramp.FOAM);
+            p.sparks(feet.add(d.scale(reach * .5)).add(0, 1.2, 0), d.add(0, .5, 0), 1.3, 22, 4.5, t, 16, .035, seed);
+            return;
+        }
+        Vec3 hit = feet.add(d.scale(4));
+        p.ink(Ramp.FOAM, 1, ease((t - 2) / 7)).seed(seed);
+        p.beam(feet.add(0, 1.0, 0).add(d.scale(1.5)), feet.add(0, .7, 0).add(d.scale(1.5 + (line - 1.5) * out(t / 3))), 1.1 * (1 - t / 22));
+        p.ink(Ramp.ICE, 1, t / 20).seed(seed);
+        p.front(hit, 6.5);
+        p.ink(Ramp.FOAM, 1, ease(t / 14)).seed(seed + 2);
+        p.ring(hit.add(0, .3, 0), X, Z, 6 * out(t / 10), .8 * (1 - t / 22) + .05, .3);
+        p.ink(Ramp.THUNDER, 1, ease((t - 10) / 12)).place(.95).seed(seed + 3);
+        p.floor(Cell.CRACK_0, 0, hit, 3.4, Math.atan2(d.z, d.x));
+        // Blades of ice break out along the line, tall ones in the middle and small ones beside them.
+        for (int i = 0; i < 22; i++) {
+            double far = 2 + (line - 2) * (i + .5) / 22, own = t - far * .28;
+            if (own <= 0) continue;
+            double up = out(own / 3) * (1 - ease((t - 14) / 8)), off = (chance(seed, i) - .5) * 2.2;
+            Vec3 at = feet.add(d.scale(far)).add(x.scale(off)).add(0, -.15, 0);
+            Vec3 lean = UP.add(d.scale(.35 * (chance(seed, i + 50) - .2))).add(x.scale(off * .28));
+            double high = (i % 3 == 0 ? 3.1 : 1.7) * (.7 + .5 * chance(seed, i + 80)) * up;
+            if (high < .05) continue;
+            p.ink(i % 4 == 1 ? Ramp.THUNDER : Ramp.ICE, 1, ease((t - 15) / 7)).seed(seed + i);
+            p.crystal(at, lean, high, .16 + .16 * chance(seed, i + 110));
+            if (own < 12 && i % 2 == 0) {
+                p.ink(Ramp.STEAM).place(light).seed(seed + i);
+                p.dust(at, .9, 2, .5, own / 14, seed + i);
+            }
+        }
+        p.ink(Ramp.FOAM);
+        p.sparks(hit.add(0, .6, 0), UP, 1.2, 30, 5.5, t, 18, .04, seed);
+    }
+
     // ---------------------------------------------------------------- skill 7: the time that stands still
     /** The silence spreads. */
     public static void hush(Pen p, Vec3 center, double radius, double t, double life, long seed) {
         double k = t / life, r = radius * out(t / 12);
-        p.ink(Ramp.WHITE, 1, ease(k)).seed(seed);
-        p.bubble(center, r);
+        p.ink(Ramp.HOLY, 1, ease(k)).seed(seed);
+        p.bubble(center, r * 1.01);
         Vec3 floor = center.add(0, -.9, 0);
         for (int i = 0; i < 4; i++) {
             double own = radius * out((t - i * 1.8) / 13);
@@ -578,18 +635,35 @@ public final class EsgrimaFx {
     public static void silence(Pen p, Vec3 center, double radius, double age, double left, double light, long seed) {
         double a = Math.min(1, age / 14) * Math.min(1, left / 8);
         if (a <= 0) return;
-        boolean inside = p.eye.distanceTo(center) < radius;
-        p.ink(Ramp.ICE, (inside ? .22 : .55) * a, .30).seed(seed);
-        p.bubble(center, radius);
+        // The ball itself: violet staves that turn on a wall. It grows out of the bearer and stands still.
+        double open = radius * out(age / 12);
+        boolean inside = p.eye.distanceTo(center) < open;
+        p.ink(Ramp.THUNDER, (inside ? .72 : 1) * a, left < 10 ? .12 * (1 - left / 10) : 0).seed(seed);
+        p.wall(center, open);
         Vec3 floor = center.add(0, -.93, 0);
-        seal(p, Ramp.ICE, .42 * a, .12, floor, radius * .5, p.now * .003, seed);
-        p.ink(Ramp.FOAM, .9 * a, .20).seed(seed + 1);
-        p.ring(floor.add(0, .1, 0), X, Z, radius, .16);
+        double brim = Math.sqrt(Math.max(0, open * open - .93 * .93));
+        seal(p, Ramp.THUNDER, .55 * a, .08, floor, radius * .5, p.now * .003, seed);
+        // The hand of the clock on the floor shows what is left.
+        double clock = -Math.PI / 2 + Math.TAU * Math.clamp(left / 200, 0, 1);
+        p.ink(Ramp.HOLY, .8 * a).seed(seed + 2);
+        p.scratch(floor.add(0, .03, 0), floor.add(polar(clock, brim * .82, .03)), polar(clock + Math.PI / 2, .07, 0), true);
+        p.ink(Ramp.THUNDER, a, .10).seed(seed + 1);
+        p.ring(floor.add(0, .10, 0), X, Z, brim, .34);
+        p.ink(Ramp.HOLY, .9 * a, .35).seed(seed + 5);
+        p.ring(floor.add(0, .14, 0), X, Z, brim - .5, .10);
+        // Sparks climb the wall where it stands on the floor.
+        for (int i = 0; i < 26; i++) {
+            double k = (p.now * (.010 + .006 * chance(seed, i + 300)) + chance(seed, i + 320)) % 1, w = i * Math.TAU / 26 + .1 * chance(seed, i + 340);
+            double h = 2.6 * k, r = Math.sqrt(Math.max(.1, open * open - (h - .9) * (h - .9)));
+            Vec3 at = center.add(polar(w, r, h - .9));
+            p.ink(i % 3 == 0 ? Ramp.HOLY : Ramp.THUNDER, a * Math.sin(Math.PI * k));
+            p.streak(at.add(0, -.35, 0), at, .03);
+        }
         // Notes, dust and drops that forgot how to fall
         for (int i = 0; i < 44; i++) {
             double w = i * 2.39996, q = radius * .94 * Math.sqrt(chance(seed, i)), h = -.6 + 3.6 * chance(seed, i + 100);
             Vec3 at = center.add(polar(w + p.now * .0012, q, h + .05 * Math.sin(p.now * .02 + i)));
-            if (i % 4 == 0) note(p, i % 8 == 0 ? Ramp.WHITE : Ramp.ICE, i / 4, at, .13, .3 * Math.sin(i + p.now * .012), 1 - a);
+            if (i % 4 == 0) note(p, i % 8 == 0 ? Ramp.HOLY : Ramp.THUNDER, i / 4, at, .13, .3 * Math.sin(i + p.now * .012), 1 - a);
             else {
                 p.ink(i % 3 == 0 ? Ramp.WHITE : Ramp.FOAM, .8 * a);
                 p.board(i % 3 == 0 ? Cell.SNOW : Cell.DROP, i, at, .05 + .03 * chance(seed, i + 7), i);
@@ -601,8 +675,8 @@ public final class EsgrimaFx {
     public static void shatter(Pen p, Vec3 center, double radius, double t, double life, long seed) {
         double k = t / life;
         if (t < 12) {
-            p.ink(Ramp.ICE, .5, ease(t / 12)).seed(seed);
-            p.bubble(center, radius * (1 + .06 * t / 12));
+            p.ink(Ramp.THUNDER, 1 - .5 * t / 12, ease(t / 12)).seed(seed);
+            p.wall(center, radius * (1 + .05 * out(t / 12)));
         }
         for (int i = 0; i < 90; i++) {
             double own = t / (16 + 14 * chance(seed, i));
@@ -610,8 +684,8 @@ public final class EsgrimaFx {
             double w = i * 2.39996, v = Math.acos(1 - 1.35 * (i + .5) / 90);
             Vec3 d = new Vec3(Math.sin(v) * Math.cos(w), Math.cos(v), Math.sin(v) * Math.sin(w));
             Vec3 at = center.add(d.scale(radius * (.94 + .22 * out(own)))).add(0, -4.5 * own * own, 0);
-            p.ink(i % 3 == 0 ? Ramp.WHITE : Ramp.ICE, 1, ease((own - .55) / .45));
-            p.board(Cell.SHARD, i + (int) (t * .5), at, .22 + .22 * chance(seed, i + 9), w + t * .22);
+            p.ink(i % 3 == 0 ? Ramp.HOLY : Ramp.THUNDER, 1, ease((own - .55) / .45));
+            p.board(Cell.SHARD, i + (int) (t * .5), at, .34 + .22 * chance(seed, i + 9), w + t * .22);
         }
         Vec3 floor = center.add(0, -.9, 0);
         for (int i = 0; i < 3; i++) {

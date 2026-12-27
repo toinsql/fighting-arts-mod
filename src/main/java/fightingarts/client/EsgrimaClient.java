@@ -166,10 +166,10 @@ public final class EsgrimaClient {
         if (k == null || !equipped()) return;
         var input = event.getInput();
         overWater();
-        // The stroll after the step.
-        if (k.action() == WALTZ && k.combo() == 0) {
-            input.forwardImpulse *= .45f;
-            input.leftImpulse *= .45f;
+        // Who leads a giant walks in its pace.
+        if (k.action() == REQUIEM) {
+            input.forwardImpulse *= .55f;
+            input.leftImpulse *= .55f;
         }
     }
 

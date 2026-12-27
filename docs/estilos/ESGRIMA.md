@@ -19,7 +19,7 @@ Dano em múltiplos do dano da espada. Tempos em segundos.
 | 2 | Círculo da pauta | 55 | 14 | O círculo se escreve no ar e a ponta o atravessa meio segundo depois: 2,4 em 15 blocos. Despertado: 3,3 em 24 blocos, com gelo. |
 | 3 | Corte da névoa | 35 | 7,5 | Crescente que voa 19 blocos e deixa fumaça: 1,75. Despertado: três crescentes em leque de 1,05, com gelo. |
 | 4 | Salto | 20 ou 1 carga | 4,5 | Segure para ver o arco e solte. No ar, o clique mergulha com a ponta: 1,45 em volta da queda, sem dano ao cair. |
-| 5 | Valsa | 60 | 12 | Só despertado. Atravessa 10 blocos e guarda a espada andando. No clique, 2,3 em quem ficou no caminho. |
+| 5 | Alma gigante | 90 | 22 | Só despertado. Uma alma do tamanho de uma casa levanta atrás do portador e repete o braço dele: varre 2,0, varre de volta 2,2 e crava 4,0 numa linha de 16 blocos que levanta gelo. Dá pra andar devagar enquanto ela bate. |
 | 6 | Cantiga | 75 | 26 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. |
 | 7 | Silêncio | 110 | 75 | Só despertado. Ver abaixo. |
 
@@ -45,4 +45,4 @@ A inspiração é um espadachim músico de anime. Modelos, texturas, nomes, sons
 
 ## Verificação
 
-`EsgrimaCheck` cobre regra de armas, custos, danos, bainha no chão e de volta, notas, salto sem dano, valsa, cantiga e todo o Silêncio: ritmo, escolha, fim manual e automático, dois portadores, áreas sobrepostas, perda da espada e morte. Imagens: `[shots:esgrima,sheaths]`.
+`EsgrimaCheck` cobre regra de armas, custos, danos, bainha no chão e de volta, notas, salto sem dano, alma gigante, rotas de combo contra um inimigo que revida, cantiga e todo o Silêncio: ritmo, escolha, fim manual e automático, dois portadores, áreas sobrepostas, perda da espada e morte. Imagens: `[shots:esgrima,sheaths]`.

@@ -69,6 +69,35 @@ bool impactInk(vec2 uv, vec2 impact, vec2 axis) {
     return slash || bright;
 }
 
+// The end of a silence. Style 3: one cut from corner to corner. 4: the picture slips along it. 5: it breaks like glass.
+bool silenceInk(vec2 uv, vec2 a, int step) {
+    vec2 along = normalize(vec2(0.86, 0.36));
+    vec2 local = vec2(dot(a, along), dot(a, vec2(-along.y, along.x)));
+    if (step == 0) {
+        bool cut = abs(local.y) < 0.030 * (1.0 - smoothstep(0.2, 1.1, abs(local.x))) + 0.002;
+        bool thin = abs(local.y - 0.055 - local.x * 0.03) < 0.0035 || abs(local.y + 0.075 - local.x * 0.05) < 0.0025;
+        return cut || thin || luma(uv) > 0.50 + abs(local.y) * 0.55;
+    }
+    float side = sign(local.y);
+    vec2 slip = along * side * (step == 1 ? 0.035 : 0.055);
+    vec2 moved = uv + vec2(slip.x / Aspect, slip.y);
+    bool bright = luma(moved) > 0.42;
+    if (abs(local.y) < (step == 1 ? 0.012 : 0.020)) return true;
+    if (step == 2) {
+        // Panes between cracks that run to the border
+        float r = length(a), angle = atan(a.y, a.x);
+        float n = angle * 2.86479 + 9.0;
+        float i = floor(n);
+        float edge = abs(fract(n) - 0.5 - (noise1(i) - 0.5) * 0.7 * r);
+        if (edge < 0.012 / max(r, 0.08) && r > 0.05) return true;
+        float hoop = 0.16 + 0.11 * noise1(i + 3.0), two = 0.38 + 0.16 * noise1(i + 8.0);
+        if (abs(r - hoop) < 0.0035 || abs(r - two) < 0.0045) return true;
+        float pane = noise1(i * 3.0 + (r > two ? 2.0 : r > hoop ? 1.0 : 0.0));
+        bright = luma(moved + (pane - 0.5) * vec2(0.06, 0.05)) > 0.30 + pane * 0.34;
+    }
+    return bright;
+}
+
 void main() {
     vec2 p = texCoord - Center;
     vec2 a = vec2(p.x * Aspect, p.y);
@@ -76,6 +105,10 @@ void main() {
     float radius = length(a);
 
     if (Mode == 1.0) {
+        if (Style > 2.5) {
+            fragColor = vec4(silenceInk(texCoord, texCoord * vec2(Aspect, 1.0) - vec2(Aspect, 1.0) * 0.5, int(Style - 2.5)) ? LightColor : DarkColor, 1.0);
+            return;
+        }
         fragColor = vec4(impactInk(texCoord, a, axis) ? LightColor : DarkColor, 1.0);
         return;
     }

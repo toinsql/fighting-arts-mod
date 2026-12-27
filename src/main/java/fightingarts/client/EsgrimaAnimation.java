@@ -84,7 +84,8 @@ public final class EsgrimaAnimation {
             case PIERCE -> "pierce";
             case CUT -> awake(p) ? "cut_awake" : "cut";
             case LEAP -> "leap";
-            case WALTZ -> s.combo() == 1 ? "hit1" : "waltz";
+            case RECALL -> "hit1";
+            case REQUIEM -> "requiem";
             case LULLABY -> "lullaby";
             case HUSH -> "hush";
             case BASIC -> "hit" + s.combo();
@@ -222,7 +223,7 @@ public final class EsgrimaAnimation {
         AnimationRenderer.tickMotion(p);
         var pose = frame(p, s, partial, false);
         boolean active = s.phase().equals("ACTIVE");
-                if (active) {
+        if (active) {
             boolean flip = pose.rotation().containsKey("root") && Math.abs(pose.transform("root")[3]) > 30;
             float[] trunk = pose.transform("body");
             var level = new Quaternionf().rotationZYX((float) Math.toRadians(trunk[5]), (float) Math.toRadians(trunk[4]), (float) Math.toRadians(trunk[3])).invert().getEulerAnglesZYX(new org.joml.Vector3f());
@@ -272,6 +273,17 @@ public final class EsgrimaAnimation {
         return m.setTranslation(m.m30() / 16, m.m31() / 16, m.m32() / 16);
     }
 
+    /** Where every bone of a clip is, in the units of the rig. */
+    static Map<String, Matrix4f> bones(String clip, double t) {
+        load();
+        var pose = CLIPS.get(clip).sampleOnce(t);
+        var worlds = new HashMap<String, Matrix4f>();
+        for (String bone : RIG.keySet()) AnimationRenderer.world(bone, pose, worlds, RIG);
+        return worlds;
+    }
+
+    static float[] origin(String bone) { return Clip.vec(RIG.get(bone).get("origin")); }
+
     static Pose rest() {
         load();
         return CLIPS.get("idle").sample(0);
@@ -287,6 +299,7 @@ public final class EsgrimaAnimation {
         var frame = frame(p, state, event.getPartialTick(), true);
         var use = ConsumableClient.frame(p, event.getPartialTick());
         var pose = event.getPoseStack();
+        Matrix4f[] arms = new Matrix4f[2];
         for (boolean right : new boolean[]{true, false}) {
             if (!right && use != null && use.draw() > .4f) {
                 FirstPersonStyleRenderer.renderConsumable(MC, p, model, event, use);
@@ -295,17 +308,19 @@ public final class EsgrimaAnimation {
             String bone = right ? "right_arm" : "left_arm";
             float[] arm = frame.transform(bone), pivot = Clip.vec(RIG.get(bone).get("origin"));
             pose.pushPose();
-            pose.translate((pivot[0] + arm[0]) / 16, (pivot[1] + arm[1] - 28) / 16, (pivot[2] + arm[2] - 3) / 16);
-            pose.mulPose(new Quaternionf().rotationZYX((float) Math.toRadians(arm[5]), (float) Math.toRadians(arm[4]), (float) Math.toRadians(arm[3])));
+            var at = new Matrix4f().translation((pivot[0] + arm[0]) / 16, (pivot[1] + arm[1] - 28) / 16, (pivot[2] + arm[2] - 3) / 16)
+                    .rotateZYX((float) Math.toRadians(arm[5]), (float) Math.toRadians(arm[4]), (float) Math.toRadians(arm[3]));
+            arms[right ? 0 : 1] = at;
+            pose.mulPose(at);
             pose.pushPose();
             pose.scale(arm[6], -arm[7], arm[8]);
             var skin = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(p.getSkin().texture()));
             FirstPersonStyleRenderer.renderDetached(right ? model.rightArm : model.leftArm, pose, skin, event.getPackedLight());
             FirstPersonStyleRenderer.renderDetached(right ? model.rightSleeve : model.leftSleeve, pose, skin, event.getPackedLight());
             pose.popPose();
-            EsgrimaModel.hand(pose, event.getMultiBufferSource(), event.getPackedLight(), p, state, frame, right, event.getPartialTick());
             pose.popPose();
         }
+        EsgrimaModel.hands(pose, event.getMultiBufferSource(), event.getPackedLight(), p, state, frame, arms[0], arms[1], event.getPartialTick());
         return true;
     }
 }

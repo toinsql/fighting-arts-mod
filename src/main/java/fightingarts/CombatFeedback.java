@@ -28,11 +28,11 @@ public final class CombatFeedback {
     public enum Kind {
         CONTACT, HEAVY, PERIODIC, BLOCK, PARRY, COUNTER,
         ANGEL, VENDAVAL, CHOP, CHOP_FINISH, CHARGE, DRAGON, CROSS, DASH_START, DASH_END,
-        ANGEL_HIT, VENDAVAL_HIT;
+        ANGEL_HIT, VENDAVAL_HIT, SILENCE;
 
         public boolean frame() {
             return switch (this) {
-                case ANGEL, VENDAVAL, CHOP, CHOP_FINISH, CHARGE, DRAGON, CROSS, ANGEL_HIT, VENDAVAL_HIT -> true;
+                case ANGEL, VENDAVAL, CHOP, CHOP_FINISH, CHARGE, DRAGON, CROSS, ANGEL_HIT, VENDAVAL_HIT, SILENCE -> true;
                 default -> false;
             };
         }

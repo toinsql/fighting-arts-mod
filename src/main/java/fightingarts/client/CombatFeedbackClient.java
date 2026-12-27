@@ -115,7 +115,8 @@ public final class CombatFeedbackClient {
             HOLDS.put(cue.actor(), new Hold(world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false), stop));
         }
         if (kind.frame()) {
-            if (own && (frame == null || !frameVisible()
+            // The end of a silence belongs to everybody who was in it.
+            if ((own || kind == Kind.SILENCE) && (frame == null || !frameVisible()
                     || priority(kind) >= priority(frame.cue.kind()))) {
                 startFrame(pulse);
             }
@@ -160,6 +161,7 @@ public final class CombatFeedbackClient {
 
     private static int priority(Kind kind) {
         return switch (kind) {
+            case SILENCE -> 5;
             case ANGEL, VENDAVAL, CHOP_FINISH -> 4;
             case CHOP, CHARGE, DRAGON, CROSS, COUNTER, HEAVY, PARRY -> 3;
             case DASH_START -> 2;
@@ -249,7 +251,7 @@ public final class CombatFeedbackClient {
     }
 
     private static boolean frameVisible() {
-        return frame != null && (framePaintedAt == 0 ? frame.age() < .18
+        return frame != null && (framePaintedAt == 0 ? frame.age() < (frame.cue.kind() == Kind.SILENCE ? .30 : .18)
                 : System.nanoTime() - framePaintedAt < frame.duration() * 1e9);
     }
 
@@ -395,6 +397,7 @@ public final class CombatFeedbackClient {
     private record Pulse(CombatFeedback.Cue cue, long start, boolean own) {
         double age() { return (System.nanoTime() - start) * 1e-9; }
         double duration() {
+            if (cue.kind() == Kind.SILENCE) return CombatScreenPass.SILENCE;
             if (own) return cue.kind() == Kind.VENDAVAL ? .075 : .050;
             boolean watchingAngel = cue.kind() == Kind.ANGEL_HIT && MC.player != null
                     && !MC.player.getUUID().equals(cue.target());

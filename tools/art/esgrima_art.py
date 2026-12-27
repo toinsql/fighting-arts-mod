@@ -166,10 +166,17 @@ def seals():
         d.arc(s(11, 12, 21, 22), 30, 330, fill=(*GOLD, 255), width=int(2 * K))
         blade(d, s, (16, 17), (16, 5), 2.4)
 
-    def five(s, d):   # one blade in, one sheath, the cuts behind
-        for x in (8, 15, 22):
-            line(d, s, (x - 3, 26), (x + 4, 6), 1.8, PALE if x == 15 else ICE)
-        blade(d, s, (3, 16), (29, 16), 3)
+    def five(s, d):   # the giant: a skull under a hat with a feather
+        d.polygon(s(3, 14, 29, 14, 25, 17, 7, 17), fill=(*VIO, 255))
+        d.rectangle(s(9, 7, 23, 14), fill=(*VIO, 255))
+        line(d, s, (9, 13), (23, 13), 1.8, GOLD)
+        d.arc(s(15, 1, 31, 15), 180, 320, fill=(*PALE, 255), width=int(2.4 * K))
+        d.rectangle(s(9, 17, 23, 24), fill=(*PALE, 255))
+        d.rectangle(s(11, 24, 21, 28), fill=(*ICE, 255))
+        d.rectangle(s(11, 18.5, 14.6, 22.3), fill=(*DARK, 255))
+        d.rectangle(s(17.4, 18.5, 21, 22.3), fill=(*DARK, 255))
+        for x in (13.4, 16, 18.6):
+            line(d, s, (x, 24.4), (x, 28), .8, DARK)
 
     def six(s, d):    # a note
         line(d, s, (12, 24), (12, 8), 2.2, PALE)

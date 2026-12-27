@@ -202,7 +202,7 @@ final class QaScenes {
             skill("esgrima_awakened", 1, v, 3, 6, 2, 5, 8, 14, 26);
             skill("esgrima_awakened", 2, v, 3, 4, 2, 6, 10, 12, 15, 20);
             skill("esgrima_awakened", 3, v, 3, 7, 2, 7, 11, 14, 19);
-            skill("esgrima_awakened", 5, v, 3, 4, 2, 4, 10, 18, 25, 28);
+            skill("esgrima_awakened", 5, v, 3, 5, 2, 6, 11, 14, 17, 21, 24, 28, 32, 34, 37, 42);
             skill("esgrima_awakened", 6, v, 3, 4, 2, 10, 22, 33, 40);
             scene("esgrima_awakened_7", v, 3, () -> {
                 husk(new Vec3(0, 0, 2.6));
@@ -215,7 +215,29 @@ final class QaScenes {
             }, 2, 6, 12, 18, 30, 44, 62, 84, 98, 104, 105, 106, 108, 112, 118);
         }
         run("day", () -> Qa.cmd("time set 3000"));
-        for (int n : new int[]{1, 2, 3, 5, 6}) skill("esgrima_day", n, "front", 3, 5, 2, 3, 6, 9, 12, 16, 22, 27);
+        for (int n : new int[]{1, 2, 3, 6}) skill("esgrima_day", n, "front", 3, 5, 2, 3, 6, 9, 12, 16, 22, 27);
+        for (String v : new String[]{"far", "wide", "front"}) skill("esgrima_day", 5, v, 3, 5, 2, 8, 12, 14, 17, 22, 24, 32, 35, 39);
+        // The ball of the seventh skill from outside, from far and from within
+        for (String v : new String[]{"far", "sky", "fp"}) scene("esgrima_dome", v, 3, () -> { husk(new Vec3(0, 0, 2.6)); husk(new Vec3(-2, 0, 5)); husk(new Vec3(3, 0, 15)); }, () -> {
+            me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
+            blowsAt(24, 34, 46);
+            Qa.later(70, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
+        }, 2, 11, 14, 18, 30, 60, 104, 106, 108, 112, 118);
+        // The way home of the blade, drawing by drawing, near and before the eyes, with the cane and with a plain sword
+        for (boolean plain : new boolean[]{false, true}) {
+            String name = plain ? "esgrima_home_iron" : "esgrima_home";
+            if (!Qa.want(name)) continue;
+            run(name, () -> me(p -> StyleWeapons.of(p).setItem(0, new net.minecraft.world.item.ItemStack(plain ? net.minecraft.world.item.Items.IRON_SWORD : Esgrima.CANE_SWORD.get()))));
+            pause(20);
+            if (plain) enter(StyleId.ESGRIMA, StyleMode.COMMON);
+            for (String v : new String[]{"near", "nearleft", "fp"}) {
+                scene(name + "_combo", v, 4, () -> {}, () -> blows(0, 10, 21), 24, 2, 4, 12, 14, 30, 31, 32, 33, 34, 36, 40, 41, 42, 44, 50);
+                if (!plain) scene(name + "_slow", v, 4, () -> {}, () -> {
+                    me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
+                    Qa.later(30, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
+                }, 2, 26, 37, 40, 43, 46, 50, 54, 58, 62, 64, 65, 66, 68, 71, 73, 75, 80);
+            }
+        }
         scene("esgrima_day_7", "front", 3, () -> husk(new Vec3(1.5, 0, 2.0)), () -> {
             me(p -> EsgrimaSkills.input(p, Esgrima.HUSH));
             blowsAt(24, 34, 46);
@@ -260,6 +282,35 @@ final class QaScenes {
         for (String v : new String[]{"left", "close"}) scene("sheaths_santoryu_worn", v, 3, () -> {}, () -> {}, 0, 4);
         enter(StyleId.SANTORYU, StyleMode.COMMON);
         for (String v : new String[]{"left", "close"}) scene("sheaths_santoryu_drawn", v, 3, () -> {}, () -> {}, 0, 4);
+    }
+
+    /** Damage of every skill of every style on one enemy, counted in the game. */
+    static void balance() {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.ESGRIMA}) {
+            if (!Qa.want("balance_" + style.id())) continue;
+            kit(style);
+            for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {
+                enter(style, mode);
+                String name = "balance " + style.id() + " " + mode;
+                Qa.measure(name + " blows 3s", 2.0, 60, 8, () -> { for (int t = 0; t < 60; t += 2) Qa.later(t, () -> me(p -> hitNearest(p, style))); });
+                for (int key = 1; key <= 7; key++) {
+                    if (key == 4 || style == StyleId.SANTORYU && key == 6) continue;
+                    int k = key;
+                    double far = style == StyleId.SANTORYU && key == 7 || style == StyleId.ENXADA && key == 7 ? 8 : 2.4;
+                    Qa.measure(name + " " + key, far, style == StyleId.SANTORYU || style == StyleId.ESGRIMA ? 2 : 60, style == StyleId.ESGRIMA && key == 7 ? 100 : 160, () -> {
+                        tap(slot(k));
+                        if (style == StyleId.ESGRIMA && k == 7) {
+                            for (int t = 20; t < 160; t += 4) Qa.later(t, () -> me(p -> StyleService.attack(p, false)));
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    private static void hitNearest(net.minecraft.server.level.ServerPlayer p, StyleId style) {
+        if (style == StyleId.SANTORYU) p.attack(victimOf(p));
+        else StyleService.attack(p, false);
     }
 
     private static void blowsAt(int... ticks) {

@@ -18,7 +18,7 @@ public final class Pen {
     }
 
     static final int SPRITE = 0, WAKE = 1, RING = 2, STREAK = 3, BOLT = 4, BEAM = 5, WATER = 6, BUBBLE = 7, FRONT = 8,
-            SOLID = 9, CRYSTAL = 10, SHAFT = 11, FLOOR = 12;
+            SOLID = 9, CRYSTAL = 10, SHAFT = 11, FLOOR = 12, WALL = 13;
     public static final Vec3 UP = new Vec3(0, 1, 0);
 
     private final Sink sink;
@@ -406,6 +406,19 @@ public final class Pen {
             double p = Math.PI * a / m, t = Math.TAU * b / n;
             Vec3 d = new Vec3(Math.sin(p) * Math.cos(t), Math.cos(p), Math.sin(p) * Math.sin(t));
             v(Sink.LIGHT, BUBBLE, c.add(d.scale(r)), (double) b / n, (double) a / m, 1, 0, 0, d);
+        }
+    }
+
+    /** Wall of a sphere, from the top down to a little under the middle. The lines on it are as wide at any size. */
+    public void wall(Vec3 c, double r) {
+        if (r < .02 || alpha <= .004) return;
+        int n = 44, m = 16;
+        double low = Math.PI * .62;
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) for (int q = 0; q < 4; q++) {
+            int a = i + (q > 1 ? 1 : 0), b = j + (q == 1 || q == 2 ? 1 : 0);
+            double w = low * a / m, t = Math.TAU * b / n;
+            Vec3 d = new Vec3(Math.sin(w) * Math.cos(t), Math.cos(w), Math.sin(w) * Math.sin(t));
+            v(Sink.LIGHT, WALL, c.add(d.scale(r)), (double) b / n, w / Math.PI, 1, 0, r, d);
         }
     }
 

@@ -40,7 +40,9 @@ public final class EsgrimaSkills {
 
     private int action, combo, limit;
     private long start, last = -1;
-    private boolean awake, struck;
+    private boolean awake, landed;
+    private int queued;
+    private long queuedUntil;
     private Vec3 anchor = Vec3.ZERO, aim = Vec3.ZERO;
     private Sheath sheath = Sheath.WORN;
     private Vec3 at = Vec3.ZERO, along = Vec3.ZERO;
@@ -54,6 +56,15 @@ public final class EsgrimaSkills {
     private final Map<LivingEntity, Integer> chosen = new HashMap<>();
     private final Map<LivingEntity, Long> bleeding = new HashMap<>();
     private final List<Wave> waves = new ArrayList<>();
+
+    private final Map<LivingEntity, Chain> chains = new HashMap<>();
+
+    /** The skills that hit somebody in one go, and how many of them stunned. */
+    private static final class Chain {
+        final Set<String> moves = new HashSet<>();
+        long until;
+        int stuns;
+    }
 
     private record Note(int count, long until) {}
 
@@ -96,6 +107,8 @@ public final class EsgrimaSkills {
         k.notes.clear();
         k.waves.clear();
         k.bleeding.clear();
+        k.chains.clear();
+        k.queued = 0;
         sync(p);
     }
 
@@ -137,12 +150,17 @@ public final class EsgrimaSkills {
     // ---------------------------------------------------------------- questions of the shared services
     static boolean busy(ServerPlayer p) {
         var k = ACTIVE.get(p);
-        return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE || k.action == FINALE);
+        return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE || k.action == FINALE || k.action == RECALL);
     }
 
     static boolean canBasic(ServerPlayer p) {
         var k = of(p);
-        return !CombatConsumables.using(p) && (k.action == 0 || k.action == LEAP || k.action == BASIC || k.action == CATCH || k.action == DIVE_LAND);
+        return !CombatConsumables.using(p) && (k.action == 0 || k.action == LEAP || k.action == BASIC || k.action == CATCH || k.action == DIVE_LAND || k.open(p));
+    }
+
+    /** The running move may be left for another one. */
+    private boolean open(ServerPlayer p) {
+        return hush < 0 && (landed || fliesAlone(action)) && p.level().getGameTime() - start >= leaveAt(action, combo, awake);
     }
 
     /** Only steps, no dash and no run, while the own silence lasts. */
@@ -179,7 +197,12 @@ public final class EsgrimaSkills {
             return;
         }
         boolean recall = key == THROW && k.sheath != Sheath.WORN;
-        if (k.action != 0 && k.action != CATCH && k.action != DIVE_LAND) return;
+        if (k.action != 0 && k.action != CATCH && k.action != DIVE_LAND && !k.open(p)) {
+            // A key that comes a little early waits for its moment.
+            k.queued = key;
+            k.queuedUntil = now + QUEUE_TICKS;
+            return;
+        }
         if (recall) {
             if (s.mode() != StyleMode.AWAKENED) {
                 p.displayClientMessage(Component.translatable("fightingarts.esgrima.fetch"), true);
@@ -187,8 +210,7 @@ public final class EsgrimaSkills {
             }
             if (k.sheath != Sheath.DROPPED) return;
             CombatBuffer.clear(p);
-            k.begin(p, s, WALTZ, now);
-            k.combo = 1; // the short way: to the sheath and no stroll
+            k.begin(p, s, RECALL, now);
             k.limit = 14;
             k.aim = k.at.subtract(p.position());
             sync(p);
@@ -209,12 +231,12 @@ public final class EsgrimaSkills {
             case PIERCE -> 22;
             case CUT -> k.awake ? 23 : 16;
             case LEAP -> 160;
-            case WALTZ -> 32;
+            case REQUIEM -> REQUIEM_TICKS;
             case LULLABY -> 44;
             default -> 17;
         };
         // A move that needs the sheath calls it back.
-        if (key >= WALTZ && k.sheath != Sheath.WORN) k.home(p, false);
+        if (key >= REQUIEM && k.sheath != Sheath.WORN) k.home(p, false);
         if (leap != null) {
             if (p.isFallFlying()) p.stopFallFlying();
             p.setOnGround(false);
@@ -227,6 +249,7 @@ public final class EsgrimaSkills {
             k.fx(p, Effect.CIRCLE, null, 14, Vec3.ZERO, Vec3.ZERO);
             sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .9f, k.awake ? .8f : 1.1f);
         }
+        if (key == REQUIEM) k.fx(p, Effect.GIANT, null, REQUIEM_TICKS + 8, p.position(), Vec3.ZERO);
         if (key == HUSH) sound(p, p.position(), SoundEvents.BELL_RESONATE, .7f, 1.6f);
         sync(p);
         k.advance(p, now);
@@ -237,7 +260,8 @@ public final class EsgrimaSkills {
         start = now;
         last = -1;
         combo = 0;
-        struck = false;
+        landed = false;
+        queued = 0;
         awake = s.mode() == StyleMode.AWAKENED;
         anchor = p.position();
         done.clear();
@@ -270,6 +294,14 @@ public final class EsgrimaSkills {
         if (k.action != 0 && k.action != FINALE && (CombatRestrictions.blocksCombatActions(p) || StyleDefense.disarmed(p) || StyleDefense.guarding(p)
                 || CombatConsumables.using(p))) k.end(p);
         k.advance(p, now);
+        if (k.queued != 0) {
+            int key = k.queued;
+            if (now > k.queuedUntil) k.queued = 0;
+            else if (k.action == 0 || k.open(p)) {
+                k.queued = 0;
+                input(p, key);
+            }
+        }
         k.sheath(p, now);
         k.silence(p, now);
         k.aftereffects(p, now);
@@ -320,7 +352,8 @@ public final class EsgrimaSkills {
                 if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
                 else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
             }
-            case WALTZ -> waltz(p, now, age, power);
+            case RECALL -> recall(p, age, power);
+            case REQUIEM -> requiem(p, age, power);
             case LULLABY -> lullaby(p, age);
             case HUSH -> {
                 still(p);
@@ -331,6 +364,7 @@ public final class EsgrimaSkills {
                     chosen.clear();
                     SlowField.open(new SlowField.Field(p.getUUID(), p.level().dimension(), hushAt, HUSH_RADIUS, hush + 60));
                     announce(p, now, hush + 60);
+                    CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(p.getLookAngle().scale(2)), p.getLookAngle());
                     fx(p, Effect.HUSH, null, 26, hushAt, Vec3.ZERO);
                     sound(p, hushAt, SoundEvents.BELL_BLOCK, 1.3f, .5f);
                     sound(p, hushAt, SoundEvents.BEACON_DEACTIVATE, 1.1f, .6f);
@@ -353,13 +387,13 @@ public final class EsgrimaSkills {
                 if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.65f);
                 if (age == 2) {
                     fx(p, Effect.THRUST, null, 9, Vec3.ZERO, Vec3.ZERO);
-                    strike(p, BasicArea.Blow.RAPIER, 1, power * .85);
+                    strike(p, BasicArea.Blow.RAPIER, 1, power * 1.05);
                 }
             }
             case 2 -> {
                 if (age == 1) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .55f, 1.35f);
                 if (age == 2) fx(p, Effect.SWEEP, null, 9, Vec3.ZERO, Vec3.ZERO);
-                if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * .95);
+                if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * 1.2);
             }
             default -> {
                 if (age == 2 || age == 5 || age == 7) {
@@ -367,7 +401,7 @@ public final class EsgrimaSkills {
                     done.clear();
                     sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.6f + n * .14f);
                     fx(p, Effect.FLURRY, null, 8, new Vec3(n, 0, 0), Vec3.ZERO);
-                    strike(p, BasicArea.Blow.RAPIER, 1, power * .5);
+                    strike(p, BasicArea.Blow.RAPIER, 1, power * .6);
                 }
                 if (age == CLICK && sheath == Sheath.WORN) {
                     click(p, 1);
@@ -404,7 +438,7 @@ public final class EsgrimaSkills {
             if (!valid(p, e) || entry.getValue().until < now || p.distanceToSqr(e) > 32 * 32) return true;
             int count = entry.getValue().count;
             fx(p, Effect.SLIT, e, 12, e.getBoundingBox().getCenter(), new Vec3(count, 0, 0));
-            hit(p, e, power * .20 * count * force, "notes");
+            hit(p, e, power * NOTE_POWER * count * force, "notes");
             return true;
         });
     }
@@ -419,11 +453,11 @@ public final class EsgrimaSkills {
         sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .28f, 1.9f);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
         for (var e : line(p, from, to, radius)) {
-            if (!hit(p, e, power * (awake ? 3.3 : 2.4), "pierce")) continue;
+            if (!hit(p, e, power * PIERCE_POWER[awake ? 1 : 0], "pierce")) continue;
             note(p, e, 1);
-            shove(e, look.multiply(1, 0, 1).normalize().scale(awake ? 1.5 : 1.15).add(0, .28, 0));
+            shove(e, look.multiply(1, 0, 1).normalize().scale(awake ? 1.2 : .9).add(0, .28, 0));
             if (awake) freeze(e, 60);
-            else SantoryuSkills.stunWithMomentum(e, 12);
+            else stun(p, e, 12, true);
         }
         p.push(-look.x * .28, .06, -look.z * .28);
         p.hurtMarked = true;
@@ -445,9 +479,10 @@ public final class EsgrimaSkills {
     private void crash(ServerPlayer p, double power) {
         fx(p, Effect.LANDING, null, 24, p.position(), new Vec3(1, 0, 0));
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .7f, 1.4f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * 1.45, "dive")) {
+        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
             note(p, e, 1);
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.5).add(0, .35, 0));
+            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+            stun(p, e, 14, true);
         }
         action = DIVE_LAND;
         start = p.level().getGameTime();
@@ -455,50 +490,60 @@ public final class EsgrimaSkills {
         sync(p);
     }
 
-    private void waltz(ServerPlayer p, long now, int age, double power) {
-        boolean recall = combo == 1;
-        if (age == 0 && !recall) aim = Vec3.directionFromRotation(0, p.getYRot()).scale(10);
-        if (age == 2) {
-            Vec3 from = p.position();
-            Vec3 way = recall ? at.subtract(from) : aim;
-            double far = way.length();
-            if (recall && (far > 28 || sheath != Sheath.DROPPED)) { home(p, true); end(p); return; }
-            glide(p, way);
-            Vec3 to = p.position();
-            fx(p, Effect.DASH, null, 14, from, to);
-            sound(p, from, SoundEvents.ENDER_DRAGON_FLAP, .5f, 1.9f);
-            sound(p, to, SoundEvents.PLAYER_ATTACK_SWEEP, .8f, 1.8f);
-            for (var e : line(p, from.add(0, 1, 0), to.add(0, 1, 0), 1.35)) {
-                if (recall) {
-                    if (hit(p, e, power * 1.1, "recall")) note(p, e, 1);
-                } else {
-                    chosen.put(e, 1);
-                    SantoryuSkills.stunWithMomentum(e, 26);
-                    fx(p, Effect.NOTE, e, 26, new Vec3(3, 0, 0), Vec3.ZERO);
+    /** The awakened way to a sheath that lies far away: one step that cuts, and the sheath is worn again. */
+    private void recall(ServerPlayer p, int age, double power) {
+        if (age != 2) return;
+        Vec3 from = p.position(), way = at.subtract(from);
+        if (way.length() > 28 || sheath != Sheath.DROPPED) { home(p, true); end(p); return; }
+        glide(p, way);
+        Vec3 to = p.position();
+        fx(p, Effect.DASH, null, 14, from, to);
+        sound(p, from, SoundEvents.ENDER_DRAGON_FLAP, .5f, 1.9f);
+        sound(p, to, SoundEvents.PLAYER_ATTACK_SWEEP, .8f, 1.8f);
+        for (var e : line(p, from.add(0, 1, 0), to.add(0, 1, 0), 1.35)) if (hit(p, e, power * RECALL_POWER, "recall")) note(p, e, 1);
+        home(p, true);
+        end(p);
+    }
+
+    /** A soul as high as a house stands up behind the fencer and does with its blade what the fencer does with the own one. */
+    private void requiem(ServerPlayer p, int age, double power) {
+        if (age == 5) sound(p, p.position(), SoundEvents.SOUL_ESCAPE.value(), 2, .55f);
+        if (age == 8) sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4f, .7f);
+        for (int n = 0; n < 3; n++) {
+            if (age == REQUIEM_AT[n] - 3) sound(p, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.1f, .62f - n * .06f);
+            if (age != REQUIEM_AT[n]) continue;
+            Vec3 way = Vec3.directionFromRotation(0, p.getYRot()), from = p.position();
+            done.clear();
+            fx(p, Effect.REAP, null, 22, from, new Vec3(n, p.getYRot(), 0));
+            if (n < 2) {
+                sound(p, from, SoundEvents.TRIDENT_THUNDER.value(), .45f, 1.5f - n * .2f);
+                sound(p, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, .55f);
+                for (var e : around(p, from, REQUIEM_REACH)) {
+                    Vec3 to = e.position().subtract(from).multiply(1, 0, 1);
+                    // Half a circle ahead, and whoever stands at the feet.
+                    if (to.length() > 1.6 && to.normalize().dot(way) < -.05) continue;
+                    if (!hit(p, e, power * REQUIEM_POWER[n], "requiem")) continue;
+                    note(p, e, 1);
+                    Vec3 side = right(way).scale(n == 0 ? .55 : -.55);
+                    shove(e, side.scale(.6).add(0, .20, 0));
+                    if (n == 0) stun(p, e, 20, true);
+                }
+            } else {
+                sound(p, from, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2f, .8f);
+                sound(p, from, SoundEvents.GLASS_BREAK, 1.1f, .5f);
+                Vec3 chest = from.add(0, 1, 0), end = clip(p, chest, chest.add(way.scale(REQUIEM_LINE))).getLocation();
+                CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, chest.add(way.scale(4)), way);
+                for (var e : line(p, chest, end, 2)) {
+                    if (!hit(p, e, power * REQUIEM_POWER[n], "requiem")) continue;
+                    note(p, e, 1);
+                    shove(e, way.scale(.35).add(0, .62, 0));
+                    freeze(e, 80);
                 }
             }
-            if (recall) {
-                home(p, true);
-                end(p);
-            }
-            return;
         }
-        if (recall || age != WALTZ_CLICK) return;
-        click(p, .92f);
-        fx(p, Effect.CLICK, null, 14, Vec3.ZERO, Vec3.ZERO);
-        boolean any = false;
-        for (var e : List.copyOf(chosen.keySet())) {
-            if (!valid(p, e)) continue;
-            fx(p, Effect.SLIT, e, 14, e.getBoundingBox().getCenter(), new Vec3(5, 0, 0));
-            if (hit(p, e, power * 2.3, "waltz")) {
-                freeze(e, 50);
-                any = true;
-            }
-        }
-        chosen.clear();
-        open(p, power, 1);
-        if (any) CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(p.getLookAngle().scale(2)), p.getLookAngle());
     }
+
+    private static Vec3 right(Vec3 way) { return new Vec3(-way.z, 0, way.x); }
 
     private static final int[] TUNE = {0, 7, 10, 12, 10, 7, 3, 5, 7, 0};
 
@@ -516,7 +561,7 @@ public final class EsgrimaSkills {
             // Giants only get heavy eyes.
             else if (e.getMaxHealth() > 200) slow(e, 70, 3);
             else {
-                SantoryuSkills.stun(e, e instanceof ServerPlayer ? 40 : 70);
+                stun(p, e, e instanceof ServerPlayer ? 34 : 70, false);
                 note(p, e, 2);
                 fx(p, Effect.NOTE, e, 70, new Vec3(-1, 0, 0), Vec3.ZERO);
             }
@@ -555,7 +600,7 @@ public final class EsgrimaSkills {
         for (ServerPlayer other : p.serverLevel().players()) if (other.distanceToSqr(hushAt) < (HUSH_RADIUS + 1) * (HUSH_RADIUS + 1) || chosen.containsKey(other)) viewers.add(other);
         Vec3 center = hushAt;
         quiet(p);
-        CombatFeedback.share(p, viewers, CombatFeedback.Kind.CROSS, point, p.getLookAngle());
+        CombatFeedback.share(p, viewers, CombatFeedback.Kind.SILENCE, point, p.getLookAngle());
         click(p, .7f);
         sound(p, center, SoundEvents.GLASS_BREAK, 1.2f, .55f);
         sound(p, center, SoundEvents.TRIDENT_THUNDER.value(), .7f, 1.5f);
@@ -564,8 +609,9 @@ public final class EsgrimaSkills {
             var e = entry.getKey();
             if (!valid(p, e) || p.distanceToSqr(e) > 80 * 80) continue;
             fx(p, Effect.SLIT, e, 18, e.getBoundingBox().getCenter(), new Vec3(6, 0, 0));
-            if (!hit(p, e, power * 3, "hush")) continue;
-            int ticks = Math.min(180, 80 + 20 * entry.getValue());
+            if (!hit(p, e, power * hushPower(entry.getValue()), "hush")) continue;
+            int ticks = 160;
+            stun(p, e, 20, true);
             bleeding.put(e, now + ticks);
             e.addEffect(new MobEffectInstance(Esgrima.BLEEDING, ticks, 0, false, false, true), p);
             e.addEffect(new MobEffectInstance(Esgrima.BLURRED, 110, 0, false, false, true), p);
@@ -616,9 +662,9 @@ public final class EsgrimaSkills {
             if (first != null) {
                 done.add(first.getUUID());
                 stop = first.getBoundingBox().getCenter();
-                if (hit(p, first, power(p) * (awake ? 1.7 : 1.15), "throw")) {
+                if (hit(p, first, power(p) * THROW_POWER[awake ? 1 : 0], "throw")) {
                     note(p, first, 1);
-                    SantoryuSkills.stun(first, awake ? 40 : 28);
+                    stun(p, first, awake ? 34 : 28, false);
                     if (awake) freeze(first, 60);
                 }
                 sound(p, stop, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .9f, 1.3f);
@@ -671,6 +717,7 @@ public final class EsgrimaSkills {
 
     // ---------------------------------------------------------------- what goes on by itself
     private void aftereffects(ServerPlayer p, long now) {
+        chains.entrySet().removeIf(c -> c.getValue().until < now || !valid(p, c.getKey()));
         notes.entrySet().removeIf(n -> n.getValue().until < now || !valid(p, n.getKey()));
         waves.removeIf(wave -> {
             Vec3 next = wave.at.add(wave.step);
@@ -684,9 +731,10 @@ public final class EsgrimaSkills {
                 if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > wave.half + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + e.getBbHeight() / 2
                         || clip(p, wave.at, e.getBoundingBox().getCenter()).getType() != HitResult.Type.MISS) continue;
                 wave.hit.add(e.getUUID());
-                if (!hit(p, e, power(p) * (wave.cold ? 1.05 : 1.75), "cut")) continue;
+                if (!hit(p, e, power(p) * CUT_POWER[wave.cold ? 1 : 0], "cut")) continue;
                 note(p, e, 1);
-                shove(e, d.multiply(1, 0, 1).normalize().scale(.55).add(0, .16, 0));
+                shove(e, d.multiply(1, 0, 1).normalize().scale(.30).add(0, .20, 0));
+                if (!wave.cold) stun(p, e, 10, true);
                 if (wave.cold) freeze(e, 60);
             }
             wave.at = stop;
@@ -700,7 +748,7 @@ public final class EsgrimaSkills {
                 var source = StyleDeathMessage.source(new DamageSource(type, p), "esgrima_bleed");
                 int previous = e.invulnerableTime;
                 e.invulnerableTime = 0;
-                if (!StyleWeaponEffects.hurt(p, e, source, 1.5f, List.of(), false, true)) e.invulnerableTime = previous;
+                if (!StyleWeaponEffects.hurt(p, e, source, 3, List.of(), false, true)) e.invulnerableTime = previous;
                 p.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
                         net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()), e.getX(), e.getY(.6), e.getZ(), 5, .15, .2, .15, .02);
             }
@@ -813,6 +861,14 @@ public final class EsgrimaSkills {
         if (e.canFreeze()) e.setTicksFrozen(Math.max(e.getTicksFrozen(), Math.min(e.getTicksRequiredToFreeze() - 1, ticks * 2 + 40)));
     }
 
+    /** The first stuns of a chain hold, later ones do not, so nobody is kept for ever. */
+    private void stun(ServerPlayer p, LivingEntity e, int ticks, boolean moving) {
+        var chain = chains.get(e);
+        if (chain != null && ++chain.stuns > CHAIN_STUNS) return;
+        if (moving) SantoryuSkills.stunWithMomentum(e, ticks);
+        else SantoryuSkills.stun(e, ticks);
+    }
+
     /** While the own silence lasts nobody feels anything yet: the blow only chooses. */
     private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id) {
         if (!valid(p, e)) return false;
@@ -822,13 +878,24 @@ public final class EsgrimaSkills {
             sound(p, e.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), .5f, .7f + .12f * Math.min(6, chosen.get(e)));
             return true;
         }
+        boolean skill = !id.equals("basic") && !id.equals("notes") && !id.equals("hush");
+        var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
+        if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
         ItemStack sword = StyleWeapons.of(p).getItem(0);
         var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(sword)), "esgrima_" + id);
         int old = e.invulnerableTime;
         e.invulnerableTime = 0;
         boolean ok = SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, !id.equals("basic"), List.of(sword));
-        if (!ok) e.invulnerableTime = old;
-        return ok;
+        if (!ok) {
+            e.invulnerableTime = old;
+            return false;
+        }
+        if (!id.equals("notes")) landed = true;
+        if (chain != null) {
+            if (skill) chain.moves.add(id);
+            chain.until = p.level().getGameTime() + CHAIN_TICKS;
+        }
+        return true;
     }
 
     /** What the tests look at. */
