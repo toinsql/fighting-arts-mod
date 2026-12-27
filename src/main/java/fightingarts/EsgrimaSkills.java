@@ -730,9 +730,11 @@ public final class EsgrimaSkills {
                 if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > wave.half + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + e.getBbHeight() / 2
                         || clip(p, wave.at, e.getBoundingBox().getCenter()).getType() != HitResult.Type.MISS) continue;
                 wave.hit.add(e.getUUID());
+                Vec3 before = e.getDeltaMovement();
                 if (!hit(p, e, power(p) * CUT_POWER[wave.cold ? 1 : 0], "cut")) continue;
                 note(p, e, 1);
                 // The three cold ones hold their prey where the giant can still reach it.
+                if (wave.cold) e.setDeltaMovement(before.multiply(.3, 1, .3));
                 shove(e, d.multiply(1, 0, 1).normalize().scale(wave.cold ? .06 : .30).add(0, wave.cold ? .06 : .20, 0));
                 if (!wave.cold) stun(p, e, 10, true);
                 if (wave.cold) freeze(e, 60);
