@@ -29,7 +29,25 @@ final class BasicArea {
         PUNCH(3, 24, 14, From.FRONT),
         KICK(3, 62, 20, From.FRONT),
         RAPIER(4.1, 17, 12, From.FRONT),
-        SABRE(3.5, 82, 18, From.LEFT);
+        SABRE(3.5, 82, 18, From.LEFT),
+        SONDA_1(3.2, 70, 18, From.RIGHT),
+        SONDA_2(3.2, 70, 18, From.LEFT),
+        SONDA_3(3.6, 60, 26, From.FRONT),
+        QUILHA_1(3.2, 70, 18, From.RIGHT),
+        QUILHA_2(3.2, 70, 18, From.LEFT),
+        QUILHA_3(3.6, 60, 26, From.FRONT),
+        FAROL_1(3.2, 70, 18, From.RIGHT),
+        FAROL_2(3.2, 70, 18, From.LEFT),
+        FAROL_3(3.6, 60, 26, From.FRONT),
+        SEDA_1(3.2, 70, 18, From.RIGHT),
+        SEDA_2(3.2, 70, 18, From.LEFT),
+        SEDA_3(3.6, 60, 26, From.FRONT),
+        NEVE_1(3.2, 70, 18, From.RIGHT),
+        NEVE_2(3.2, 70, 18, From.LEFT),
+        NEVE_3(3.6, 60, 26, From.FRONT),
+        VIELA_1(3.2, 70, 18, From.RIGHT),
+        VIELA_2(3.2, 70, 18, From.LEFT),
+        VIELA_3(3.6, 60, 26, From.FRONT);
 
         final double reach, half, rise;
         private final From from;

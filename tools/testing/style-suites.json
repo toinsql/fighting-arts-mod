@@ -6,6 +6,12 @@
     "materia": ["MatterCheck"],
     "kungfu": ["KungFuCheck"],
     "highwood": ["HighwoodBowCheck"],
+    "sonda": ["SondaCheck"],
+    "quilha": ["QuilhaCheck"],
+    "farol": ["FarolCheck"],
+    "seda": ["SedaCheck"],
+    "neve": ["NeveCheck"],
+    "viela": ["VielaCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

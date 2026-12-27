@@ -19,6 +19,12 @@ final class DebugCommands {
                             KungFuSkills.reset(player);
                             HighwoodSkills.reset(player);
                             EsgrimaSkills.reset(player);
+                            VielaSkills.reset(player);
+                            NeveSkills.reset(player);
+                            SedaSkills.reset(player);
+                            FarolSkills.reset(player);
+                            QuilhaSkills.reset(player);
+                            SondaSkills.reset(player);
                             player.sendSystemMessage(Component.literal("Fighting Arts: energia restaurada e recargas limpas."));
                             return 1;
                         }))

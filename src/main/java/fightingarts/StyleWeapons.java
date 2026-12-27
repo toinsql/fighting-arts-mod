@@ -75,6 +75,36 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return Esgrima.blade(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
 
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean sonda() {
+        return Sonda.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean quilha() {
+        return Quilha.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean farol() {
+        return Farol.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean seda() {
+        return Seda.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean neve() {
+        return Neve.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean viela() {
+        return Viela.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
     public boolean hasHoe() {
         return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
@@ -84,7 +114,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : sonda() || quilha() || farol() || seda() || neve() || viela() || hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

@@ -177,6 +177,186 @@ final class QaScenes {
         shot("highwood_awakened_fire", "far", 0, () -> me(p -> HighwoodSkills.input(p, Highwood.ELEMENT)), 10);
     }
 
+    /** Fotos do estilo. [shots:sonda] tira todas, [shots:sonda_common] so as que comecam assim. */
+    static void sonda() {
+        kit(StyleId.SONDA);
+        enter(StyleId.SONDA, StyleMode.SIMPLE);
+        hud("sonda_simple");
+        ceremony(StyleId.SONDA, StyleMode.COMMON, "sonda_entry", 12, 24, 30, 36, 42, 50);
+        hud("sonda_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("sonda_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("sonda_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("sonda_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("sonda_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("sonda_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> SondaSkills.input(p, Sonda.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.SONDA, StyleMode.AWAKENED, "sonda_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("sonda_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("sonda_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("sonda_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("sonda_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("sonda_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("sonda_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("sonda_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
+    /** Fotos do estilo. [shots:quilha] tira todas, [shots:quilha_common] so as que comecam assim. */
+    static void quilha() {
+        kit(StyleId.QUILHA);
+        enter(StyleId.QUILHA, StyleMode.SIMPLE);
+        hud("quilha_simple");
+        ceremony(StyleId.QUILHA, StyleMode.COMMON, "quilha_entry", 12, 24, 30, 36, 42, 50);
+        hud("quilha_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("quilha_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("quilha_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("quilha_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("quilha_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("quilha_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> QuilhaSkills.input(p, Quilha.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.QUILHA, StyleMode.AWAKENED, "quilha_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("quilha_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("quilha_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("quilha_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("quilha_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("quilha_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("quilha_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("quilha_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
+    /** Fotos do estilo. [shots:farol] tira todas, [shots:farol_common] so as que comecam assim. */
+    static void farol() {
+        kit(StyleId.FAROL);
+        enter(StyleId.FAROL, StyleMode.SIMPLE);
+        hud("farol_simple");
+        ceremony(StyleId.FAROL, StyleMode.COMMON, "farol_entry", 12, 24, 30, 36, 42, 50);
+        hud("farol_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("farol_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("farol_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("farol_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("farol_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("farol_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> FarolSkills.input(p, Farol.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.FAROL, StyleMode.AWAKENED, "farol_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("farol_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("farol_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("farol_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("farol_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("farol_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("farol_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("farol_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
+    /** Fotos do estilo. [shots:seda] tira todas, [shots:seda_common] so as que comecam assim. */
+    static void seda() {
+        kit(StyleId.SEDA);
+        enter(StyleId.SEDA, StyleMode.SIMPLE);
+        hud("seda_simple");
+        ceremony(StyleId.SEDA, StyleMode.COMMON, "seda_entry", 12, 24, 30, 36, 42, 50);
+        hud("seda_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("seda_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("seda_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("seda_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("seda_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("seda_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> SedaSkills.input(p, Seda.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.SEDA, StyleMode.AWAKENED, "seda_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("seda_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("seda_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("seda_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("seda_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("seda_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("seda_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("seda_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
+    /** Fotos do estilo. [shots:neve] tira todas, [shots:neve_common] so as que comecam assim. */
+    static void neve() {
+        kit(StyleId.NEVE);
+        enter(StyleId.NEVE, StyleMode.SIMPLE);
+        hud("neve_simple");
+        ceremony(StyleId.NEVE, StyleMode.COMMON, "neve_entry", 12, 24, 30, 36, 42, 50);
+        hud("neve_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("neve_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("neve_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("neve_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("neve_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("neve_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> NeveSkills.input(p, Neve.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.NEVE, StyleMode.AWAKENED, "neve_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("neve_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("neve_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("neve_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("neve_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("neve_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("neve_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("neve_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
+    /** Fotos do estilo. [shots:viela] tira todas, [shots:viela_common] so as que comecam assim. */
+    static void viela() {
+        kit(StyleId.VIELA);
+        enter(StyleId.VIELA, StyleMode.SIMPLE);
+        hud("viela_simple");
+        ceremony(StyleId.VIELA, StyleMode.COMMON, "viela_entry", 12, 24, 30, 36, 42, 50);
+        hud("viela_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("viela_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("viela_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("viela_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("viela_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("viela_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> VielaSkills.input(p, Viela.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.VIELA, StyleMode.AWAKENED, "viela_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("viela_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("viela_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("viela_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("viela_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("viela_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("viela_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("viela_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -322,7 +502,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SONDA, StyleId.QUILHA, StyleId.FAROL, StyleId.SEDA, StyleId.NEVE, StyleId.VIELA, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

@@ -86,7 +86,7 @@ public final class StyleService {
         MutableState state = STATES.get(player.getUUID());
         return state != null && canAct(player, state.style) && (state.style == StyleId.MATERIA
                         ? MatterSkills.canGuard(player) : !locked(state, player.level().getGameTime()) && !MatterSkills.busy(player))
-                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player) && !EsgrimaSkills.busy(player);
+                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player) && !SondaSkills.busy(player) && !QuilhaSkills.busy(player) && !FarolSkills.busy(player) && !SedaSkills.busy(player) && !NeveSkills.busy(player) && !VielaSkills.busy(player) && !EsgrimaSkills.busy(player);
     }
 
     static boolean canAct(ServerPlayer player, StyleId style) {
@@ -114,7 +114,7 @@ public final class StyleService {
         MutableState state = STATES.get(player.getUUID());
         long now = player.serverLevel().getGameTime();
         if (state != null && state.style == StyleId.ENXADA) EnxadaSkills.releaseChannels(player);
-        if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;
+        if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SondaSkills.busy(player) || QuilhaSkills.busy(player) || FarolSkills.busy(player) || SedaSkills.busy(player) || NeveSkills.busy(player) || VielaSkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;
         if (mode == StyleMode.AWAKENED) {
             if (state == null || state.mode != StyleMode.COMMON || !state.phase.equals("ACTIVE")
                     || !player.isAlive() || player.isSpectator() || !player.onGround() || player.isPassenger()
@@ -167,6 +167,12 @@ public final class StyleService {
             HighwoodSkills.leave(player);
             if (state.style == StyleId.KUNGFU) KungFuSkills.leave(player);
             if (state.style == StyleId.ESGRIMA) EsgrimaSkills.leave(player);
+            if (state.style == StyleId.VIELA) VielaSkills.leave(player);
+            if (state.style == StyleId.NEVE) NeveSkills.leave(player);
+            if (state.style == StyleId.SEDA) SedaSkills.leave(player);
+            if (state.style == StyleId.FAROL) FarolSkills.leave(player);
+            if (state.style == StyleId.QUILHA) QuilhaSkills.leave(player);
+            if (state.style == StyleId.SONDA) SondaSkills.leave(player);
             state.phase = "SHEATHING";
             state.fallingAttackStart = -1;
             state.fallingHitStart = -1;
@@ -189,6 +195,12 @@ public final class StyleService {
         if (state.combo == 0) return now;
         if(id==StyleId.KUNGFU) return state.comboStart+KungFu.RECOVERY;
         if (id == StyleId.ESGRIMA) return state.comboStart + Esgrima.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.VIELA) return state.comboStart + Viela.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.NEVE) return state.comboStart + Neve.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.SEDA) return state.comboStart + Seda.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.FAROL) return state.comboStart + Farol.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.QUILHA) return state.comboStart + Quilha.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.SONDA) return state.comboStart + Sonda.RECOVERY[Math.min(3, state.combo)];
         return state.comboStart + (state.combo == 3 ? COMBO3_LOCK_TICKS : COMBO12_LOCK_TICKS);
     }
 
@@ -219,6 +231,12 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD) return;
         if (s.style == StyleId.KUNGFU && !KungFuSkills.canBasic(player)) return;
         if (s.style == StyleId.ESGRIMA && (!EsgrimaSkills.canBasic(player) || SlowField.slowed(player) && now - s.comboStart < 40)) return;
+        if (s.style == StyleId.VIELA && !VielaSkills.canBasic(player)) return;
+        if (s.style == StyleId.NEVE && !NeveSkills.canBasic(player)) return;
+        if (s.style == StyleId.SEDA && !SedaSkills.canBasic(player)) return;
+        if (s.style == StyleId.FAROL && !FarolSkills.canBasic(player)) return;
+        if (s.style == StyleId.QUILHA && !QuilhaSkills.canBasic(player)) return;
+        if (s.style == StyleId.SONDA && !SondaSkills.canBasic(player)) return;
         if (!fallingOnly && s.style != StyleId.MATERIA && locked(s, now)) {
             CombatBuffer.offer(player, s.style, target, basicReadyAt(player, s.style, now));
             return;
@@ -237,6 +255,60 @@ public final class StyleService {
                 s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
                 s.comboStart = now;
                 EsgrimaSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.SONDA) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                SondaSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.QUILHA) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                QuilhaSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.FAROL) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                FarolSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.SEDA) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                SedaSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.NEVE) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                NeveSkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.VIELA) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                VielaSkills.basic(player, snapshot(player.getUUID(), s));
                 sync(player, s);
             }
             return;
@@ -529,6 +601,12 @@ public final class StyleService {
 
     private static boolean locked(MutableState s, long now) {
         if (s.style == StyleId.ESGRIMA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Esgrima.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.VIELA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Viela.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.NEVE && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Neve.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.SEDA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Seda.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.FAROL && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Farol.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.QUILHA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Quilha.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.SONDA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Sonda.RECOVERY[Math.min(3, s.combo)];
         if(s.style==StyleId.KUNGFU && s.phase.equals("ACTIVE")) return s.combo!=0 && now-s.comboStart<KungFu.RECOVERY;
         return isAttackLocked(s.phase, s.combo, now - s.comboStart);
     }
@@ -568,6 +646,12 @@ public final class StyleService {
 
     static StyleId equippedStyle(Player player) {
         StyleWeapons equipment = StyleWeapons.of(player);
+        if (equipment.sonda()) return StyleId.SONDA;
+        if (equipment.quilha()) return StyleId.QUILHA;
+        if (equipment.farol()) return StyleId.FAROL;
+        if (equipment.seda()) return StyleId.SEDA;
+        if (equipment.neve()) return StyleId.NEVE;
+        if (equipment.viela()) return StyleId.VIELA;
         if (equipment.archery()) return StyleId.HIGHWOOD;
         if (equipment.kungFu()) return StyleId.KUNGFU;
         if (equipment.fencing()) return StyleId.ESGRIMA;
@@ -580,6 +664,12 @@ public final class StyleService {
             case HIGHWOOD -> StyleWeapons.of(player).highwood();
             case KUNGFU -> StyleWeapons.of(player).kungFu();
             case ESGRIMA -> StyleWeapons.of(player).fencing();
+            case VIELA -> StyleWeapons.of(player).viela();
+            case NEVE -> StyleWeapons.of(player).neve();
+            case SEDA -> StyleWeapons.of(player).seda();
+            case FAROL -> StyleWeapons.of(player).farol();
+            case QUILHA -> StyleWeapons.of(player).quilha();
+            case SONDA -> StyleWeapons.of(player).sonda();
             case ENXADA -> StyleWeapons.of(player).hasHoe();
             case MATERIA -> StyleWeapons.of(player).hasMatterPair();
             case SANTORYU -> !StyleWeapons.of(player).hasMatterBlade()
@@ -592,6 +682,12 @@ public final class StyleService {
             case HIGHWOOD -> StyleWeapons.of(player).highwood() ? List.of(StyleWeapons.of(player).getItem(0).copy(), StyleWeapons.of(player).getItem(1).copy()) : List.of();
             case KUNGFU -> List.of();
             case ESGRIMA -> StyleWeapons.of(player).fencing() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case VIELA -> StyleWeapons.of(player).viela() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case NEVE -> StyleWeapons.of(player).neve() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case SEDA -> StyleWeapons.of(player).seda() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case FAROL -> StyleWeapons.of(player).farol() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case QUILHA -> StyleWeapons.of(player).quilha() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case SONDA -> StyleWeapons.of(player).sonda() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case ENXADA -> List.of(StyleWeapons.of(player).getItem(0).copy());
             case MATERIA -> StyleWeapons.of(player).matterBlades();
             case SANTORYU -> findSwords(player);
@@ -611,6 +707,12 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD) HighwoodSkills.sync(p);
         if (s.style == StyleId.KUNGFU) KungFuSkills.sync(p);
         if (s.style == StyleId.ESGRIMA) EsgrimaSkills.sync(p);
+        if (s.style == StyleId.VIELA) VielaSkills.sync(p);
+        if (s.style == StyleId.NEVE) NeveSkills.sync(p);
+        if (s.style == StyleId.SEDA) SedaSkills.sync(p);
+        if (s.style == StyleId.FAROL) FarolSkills.sync(p);
+        if (s.style == StyleId.QUILHA) QuilhaSkills.sync(p);
+        if (s.style == StyleId.SONDA) SondaSkills.sync(p);
         if (s.style == StyleId.ENXADA) EnxadaSkills.sync(p);
         if (s.style == StyleId.MATERIA) MatterSkills.sync(p);
     }
@@ -697,6 +799,12 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         if (state.style == StyleId.KUNGFU) KungFuSkills.leave(player);
             if (state.style == StyleId.ESGRIMA) EsgrimaSkills.leave(player);
+            if (state.style == StyleId.VIELA) VielaSkills.leave(player);
+            if (state.style == StyleId.NEVE) NeveSkills.leave(player);
+            if (state.style == StyleId.SEDA) SedaSkills.leave(player);
+            if (state.style == StyleId.FAROL) FarolSkills.leave(player);
+            if (state.style == StyleId.QUILHA) QuilhaSkills.leave(player);
+            if (state.style == StyleId.SONDA) SondaSkills.leave(player);
         if (state.style == StyleId.MATERIA) MatterSkills.enterCommon(player);
         sync(player, state);
         ServerLevel level = player.serverLevel();
@@ -733,6 +841,12 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD && s.phase.equals("SHEATHING")) sheathTicks = Highwood.duration(s.phase,s.mode);
         if (s.style == StyleId.KUNGFU && s.phase.equals("SHEATHING")) sheathTicks = KungFu.duration(s.phase,s.mode);
         if (s.style == StyleId.ESGRIMA && s.phase.equals("SHEATHING")) sheathTicks = Esgrima.duration(s.phase, s.mode);
+        if (s.style == StyleId.VIELA && s.phase.equals("SHEATHING")) sheathTicks = Viela.duration(s.phase, s.mode);
+        if (s.style == StyleId.NEVE && s.phase.equals("SHEATHING")) sheathTicks = Neve.duration(s.phase, s.mode);
+        if (s.style == StyleId.SEDA && s.phase.equals("SHEATHING")) sheathTicks = Seda.duration(s.phase, s.mode);
+        if (s.style == StyleId.FAROL && s.phase.equals("SHEATHING")) sheathTicks = Farol.duration(s.phase, s.mode);
+        if (s.style == StyleId.QUILHA && s.phase.equals("SHEATHING")) sheathTicks = Quilha.duration(s.phase, s.mode);
+        if (s.style == StyleId.SONDA && s.phase.equals("SHEATHING")) sheathTicks = Sonda.duration(s.phase, s.mode);
         if (s.style == StyleId.ENXADA && s.phase.equals("SHEATHING"))
             sheathTicks = EnxadaAnimationTiming.ticks(EnxadaAnimationTiming.transition(s.phase, s.mode));
         if (s.style == StyleId.MATERIA && s.phase.equals("SHEATHING"))
@@ -809,6 +923,78 @@ public final class StyleService {
                 }
                 EsgrimaSkills.scene(p, s.phase, s.mode, age);
                 if (age >= Esgrima.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.SONDA) {
+            if (s.phase.equals("ACTIVE")) SondaSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Sonda.IMPACT && age <= Sonda.IMPACT + 16) awakeningWave(p, s, age - Sonda.IMPACT);
+                }
+                SondaSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Sonda.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.QUILHA) {
+            if (s.phase.equals("ACTIVE")) QuilhaSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Quilha.IMPACT && age <= Quilha.IMPACT + 16) awakeningWave(p, s, age - Quilha.IMPACT);
+                }
+                QuilhaSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Quilha.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.FAROL) {
+            if (s.phase.equals("ACTIVE")) FarolSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Farol.IMPACT && age <= Farol.IMPACT + 16) awakeningWave(p, s, age - Farol.IMPACT);
+                }
+                FarolSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Farol.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.SEDA) {
+            if (s.phase.equals("ACTIVE")) SedaSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Seda.IMPACT && age <= Seda.IMPACT + 16) awakeningWave(p, s, age - Seda.IMPACT);
+                }
+                SedaSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Seda.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.NEVE) {
+            if (s.phase.equals("ACTIVE")) NeveSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Neve.IMPACT && age <= Neve.IMPACT + 16) awakeningWave(p, s, age - Neve.IMPACT);
+                }
+                NeveSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Neve.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.VIELA) {
+            if (s.phase.equals("ACTIVE")) VielaSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Viela.IMPACT && age <= Viela.IMPACT + 16) awakeningWave(p, s, age - Viela.IMPACT);
+                }
+                VielaSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Viela.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
             }
             return;
         }
@@ -932,7 +1118,7 @@ public final class StyleService {
             e.setCanceled(true);
             return;
         }
-        if (s.style == StyleId.HIGHWOOD || s.style == StyleId.KUNGFU || s.style == StyleId.ESGRIMA || s.style == StyleId.MATERIA || s.style == StyleId.ENXADA) {
+        if (s.style == StyleId.HIGHWOOD || s.style == StyleId.KUNGFU || s.style == StyleId.SONDA || s.style == StyleId.QUILHA || s.style == StyleId.FAROL || s.style == StyleId.SEDA || s.style == StyleId.NEVE || s.style == StyleId.VIELA || s.style == StyleId.ESGRIMA || s.style == StyleId.MATERIA || s.style == StyleId.ENXADA) {
             e.setCanceled(true);
             attack(p, e.getTarget(), false);
             return;
@@ -966,6 +1152,12 @@ public final class StyleService {
             if (s!=null && s.style==StyleId.HIGHWOOD) HighwoodSkills.track(tracked,watcher);
             if (s!=null && s.style==StyleId.KUNGFU) KungFuSkills.track(tracked,watcher);
             if (s != null && s.style == StyleId.ESGRIMA) EsgrimaSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.VIELA) VielaSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.NEVE) NeveSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.SEDA) SedaSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.FAROL) FarolSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.QUILHA) QuilhaSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.SONDA) SondaSkills.track(tracked, watcher);
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
@@ -974,6 +1166,12 @@ public final class StyleService {
             HighwoodSkills.leave(p);
             KungFuSkills.leave(p);
             EsgrimaSkills.leave(p);
+            VielaSkills.leave(p);
+            NeveSkills.leave(p);
+            SedaSkills.leave(p);
+            FarolSkills.leave(p);
+            QuilhaSkills.leave(p);
+            SondaSkills.leave(p);
             MutableState state = STATES.remove(p.getUUID());
             if (state != null && state.phase.equals(AWAKENING)) {
                 cancelAwakening(p, state);
@@ -1005,6 +1203,12 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         KungFuSkills.leave(player);
         EsgrimaSkills.leave(player);
+        VielaSkills.leave(player);
+        NeveSkills.leave(player);
+        SedaSkills.leave(player);
+        FarolSkills.leave(player);
+        QuilhaSkills.leave(player);
+        SondaSkills.leave(player);
         MutableState previous = STATES.get(player.getUUID());
         if (previous == null) return;
         if (!previous.phase.equals("ACTIVE") || !validKit(player, previous.style)
@@ -1031,6 +1235,12 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         KungFuSkills.leave(player);
         EsgrimaSkills.leave(player);
+        VielaSkills.leave(player);
+        NeveSkills.leave(player);
+        SedaSkills.leave(player);
+        FarolSkills.leave(player);
+        QuilhaSkills.leave(player);
+        SondaSkills.leave(player);
         MutableState state = STATES.remove(player.getUUID());
         if (state != null && state.style == StyleId.ENXADA && state.mode == StyleMode.AWAKENED)
             EnxadaSkills.clearSouls(player);
@@ -1048,6 +1258,12 @@ public final class StyleService {
             HighwoodSkills.leave(p);
             KungFuSkills.leave(p);
             EsgrimaSkills.leave(p);
+            VielaSkills.leave(p);
+            NeveSkills.leave(p);
+            SedaSkills.leave(p);
+            FarolSkills.leave(p);
+            QuilhaSkills.leave(p);
+            SondaSkills.leave(p);
             MutableState state = STATES.remove(p.getUUID());
             if (state != null && state.style == StyleId.ENXADA && state.mode == StyleMode.AWAKENED)
                 EnxadaSkills.clearSouls(p);

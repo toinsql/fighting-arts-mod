@@ -61,7 +61,7 @@ public final class CombatConsumables {
         StyleState style = StyleService.current(player);
         return style != null && StyleService.canAct(player, style.style())
                 && !StyleService.isAttackLocked(style.phase(), style.combo(), now - style.comboStart())
-                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !EsgrimaSkills.busy(player) && !HighwoodSkills.busy(player)
+                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !SondaSkills.busy(player) && !QuilhaSkills.busy(player) && !FarolSkills.busy(player) && !SedaSkills.busy(player) && !NeveSkills.busy(player) && !VielaSkills.busy(player) && !EsgrimaSkills.busy(player) && !HighwoodSkills.busy(player)
                 && !MatterSkills.busy(player) && !MatterDomain.restricted(player)
                 && !SantoryuSkills.visionActive(player) && !StyleDefense.guarding(player)
                 && !player.isUsingItem() && player.containerMenu == player.inventoryMenu;

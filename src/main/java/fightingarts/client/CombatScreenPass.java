@@ -55,7 +55,7 @@ final class CombatScreenPass {
                 return;
             }
         }
-        Palette palette = cue.kind() == Kind.SILENCE ? (still(cue) == 1 ? new Palette(0xfff2f4ff, 0xff2a0f63) : new Palette(0xff07041a, 0xffcdb8ff)) : cue.style()==fightingarts.StyleId.ESGRIMA ? new Palette(0xff0a0f24,0xffd9f3ff) : cue.style()==fightingarts.StyleId.HIGHWOOD ? new Palette(0xff061e19,0xffffd68a) : cue.style()==fightingarts.StyleId.KUNGFU
+        Palette palette = cue.kind() == Kind.SILENCE ? (still(cue) == 1 ? new Palette(0xfff2f4ff, 0xff2a0f63) : new Palette(0xff07041a, 0xffcdb8ff)) : cue.style()==fightingarts.StyleId.SONDA ? new Palette(0xff06151c, 0xffe6fff4) : cue.style()==fightingarts.StyleId.QUILHA ? new Palette(0xff170b0c, 0xffffe4ce) : cue.style()==fightingarts.StyleId.FAROL ? new Palette(0xff21140b, 0xfffff5d0) : cue.style()==fightingarts.StyleId.SEDA ? new Palette(0xff14060c, 0xfff9c0c1) : cue.style()==fightingarts.StyleId.NEVE ? new Palette(0xff141522, 0xfff5f7ff) : cue.style()==fightingarts.StyleId.VIELA ? new Palette(0xff14161f, 0xfff4f8fc) : cue.style()==fightingarts.StyleId.ESGRIMA ? new Palette(0xff0a0f24,0xffd9f3ff) : cue.style()==fightingarts.StyleId.HIGHWOOD ? new Palette(0xff061e19,0xffffd68a) : cue.style()==fightingarts.StyleId.KUNGFU
                 ? new Palette(0xff061733,0xffadffff) : palette(cue.kind());
         boolean dither = GL11.glIsEnabled(GL11.GL_DITHER);
         if (frame && dither) GL11.glDisable(GL11.GL_DITHER);

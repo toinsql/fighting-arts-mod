@@ -228,6 +228,12 @@ final class Qa {
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
             EsgrimaSkills.reset(p);
+            VielaSkills.reset(p);
+            NeveSkills.reset(p);
+            SedaSkills.reset(p);
+            FarolSkills.reset(p);
+            QuilhaSkills.reset(p);
+            SondaSkills.reset(p);
             p.removeAllEffects();
         });
     }
@@ -257,6 +263,12 @@ final class Qa {
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+                case VIELA -> kit.setItem(0, Viela.sample());
+                case NEVE -> kit.setItem(0, Neve.sample());
+                case SEDA -> kit.setItem(0, Seda.sample());
+                case FAROL -> kit.setItem(0, Farol.sample());
+                case QUILHA -> kit.setItem(0, Quilha.sample());
+                case SONDA -> kit.setItem(0, Sonda.sample());
                 case KUNGFU -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
                 case HIGHWOOD -> {
                     kit.setItem(0, new ItemStack(Items.BOW));
@@ -434,6 +446,12 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
+        if (want("viela")) QaScenes.viela();
+        if (want("neve")) QaScenes.neve();
+        if (want("seda")) QaScenes.seda();
+        if (want("farol")) QaScenes.farol();
+        if (want("quilha")) QaScenes.quilha();
+        if (want("sonda")) QaScenes.sonda();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

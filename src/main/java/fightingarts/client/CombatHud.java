@@ -46,7 +46,13 @@ final class CombatHud {
         MATERIA(0xffffffff, 0xffdfe5f2, 0xffbcd2ff, 0xff0d0d14),
         KUNGFU(0xffe6fffb, 0xff5fd4f0, 0xfff7cf62, 0xff06121f),
         HIGHWOOD(0xfff7e6ac, 0xffe0b160, 0xff9bd866, 0xff100b06),
-        ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18);
+        ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18),
+        SONDA(0xffe6fff4, 0xff7beacc, 0xff68cbf6, 0xff06151c),
+        QUILHA(0xffffe4ce, 0xffe48853, 0xfff9c857, 0xff170b0c),
+        FAROL(0xfffff5d0, 0xfff9c857, 0xffefe6ee, 0xff21140b),
+        SEDA(0xfff9c0c1, 0xffce333e, 0xffc9cff4, 0xff14060c),
+        NEVE(0xfff5f7ff, 0xffc9cff4, 0xffaee5ff, 0xff141522),
+        VIELA(0xfff4f8fc, 0xffc3d0e0, 0xfffab466, 0xff14161f);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -67,6 +73,12 @@ final class CombatHud {
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
                 case ESGRIMA -> ESGRIMA;
+                case VIELA -> VIELA;
+                case NEVE -> NEVE;
+                case SEDA -> SEDA;
+                case FAROL -> FAROL;
+                case QUILHA -> QUILHA;
+                case SONDA -> SONDA;
             };
         }
     }
@@ -109,6 +121,12 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.row(style, shared, now);
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
             case ESGRIMA -> EsgrimaClient.row(style, shared, now);
+            case VIELA -> VielaClient.row(style, shared, now);
+            case NEVE -> NeveClient.row(style, shared, now);
+            case SEDA -> SedaClient.row(style, shared, now);
+            case FAROL -> FarolClient.row(style, shared, now);
+            case QUILHA -> QuilhaClient.row(style, shared, now);
+            case SONDA -> SondaClient.row(style, shared, now);
         };
     }
 
@@ -124,6 +142,12 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.tools(tools);
             case HIGHWOOD -> HighwoodClient.tools(tools);
             case ESGRIMA -> EsgrimaClient.tools(tools, now);
+            case VIELA -> VielaClient.tools(tools, now);
+            case NEVE -> NeveClient.tools(tools, now);
+            case SEDA -> SedaClient.tools(tools, now);
+            case FAROL -> FarolClient.tools(tools, now);
+            case QUILHA -> QuilhaClient.tools(tools, now);
+            case SONDA -> SondaClient.tools(tools, now);
             default -> {}
         }
         return tools;

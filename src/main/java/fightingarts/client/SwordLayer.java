@@ -51,6 +51,36 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
             return;
         }
+        if (s.style() == fightingarts.StyleId.SONDA) {
+            SondaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.QUILHA) {
+            QuilhaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.FAROL) {
+            FarolModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.SEDA) {
+            SedaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.NEVE) {
+            NeveModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
+        if (s.style() == fightingarts.StyleId.VIELA) {
+            VielaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
         if (s.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
             if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);

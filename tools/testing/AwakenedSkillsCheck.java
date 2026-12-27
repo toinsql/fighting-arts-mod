@@ -177,12 +177,24 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
                     case ESGRIMA -> "EsgrimaAnimation";
+                    case VIELA -> "VielaAnimation";
+                    case NEVE -> "NeveAnimation";
+                    case SEDA -> "SedaAnimation";
+                    case FAROL -> "FarolAnimation";
+                    case QUILHA -> "QuilhaAnimation";
+                    case SONDA -> "SondaAnimation";
                     default -> throw new IllegalStateException();
                 });
                 var field = animator.getDeclaredField(switch (style) {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
                     case ESGRIMA -> "CYCLES";
+                    case VIELA -> "CYCLES";
+                    case NEVE -> "CYCLES";
+                    case SEDA -> "CYCLES";
+                    case FAROL -> "CYCLES";
+                    case QUILHA -> "CYCLES";
+                    case SONDA -> "CYCLES";
                     default -> "LEG_CYCLES";
                 });
                 field.setAccessible(true);
