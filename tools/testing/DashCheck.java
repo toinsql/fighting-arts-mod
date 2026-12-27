@@ -23,6 +23,8 @@ final class DashCheck {
     private static volatile int stage;
     private static volatile boolean clientRefuses;
     private static int timeout, tick;
+    private static volatile int smooth;
+    private static long frame;
     private static Vec3 from;
     private static float health;
 
@@ -38,7 +40,11 @@ final class DashCheck {
         if (MC.player == null || MC.getSingleplayerServer() == null) return;
         MC.options.pauseOnLostFocus = false;
         if (MC.screen != null) MC.setScreen(null);
-        require(++timeout < 2400, "fixture timeout at stage " + stage);
+        require(++timeout < 4800, "fixture timeout at stage " + stage);
+        // The software renderer can stop for a second, and the body of the player with it. Measure only at full speed.
+        long now = System.nanoTime();
+        smooth = now - frame < 150_000_000L ? smooth + 1 : 0;
+        frame = now;
         clientRefuses = !MC.player.inventoryMenu.getSlot(OFFHAND).mayPlace(new ItemStack(Items.TORCH));
         if (stage == 100) {
             stage = 101;
@@ -104,7 +110,7 @@ final class DashCheck {
                 go(4);
             }
             case 4 -> {
-                if (tick < 20) return;
+                if (tick < 20 || smooth < 40) return;
                 from = p.position();
                 CombatDash.request(p, 0, 0);
                 require(CombatDash.moving(p), "dash without a direction");

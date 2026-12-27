@@ -72,6 +72,8 @@ final class CombatFeedbackCheck {
     private static Mob flameTarget;
     private static volatile boolean flameFinished;
     private static int dashEnds;
+    private static volatile int smooth;
+    private static long frame;
     private static long groundDashTick = Long.MIN_VALUE / 2;
     private static boolean dashShot;
     private static boolean wallDashPressed;
@@ -144,6 +146,9 @@ final class CombatFeedbackCheck {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (MC.player == null) return;
             MC.options.pauseOnLostFocus = false;
+            long passed = System.nanoTime();
+            smooth = passed - frame < 150_000_000L ? smooth + 1 : 0;
+            frame = passed;
             MC.options.hideGui = PVP_FRAME && stage >= 64 && stage <= 72
                     || (!PVP_FEEDBACK || stage < 60) && (dashShot || groundDashTick == Long.MIN_VALUE / 2);
             if (MC.screen != null) MC.setScreen(null);
@@ -455,7 +460,7 @@ final class CombatFeedbackCheck {
                 if (HIT_FLAME) next = now + 75;
             }
             case 2 -> {
-                if (!active(style, StyleMode.COMMON) || !player.onGround()) return;
+                if (!active(style, StyleMode.COMMON) || !player.onGround() || smooth < 40) return;
                 origin = player.position();
                 CombatDash.request(player, 1, 0);
                 require(CombatDash.moving(player), "ground dash accepted");
