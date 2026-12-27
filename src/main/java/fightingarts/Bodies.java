@@ -48,7 +48,7 @@ public final class Bodies {
     public static boolean unshaken(Entity entity) { return entity != null && entity.getType().is(UNSHAKEN); }
 
     static boolean strikable(Entity entity) {
-        return !(entity instanceof LivingEntity) && entity.isAlive() && entity.getType().is(STRIKABLE);
+        return entity != null && !(entity instanceof LivingEntity) && entity.isAlive() && entity.getType().is(STRIKABLE);
     }
 
     private static Map<LivingEntity, PartEntity<?>> met(LivingEntity body) { return body.level().isClientSide ? CLIENT : SERVER; }
