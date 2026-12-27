@@ -537,7 +537,9 @@ public final class EsgrimaSkills {
                 for (var e : line(p, chest, end, 2)) {
                     if (!hit(p, e, power * REQUIEM_POWER[n], "requiem")) continue;
                     note(p, e, 1);
-                    shove(e, way.scale(.35).add(0, .62, 0));
+                    // Off the ground for a moment only: whoever is quick can go on from here.
+                    if (e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) < 1) e.setDeltaMovement(Vec3.ZERO);
+                    shove(e, way.scale(.22).add(0, .44, 0));
                     freeze(e, 80);
                 }
             }
