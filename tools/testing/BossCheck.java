@@ -36,7 +36,7 @@ final class BossCheck {
     private static final double Y = -60;
     private static final List<String> BOSSES = new ArrayList<>(Arrays.asList(System.getenv().getOrDefault("FA_BOSSES",
             "vesper,heliarch,orogath,maravel,ignaroth,zephyra,sylvaris,noctavar,kronvael,mordrake,ismare,titan").split(",")));
-    private static final String[] STAGES = {"still", "fight", "awake", "alt"};
+    private static final String[] STAGES = {"still", "fight", "awake", "alt", "parts"};
     private static volatile String stage = "";
     private static volatile Vec3 aim;
     private static volatile String shot;
@@ -44,7 +44,8 @@ final class BossCheck {
     private static Mob boss;
     private static float taken, given;
     private static final List<String> failures = new ArrayList<>();
-    private static int bossHits, stylesHits;
+    private static int bossHits, stylesHits, struckBefore;
+    private static float before;
 
     private BossCheck() {}
 
@@ -121,8 +122,17 @@ final class BossCheck {
         }
         p.setHealth(p.getMaxHealth());
         p.getFoodData().setFoodLevel(20);
-        if (p.position().horizontalDistance() > 30 || p.getY() < Y - 1 || p.getY() > Y + 40)
+        if (p.position().horizontalDistance() > 30 || p.getY() < Y - 1 || p.getY() > Y + 40 && !stage.equals("parts"))
             p.connection.teleport(0, Y, 0, p.getYRot(), 0);
+        // Bosses made of parts are climbed in play: stand right in front of the box that can be struck.
+        if (stage.equals("parts") && aim != null) {
+            Vec3 out = new Vec3(aim.x - boss.getX(), 0, aim.z - boss.getZ());
+            out = out.lengthSqr() < .01 ? new Vec3(0, 0, 1) : out.normalize();
+            Vec3 at = aim.add(out.scale(2.2)).subtract(0, p.getEyeHeight(), 0);
+            if (p.position().distanceTo(at) > 1) p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot());
+            p.setDeltaMovement(Vec3.ZERO);
+            p.fallDistance = 0;
+        }
         if (step < 0) {
             if (t == 1) {
                 stage = "rest";
@@ -142,7 +152,14 @@ final class BossCheck {
             next(p);
             return;
         }
+        // Orogath takes its damage seal by seal, without the damage event.
+        if (boss.getHealth() < before && struck == struckBefore) {
+            given += before - boss.getHealth();
+            struck++;
+        }
         if (boss.getHealth() < boss.getMaxHealth() * .6f) boss.setHealth(boss.getMaxHealth());
+        before = boss.getHealth();
+        struckBefore = struck;
         if (SantoryuSkills.stunned(boss) || CombatRestrictions.movementRestrained(boss) || StyleDefense.disarmed(boss)) held++;
         aim(p);
         if (t % 100 == 0) fresh(p);
@@ -153,13 +170,14 @@ final class BossCheck {
         bossHits += hits;
         stylesHits += struck;
         if (held > 0) failures.add(BOSSES.get(at) + " held in " + stage);
-        if (step + 1 < STAGES.length) begin(p, step + 1);
+        if (stage.equals("parts") && struck == 0) failures.add(BOSSES.get(at) + " has no part that can be struck");
+        if (step + 1 < (boss.isMultipartEntity() ? STAGES.length : STAGES.length - 1)) begin(p, step + 1);
         else next(p);
     }
 
     private static void begin(ServerPlayer p, int n) {
         step = n;
-        t = hits = denied = held = struck = 0;
+        t = hits = denied = held = struck = struckBefore = 0;
         taken = given = 0;
         fresh(p);
         if (!StyleService.inAttackMode(p)) StyleService.toggle(p, StyleMode.COMMON);
@@ -176,7 +194,7 @@ final class BossCheck {
         double far = Double.MAX_VALUE;
         if (boss.isMultipartEntity()) for (var part : boss.getParts()) {
             double d = part.getBoundingBox().distanceToSqr(eye);
-            if (!part.isPickable() || d >= far) continue;
+            if (!part.isPickable() || d >= far && !(stage.equals("parts") && part.getBoundingBox().getCenter().distanceToSqr(aim == null ? eye : aim) < 9)) continue;
             far = d;
             best = part.getBoundingBox().getCenter();
         }
@@ -222,7 +240,7 @@ final class BossCheck {
         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
         if (stage.equals("still")) return;
-        if (d.horizontalDistance() > 2.5) mc.options.keyUp.setDown(true);
+        if (d.horizontalDistance() > 2.5 && !stage.equals("parts")) mc.options.keyUp.setDown(true);
         if (stage.equals("alt")) {
             if (beat % 5 == 0) for (KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.fightingarts.dash")) tap(k);
             return;
