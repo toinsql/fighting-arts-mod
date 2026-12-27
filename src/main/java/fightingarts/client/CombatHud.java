@@ -46,7 +46,9 @@ final class CombatHud {
         MATERIA(0xffffffff, 0xffdfe5f2, 0xffbcd2ff, 0xff0d0d14),
         KUNGFU(0xffe6fffb, 0xff5fd4f0, 0xfff7cf62, 0xff06121f),
         HIGHWOOD(0xfff7e6ac, 0xffe0b160, 0xff9bd866, 0xff100b06),
-        ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18);
+        ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18),
+        LANCA(0xfff8efff, 0xffd0abff, 0xffafcbff, 0xff170c2e),
+        SABRE(0xffdcf8ff, 0xff68cbf6, 0xff72eddc, 0xff081328);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -67,6 +69,8 @@ final class CombatHud {
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
                 case ESGRIMA -> ESGRIMA;
+                case SABRE -> SABRE;
+                case LANCA -> LANCA;
             };
         }
     }
@@ -109,6 +113,8 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.row(style, shared, now);
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
             case ESGRIMA -> EsgrimaClient.row(style, shared, now);
+            case SABRE -> SabreClient.row(style, shared, now);
+            case LANCA -> LancaClient.row(style, shared, now);
         };
     }
 
@@ -124,6 +130,8 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.tools(tools);
             case HIGHWOOD -> HighwoodClient.tools(tools);
             case ESGRIMA -> EsgrimaClient.tools(tools, now);
+            case SABRE -> SabreClient.tools(tools, now);
+            case LANCA -> LancaClient.tools(tools, now);
             default -> {}
         }
         return tools;

@@ -1,0 +1,114 @@
+{
+ "enter_mode_simple": {
+  "length": 0.9,
+  "draw": 0.34,
+  "hand": [
+   0.12,
+   0.56
+  ],
+  "see": [
+   0,
+   0.6
+  ],
+  "slide": [
+   -1,
+   0.44
+  ]
+ },
+ "enter_mode_common": {
+  "length": 2.6,
+  "draw": 1.32,
+  "hand": [
+   0.9,
+   1.6
+  ],
+  "slide": [
+   -1,
+   1.44
+  ]
+ },
+ "enter_mode_common2": {
+  "length": 1.5
+ },
+ "enter_mode_full": {
+  "length": 4.4,
+  "impact": 3.0
+ },
+ "exit_mode_simple": {
+  "length": 1.1,
+  "sheath": 0.7,
+  "hand": [
+   0.14,
+   0.98
+  ],
+  "see": [
+   0.12,
+   1.1
+  ],
+  "slide": [
+   0.38,
+   -1
+  ]
+ },
+ "exit_mode": {
+  "length": 1.6,
+  "sheath": 1.16,
+  "hand": [
+   0.6,
+   1.5
+  ],
+  "see": [
+   0.58,
+   1.6
+  ],
+  "slide": [
+   0.86,
+   -1
+  ]
+ },
+ "hit1": {
+  "length": 0.75
+ },
+ "hit2": {
+  "length": 0.8
+ },
+ "hit3": {
+  "length": 1.05
+ },
+ "skill1": {
+  "length": 0.95
+ },
+ "skill1_awake": {
+  "length": 1.4
+ },
+ "skill2": {
+  "length": 1.25
+ },
+ "skill2_awake": {
+  "length": 1.25
+ },
+ "skill3": {
+  "length": 1.2
+ },
+ "skill3_awake": {
+  "length": 1.4
+ },
+ "skill5": {
+  "length": 2.1
+ },
+ "skill6": {
+  "length": 2.3
+ },
+ "skill7": {
+  "length": 2.3
+ },
+ "leap": {
+  "length": 1.4
+ },
+ "dive": {
+  "length": 0.6
+ },
+ "dive_land": {
+  "length": 0.7
+ }
+}

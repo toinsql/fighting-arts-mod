@@ -37,7 +37,7 @@ def main():
         if "__CENAS__" in texto:
             texto = "static void modelo() {"
         linha = next(l for l in texto.split("\n") if "odelo" in l or "MODELO" in l or "__TITULO__" in l)
-        acha = len(re.findall(padrao(trocar(linha, n)), ler(arquivo)[0], re.S))
+        acha = len(re.findall(padrao(trocar(linha, n).rstrip().rstrip(";,") if modo == "regex" else trocar(linha, n)), ler(arquivo)[0], re.S))
         if acha < (vezes if modo in ("regex", "depois") else 1):
             (avisos if arquivo.endswith(LIVRES) else erros).append(f"{arquivo}: falta o registro \"{trocar(linha, n).strip()[:110]}\" ({motivo})")
     for caminho in [trocar(d, n) for d in MOLDES.values()] + [trocar(g, n) for g in GERADOS]:

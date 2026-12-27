@@ -129,7 +129,7 @@ def selos():
         cheio = a[..., 3] > 0
         borda = np.zeros_like(cheio)
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            borda |= np.roll(cheio, (dy, dx), (0, 1))
+            borda |= np.pad(cheio, 1)[1 - dy:33 - dy, 1 - dx:33 - dx]
         a[borda & ~cheio] = (*ESCURO, 255)
         folha.paste(Image.fromarray(a), (i % 4 * 32, i // 4 * 32))
     folha.save(ROOT / "textures/gui/modelo_seals.png")

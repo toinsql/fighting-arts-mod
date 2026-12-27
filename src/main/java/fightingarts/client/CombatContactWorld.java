@@ -138,6 +138,8 @@ public final class CombatContactWorld {
             case KUNGFU -> Ramp.WATER;
             case HIGHWOOD -> Ramp.GOLD;
             case ESGRIMA -> Ramp.THUNDER;
+            case SABRE -> Ramp.WATER;
+            case LANCA -> Ramp.THUNDER;
         };
     }
 
