@@ -98,7 +98,7 @@ UP = (0, 1, 0)
 GRIP, BLADE, MOUTH = 3.1, 12.2, 2.6
 # How deep the grip sits in the fist: a blade across the arm goes through the middle of the hand, one that goes on in the
 # line of the arm comes out of its end. WRIST: no blade bends back along the arm further than this.
-PALM, DEPTH, WRIST = 2.3, .7, .5
+PALM, DEPTH, WRIST = 2.3, 1.5, .5
 
 
 def seated(p):
@@ -160,7 +160,7 @@ def solve(p, last):
                 up = v[1] if isinstance(v[0], (tuple, list, np.ndarray)) else UP
                 p = P(**p)
                 p["sword"] = (tuple(tr @ blade), up)
-            lean = abs(along) ** 1.5 * (PALM + DEPTH) - DEPTH
+            lean = abs(along) ** 3 * (PALM + DEPTH) - DEPTH
             local = local - unit(local) * lean if "within" in p or p.get("exact") else local
         fist = np.array([s, -9, 0.0])
         # Turn the resting fist towards the goal, then move the shoulder for what is missing.

@@ -474,6 +474,7 @@ final class Qa {
             eye.xo = eye.xOld = eye.getX(); eye.yo = eye.yOld = eye.getY(); eye.zo = eye.zOld = eye.getZ();
             eye.setPosRaw(mc.player.getX() + follow.x, mc.player.getY() + follow.y, mc.player.getZ() + follow.z);
         }
+        if (drive > .2 && follow != null && mc.player != null) mc.player.setSprinting(true);
         if (drive > 0 && mc.player != null) mc.player.setDeltaMovement(0, mc.player.getDeltaMovement().y, drive);
         // The game only reports the position of the player that owns the camera.
         if (mc.player != null && mc.getCameraEntity() != mc.player)
