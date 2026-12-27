@@ -154,6 +154,8 @@ final class CombatFeedbackCheck {
             if (MC.screen != null) MC.setScreen(null);
             if (before != null && MC.options.getCameraType() != perspective)
                 MC.options.setCameraType(perspective);
+            // Without a direction the dash would go back.
+            if (stage == 25 || stage == 26) MC.options.keyUp.setDown(stage == 25);
             if (stage == 25 && !wallDashPressed) {
                 var keysym = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM;
                 net.minecraft.client.KeyMapping.click(keysym.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT));
