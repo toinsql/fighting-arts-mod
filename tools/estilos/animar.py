@@ -24,7 +24,7 @@ def pendurar(lugar, aponta, cima=(0, 1, 0)):
             BIND[n] = (pai, np.array(lugar, float), np.array(RIG[i][3], float))
 
 
-# Distancia da mao esquerda ate a direita, medida pela arma. Positivo = mais perto da ponta.
+# Distancia maxima da mao esquerda ate a direita, medida pela arma. Positivo = mais perto da ponta.
 SEGUNDA_MAO = [5.0]
 LONGE = {}
 AGORA = [""]
@@ -48,7 +48,14 @@ def solve(p, last):
         mundo = lambda v: tp + tr @ (np.array(v[1:], float) - BIND["torso"][1]) if v[0] == "t" else np.array(v, float)
         s = p["sword"]
         ponta = unit(s[0] if isinstance(s[0], (tuple, list, np.ndarray)) else s)
-        na_arma = mundo(p["r"]) + ponta * SEGUNDA_MAO[0]
+        # A mao desliza pelo cabo: fica em SEGUNDA_MAO, ou no ponto mais longe que o braco alcanca antes disso.
+        cabo, alcance = mundo(p["r"]), 9 + .85 * p.get("stretch", 3.2)
+        ombro = tp + tr @ (BIND["left_arm"][1] - BIND["torso"][1])
+        lado = 1 if SEGUNDA_MAO[0] > 0 else -1
+        perto = float((ombro - cabo) @ ponta) * lado
+        fora = float(np.linalg.norm(cabo + ponta * perto * lado - ombro))
+        no_cabo = perto + math.sqrt(max(0, alcance ** 2 - fora ** 2))
+        na_arma = cabo + ponta * lado * max(1.5, min(abs(SEGUNDA_MAO[0]), no_cabo))
         livre = mundo(p["l"]) if "l" in p else na_arma
         p["l"] = tuple(livre * (1 - peso) + na_arma * peso)
     out = _solve(p, last)

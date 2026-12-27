@@ -24,7 +24,7 @@
 BAINHA = __BAINHA_PY__        # True so para espada: aparece uma bainha na cintura e a lamina entra nela. Igual a SHEATH em ModeloModel.java.
 DUAS_MAOS = __DUAS_MAOS__     # True: na guarda e nos golpes as duas maos seguram a arma.
 COSTAS = __COSTAS__        # True: sem bainha, a arma guardada fica nas costas. False: fica na cintura.
-SEGUNDA_MAO[0] = 5.0      # onde a esquerda segura: 5 = na frente da direita (lanca, martelo), -3 = atras (espada grande)
+SEGUNDA_MAO[0] = 7.0      # onde a esquerda segura: 7 = na frente da direita (lanca, martelo), -3 = atras (espada grande)
 
 if not BAINHA:
     if COSTAS:
@@ -46,9 +46,13 @@ FREE = ("t", -9.5, 19, 6)                                                 # mao 
 
 # TROCAR: a guarda. E a pose mais vista do estilo, e todo golpe comeca e acaba nela.
 GUARD = P(root=((0, 0, 0), (0, -.5, 0)), body=((4, 28, 0), (0, 0, 0)), head=((-3, -26, 0), (0, 0, 0)),
-          r=(5.4, 14.6, -8.6) if DUAS_MAOS else (6.2, 14.9, -8.2), sword=(-.35, .38, -1) if DUAS_MAOS else (-.20, .40, -1), l=HIP, junto=J, **legs(15, -19, 4, 14))
+          r=(6.2, 14.9, -8.2), sword=(-.20, .40, -1), l=HIP, **legs(15, -19, 4, 14))
+if DUAS_MAOS:             # de lado, com o ombro esquerdo na frente: a esquerda guia a arma e a direita empurra do quadril
+    GUARD = GUARD.but(body=((6, -24, 0), (0, 0, 0)), head=((-4, 22, 0), (0, 0, 0)), r=(6.2, 14.0, 1.0), sword=(-.52, .34, -1), junto=1, **legs(-19, 15, 4, -12))
 LOW = GUARD.but(root=((0, 0, 0), (0, -2.2, 1)), body=((16, 30, 0), (0, 0, 0)), head=((-12, -26, 0), (0, 0, 0)), r=(6.2, 12, -8.6),
                 right_leg=((38, 10, 4), (0, 0, -2)), left_leg=((-38, 10, -4), (0, 0, 2)))
+if DUAS_MAOS:
+    LOW = LOW.but(body=((14, -24, 0), (0, 0, 0)), head=((-10, 22, 0), (0, 0, 0)), r=(6.2, 11.6, .4), right_leg=((-38, -10, 4), (0, 0, 2)), left_leg=((38, -10, -4), (0, 0, -2)))
 STAND = P(root=((0, 0, 0), (0, 0, 0)), body=((0, 0, 0), (0, 0, 0)), head=((0, 0, 0), (0, 0, 0)), r=(6.4, 12.7, -.8), l=(-6.4, 12.7, -.8), sword=(-.1, -.6, -1), **legs(0, 0, 1.5))
 
 
@@ -72,12 +76,13 @@ clip("idle_crouch", 3.2, [(0, LOW), (1.6, breathe(LOW, .25)), (3.2, LOW)], loop=
 clip("idle_crouch2", 3.2, [(0, other(LOW)), (1.6, other(breathe(LOW, .25))), (3.2, other(LOW))], loop=True)
 
 # ---------------------------------------------------------------- andar, correr, pular: as pernas sao as do mod, voce so diz onde vao os bracos
-ARMS = dict(r=("t", 6.4, 13.4, -6.4) if DUAS_MAOS else ("t", 7.4, 13.0, -5), sword=(-.34, .34, -1) if DUAS_MAOS else (-.12, .34, -1), l=HIP, junto=J)
-moving("walk", ARMS, sway=(.2, .5, 1.7), lean=(2, 12, 0), keep=.7)
-moving("walk_left", ARMS, sway=(0, .3, .5), lean=(2, 14, 0), keep=.7)
-moving("walk_right", ARMS, sway=(0, .3, .5), lean=(2, 14, 0), keep=.7)
-moving("walk_back", ARMS, sway=(0, .3, .6), lean=(-2, 14, 0), keep=.7)
-moving("walk_crouch", ARMS, sway=(0, .2, .4), lean=(4, 14, 0))
+ARMS = dict(r=("t", 5.6, 13.2, -2.4) if DUAS_MAOS else ("t", 7.4, 13.0, -5), sword=(-.52, .32, -1) if DUAS_MAOS else (-.12, .34, -1), l=HIP, junto=J)
+GIRO = -1 if DUAS_MAOS else 1          # com duas maos o tronco anda virado para o outro lado
+moving("walk", ARMS, sway=(.2, .5, 1.7), lean=(2, 12 * GIRO, 0), keep=.7)
+moving("walk_left", ARMS, sway=(0, .3, .5), lean=(2, 14 * GIRO, 0), keep=.7)
+moving("walk_right", ARMS, sway=(0, .3, .5), lean=(2, 14 * GIRO, 0), keep=.7)
+moving("walk_back", ARMS, sway=(0, .3, .6), lean=(-2, 14 * GIRO, 0), keep=.7)
+moving("walk_crouch", ARMS, sway=(0, .2, .4), lean=(4, 14 * GIRO, 0))
 # TROCAR se quiser: correndo a arma vai baixa e para tras.
 moving("run", dict(r=("t", 9, 13.5, 6.5), sword=((.25, -.12, 1), (0, 1, .1)), l=("t", -9.5, 17, 7)), sway=(.3, .8, 2.4), lean=(8, 0, 0))
 AIR = dict(r=("t", 9.5, 19, -5), sword=(.25, .5, -1), l=("t", -9.5, 24, 3))
@@ -107,16 +112,16 @@ THRUST = GUARD.but(body=((24, 46, -4), (0, 0, -2.4)), head=((-20, -40, 4), (0, 0
 RAISED = GUARD.but(body=((-14, 10, 2), (0, 0, .8)), head=((-10, -8, 0), (0, 0, 0)), r=(6, 30, -5), sword=((-.05, 1, -.12), (0, 0, 1)), l=("t", -9, 14, 6))         # arma erguida para o ceu
 if DUAS_MAOS:
     # Com as duas maos os alvos ficam mais perto do peito, senao a esquerda nao alcanca.
-    RIGHT = RIGHT.but(r=(11, 19, -1), sword=((.55, .75, .10), UP), body=((-6, -34, 5), (0, 0, .8)), junto=1)
+    RIGHT = RIGHT.but(r=(8.6, 18.6, -3.4), sword=((.60, .75, -.20), UP), body=((-6, -50, 5), (0, 0, .8)), head=((4, 46, -3), (0, 0, 0)), stretch=4.5, junto=1)
     LEFT = LEFT.but(r=(0, 19.5, -8), sword=((-.70, .60, -.15), UP), junto=1)
     MIDDLE = MIDDLE.but(r=(3, 17.5, -11.5), junto=1)
-    TO_RIGHT = TO_RIGHT.but(r=(9.5, 14.5, -7.5), sword=((.55, -.20, -.80), UP), junto=1)
+    TO_RIGHT = TO_RIGHT.but(r=(7.4, 14.8, -7.5), stretch=4.5, sword=((.55, -.20, -.80), UP), junto=1)
     TO_LEFT = TO_LEFT.but(r=(1, 14.5, -9.5), sword=((-.90, -.22, -.35), UP), junto=1)
-    ABOVE = ABOVE.but(r=(4, 30, -4), sword=((-.10, 1, .25), (0, 0, 1)), junto=1)
+    ABOVE = ABOVE.but(r=(2.6, 29.4, -5), stretch=4.5, sword=((-.10, 1, .25), (0, 0, 1)), junto=1)
     BELOW = BELOW.but(r=(3, 12.5, -11), junto=1)
-    PULLED = PULLED.but(r=(8.5, 16.5, 1), sword=((-.35, .06, -1), UP), junto=1)
-    THRUST = THRUST.but(r=(2, 17.6, -14), sword=((-.06, .02, -1), UP), junto=1)
-    RAISED = RAISED.but(r=(3, 27, -6), junto=1)
+    PULLED = PULLED.but(body=((-4, -56, 3), (0, 0, 1.6)), head=((3, 52, -3), (0, 0, 0)), r=(7.0, 16.5, 5.5), sword=((-.22, .05, -1), UP), junto=1)
+    THRUST = THRUST.but(body=((22, 6, -2), (0, 0, -2.4)), head=((-18, -4, 2), (0, 0, 0)), r=(2.4, 17.4, -11.5), sword=((-.08, .02, -1), UP), stretch=5, junto=1)
+    RAISED = RAISED.but(r=(2.6, 25.5, -7), stretch=4.5, junto=1)
 
 
 def after(p, down=.8, turn=3):
@@ -256,7 +261,7 @@ VP = F((11, -7.6, 5.5), (-.16, .20, 1), (-6, -7, 13))
 VT = F((5.6, -6.6, 18), (-.16, .19, 1))
 VU = F((6.4, -4.6, 12), (-.06, 1, .14), (-11, -11, 10), edge=(0, 0, -1))
 if DUAS_MAOS:
-    VR, VL, VM, VTR, VTL, VA, VB, VP, VT, VU = (p.but(junto=1) for p in (VR, VL, VM, VTR, VTL, VA, VB, VP, VT, VU))
+    VR, VL, VM, VTR, VTL, VB, VP, VT, VU = (p.but(junto=1) for p in (VR, VL, VM, VTR, VTL, VB, VP, VT, VU))
 
 
 def slip(p, y=-.5):

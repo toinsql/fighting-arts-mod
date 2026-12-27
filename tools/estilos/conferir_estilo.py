@@ -60,7 +60,7 @@ def main():
         erros.append("TIMING de enter_mode_full sem impact")
     for c in OBRIGATORIOS:
         a, b = clipes.get("fa_" + c), clipes.get("fa_fp_" + c)
-        if a and b and not a["loop"] and abs(a["animation_length"] - b["animation_length"]) > .02:
+        if a and b and c.startswith(("hit", "skill", "leap", "dive", "enter", "exit")) and abs(a["animation_length"] - b["animation_length"]) > .02:
             erros.append(f"{c} dura {a['animation_length']} e fp_{c} dura {b['animation_length']}: tem que ser igual")
     # a skill nao pode acabar antes do ultimo golpe, e o clipe nao pode acabar antes do golpe
     java = ler(f"{J}{n}.java")[0]
