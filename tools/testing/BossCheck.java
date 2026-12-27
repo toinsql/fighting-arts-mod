@@ -1,0 +1,234 @@
+package fightingarts;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * One fighter against every boss of the mod Zenith, when its jar lies in run/qa/mods. FA_STYLE picks the style and
+ * FA_BOSSES the bosses. Counts what each side really did, so that no style ever switches a boss off again.
+ */
+final class BossCheck {
+    private static final String STYLE = System.getenv().getOrDefault("FA_STYLE", "santoryu");
+    private static final int LEN = 160;
+    private static final double Y = -60;
+    private static final List<String> BOSSES = new ArrayList<>(Arrays.asList(System.getenv().getOrDefault("FA_BOSSES",
+            "vesper,heliarch,orogath,maravel,ignaroth,zephyra,sylvaris,noctavar,kronvael,mordrake,ismare,titan").split(",")));
+    private static final String[] STAGES = {"still", "fight", "awake", "alt"};
+    private static volatile String stage = "";
+    private static volatile Vec3 aim;
+    private static volatile String shot;
+    private static int at = -1, step, t, beat, hits, denied, held, struck;
+    private static Mob boss;
+    private static float taken, given;
+    private static final List<String> failures = new ArrayList<>();
+    private static int bossHits, stylesHits;
+
+    private BossCheck() {}
+
+    static void install() {
+        var bus = NeoForge.EVENT_BUS;
+        bus.addListener(BossCheck::server);
+        bus.addListener(BossCheck::client);
+        bus.addListener(EventPriority.LOWEST, true, LivingIncomingDamageEvent.class, BossCheck::incoming);
+        bus.addListener(BossCheck::landed);
+    }
+
+    private static boolean ofFight(Entity e) {
+        return e instanceof LivingEntity && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("zenith");
+    }
+
+    private static void command(ServerPlayer p, String c) {
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), c);
+    }
+
+    private static void kit(ServerPlayer p) {
+        p.getInventory().clearContent();
+        p.getInventory().selected = 8;
+        var kit = StyleWeapons.of(p);
+        kit.clearContent();
+        switch (STYLE) {
+            case "santoryu" -> { for (int i = 0; i < 3; i++) kit.setItem(i, new ItemStack(Items.IRON_SWORD)); }
+            case "enxada" -> kit.setItem(0, new ItemStack(Items.IRON_HOE));
+            case "materia" -> { for (int i = 0; i < 2; i++) kit.setItem(i, new ItemStack(MatterItems.BLADE.get())); }
+            case "esgrima" -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+            case "kungfu" -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
+            case "highwood" -> {
+                kit.setItem(0, new ItemStack(Items.BOW));
+                var bag = new ItemStack(Highwood.QUIVER.get());
+                bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.ARROW, 64),
+                        new ItemStack(Items.ARROW, 64), new ItemStack(Items.ARROW, 64))));
+                kit.setItem(1, bag);
+            }
+            default -> throw new IllegalArgumentException(STYLE);
+        }
+    }
+
+    private static void fresh(ServerPlayer p) {
+        SantoryuSkills.debugReset(p);
+        if (STYLE.equals("enxada")) EnxadaSkills.debugReset(p);
+        if (STYLE.equals("materia")) MatterSkills.debugReset(p);
+    }
+
+    private static void next(ServerPlayer p) {
+        command(p, "zenith clear");
+        for (var e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(150), e -> !(e instanceof ServerPlayer))) e.discard();
+        boss = null;
+        t = 0;
+        step = -1;
+        if (++at < BOSSES.size()) return;
+        stage = "end";
+        if (bossHits == 0) failures.add("no boss ever hurt the fighter");
+        if (stylesHits == 0) failures.add("the fighter never hurt a boss");
+        System.out.println(failures.isEmpty() ? "FA-REVIEW PASS " + STYLE + " against " + BOSSES : "AssertionError: FA-BOSS " + failures);
+    }
+
+    private static void server(ServerTickEvent.Post e) {
+        if (stage.equals("end") || e.getServer().getPlayerList().getPlayers().isEmpty()) return;
+        ServerPlayer p = e.getServer().getPlayerList().getPlayers().getFirst();
+        ServerLevel w = p.serverLevel();
+        t++;
+        if (at < 0) {
+            if (t < 60) return;
+            e.getServer().tickRateManager().setTickRate(80);
+            w.setDayTime(18000);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+            kit(p);
+            next(p);
+            return;
+        }
+        p.setHealth(p.getMaxHealth());
+        p.getFoodData().setFoodLevel(20);
+        if (p.position().horizontalDistance() > 30 || p.getY() < Y - 1 || p.getY() > Y + 40)
+            p.connection.teleport(0, Y, 0, p.getYRot(), 0);
+        if (step < 0) {
+            if (t == 1) {
+                stage = "rest";
+                aim = null;
+                p.connection.teleport(0, Y, 0, 0, 0);
+                p.removeAllEffects();
+            }
+            if (t == 20) command(p, "zenith spawn " + BOSSES.get(at));
+            if (t == 24) for (Entity x : w.getAllEntities()) if (boss == null && x instanceof Mob m
+                    && BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).toString().equals("zenith:" + BOSSES.get(at))) boss = m;
+            if (t == 25 && !StyleService.inAttackMode(p)) StyleService.toggle(p, StyleMode.COMMON);
+            if (t >= 200) begin(p, 0);
+            return;
+        }
+        if (boss == null || boss.isRemoved() || !boss.isAlive()) {
+            System.out.println("FA-BOSS " + BOSSES.get(at) + " gone at " + stage);
+            next(p);
+            return;
+        }
+        if (boss.getHealth() < boss.getMaxHealth() * .6f) boss.setHealth(boss.getMaxHealth());
+        if (SantoryuSkills.stunned(boss) || CombatRestrictions.movementRestrained(boss) || StyleDefense.disarmed(boss)) held++;
+        aim(p);
+        if (t % 100 == 0) fresh(p);
+        if (t == LEN / 2 && !stage.equals("still")) shot = "boss_" + STYLE + "_" + BOSSES.get(at) + "_" + stage;
+        if (t < LEN) return;
+        System.out.printf(Locale.ROOT, "FA-BOSS %s %s %s: fighter lost %.1f in %d hits, %d denied, boss held %d of %d ticks, boss took %.1f in %d hits%n",
+                STYLE, BOSSES.get(at), stage, taken, hits, denied, held, LEN, given, struck);
+        bossHits += hits;
+        stylesHits += struck;
+        if (held > 0) failures.add(BOSSES.get(at) + " held in " + stage);
+        if (step + 1 < STAGES.length) begin(p, step + 1);
+        else next(p);
+    }
+
+    private static void begin(ServerPlayer p, int n) {
+        step = n;
+        t = hits = denied = held = struck = 0;
+        taken = given = 0;
+        fresh(p);
+        if (!StyleService.inAttackMode(p)) StyleService.toggle(p, StyleMode.COMMON);
+        if (STAGES[n].equals("awake")) {
+            SantoryuSkills.debugFillAwakening(p);
+            StyleService.toggle(p, StyleMode.AWAKENED);
+        }
+        stage = STAGES[n];
+    }
+
+    /** At the nearest box that can be struck. */
+    private static void aim(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), best = boss.getBoundingBox().getCenter();
+        double far = Double.MAX_VALUE;
+        if (boss.isMultipartEntity()) for (var part : boss.getParts()) {
+            double d = part.getBoundingBox().distanceToSqr(eye);
+            if (!part.isPickable() || d >= far) continue;
+            far = d;
+            best = part.getBoundingBox().getCenter();
+        }
+        aim = best;
+    }
+
+    private static void incoming(LivingIncomingDamageEvent e) {
+        if (e.isCanceled() && e.getEntity() instanceof ServerPlayer && ofFight(e.getSource().getEntity())) denied++;
+    }
+
+    private static void landed(LivingDamageEvent.Post e) {
+        if (e.getEntity() instanceof ServerPlayer && ofFight(e.getSource().getEntity())) {
+            taken += e.getNewDamage();
+            hits++;
+        } else if (e.getSource().getEntity() instanceof ServerPlayer && ofFight(e.getEntity())) {
+            given += e.getNewDamage();
+            struck++;
+        }
+    }
+
+    private static void tap(KeyMapping k) {
+        k.setDown(true);
+        KeyMapping.click(k.getKey());
+    }
+
+    private static void client(ClientTickEvent.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || stage.isEmpty()) return;
+        if (stage.equals("end")) {
+            mc.stop();
+            return;
+        }
+        if (mc.screen != null) mc.setScreen(null);
+        beat++;
+        for (KeyMapping k : mc.options.keyMappings) if (k.isDown()) k.setDown(false);
+        if (shot != null) {
+            Screenshot.grab(mc.gameDirectory, shot + ".png", mc.getMainRenderTarget(), c -> {});
+            shot = null;
+        }
+        Vec3 to = aim;
+        if (to == null || stage.equals("rest")) return;
+        Vec3 d = to.subtract(mc.player.getEyePosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        if (stage.equals("still")) return;
+        if (d.horizontalDistance() > 2.5) mc.options.keyUp.setDown(true);
+        if (stage.equals("alt")) {
+            if (beat % 5 == 0) for (KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.fightingarts.dash")) tap(k);
+            return;
+        }
+        if (STYLE.equals("highwood")) mc.options.keyAttack.setDown(beat % 26 < 22);
+        else if (beat % 4 == 0) tap(mc.options.keyAttack);
+        if (beat % 24 == 0) tap(mc.options.keyHotbarSlots[beat / 24 % 7]);
+    }
+}
