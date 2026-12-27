@@ -51,6 +51,12 @@ final class EsgrimaCheck {
     }
 
     /** Somebody who walks up and hits back. */
+    /** Every blow of a route with its place, so that a lost one can be explained. */
+    private static void traced(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getEntity() == target && target instanceof net.minecraft.world.entity.monster.Husk)
+            System.out.println(String.format(java.util.Locale.ROOT, "[QA] blow %d %s %.1f at %s", target.level().getGameTime() % 1000, event.getSource().getMsgId(), event.getNewDamage(), target.position().subtract(BASE)));
+    }
+
     private static void rival(ServerPlayer p, double z) {
         fresh(p, z);
         target.discard();
@@ -73,6 +79,7 @@ final class EsgrimaCheck {
     private static void route(ServerPlayer p, double least, String name) {
         double took = (health - target.getHealth()) / power(p);
         System.out.println(String.format(java.util.Locale.ROOT, "[QA] route %s: %.2f swords, %.1f damage, %d energy left, own health %.1f", name, took, took * power(p), SantoryuSkills.energy(p), p.getHealth()));
+        System.out.println("[QA] foe at " + target.position().subtract(BASE) + " fencer at " + p.position().subtract(BASE) + " looks " + p.getYRot());
         require(took >= least * .95, name + " took " + took + " swords, at least " + least);
     }
 
@@ -136,6 +143,7 @@ final class EsgrimaCheck {
             actor = p;
             left = 40;
         });
+        NeoForge.EVENT_BUS.addListener(EsgrimaCheck::traced);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (actor == null || !ready || done) return;
             // A death or a dimension gives the player a new body.
