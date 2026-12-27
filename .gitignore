@@ -8,3 +8,4 @@ logs/
 .agents/skills/*
 !.agents/skills/combat-style-creation/
 CONTEXTO-PARA-OUTRA-IA.md
+__pycache__/
