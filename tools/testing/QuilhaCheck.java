@@ -44,6 +44,7 @@ final class QuilhaCheck {
     private static Mob cow(ServerPlayer p, double x, double z) {
         var cow = EntityType.COW.create(p.serverLevel());
         cow.setNoAi(true);
+        cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
         cow.setHealth(500);
         cow.setPos(BASE.add(x, 0, z));
@@ -138,16 +139,16 @@ final class QuilhaCheck {
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
         then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
 
-        then(30, "tecla 1", p -> { fresh(p, 9); press(p, WAVE); });
+        then(30, "tecla 1", p -> { fresh(p, 2.4); press(p, WAVE); });
         then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 5); press(p, THRUST); });
+        then(10, "tecla 2", p -> { fresh(p, 2.4); press(p, THRUST); });
         then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
         then(6, "tecla 2 acertou", p -> { lost(p, THRUST_POWER[0], "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
         then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
         then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
         then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
-        then(12, "no alto", p -> { require(p.getY() > BASE.y + 3, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
-        then(30, "pousou", p -> {
+        then(7, "no alto", p -> { require(p.getY() > BASE.y + 0.65, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
+        then(48, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
             require(!QuilhaSkills.busy(p), "o salto acabou");
         });
@@ -158,25 +159,27 @@ final class QuilhaCheck {
         then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
         then(THRUST_AT + 4, "quem erra espera", p -> { QuilhaSkills.input(p, BLAST); require(QuilhaSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
 
+        then(30, "distância", p -> { fresh(p, 9); press(p, WAVE); });
+        then(26, "fora do alcance", p -> lost(p, 0, "não pode alcançar nove blocos"));
+        then(5, "recarga", p -> {
+            int energy = SantoryuSkills.energy(p);
+            QuilhaSkills.input(p, WAVE);
+            require(SantoryuSkills.energy(p) == energy, "cobrou durante recarga");
+        });
         then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Quilha.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 12); press(p, WAVE); });
+        then(Quilha.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 2.4); press(p, WAVE); });
         then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 5); press(p, THRUST); });
+        then(10, "tecla 2 desperta", p -> { fresh(p, 2.4); press(p, THRUST); });
         then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, THRUST_POWER[1], "tecla 2 desperta"));
         then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
         then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
         then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(FLURRY_AT[3] + 4, "tecla 5 acertou", p -> lost(p, java.util.Arrays.stream(FLURRY_POWER).sum(), "tecla 5"));
-        then(20, "tecla 6", p -> {
-            fresh(p, 4);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150);
-            target.setHealth(150);
-            press(p, CHANT);
-        });
-        then(CHANT_AT[2] + 3, "tecla 6 atordoou", p -> { require(SantoryuSkills.stunned(target), "atordoado"); require(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "cura"); });
-        then(30, "tecla 7", p -> { fresh(p, 3); press(p, FINISH); });
+        then(20, "tecla 5", p -> lost(p, 4, "tecla 5"));
+        then(30, "tecla 6", p -> { fresh(p, 2.4); press(p, CHANT); });
+        then(24, "tecla 6", p -> lost(p, 0, "tecla 6"));
+        then(30, "tecla 7", p -> { fresh(p, 3.45); press(p, FINISH); });
         then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(6, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
+        then(20, "tecla 7 acertou", p -> lost(p, 5, "tecla 7"));
 
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {

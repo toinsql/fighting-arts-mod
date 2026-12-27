@@ -1,31 +1,11 @@
 {
  "enter_mode_simple": {
   "length": 0.9,
-  "draw": 0.34,
-  "hand": [
-   0.12,
-   0.56
-  ],
-  "see": [
-   0,
-   0.6
-  ],
-  "slide": [
-   -1,
-   0.44
-  ]
+  "draw": 0.34
  },
  "enter_mode_common": {
   "length": 2.6,
-  "draw": 1.32,
-  "hand": [
-   0.9,
-   1.6
-  ],
-  "slide": [
-   -1,
-   1.44
-  ]
+  "draw": 1.32
  },
  "enter_mode_common2": {
   "length": 1.5
@@ -36,35 +16,11 @@
  },
  "exit_mode_simple": {
   "length": 1.1,
-  "sheath": 0.7,
-  "hand": [
-   0.14,
-   0.98
-  ],
-  "see": [
-   0.12,
-   1.1
-  ],
-  "slide": [
-   0.38,
-   -1
-  ]
+  "sheath": 0.7
  },
  "exit_mode": {
   "length": 1.6,
-  "sheath": 1.16,
-  "hand": [
-   0.6,
-   1.5
-  ],
-  "see": [
-   0.58,
-   1.6
-  ],
-  "slide": [
-   0.86,
-   -1
-  ]
+  "sheath": 1.16
  },
  "hit1": {
   "length": 0.75

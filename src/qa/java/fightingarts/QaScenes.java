@@ -8,6 +8,19 @@ import net.minecraft.world.phys.Vec3;
 final class QaScenes {
     private QaScenes() {}
 
+    static void escolas() {
+        for (var id : new StyleId[]{StyleId.SONDA, StyleId.QUILHA, StyleId.FAROL, StyleId.SEDA, StyleId.NEVE, StyleId.VIELA}) {
+            kit(id);
+            String prefix = "escolas_" + id.id();
+            enter(id, StyleMode.COMMON);
+            hud(prefix);
+            skill(prefix, 1, "side", 3, 2.4, 2, 2, 6, 10);
+            skill(prefix, 2, "fp", 3, 2.4, 2, 11);
+            ceremony(id, StyleMode.AWAKENED, prefix + "_awake", 64, 72);
+            skill(prefix, 7, "wide", 3, 3, 2, 20, 28);
+        }
+    }
+
     static void santoryu() {
         kit(StyleId.SANTORYU);
         enter(StyleId.SANTORYU, StyleMode.SIMPLE);

@@ -451,6 +451,7 @@ final class Qa {
         if (want("seda")) QaScenes.seda();
         if (want("farol")) QaScenes.farol();
         if (want("quilha")) QaScenes.quilha();
+        if (want("escolas")) QaScenes.escolas();
         if (want("sonda")) QaScenes.sonda();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
