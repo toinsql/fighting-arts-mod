@@ -250,7 +250,10 @@ final class EsgrimaCheck {
         });
         then(11, "the giant lifts its blade", p -> lost(0, "not yet"));
         then(4, "first sweep", p -> { lost(power(p) * Esgrima.REQUIEM_POWER[0], "first sweep"); require(other.getHealth() < 500, "both are in the sweep"); });
-        then(22, "all three", p -> lost(power(p) * (Esgrima.REQUIEM_POWER[0] + Esgrima.REQUIEM_POWER[1] + Esgrima.REQUIEM_POWER[2]), "the giant"));
+        then(22, "all three", p -> {
+            lost(power(p) * (Esgrima.REQUIEM_POWER[0] + Esgrima.REQUIEM_POWER[1] + Esgrima.REQUIEM_POWER[2]), "the giant");
+            require(SantoryuSkills.energy(p) < 160, "a crowd does not pay for the giant: " + SantoryuSkills.energy(p));
+        });
 
         // ---- awakened chains
         then(30, "route c", p -> { rival(p, 3); press(p, Esgrima.THROW); });

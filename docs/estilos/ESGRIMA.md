@@ -38,14 +38,14 @@ O Simples libera 4, o Comum 1 a 4 e o Despertado todas. Correndo, o Despertado p
 
 Uma técnica que **acertou** pode virar outra logo depois do impacto (`Esgrima.leaveAt`). A que **errou** vai até o fim. O corte, o arremesso e a cantiga saem da mão e podem emendar sempre. Tecla apertada até 0,4 s antes espera a vez.
 
-Cada técnica diferente que já pegou o mesmo alvo tira 12% da seguinte, até um piso de 64%, e só os dois primeiros atordoamentos da sequência seguram. Quem apanha volta a andar, esquivar e defender. Junto com a energia e as recargas, isso fecha qualquer sequência.
+Cada técnica diferente que já pegou o mesmo alvo tira 12% da seguinte, até um piso de 64%, e só os dois primeiros atordoamentos da sequência seguram. Quem apanha volta a andar, esquivar e defender. Cada técnica devolve energia por no máximo dois acertos e o fim do Silêncio não devolve nada, então um grupo de inimigos não paga as técnicas caras. Junto com as recargas, isso fecha qualquer sequência.
 
 Rotas conferidas em `EsgrimaCheck` contra um husk que revida:
 
 1. **Comum:** clique, clique, 1, 2. A bainha atordoa e o círculo pega parado. Buscar a bainha abre as notas.
 2. **Comum:** 3, 2. A névoa ergue e o círculo alcança.
 3. **Despertado:** 1, 2, 1. O segundo 1 leva até a bainha cortando o caminho e abre as notas.
-4. **Despertado:** 3, 5, 2. O gelo prende, o gigante levanta e o círculo pega no ar.
+4. **Despertado:** 3, 5, 2. O gelo segura no lugar, o gigante crava e o círculo pega na queda.
 
 ## Silêncio (tecla 7)
 

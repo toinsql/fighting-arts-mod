@@ -162,6 +162,7 @@ public final class Esgrima {
     static final int[] RECOVERY = {0, 8, 9, 19};
     public static final int CLICK = 13, FINALE_CLICK = 35, HUSH_AT = 10;
     /** When the giant of the fifth skill strikes, how long it stands and how far its blade goes. */
+    static final int REPAID_BLOWS = 2;
     static final int[] REQUIEM_AT = {13, 22, 33};
     public static final int REQUIEM_TICKS = 46;
     public static final double REQUIEM_REACH = 9, REQUIEM_LINE = 16;

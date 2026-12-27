@@ -41,6 +41,8 @@ public final class EsgrimaSkills {
     private int action, combo, limit;
     private long start, last = -1;
     private boolean awake, landed;
+    /** How many blows of this move have given energy back. A crowd must not pay for the dear skills. */
+    private int repaid;
     private int queued;
     private long queuedUntil;
     private Vec3 anchor = Vec3.ZERO, aim = Vec3.ZERO;
@@ -261,6 +263,7 @@ public final class EsgrimaSkills {
         last = -1;
         combo = 0;
         landed = false;
+        repaid = 0;
         queued = 0;
         awake = s.mode() == StyleMode.AWAKENED;
         anchor = p.position();
@@ -889,11 +892,13 @@ public final class EsgrimaSkills {
         var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(sword)), "esgrima_" + id);
         int old = e.invulnerableTime;
         e.invulnerableTime = 0;
+        int energy = SantoryuSkills.energy(p);
         boolean ok = SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, !id.equals("basic"), List.of(sword));
         if (!ok) {
             e.invulnerableTime = old;
             return false;
         }
+        if (id.equals("hush") || skill && ++repaid > REPAID_BLOWS) SantoryuSkills.spendEnergy(p, Math.max(0, SantoryuSkills.energy(p) - energy));
         if (!id.equals("notes")) landed = true;
         if (chain != null) {
             if (skill) chain.moves.add(id);
