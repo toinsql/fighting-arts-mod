@@ -264,6 +264,40 @@ final class QaScenes {
         }), 2, 4, 20, 40, 56, 70, 100);
     }
 
+    /** The weapon in the fist: before the eyes, and turning with the arm of a fighter who walks, runs, strikes and aims. */
+    static void grip() {
+        run("day", () -> Qa.cmd("time set 3000"));
+        for (StyleId style : new StyleId[]{StyleId.ESGRIMA, StyleId.HIGHWOOD}) {
+            String name = style == StyleId.ESGRIMA ? "grip_cane" : "grip_bow";
+            if (!Qa.want(name)) continue;
+            kit(style);
+            enter(style, StyleMode.COMMON);
+            for (String v : new String[]{"fp", "near", "left"}) scene(name + "_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);
+            for (double speed : new double[]{.11, .26}) for (String v : new String[]{"near", "side"}) {
+                boolean run = speed > .2;
+                scene(name + (run ? "_run" : "_walk"), v, 3, () -> {}, () -> {
+                    Qa.drive = speed;
+                    if (run) mc().player.setSprinting(true);
+                    Vec3 from = v.equals("near") ? new Vec3(.9, 1.6, 2.7) : new Vec3(-3, 1.6, .4);
+                    Qa.look(mc().player.position().add(from), mc().player.position().add(0, 1, 0));
+                    Qa.follow = from.subtract(0, 1.775, 0);
+                }, 34, 14, 16, 18, 20, 22, 24, 26, 28);
+            }
+            scene(name + "_walk", "fp", 3, () -> {}, () -> mc().options.keyUp.setDown(true), 30, 14, 18, 22, 26);
+            if (style == StyleId.ESGRIMA) {
+                for (String v : new String[]{"fp", "near", "side"})
+                    scene(name + "_combo", v, 4, () -> {}, () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 8, 11, 12, 13, 14, 16, 22, 24, 26, 28, 30, 31, 34, 40);
+                for (String v : new String[]{"fp", "near"}) scene(name + "_guard", v, 3, () -> {}, () -> mc().options.keyUse.setDown(true), 16, 4, 12);
+            } else {
+                for (double pitch : new double[]{0, -40, 35})
+                    for (String v : new String[]{"fp", "near", "side"})
+                        scene(name + "_aim" + (int) pitch, v, pitch, () -> {}, () -> tap(mc().options.keyAttack), 24, 2, 5, 8, 14, 24, 27, 34, 44, 54, 62);
+                for (String v : new String[]{"fp", "side"}) scene(name + "_sky", v, 0, () -> {}, () -> tap(slot(5)), 2, 4, 10, 16, 24, 32);
+                scene(name + "_jump", "side", 0, () -> {}, () -> mc().options.keyJump.setDown(true), 3, 2, 6, 10, 14);
+            }
+        }
+    }
+
     /** Every kind of sword at the hip, worn and drawn. */
     static void sheaths() {
         run("day", () -> Qa.cmd("time set 3000"));

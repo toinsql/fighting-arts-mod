@@ -313,6 +313,9 @@ public final class EsgrimaAnimation {
             arms[right ? 0 : 1] = at;
             pose.mulPose(at);
             pose.pushPose();
+            // The mesh is made for a mirrored space. Without this step the hand would stand beside the grip and not around it.
+            float slim = SwordModel.slimHandOffset(p, !right);
+            pose.translate(((right ? 2 : -2) + 2 * slim) / 16, 0, 0);
             pose.scale(arm[6], -arm[7], arm[8]);
             var skin = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(p.getSkin().texture()));
             FirstPersonStyleRenderer.renderDetached(right ? model.rightArm : model.leftArm, pose, skin, event.getPackedLight());

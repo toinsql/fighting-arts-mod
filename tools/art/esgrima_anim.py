@@ -96,7 +96,9 @@ UP = (0, 1, 0)
 # The cane sword in the hand: from the middle of the grip to where the blade leaves the guard, the blade, and how far
 # the mouth of the sheath stands behind the fist that holds it.
 GRIP, BLADE, MOUTH = 3.1, 12.2, 2.6
-PALM = 3.2
+# How deep the grip sits in the fist: a blade across the arm goes through the middle of the hand, one that goes on in the
+# line of the arm comes out of its end. WRIST: no blade bends back along the arm further than this.
+PALM, DEPTH, WRIST = 2.3, .7, .5
 
 
 def seated(p):
@@ -151,7 +153,14 @@ def solve(p, last):
             # A blade that goes on in the line of the arm starts at the end of the fist and not inside of the wrist.
             v = p["sword"]
             blade = tr.T @ unit(v[0] if isinstance(v[0], (tuple, list, np.ndarray)) else v)
-            lean = abs(float(unit(local) @ blade)) ** 1.5 * PALM
+            along = float(unit(local) @ blade)
+            if along < -WRIST and "within" not in p and "solved" not in p:
+                side_ = blade - unit(local) * along
+                blade = unit(side_) * math.sqrt(1 - WRIST ** 2) - unit(local) * WRIST
+                up = v[1] if isinstance(v[0], (tuple, list, np.ndarray)) else UP
+                p = P(**p)
+                p["sword"] = (tuple(tr @ blade), up)
+            lean = abs(along) ** 1.5 * (PALM + DEPTH) - DEPTH
             local = local - unit(local) * lean if "within" in p or p.get("exact") else local
         fist = np.array([s, -9, 0.0])
         # Turn the resting fist towards the goal, then move the shoulder for what is missing.
@@ -306,6 +315,13 @@ def stretched(samples):
         s["scale:right_arm"] = np.array([y ** -.5, y, y ** -.5])
 
 
+def gripped(samples, at=0):
+    """While nobody strikes the fist holds the sword still, so the blade takes every turn of the arm."""
+    if all("right_item" in s for _, s in samples):
+        for _, s in samples:
+            s["right_item"] = samples[at][1]["right_item"]
+
+
 CLIPS, SAMPLES = {}, {}
 UPPER = set("hit1 hit2 hit3 throw catch pierce cut cut_awake requiem lullaby hush finale".split())
 
@@ -346,6 +362,8 @@ def clip(name, length, keys, loop=False, over=None):
         if over:
             over(t, s)
         samples.append((t, s))
+    if loop:
+        gripped(samples)
     if not loop:
         stretched(samples)
     store(name, length, loop, samples)
@@ -430,6 +448,7 @@ def moving(name, arms, source=None, lean=(0, 0, 0), sway=(0, 0, 0), keep=1.0):
                 s = 1 if hand == "r" else -1
                 spec[hand] = ("t", spec[hand][1] + sway[0] * phase * s, spec[hand][2] + sway[1] * abs(phase), spec[hand][3] + sway[2] * phase * s)
         samples.append((t, solve(spec, last)))
+    gripped(samples, 0 if loop else -1)
     store(name, length, loop, samples)
 
 

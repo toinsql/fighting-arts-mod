@@ -350,12 +350,15 @@ final class Qa {
             rate(100);
             releaseAll();
             clearMobs();
+            follow = null;
             wait = 0;
         }, () -> ++wait > 34, 20);
     }
 
     /** Another camera leaves the player without steering, so the run is pushed from here. */
     static double drive;
+    /** Place of the camera seen from the player, for scenes where it goes along. */
+    static Vec3 follow;
     private static final java.util.TreeMap<Long, Runnable> LATER = new java.util.TreeMap<>();
 
     static void later(int ticks, Runnable act) {
@@ -432,6 +435,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("sheaths")) QaScenes.sheaths();
+        if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
         if (want("combat")) QaScenes.combat();
         if (want("area")) QaScenes.area();
@@ -466,6 +470,10 @@ final class Qa {
         }
         if (!QaFixture.NAME.isEmpty()) return;
         while (mc.level != null && !LATER.isEmpty() && LATER.firstKey() <= mc.level.getGameTime()) LATER.pollFirstEntry().getValue().run();
+        if (follow != null && mc.player != null && eye != null) {
+            eye.xo = eye.xOld = eye.getX(); eye.yo = eye.yOld = eye.getY(); eye.zo = eye.zOld = eye.getZ();
+            eye.setPosRaw(mc.player.getX() + follow.x, mc.player.getY() + follow.y, mc.player.getZ() + follow.z);
+        }
         if (drive > 0 && mc.player != null) mc.player.setDeltaMovement(0, mc.player.getDeltaMovement().y, drive);
         // The game only reports the position of the player that owns the camera.
         if (mc.player != null && mc.getCameraEntity() != mc.player)

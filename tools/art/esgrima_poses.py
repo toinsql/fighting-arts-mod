@@ -41,13 +41,13 @@ clip("idle_crouch2", 3.2, [(0, other(LOW)), (1.6, other(breathe(LOW, .25))), (3.
 clip("idle_crouch", 3.2, [(0, LOW), (1.6, breathe(LOW, .25)), (3.2, LOW)], loop=True)
 
 ARMS = dict(r=("t", 7.4, 13.0, -5), sword=(-.12, .34, -1), l=HIP)
-moving("walk", ARMS, sway=(0, .4, .8), lean=(2, 12, 0), keep=.7)
+moving("walk", ARMS, sway=(.2, .5, 1.7), lean=(2, 12, 0), keep=.7)
 moving("walk_left", ARMS, sway=(0, .3, .5), lean=(2, 14, 0), keep=.7)
 moving("walk_right", ARMS, sway=(0, .3, .5), lean=(2, 14, 0), keep=.7)
 moving("walk_back", ARMS, sway=(0, .3, .6), lean=(-2, 14, 0), keep=.7)
 moving("walk_crouch", ARMS, sway=(0, .2, .4), lean=(4, 14, 0))
 # The runner leans in, the blade trails low behind and the free hand flies.
-moving("run", dict(r=("t", 9, 13.5, 6.5), sword=((.25, -.12, 1), (0, 1, .1)), l=("t", -9.5, 17, 7)), sway=(.3, .6, 1.2), lean=(8, 0, 0))
+moving("run", dict(r=("t", 9, 13.5, 6.5), sword=((.25, -.12, 1), (0, 1, .1)), l=("t", -9.5, 17, 7)), sway=(.3, .8, 2.4), lean=(8, 0, 0))
 AIR = dict(r=("t", 9.5, 19, -5), sword=(.25, .5, -1), l=("t", -9.5, 24, 3))
 moving("jump", AIR)
 moving("fall", AIR)
@@ -210,11 +210,11 @@ def fp(name, length, keys, loop=False):
 
 
 # The hand rests low on the right and near, the blade rises from it and leans to the middle, as a sword does in this game.
-FI = F((10.4, -9.2, 11.4), (-.34, .86, .62))
-fp("idle", 3.2, [(0, FI), (1.6, F((10.4, -9.5, 11.4), (-.35, .84, .66))), (3.2, FI)], True)
-fp("walk", .8333, [(0, FI), (.21, F((10.8, -9.9, 11.2), (-.33, .86, .62))), (.42, FI), (.62, F((10, -9.9, 11.6), (-.36, .86, .62))), (.8333, FI)], True)
-FR = F((11.2, -9.4, 11), (-.50, .84, .34))
-fp("run", .5833, [(0, FR), (.15, F((11.6, -10.3, 10.4), (-.50, .82, .36))), (.29, FR), (.44, F((10.7, -10.3, 11.6), (-.53, .84, .34))), (.5833, FR)], True)
+FI = F((9.8, -7.4, 12.4), (-.36, .90, .50))
+fp("idle", 3.2, [(0, FI), (1.6, F((9.8, -7.7, 12.4), (-.36, .90, .50))), (3.2, FI)], True)
+fp("walk", .8333, [(0, FI), (.21, F((10.2, -8.1, 12.2), (-.36, .90, .50))), (.42, FI), (.62, F((9.4, -8.1, 12.6), (-.36, .90, .50))), (.8333, FI)], True)
+FR = F((10.6, -7.8, 12), (-.50, .84, .34))
+fp("run", .5833, [(0, FR), (.15, F((11, -8.7, 11.4), (-.50, .82, .36))), (.29, FR), (.44, F((10.1, -8.7, 12.6), (-.53, .84, .34))), (.5833, FR)], True)
 FA = F((11, -8.6, 11), (-.30, .95, .45), (-11, -9, 11))
 fp("jump", .6, [(0, FI), (.2, FA, "o"), (.6, FA)])
 fp("fall", .6, [(0, FA), (.6, F((11, -8, 11), (-.30, .97, .42), (-11, -7.5, 11)))])

@@ -112,9 +112,12 @@ final class HighwoodModel {
             default -> true;
         };
     }
-    private void drawn(AbstractClientPlayer p,StyleState s,double now,Vec3 grip,Vec3 left,boolean fp) {
+    /** @param forward where the arm of the bow points, @param up the side of that arm which looks up when it aims. */
+    private record Grip(Vec3 at,Vec3 forward,Vec3 up) {}
+    private void drawn(AbstractClientPlayer p,StyleState s,double now,Grip hand,Vec3 left) {
         var k=HighwoodClient.state(p);
-        grip=grip.add(fp?-.094:.094,0,0);
+        // The fist holds the bow, so the bow takes every turn of the arm.
+        Vec3 grip=hand.at,forward=hand.forward,up=hand.up;
         double t=(now-s.phaseStart())/20.;
         boolean wake=s.phase().equals(StyleService.AWAKENING);
         int act=k==null?0:k.action();
@@ -127,15 +130,18 @@ final class HighwoodModel {
         if(grab>=0) {
             count=0;
             if(grab>.33) {
-                var tip=left.add(.07,fp?-.23:.23,-.5).lerp(grip.add(0,fp?.07:-.07,-.25),ease((grab-.5)*2));
+                var tip=left.add(up.scale(-.23)).add(forward.scale(.5)).lerp(grip.add(up.scale(.07)).add(forward.scale(.25)),ease((grab-.5)*2));
                 arrow(left,tip,k.order()==0?0xd9e2d4:COLORS[(k.order()&7)-1]);
             }
         }
-        double angle=wake || act==5?-1.12:0;
-        Vec3 forward=new Vec3(0,sin(angle),-cos(angle));
-        Vec3 up=new Vec3(0,(fp?1:-1)*cos(angle),(fp?1:-1)*sin(angle));
         Vec3 tail=grip.subtract(forward.scale(.24));
-        if(count>0) tail=left.subtract(up.scale(.067));
+        if(count>0) {
+            // The string follows the fingers only as far as they stand behind it.
+            Vec3 fingers=left.subtract(up.scale(.067)).subtract(grip);
+            double pull=-fingers.dot(forward);
+            double weight=ease((pull-.24)/.16)*(1-ease((fingers.length()-.95)/.25));
+            tail=tail.lerp(grip.add(fingers),weight);
+        }
         bow(grip,up,forward,tail,count);
     }
     static void player(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,PlayerModel<?> m,StyleState s,float partial) {
@@ -154,7 +160,14 @@ final class HighwoodModel {
             model.bow(grip,new Vec3(-.65,-.76,0),new Vec3(-.76,.65,0),grip.add(.18,-.155,0),0);
         }
         pose.popPose();
-        if(held) model.drawn(p,s,now,wrist(m.rightArm,-1),wrist(m.leftArm,1),false);
+        if(held) {
+            var arm=new PoseStack();
+            m.rightArm.translateAndRotate(arm);
+            var turn=arm.last().normal();
+            var inner=new Vec3(turn.transform(new Vector3f(.094f,0,0)));
+            model.drawn(p,s,now,new Grip(wrist(m.rightArm,-1).add(inner),new Vec3(turn.transform(new Vector3f(0,1,0))).normalize(),
+                    new Vec3(turn.transform(new Vector3f(0,0,-1))).normalize()),wrist(m.leftArm,1));
+        }
     }
     private static Vec3 wrist(net.minecraft.client.model.geom.ModelPart arm,int side) {
         var stack=new PoseStack();
@@ -179,19 +192,24 @@ final class HighwoodModel {
         if(!hand(s,(now-s.phaseStart())/20.)) return;
         var model=new HighwoodModel(event.getPoseStack(),event.getMultiBufferSource(),event.getPackedLight());
         Vec3[] grips=new Vec3[2];
+        Vec3 forward=Z,up=UP;
         for(int i=0;i<2;i++) {
             String bone=i==0?"right_arm":"left_arm";
             float[] a=frame.transform(bone),pivot=AnimationRenderer.Clip.vec(rig.get(bone).get("origin"));
             int sign=i==0?1:-1;
             var q=new Quaternionf().rotationZYX((float)toRadians(a[5]),(float)toRadians(a[4]),(float)toRadians(a[3]));
             Vector3f v=q.transform(new Vector3f(sign/16f,-.54f,.03f));
+            if(i==0) {
+                forward=new Vec3(q.transform(new Vector3f(0,-1,0)));
+                up=new Vec3(q.transform(new Vector3f(0,0,-1)));
+            }
             grips[i]=new Vec3((pivot[0]+a[0]-sign*1.25)/16,(pivot[1]+a[1]-28)/16,(pivot[2]+a[2]-3)/16).add(v.x,v.y,v.z);
         }
         var projection=new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
         var local=event.getPoseStack().last().pose().transformPosition(grips[0].add(-.094,.072,0).toVector3f());
         gripScreen=projection.transformProject(local);
         gripTime=now;
-        model.drawn(p,s,now,grips[0],grips[1],true);
+        model.drawn(p,s,now,new Grip(grips[0].add(-.094,0,0),forward,up),grips[1]);
     }
     void bird(Vec3 at) {
         material=2;
