@@ -5,6 +5,8 @@ description: Projete, implemente e valide um estilo de luta no mod Fighting Arts
 
 # Criar um estilo no Fighting Arts
 
+Siga primeiro o [guia passo a passo](../../../docs/estilos/guia/00-LEIA-PRIMEIRO.md): `tools/estilos/novo_estilo.py` cria um estilo jogável e registrado, e cada passo troca uma parte. Use as regras abaixo como referência quando o guia não cobrir o caso.
+
 ## Regras permanentes de implementação
 
 - Antes de projetar uma mecânica, procure a equivalente nos estilos existentes e nos serviços comuns. Reuse o cálculo, os pontos de entrada, os eventos de rede e a limpeza compatíveis. Registre no roteiro da ficha quais diferenças são intencionais.

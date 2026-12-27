@@ -1,5 +1,7 @@
 # Começar um estilo novo
 
+**Caminho recomendado:** o [guia passo a passo](guia/00-LEIA-PRIMEIRO.md), com gerador e modelos prontos. Esta página explica os pontos técnicos por trás dele.
+
 Use a [skill de integração](../../.agents/skills/combat-style-creation/SKILL.md) com a ficha preenchida no [prompt](PROMPT-NOVO-ESTILO.md). Este guia mapeia os pontos técnicos e traz dois exemplos de implementação.
 
 **Entrega obrigatória:** implemente e valide as [mensagens de morte do estilo](BASE-COMPARTILHADA.md#mensagens-de-morte-obrigatórias) para o ataque básico e cada habilidade que cause dano, incluindo seus efeitos atrasados e as traduções.

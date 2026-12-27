@@ -17,4 +17,6 @@ Com um estilo ativo, **Alt esquerdo** faz um dash na direção de WASD ou da mir
 
 ## Desenvolver um novo estilo
 
+O jeito mais fácil é o [guia passo a passo](docs/estilos/guia/00-LEIA-PRIMEIRO.md), que cria um estilo jogável com um comando. O [texto para colar em outra IA](docs/estilos/guia/PROMPT.md) já aponta para ele.
+
 Para começar em uma conversa, copie o [prompt preenchível](docs/estilos/PROMPT-NOVO-ESTILO.md). O [índice técnico](docs/estilos/README.md) aponta para o [guia de integração](docs/estilos/NOVO-ESTILO.md), a [base compartilhada](docs/estilos/BASE-COMPARTILHADA.md) e a [prevenção de erros](docs/estilos/PREVENCAO-DE-ERROS.md).

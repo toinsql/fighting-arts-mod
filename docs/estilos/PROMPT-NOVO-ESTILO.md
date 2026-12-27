@@ -1,5 +1,7 @@
 # Prompt para criar um estilo completo
 
+Para um caminho mais simples, com um texto curto, use o [prompt do guia](guia/PROMPT.md). Este aqui serve para quem já tem um `.bbmodel` de animação ou uma ficha muito detalhada.
+
 Copie o bloco inteiro e edite só a ficha. Preencha o que define seu estilo. Nos outros campos, deixe `base` para herdar o comportamento do Fighting Arts ou `não se aplica` quando aquela parte não existir. Mantenha a opção de arma que for usar e duplique o bloco de habilidade para cada skill.
 
 ```markdown

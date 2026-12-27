@@ -2,7 +2,7 @@
 
 | Cena | Clipe | Tecla | Duração boa |
 | --- | --- | --- | --- |
-| Simples | `enter_mode_simple` | F | 0,9 s, sem câmera, já dá para andar |
+| Simples | `enter_mode_simple` | F | 0,9 s, sem câmera |
 | Comum | `enter_mode_common` | X, vindo do nada | 2,5 a 3 s |
 | Comum vindo do Simples | `enter_mode_common2` | X | 1,5 s |
 | Despertar | `enter_mode_full` | V com a barra cheia | 4 a 4,6 s |

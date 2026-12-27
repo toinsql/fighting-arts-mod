@@ -4,6 +4,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 
 | Objetivo | Caminho de leitura |
 | --- | --- |
+| Criar um estilo do zero, passo a passo | [Guia](guia/00-LEIA-PRIMEIRO.md) → [Texto para colar em outra IA](guia/PROMPT.md) |
 | Começar um estilo completo em uma conversa | [Prompt preenchível](PROMPT-NOVO-ESTILO.md) → [Novo estilo](NOVO-ESTILO.md) → [Base compartilhada](BASE-COMPARTILHADA.md) |
 | Integrar um estilo ao código | [Arquitetura](ARQUITETURA.md) → [Base compartilhada](BASE-COMPARTILHADA.md) → [Testes](TESTES-E-REGRESSOES.md) |
 | Jogar com a enxada | [Enxada](ENXADA.md) |
