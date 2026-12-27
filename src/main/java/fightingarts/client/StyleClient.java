@@ -206,7 +206,7 @@ public final class StyleClient {
    }
   }
   while (TOGGLE.consumeClick()) {
-   if (active || MC.player.getOffhandItem().isEmpty()) StyleNetwork.requestToggle(StyleMode.COMMON);
+   StyleNetwork.requestToggle(StyleMode.COMMON);
   }
   while (AWAKEN.consumeClick()) StyleNetwork.requestToggle(StyleMode.AWAKENED);
  }

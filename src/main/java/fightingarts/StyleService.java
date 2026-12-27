@@ -143,10 +143,14 @@ public final class StyleService {
             return;
         }
         if (state == null || state.phase.equals("OFF")) {
-            if (!player.isAlive() || player.isSpectator() || !player.getOffhandItem().isEmpty()
-                    || (simple && !player.getMainHandItem().isEmpty())) return;
+            if (!player.isAlive() || player.isSpectator()) return;
             StyleId style = equippedStyle(player);
             if (!validKit(player, style)) return;
+            if (!player.getOffhandItem().isEmpty()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.fightingarts.free_offhand"), true);
+                return;
+            }
+            if (simple && !player.getMainHandItem().isEmpty()) return;
             state = createState(style, mode, simple ? SIMPLE_DRAWING : "DRAWING", now, player,
                     !simple && !player.onGround() && !player.getAbilities().flying
                             && player.level().noCollision(player, player.getBoundingBox().move(0, -.05, 0)));
@@ -733,7 +737,7 @@ public final class StyleService {
             sheathTicks = EnxadaAnimationTiming.ticks(EnxadaAnimationTiming.transition(s.phase, s.mode));
         if (s.style == StyleId.MATERIA && s.phase.equals("SHEATHING"))
             sheathTicks = MatterAnimationTiming.phaseTicks(s.phase, s.mode, false);
-        if (p.isPassenger() || !validKit(p, s.style) || !p.getOffhandItem().isEmpty()
+        if (p.isPassenger() || !validKit(p, s.style) || !freeOffhand(p)
                 || !p.isAlive() || p.isSpectator() || (s.phase.equals("SHEATHING") && now - s.phaseStart >= sheathTicks)) {
             if (p.isAlive() && !p.isSpectator() && s.phase.equals(AWAKENING)) cancelAwakening(p, s);
             disable(p);
@@ -900,6 +904,17 @@ public final class StyleService {
                 target.push(push.x * .35, .12, push.z * .35);
             }
         }
+    }
+
+    /** Commands, dispensers and other mods still reach the second hand. The item goes back to the bag, when there is room. */
+    private static boolean freeOffhand(ServerPlayer player) {
+        ItemStack item = player.getOffhandItem();
+        if (item.isEmpty()) return true;
+        int free = player.getInventory().getFreeSlot();
+        if (free < 0) return false;
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        player.getInventory().setItem(free, item);
+        return true;
     }
 
     @SubscribeEvent

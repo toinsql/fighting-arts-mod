@@ -26,6 +26,7 @@
   "style.fightingarts.akker.awakened": "Awakened Akker",
   "key.fightingarts.toggle": "Enter / leave common style",
   "key.fightingarts.awaken": "Awaken style",
+  "message.fightingarts.free_offhand": "Empty your off hand to enter attack mode.",
   "message.fightingarts.full_for_food": "Your hunger bar is already full.",
   "death.attack.fightingarts.enxada_follow_up": "%1$s fell to %2$s's hoe",
   "death.attack.fightingarts.enxada_periodic": "%1$s succumbed to %2$s's attack",

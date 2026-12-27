@@ -65,6 +65,8 @@ jobs:
             mkdir -p run/qa/mods
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
+            # Its own dodge step off, so that every blow that passes through a dash is the work of ours.
+            mkdir -p run/qa/config && echo 'dodge = false' > run/qa/config/zenith-common.toml
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml

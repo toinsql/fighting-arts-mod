@@ -1,24 +1,23 @@
 package fightingarts;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public final class CombatDash {
-    public static final int COOLDOWN = 28;
-    private static final double[] STEPS = {.46, .29, .17, .08};
-    public static final int DURATION = STEPS.length;
-    private static final Set<RelativeMovement> UNCHANGED = Set.of(
-            RelativeMovement.Y, RelativeMovement.Y_ROT, RelativeMovement.X_ROT);
+    // The measures of the dodge step of Zenith, which gives way to this one when both mods are installed.
+    public static final int COOLDOWN = 17;
+    /** How long the dash holds back every other action. */
+    public static final int DURATION = 4;
+    /** How long the blows of a boss pass through. */
+    public static final int SAFE = 9;
+    public static final double GROUND_SPEED = 1.02, AIR_SPEED = .8, HOP = .16;
+    private static final float HUNGER = .25f;
     private static final Map<ServerPlayer, State> STATES = new WeakHashMap<>();
 
     private CombatDash() {}
@@ -33,20 +32,19 @@ public final class CombatDash {
         var level = player.serverLevel();
         long now = level.getGameTime();
         State state = STATES.computeIfAbsent(player, ignored -> new State());
-        if (state.move != null || now < state.ready || !player.onGround() && state.airUsed) return;
+        if (state.move != null || now < state.ready || player.getFoodData().getFoodLevel() <= 0) return;
+        if (forward == 0 && left == 0) forward = -1;
         Vec3 heading = Vec3.directionFromRotation(0, player.getYRot());
         Vec3 lateral = new Vec3(heading.z, 0, -heading.x);
-        Vec3 direction = forward == 0 && left == 0 ? heading
-                : heading.scale(forward).add(lateral.scale(left)).normalize();
-        boolean air = !player.onGround();
-        double distance = air ? 2.4 : 3;
-        if (allowed(player, direction.scale(distance * STEPS[0])).lengthSqr() < .0025) return;
+        Vec3 direction = heading.scale(forward).add(lateral.scale(left)).normalize();
 
         CombatBuffer.clear(player);
         state.ready = now + COOLDOWN;
-        if (air) state.airUsed = true;
-        state.move = new Move(level, direction, distance, now);
-        CombatFeedback.emit(player, null, CombatFeedback.Kind.DASH_START, player.position(), direction, air ? 1 : 0);
+        state.safeUntil = now + SAFE;
+        state.move = new Move(level, direction, now + DURATION);
+        player.causeFoodExhaustion(HUNGER);
+        // The client of the player takes the impulse from this cue, so that walls, slopes and moving decks count.
+        CombatFeedback.emit(player, null, CombatFeedback.Kind.DASH_START, player.position(), direction, player.onGround() ? 0 : 1);
     }
 
     private static boolean eligible(ServerPlayer player) {
@@ -59,7 +57,7 @@ public final class CombatDash {
                 && !SantoryuSkills.busy(player) && !SantoryuSkills.visionActive(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !EsgrimaSkills.busy(player) && !EsgrimaSkills.walksOnly(player) && !HighwoodSkills.busy(player)
                 && !MatterSkills.busy(player) && !MatterSkills.bladesAway(player) && !MatterChainRide.riding(player)
                 && !player.getAbilities().flying && !player.isFallFlying() && !player.onClimbable()
-                && !player.isInWater() && !player.isInLava() && player.containerMenu == player.inventoryMenu;
+                && player.containerMenu == player.inventoryMenu;
     }
 
     @SubscribeEvent
@@ -71,49 +69,9 @@ public final class CombatDash {
     private static void tick(ServerPlayer player) {
         State state = STATES.get(player);
         if (state == null) return;
-        if (player.onGround() && !player.level().noCollision(player, player.getBoundingBox().move(0, -.05, 0))) {
-            if (++state.groundTicks >= 2) state.airUsed = false;
-        } else state.groundTicks = 0;
         Move move = state.move;
         if (move == null) return;
-        if (move.level != player.level() || !eligible(player)) {
-            end(player, state);
-            return;
-        }
-        long now = player.level().getGameTime();
-        if (now >= move.nextTick) advance(player, state, now);
-    }
-
-    private static void advance(ServerPlayer player, State state, long now) {
-        Move move = state.move;
-        move.nextTick = now + 1;
-        Vec3 requested = move.direction.scale(move.distance * STEPS[move.step++]);
-        Vec3 step = allowed(player, requested);
-        if (step.lengthSqr() > 1e-6) {
-            Vec3 next = player.position().add(step);
-            player.connection.teleport(next.x, next.y, next.z, player.getYRot(), player.getXRot(), UNCHANGED);
-            player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
-        }
-        if (move.step == STEPS.length || step.distanceToSqr(requested) > 1e-6) end(player, state);
-    }
-
-    private static Vec3 allowed(ServerPlayer player, Vec3 step) {
-        var level = player.serverLevel();
-        var bounds = player.getBoundingBox().expandTowards(step);
-        var min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
-        var max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
-        if (!level.hasChunksAt(min, max)) return Vec3.ZERO;
-        Vec3 clipped = Entity.collideBoundingBox(player, step, player.getBoundingBox(), level,
-                level.getEntityCollisions(player, bounds));
-        // Keep the dash on its original axis when it reaches a corner.
-        double fraction = 1;
-        if (Math.abs(step.x) > 1e-6) fraction = Math.min(fraction, clipped.x / step.x);
-        if (Math.abs(step.z) > 1e-6) fraction = Math.min(fraction, clipped.z / step.z);
-        Vec3 result = step.scale(Math.clamp(fraction, 0, 1));
-        var border = level.getWorldBorder();
-        var end = player.getBoundingBox().move(result);
-        return end.minX >= border.getMinX() && end.maxX <= border.getMaxX()
-                && end.minZ >= border.getMinZ() && end.maxZ <= border.getMaxZ() ? result : Vec3.ZERO;
+        if (move.level != player.level() || !eligible(player) || player.level().getGameTime() >= move.end) end(player, state);
     }
 
     private static void end(ServerPlayer player, State state) {
@@ -121,6 +79,14 @@ public final class CombatDash {
         state.move = null;
         if (move.level == player.level())
             CombatFeedback.emit(player, null, CombatFeedback.Kind.DASH_END, player.position(), move.direction, 0);
+    }
+
+    /** Like the step of Zenith, only against bosses: a dash never makes a player safe from other players. */
+    @SubscribeEvent
+    public static void dodged(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !Bodies.unshaken(event.getSource().getEntity())) return;
+        State state = STATES.get(player);
+        if (state != null && player.level().getGameTime() <= state.safeUntil) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -137,23 +103,19 @@ public final class CombatDash {
 
     private static final class State {
         long ready;
-        boolean airUsed;
-        int groundTicks;
+        long safeUntil = Long.MIN_VALUE;
         Move move;
     }
 
     private static final class Move {
         final ServerLevel level;
         final Vec3 direction;
-        final double distance;
-        int step;
-        long nextTick;
+        final long end;
 
-        Move(ServerLevel level, Vec3 direction, double distance, long nextTick) {
+        Move(ServerLevel level, Vec3 direction, long end) {
             this.level = level;
             this.direction = direction;
-            this.distance = distance;
-            this.nextTick = nextTick;
+            this.end = end;
         }
     }
 }

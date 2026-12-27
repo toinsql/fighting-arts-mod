@@ -9,9 +9,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
 final class CombatDashClient {
@@ -26,7 +24,6 @@ final class CombatDashClient {
 
     static void install(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent event) -> event.register(DASH));
-        NeoForge.EVENT_BUS.addListener(CombatDashClient::movement);
     }
 
     static void keys() {
@@ -50,6 +47,11 @@ final class CombatDashClient {
         if (cue.kind() == CombatFeedback.Kind.DASH_START) {
             start = cue.tick();
             stopped = start + CombatDash.DURATION;
+            var player = MC.player;
+            boolean ground = player.onGround();
+            double speed = ground ? CombatDash.GROUND_SPEED : CombatDash.AIR_SPEED;
+            player.setDeltaMovement(cue.direction().x * speed, ground ? CombatDash.HOP : player.getDeltaMovement().y * .5,
+                    cue.direction().z * speed);
         } else if (cue.kind() == CombatFeedback.Kind.DASH_END) stopped = Math.min(stopped, cue.tick());
     }
 
@@ -58,17 +60,6 @@ final class CombatDashClient {
             level = MC.level;
             start = stopped = Long.MIN_VALUE / 2;
         }
-    }
-
-    private static void movement(MovementInputUpdateEvent event) {
-        updateLevel();
-        if (level == null || event.getEntity() != MC.player || level.getGameTime() >= stopped) return;
-        var input = event.getInput();
-        input.forwardImpulse = 0;
-        input.leftImpulse = 0;
-        input.jumping = false;
-        var player = event.getEntity();
-        player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
     }
 
     static CombatHud.Tool tool(double now) {

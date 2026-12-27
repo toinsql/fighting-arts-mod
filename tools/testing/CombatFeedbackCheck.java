@@ -72,8 +72,6 @@ final class CombatFeedbackCheck {
     private static Mob flameTarget;
     private static volatile boolean flameFinished;
     private static int dashEnds;
-    private static final java.util.List<Double> groundSteps = new java.util.ArrayList<>();
-    private static double lastDashZ;
     private static long groundDashTick = Long.MIN_VALUE / 2;
     private static boolean dashShot;
     private static boolean wallDashPressed;
@@ -461,27 +459,24 @@ final class CombatFeedbackCheck {
                 origin = player.position();
                 CombatDash.request(player, 1, 0);
                 require(CombatDash.moving(player), "ground dash accepted");
-                lastDashZ = origin.z;
                 stage++;
             }
             case 3 -> {
-                double step = player.getZ() - lastDashZ;
-                if (step > .01) groundSteps.add(step);
-                lastDashZ = player.getZ();
                 if (CombatDash.moving(player)) return;
-                require(groundSteps.size() == 4, "four ground dash steps: " + groundSteps);
-                for (int i = 1; i < groundSteps.size(); i++)
-                    require(groundSteps.get(i) < groundSteps.get(i - 1), "dash decelerates: " + groundSteps);
-                System.out.println("FA-DASH ground steps " + groundSteps);
-                require(Math.abs(player.getZ() - origin.z - 3) < .12 && Math.abs(player.getY() - origin.y) < .1,
-                        "ground dash travels three blocks and preserves altitude: " + player.position().subtract(origin)
-                                + " moving=" + CombatDash.moving(player) + " onGround=" + player.onGround());
                 CombatDash.request(player, -1, 0);
                 require(!CombatDash.moving(player), "dash cooldown blocks double press");
+                stage = 29;
+                next = now + 9;
+            }
+            case 29 -> {
+                System.out.println("FA-DASH ground travel " + player.position().subtract(origin));
+                require(player.getZ() - origin.z > 2.4 && player.getZ() - origin.z < 4.5 && Math.abs(player.getY() - origin.y) < .1,
+                        "ground dash travels about three blocks and lands: " + player.position().subtract(origin)
+                                + " onGround=" + player.onGround());
                 player.connection.teleport(FLOOR.x, FLOOR.y, FLOOR.z, 0, 0);
                 StyleService.attack(player, false);
                 combo = now;
-                stage++;
+                stage = 4;
                 next = now + 7;
             }
             case 4 -> {
@@ -531,16 +526,14 @@ final class CombatFeedbackCheck {
                 next = now + 5;
             }
             case 8 -> {
-                require(player.getY() < origin.y && Math.abs(player.getZ() - origin.z - 2.4) < .15,
-                        "air dash travels 2.4 blocks while falling: " + player.position().subtract(origin));
+                require(player.getY() < origin.y && player.getZ() - origin.z > 1.4 && player.getZ() - origin.z < 5,
+                        "air dash travels while falling: " + player.position().subtract(origin));
                 player.connection.teleport(FLOOR.x, FLOOR.y + 45, FLOOR.z, 0, 0);
                 stage++;
                 next = now + 25;
             }
             case 9 -> {
                 require(!player.onGround(), "stayed airborne through cooldown");
-                CombatDash.request(player, 1, 0);
-                require(!CombatDash.moving(player), "one dash per airtime");
                 if (PVP_FEEDBACK) {
                     player.connection.teleport(FLOOR.x, FLOOR.y, FLOOR.z, 0, 0);
                     player.setDeltaMovement(Vec3.ZERO);

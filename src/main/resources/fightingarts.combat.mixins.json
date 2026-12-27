@@ -11,6 +11,8 @@
     "HighwoodMending",
     "HighwoodArrowAccess",
     "InventoryMenuMixin",
+    "OffhandSlotMixin",
+    "OffhandSwapMixin",
     "CreativeWeaponSlotPacketMixin",
     "StunnedMovementMixin",
     "CombatDropMixin",
