@@ -101,6 +101,13 @@ final class BossCheck {
         step = -1;
         if (++at < BOSSES.size()) return;
         stage = "end";
+        try {
+            boolean dodge = (boolean) Class.forName("dev.toin.zenith.ZenithConfig").getMethod("dodge").invoke(null);
+            boolean key = Arrays.stream(Minecraft.getInstance().options.keyMappings).anyMatch(k -> k.getName().equals("key.zenith.dodge"));
+            System.out.println("FA-BOSS zenith " + net.neoforged.fml.ModList.get().getModContainerById("zenith").orElseThrow().getModInfo().getVersion()
+                    + " dodge " + dodge + " key " + key);
+            if (dodge || key) failures.add("the step of Zenith is still there");
+        } catch (ReflectiveOperationException error) { failures.add(error.toString()); }
         if (bossHits == 0) failures.add("no boss ever hurt the fighter");
         if (stylesHits == 0) failures.add("the fighter never hurt a boss");
         System.out.println(failures.isEmpty() ? "FA-REVIEW PASS " + STYLE + " against " + BOSSES : "AssertionError: FA-BOSS " + failures);
