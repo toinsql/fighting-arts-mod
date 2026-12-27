@@ -292,7 +292,8 @@ final class QaScenes {
                 for (double pitch : new double[]{0, -40, 35})
                     for (String v : new String[]{"fp", "near", "side"})
                         scene(name + "_aim" + (pitch < 0 ? "up" : pitch > 0 ? "down" : ""), v, pitch, () -> {}, () -> tap(mc().options.keyAttack), 24, 2, 5, 8, 14, 24, 27, 34, 44, 54, 62);
-                for (String v : new String[]{"fp", "side"}) scene(name + "_sky", v, 0, () -> {}, () -> tap(slot(5)), 2, 4, 10, 16, 24, 32);
+                if (Qa.want(name + "_sky")) enter(style, StyleMode.AWAKENED);
+                for (String v : new String[]{"fp", "near", "side"}) scene(name + "_sky", v, 0, () -> {}, () -> me(p -> HighwoodSkills.input(p, 5)), 2, 4, 10, 16, 24, 32);
                 scene(name + "_jump", "side", 0, () -> {}, () -> mc().options.keyJump.setDown(true), 3, 2, 6, 10, 14);
             }
         }
