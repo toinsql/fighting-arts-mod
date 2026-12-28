@@ -213,7 +213,6 @@ public final class NeveSkills extends SchoolCombat {
         }
         k.begin(p, s, BASIC, now);
         k.combo = s.combo();
-        if (k.combo == 3) k.click = now + RECOVERY[3];
         k.limit = RECOVERY[k.combo];
         sync(p);
         k.advance(p, now);

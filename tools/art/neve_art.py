@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desenhos do estilo Neve: folha da HUD, 7 selos das skills, emblema e o item.
+"""Desenhos do estilo Neve: folha da HUD, 7 selos das skills, emblema.
 
     python tools/art/neve_art.py
 
@@ -26,43 +26,6 @@ METAL = (0x4a3410, 0xa87c34, 0xf0cf86)
 # Paleta se quiser: de qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
 FORMATO = "esgrima"
 
-# ---------------------------------------------------------------- o item, 16 x 16. Uma letra por pixel, ponto = vazio.
-# Paleta: desenhe a sua arma. Regras: cabo embaixo na ESQUERDA, ponta em cima na DIREITA, na diagonal. A mao segura perto do canto de baixo.
-CORES = {"o": 0x14131f, "b": 0xf4fbff, "B": 0xc3d5e8, "d": 0x5d7394, "g": 0xf0cf86, "G": 0xa87c34, "h": 0x7a5230, "H": 0x4b3018,
-         "t": TOM[2], "T": TOM[3], "r": REALCE[2], "R": REALCE[3]}
-ARMA = """
-................
-...............o
-..............ob
-............oobd
-..........oobbdo
-.........obbddo.
-........obddoo..
-.......obdoo....
-...o..obdo......
-..oBoobdo.......
-..oGrbdo........
-...oGBo.........
-..otHGo.........
-.otHoo..........
-otHo............
-gGo.............
-"""
-
-
-def item():
-    im = Image.new("RGBA", (16, 16))
-    linhas = ARMA.strip("\n").split("\n")
-    assert len(linhas) == 16 and all(len(l) == 16 for l in linhas), "ARMA precisa ter 16 linhas de 16 letras"
-    for y, linha in enumerate(linhas):
-        for x, c in enumerate(linha):
-            if c != ".":
-                im.putpixel((x, y), (*rgb(CORES[c]), 255))
-    im.save(ROOT / "textures/item/neve_arma.png")
-    (ROOT / "models/item/neve_arma.json").write_text(json.dumps({"parent": "minecraft:item/handheld", "textures": {"layer0": "fightingarts:item/neve_arma"}}, indent=2) + "\n", encoding="utf-8")
-
-
-# ---------------------------------------------------------------- selos: 8 quadros de 32 x 32. Os numeros abaixo vao de 0 a 32.
 K = 8
 CLARO, MEIO, BRILHO, VIVO, ESCURO = rgb(TOM[3]), rgb(TOM[2]), rgb(TOM[4]), rgb(REALCE[3]), rgb(TOM[0])
 
@@ -71,88 +34,27 @@ def m(*p):
     return [v * K for v in p]
 
 
-def risco(d, a, b, largura, cor):
-    d.line(m(*a, *b), fill=(*cor, 255), width=int(largura * K))
-
-
-def lamina(d, a, b, largura=3):
-    """Uma lamina de a ate a ponta b, metade clara e metade na cor."""
-    n = math.hypot(b[0] - a[0], b[1] - a[1])
-    ux, uy = (b[0] - a[0]) / n, (b[1] - a[1]) / n
-    px, py = -uy * largura / 2, ux * largura / 2
-    for s, cor in ((1, BRILHO), (-1, CLARO)):
-        d.polygon(m(a[0] + px * s, a[1] + py * s, b[0] - ux * 3 + px * s, b[1] - uy * 3 + py * s, *b, b[0] - ux * 3, b[1] - uy * 3, *a), fill=(*cor, 255))
-
-
-# Paleta: um desenho simples por skill, que se entenda com 20 pixels: no maximo tres formas grandes.
-def selo1(d):    # onda
-    d.pieslice(m(3, 3, 29, 29), -60, 60, fill=(*CLARO, 255))
-    d.ellipse(m(-2, 5, 20, 27), fill=(0, 0, 0, 0))
-    for y in (10, 16, 22):
-        risco(d, (4, y), (13, y), 1.8, VIVO)
-
-
-def selo2(d):    # estocada
-    d.ellipse(m(13, 6, 29, 26), outline=(*VIVO, 255), width=int(2.2 * K))
-    lamina(d, (3, 20), (29, 12), 4)
-
-
-def selo3(d):    # estouro no chao
-    for x, alto in ((7, 14), (16, 25), (25, 14)):
-        d.polygon(m(x - 3.4, 27, x + 3.4, 27, x, 27 - alto), fill=(*(BRILHO if x == 16 else CLARO), 255))
-    risco(d, (3, 27), (29, 27), 2.4, VIVO)
-
-
-def selo4(d):    # salto
-    d.arc(m(4, 6, 28, 34), 180, 345, fill=(*CLARO, 255), width=int(3 * K))
-    d.polygon(m(22, 17, 31, 17, 27, 25), fill=(*BRILHO, 255))
-    risco(d, (3, 27), (11, 27), 2.4, VIVO)
-
-
-def selo5(d):    # rajada
-    for i, cor in enumerate((MEIO, CLARO, BRILHO)):
-        d.arc(m(2 + i * 4, 4 + i * 2, 24 + i * 4, 28 + i * 2), -80, 40, fill=(*cor, 255), width=int(3 * K))
-    risco(d, (5, 27), (13, 19), 2.4, VIVO)
-
-
-def selo6(d):    # ondas calmas
-    for r, cor in ((13, MEIO), (8.5, CLARO)):
-        d.ellipse(m(16 - r, 16 - r, 16 + r, 16 + r), outline=(*cor, 255), width=int(2.4 * K))
-    d.ellipse(m(12, 12, 20, 20), fill=(*BRILHO, 255))
-
-
-def selo7(d):    # golpe final
-    for i in range(8):
-        w = i * math.tau / 8 + .2
-        risco(d, (16 + 7 * math.cos(w), 16 + 7 * math.sin(w)), (16 + 14 * math.cos(w), 16 + 14 * math.sin(w)), 2.6, VIVO if i % 2 else CLARO)
-    d.ellipse(m(10, 10, 22, 22), fill=(*BRILHO, 255))
-
-
-def emblema(d):
-    for j in range(6):
-        a=j*math.pi/3
-        risco(d,(16,16),(16+13*math.cos(a),16+13*math.sin(a)),2.5,CLARO)
-        for b in (-.4,.4):risco(d,(16+6*math.cos(a),16+6*math.sin(a)),(16+11*math.cos(a+b),16+11*math.sin(a+b)),1.6,BRILHO)
-    d.ellipse(m(13,13,19,19),fill=VIVO)
+PATHS = """3,22 27,8 16,19 3,22;4,26 24,20
+6,27 20,6 26,4 24,12 6,27;9,13 17,22
+5,7 27,7;16,7 16,24 9,19;7,28 25,28
+4,18 26,6 20,17 6,22 4,18;9,27 25,21;4,10 11,8
+4,25 15,8 25,6 10,23 4,25;12,27 28,12;4,16 10,7
+5,8 25,5 27,24 8,27 5,8;11,12 21,11 12,21 21,20
+3,13 27,4 20,16 25,28 5,24 10,18 3,13;5,27 25,8
+6,4 25,7 22,28 4,24 6,4;11,10 18,12 10,20 19,22;16,9 14,23""".splitlines()
 
 
 def selos():
     folha = Image.new("RGBA", (128, 64))
-    for i, desenho in enumerate((selo1, selo2, selo3, selo4, selo5, selo6, selo7, emblema)):
+    for i, icon in enumerate(PATHS):
         grande = Image.new("RGBA", (32 * K, 32 * K))
         pen = ImageDraw.Draw(grande)
-        desenho(pen)
-        if i < 7:
-            # Signature of the school, sharing the same silhouette with its crest.
-            if i == 6:
-                grande = Image.new("RGBA", grande.size)
-                pen = ImageDraw.Draw(grande)
-                emblema(pen)
-                pen.arc(m(2,2,30,30),-60,240,fill=VIVO,width=K)
-            else:
-                for j in range(5):
-                    a = j*.26 + 3.48
-                    risco(pen,(16+12*math.cos(a),16+12*math.sin(a)),(16+15*math.cos(a),16+15*math.sin(a)),1.5,BRILHO)
+        for index, line in enumerate(icon.split(";")):
+            points = [tuple(int(v)*K for v in pair.split(",")) for pair in line.split()]
+            if points[0] == points[-1]:
+                pen.polygon(points, fill=MEIO if index==0 else VIVO)
+            pen.line(points, fill=BRILHO if index==0 else CLARO if index==1 else VIVO,
+                     width=int(K*(2.45 if index==0 else 1.95)), joint="curve")
         a = np.array(grande.resize((32, 32), Image.BOX))
         a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
         cheio = a[..., 3] > 0
@@ -181,6 +83,5 @@ def folha_hud(crista):
 
 
 if __name__ == "__main__":
-    item()
     folha_hud(selos())
     print("arte escrita")

@@ -49,9 +49,12 @@ public final class FarolSkills extends SchoolCombat {
     @Override void prepare(ServerPlayer p,int age) {
         if (age == 0 && (action == 3 || action == 6)) brace(p,action == 3 ? 11 : 16);
     }
-    @Override void counter(ServerPlayer p, LivingEntity attacker) {
-        lightUntil = start + 85;
+    void light(ServerPlayer p) {
+        lightUntil = p.level().getGameTime() + 85;
         sign(p,4,18,chest(p),forward(p));
+    }
+    @Override void counter(ServerPlayer p, LivingEntity attacker) {
+        light(p);
         if (attacker != null && attacker.distanceTo(p) < 4) shove(attacker,forward(p).scale(.4));
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
