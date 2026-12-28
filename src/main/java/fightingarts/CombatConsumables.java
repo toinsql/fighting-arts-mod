@@ -34,7 +34,7 @@ public final class CombatConsumables {
     static void register(net.neoforged.bus.api.IEventBus bus) {
         ITEMS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINK) e.accept(AURORA);
+            if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.COMBAT) e.accept(AURORA);
         });
     }
 

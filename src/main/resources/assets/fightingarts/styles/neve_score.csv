@@ -1,0 +1,13 @@
+clip,length,tick,motion,reach,width,power
+hit1,10,3,I,3.3,.52,.9
+hit2,12,4,H,3,.52,.95
+hit3,18,5,U,3.2,.6,1.4
+skill1,20,7,I,4,.64,2.2
+skill1_awake,19,6,I,5,.66,2.9
+skill2,24,11,P,4,.31,2.4
+skill2_awake,23,10,T,7,.35,3.2
+skill3,26,13,D,3.3,.65,2.5
+skill3_awake,25,12,D,4,.75,3.3
+skill5,33,14,I,6,.9,4.3
+skill6,37,18,H,5,1,4
+skill7,51,32,I,12,1.2,9.5
