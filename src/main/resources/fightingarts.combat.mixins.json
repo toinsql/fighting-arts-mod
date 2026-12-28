@@ -4,6 +4,7 @@
   "package": "fightingarts.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ArsenalBackSlot",
     "PlayerAttackMixin",
     "HighwoodAttribution",
     "HighwoodLightning",

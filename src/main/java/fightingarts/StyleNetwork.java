@@ -34,7 +34,7 @@ public final class StyleNetwork {
     public static void requestDash(int forward, int left) { PacketDistributor.sendToServer(new DashInput(forward, left)); }
     public static void requestBufferedBasic(int target) { PacketDistributor.sendToServer(new BufferInput(target)); }
     public static void requestGuard(boolean held) { PacketDistributor.sendToServer(new GuardInput(held)); }
-    public static void requestConsumable(boolean held) { PacketDistributor.sendToServer(new ConsumableInput(held)); }
+    public static void requestConsumable(boolean held, boolean priority) { PacketDistributor.sendToServer(new ConsumableInput(held, priority)); }
     private static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r=e.registrar("19");
         r.playToServer(DashInput.TYPE, DashInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
@@ -48,7 +48,7 @@ public final class StyleNetwork {
         r.playToClient(CombatSlide.Start.TYPE, CombatSlide.Start.CODEC,
                 (packet, context) -> context.enqueueWork(() -> clientSlideReceiver.accept(packet)));
         r.playToServer(ConsumableInput.TYPE, ConsumableInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) CombatConsumables.setHeld(player, packet.held());
+            if (context.player() instanceof ServerPlayer player) CombatConsumables.setHeld(player, packet.held(), packet.priority());
         }));
         r.playToClient(ConsumableSnapshot.TYPE, ConsumableSnapshot.CODEC,
                 (packet, context) -> context.enqueueWork(() -> clientConsumableReceiver.accept(packet.snapshot())));
@@ -83,10 +83,10 @@ public final class StyleNetwork {
         PacketDistributor.sendToPlayer(watcher, new ConsumableSnapshot(snapshot));
     }
 
-    private record ConsumableInput(boolean held) implements CustomPacketPayload {
+    private record ConsumableInput(boolean held, boolean priority) implements CustomPacketPayload {
         static final Type<ConsumableInput> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "consumable_input"));
         static final StreamCodec<RegistryFriendlyByteBuf, ConsumableInput> CODEC = StreamCodec.of(
-                (buf, packet) -> buf.writeBoolean(packet.held), buf -> new ConsumableInput(buf.readBoolean()));
+                (buf, packet) -> buf.writeBoolean(packet.held).writeBoolean(packet.priority), buf -> new ConsumableInput(buf.readBoolean(), buf.readBoolean()));
 
         @Override public Type<ConsumableInput> type() { return TYPE; }
     }

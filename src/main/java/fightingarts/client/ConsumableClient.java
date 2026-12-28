@@ -60,7 +60,7 @@ public final class ConsumableClient {
     private static void sendHeld(boolean held) {
         if (held == sentHeld || MC.getConnection() == null) return;
         sentHeld = held;
-        StyleNetwork.requestConsumable(held);
+        StyleNetwork.requestConsumable(held, net.minecraft.client.gui.screens.Screen.hasShiftDown());
     }
 
     static void tick() {
@@ -112,7 +112,7 @@ public final class ConsumableClient {
 
     /** The food or potion that Q uses, filling while it is being used. Null without one. */
     static CombatHud.Tool tool(float partialTick) {
-        int slot = CombatConsumables.firstSlot(MC.player.getInventory());
+        int slot = CombatConsumables.firstSlot(MC.player.getInventory(), net.minecraft.client.gui.screens.Screen.hasShiftDown());
         Frame frame = frame(MC.player, partialTick);
         boolean using = frame != null && frame.active();
         if (slot < 0 && !using) return null;

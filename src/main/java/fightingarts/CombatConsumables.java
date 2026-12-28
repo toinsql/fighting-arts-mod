@@ -25,12 +25,35 @@ public final class CombatConsumables {
     private static final Map<UUID, Use> USES = new HashMap<>();
     private static final int HAND_SWITCH_TICKS = 4;
 
+    private static final net.neoforged.neoforge.registries.DeferredRegister.Items ITEMS =
+            net.neoforged.neoforge.registries.DeferredRegister.createItems(FightingArts.MOD_ID);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> AURORA =
+            ITEMS.registerSimpleItem("aurora", new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(.1f).alwaysEdible().build()));
+
+    static void register(net.neoforged.bus.api.IEventBus bus) {
+        ITEMS.register(bus);
+        bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINK) e.accept(AURORA);
+        });
+    }
+
     private CombatConsumables() {}
 
     public static int firstSlot(Inventory inventory) {
+        return firstSlot(inventory, false);
+    }
+
+    public static int firstSlot(Inventory inventory, boolean priority) {
+        if (priority) {
+            for (int i = 0; i < inventory.items.size(); i++)
+                if (inventory.getItem(i).is(AURORA.get())) return i;
+            if (inventory.player.getOffhandItem().is(AURORA.get())) return Inventory.SLOT_OFFHAND;
+        }
         int blockedFood = -1;
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
+            if (stack.is(AURORA.get())) continue;
             var food = stack.get(DataComponents.FOOD);
             if ((food == null && !stack.is(Items.POTION)) || stack.getUseDuration(inventory.player) <= 0) continue;
             if (food == null || inventory.player.canEat(food.canAlwaysEat())) return slot;
@@ -45,12 +68,17 @@ public final class CombatConsumables {
     }
 
     static void setHeld(ServerPlayer player, boolean held) {
+        setHeld(player, held, false);
+    }
+
+    static void setHeld(ServerPlayer player, boolean held, boolean priority) {
         if (!held || !StyleService.inAttackMode(player)) {
             Use use = USES.remove(player.getUUID());
             if (use != null) stop(player, use, false);
         } else if (!USES.containsKey(player.getUUID())) {
             HighwoodSkills.cancel(player);
             Use use = new Use(player.level());
+            use.priority = priority;
             USES.put(player.getUUID(), use);
             long now = player.level().getGameTime();
             if (canUse(player, now)) start(player, use, player.getInventory(), now, true);
@@ -105,11 +133,15 @@ public final class CombatConsumables {
         if (inventory.getItem(use.slot) == use.stack) inventory.setItem(use.slot, result);
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
+        if (before.is(AURORA.get())) {
+            SantoryuSkills.debugFillAwakening(player);
+            USES.remove(player.getUUID());
+        }
         stop(player, use, true);
     }
 
     private static void start(ServerPlayer player, Use use, Inventory inventory, long now, boolean feedback) {
-        int slot = firstSlot(inventory);
+        int slot = firstSlot(inventory, use.priority);
         if (slot < 0) return;
         ItemStack stack = inventory.getItem(slot);
         var food = stack.get(DataComponents.FOOD);
@@ -182,6 +214,7 @@ public final class CombatConsumables {
     private static final class Use {
         private final Level level;
         private ItemStack stack = ItemStack.EMPTY;
+        private boolean priority;
         private long start, nextStart;
         private int slot, duration, remaining;
 

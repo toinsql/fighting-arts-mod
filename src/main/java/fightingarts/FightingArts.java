@@ -26,6 +26,8 @@ public final class FightingArts {
         Seda.register(modBus);
         Farol.register(modBus);
         Quilha.register(modBus);
+        CombatConsumables.register(modBus);
+        NeoForge.EVENT_BUS.register(FloodbornGear.class);
         Sonda.register(modBus);
         MatterNetwork.register(modBus);
         NeoForge.EVENT_BUS.register(MatterSkills.class);

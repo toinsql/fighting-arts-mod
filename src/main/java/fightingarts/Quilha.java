@@ -14,33 +14,18 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Sino de Quilha: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
 public final class Quilha {
     // ---------------------------------------------------------------- a arma
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** Perfil • dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
-    public static final DeferredItem<SwordItem> WEAPON = ITEMS.register("quilha_arma", () -> new SwordItem(Tiers.DIAMOND,
-            new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
+    public static boolean weapon(ItemStack stack) { return FloodbornGear.matches(stack, "_broadsword"); }
 
-    /** Qual item abre o estilo. Para usar um item que ja existe, troque por: s.is(net.minecraft.world.item.Items.TRIDENT) */
-    public static boolean weapon(ItemStack s) { var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem());
-        return s.is(WEAPON.get()) || (java.util.Set.of("arsenal","simplyswords","simplymore").contains(id.getNamespace())
-                && id.getPath().endsWith("_broadsword") && !id.getPath().endsWith("_great_broadsword")); }
-
-    /** O item que os testes e as fotos equipam. Tem que passar em weapon(). */
-    public static ItemStack sample() { return new ItemStack(WEAPON.get()); }
+    public static ItemStack sample() { return FloodbornGear.sample("arsenal:diamond_broadsword"); }
 
     // ---------------------------------------------------------------- relogio: vem dos clipes, escrito por tools/estilos/animar.py
     /**
@@ -221,10 +206,6 @@ public final class Quilha {
     public static void input(int key) { PacketDistributor.sendToServer(new Input(key)); }
 
     static void register(IEventBus bus) {
-        ITEMS.register(bus);
-        bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(WEAPON);
-        });
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
             var r = e.registrar("1");
             r.playToServer(Input.TYPE, Input.CODEC, (v, ctx) -> ctx.enqueueWork(() -> {

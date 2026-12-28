@@ -55,6 +55,23 @@ jobs:
           JOB: ${{ matrix.job }}
           MSG: ${{ github.event.head_commit.message }}
         run: |
+          if [ "$GITHUB_REF_NAME" = estilo-mare-viva ]; then
+            mkdir -p run/qa/mods
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar' -o 'run/qa/mods/architectury-13.0.12-neoforge.jar'
+            echo '286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f  run/qa/mods/architectury-13.0.12-neoforge.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/CANG4ncr/versions/gQjpFG1P/arsenal-21.1-Neo-5.jar' -o 'run/qa/mods/arsenal-21.1-Neo-5.jar'
+            echo '5318cdf7d36277e484bcd215389b480f38edc7f989e94f58951fff47e7fa632e980365e3df549c5f28b0b25965bdcfcb562d61018a8f65fc91464a1157fa22e5  run/qa/mods/arsenal-21.1-Neo-5.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/hYykXjDp/versions/jRuOkBAG/fzzy_config-0.7.7%2Bfix1%2B1.21%2Bneoforge.jar' -o 'run/qa/mods/fzzy_config-0.7.7+fix1+1.21+neoforge.jar'
+            echo '7ea074ac2bee3471a213ed6e55d3beafded16631ea517ecbc6711324f6af82b697c9d391aaadcefff67eda13d5dcc2bfb5011373c73a7015761060b6d89cf15c  run/qa/mods/fzzy_config-0.7.7+fix1+1.21+neoforge.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/ordsPcFz/versions/9ZlVvei8/kotlinforforge-5.13.0-all.jar' -o 'run/qa/mods/kotlinforforge-5.13.0-all.jar'
+            echo '64a26f73e3299ad09b350d3421e3f97a5ccd158d1936fb50fc57f3c88bf6fd33814568bf43a0886f79ada4be65d65d232d9e20a901833150ec5b89a01c46d459  run/qa/mods/kotlinforforge-5.13.0-all.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/zhpyD8Y0/versions/ZPX1C3yg/simplymore-neoforge-1.3.0_alpha5%2B1.21.1.jar' -o 'run/qa/mods/simplymore-neoforge-1.3.0_alpha5+1.21.1.jar'
+            echo '45a6611c0b88c7e0c6473121dfc801acbd7c264a636c97281a323b86e2d2a5292839edfd485384d5cf7231db3585f2331f666ce611aaf83979185ae50f0557ca  run/qa/mods/simplymore-neoforge-1.3.0_alpha5+1.21.1.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/bK3Ubu9p/versions/nS0Yahr5/simplyswords-neoforge-1.70.2-1.21.1.jar' -o 'run/qa/mods/simplyswords-neoforge-1.70.2-1.21.1.jar'
+            echo '9a231c0068318e7f62e3d5dfd81660b3f8efdcae9bcf83cfc3637c897fed29aac1941ef8007e8b29f0badfdce0c8047cfb73cd1ea486f25c69197384adfc8dcd  run/qa/mods/simplyswords-neoforge-1.70.2-1.21.1.jar' | sha512sum -c -
+            curl -fsSL --retry 4 'https://cdn.modrinth.com/data/6avVoBVB/versions/Zb6dytvm/SimplyTooltips-neoforge-0.1.5.jar' -o 'run/qa/mods/SimplyTooltips-neoforge-0.1.5.jar'
+            echo '7be6beb5f72c03b7c9f44568c11577f2ba50aec8d16af34d860294718cd2ab550691a8e82756d96c6f0bdd1111e2de8aa68db970c5762be659ad4aec69940ebd  run/qa/mods/SimplyTooltips-neoforge-0.1.5.jar' | sha512sum -c -
+          fi
           for name in $(printf '%s' "$MSG" | tr '\n' ' ' | sed -n 's/.*\[env:\([A-Z_,]*\)\].*/\1/p' | tr ',' ' '); do export "$name=1"; done
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
