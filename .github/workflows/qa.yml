@@ -78,7 +78,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.
-          case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
+          case "$kind:$what" in fixture:*_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
           case "$JOB" in
             fixture:CombatFeedbackCheck_pvp) export FA_PVP_FEEDBACK=1 ;;
             fixture:CombatFeedbackCheck_frame) export FA_PVP_FRAME=1 ;;

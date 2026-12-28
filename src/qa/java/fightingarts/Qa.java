@@ -344,7 +344,8 @@ final class Qa {
             }
             return wait > 16;
         }, 10);
-        run(full + " slow", () -> rate(9));
+        // Targeted recaptures need extra rendering time after a skipped frame.
+        run(full + " slow", () -> rate(WANT.contains(full) && full.startsWith("take") ? 4 : 9));
         pause(2);
         step(full, () -> {
             trigger = mc().level.getGameTime();
