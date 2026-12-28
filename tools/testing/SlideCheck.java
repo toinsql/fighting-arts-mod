@@ -32,6 +32,11 @@ final class SlideCheck {
     private static float health;
     private static final List<Vec3> playerPath = new ArrayList<>(), mobPath = new ArrayList<>();
     private static double lightBlow;
+    // The local player owns motion. Under a render stall all twenty server
+    // samples can arrive before the first client tick processes Start.
+    private static final List<Vec3> localPath = new ArrayList<>();
+    private static int sampleStage;
+    private static List<Vec3> confirmedPath = List.of();
 
     static void install() {
         require(StyleService.isDashLocked("ACTIVE", 1, 5) && !StyleService.isDashLocked("ACTIVE", 1, 6),
@@ -42,6 +47,15 @@ final class SlideCheck {
                 "no sidestep while drawing or awakening");
         for (int ticks : new int[]{6, 11}) for (int age = 0; age < ticks; age++)
             require(CombatSlide.grip(age + 1, ticks) < CombatSlide.grip(age, ticks), "a slide always loses speed");
+        var original = StyleNetwork.clientSlideReceiver;
+        StyleNetwork.clientSlideReceiver = start -> {
+            original.accept(start);
+            if (MC.player != null && start.entity() == MC.player.getId() && (stage == 2 || stage == 3)) {
+                sampleStage = stage;
+                localPath.clear();
+                localPath.add(MC.player.position());
+            }
+        };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> client());
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             var players = event.getServer().getPlayerList().getPlayers();
@@ -55,6 +69,17 @@ final class SlideCheck {
         if (MC.screen != null) MC.setScreen(null);
         require(++timeout < 2400, "fixture timeout at stage " + stage);
         MC.options.keyUse.setDown(stage == 2 || stage == 3);
+        if (sampleStage != 0) {
+            localPath.add(MC.player.position());
+            if (localPath.size() == 21) {
+                var samples = List.copyOf(localPath);
+                int measured = sampleStage;
+                sampleStage = 0;
+                MC.getSingleplayerServer().execute(() -> {
+                    if (stage == measured) confirmedPath = samples;
+                });
+            }
+        }
         if (stage == 100) {
             stage = 101;
             System.out.println("FA-REVIEW PASS guard, parry, combo, resistance and braking");
@@ -97,7 +122,7 @@ final class SlideCheck {
                     record(p);
                     p.invulnerableTime = 0;
                     p.hurt(p.damageSources().mobAttack(mob), 6);
-                } else if (tick == 34) {
+                } else if (tick >= 34 && sampled(p)) {
                     double moved = away(p), hit = away(mob);
                     System.out.println("FA-SLIDE guard defender=" + moved + " attacker=" + hit + " speeds=" + speeds(playerPath));
                     require(p.getHealth() == health, "the guard still takes the whole damage");
@@ -115,7 +140,7 @@ final class SlideCheck {
                     record(p);
                     p.invulnerableTime = 0;
                     p.hurt(p.damageSources().mobAttack(mob), 18);
-                } else if (tick == 30) {
+                } else if (tick >= 30 && sampled(p)) {
                     double moved = away(p);
                     System.out.println("FA-SLIDE heavy guard defender=" + moved + " attacker=" + away(mob));
                     require(moved < -1.6 && moved > -3.6, "a stronger blow pushes the guard farther: " + moved);
@@ -192,7 +217,18 @@ final class SlideCheck {
         tick = 0;
     }
 
+    private static boolean sampled(ServerPlayer p) {
+        require(tick < 140, "client slide acknowledgement missing at stage " + stage);
+        if (confirmedPath.isEmpty()) return false;
+        double travel = confirmedPath.getLast().z - confirmedPath.getFirst().z;
+        System.out.println("FA-SLIDE client travel=" + travel + " speeds=" + speeds(confirmedPath));
+        brakes(confirmedPath, "local defender");
+        require(Math.abs(travel - away(p)) < .06, "client/server slide mismatch " + travel + " vs " + away(p));
+        return true;
+    }
+
     private static void record(ServerPlayer p) {
+        confirmedPath = List.of();
         playerStart = p.position();
         mobStart = mob.position();
         health = p.getHealth();

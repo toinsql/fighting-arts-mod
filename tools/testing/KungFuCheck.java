@@ -31,7 +31,7 @@ final class KungFuCheck {
     private static volatile boolean done, ready;
     private static volatile KungFu.Status client;
     private static final Set<String> captured=new HashSet<>();
-    private static int frozen, frames, replays, originalScale=-1;
+    private static int frozen, frames, replays, originalScale=-1, warmup, waiting;
     private static boolean reported, heldTarget, releasedTarget, sawOrbit, cameraReturned;
     private static final Map<String,Long> hashes=new HashMap<>();
     private static String lastContact;
@@ -72,7 +72,14 @@ final class KungFuCheck {
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->{
             if(MC.player==null) return;
-            if(MC.player.tickCount>=10 && MC.screen==null) ready=true;
+            // First chunk uploads on the software renderer can stall for seconds.
+            // Wait for arrival and full local ticks before starting the fixed server timeline.
+            if (!ready && tick == 0) {
+                require(++waiting < 800, "arena did not load");
+                if (MC.screen == null && MC.player.onGround() && MC.player.distanceToSqr(BASE)<4) {
+                    if (++warmup >= 100) ready = true;
+                } else warmup = 0;
+            }
             MC.options.pauseOnLostFocus=false;
             if(tick>=925 && tick<995 && originalScale<0) {
                 originalScale=MC.options.guiScale().get();
