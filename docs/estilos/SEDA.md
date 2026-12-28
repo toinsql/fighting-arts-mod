@@ -1,29 +1,19 @@
 # Tesoura de Seda · O Avesso do Céu
 
-A arma `fightingarts:seda_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Duas katanas de Simply Swords, uma por encaixe. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:seda_arma` e repita para a segunda mão. Ingrediente da receita da escola — corante vermelho.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+Os fios ficam no espaço por 2 s. Cruze perto do traço original, a pelo menos 45°. O primeiro e segundo cliques também fazem a costura. Lute fora dos riscos. Os fios ficam parados e nenhum persegue o alvo.
 
-## Controles e valores
+| Tecla | Técnica | Energia | Recarga (s) | Como usar |
+|---|---|---:|---:|---|
+| 1 | Bainha Solta | 25 | 7,5 | Risque o espaço com a direita. Desperto, Shift baixa o centro do fio e a direita também pode fechar a tesoura. |
+| 2 | Ponto Cruz | 30 | 10 | Cruze com a esquerda. Acertar a costura soma 1,2 arma antes da redução de combo. Desperto, pode iniciar o fio ou sair pelo lado após cruzar. |
+| 3 | Desmanche | 35 | 12 | Abra as lâminas para aparar. Desperto, sacrifique o risco para dobrar a janela defensiva. |
+| 4 | Passadeira | 15 | 4 | Pule em diagonal. Shift inverte o lado. |
+| 5 | Urdume | 45 | 20 | Estique um fio longo da esquerda e atinja quem estiver na diagonal. |
+| 6 | Casa de Botão | 45 | 24 | Feche um fio próximo e saia de lado. Sem fio, corte para trás. |
+| 7 | Corte do Alfaiate | 125 | 90 | Duas diagonais sobem formando um X. Só a interseção acerta duas vezes. |
 
-Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Seda.java`.
+**Combos** · 1 → 2 • primeiro clique → 2 • desperto 5 → 1 → 6
 
-| Tecla | Técnica | Energia | Recarga | Resultado |
-| --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
-
-## Combos
-
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
-
-## Autoria
-
-Poses em `tools/art/seda_poses.py`, desenhos em `tools/art/seda_art.py`, efeitos em `SedaFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+[Instalação, controles e bancada](SEIS-ESCOLAS.md)

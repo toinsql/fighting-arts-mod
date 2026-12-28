@@ -189,7 +189,7 @@ final class VielaCheck {
         then(16, "volta na parede", p -> press(p,WAVE));
         then(18, "ricochete", p -> {
             lost(p,THRUST_POWER[1]+(WAVE_POWER[1]+1.4)*chainShare(1),"parede");
-            p.level().setBlock(BlockPos.containing(BASE.add(1,1,0)),Blocks.AIR.defaultBlockState());
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(1,1,0)),Blocks.AIR.defaultBlockState());
         });
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {

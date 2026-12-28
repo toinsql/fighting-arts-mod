@@ -1,29 +1,19 @@
 # Sino de Quilha · A Cidade Afogada
 
-A arma `fightingarts:quilha_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Uma broadsword de Arsenal. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:quilha_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — sino.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+O primeiro clique deixa um sino e o segundo o faz soar se o alvo ainda estiver perto. No despertar cabem dois sinos de 5,5 s. Saia da linha do bronze. Errar a chapa deixa o ombro exposto.
 
-## Controles e valores
+| Tecla | Técnica | Energia | Recarga (s) | Como usar |
+|---|---|---:|---:|---|
+| 1 | Badalo | 25 | 7,5 | A chapa deixa um sino por 3 s no alvo. Desperto, projeta um sino a 5 blocos, inclusive no vazio. |
+| 2 | Dobra | 30 | 10 | Toque o sino próximo com o arco de corte. Desperto, Shift muda o sentido do empurrão. |
+| 3 | Abafa | 35 | 12 | Receba um ataque frontal no preparo e devolva 40% mais dano. Desperto, o contra-ataque abre um cone mais largo. |
+| 4 | Contrapeso | 15 | 4 | Salto baixo de até 7 blocos. |
+| 5 | Campanário | 45 | 20 | Levante o alvo e coloque o primeiro sino a 2,4 blocos. |
+| 6 | Surdina | 45 | 24 | Consuma os sinos. Cada sino estende a guarda e concede 1,5 s de resistência. |
+| 7 | Meia-noite | 125 | 90 | Ouça duas badaladas. Com dois sinos, o espaço entre eles recebe 9 vezes o dano da arma. Sem o par, a pancada curta vale 5. |
 
-Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Quilha.java`.
+**Combos** · 1 → 2 • primeiro clique → segundo clique • desperto 5 → 1 → 7
 
-| Tecla | Técnica | Energia | Recarga | Resultado |
-| --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
-
-## Combos
-
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
-
-## Autoria
-
-Poses em `tools/art/quilha_poses.py`, desenhos em `tools/art/quilha_art.py`, efeitos em `QuilhaFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+[Instalação, controles e bancada](SEIS-ESCOLAS.md)

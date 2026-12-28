@@ -1,6 +1,6 @@
 # Estilos de luta no Fighting Arts
 
-O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, Arco da Mata Alta e Esgrima. O ambiente é Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21, com motor de animação próprio. O manifesto declara Minecraft `[1.21.1,1.21.2)` e NeoForge mínimo 21.1.0. Confira [Gradle](../../gradle.properties), [toolchain e tarefas](../../build.gradle) e [metadados](../../src/main/resources/META-INF/neoforge.mods.toml).
+O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, Arco da Mata Alta e Esgrima, além das [seis escolas de armas](SEIS-ESCOLAS.md). O ambiente é Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21, com motor de animação próprio. O manifesto declara Minecraft `[1.21.1,1.21.2)` e NeoForge mínimo 21.1.0. Confira [Gradle](../../gradle.properties), [toolchain e tarefas](../../build.gradle) e [metadados](../../src/main/resources/META-INF/neoforge.mods.toml).
 
 | Objetivo | Caminho de leitura |
 | --- | --- |

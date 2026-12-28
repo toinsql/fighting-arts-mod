@@ -1,29 +1,19 @@
 # Rua Estreita · Cidade de Cal
 
-A arma `fightingarts:viela_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Uma espada vanilla sozinha. Outros encaixes continuam disponíveis para montar o Santoryu. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:viela_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — tijolo.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+Lute a menos de um bloco da parede para obter apoio. Desperto, o chão oferece um apoio extra a cada 2 s. Puxe a luta para campo aberto.
 
-## Controles e valores
+| Tecla | Técnica | Energia | Recarga (s) | Como usar |
+|---|---|---:|---:|---|
+| 1 | Beco | 25 | 7,5 | Estoque a curta distância. Com apoio, acerte de novo no retorno. Desperto, o retorno fica mais forte. |
+| 2 | Tranca | 30 | 10 | Acerte a cotovelada junto à parede para empurrar de lado e atordoar. Desperto, o chão também pode fornecer apoio. |
+| 3 | Raspão | 35 | 12 | Raspe a lâmina rente ao chão. Desperto, as fagulhas estendem o alcance até 4,5 blocos. |
+| 4 | Janela | 15 | 4 | Pule até 7 blocos em campo aberto. Encoste em uma parede para chegar a 14 e ganhar altura. |
+| 5 | Esquina | 45 | 20 | Ataque em L. O segundo trecho exige apoio. Use Shift para mudar a esquina. |
+| 6 | Portão | 45 | 24 | Intercepte de frente e responda com uma ombrada. |
+| 7 | Rua Sem Saída | 125 | 90 | Duas diagonais varrem um corredor de seis blocos em 1,3 e 1,7 s. Saia pelo fundo ou pela lateral. |
 
-Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Viela.java`.
+**Combos** · 2 → 1 na parede • 3 → 4 • desperto 6 → 5 → 3
 
-| Tecla | Técnica | Energia | Recarga | Resultado |
-| --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
-
-## Combos
-
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
-
-## Autoria
-
-Poses em `tools/art/viela_poses.py`, desenhos em `tools/art/viela_art.py`, efeitos em `VielaFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+[Instalação, controles e bancada](SEIS-ESCOLAS.md)

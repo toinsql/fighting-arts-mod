@@ -1,29 +1,19 @@
 # Guarda do Farol · Último Porto
 
-A arma `fightingarts:farol_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Uma espada vanilla no primeiro encaixe e um escudo vanilla no segundo. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:farol_arma` e adicione o escudo no segundo encaixe. Ingrediente da receita da escola — lanterna.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+Apare no tempo certo ou use a tecla 2 para guardar uma carga de luz por 3 s. O terceiro clique afasta o inimigo. Force a defesa e ataque pelas costas. O farol só cobre uma direção.
 
-## Controles e valores
+| Tecla | Técnica | Energia | Recarga (s) | Como usar |
+|---|---|---:|---:|---|
+| 1 | Escotilha | 25 | 7,5 | Uma carga de luz alonga a estocada e aumenta seu dano em 25%. Desperto, a ponta também corta de lado. Shift escolhe o lado. |
+| 2 | Molhe | 30 | 10 | Intercepte de frente no preparo e responda com o escudo. O bloqueio acende a luz. Desperto, tenta devolver flechas comuns. |
+| 3 | Desembarque | 35 | 12 | Afaste o grupo à frente. Desperto, a defesa continua por 14 ticks após a pancada. |
+| 4 | Salva-vidas | 15 | 4 | Pule até 12 blocos para interpor o escudo. Mire o local de proteção. |
+| 5 | Fanal | 45 | 20 | Trace um feixe de até 10 blocos. O primeiro inimigo que o cruza acende a guarda. |
+| 6 | Troca de Vigia | 45 | 24 | Avance na direção do feixe ou da mira, golpeando em linha com 14 ticks de guarda. |
+| 7 | Terra à Vista | 125 | 90 | Três varreduras cobrem um setor. Quem bloquear a primeira fica protegido das outras duas. |
 
-Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Farol.java`.
+**Combos** · 2 → 1 • terceiro clique → 4 • desperto 5 → 1
 
-| Tecla | Técnica | Energia | Recarga | Resultado |
-| --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
-
-## Combos
-
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
-
-## Autoria
-
-Poses em `tools/art/farol_poses.py`, desenhos em `tools/art/farol_art.py`, efeitos em `FarolFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+[Instalação, controles e bancada](SEIS-ESCOLAS.md)

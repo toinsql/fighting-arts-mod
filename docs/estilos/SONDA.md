@@ -1,29 +1,19 @@
 # Linha de Sonda · Onde o Fundo Some
 
-A arma `fightingarts:sonda_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Uma lança de Arsenal ou Simply Swords. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:sonda_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — fragmento de prismarinho.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+Jogue no limite da ponta. O terceiro clique pode marcar de 3,5 a 4,5 blocos e afasta o alvo. Cole no lanceiro depois do recuo. Girar a haste leva tempo.
 
-## Controles e valores
+| Tecla | Técnica | Energia | Recarga (s) | Como usar |
+|---|---|---:|---:|---|
+| 1 | Prumo | 25 | 7,5 | A ponta alcança 4,5 blocos. A partir de 3,5 marca a vítima por 3 s. Desperto, repita sobre a marca do clique para lançar para cima. Segure Shift para puxar junto. |
+| 2 | Refluxo | 30 | 10 | Bata com o cabo e recue. Desperto, segure Shift para frear o recuo. |
+| 3 | Quebra-mar | 35 | 12 | Apare nos primeiros 10 ticks e devolva com alcance e força maiores. Desperto, a crista também alcança quem entra depois. |
+| 4 | Salto de vara | 15 | 4 | Salto de vara de até 11 blocos no Comum, com ápice de 6. |
+| 5 | Batimetria | 45 | 20 | Deixe uma linha transversal na frente. O primeiro a cruzá-la dentro de 3 s é lançado para cima. |
+| 6 | Lastro | 45 | 24 | Firme os pés, apare e estenda a ponta. Girar mais de 90° perde o ataque. |
+| 7 | Fossa das Marianas | 125 | 90 | Mire a faixa de pressão até 10 blocos. A zona de maior perigo começa a 2,8 blocos. A largura da colisão pode pegar oponentes mais próximos. |
 
-Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Sonda.java`.
+**Combos** · 2 → 1 na ponta • terceiro clique → 1 • desperto 5 → 1
 
-| Tecla | Técnica | Energia | Recarga | Resultado |
-| --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
-
-## Combos
-
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
-
-## Autoria
-
-Poses em `tools/art/sonda_poses.py`, desenhos em `tools/art/sonda_art.py`, efeitos em `SondaFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+[Instalação, controles e bancada](SEIS-ESCOLAS.md)
