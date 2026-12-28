@@ -52,7 +52,8 @@ public final class QuilhaSkills extends SchoolCombat {
         }
     }
 
-    private Vec3 bell, second;
+    private Vec3 bell, second, toll;
+    private boolean linked;
     private long fade, secondFade;
     private boolean ringing;
 
@@ -86,19 +87,6 @@ public final class QuilhaSkills extends SchoolCombat {
     @Override void technique(ServerPlayer p,int age,double power) {
         Vec3 a = chest(p), d = forward(p);
         int i = awake ? 1 : 0;
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
             case WAVE -> {
                 if (age != 6) return;
@@ -108,12 +96,12 @@ public final class QuilhaSkills extends SchoolCombat {
             case THRUST -> {
                 if (age != THRUST_AT) return;
                 cut(p,a,point(p,3.6),1.2,power*THRUST_POWER[i]);
-                if (bell != null && bell.distanceTo(a) < 7) {
+                if (bell != null && bell.distanceTo(a) < 7 && clip(p,a,bell).getType() == HitResult.Type.MISS) {
                     Vec3 way = awake && p.isShiftKeyDown() ? side(p) : d;
                     sound(p,bell,SoundEvents.BELL_RESONATE,1,.65f);
                     fx(p,Effect.BLAST,18,0,bell.add(0,-1,0),new Vec3(3,0,0));
                     for (var e : around(p,bell,3)) {
-                        if (!done.contains(e.getUUID())) hit(p,e,power*2,"2");
+                        if (!Bodies.sees(p,e) || !done.contains(e.getUUID()) && !hit(p,e,power*2,"2")) continue;
                         shove(e,way.scale(.6).add(0,.2,0));
                     }
                     bell = second; fade = secondFade; second = null;
@@ -140,15 +128,15 @@ public final class QuilhaSkills extends SchoolCombat {
             case FINISH -> {
                 still(p);
                 if (age == 0) {
-                    aim = bell != null && second != null ? bell : a;
-                    second = bell != null && second != null ? second : point(p,3.2);
-                    secondFade = start+30;
-                    sign(p,7,26,aim,second);
+                    linked = bell != null && second != null && bell.distanceToSqr(second) > .1;
+                    aim = linked ? bell : a;
+                    toll = linked ? second : point(p,3.2);
+                    sign(p,7,26,aim,toll);
                 }
                 if (age == 1 || age == 15) sound(p,aim,SoundEvents.BELL_BLOCK,1.4f,age == 1 ? .9f : .6f);
-                if (age == 26 && second != null) {
-                    cut(p,aim,second,1.5,power*(aim.equals(a) ? 5 : FINISH_POWER));
-                    fx(p,Effect.FINISH,24,0,aim.lerp(second,.5).add(0,-1,0),new Vec3(3,0,0));
+                if (age == 26) {
+                    cut(p,aim,toll,1.5,power*(linked ? FINISH_POWER : 5));
+                    fx(p,Effect.FINISH,24,0,aim.lerp(toll,.5).add(0,-1,0),new Vec3(3,0,0));
                     bell = second = null;
                 }
             }
@@ -190,9 +178,7 @@ public final class QuilhaSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -275,6 +261,7 @@ public final class QuilhaSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;

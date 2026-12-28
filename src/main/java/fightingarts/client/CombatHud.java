@@ -184,6 +184,16 @@ final class CombatHud {
             g.blit(skin.sheet, left - 54, y, 0, 44, 48, 20, 128, 160);
             mirrored(g, skin.sheet, left + width + 6, y, 0, 44, 48, 20);
         }
+        switch (style.style()) {
+            case SONDA, QUILHA, FAROL, SEDA, NEVE, VIELA -> {
+                for (var move : row) if (move.active()) {
+                    var title = Component.translatable("fightingarts." + style.style().id() + ".skill." + move.key());
+                    text(g, title.getString(), g.guiWidth() / 2f, top - 15, awakened ? skin.accent : skin.glare, skin.dark);
+                    break;
+                }
+            }
+            default -> {}
+        }
         for (int i = 0; i < row.size(); i++) slot(g, skin, row.get(i), i, left + i * (size + gap), top, size, now, awakened);
         g.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();

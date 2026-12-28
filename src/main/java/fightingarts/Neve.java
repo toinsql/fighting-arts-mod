@@ -30,12 +30,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Neve {
     // ---------------------------------------------------------------- a arma
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** TROCAR: dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
+    /** Perfil • dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
     public static final DeferredItem<SwordItem> WEAPON = ITEMS.register("neve_arma", () -> new SwordItem(Tiers.DIAMOND,
             new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
 
     /** Qual item abre o estilo. Para usar um item que ja existe, troque por: s.is(net.minecraft.world.item.Items.TRIDENT) */
-    public static boolean weapon(ItemStack s) { return s.is(WEAPON.get()); }
+    public static boolean weapon(ItemStack s) { if (s.is(WEAPON.get())) return true;
+        var name = s.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        return name != null && name.getString().equalsIgnoreCase("Neve") && Seda.weapon(s) && !s.is(Seda.WEAPON.get()); }
 
     /** O item que os testes e as fotos equipam. Tem que passar em weapon(). */
     public static ItemStack sample() { return new ItemStack(WEAPON.get()); }
@@ -119,7 +121,7 @@ public final class Neve {
     public static final int WAVE = 1, THRUST = 2, BLAST = 3, LEAP = 4, FLURRY = 5, CHANT = 6, FINISH = 7;
     /** Acoes que nao sao teclas. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
-    /** TROCAR: os numeros de cada tecla. A posicao 0 nao existe. */
+    /** Perfil • os numeros de cada tecla. A posicao 0 nao existe. */
     private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
             new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
 

@@ -48,6 +48,7 @@ abstract class SchoolCombat {
     void beginMove(ServerPlayer p, long now) {}
     void counter(ServerPlayer p, LivingEntity attacker) {}
 
+    void resetGuard() { until = 0; }
     private int guardKey;
     private long until;
     void brace(ServerPlayer p, int ticks) {
@@ -91,11 +92,14 @@ abstract class SchoolCombat {
     List<LivingEntity> cut(ServerPlayer p, Vec3 a, Vec3 b, double width, double damage) {
         var struck = new ArrayList<LivingEntity>();
         if (a.distanceToSqr(b) < .01 || chest(p).distanceToSqr(a) > 400) return struck;
+        if (done.isEmpty()) sound(p,a,SoundEvents.PLAYER_ATTACK_SWEEP,.65f,action == 7 ? .6f : .98f+action*.08f);
         sign(p, action == 7 ? 8 : 1, 10, a, b);
         for (var e : line(p,a,b,width)) {
-            if (!done.add(e.getUUID()) || !hit(p,e,damage,Integer.toString(action))) continue;
+            if (!Bodies.sees(p,e) || done.contains(e.getUUID()) || !hit(p,e,damage,Integer.toString(action))) continue;
+            done.add(e.getUUID());
             struck.add(e);
         }
+        Bodies.smash(p,a,b,width,(float)damage,done);
         return struck;
     }
 

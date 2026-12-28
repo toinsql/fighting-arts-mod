@@ -23,30 +23,30 @@ rgb = hud.rgb
 TOM = (0x14060c, 0x400811, 0x921324, 0xce333e, 0xf9c0c1)
 REALCE = (0x141522, 0x404269, 0x959bd1, 0xc9cff4, 0xf5f7ff)
 METAL = (0x4a3410, 0xa87c34, 0xf0cf86)
-# TROCAR se quiser: de qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
+# Paleta se quiser: de qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
 FORMATO = "santoryu"
 
 # ---------------------------------------------------------------- o item, 16 x 16. Uma letra por pixel, ponto = vazio.
-# TROCAR: desenhe a sua arma. Regras: cabo embaixo na ESQUERDA, ponta em cima na DIREITA, na diagonal. A mao segura perto do canto de baixo.
+# Paleta: desenhe a sua arma. Regras: cabo embaixo na ESQUERDA, ponta em cima na DIREITA, na diagonal. A mao segura perto do canto de baixo.
 CORES = {"o": 0x14131f, "b": 0xf4fbff, "B": 0xc3d5e8, "d": 0x5d7394, "g": 0xf0cf86, "G": 0xa87c34, "h": 0x7a5230, "H": 0x4b3018,
          "t": TOM[2], "T": TOM[3], "r": REALCE[2], "R": REALCE[3]}
 ARMA = """
-.............ooo
-............obbo
-...........obBbo
-..........obBbo.
-.........obBbo..
-........obBbo...
-.......obBbo....
-......obBbo.....
-.oo..obBbo......
-.ogooBBbo.......
-..ogGBbo........
-...ogGo.........
-..ohogGo........
-.oHho.ogo.......
-otho...oo.......
-oto.............
+...............o
+..............ob
+.............obd
+............obdo
+..........oobdo.
+.........obbdo..
+........obddo...
+.......obdoo....
+...o..obdo......
+o.ogoobdo.......
+tooGrbdo........
+to.oGgo.........
+ototHGo.........
+ottHoo..........
+otHo............
+gGo.............
 """
 
 
@@ -84,7 +84,7 @@ def lamina(d, a, b, largura=3):
         d.polygon(m(a[0] + px * s, a[1] + py * s, b[0] - ux * 3 + px * s, b[1] - uy * 3 + py * s, *b, b[0] - ux * 3, b[1] - uy * 3, *a), fill=(*cor, 255))
 
 
-# TROCAR: um desenho simples por skill, que se entenda com 20 pixels: no maximo tres formas grandes.
+# Paleta: um desenho simples por skill, que se entenda com 20 pixels: no maximo tres formas grandes.
 def selo1(d):    # onda
     d.pieslice(m(3, 3, 29, 29), -60, 60, fill=(*CLARO, 255))
     d.ellipse(m(-2, 5, 20, 27), fill=(0, 0, 0, 0))
@@ -128,17 +128,29 @@ def selo7(d):    # golpe final
     d.ellipse(m(10, 10, 22, 22), fill=(*BRILHO, 255))
 
 
-def emblema(d):  # aparece no canto da HUD e no titulo
-    d.ellipse(m(3, 3, 29, 29), outline=(*CLARO, 255), width=int(2.6 * K))
-    lamina(d, (8, 25), (25, 6), 4)
-    risco(d, (8, 17), (16, 25), 2.6, rgb(METAL[2]))
+def emblema(d):
+    lamina(d,(6,25),(26,3),5)
+    lamina(d,(26,25),(6,3),5)
+    for x in (7,25):d.ellipse(m(x-4,21,x+4,29),outline=VIVO,width=2*K)
 
 
 def selos():
     folha = Image.new("RGBA", (128, 64))
     for i, desenho in enumerate((selo1, selo2, selo3, selo4, selo5, selo6, selo7, emblema)):
         grande = Image.new("RGBA", (32 * K, 32 * K))
-        desenho(ImageDraw.Draw(grande))
+        pen = ImageDraw.Draw(grande)
+        desenho(pen)
+        if i < 7:
+            # Signature of the school, sharing the same silhouette with its crest.
+            if i == 6:
+                grande = Image.new("RGBA", grande.size)
+                pen = ImageDraw.Draw(grande)
+                emblema(pen)
+                pen.arc(m(2,2,30,30),-60,240,fill=VIVO,width=K)
+            else:
+                for j in range(4):
+                    a = j*.26 + 3.48
+                    risco(pen,(16+12*math.cos(a),16+12*math.sin(a)),(16+15*math.cos(a),16+15*math.sin(a)),1.5,BRILHO)
         a = np.array(grande.resize((32, 32), Image.BOX))
         a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
         cheio = a[..., 3] > 0

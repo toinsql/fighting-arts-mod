@@ -58,6 +58,10 @@ public final class NeveSkills extends SchoolCombat {
     private long lastDraw;
 
     @Override void passive(ServerPlayer p,long now) {
+        if (click == 0) {
+            awake = StyleService.current(p).mode() == StyleMode.AWAKENED;
+            click = now+11;
+        }
         if (now != click) return;
         sound(p,p.position(),SoundEvents.TRIDENT_RETURN,.6f,1.9f);
         sign(p,6,9,chest(p),chest(p).add(side(p).scale(.65)));
@@ -67,7 +71,15 @@ public final class NeveSkills extends SchoolCombat {
     @Override void beginMove(ServerPlayer p,long now) {
         perfect = click > 0 && now >= click && now < click+4 || awake && now < bank;
         if (action == LEAP && awake) return;
-        click = now+11;
+        if (action == BASIC && perfect) sound(p,p.position(),SoundEvents.AMETHYST_BLOCK_RESONATE,.55f,1.7f);
+        click = now + switch (action) {
+            case BASIC -> 11;
+            case LEAP -> 11;
+            case WAVE -> awake ? 17 : 11;
+            case THRUST, BLAST -> 16;
+            case FINISH -> 44;
+            default -> 15;
+        };
         bank = 0;
     }
 
@@ -88,19 +100,6 @@ public final class NeveSkills extends SchoolCombat {
     @Override void technique(ServerPlayer p,int age,double power) {
         Vec3 a = chest(p), d = forward(p);
         int i = awake ? 1 : 0;
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
             case WAVE -> {
                 if (age == 6) {
@@ -140,6 +139,7 @@ public final class NeveSkills extends SchoolCombat {
                 if (age == 12) cut(p,a,point(p,3.2),1,power*4);
             }
             case FINISH -> {
+                still(p);
                 if (age == 0) {
                     aim = point(p,p.isShiftKeyDown() ? 11 : 4.1);
                     sign(p,7,26,a,aim);
@@ -188,9 +188,7 @@ public final class NeveSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -273,6 +271,7 @@ public final class NeveSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;
@@ -299,6 +298,7 @@ public final class NeveSkills extends SchoolCombat {
         }
         k.begin(p, s, BASIC, now);
         k.combo = s.combo();
+        if (k.combo == 3) k.click = now + RECOVERY[3];
         k.limit = RECOVERY[k.combo];
         sync(p);
         k.advance(p, now);

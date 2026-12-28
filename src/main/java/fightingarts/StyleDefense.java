@@ -94,6 +94,15 @@ public final class StyleDefense {
         if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != defender
                 && fromFront(defender, event.getSource()) && SchoolCombat.defend(defender, attacker)) {
             event.setCanceled(true);
+            if (StyleService.current(defender).style() == StyleId.FAROL
+                    && StyleService.current(defender).mode() == StyleMode.AWAKENED
+                    && event.getSource().getDirectEntity() instanceof AbstractArrow arrow
+                    && !arrow.isRemoved() && arrow.getPierceLevel() == 0) {
+                double speed = Math.min(2.5, arrow.getDeltaMovement().length());
+                arrow.setOwner(defender);
+                arrow.setDeltaMovement(defender.getLookAngle().scale(speed));
+                arrow.hurtMarked = true;
+            }
             return;
         }
         Guard guard = GUARDS.get(defender);

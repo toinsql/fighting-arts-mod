@@ -44,7 +44,7 @@ final class QuilhaVfx {
             case GATHER -> FxStage.play(from, life, (p, t) -> QuilhaFx.gather(p, actor.getPosition(p.partial()), to.x, t, life, seed));
             case FINISH -> FxStage.play(from, life, (p, t) -> QuilhaFx.finish(p, from, to.x, light, t, life, seed));
             case READY -> FxStage.play(here, life, (p, t) -> QuilhaFx.ready(p, actor.getPosition(p.partial()), t, life, seed));
-            case AWAKEN -> FxStage.play(from, life, (p, t) -> QuilhaFx.finish(p, from, to.x * .5, light, t, life, seed));
+            case AWAKEN -> FxStage.play(from, life, (p, t) -> QuilhaFx.reveal(p, from, t, life, seed));
         }
     }
 

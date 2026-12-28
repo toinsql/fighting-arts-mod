@@ -52,7 +52,7 @@ public final class FarolSkills extends SchoolCombat {
         }
     }
 
-    private long lit, beamUntil;
+    private long lit, beamUntil, expires;
     private Vec3 beacon, beam;
     private final Set<UUID> safe = new HashSet<>();
 
@@ -81,19 +81,6 @@ public final class FarolSkills extends SchoolCombat {
     @Override void technique(ServerPlayer p,int age,double power) {
         Vec3 a = chest(p), d = forward(p);
         int i = awake ? 1 : 0;
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
             case WAVE -> {
                 if (age != 6) return;
@@ -119,18 +106,19 @@ public final class FarolSkills extends SchoolCombat {
                 if (age != 8) return;
                 beacon = a;
                 beam = point(p,10);
-                beamUntil = start+88;
+                expires = beamUntil = start+88;
                 sign(p,7,80,a,beam);
                 sign(p,4,80,a,d);
             }
             case CHANT -> {
                 if (age != 12) return;
-                Vec3 to = beam != null && start < beamUntil+80 ? beam : point(p,6);
+                Vec3 to = beam != null && start < expires ? beam : point(p,6);
                 propel(p,to.subtract(a).normalize().scale(1.16).add(0,.13,0));
                 brace(p,14);
                 cut(p,a,to,.9,power*2.8);
             }
             case FINISH -> {
+                still(p);
                 if (age == 0) {
                     safe.clear();
                     aim = d;
@@ -144,7 +132,7 @@ public final class FarolSkills extends SchoolCombat {
                     Vec3 to = a.add(aim.yRot(ray*.21f).scale(8));
                     sign(p,8,8,a,to);
                     for (var e : line(p,a,to,.75)) {
-                        if (safe.contains(e.getUUID()) || !done.add(e.getUUID())) continue;
+                        if (!Bodies.sees(p,e) || safe.contains(e.getUUID()) || !done.add(e.getUUID())) continue;
                         if (!hit(p,e,power*FINISH_POWER/3,"7") && age == 26) safe.add(e.getUUID());
                     }
                 }
@@ -187,9 +175,7 @@ public final class FarolSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -272,6 +258,7 @@ public final class FarolSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;

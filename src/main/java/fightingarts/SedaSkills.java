@@ -86,24 +86,12 @@ public final class SedaSkills extends SchoolCombat {
 
     @Override void counter(ServerPlayer p,LivingEntity e) {
         shove(e,side(p).scale(.65));
+        sound(p,p.position(),SoundEvents.SHEEP_SHEAR,1.1f,.8f);
     }
 
     @Override void technique(ServerPlayer p,int age,double power) {
         Vec3 a = chest(p), d = forward(p);
         int i = awake ? 1 : 0;
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
             case WAVE, THRUST -> {
                 boolean off = action == THRUST;
@@ -136,6 +124,7 @@ public final class SedaSkills extends SchoolCombat {
                 propel(p,side(p).scale(.6).add(0,.12,0));
             }
             case FINISH -> {
+                still(p);
                 if (age == 0) aim = d;
                 if (age == 0 || age == 26) {
                     for (int n : new int[]{-1,1}) {
@@ -187,9 +176,7 @@ public final class SedaSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -272,6 +259,7 @@ public final class SedaSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;

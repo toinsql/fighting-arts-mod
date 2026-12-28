@@ -181,6 +181,10 @@ final class QuilhaCheck {
         then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
         then(20, "tecla 7 acertou", p -> lost(p, 5, "tecla 7"));
 
+        then(32, "dois sinos", p -> { fresh(p,3.45); press(p,FLURRY); });
+        then(16, "segundo sino", p -> press(p,WAVE));
+        then(26, "badalada", p -> press(p,FINISH));
+        then(32, "linha entre sinos", p -> lost(p,4+WAVE_POWER[1]*chainShare(1)+FINISH_POWER,"meia-noite ligada"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!QuilhaSkills.busy(p), "a skill continua sem a arma");

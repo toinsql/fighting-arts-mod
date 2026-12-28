@@ -13,9 +13,9 @@ import static fightingarts.client.fx.Pen.*;
  */
 public final class QuilhaFx {
     private static final Vec3 X = new Vec3(1, 0, 0), Z = new Vec3(0, 0, 1);
-    /** TROCAR: o simbolo do estilo no chao e na carga. Os nomes estao em Cell. */
+    /** Perfil • o simbolo do estilo no chao e na carga. Os nomes estao em Cell. */
     private static final Cell SIGN = Cell.SEAL_COMPASS;
-    /** TROCAR: a peca pequena que voa (LEAF, PETAL, FEATHER, SHARD, ROCK, THORN, DROP, SNOW, NOTE). */
+    /** Perfil • a peca pequena que voa (LEAF, PETAL, FEATHER, SHARD, ROCK, THORN, DROP, SNOW, NOTE). */
     private static final Cell BIT = Cell.SHARD;
 
     private QuilhaFx() {}
@@ -45,7 +45,7 @@ public final class QuilhaFx {
         // Na altura dos olhos o corte viraria uma linha. Em primeira pessoa ele nasce baixo e sobe.
         Vec3 ahead = own ? flat.scale(Math.cos(.24)).add(high.scale(Math.sin(.24))) : flat;
         if (own) high = across.cross(ahead);
-        double lean = n == 3 ? 1.35 : .45, k = t / life, r = n == 3 ? 2.7 : 2.4;
+        double lean = n == 3 ? 1.35 : -.16, k = t / life, r = 2.82;
         Vec3 x = across.scale((n == 2 ? -1 : 1) * Math.cos(lean)).add(high.scale(Math.sin(lean)));
         p.ink(main(awake)).seed(seed);
         p.slash(o, x, ahead, r, -.25, Math.PI + .1, own ? .46 : .32, k);
@@ -263,6 +263,20 @@ public final class QuilhaFx {
         }
         p.ink(Ramp.SPARK);
         p.sparks(feet.add(0, .5, 0), UP, 1.4, 34, r * .8, t, 18, .04, seed);
+    }
+
+    public static void reveal(Pen p, Vec3 feet, double t, double life, long seed) {
+        double k = t/life;
+        p.ink(main(true), .83, ease(k)).seed(seed);
+        p.floor(SIGN,0,feet.add(0,.06,0),3.8+out(k),t*.018);
+        for (int i=0; i<3; i++) {
+            double age = (t-i*3)/20;
+            if (age > 0 && age < 1) {
+                p.ink(i==1 ? soft(true) : main(true),.7,ease(age));
+                p.ring(feet.add(0,.08+.26*i,0),X,Z,.4+out(age)*5,.13*(1-age)+.018);
+            }
+        }
+        bits(p,feet.add(0,.6,0),UP,28,3.6,.21,true,t,life,seed);
     }
 
     /** Entrada: um brilho quando a arma fica pronta. */

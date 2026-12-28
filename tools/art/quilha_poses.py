@@ -104,10 +104,10 @@ clip("defend_loop", 3, [(0, BLOCK), (1.5, BLOCK.but(r=(6.8, 17.1, -8.5), l=(-3.2
 RIGHT = GUARD.but(body=((-8, -38, 5), (0, 0, .8)), head=((6, 34, -3), (0, 0, 0)), r=(14, 21, 3), sword=((.72, .55, .60), UP), l=("t", -7, 18, -8))            # arma puxada para a direita
 LEFT = GUARD.but(body=((-6, 54, -8), (0, 0, .6)), head=((3, -48, 6), (0, 0, 0)), r=(-6.5, 22, -7), sword=((-.75, .40, .60), UP), l=("t", -9, 15, 6))              # arma puxada para a esquerda
 MIDDLE = GUARD.but(body=((8, 14, 0), (0, 0, -.6)), head=((-4, -12, 0), (0, 0, 0)), r=(3, 19.5, -15), sword=((-.10, .06, -1), UP), l=FREE, stretch=5)               # passando pela frente, braco esticado
-TO_RIGHT = GUARD.but(body=((15, -40, 8), (.4, 0, -1.2)), head=((-10, 36, -5), (0, 0, 0)), r=(15.5, 15.5, -3), sword=((.95, -.20, -.10), UP), l=FREE)               # acabou na direita
-TO_LEFT = GUARD.but(body=((16, 56, -6), (0, 0, -1.2)), head=((-10, -48, 4), (0, 0, 0)), r=(-6.5, 15.5, -8), sword=((-.95, -.22, .15), UP), l=("t", -10, 18, 7))    # acabou na esquerda
+TO_RIGHT = GUARD.but(body=((15, -40, 8), (.4, 0, -1.2)), head=((-10, 36, -5), (0, 0, 0)), r=(13, 16.5, -3), sword=((.95, -.20, -.10), UP), l=FREE)               # acabou na direita
+TO_LEFT = GUARD.but(body=((16, 56, -6), (0, 0, -1.2)), head=((-10, -48, 4), (0, 0, 0)), r=(-5, 16.5, -7), sword=((-.95, -.22, .15), UP), l=("t", -10, 18, 7))    # acabou na esquerda
 ABOVE = GUARD.but(body=((-22, 10, 0), (0, 0, 1.4)), head=((10, -8, 0), (0, 0, 0)), r=(5, 33, 1), sword=((-.10, .60, .90), UP), l=("t", -9, 25, -4))                # arma atras da cabeca
-BELOW = GUARD.but(body=((32, 20, 0), (0, 0, -2.0)), head=((-22, -16, 0), (0, 0, 0)), r=(3, 13.5, -16), sword=((0, -.38, -1), UP), l=("t", -11, 20, 8), stretch=6)  # bateu no chao
+BELOW = GUARD.but(body=((32, 20, 0), (0, 0, -2.0)), head=((-22, -16, 0), (0, 0, 0)), r=(3, 14.5, -13), sword=((0, -.38, -1), UP), l=("t", -11, 20, 8), stretch=6)  # bateu no chao
 PULLED = GUARD.but(body=((-10, 52, 4), (0, 0, 1.6)), head=((8, -47, -4), (0, 0, 0)), r=(9, 19, 6), sword=((-.10, .04, -1), UP), l=("t", -3, 20, -11))              # estocada armada
 THRUST = GUARD.but(body=((24, 46, -4), (0, 0, -2.4)), head=((-20, -40, 4), (0, 0, 0)), r=(.8, 19.6, -22.5), sword=((-.02, .02, -1), UP), l=("t", -11.5, 21, 9), stretch=7)  # estocada
 RAISED = GUARD.but(body=((-14, 10, 2), (0, 0, .8)), head=((-10, -8, 0), (0, 0, 0)), r=(6, 30, -5), sword=((-.05, 1, -.12), (0, 0, 1)), l=("t", -9, 14, 6))         # arma erguida para o ceu
@@ -116,16 +116,16 @@ if DUAS_MAOS:
     RIGHT = RIGHT.but(r=(8.6, 18.6, -3.4), sword=((.60, .75, -.20), UP), body=((-6, -50, 5), (0, 0, .8)), head=((4, 46, -3), (0, 0, 0)), stretch=4.5, junto=1)
     LEFT = LEFT.but(r=(0, 19.5, -8), sword=((-.70, .60, -.15), UP), junto=1)
     MIDDLE = MIDDLE.but(r=(3, 17.5, -11.5), junto=1)
-    TO_RIGHT = TO_RIGHT.but(r=(7.4, 14.8, -7.5), stretch=4.5, sword=((.55, -.20, -.80), UP), junto=1)
+    TO_RIGHT = TO_RIGHT.but(r=(6, 15.8, -6), stretch=6, sword=((.55, -.20, -.80), UP), junto=1)
     TO_LEFT = TO_LEFT.but(r=(1, 14.5, -9.5), sword=((-.90, -.22, -.35), UP), junto=1)
     ABOVE = ABOVE.but(r=(2.6, 29.4, -5), stretch=4.5, sword=((-.10, 1, .25), (0, 0, 1)), junto=1)
-    BELOW = BELOW.but(r=(3, 12.5, -11), junto=1)
+    BELOW = BELOW.but(r=(2, 14, -8), junto=1, stretch=6)
     PULLED = PULLED.but(body=((-4, -56, 3), (0, 0, 1.6)), head=((3, 52, -3), (0, 0, 0)), r=(7.0, 16.5, 5.5), sword=((-.22, .05, -1), UP), junto=1)
-    THRUST = THRUST.but(body=((22, 6, -2), (0, 0, -2.4)), head=((-18, -4, 2), (0, 0, 0)), r=(2.4, 17.4, -11.5), sword=((-.08, .02, -1), UP), stretch=5, junto=1)
+    THRUST = THRUST.but(body=((22, 6, -2), (0, 0, -2.4)), head=((-18, -4, 2), (0, 0, 0)), r=(1.4, 17.4, -9.5), sword=((-.08, .02, -1), UP), stretch=5, junto=1)
     RAISED = RAISED.but(r=(2.6, 25.5, -7), stretch=4.5, junto=1)
 
 
-LEAD = MIDDLE.but(r=(9,17,-3), l=(-3,20,-14), body=((12,-18,0),(0,0,-1)), stretch=5)
+LEAD = MIDDLE.but(r=(8,17,-3), l=(-4,20,-10), body=((12,-18,0),(0,0,-1)), stretch=5)
 def after(p, down=.8, turn=3):
     """A mesma pose um pouco mais adiante. Use para segurar o fim de um golpe: nada fica congelado."""
     (x, y, z), at = p["body"]
@@ -201,9 +201,10 @@ clip("enter_mode_common2", 1.5, [(0, GUARD), (.30, RAISED, "s"), (.52, after(RAI
 SHRUNK = GUARD.but(body=((34, 0, 0), (0, 0, 0)), head=((30, 0, 0), (0, 0, 0)), r=(6, 9.5, -9), sword=((-.10, -1, -.35), (0, 0, -1)), l=(-5, 11, -9), junto=0, root=((0, 0, 0), (0, -3.4, 1)), stretch=5, right_leg=((40, 0, 4), (0, 0, -2)), left_leg=((-36, 0, -4), (0, 0, 2)))
 JOLT = SHRUNK.but(body=((-24, 0, 0), (0, 0, 0)), head=((-30, 0, 0), (0, 0, 0)), r=(14, 18, 4), l=(-14, 18, 4), sword=((.7, .3, -.4), UP), root=((4, 0, 0), (0, .6, 0)), **legs(4, -14, 5))
 JOLT = ABOVE
+ASCEND = BELOW
 clip("enter_mode_full", 4.4, [(0, GUARD), (.45, SHRUNK, "s"), (.90, SHRUNK.but(body=((37, 3, 2), (0, 0, 0)))), (1.35, SHRUNK.but(body=((35, -3, -2), (0, 0, 0)))), (1.75, SHRUNK.but(body=((38, 0, 0), (0, 0, 0)))), (1.86, JOLT, "o"), (2.10, after(JOLT)),
-                              (2.55, RAISED.but(root=((0, 0, 0), (0, .4, 0))), "s"), (2.80, ABOVE, "s"), (3.0, BELOW.but(root=((0, 0, 0), (0, -3, -1)), right_leg=((44, 6, 5), (0, 0, -1)), left_leg=((-42, 6, -5), (0, 0, 1))), "i"),
-                              (3.50, after(BELOW).but(root=((0, 0, 0), (0, -3, -1)), right_leg=((44, 6, 5), (0, 0, -1)), left_leg=((-42, 6, -5), (0, 0, 1)))), (4.0, RAISED, "s"), (4.4, GUARD, "o")])
+                              (2.55, RAISED.but(root=((0, 0, 0), (0, .4, 0))), "s"), (2.80, ABOVE, "s"), (3.0, ASCEND, "i"),
+                              (3.50, after(ASCEND)), (4.0, RAISED, "s"), (4.4, GUARD, "o")])
 clip("exit_mode_simple", 1.1, [(0, GUARD), (.20, TURN, "s"), (.38, guardar(0), "s"), (.68, guardar(1), "s"), (.84, guardar(1)), (1.1, STAND)])
 clip("exit_mode", 1.6, [(0, GUARD), (.22, LEFT, "s"), (.28, MIDDLE, "i"), (.34, TO_RIGHT, "o"), (.52, after(TO_RIGHT)), (.70, TURN, "s"), (.86, guardar(0), "s"), (1.14, guardar(1), "i"), (1.32, guardar(1)), (1.6, STAND)])
 
@@ -236,9 +237,9 @@ def fp(name, length, keys, loop=False):
 
 
 # A mao fica baixa, na direita e perto. A arma sobe dela e pende para o meio, como toda espada do jogo.
-FI = F((9.6, -6.6, 12.4), (-.23,.95,-.24))
-fp("idle", 3.2, [(0, FI), (1.6, F((9.6, -6.9, 12.4), (-.23,.95,-.24))), (3.2, FI)], True)
-fp("walk", .8333, [(0, FI), (.21, F((10, -7.3, 12.2), (-.23,.95,-.24))), (.42, FI), (.62, F((9.2, -7.3, 12.6), (-.23,.95,-.24))), (.8333, FI)], True)
+FI = F((9.6, -6.6, 12.4), (-.45,.78,.45))
+fp("idle", 3.2, [(0, FI), (1.6, F((9.6, -6.9, 12.4), (-.45,.78,.45))), (3.2, FI)], True)
+fp("walk", .8333, [(0, FI), (.21, F((10, -7.3, 12.2), (-.45,.78,.45))), (.42, FI), (.62, F((9.2, -7.3, 12.6), (-.45,.78,.45))), (.8333, FI)], True)
 FR = F((10.6, -7.8, 12), (-.50, .84, .10))
 fp("run", .5833, [(0, FR), (.15, F((11, -8.7, 11.4), (-.50, .82, .36))), (.29, FR), (.44, F((10.1, -8.7, 12.6), (-.53, .84, .34))), (.5833, FR)], True)
 FA = F((11, -8.6, 11), (-.30, .95, .45), (-11, -9, 11))

@@ -113,8 +113,8 @@ public final class QuilhaClient {
         if (k == null || !equipped() || level == null) return false;
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
-            case THRUST -> age < 13;
-            case CHANT -> age < 40;
+            case THRUST -> age < 11;
+            case CHANT -> age < 10;
             case FINISH -> age < 36;
             default -> false;
         };
@@ -172,6 +172,7 @@ public final class QuilhaClient {
         int reach = (int) (54 * ease((t - end - .05) / .4)), color = (int) (a * 190) << 24 | (wake ? accent : light);
         g.fill(x - half - 8 - reach, y + 40, x - half - 8, y + 41, color);
         g.fill(x + half + 8, y + 40, x + half + 8 + reach, y + 41, color);
+        g.fill(x - half - 6, y + 33, x + half + 6, y + 47, (int)(a * 170) << 24 | 0x0b1221);
         g.drawCenteredString(MC.font, name, x, y + 36, (int) (a * 255) << 24 | (wake ? accent : light));
     }
 

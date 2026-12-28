@@ -30,7 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Seda {
     // ---------------------------------------------------------------- a arma
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** TROCAR: dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
+    /** Perfil • dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
     public static final DeferredItem<SwordItem> WEAPON = ITEMS.register("seda_arma", () -> new SwordItem(Tiers.DIAMOND,
             new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
 
@@ -121,7 +121,7 @@ public final class Seda {
     public static final int WAVE = 1, THRUST = 2, BLAST = 3, LEAP = 4, FLURRY = 5, CHANT = 6, FINISH = 7;
     /** Acoes que nao sao teclas. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
-    /** TROCAR: os numeros de cada tecla. A posicao 0 nao existe. */
+    /** Perfil • os numeros de cada tecla. A posicao 0 nao existe. */
     private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
             new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
 

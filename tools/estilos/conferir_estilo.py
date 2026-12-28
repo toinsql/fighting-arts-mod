@@ -37,6 +37,23 @@ def main():
         if "__CENAS__" in texto:
             texto = "static void modelo() {"
         linha = next(l for l in texto.split("\n") if "odelo" in l or "MODELO" in l or "__TITULO__" in l)
+        # Dual kits must synchronize and equip BOTH items, including the shield.
+        if i in ("farol", "seda"):
+            secondary = "new ItemStack(net.minecraft.world.item.Items.SHIELD)" if i == "farol" else "Modelo.sample()"
+            if motivo == "armas mandadas ao cliente":
+                linha = linha.replace("getItem(0).copy())", "getItem(0).copy(), StyleWeapons.of(player).getItem(1).copy())")
+            if motivo == "fotos: equipa o estilo":
+                linha = "case MODELO -> { kit.setItem(0, Modelo.sample()); kit.setItem(1, " + secondary + "); }"
+            if motivo == "mostra um encaixe so":
+                linha = "Farol.weapon(getItem(0)) || farol() || getItem(0).is(Seda.WEAPON.get()) || archery() || hasMatterBlade() ? 2"
+            if motivo == "deixa colocar a arma no encaixe":
+                linha = ("return position == 1 && weapons.getItem(2).isEmpty() && (StyleWeapons.straight(first) || Farol.weapon(first));" if i == "farol"
+                         else "if (position == 1 && Seda.weapon(first) && Seda.weapon(stack) && weapons.getItem(2).isEmpty()) return true;")
+        if i == "viela":
+            if motivo == "mostra um encaixe so":
+                linha = "Viela.weapon(getItem(0)) ||"
+            if motivo == "deixa colocar a arma no encaixe":
+                linha = "if (Viela.weapon(weapons.getItem(0)) && position != 0) return false;"
         acha = len(re.findall(padrao(trocar(linha, n).rstrip().rstrip(";,") if modo == "regex" else trocar(linha, n)), ler(arquivo)[0], re.S))
         if acha < (vezes if modo in ("regex", "depois") else 1):
             (avisos if arquivo.endswith(LIVRES) else erros).append(f"{arquivo}: falta o registro \"{trocar(linha, n).strip()[:110]}\" ({motivo})")
@@ -70,6 +87,8 @@ def main():
         erros.append(f"BAINHA em {i}_poses.py e SHEATH em {n}Model.java estao diferentes")
     # linguas
     efeitos = set(re.findall(r'hit\(p, e, [^;]*?"(\w+)"\)', ler(f"{J}{n}Skills.java")[0]))
+    if "extends SchoolCombat" in ler(f"{J}{n}Skills.java")[0]:
+        efeitos.update(("1", "2", "3", "5", "6", "7", "dive"))
     chaves = {f"fightingarts.{i}.name", f"fightingarts.{i}.awake"} | {f"death.attack.fightingarts.{i}_{k}" for k in efeitos | {"basic", "awakening"}}
     for idioma in ("pt_br", "en_us"):
         try:

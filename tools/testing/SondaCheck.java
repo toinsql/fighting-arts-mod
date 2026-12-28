@@ -181,6 +181,9 @@ final class SondaCheck {
         then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
         then(20, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
 
+        then(32, "batimetria e prumo", p -> { fresh(p,3); press(p,FLURRY); });
+        then(15, "cruzou a armadilha", p -> { lost(p,3.8,"armadilha"); press(p,WAVE); });
+        then(18, "ponta após armadilha", p -> lost(p,3.8+WAVE_POWER[1]*chainShare(1),"armadilha + ponta"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!SondaSkills.busy(p), "a skill continua sem a arma");

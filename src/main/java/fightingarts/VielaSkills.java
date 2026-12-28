@@ -85,19 +85,6 @@ public final class VielaSkills extends SchoolCombat {
             }
             if (wall) sign(p,2,14,a,d);
         }
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
             case WAVE -> {
                 if (age == 6) cut(p,a,point(p,2.95),.52,power*WAVE_POWER[i]);
@@ -130,6 +117,7 @@ public final class VielaSkills extends SchoolCombat {
                 if (age == 12) cut(p,a,point(p,3),1,power*3);
             }
             case FINISH -> {
+                still(p);
                 if (age == 0) aim = d;
                 for (int n : new int[]{-1,1}) {
                     int tick = n == -1 ? 26 : 34;
@@ -180,9 +168,7 @@ public final class VielaSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -265,6 +251,7 @@ public final class VielaSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;

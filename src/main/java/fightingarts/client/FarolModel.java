@@ -24,9 +24,9 @@ final class FarolModel {
 
     /** true: a arma tem bainha, que fica na cintura e recebe a lamina. Serve para espadas. O mesmo valor tem que estar em BAINHA no arquivo de poses. */
     static final boolean SHEATH = false;
-    /** TROCAR se preciso: tamanho da arma na mao (1 = espada do jogo). */
-    private static final float BIG = 1;
-    /** TROCAR se preciso: onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
+    /** Ajuste de arte • tamanho da arma na mao (1 = espada do jogo). */
+    private static final float BIG = 1.0f;
+    /** Ajuste de arte • onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
     private static final float GRIP = 0;
 
     /** Quanto a boca da bainha sai do punho que a segura, igual a MOUTH em tools/art/esgrima_anim.py. */
@@ -140,7 +140,9 @@ final class FarolModel {
             part(pose, buffers, light, p, stack, mouth, !place.drawn, place.worn);
         }
         if (!place.drawn) return;
-        secondary(pose, buffers, light, p, s.swords().get(1), bone(m, p, frame, true));
+        var consumable = ConsumableClient.frame(p, partial);
+        if (consumable == null || consumable.draw() <= .4f)
+            secondary(pose, buffers, light, p, s.swords().get(1), bone(m, p, frame, true));
         var hand = bone(m, p, frame, false);
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
     }

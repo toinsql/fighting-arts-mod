@@ -183,6 +183,9 @@ final class FarolCheck {
         then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
         then(20, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
 
+        then(32, "acender o farol", p -> { fresh(p,2.4); press(p,FLURRY); });
+        then(16, "gastar a luz", p -> press(p,WAVE));
+        then(16, "estocada de luz", p -> lost(p,WAVE_POWER[1]*1.25,"fanal + escotilha"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!FarolSkills.busy(p), "a skill continua sem a arma");

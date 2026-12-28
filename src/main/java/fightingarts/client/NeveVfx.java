@@ -44,7 +44,7 @@ final class NeveVfx {
             case GATHER -> FxStage.play(from, life, (p, t) -> NeveFx.gather(p, actor.getPosition(p.partial()), to.x, t, life, seed));
             case FINISH -> FxStage.play(from, life, (p, t) -> NeveFx.finish(p, from, to.x, light, t, life, seed));
             case READY -> FxStage.play(here, life, (p, t) -> NeveFx.ready(p, actor.getPosition(p.partial()), t, life, seed));
-            case AWAKEN -> FxStage.play(from, life, (p, t) -> NeveFx.finish(p, from, to.x * .5, light, t, life, seed));
+            case AWAKEN -> FxStage.play(from, life, (p, t) -> NeveFx.reveal(p, from, t, life, seed));
         }
     }
 

@@ -24,9 +24,9 @@ final class NeveModel {
 
     /** true: a arma tem bainha, que fica na cintura e recebe a lamina. Serve para espadas. O mesmo valor tem que estar em BAINHA no arquivo de poses. */
     static final boolean SHEATH = true;
-    /** TROCAR se preciso: tamanho da arma na mao (1 = espada do jogo). */
-    private static final float BIG = 1;
-    /** TROCAR se preciso: onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
+    /** Ajuste de arte • tamanho da arma na mao (1 = espada do jogo). */
+    private static final float BIG = 1.12f;
+    /** Ajuste de arte • onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
     private static final float GRIP = 0;
 
     /** Quanto a boca da bainha sai do punho que a segura, igual a MOUTH em tools/art/esgrima_anim.py. */
@@ -44,8 +44,11 @@ final class NeveModel {
         boolean drawn = !s.phase().equals("OFF");
         if (s.phase().equals("ACTIVE")) {
             var move = NeveAnimation.current(p, now);
-            clip = move == null ? null : move.clip();
-            if (move != null) t = (now - move.start()) / 20;
+            var status = NeveClient.state(p);
+            if (move == null || status != null && status.action() == 0 && now - status.start() >= 11)
+                return new Place(false, 0, true, 0, true);
+            clip = move.clip();
+            t = (now - move.start()) / 20;
         }
         var time = clip == null ? null : Neve.timing(clip);
         if (time == null) return new Place(drawn, 0, false, 0, worn);

@@ -75,8 +75,9 @@ public final class SondaSkills extends SchoolCombat {
     }
 
     @Override void passive(ServerPlayer p,long now) {
-        if (trap == null || now > trapUntil) return;
+        if (trap == null || now > trapUntil || chest(p).distanceToSqr(trap) > 400) return;
         for (var e : line(p,trap,end,.6)) {
+            if (!Bodies.sees(p,e)) continue;
             if (hit(p,e,power(p)*3.8,"5")) {
                 shove(e,new Vec3(0,.78,0));
                 sign(p,2,12,Bodies.box(e).getCenter(),forward(p));
@@ -95,19 +96,6 @@ public final class SondaSkills extends SchoolCombat {
             if (action == FINISH) {
                 aim = point(p,10);
                 sign(p,7,FINISH_AT,a.add(d.scale(2)),aim);
-            }
-        }
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
             }
         }
         switch (action) {
@@ -194,9 +182,7 @@ public final class SondaSkills extends SchoolCombat {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
         ACTIVE.remove(p);
-        k.chains.clear();
         sync(p);
     }
 
@@ -279,6 +265,7 @@ public final class SondaSkills extends SchoolCombat {
     }
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
+        resetGuard();
         action = key;
         start = now;
         last = -1;
