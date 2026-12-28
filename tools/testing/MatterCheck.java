@@ -60,6 +60,7 @@ final class MatterCheck {
     private static boolean checkedRebuildHands;
     private static final java.util.Set<Integer> RELEASED_COMBOS = new java.util.HashSet<>(), CAUGHT_COMBOS = new java.util.HashSet<>();
     private static volatile boolean wallReturned, matterMobReturned;
+    private static volatile long testedThrowStart = -1;
     private static boolean wallStrikeStarted, checkedDualHook, startedDualHook;
     private static boolean checkedPullJump;
     private static double pullFloor, pullJumpPeak;
@@ -174,7 +175,10 @@ final class MatterCheck {
                     if (strike.caught() == strike.combo()) CAUGHT_COMBOS.add(strike.combo());
                     int natural = MatterAnimationTiming.HIT_RELEASE_TICK + MatterAnimationTiming.HIT_FLIGHT_TICKS;
                     if (strike.rightArrival() > 0 && strike.rightArrival() < natural && strike.caught(0)) {
-                        if (status.has(MatterNetwork.MATTER)) matterMobReturned = true;
+                        if (status.has(MatterNetwork.MATTER) && strike.start() == testedThrowStart) {
+                            System.out.println("FA-MATTER early return at " + strike.rightArrival() + " before " + natural);
+                            matterMobReturned = true;
+                        }
                         else if (stage == 1) wallReturned = true;
                     }
                 }
@@ -1094,16 +1098,22 @@ final class MatterCheck {
                         ((net.minecraft.world.entity.Mob)target).setNoAi(false);
                         target.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
                         matterComboSecond = target(player, 4.5);
+                        testedThrowStart = player.level().getGameTime();
                         player.attack(target);
                         next = ticks + 11;
                         return;
                     }
-                    require(target.getHealth() == 184 && matterComboSecond.getHealth() == 200,
-                            "a Matter throw deals double damage to a single target");
-                    var slow = target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
-                    require(slow != null && slow.getAmplifier() == 0 && slow.getDuration() <= 20
-                                    && target.getZ() > START.z + 3,
-                            "a Matter hit applies a single second of Slowness and strong knockback");
+                    if (ticks == next) {
+                        require(target.getHealth() == 184 && matterComboSecond.getHealth() == 200,
+                                "a Matter throw deals double damage to a single target");
+                        var slow = target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+                        require(slow != null && slow.getAmplifier() == 0 && slow.getDuration() <= 20
+                                        && target.getZ() > START.z + 3,
+                                "a Matter hit applies a single second of Slowness and strong knockback");
+                    }
+                    // The client confirms this specific throw with the server's original
+                    // arrival tick. Allow packet transit as in the wall test.
+                    if (!matterMobReturned && ticks < next + 15) return;
                     require(matterMobReturned, "the Matter sword recalls immediately on the mob it hits");
                     target.discard();
                     matterComboSecond.discard();

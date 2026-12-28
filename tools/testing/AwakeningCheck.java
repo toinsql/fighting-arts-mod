@@ -162,10 +162,13 @@ final class AwakeningCheck {
             require(!StyleClient.isCinematic(),"releases cinematic camera and movement");
             mathematicalChecks();
             fightingarts.client.GeometryCheck.checkStorm();
-            deadline=MC.level.getGameTime()+20;stage=7;
+            // Use the same 20-tick clock as AwakeningEffects.age. The client can
+            // process ACTIVE a tick before its local world reaches phaseStart.
+            deadline=s.phaseStart()+20;stage=7;
         }
         if(stage==7 && MC.level.getGameTime()>=deadline-4)shot("awaken-10-first-person-aura-hotbar");
         if(stage==7 && MC.level.getGameTime()>=deadline) {
+            System.out.println("FA-AWAKEN lighting at active tick " + (MC.level.getGameTime()-s.phaseStart()) + " = " + AwakeningAtmosphere.lightDarkness(0));
             require(AwakeningAtmosphere.lightDarkness(0) == 0, "terrain lighting returns after the awakening fade");
             swords=s.swords();
             standIn=new RemotePlayer(MC.level,new GameProfile(ACTOR,"Awakened360"));
