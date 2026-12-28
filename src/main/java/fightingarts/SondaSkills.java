@@ -62,9 +62,12 @@ public final class SondaSkills extends SchoolCombat {
         var e=catchOf(p);
         pool=e==null ? point(p,4) : Bodies.box(e).getCenter();
         sign(p,21,ticks,pool,locked);
+        sign(p,80,ticks+16,pool,locked);
+        sound(p,pool,SoundEvents.TRIDENT_RIPTIDE_3.value(),1,.56f);
     }
     @Override void prepare(ServerPlayer p,int age) {
-        if (action==7 && age>3 && age<26 && visible(p,pool,14)) {
+        if (action==7 && age>3 && age<43 && visible(p,pool,14)) {
+            if (age==26) sound(p,pool,SoundEvents.TRIDENT_THUNDER.value(),1,.55f);
             if (age%3==0) for (var e:around(p,pool,4.6))
                 if (Bodies.sees(p,e)) gather(e,pool);
         }
@@ -77,7 +80,10 @@ public final class SondaSkills extends SchoolCombat {
         var prey=catchOf(p);
         if (action==7) {
             sign(p,22,25,pool,locked);
-            for (var e:disk(p,pool,3,damage)) shove(e,new Vec3(0,1.28,0));
+            // Tilt the lance during the breach to aim the outgoing current.
+            Vec3 jet=forward(p).scale(p.isShiftKeyDown()?.06:1.18).add(0,p.isShiftKeyDown()?1.32:.56,0);
+            sign(p,81,16,pool,pool.add(jet.scale(5)));
+            for (var e:disk(p,pool,3,damage)) shove(e,jet);
             hook=null;
             return;
         }

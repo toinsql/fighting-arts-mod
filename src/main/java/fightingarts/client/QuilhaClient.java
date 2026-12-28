@@ -37,9 +37,9 @@ public final class QuilhaClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>30+9) return 0;
-        double wind=ease(t/30)*(1-ease((t-30)/4));
-        double kick=t<30?0:1-ease((t-30)/8);
+        if (t<0 || t>52+9) return 0;
+        double wind=ease(t/52)*(1-ease((t-52)/4));
+        double kick=t<52?0:1-ease((t-52)/8);
         return (roll ? kick*2*Math.cos(t*2) : 4*wind + 9*kick)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class QuilhaClient {
         return switch (k.action()) {
             case THRUST -> age < 11;
             case CHANT -> age < 10;
-            case FINISH -> age < 36;
+            case FINISH -> age < 52;
             default -> false;
         };
     }

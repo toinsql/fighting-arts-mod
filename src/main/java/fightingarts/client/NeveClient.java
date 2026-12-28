@@ -37,9 +37,9 @@ public final class NeveClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>32+9) return 0;
-        double wind=ease(t/32)*(1-ease((t-32)/4));
-        double kick=t<32?0:1-ease((t-32)/8);
+        if (t<0 || t>54+9) return 0;
+        double wind=ease(t/54)*(1-ease((t-54)/4));
+        double kick=t<54?0:1-ease((t-54)/8);
         return (roll ? -1.5*wind : -14*wind)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class NeveClient {
         return switch (k.action()) {
             case THRUST -> age < 5;
             case CHANT -> age < 4;
-            case FINISH -> age < 36;
+            case FINISH -> age < 54;
             default -> false;
         };
     }

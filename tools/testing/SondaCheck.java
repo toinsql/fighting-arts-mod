@@ -253,8 +253,14 @@ final class SondaCheck {
         then(10,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(16,"impacto",p -> { lost(p,4.1,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(24,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(41,"preparo",p -> lost(p,0,"skill7 cedo"));
         then(5,"impacto",p -> { lost(p,9.0,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"presa longe da fossa padrão",p->{ fresh(p,6); press(p,1); });
+        then(25,"garganta pela corda",p->{
+            target.setPos(BASE.add(0,0,9));
+            press(p,7);
+        });
+        then(46,"mordida remota",p->require(500-target.getHealth()>power(p)*8,"mordida perdeu vínculo"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!SondaSkills.busy(p), "a skill continua sem a arma");

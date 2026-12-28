@@ -62,17 +62,38 @@ public final class QuilhaSkills extends SchoolCombat {
     @Override void stage(ServerPlayer p,int ticks) {
         epicenter=point(p,4);
         sign(p,31,ticks,epicenter,locked);
+        sign(p,82,ticks+17,epicenter,locked);
         for (var f:faults) sign(p,34,ticks,f.at,epicenter);
     }
     @Override void prepare(ServerPlayer p,int age) {
         if (action==5 || action==6) still(p);
+        if (action==7 && age<52 && age%10==0) {
+            sound(p,epicenter,SoundEvents.MACE_SMASH_GROUND_HEAVY,.68f,.55f+.014f*age);
+            if (age>=20) for (var e:around(p,epicenter,3.8))
+                if (e.onGround() && Bodies.sees(p,e)) slow(e,9,1);
+        }
     }
     private void erupt(ServerPlayer p,Vec3 at,double r,double power) {
         sign(p,32,18,at,new Vec3(r,0,0));
-        for (var e:disk(p,at,r,power)) shove(e,new Vec3(0,.88,0));
+        for (var e:disk(p,at,r,power)) {
+            if (action==7 && p.isShiftKeyDown()) stun(p,e,22,false);
+            else shove(e,new Vec3(0,.88,0));
+        }
     }
     @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
         if (action==7 || action==5) {
+            if (action==7) {
+                // Every fault becomes a spoke. Overlaps share one damage budget.
+                for (var f:faults) if (visible(p,f.at,16) && visible(p,epicenter,16)) {
+                    Vec3 root=f.at.add(0,.65,0);
+                    Vec3 stop=clip(p,root,epicenter).getLocation();
+                    sign(p,83,18,root,stop);
+                    for (var e:cut(p,root,stop,1.16,damage)) {
+                        if (p.isShiftKeyDown()) stun(p,e,22,false);
+                        else shove(e,new Vec3(0,1.08,0));
+                    }
+                }
+            }
             erupt(p,action==7 ? epicenter : chest(p),action==7?3.8:3.25,damage);
             for (var f:faults) erupt(p,f.at,2.35,damage*.8);
             faults.clear();

@@ -214,8 +214,15 @@ final class NeveCheck {
         then(16,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(5,"impacto",p -> { lost(p,4.0,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(30,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(52,"preparo",p -> lost(p,0,"skill7 cedo"));
         then(5,"impacto",p -> { lost(p,9.5,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"folha sem alvo na frente",p->{
+            fresh(p,14);
+            other.setPos(BASE.add(4,0,6));
+            press(p,7);
+        });
+        then(12,"escrever virando a câmera",p->p.connection.teleport(BASE.x,BASE.y,BASE.z,-90,0));
+        then(46,"ler a diagonal",p->require(target.getHealth()==500 && other.getHealth()<500,"traço da mira"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!NeveSkills.busy(p), "a skill continua sem a arma");

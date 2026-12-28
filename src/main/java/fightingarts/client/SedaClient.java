@@ -37,9 +37,9 @@ public final class SedaClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>35+9) return 0;
-        double wind=ease(t/35)*(1-ease((t-35)/4));
-        double kick=t<35?0:1-ease((t-35)/8);
+        if (t<0 || t>56+9) return 0;
+        double wind=ease(t/56)*(1-ease((t-56)/4));
+        double kick=t<56?0:1-ease((t-56)/8);
         return (roll ? wind*4*Math.sin(t*.42) : -4*wind + 7*kick)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class SedaClient {
         return switch (k.action()) {
             case THRUST -> age < 5;
             case CHANT -> age < 4;
-            case FINISH -> age < 36;
+            case FINISH -> age < 56;
             default -> false;
         };
     }

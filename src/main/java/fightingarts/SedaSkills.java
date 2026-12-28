@@ -43,7 +43,7 @@ public final class SedaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.PLAYER_ATTACK_SWEEP; }
 
-    private Vec3 hinge, red, violet, center, origin, echoFrom, echoTo;
+    private Vec3 vertex, hinge, red, violet, center, origin, echoFrom, echoTo;
     private long expires;
     private double turn;
     @Override void passive(ServerPlayer p,long now) {
@@ -58,10 +58,17 @@ public final class SedaSkills extends SchoolCombat {
         Vec3 cross=side(p).scale(3);
         if (!visible(p,red,10)) red=center.add(cross);
         if (!visible(p,violet,10)) violet=center.subtract(cross);
-        expires=start+42;
-        sign(p,52,ticks,red,violet);
+        expires=start+60;
+        vertex=chest(p);
+        sign(p,52,56,red,violet);
+        sign(p,88,68,red,violet);
     }
     @Override void prepare(ServerPlayer p,int age) {
+        if (action==7 && age>0 && age<56 && age%6==0) {
+            if (age<=24) vertex=point(p,1.35);
+            sign(p,86,7,red,vertex);
+            sign(p,87,7,violet,vertex);
+        }
         if (action==2 && age==8) propel(p,side(p).scale(.52).add(0,.12,0));
         if (action==5 && age%5==2 && age<=18) {
             Vec3 lateral=side(p).scale(age<10?.34:-.34);
@@ -94,9 +101,23 @@ public final class SedaSkills extends SchoolCombat {
             if (hand=='X') {
                 sign(p,54,17,red,violet);
                 for (var e:disk(p,center,3,damage)) stun(p,e,11,false);
+                // The X also closes the triangle laid down with both weapon hands.
+                double area=orient(red,violet,vertex);
+                if (Math.abs(area)>.1) for (var e:around(p,center,13)) {
+                    Vec3 pos=Bodies.feet(e);
+                    if (done.contains(e.getUUID()) || !Bodies.sees(p,e)) continue;
+                    if (orient(red,violet,pos)*area>=0 && orient(violet,vertex,pos)*area>=0
+                            && orient(vertex,red,pos)*area>=0 && hit(p,e,damage,"7")) {
+                        done.add(e.getUUID());
+                        stun(p,e,15,false);
+                    }
+                }
             } else {
                 Vec3 blade=hand=='A'?red:violet;
-                if (visible(p,blade,12)) cut(p,blade,center,1.1,damage);
+                if (visible(p,blade,12)) {
+                    cut(p,blade,clip(p,blade,center).getLocation(),1.1,damage);
+                    cut(p,blade,clip(p,blade,vertex).getLocation(),.6,damage);
+                }
             }
         }
         if (action==5) {
@@ -287,6 +308,10 @@ public final class SedaSkills extends SchoolCombat {
             case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
+    }
+
+    private static double orient(Vec3 a,Vec3 b,Vec3 c) {
+        return (b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
     }
 
     private void launch(ServerPlayer p) {

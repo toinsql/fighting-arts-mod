@@ -37,9 +37,9 @@ public final class FarolClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>28+9) return 0;
-        double wind=ease(t/28)*(1-ease((t-28)/4));
-        double kick=t<28?0:1-ease((t-28)/8);
+        if (t<0 || t>47+9) return 0;
+        double wind=ease(t/47)*(1-ease((t-47)/4));
+        double kick=t<47?0:1-ease((t-47)/8);
         return (roll ? 0 : -10*wind + 5*kick)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class FarolClient {
         return switch (k.action()) {
             case THRUST -> age < 8;
             case CHANT -> age < 6;
-            case FINISH -> age < 36;
+            case FINISH -> age < 47;
             default -> false;
         };
     }

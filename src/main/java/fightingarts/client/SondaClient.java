@@ -37,9 +37,9 @@ public final class SondaClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>26+9) return 0;
-        double wind=ease(t/26)*(1-ease((t-26)/4));
-        double kick=t<26?0:1-ease((t-26)/8);
+        if (t<0 || t>43+9) return 0;
+        double wind=ease(t/43)*(1-ease((t-43)/4));
+        double kick=t<43?0:1-ease((t-43)/8);
         return (roll ? 3*Math.sin(wind*Math.PI) : -7*wind + 10*kick)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class SondaClient {
         return switch (k.action()) {
             case THRUST -> age < 10;
             case CHANT -> age < 18;
-            case FINISH -> age < 36;
+            case FINISH -> age < 43;
             default -> false;
         };
     }

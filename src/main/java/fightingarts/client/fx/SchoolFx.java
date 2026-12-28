@@ -20,6 +20,7 @@ public final class SchoolFx {
             default -> awake ? Ramp.DRAGON : Ramp.BLAST;
         };
         p.ink(tint,1,fade).seed(seed);
+        if (shape >= 80 && shape < 100) { finale(p,shape,a,b,t,life,seed); return; }
         if (shape >= 20 && shape < 100) {
             landmark(p,shape,a,b,t,life,seed);
             return;
@@ -416,6 +417,157 @@ public final class SchoolFx {
                 p.ink(Ramp.BLAST,1,fade).ring(a,X,Z,b.x*s,.18*(1-k));
                 p.ink(Ramp.SPARK,1,fade).sparks(a,UP,3,27,b.x,t,life,.082,seed);
                 p.ink(Ramp.SMOKE,.82,fade).dust(a,b.x,14,.77,k,seed);
+            }
+        }
+    }
+    // Each scene has its own world anchor. Collapse and release coincide with the server score.
+    private static void finale(Pen p,int id,Vec3 a,Vec3 b,double t,double life,long seed) {
+        double k=t/life, gone=ease((k-.8)*5), spin=t*.083;
+        Vec3 d=flat(b),r=side(d);
+        switch (id) {
+            case 80 -> {
+                // Two jaws of the abyss. The fangs rise around the whirlpool before the bite.
+                double open=out(t/18)*(1-ease((t-34)/9)), breach=out((t-42)/13);
+                Vec3 mid=a.add(0,-.78+6*breach,0);
+                for (int jaw:new int[]{-1,1}) {
+                    Vec3 last=null;
+                    for (int i=0;i<=16;i++) {
+                        double angle=i*Math.PI/16;
+                        Vec3 tooth=mid.add(r.scale(Math.cos(angle)*3.05))
+                                .add(d.scale(jaw*Math.sin(angle)*3*open)).add(0,.48*Math.sin(angle),0);
+                        if (last!=null) {
+                            p.ink(Ramp.STORM,.98,gone).shaft(last,tooth,.25);
+                            p.ink(Ramp.FOAM,1,gone).spike(tooth,tooth.add(0,(i%2==0?1.85:.98)*open+.18,0)
+                                    .add(d.scale(-jaw*.37)),.18);
+                        }
+                        last=tooth;
+                    }
+                    Vec3 eye=mid.add(r.scale(jaw*2.38)).add(d.scale(1.88*open)).add(0,.38,0);
+                    p.ink(Ramp.SPARK,1,gone).board(Cell.TWINKLE,0,eye,1.16,spin);
+                }
+                for (int j=0;j<3;j++) {
+                    double w=j*Math.TAU/3;
+                    p.ink(Ramp.WATER,.82,gone).water(q->mid.add(polar(w+q*4+spin,3.2-q*2,-q*6)),q->.3+.24*q,18);
+                }
+            }
+            case 81 -> {
+                for (int i=0;i<4;i++) {
+                    double w=i*Math.PI/2;
+                    p.ink(i%2==0?Ramp.STORM:Ramp.FOAM,.92,gone).water(
+                        q->a.lerp(b,q*out(k*3)).add(polar(w+5*q,.6*q,0)),q->.16*(1-q),14);
+                }
+            }
+            case 82 -> {
+                // A suspended, fractured mass drops through three orbiting belts.
+                double drop=in((t-39)/13), age=out(t/22);
+                Vec3 core=a.add(0,6.4-6.8*drop,0);
+                for (int i=0;i<24;i++) {
+                    double w=2.4*i+spin;
+                    double y=i/12.-1, radius=Math.sqrt(1-y*y)*1.65;
+                    Vec3 axis=polar(w,radius,y*1.6);
+                    double scale=.11+.44*age;
+                    Vec3 rock=core.add(axis.scale(age)).add(0,Math.max(0,t-52)*.08,0);
+                    p.ink(Ramp.SOOT,1,gone).box(rock,turn(X,Z,w).scale(scale),UP.scale(scale),turn(X,Z,w+1.57).scale(scale));
+                    p.ink(Ramp.BLAST,.96,gone).bolt(core,rock.add(axis.scale(.35)),.087,51+i,.11,0);
+                }
+                for (int j=0;j<3;j++) {
+                    double w=j*2.094+spin;
+                    Vec3 x=turn(X,Z,w),y=turn(X,Z,w+1.57).add(0,.55,0).normalize();
+                    p.ink(Ramp.BLAST,.9,gone).slash(core,x,y,2.8-.42*j,spin,spin+4.1,.11,.52);
+                    p.ink(Ramp.RUST,.93,gone).bolt(core,a.add(x.scale(3.7)),.056,seed+j,.27,2);
+                }
+            }
+            case 83 -> {
+                for (int i=0;i<12;i++) {
+                    Vec3 foot=a.lerp(b,i/12.).add(0,-.78,0);
+                    double h=Math.sin(Math.PI*span(k,i*.027,1))*3.9;
+                    p.ink(Ramp.SOOT,.97,gone).spike(foot,foot.add(0,h,0),.43);
+                    p.ink(Ramp.BLAST,.86,gone).streak(foot,foot.add(0,h,0),.074);
+                }
+            }
+            case 84 -> {
+                Vec3 axis=flat(b.subtract(a)),x=side(axis);
+                double grow=out(t/30);
+                Vec3 sun=a.lerp(b,.72).add(0,3.3*grow,0);
+                for (int i=0;i<12;i++) {
+                    double w=Math.TAU*i/12+spin*.4;
+                    Vec3 u=turn(x,UP,w),v=turn(x,UP,w+Math.PI/2);
+                    Vec3 focus=sun.add(u.scale(2.3*grow));
+                    p.ink(i%2==0?Ramp.HOLY:Ramp.SPARK,.89,gone).spike(focus.add(u.scale(1.3)),focus.subtract(u.scale(1.3)),.31*grow);
+                    p.ink(Ramp.SPARK,.9,gone).ring(focus,u,v,.45*grow,.046);
+                }
+                p.ink(Ramp.HOLY,.95,gone);
+                rose(p,sun,x,UP,1.45*grow,-spin);
+                p.board(Cell.TWINKLE,0,sun,1.4+3*in(t/47),spin);
+                for (int i=1;i<=4;i++) {
+                    Vec3 center=a.lerp(b,i/5.).add(0,1,0);
+                    for (int side:new int[]{-1,1}) {
+                        Vec3 col=center.add(x.scale(2.6*side));
+                        p.ink(Ramp.SPARK,.7,gone).shaft(col.add(0,-2,0),col.add(0,3*grow,0),.084);
+                        p.streak(col.add(0,3*grow,0),center.add(0,4.6*grow,0),.061);
+                    }
+                }
+                if (t>42) p.ink(Ramp.HOLY,.93,gone).beam(sun,b,.36*in((t-42)/5));
+            }
+            case 85 -> {
+                for (int j=0;j<8;j++) p.ink(Ramp.HOLY,.82,gone)
+                    .slash(a,turn(X,Z,j*Math.PI/8),UP,5,0,Math.PI,.15,.5);
+            }
+            case 86,87 -> {
+                p.ink(id==86?Ramp.BLOOD:Ramp.MOON,.84,gone).streak(a,b,.042);
+                p.ring(a,side(b.subtract(a)),UP,.41,.051);
+            }
+            case 88 -> {
+                Vec3 mid=a.lerp(b,.5).add(0,2.8,0),x=flat(b.subtract(a));
+                for (int j:new int[]{-1,1}) {
+                    double q=ease(t/56),w=j*(1-q)*Math.PI;
+                    Vec3 moon=mid.add(turn(x,UP,w).scale(2.6*j*(1-q)));
+                    p.ink(j==1?Ramp.MOON:Ramp.BLOOD,1,gone);
+                    p.ring(moon,x,UP,1.29,.11);
+                    p.slash(moon,x,UP,1.16,w,w+Math.PI,.65,.52);
+                    p.ink(Ramp.PEARL,.9,gone).streak(moon,j==1?a:b,.034);
+                }
+                if (t>=54) for (int j:new int[]{-1,1})
+                    p.ink(Ramp.PEARL,1,gone).beam(mid.add(x.scale(4)).add(0,j*3,0),mid.add(x.scale(-4)).add(0,-j*3,0),.18);
+            }
+            case 89 -> {
+                Vec3 x=side(flat(b.subtract(a))), mid=a.lerp(b,.55);
+                double split=out((t-54)/14);
+                for (int i=0;i<32;i++) {
+                    double w=i*Math.TAU/32;
+                    Vec3 unit=turn(x,UP,w);
+                    Vec3 at=mid.add(unit.scale(3.4*ease(t/22))).add(x.scale((i<16?1:-1)*split*4));
+                    p.ink(Ramp.INK,.92,gone).box(at,unit.scale(.53),turn(x,UP,w+1.57).scale(.34),flat(b.subtract(a)).scale(.023));
+                    p.ink(Ramp.PEARL,1,gone).streak(at,at.add(unit.scale(.47)),.036);
+                    if (i%4==0) p.ink(Ramp.BLOOD,.97,gone).board(Cell.TWINKLE,0,at,.52,spin);
+                }
+                if (t>=48) p.ink(Ramp.PEARL,1,gone).beam(mid.subtract(x.scale(6)),mid.add(x.scale(6)),.051);
+            }
+            case 90 -> {
+                Vec3 ship=a.add(d.scale(4)).add(r.scale(5.4)).add(0,3+.26*Math.sin(spin),0);
+                for (int i=0;i<3;i++) {
+                    p.ink(i==2?Ramp.RUST:Ramp.SOOT,1,gone).box(ship.add(0,i*.37,0),d.scale(3.4+i*.5),UP.scale(.23),r.scale(.48+.3*i));
+                    Vec3 port=ship.add(d.scale(i-1)).add(0,1,0).subtract(r.scale(1.4));
+                    p.ink(Ramp.STEEL,1,gone).shaft(port,port.add(r.scale(1.3)),.32);
+                    p.ink(Ramp.SPARK,1,gone).ring(port,d,UP,.3,.05);
+                }
+                p.ink(Ramp.BARK,1,gone).shaft(ship,ship.add(0,6,0),.14);
+                for (int i=0;i<9;i++) {
+                    double q=i/8.;
+                    Vec3 at=ship.add(0,2.3+q*3.3,0).subtract(r.scale(.7*Math.sin(q*3.14)));
+                    p.ink(i==0||i==8?Ramp.RUST:Ramp.SOOT,.9,gone).box(at,d.scale(2.45-.67*q),UP.scale(.208),r.scale(.07));
+                }
+                p.ink(Ramp.BLAST,.98,gone).ring(ship.add(0,4,0).subtract(r.scale(.86)),d,UP,.78,.14);
+            }
+            case 91 -> {
+                Vec3 shell=a.lerp(b,k).add(0,5*k*(1-k),0);
+                p.ink(Ramp.BLAST,.95,gone).streak(a,shell,.065);
+                p.ink(Ramp.SPARK,1,gone).board(Cell.TWINKLE,0,shell,1.5,spin);
+                p.ink(Ramp.DRAGON,.94).ring(b.add(0,-.91,0),X,Z,1.25,.09);
+            }
+            case 92 -> {
+                p.ink(Ramp.SOOT,.95,gone).smoke(a,2,3.4,13,1,k,seed);
+                p.ink(Ramp.BLAST,1,gone).sparks(a,UP,3.1,35,4,t,life,.13,seed);
             }
         }
     }

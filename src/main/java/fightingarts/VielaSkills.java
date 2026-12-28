@@ -45,7 +45,7 @@ public final class VielaSkills extends SchoolCombat {
 
     private record Mine(Vec3 at,long expires) {}
     private final List<Mine> mines=new ArrayList<>();
-    private Vec3 salvo;
+    private Vec3 salvo, sight;
     private void plant(ServerPlayer p,Vec3 at) {
         if (!visible(p,at,12)) return;
         mines.removeIf(m->m.at.distanceToSqr(at)<.8);
@@ -69,7 +69,20 @@ public final class VielaSkills extends SchoolCombat {
     }
     @Override void stage(ServerPlayer p,int ticks) {
         salvo=chest(p);
-        sign(p,72,ticks,salvo,locked);
+        sign(p,90,76,salvo,locked);
+        sight=point(p,3);
+    }
+    @Override void prepare(ServerPlayer p,int age) {
+        if (action!=7 || age>61) return;
+        int impact=age<=27?27:age<=43?43:61;
+        if (age==impact-9) {
+            // Low aim keeps the rolling barrage. Shift manually places this shot.
+            double reach=impact==27?3:impact==43?4:5;
+            sight=p.isShiftKeyDown()?point(p,12):point(p,reach);
+            Vec3 gun=salvo.add(locked.scale(reach)).add(locked.yRot(-1.5707964f).scale(4)).add(0,4,0);
+            sign(p,91,9,gun,sight);
+            sound(p,gun,SoundEvents.FIREWORK_ROCKET_BLAST,1.25f,.62f);
+        }
     }
     private void ignite(ServerPlayer p,Vec3 at,double radius,double damage) {
         List<Vec3> trail=new ArrayList<>();
@@ -92,9 +105,9 @@ public final class VielaSkills extends SchoolCombat {
     }
     @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
         if (action==7) {
-            b=clip(p,salvo,salvo.add(locked.scale(beat.reach()))).getLocation();
-            Vec3 gun=b.add(side(p).scale(beat.tick()==31?-4:4)).add(0,5,0);
-            sign(p,75,10,gun,b);
+            b=sight;
+            if (!visible(p,b,15)) return;
+            sign(p,92,16,b,forward(p));
             ignite(p,b,beat.width(),damage);
         } else if (beat.gesture()=='E') {
             if (action==3 && !mines.isEmpty() && visible(p,mines.getFirst().at,14)) b=mines.getFirst().at;

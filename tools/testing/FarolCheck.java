@@ -215,8 +215,16 @@ final class FarolCheck {
         then(14,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(5,"impacto",p -> { lost(p,4.0,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(26,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(45,"preparo",p -> lost(p,0,"skill7 cedo"));
         then(5,"impacto",p -> { lost(p,8.8,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"refração lateral",p->{
+            fresh(p,8);
+            other.setPos(BASE.add(2.95,0,9));
+            FarolSkills.of(p).light(p);
+            FarolSkills.of(p).light(p);
+            press(p,7);
+        });
+        then(51,"duas facetas",p->require(other.getHealth()<500 && target.getHealth()<500,"raio lateral ausente"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!FarolSkills.busy(p), "a skill continua sem a arma");

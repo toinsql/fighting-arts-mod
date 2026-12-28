@@ -37,9 +37,9 @@ public final class VielaClient {
         var state=state(MC.player);
         if (state==null || state.action()!=FINISH) return 0;
         double t=MC.level.getGameTime()+partial-state.start();
-        if (t<0 || t>38+9) return 0;
-        double wind=ease(t/38)*(1-ease((t-38)/4));
-        double kick=t<38?0:1-ease((t-38)/8);
+        if (t<0 || t>61+9) return 0;
+        double wind=ease(t/61)*(1-ease((t-61)/4));
+        double kick=t<61?0:1-ease((t-61)/8);
         return (roll ? wind*2*Math.sin(t*.93) : 3*wind + 6*kick)*CombatFeedbackClient.cameraScale();
     }
 
@@ -120,7 +120,7 @@ public final class VielaClient {
         return switch (k.action()) {
             case THRUST -> age < 7;
             case CHANT -> age < 10;
-            case FINISH -> age < 36;
+            case FINISH -> age < 61;
             default -> false;
         };
     }

@@ -203,10 +203,18 @@ for name,seq in notes.items():
         pre,contact,follow=choreograph(name,index,pre,contact,follow)
         wake = "_awake" in name
         # Use a deeper windup for a committed release, shorten it on follow-ups.
-        if index == 0 and tick >= 13:
+        if index==0 and name=="skill7":
+            opening={
+              "sonda":[(.22,BELOW),(.61,PULLED),(1.13,THRUST),(1.61,lift)],
+              "quilha":[(.31,weight),(.81,BELOW),(1.52,low),(2.19,ABOVE)],
+              "farol":[(.24,parry),(.64,bash),(1.28,high),(1.91,cross)],
+              "seda":[(.21,freeleft),(.67,cross),(1.02,openarms)],
+              "neve":[(.4,south),(.88,drawn),(1.4,TO_LEFT),(1.92,TO_RIGHT),(2.42,south)],
+              "viela":[(.22,low),(.52,roll),(.89,high)]
+            }
+            keys.extend((t,pose,"s") for t,pose in opening[school])
+        elif index==0 and tick>=13:
             keys.append((tick*.022,rest,"s"))
-        if index == 0 and name == "skill7":
-            keys.append(((tick-6)/20,crest,"o"))
         if wake or name in ("skill5","skill6","skill7"):
             pre = after(pre,-1.2,6)
         keys.extend([((tick-min(3 if school=="quilha" else 2, tick*.55))/20,pre,"s"),

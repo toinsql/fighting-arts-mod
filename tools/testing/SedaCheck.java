@@ -231,8 +231,15 @@ final class SedaCheck {
         then(8,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(19,"impacto",p -> { lost(p,4.3,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(22,"preparo",p -> lost(p,0,"skill7 cedo"));
-        then(16,"impacto",p -> { lost(p,9.0,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(27,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(32,"impacto",p -> { lost(p,9.0,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"pinça lateral",p->{
+            fresh(p,2.4);
+            other.setPos(BASE.add(2.9,0,3));
+            press(p,7);
+        });
+        then(32,"lua vermelha",p->require(other.getHealth()<500,"lâmina longe do eixo não veio"));
+        then(28,"fechar as luas",p->require(500-other.getHealth()>power(p)*6,"X não fechou"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!SedaSkills.busy(p), "a skill continua sem a arma");

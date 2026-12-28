@@ -214,8 +214,15 @@ final class QuilhaCheck {
         then(6,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(25,"impacto",p -> { lost(p,5.4,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(28,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(50,"preparo",p -> lost(p,0,"skill7 cedo"));
         then(5,"impacto",p -> { lost(p,9.8,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"ancorar veio",p->{ fresh(p,4); press(p,1); });
+        then(36,"mudar frente",p->{
+            p.connection.teleport(BASE.x,BASE.y,BASE.z,-90,0);
+            other.setPos(BASE.add(2,0,2));
+            press(p,7);
+        });
+        then(56,"ativar veio diagonal",p->require(500-target.getHealth()>power(p)*8 && other.getHealth()<500,"veio não rompeu"));
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!QuilhaSkills.busy(p), "a skill continua sem a arma");

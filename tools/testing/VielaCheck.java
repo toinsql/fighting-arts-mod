@@ -214,8 +214,18 @@ final class VielaCheck {
         then(4,"preparo",p -> lost(p,0,"skill6 cedo"));
         then(20,"impacto",p -> { lost(p,4.2,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
-        then(23,"preparo",p -> lost(p,0,"skill7 cedo"));
-        then(18,"impacto",p -> { lost(p,9.2,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(25,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(39,"impacto",p -> { lost(p,9.2,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"bordada manual",p->{
+            fresh(p,3);
+            other.setPos(BASE.add(4,0,0));
+            press(p,7);
+        });
+        then(30,"virar após primeira salva",p->p.connection.teleport(BASE.x,BASE.y,BASE.z,-90,0));
+        then(36,"duas linhas de tiro",p->{
+            lost(p,2.1,"primeiro canhão");
+            require(500-other.getHealth()>power(p)*6,"últimos dois canhões");
+        });
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!VielaSkills.busy(p), "a skill continua sem a arma");

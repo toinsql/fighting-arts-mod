@@ -77,9 +77,12 @@ public final class FarolSkills extends SchoolCombat {
     }
     @Override void stage(ServerPlayer p,int ticks) {
         sign(p,45,ticks,chest(p),point(p,10));
-        brace(p,15);
+        sign(p,84,ticks+15,chest(p),point(p,10));
+        brace(p,28);
     }
     @Override void prepare(ServerPlayer p,int age) {
+        if (action==7 && age>0 && age<47 && age%12==0)
+            sound(p,chest(p),SoundEvents.AMETHYST_BLOCK_CHIME,.87f,.8f+age*.021f);
         if (age==0 && (action==3 || action==6)) brace(p,action==3?11:16);
     }
     @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
@@ -95,7 +98,23 @@ public final class FarolSkills extends SchoolCombat {
             int count=facets;
             facets=0;
             if (action==2 && count>0) b=point(p,12);
+            boolean shelter=action==7 && p.isShiftKeyDown();
+            if (shelter) {
+                // Spend the captured light on shelter instead of secondary rays.
+                sign(p,85,28,a,forward(p));
+                for (var ally:p.serverLevel().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(5))) {
+                    if (ally!=p && (!p.isAlliedTo(ally) || !Bodies.sees(p,ally))) continue;
+                    ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100+40*count,count,false,false,true));
+                }
+                count=0;
+            }
             cut(p,a,b,beat.width(),damage*(1+.10*count));
+            if (action==7 && !shelter && start+47<paneUntil && visible(p,pane,15)) {
+                Vec3 beamEnd=clip(p,pane,b).getLocation();
+                sign(p,47,18,pane,beamEnd);
+                cut(p,pane,beamEnd,1.3,damage);
+                pane=null;
+            }
             Vec3 dir=b.subtract(a).normalize();
             for (int i=1;i<=count;i++) {
                 Vec3 ray=dir.yRot((i%2==0?1:-1)*.32f*((i+1)/2));

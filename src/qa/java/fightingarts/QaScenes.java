@@ -42,7 +42,7 @@ final class QaScenes {
                         var last = beats.getLast();
                         var ticks = new java.util.TreeSet<Integer>();
                         ticks.add(first.tick()-2);
-                        if (key==7) { ticks.add(10); ticks.add(last.tick()+7); }
+                        if (key==7) { ticks.add(10); ticks.add(21); ticks.add(last.tick()-7); ticks.add(last.tick()+7); }
                         for (var note : beats) ticks.add(note.tick()+2);
                         ticks.add(last.length()-3);
                         skill(phase,key,view,2,2.4,2,ticks.stream().mapToInt(t->t).toArray());
