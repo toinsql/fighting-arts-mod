@@ -138,7 +138,7 @@ public final class CombatContactWorld {
             case KUNGFU -> Ramp.WATER;
             case HIGHWOOD -> Ramp.GOLD;
             case ESGRIMA -> Ramp.THUNDER;
-            case VIELA -> Ramp.STEEL;
+            case VIELA -> Ramp.BLAST;
             case NEVE -> Ramp.PEARL;
             case SEDA -> Ramp.BLOOD;
             case FAROL -> Ramp.GOLD;
@@ -161,6 +161,14 @@ public final class CombatContactWorld {
             }
             default -> {
                 double weight = weight(cue);
+                switch (cue.style()) {
+                    case SONDA, QUILHA, NEVE, SEDA, VIELA, FAROL -> {
+                        FxStage.play(at, 9, (p,t) -> fightingarts.client.fx.SchoolFx.contact(
+                                p,cue.style(),away(p,at),dir,weight,t,seed,SkillEffects.firstPerson()));
+                        return;
+                    }
+                    default -> {}
+                }
                 FxStage.play(at, CombatFx.HIT + 4 * weight, (p, t) ->
                         CombatFx.hit(p, away(p, at), dir, weight, SkillEffects.firstPerson() ? .74 : 1, style, t, seed));
             }

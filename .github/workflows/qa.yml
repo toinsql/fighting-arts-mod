@@ -2,6 +2,7 @@
 #   [shots:santoryu,combat]   one job per name, scenes that start with that name
 #   [fixtures:KungFuCheck]    the fixtures of tools/testing
 #   [env:FA_HIT_FLAME]        switches of those fixtures, set to 1
+#   [floodborn]              load the pinned Arsenal and Simply Swords environment
 #   [api]                     signatures of the classes in ci/api-classes.txt
 # The results go to branches named ci/<job>.
 name: qa
@@ -55,7 +56,7 @@ jobs:
           JOB: ${{ matrix.job }}
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          if [ "$GITHUB_REF_NAME" = estilo-mare-viva ]; then
+          if [[ "$GITHUB_REF_NAME" == estilo-mare-viva* || "$MSG" == *"[floodborn]"* ]]; then
             mkdir -p run/qa/mods
             curl -fsSL --retry 4 'https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar' -o 'run/qa/mods/architectury-13.0.12-neoforge.jar'
             echo '286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f  run/qa/mods/architectury-13.0.12-neoforge.jar' | sha512sum -c -

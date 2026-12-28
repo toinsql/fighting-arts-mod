@@ -10,9 +10,12 @@ with (ROOT / "styles" / (school + "_score.csv")).open(encoding="utf8") as sheet:
 # World positions in sixteenths. Camera hands use a narrower lateral travel and
 # keep the guard below the crosshair. Both views preserve the blade vector.
 def camera(q):
+    # Foreshorten blades that point back toward the eye while keeping both hands in frame.
+    back = q["sword"][0] if isinstance(q["sword"][0],(tuple,list,np.ndarray)) else q["sword"]
+    relief = max(0,back[2]) * {"neve":6,"quilha":7}.get(school,2)
     def hand(v):
         x,y,z = v[-3:]
-        return (.82*x + (3 if x>=0 else -3), .62*(y-27), max(5,8-z*.57))
+        return (.82*x + (3 if x>=0 else -3), .58*(y-27)-relief*.38, max(6,8-z*.57)+relief)
     def point(v):
         axis = v[0] if isinstance(v[0],(tuple,list,np.ndarray)) else v
         return axis[0],axis[1],-axis[2]

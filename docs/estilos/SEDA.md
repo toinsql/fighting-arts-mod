@@ -1,19 +1,43 @@
-# Tesoura de Seda · O Avesso do Céu
+# 04 · Órbita Gêmea
 
-Duas katanas de Simply Swords, uma por encaixe. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:seda_arma` e repita para a segunda mão. Ingrediente da receita da escola — corante vermelho.
+**Nitoryu · duas katanas** · `simplyswords:diamond_katana × 2`
 
-Os fios ficam no espaço por 2 s. Cruze perto do traço original, a pelo menos 45°. O primeiro e segundo cliques também fazem a costura. Lute fora dos riscos. Os fios ficam parados e nenhum persegue o alvo.
+Órbitas rubras e violetas. A esquerda escolhe a lua e o cruzamento fecha o eclipse.
 
-| Tecla | Técnica | Energia | Recarga (s) | Como usar |
-|---|---|---:|---:|---|
-| 1 | Bainha Solta | 25 | 7,5 | Risque o espaço com a direita. Desperto, Shift baixa o centro do fio e a direita também pode fechar a tesoura. |
-| 2 | Ponto Cruz | 30 | 10 | Cruze com a esquerda. Acertar a costura soma 1,2 arma antes da redução de combo. Desperto, pode iniciar o fio ou sair pelo lado após cruzar. |
-| 3 | Desmanche | 35 | 12 | Abra as lâminas para aparar. Desperto, sacrifique o risco para dobrar a janela defensiva. |
-| 4 | Passadeira | 15 | 4 | Pule em diagonal. Shift inverte o lado. |
-| 5 | Urdume | 45 | 20 | Estique um fio longo da esquerda e atinja quem estiver na diagonal. |
-| 6 | Casa de Botão | 45 | 24 | Feche um fio próximo e saia de lado. Sem fio, corte para trás. |
-| 7 | Corte do Alfaiate | 125 | 90 | Duas diagonais sobem formando um X. Só a interseção acerta duas vezes. |
+**Despertar — Eclipse Binário**
 
-**Combos** · 1 → 2 • primeiro clique → 2 • desperto 5 → 1 → 6
+Clique 1 em 3 · 0,85× | Clique 2 em 3 · 0,95× | Clique 3 em 5 · 1,35×
 
-[Instalação, controles e bancada](SEIS-ESCOLAS.md)
+**1 · Lua Nova** — Esquerda, direita. No despertar uma tesoura conclui o par.
+
+*4 + 9 · 2,00× → 4 + 9 + 14 · 2,75× · 26 energia · 7.75 s*
+
+**2 · Passo Minguante** — Corte e saia de lado. Shift troca o lado. Desperto, a mão esquerda retorna do novo ângulo.
+
+*7 · 2,25× → 7 + 14 · 3,05× · 25 energia · 9 s*
+
+**3 · Conjunção** — Cruze os fios sobre a última vítima da esquerda para atordoar. Desperto, termine de baixo para cima.
+
+*9 · 2,55× → 9 + 16 · 3,40× · 30 energia · 10.75 s*
+
+**4 · Órbita Oblíqua** — Salte obliquamente. Shift inverte a órbita. No mergulho, jogue a vítima para o lado.
+
+*mergulho · 15 energia · 3.7 s*
+
+**5 · Quatro Fases** — Quatro mudanças de mão convergem em uma tesoura.
+
+*5 + 10 + 15 + 22 · 4,65× · 60 energia · 21.25 s*
+
+**6 · Lua Ausente** — Deixe um arco suspenso. Quatorze ticks depois ele corta de volta mesmo que você já tenha saído da linha.
+
+*10 + 24 · 4,30× · 48 energia · 22.25 s*
+
+**7 · Syzygia** — Esquerda e direita comprimem a formação antes do X final.
+
+*24 + 29 + 35 · 9,00× · 125 energia · 87 s*
+
+**Combo** — 1 → 3 para prender. Desperto, 6 → 3 para usar o alvo escolhido pelo eco.
+
+**Como enfrentar** — Quebre a linha do eco. A marca só vale para a última vítima da esquerda.
+
+[Controles e outras escolas](SEIS-ESCOLAS.md)

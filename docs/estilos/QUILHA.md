@@ -1,19 +1,43 @@
-# Sino de Quilha · A Cidade Afogada
+# 02 · Falha de Basalto
 
-Uma broadsword de Arsenal. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:quilha_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — sino.
+**Broadsword** · `arsenal:diamond_broadsword`
 
-O primeiro clique deixa um sino e o segundo o faz soar se o alvo ainda estiver perto. No despertar cabem dois sinos de 5,5 s. Saia da linha do bronze. Errar a chapa deixa o ombro exposto.
+Uma lâmina de pedreira rompe o basalto. Fendas de cobre deixam uma segunda oportunidade no chão.
 
-| Tecla | Técnica | Energia | Recarga (s) | Como usar |
-|---|---|---:|---:|---|
-| 1 | Badalo | 25 | 7,5 | A chapa deixa um sino por 3 s no alvo. Desperto, projeta um sino a 5 blocos, inclusive no vazio. |
-| 2 | Dobra | 30 | 10 | Toque o sino próximo com o arco de corte. Desperto, Shift muda o sentido do empurrão. |
-| 3 | Abafa | 35 | 12 | Receba um ataque frontal no preparo e devolva 40% mais dano. Desperto, o contra-ataque abre um cone mais largo. |
-| 4 | Contrapeso | 15 | 4 | Salto baixo de até 7 blocos. |
-| 5 | Campanário | 45 | 20 | Levante o alvo e coloque o primeiro sino a 2,4 blocos. |
-| 6 | Surdina | 45 | 24 | Consuma os sinos. Cada sino estende a guarda e concede 1,5 s de resistência. |
-| 7 | Meia-noite | 125 | 90 | Ouça duas badaladas. Com dois sinos, o espaço entre eles recebe 9 vezes o dano da arma. Sem o par, a pancada curta vale 5. |
+**Despertar — Continente Partido**
 
-**Combos** · 1 → 2 • primeiro clique → segundo clique • desperto 5 → 1 → 7
+Clique 1 em 4 · 0,95× | Clique 2 em 5 · 1,05× | Clique 3 em 7 · 1,55×
 
-[Instalação, controles e bancada](SEIS-ESCOLAS.md)
+**1 · Fenda** — Abra a falha no fim da descida. Desperto, o chão responde em área.
+
+*9 · 2,45× → 8 + 15 · 3,20× · 32 energia · 9.25 s*
+
+**2 · Soerguimento** — Levante a placa. Perto da fenda, o alcance cresce para sete blocos e o alvo sobe mais. Desperto, ganha força.
+
+*13 · 2,60× → 12 · 3,40× · 35 energia · 10.5 s*
+
+**3 · Cisalha** — Corte de lado para deslocar o grupo. Desperto, o dorso volta na direção oposta.
+
+*12 · 2,50× → 11 + 20 · 3,30× · 30 energia · 10 s*
+
+**4 · Passo de Placa** — Salto curto e pesado. O mergulho lança os alvos para cima.
+
+*mergulho · 15 energia · 4.6 s*
+
+**5 · Dentes da Serra** — Faça brotar uma coroa de pedra que atordoa e deixa uma falha.
+
+*14 · 4,50× · 55 energia · 20.5 s*
+
+**6 · Três Tremores** — Martele três vezes. Cada batida se estende além da anterior.
+
+*8 + 17 + 28 · 5,40× · 65 energia · 27 s*
+
+**7 · Caldeira** — Uma cratera de 3,8 blocos de raio explode após 30 ticks.
+
+*30 · 9,80× · 135 energia · 90 s*
+
+**Combo** — 1 → 2. Vire a mira antes do 2 se o alvo saiu da fenda. Guarde 3 para a queda.
+
+**Como enfrentar** — Afaste-se da rocha marcada. A recuperação longa pune golpes no vazio.
+
+[Controles e outras escolas](SEIS-ESCOLAS.md)

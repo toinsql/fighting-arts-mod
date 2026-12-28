@@ -33,7 +33,21 @@ def main():
     if not nomes:
         raise SystemExit(f"ERRO: nao existe {J}<Nome>Skills.java para o id {i}")
     n = nomes[0]
+    external = "FloodbornGear.sample(" in ler(f"{J}{n}.java")[0]
+    if external:
+        import csv
+        score = RAIZ / A / f"styles/{i}_score.csv"
+        with score.open(encoding="utf8") as file:
+            beats = list(csv.DictReader(file))
+        if "WEAPON" in ler(f"{J}{n}.java")[0] or list((RAIZ/"src/main/resources").rglob(i+"_arma.*")):
+            erros.append("arma substituta registrada")
+        sheet = Image.open(RAIZ/A/f"textures/gui/{i}_seals.png")
+        icons = [sheet.crop((x,y,x+32,y+32)) for x in range(0,128,32) for y in (0,32)]
+        if len(set(icon.tobytes() for icon in icons if icon.getbbox())) != 8:
+            erros.append("selos vazios ou repetidos")
     for arquivo, modo, _, texto, vezes, motivo in REGISTROS:
+        if external and motivo == "a arma aceita encantamento de espada":
+            continue
         if "__CENAS__" in texto:
             texto = "static void modelo() {"
         linha = next(l for l in texto.split("\n") if "odelo" in l or "MODELO" in l or "__TITULO__" in l)
@@ -45,25 +59,33 @@ def main():
             if motivo == "fotos: equipa o estilo":
                 linha = "case MODELO -> { kit.setItem(0, Modelo.sample()); kit.setItem(1, " + secondary + "); }"
             if motivo == "mostra um encaixe so":
-                linha = "Farol.weapon(getItem(0)) || farol() || getItem(0).is(Seda.WEAPON.get()) || archery() || hasMatterBlade() ? 2"
+                linha = "farol() || archery() || hasMatterBlade() ? 2"
             if motivo == "deixa colocar a arma no encaixe":
                 linha = ("return position == 1 && weapons.getItem(2).isEmpty() && (StyleWeapons.straight(first) || Farol.weapon(first));" if i == "farol"
                          else "if (position == 1 && Seda.weapon(first) && Seda.weapon(stack) && weapons.getItem(2).isEmpty()) return true;")
-        if i == "viela":
+        if external and i in ("viela","neve"):
             if motivo == "mostra um encaixe so":
-                linha = "Viela.weapon(getItem(0)) ||"
+                linha = "farol() || archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS"
             if motivo == "deixa colocar a arma no encaixe":
-                linha = "if (Viela.weapon(weapons.getItem(0)) && position != 0) return false;"
+                linha = "Farol.weapon(stack) || Viela.weapon(stack) || Seda.weapon(stack)"
         acha = len(re.findall(padrao(trocar(linha, n).rstrip().rstrip(";,") if modo == "regex" else trocar(linha, n)), ler(arquivo)[0], re.S))
         if acha < (vezes if modo in ("regex", "depois") else 1):
             (avisos if arquivo.endswith(LIVRES) else erros).append(f"{arquivo}: falta o registro \"{trocar(linha, n).strip()[:110]}\" ({motivo})")
     for caminho in [trocar(d, n) for d in MOLDES.values()] + [trocar(g, n) for g in GERADOS]:
+        if external and i + "_arma." in caminho:
+            continue
         if not (RAIZ / caminho).exists():
             erros.append(f"falta o arquivo {caminho}")
     if erros:
         return fim(erros, avisos)
     # clipes e tempos
     clipes = json.loads(ler(A + f"animations/{i}.json")[0])["animations"]
+    if external:
+        for beat in beats:
+            for view in ("fa_", "fa_fp_"):
+                clip = clipes[view + beat["clip"]]
+                if abs(clip["animation_length"]*20 - int(beat["length"])) > .01 or not 0 < int(beat["tick"]) < int(beat["length"]):
+                    erros.append("contato fora do clipe " + view + str(beat))
     faltam = [c for c in OBRIGATORIOS if "fa_" + c not in clipes]
     if faltam:
         erros.append("faltam clipes: " + ", ".join(faltam))
@@ -99,6 +121,8 @@ def main():
         erros += [f"lang/{idioma}.json sem {k}" for k in sorted(chaves - set(mapa))]
     # imagens
     for arquivo, tamanho in ((f"textures/gui/hud/{i}.png", (128, 160)), (f"textures/gui/{i}_seals.png", (128, 64)), (f"textures/item/{i}_arma.png", (16, 16))):
+        if external and "_arma." in arquivo:
+            continue
         com = Image.open(RAIZ / A / arquivo).size
         if com != tamanho:
             erros.append(f"{arquivo} tem {com} e precisa ter {tamanho}")
@@ -109,6 +133,8 @@ def main():
         if not re.search(rf"case [^>]*\b{e}\b", vfx):
             erros.append(f"{n}Vfx.start nao desenha {e}")
     for caminho in [trocar(d, n) for d in MOLDES.values()]:
+        if external and i + "_arma." in caminho:
+            continue
         t = ler(caminho)[0]
         for k, linha in enumerate(t.split("\n"), 1):
             if re.search(r"\b[Mm]odelo\b|MODELO", linha):

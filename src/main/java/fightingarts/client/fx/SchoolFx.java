@@ -154,6 +154,54 @@ public final class SchoolFx {
         }
     }
 
+    /** Only confirmed hits get this second, compact effect. Leave the reticle readable. */
+    public static void contact(Pen p, StyleId school, Vec3 at, Vec3 dir, double weight, double t, long seed, boolean fp) {
+        Vec3 d = dir.normalize(), r = side(d), up = r.cross(d);
+        double k = t/9, gone = ease((k-.34)*1.52), size = (.33+.47*weight)*(fp?.64:1);
+        p.ink(Ramp.WHITE,.83,gone).seed(seed);
+        p.board(Cell.TWINKLE,0,at,size*.53,seed%7);
+        switch (school) {
+            case SONDA -> {
+                for (int j=0;j<5;j++) {
+                    Vec3 v = turn(r,up,1.257*j+t*.08);
+                    Vec3 tip = at.add(v.scale(size*out(k*3))).add(0,-k*k*.45,0);
+                    p.ink(Ramp.FOAM,.93,gone).ring(tip,r,up,.09*(1-k),.022);
+                }
+                p.ink(Ramp.STORM,.88,gone).sparks(at,d.scale(-1),.9,10,size*2,t,9,.037,seed);
+            }
+            case QUILHA -> {
+                for (int j=0;j<6;j++) {
+                    Vec3 chip = at.add(turn(r,up,j*1.047).scale(size*out(k*2))).add(0,.18-.65*k*k,0);
+                    p.ink(j%2==0?Ramp.DUSTY:Ramp.RUST,1,gone).crystal(chip,turn(r,up,t*.4+j),.21,.09);
+                }
+                p.ink(Ramp.SPARK,1,gone).sparks(at,UP,1.5,9,size*1.9,t,9,.045,seed);
+            }
+            case FAROL -> {
+                p.ink(Ramp.GOLD,.9,gone);
+                rose(p,at,r,up,size*out(k*3),t*.06);
+                for (int j=0;j<4;j++) p.board(Cell.TWINKLE,0,at.add(turn(r,up,j*1.57).scale(size)),.17,t*.1);
+            }
+            case SEDA -> {
+                for (int j : new int[]{-1,1}) {
+                    p.ink(j==1?Ramp.MOON:Ramp.BLOOD,1,gone);
+                    Vec3 diagonal = turn(r,up,j*.63).scale(size*1.28);
+                    p.scratch(at.subtract(diagonal),at.add(diagonal),up.scale(.082*(1-k)),true);
+                    p.sparks(at,diagonal,.32,5,size*1.85,t,9,.042,seed+j);
+                }
+            }
+            case NEVE -> {
+                p.ink(Ramp.INK,1,gone).sparks(at,UP,2.9,14,size*1.4,t,8,.062,seed);
+                Vec3 v = turn(r,up,seed%2==0?.29:-.52).scale(size*1.67);
+                p.ink(Ramp.PEARL,1,gone).scratch(at.subtract(v),at.add(v),up.scale(.044),true);
+            }
+            case VIELA -> {
+                p.ink(Ramp.SOOT,.47,gone).smoke(at,size*.42,.61,4,.36,k,seed);
+                p.ink(Ramp.BLAST,.95,gone).sparks(at,d.scale(-1).add(0,.35,0),1.48,17,size*1.64,t,8,.05,seed);
+            }
+            default -> {}
+        }
+    }
+
     private static void rose(Pen p, Vec3 center, Vec3 r, Vec3 u, double radius, double angle) {
         p.ring(center,r,u,radius,.04);
         for (int i=0;i<8;i++) {

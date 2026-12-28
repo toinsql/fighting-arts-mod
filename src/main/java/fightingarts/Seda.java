@@ -20,7 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** Tesoura de Seda: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
+/** Órbita Gêmea: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
 public final class Seda {
     // ---------------------------------------------------------------- a arma
     public static boolean weapon(ItemStack stack) { return FloodbornGear.matches(stack, "_katana"); }
@@ -107,8 +107,9 @@ public final class Seda {
     /** Acoes que nao sao teclas. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
     /** Perfil • os numeros de cada tecla. A posicao 0 nao existe. */
-    private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
-            new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
+    private static final Move[] MOVES = {null,
+            new Move(26, 155), new Move(25, 180), new Move(30, 215), new Move(15, 74),
+            new Move(60, 425), new Move(48, 445), new Move(125, 1740)};
 
     static final SchoolScore SCORE = new SchoolScore("seda");
     static final int[] RECOVERY = {0,SCORE.beats(BASIC,1,false).getFirst().length(),

@@ -1,19 +1,43 @@
-# Rua Estreita · Cidade de Cal
+# 06 · Pavio Curto
 
-Uma espada vanilla sozinha. Outros encaixes continuam disponíveis para montar o Santoryu. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:viela_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — tijolo.
+**Espada · cutlass** · `simplyswords:diamond_cutlass`
 
-Lute a menos de um bloco da parede para obter apoio. Desperto, o chão oferece um apoio extra a cada 2 s. Puxe a luta para campo aberto.
+O gume risca pólvora. Um pavio aceso no lugar do acerto muda o centro da próxima explosão.
 
-| Tecla | Técnica | Energia | Recarga (s) | Como usar |
-|---|---|---:|---:|---|
-| 1 | Beco | 25 | 7,5 | Estoque a curta distância. Com apoio, acerte de novo no retorno. Desperto, o retorno fica mais forte. |
-| 2 | Tranca | 30 | 10 | Acerte a cotovelada junto à parede para empurrar de lado e atordoar. Desperto, o chão também pode fornecer apoio. |
-| 3 | Raspão | 35 | 12 | Raspe a lâmina rente ao chão. Desperto, as fagulhas estendem o alcance até 4,5 blocos. |
-| 4 | Janela | 15 | 4 | Pule até 7 blocos em campo aberto. Encoste em uma parede para chegar a 14 e ganhar altura. |
-| 5 | Esquina | 45 | 20 | Ataque em L. O segundo trecho exige apoio. Use Shift para mudar a esquina. |
-| 6 | Portão | 45 | 24 | Intercepte de frente e responda com uma ombrada. |
-| 7 | Rua Sem Saída | 125 | 90 | Duas diagonais varrem um corredor de seis blocos em 1,3 e 1,7 s. Saia pelo fundo ou pela lateral. |
+**Despertar — Convés em Chamas**
 
-**Combos** · 2 → 1 na parede • 3 → 4 • desperto 6 → 5 → 3
+Clique 1 em 3 · 0,80× | Clique 2 em 3 · 0,95× | Clique 3 em 4 · 1,40×
 
-[Instalação, controles e bancada](SEIS-ESCOLAS.md)
+**1 · Riscar** — Corte e deposite pólvora. Desperto, a faísca já detona a carga.
+
+*5 · 1,95× → 5 + 12 · 2,60× · 22 energia · 6.9 s*
+
+**2 · Ferro Frio** — A ponta reduz o passo por pouco mais de um segundo. Desperto, o punho volta num corte.
+
+*8 · 2,30× → 7 + 14 · 3,00× · 26 energia · 8.6 s*
+
+**3 · Detonar** — Detone a carga visível a menos de nove blocos ou exploda à frente e recue. Desperto, alcance maior em área.
+
+*10 · 2,60× → 9 · 3,40× · 35 energia · 11.25 s*
+
+**4 · Salto de Paiol** — Use a parede para dobrar o alcance do salto. Mergulhe para dispersar a roda.
+
+*mergulho · 15 energia · 4.2 s*
+
+**5 · Estopim Alto** — Lance a vítima e deixe o pavio estourar no alto.
+
+*9 + 20 · 4,50× · 55 energia · 20.75 s*
+
+**6 · Três Disparos** — Duas pontas rápidas e um disparo longo de sete blocos.
+
+*6 + 13 + 21 · 4,20× · 52 energia · 20.5 s*
+
+**7 · Bordada** — Três detonações avançam pelo convés. Fugir em linha reta mantém a vítima na sequência.
+
+*25 + 31 + 38 · 9,20× · 125 energia · 86 s*
+
+**Combo** — 2 → 1 → 3 para que a vítima não abandone a pólvora. Use o recuo para alinhar o 6.
+
+**Como enfrentar** — Abandone o pavio, que não segue a vítima. Uma parede bloqueia a detonação à distância.
+
+[Controles e outras escolas](SEIS-ESCOLAS.md)

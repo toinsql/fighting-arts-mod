@@ -81,6 +81,44 @@ final class SondaCheck {
         require(before - SantoryuSkills.energy(p) == move(key).energy(), "custo da tecla " + key + ": " + (before - SantoryuSkills.energy(p)));
     }
 
+    private static void equipment(ServerPlayer p) {
+        var kit = StyleWeapons.of(p);
+        for (String id : new String[]{"arsenal:iron_spear","simplyswords:diamond_spear","arsenal:diamond_broadsword",
+                "simplyswords:iron_katana","simplyswords:diamond_cutlass","arsenal:iron_longsword"}) {
+            var item = FloodbornGear.sample(id);
+            require(!item.isEmpty() && new StyleWeaponSlot(p,0).mayPlace(item),"rejeitou " + id);
+            kit.setItem(0,item);
+            require(StyleService.hasKit(p),"sem kit para " + id);
+            kit.clearContent();
+        }
+        require(!Sonda.weapon(FloodbornGear.sample("simplymore:diamond_great_spear")),"lança pesada");
+        require(!Neve.weapon(FloodbornGear.sample("simplymore:diamond_great_katana")),"katana pesada");
+        kit.setItem(0,Neve.sample());
+        require(StyleService.equippedStyle(p)==StyleId.NEVE && kit.visibleSlots()>=2,"Itoryu");
+        kit.setItem(1,Seda.sample());
+        require(StyleService.equippedStyle(p)==StyleId.SEDA,"Nitoryu");
+        kit.clearContent();
+        for (int i=0;i<3;i++) kit.setItem(i,new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        require(StyleService.equippedStyle(p)==StyleId.SANTORYU && StyleService.hasKit(p),"Santoryu");
+        kit.clearContent();
+        var inv = p.getInventory();
+        try {
+            var back = Class.forName("com.moonfazer.arsenal.backslot.BackSlot");
+            var player = net.minecraft.world.entity.player.Player.class;
+            var get = back.getMethod("get",player);
+            int slot = inv.getFreeSlot();
+            back.getMethod("set",player,ItemStack.class).invoke(null,p,Sonda.sample());
+            require(Sonda.weapon((ItemStack)get.invoke(null,p)),"preparar migração");
+            FloodbornGear.recover(p);
+            require(((ItemStack)get.invoke(null,p)).isEmpty() && Sonda.weapon(inv.getItem(slot)),"migração");
+            inv.setItem(slot,ItemStack.EMPTY);
+            inv.setItem(inv.selected,Neve.sample());
+            back.getMethod("quickSwapSelected",ServerPlayer.class).invoke(null,p);
+            require(Neve.weapon(inv.getSelected()) && ((ItemStack)get.invoke(null,p)).isEmpty(),"atalho do Back Slot");
+            inv.setItem(inv.selected,ItemStack.EMPTY);
+        } catch (ReflectiveOperationException ex) { throw new AssertionError("FA-SONDA FAIL Back Slot",ex); }
+    }
+
     static void install() {
         script();
         FixtureCommands.prepareAfterClearingKit(p -> {
@@ -90,6 +128,7 @@ final class SondaCheck {
             for (var b : BlockPos.betweenClosed(396, 104, -306, 428, 122, -262))
                 p.level().setBlockAndUpdate(b, b.getY() == 104 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
             p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
+            equipment(p);
             require(Sonda.weapon(Sonda.sample()), "sample() precisa passar em weapon()");
             require(new StyleWeaponSlot(p, 0).mayPlace(Sonda.sample()), "a arma entra no primeiro encaixe");
             StyleWeapons.of(p).setItem(0, Sonda.sample());

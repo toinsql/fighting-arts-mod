@@ -44,13 +44,21 @@ public final class SedaSkills extends SchoolCombat {
     @Override SoundEvent accent() { return SoundEvents.PLAYER_ATTACK_SWEEP; }
 
     // A mão esquerda guarda a trajetória. Na sexta técnica o eco permanece no mundo.
-    private Vec3 echoFrom, echoTo;
+    private Vec3 echoFrom, echoTo, hinge;
     private UUID left;
     private long eclipse;
     @Override void prepare(ServerPlayer p,int age) {
         if (action == 2 && age == 8) propel(p,side(p).scale(.52).add(0,.12,0));
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
+        if (action == 2 && awake) {
+            if (beat.gesture() == 'R') hinge = a.lerp(b,.65);
+            else if (hinge != null && hinge.distanceToSqr(a) < 25) {
+                // Finish diagonally across the original lane after the sidestep.
+                Vec3 diagonal = hinge.subtract(a).normalize().scale(beat.reach());
+                b = clip(p,a,a.add(diagonal)).getLocation();
+            }
+        }
         if (action == 6 && beat.gesture() == 'A') {
             echoFrom = a;
             echoTo = b;

@@ -1,19 +1,43 @@
-# Neve na Bainha · Inverno de Um Segundo
+# 05 · Escrita do Vazio
 
-Uma katana de Simply Swords renomeada para “Neve” na bigorna. Sem o nome, ela continua disponível para a Esgrima. Também há equipamento próprio na aba Combate. Use `/give @s fightingarts:neve_arma` e equipe no primeiro encaixe. Ingrediente da receita da escola — bola de neve.
+**Itoryu · uma katana** · `simplyswords:diamond_katana`
 
-Espere o som de encaixe. A janela perfeita dura 4 ticks, cerca de 0,2 s. No despertar, a oportunidade fica guardada por até 2,2 s. Atrase o ataque até a bainha fechar. Pressão contínua impede preparar o clique.
+Caligrafia sem elemento. Um risco de tinta escura, uma marca vermelha e lascas de papel que denunciam a direção do corte.
 
-| Tecla | Técnica | Energia | Recarga (s) | Como usar |
-|---|---|---:|---:|---|
-| 1 | Primeira Neve | 25 | 7,5 | Saque em linha. No clique perfeito, alcance de 5,4 blocos e bônus de 25%. Desperto, a lâmina também corta na volta. |
-| 2 | Papel Dobrado | 30 | 10 | Finja o saque e recue sem causar dano. Desperto, deixe papel no ar e guarde uma oportunidade de saque. |
-| 3 | Vão da Porta | 35 | 12 | Intercepte com a bainha. O clique perfeito dobra a janela de guarda e, desperto, dá um passo diagonal na resposta. |
-| 4 | Passo de Meia | 15 | 4 | Pulo rasante de até 10 blocos. Desperto, conserva uma oportunidade guardada. |
-| 5 | Folha Seca | 45 | 20 | Gere um ruído de corte na mira e prepare o saque perfeito. |
-| 6 | Sem Pegadas | 45 | 24 | Deslize rumo ao último saque recente e corte no final. Sem referência, avance na mira. |
-| 7 | A Última Folha | 125 | 90 | Escolha antes de ativar. Solto, corte largo e curto em 1,3 s. Com Shift e espaço livre, corte estreito de até 11 blocos em 1,7 s. |
+**Despertar — Último Ideograma**
 
-**Combos** · primeiro clique → aguarde o som → 1 • 3 → 2 • desperto 5 → 1
+Clique 1 em 3 · 0,90× | Clique 2 em 4 · 0,95× | Clique 3 em 5 · 1,40×
 
-[Instalação, controles e bancada](SEIS-ESCOLAS.md)
+**1 · Traço** — Saque rente ao quadril para assinar a vítima. Desperto, o traço se estende a cinco blocos.
+
+*7 · 2,20× → 6 · 2,90× · 24 energia · 7 s*
+
+**2 · Ponto** — Uma ponta fina assina a distância. Desperto, atinge a sete blocos.
+
+*11 · 2,40× → 10 · 3,20× · 29 energia · 10.25 s*
+
+**3 · Rasura** — Apare por sete ticks e risque de cima para baixo. O aparo estende a seis blocos e reforça o golpe. Desperto, a base é mais forte.
+
+*13 · 2,50× → 12 · 3,30× · 36 energia · 12.25 s*
+
+**4 · Linha Rasa** — Raspe o chão em um salto baixo. O mergulho desacelera quem ficar na linha.
+
+*mergulho · 15 energia · 3.9 s*
+
+**5 · Pincel Errante** — Faça o corte e avance na mesma direção, deixando a assinatura para trás.
+
+*14 · 4,30× · 52 energia · 21.25 s*
+
+**6 · Fecho** — Fique imóvel e recolha a lâmina por cinco blocos. Ler a marca interrompe a vítima.
+
+*18 · 4,00× · 44 energia · 19.75 s*
+
+**7 · Página em Branco** — Após 32 ticks, um único traço de doze blocos.
+
+*32 · 9,50× · 130 energia · 89 s*
+
+**Combo** — 2 → 3 se vierem para cima. Desperto, 5 → vire → 6. Cada leitura apaga a assinatura.
+
+**Como enfrentar** — Contorne a linha antes do saque. A marca dura quatro segundos e só existe em um alvo.
+
+[Controles e outras escolas](SEIS-ESCOLAS.md)

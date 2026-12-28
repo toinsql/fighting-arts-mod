@@ -24,7 +24,10 @@ public final class FloodbornGear {
     // The Arsenal attachment survives updates. Empty it only if the player has room.
     @SubscribeEvent
     public static void recover(PlayerEvent.PlayerLoggedInEvent event) {
-        Player p = event.getEntity();
+        recover(event.getEntity());
+    }
+
+    static void recover(Player p) {
         int slot = p.getInventory().getFreeSlot();
         if (slot < 0 || !net.neoforged.fml.ModList.get().isLoaded("arsenal")) return;
         try {

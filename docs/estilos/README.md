@@ -12,12 +12,12 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Jogar desarmado e alternar Chute e Soco | [Kung-Fu](KUNG-FU.md) |
 | Jogar com arco e aljava | [Arco da Mata Alta](HIGHWOOD.md) |
 | Jogar com uma espada longa e leve e sua bainha | [Esgrima](ESGRIMA.md) |
-| Jogar com o estilo Rua Estreita | [Rua Estreita](VIELA.md) |
-| Jogar com o estilo Neve na Bainha | [Neve na Bainha](NEVE.md) |
-| Jogar com o estilo Tesoura de Seda | [Tesoura de Seda](SEDA.md) |
-| Jogar com o estilo Guarda do Farol | [Guarda do Farol](FAROL.md) |
-| Jogar com o estilo Sino de Quilha | [Sino de Quilha](QUILHA.md) |
-| Jogar com o estilo Linha de Sonda | [Linha de Sonda](SONDA.md) |
+| Jogar com o estilo Pavio Curto | [Pavio Curto](VIELA.md) |
+| Jogar com o estilo Escrita do Vazio | [Escrita do Vazio](NEVE.md) |
+| Jogar com o estilo Órbita Gêmea | [Órbita Gêmea](SEDA.md) |
+| Jogar com o estilo Vitral do Meio-Dia | [Vitral do Meio-Dia](FAROL.md) |
+| Jogar com o estilo Falha de Basalto | [Falha de Basalto](QUILHA.md) |
+| Jogar com o estilo Arpão de Ressaca | [Arpão de Ressaca](SONDA.md) |
 | Adicionar uma habilidade | [Receitas de combate](COMBATE-E-MOVIMENTO.md) → [Ficha do Santoryu](SANTORYU.md) → [Modelo e exemplos](NOVO-ESTILO.md#modelo-preenchível) |
 | Exportar uma animação | [Animação e assets](ANIMACAO-E-ASSETS.md) → [Rig](../RIG.md) → [Testes visuais](TESTES-E-REGRESSOES.md) |
 | Evitar erros recorrentes | [Prevenção de erros](PREVENCAO-DE-ERROS.md) → [Matriz de testes](TESTES-E-REGRESSOES.md#matriz-de-reprodução) |

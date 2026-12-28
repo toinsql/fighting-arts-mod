@@ -20,7 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** Guarda do Farol: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
+/** Vitral do Meio-Dia: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
 public final class Farol {
     // ---------------------------------------------------------------- a arma
     public static boolean weapon(ItemStack stack) { return FloodbornGear.matches(stack, "_longsword"); }
@@ -107,8 +107,9 @@ public final class Farol {
     /** Acoes que nao sao teclas. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
     /** Perfil • os numeros de cada tecla. A posicao 0 nao existe. */
-    private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
-            new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
+    private static final Move[] MOVES = {null,
+            new Move(22, 145), new Move(32, 225), new Move(30, 220), new Move(15, 95),
+            new Move(50, 410), new Move(55, 520), new Move(120, 1660)};
 
     static final SchoolScore SCORE = new SchoolScore("farol");
     static final int[] RECOVERY = {0,SCORE.beats(BASIC,1,false).getFirst().length(),
