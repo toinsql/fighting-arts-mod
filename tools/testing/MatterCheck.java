@@ -111,6 +111,7 @@ final class MatterCheck {
     private static volatile boolean sawMarkedFrame, sawStraightFrame, sawCrossFlight, sawCrossImpact, sawCloudAngel;
     private static MatterNetwork.DomainItems actualDomainItems;
     private static boolean spinInProgress;
+    private static boolean spinRequested;
     private static boolean straightStarted, crossStarted, idleQueued, recallPrepared, angelReturned;
     private static Vec3 angelOrigin;
     private static volatile float cloudHeight = 192;
@@ -1377,17 +1378,24 @@ final class MatterCheck {
                     }
                     if (!sawCutEyes && ticks < next + 520) return;
                     require(sawCutEyes, "Corta-Tudo eyes captured during active play");
-                    require(awakeningVictim.getHealth() < 200, "Corta-Tudo catches the blades and sends a damaging wave");
-                    awakeningVictim.discard();
-                    command(player, "reset");
-                    hold(3);
-                    MatterSkills.input(player, 3, 0);
+                    // Exercise the same real key path as the first spin. Starting on
+                    // the server as well races the held-key packet on slower frames.
+                    if (!spinRequested) {
+                        require(awakeningVictim.getHealth() < 200, "Corta-Tudo catches the blades and sends a damaging wave");
+                        awakeningVictim.discard();
+                        command(player, "reset");
+                        hold(3);
+                        spinRequested = true;
+                        next = ticks + 1;
+                        return;
+                    }
+                    if (!MatterSkills.busy(player) && ticks < next + 25) return;
                     require(MatterSkills.busy(player), "Corta-Tudo starts the spin");
                     straightStarted = true;
                     next = ticks + 35;
                     return;
                 }
-                if ((!sawStraight || !sawStraightFrame) && MatterSkills.busy(player)) return;
+                if ((!sawStraight || !sawStraightFrame || !sawStraightPair) && MatterSkills.busy(player)) return;
                 require(sawStraight && sawStraightFrame && sawStraightPair, "one pulse emits two straight slashes in opposite directions");
                 hold(0);
                 if (MatterSkills.busy(player)) return;
