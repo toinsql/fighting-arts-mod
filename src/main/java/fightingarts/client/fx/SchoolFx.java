@@ -4,84 +4,163 @@ import fightingarts.StyleId;
 import net.minecraft.world.phys.Vec3;
 import static fightingarts.client.fx.Pen.*;
 
-/** The server supplies world-space contact points. Keep the hazard visible through the anticipation. */
+/** Contact paths are in world space. The cardinal directions below are only used for floor effects. */
 public final class SchoolFx {
+    private static final Vec3 X = new Vec3(1,0,0), Z = new Vec3(0,0,1);
     private SchoolFx() {}
 
     public static void paint(Pen p, StyleId school, int shape, Vec3 a, Vec3 b, boolean awake, double t, double life, long seed) {
-        double k = t/life, fade = ease((k-.66)*3), spin = t*.14;
+        double k = t/life, fade = ease((k-.52)*2.1), spin = t*.14;
         Ramp tint = switch (school) {
             case SONDA -> awake ? Ramp.WATER : Ramp.STORM;
-            case QUILHA -> awake ? Ramp.GOLD : Ramp.RUST;
+            case QUILHA -> awake ? Ramp.BLAST : Ramp.RUST;
             case FAROL -> awake ? Ramp.HOLY : Ramp.SPARK;
-            case SEDA -> shape == 6 ? Ramp.WHITE : awake ? Ramp.INK : Ramp.BLOOD;
-            case NEVE -> awake ? Ramp.ICE : Ramp.PEARL;
-            default -> awake ? Ramp.BLAST : Ramp.STEEL;
+            case SEDA -> awake ? Ramp.MOON : Ramp.BLOOD;
+            case NEVE -> awake ? Ramp.PEARL : Ramp.INK;
+            default -> awake ? Ramp.DRAGON : Ramp.BLAST;
         };
-        Vec3 x = new Vec3(1,0,0), z = new Vec3(0,0,1);
         p.ink(tint,1,fade).seed(seed);
-        if (shape == 9) {
-            p.ring(a.add(b.scale(.62)),side(b),UP,.8,.08);
-            p.ink(Ramp.WHITE,.85,fade).ring(a.add(b.scale(.62)),side(b),UP,.72,.025);
-            return;
-        }
-        if (shape == 10) {
-            // The silhouette behind the awakening differs for each school.
-            for (int i=0;i<12;i++) {
-                Vec3 foot = a.add(polar(i*Math.PI/6,4+out(k)*2,-1));
-                double h = (1.3+chance(seed,i)*4)*out(k*4);
-                p.ink(tint,.82,fade);
-                switch (school) {
-                    case SONDA -> p.water(q -> foot.add(polar(q*4+spin,.54,q*h)), q -> .23*(1-q), 12);
-                    case QUILHA -> {
-                        p.box(foot.add(0,h*.5,0),x.scale(.4),UP.scale(h*.5),z.scale(.4));
-                        p.spike(foot.add(0,h,0),foot.add(0,h+1,0),.65);
+        if (shape >= 100) {
+            int key = shape / 100 % 100;
+            char move = (char)(shape % 100);
+            double radius = (shape / 10000) / 100.;
+            double reach = a.distanceTo(b);
+            if (reach < .04) return;
+            Vec3 d = b.subtract(a).normalize(), r = side(d), u = d.cross(r).normalize();
+            double force = key == 7 ? 2.3 : key == 10 ? .68 : 1;
+            double w = .12*force;
+            if ("LRIAUDX".indexOf(move) >= 0) {
+                double slant = switch (move) {
+                    case 'D','U' -> 1.57;
+                    case 'X' -> .72;
+                    case 'L','A' -> .32;
+                    default -> -.14;
+                };
+                double dir = "LXD".indexOf(move) >= 0 ? -1 : 1;
+                for (int j=0;j<(move=='X'?2:1);j++) {
+                    Vec3 across = turn(r,UP,j==0 ? slant : -slant).scale(j==0 ? dir : -dir);
+                    p.ink(j==0?tint:Ramp.PEARL,.92,fade);
+                    double angle = Math.atan2(radius*1.65,reach);
+                    p.slash(a,d,across,reach,-angle,angle,.36,k*.8+.14);
+                    p.ink(Ramp.WHITE,.94,fade).slash(a,d,across,reach*.96,-angle,angle,.04,k*.82+.15);
+                }
+            }
+            p.ink(tint,1,fade);
+            switch (school) {
+                case SONDA -> {
+                    Vec3 tail = move == 'H' ? b : a, head = move == 'H' ? a : b;
+                    for (int i=0;i<2;i++) {
+                        double phase = spin*2+i*Math.PI;
+                        p.water(q -> tail.lerp(head,q).add(turn(r,u,phase+q*9).scale(w*2*Math.sin(q*Math.PI))),
+                                q -> w*(.3+q)*(1-k),18);
                     }
-                    case FAROL -> p.beam(a.add(0,3,0),foot.add(polar(spin,2,h*.45)),.23);
-                    case SEDA -> p.scratch(foot, a.add(polar(i*Math.PI/6+Math.PI,4,h)), UP.scale(.16),true);
-                    case NEVE -> {
-                        for (int j=0;j<5;j++) p.board(Cell.SNOW,j,foot.add(polar(j+spin,.9,h+j*.72-k*2)),.26,spin+j);
+                    p.ink(Ramp.FOAM,.92,fade).streak(tail,head,w*.48);
+                    for (int i=0;i<4;i++) p.ring(b.add(d.scale(-.36*i)),r,u,(.15+.14*i)*force*out(k*5),.03);
+                    if (key == 7) for (int i=0;i<8;i++) {
+                        double theta = i*Math.PI/4;
+                        p.water(q->b.add(polar(theta+q*2,radius*(1-q),q*5*out(k*4)-1)),q->.21*(1-q),12);
                     }
-                    default -> p.ring(foot.add(0,h*.12,0),x,z,1.1,.08);
+                }
+                case QUILHA -> {
+                    int count = key == 7 ? 16 : 6;
+                    for (int i=0;i<count;i++) {
+                        Vec3 base = (move == 'E' ? b.add(polar(i*Math.TAU/count,radius*out(k*3),0)) :
+                                a.lerp(b,(i+1.)/count).add(r.scale((i%2-.5)*radius))).add(0,-.96,0);
+                        Vec3 peak = base.add(d.scale(.22)).add(0,force*(.25+chance(seed,i))*Math.sin(k*Math.PI),0);
+                        p.ink(Ramp.SOOT,1,fade).spike(base,peak,.24*force);
+                        p.ink(tint,1,fade).bolt(base,peak,.045*force,seed+i,.07,0);
+                    }
+                    p.ink(Ramp.SPARK,.9,fade).bolt(a.add(0,-.85,0),b.add(0,-.85,0),w*.64,seed,.18,2);
+                    p.dust(b.add(0,-.95,0),radius,10,.33*force,k,seed);
+                }
+                case FAROL -> {
+                    if (move == 'T' || move == 'P') {
+                        p.beam(a,b,w*1.6);
+                        p.ink(Ramp.WHITE,.85,fade).beam(a,b,w*.44);
+                    }
+                    Vec3 hub = key == 5 ? a.lerp(b,out(k*2)) : b;
+                    rose(p,hub,r,u,Math.max(.35,radius)*out(k*5),spin*.4);
+                    p.ink(Ramp.SPARK,.9,fade).sparks(hub,UP,2.6,14,1.25*force,t,life,.05,seed);
+                }
+                case SEDA -> {
+                    for (int j : new int[]{-1,1}) {
+                        p.ink(j==1?Ramp.MOON:Ramp.BLOOD,.84,fade);
+                        Vec3 v = r.scale(j*.95).add(UP.scale(.45));
+                        p.slash(a.lerp(b,.52),d,v,reach*.48,radius,-1.44,1.44,.19,k*.72+.16,.04);
+                        p.sparks(b,v,.6,6,1.3*force,t,life,.045,seed+j);
+                    }
+                }
+                case NEVE -> {
+                    Vec3 v = move == 'D' ? UP : r.add(0,.15,0);
+                    p.ink(Ramp.INK,1,fade).scratch(a,b,v.scale(.21*force),true);
+                    p.ink(Ramp.WHITE,1,fade).streak(a,b,w*.34);
+                    for (int i=0;i<9*force;i++) {
+                        Vec3 leaf = a.lerp(b,chance(seed,i)).add(polar(i*2.4,1.35*k,k*(chance(seed,i+40)*3-1)));
+                        p.ink(i%4==0?Ramp.BLOOD:Ramp.PEARL,.92,fade);
+                        p.box(leaf,turn(r,UP,i+spin).scale(.09),turn(r,UP,i+spin+1.57).scale(.14),d.scale(.008));
+                    }
+                }
+                default -> {
+                    if (move != 'E') p.streak(a,b,w*.7);
+                    double size = move == 'E' ? radius : .58;
+                    p.ink(Ramp.SOOT,.66,fade).smoke(b,size*.57,size*.8,7,.5*size,k,seed);
+                    p.ink(Ramp.BLAST,1,fade).sparks(b,UP,2.9,24,size*1.35,t,life,w*.65,seed);
+                    p.ink(Ramp.SPARK,1,fade).ring(b,X,Z,size*out(k*3),.14*(1-k));
+                    p.board(Cell.TWINKLE,0,b,size*1.45*(1-k),spin);
                 }
             }
             return;
         }
-        if (shape == 3) {
-            Vec3 bell = a.add(0,.48+.06*Math.sin(spin),0);
-            for (int i=0;i<=7;i++) p.ring(bell.add(0,.48-i*.1,0),x,z,.13+.33*Math.sqrt(i/7.)+(i==7?.1:0),.052);
-            p.ink(Ramp.GOLD,1,fade).crystal(bell.add(.18*Math.sin(spin),-.47,0),UP,.28,.13);
-            p.ink(Ramp.JADE,.85,fade).ring(bell.add(0,-.27,0),x,z,.55,.04);
-            return;
-        }
-        if (shape == 4) {
-            Vec3 light = a.add(0,1.3,0);
-            p.shaft(a,light,.09);
-            p.ring(light,x,z,.45,.05);
-            p.beam(light,light.add(b.yRot((float)spin).scale(4)),.18);
-            p.ink(Ramp.WHITE,1,fade).board(Cell.TWINKLE,0,light,1,spin);
-            return;
-        }
-        if (shape == 2) {
-            if (school == StyleId.SONDA) {
-                for (int i=0;i<3;i++) {
-                    double w = spin+i*2.094;
-                    p.water(q -> a.add(polar(w+q*4,.5*(1-q),q*2*out(k)-.8)),q -> .1*(1-q),12);
-                }
-                p.ink(Ramp.RUST,1,fade).crystal(a.add(0,1-k,0),UP,.35,.14);
-            } else if (school == StyleId.NEVE) {
-                for (int i=0;i<9;i++) p.board(Cell.SNOW,i,a.add(polar(i+spin,.72,1.2-k*1.6)),.21,i+spin);
-            } else p.sparks(a,b,1,16,.42,t,life,.05,seed);
-            return;
-        }
-        if (a.distanceToSqr(b)<.001) return;
-        double width = shape == 7 ? .045 : shape == 8 ? .32 : shape == 1 ? .115 : .038;
-        p.beam(a,b,width);
         if (shape == 7) {
-            p.ring(b,x,z,.9-.5*k,.052);
-            for (int i=0;i<9;i++) p.board(Cell.TWINKLE,i,a.lerp(b,(i+k)/9),.16,.4);
+            p.ink(tint,.8,0).streak(a,b,.04);
+            p.ring(b.add(0,-.9,0),X,Z,1.5-k,.06);
+            for (int i=0;i<6;i++) p.board(Cell.TWINKLE,i,a.lerp(b,(i+k)/6),.18,spin);
+        } else if (shape == 9 || shape == 4) {
+            rose(p,a.add(b.scale(.75)),side(b),UP,.82,spin);
+        } else if (shape == 2 && school == StyleId.SONDA) {
+            p.streak(a,b,.034);
+            p.ring(b,side(b.subtract(a).normalize()),UP,.29,.038);
+        } else if (shape == 2) {
+            p.sparks(a,UP,.9,7,.58,t,life,.032,seed);
+            p.ink(Ramp.SPARK,1,fade).board(Cell.TWINKLE,0,a,.25,spin);
+        } else if (shape == 3) {
+            for (int i=0;i<5;i++) p.bolt(a.add(0,-.94,0),a.add(polar(1.26*i,1.36,-.94)),.055,42+i,.14,1);
+        } else if (shape == 5) {
+            p.streak(a,b,.032);
+            p.ink(Ramp.MOON,.85,fade).slash(b,side(flat(b.subtract(a))),UP,.73,spin,spin+4,.3,.34);
+        } else if (shape == 6) {
+            Vec3 r = side(b);
+            for (int i=0;i<4;i++) p.ink(Ramp.BLOOD,1,fade).streak(a.add(turn(r,UP,i*1.57).scale(.58)),
+                    a.add(turn(r,UP,(i+1)*1.57).scale(.58)),.055);
+        } else if (shape >= 10) {
+            boolean rising = shape == 11, large = shape <= 11;
+            double size = large ? rising ? 5-4*k : 1+4*out(k*3) : .5+2*out(k*3);
+            double h = large ? rising ? k*2 : 4*out(k*4) : 1.2*(1-k);
+            for (int i=0;i<12;i++) {
+                double angle = i*Math.PI/6;
+                Vec3 foot = a.add(polar(angle,size,-.95));
+                p.ink(tint,rising?.64:.95,fade);
+                switch (school) {
+                    case SONDA -> p.water(q -> foot.add(polar(q*5+spin,.44,q*h)),q->.15*(1-q),12);
+                    case QUILHA -> p.spike(foot,foot.add(polar(angle,.45,h*(.35+chance(seed,i)))),.38);
+                    case FAROL -> p.beam(a.add(0,h,0),foot,.068);
+                    case SEDA -> p.ink(i%2==0?Ramp.MOON:Ramp.BLOOD,.85,fade)
+                            .slash(foot,UP,turn(X,Z,angle+spin),h*.6,-2,2,.17,.18+.65*k);
+                    case NEVE -> p.box(foot.add(0,h*(.25+chance(seed,i)),0),turn(X,Z,spin+i).scale(.18),UP.scale(.38),turn(X,Z,spin+i+1.57).scale(.015));
+                    default -> p.sparks(foot,UP,1,9,h,t,life,.078,seed+i);
+                }
+            }
+            if (school == StyleId.FAROL) rose(p,a.add(0,h,0),X,Z,size*.8,spin);
         }
-        p.ink(Ramp.WHITE,.86,fade).streak(a,b,width*.38);
-        if (shape == 1 || shape == 8) p.ink(tint,1,fade).sparks(b, a.subtract(b).normalize(),.8,12,.45,t,life,.04,seed);
+    }
+
+    private static void rose(Pen p, Vec3 center, Vec3 r, Vec3 u, double radius, double angle) {
+        p.ring(center,r,u,radius,.04);
+        for (int i=0;i<8;i++) {
+            double t = i*Math.PI/4+angle;
+            p.scratch(center.add(turn(r,u,t).scale(radius*.57)),center.add(turn(r,u,t+.785).scale(radius)),
+                    turn(r,u,t+1.57).scale(.05),true);
+        }
     }
 }
+

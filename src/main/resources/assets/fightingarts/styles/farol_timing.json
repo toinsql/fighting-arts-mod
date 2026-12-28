@@ -23,40 +23,40 @@
   "sheath": 1.16
  },
  "hit1": {
-  "length": 0.75
+  "length": 0.5
  },
  "hit2": {
-  "length": 0.8
+  "length": 0.6
  },
  "hit3": {
-  "length": 1.05
+  "length": 0.9
  },
  "skill1": {
-  "length": 0.95
+  "length": 0.8
  },
  "skill1_awake": {
-  "length": 1.4
+  "length": 1.15
  },
  "skill2": {
-  "length": 1.25
+  "length": 1.05
  },
  "skill2_awake": {
-  "length": 1.25
+  "length": 1.0
  },
  "skill3": {
-  "length": 1.2
+  "length": 1.15
  },
  "skill3_awake": {
-  "length": 1.4
+  "length": 1.1
  },
  "skill5": {
-  "length": 2.1
+  "length": 1.95
  },
  "skill6": {
-  "length": 2.3
+  "length": 1.65
  },
  "skill7": {
-  "length": 2.3
+  "length": 2.25
  },
  "leap": {
   "length": 1.4

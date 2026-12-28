@@ -22,9 +22,9 @@
 
 # ---------------------------------------------------------------- escolhas do estilo
 BAINHA = False        # True so para espada: aparece uma bainha na cintura e a lamina entra nela. Igual a SHEATH em QuilhaModel.java.
-DUAS_MAOS = False     # True: na guarda e nos golpes as duas maos seguram a arma.
+DUAS_MAOS = True     # True: na guarda e nos golpes as duas maos seguram a arma.
 COSTAS = True        # True: sem bainha, a arma guardada fica nas costas. False: fica na cintura.
-SEGUNDA_MAO[0] = 7.0      # onde a esquerda segura: 7 = na frente da direita (lanca, martelo), -3 = atras (espada grande)
+SEGUNDA_MAO[0] = -2.4
 
 if not BAINHA:
     if COSTAS:
@@ -49,7 +49,7 @@ GUARD = P(root=((0, 0, 0), (0, -.5, 0)), body=((4, 28, 0), (0, 0, 0)), head=((-3
           r=(6.2, 14.9, -8.2), sword=(-.20, .40, -1), l=HIP, **legs(15, -19, 4, 14))
 if DUAS_MAOS:             # de lado, com o ombro esquerdo na frente: a esquerda guia a arma e a direita empurra do quadril
     GUARD = GUARD.but(body=((6, -24, 0), (0, 0, 0)), head=((-4, 22, 0), (0, 0, 0)), r=(6.2, 14.0, 1.0), sword=(-.52, .34, -1), junto=1, **legs(-19, 15, 4, -12))
-GUARD = GUARD.but(r=(8,20,-6), sword=(.16,.76,.78), l=(-7,14,-4))
+GUARD = GUARD.but(r=(4,19,-7), sword=(.26,.85,.5), junto=1)
 LOW = GUARD.but(root=((0, 0, 0), (0, -2.2, 1)), body=((16, 30, 0), (0, 0, 0)), head=((-12, -26, 0), (0, 0, 0)), r=(6.2, 12, -8.6),
                 right_leg=((38, 10, 4), (0, 0, -2)), left_leg=((-38, 10, -4), (0, 0, 2)))
 if DUAS_MAOS:
@@ -133,39 +133,6 @@ def after(p, down=.8, turn=3):
     return p.but(body=((x + 2, y + (turn if y > 0 else -turn), z), at), r=tuple(q))
 
 
-# ---------------------------------------------------------------- os tres golpes do clique. Acertam em 0.15, 0.15 e 0.25 (BLOW_AT 3, 3, 5)
-clip("hit1", 0.75, [(0, GUARD), (0.08, TO_RIGHT, "o"), (0.15, TO_LEFT, "i"), (0.28, after(TO_LEFT)), (0.75, GUARD)])
-clip("hit2", 0.8, [(0, GUARD), (0.08, TO_LEFT, "o"), (0.15, TO_RIGHT, "i"), (0.28, after(TO_RIGHT)), (0.8, GUARD)])
-clip("hit3", 1.05, [(0, GUARD), (0.18, ABOVE, "o"), (0.25, BELOW, "i"), (0.38, after(BELOW)), (1.05, GUARD)])
-
-# ---------------------------------------------------------------- skills
-# Referência: 1 a 3 tem versao desperta. 5, 6 e 7 so existem despertas. 4 e leap + dive + dive_land.
-# 1: um corte largo que solta a onda em 0.30. Desperta: tres cortes em 0.30, 0.50 e 0.70.
-clip("skill1", 0.95, [(0, GUARD), (0.23, PULLED, "o"), (0.3, MIDDLE, "i"), (0.43, after(MIDDLE)), (0.95, GUARD)])
-clip("skill1_awake", 1.4, [(0, GUARD), (0.23, PULLED, "o"), (0.3, MIDDLE, "i"), (0.43, after(MIDDLE)), (0.60, THRUST, "o"), (1.4, GUARD)])
-# 2: puxa, segura, e a ponta sai em 0.55.
-clip("skill2", 1.25, [(0, GUARD), (0.48, TO_RIGHT, "o"), (0.55, TO_LEFT, "i"), (0.68, after(TO_LEFT)), (1.25, GUARD)])
-clip("skill2_awake", 1.25, [(0, GUARD), (0.48, TO_RIGHT, "o"), (0.55, TO_LEFT, "i"), (0.68, after(TO_LEFT)), (0.85, MIDDLE, "o"), (1.25, GUARD)])
-# 3: ergue e bate no chao em 0.50.
-clip("skill3", 1.2, [(0, GUARD), (0.43, ABOVE, "o"), (0.5, BELOW, "i"), (0.63, after(BELOW)), (1.2, GUARD)])
-clip("skill3_awake", 1.4, [(0, GUARD), (0.43, ABOVE, "o"), (0.5, BELOW, "i"), (0.63, after(BELOW)), (0.80, MIDDLE, "o"), (1.4, GUARD)])
-# 4: impulso, giro no ar, queda aberta. O clique no ar vira o mergulho de ponta para baixo.
-TUCK = P(root=((0, 0, 0), (0, 0, 0)), body=((22, 0, 0), (0, 0, 0)), head=((14, 0, 0), (0, 0, 0)), r=("t", 7, 15, -8), sword=((.1, .2, -1), UP), l=("t", -7, 15, -8), right_leg=((78, 0, 3), (0, 3, -2)), left_leg=((60, 0, -3), (0, 2, -1)))
-SPREAD = P(root=((0, 0, 0), (0, 0, 0)), body=((-8, 14, 0), (0, 0, 0)), head=((4, -10, 0), (0, 0, 0)), r=("t", 13, 24, -3), sword=((.8, .4, -.5), UP), l=("t", -13, 25, 0), right_leg=((34, 0, 5), (0, 2, 0)), left_leg=((-26, 0, -5), (0, 0, 0)))
-spin = lambda a, b: (lambda t, s: s.__setitem__("root", (s["root"][0] + np.array([0, 360*ease((t-a)/(b-a), "s"), 0]), s["root"][1])))
-clip("leap", 1.4, [(0, LOW), (.10, SPREAD.but(r=("t", 8, 30, -4), sword=((.1, 1, -.2), (0, 0, 1)), l=("t", -8, 30, -4)), "o"), (.28, TUCK), (.62, TUCK), (.82, SPREAD, "o"), (1.4, SPREAD.but(body=((-4, 18, 0), (0, 0, 0))))], over=spin(.14, .78))
-DIVE = P(root=((-150, 0, 0), (0, 0, 0)), body=((0, 0, 0), (0, 0, 0)), head=((-28, 0, 0), (0, 0, 0)), r=("t", 1.4, 33, -3), sword=(0, -.95, -.32), l=("t", -1.4, 30.5, -3), stretch=5, right_leg=((-8, 0, 2), (0, 0, 0)), left_leg=((10, 0, -2), (0, 0, 0)))
-clip("dive", .6, [(0, SPREAD), (.14, DIVE, "s"), (.6, DIVE)])
-STUCK = LOW.but(r=(3, 9, -12), sword=(0, -1, -.3), l=(-1, 11, -11), body=((44, 10, 0), (0, 0, 0)), root=((0, 0, 0), (0, -4, 0)), junto=0, stretch=5)
-clip("dive_land", .7, [(0, STUCK), (.25, STUCK), (.7, GUARD)])
-# 5: quatro golpes em 0.40, 0.70, 1.00 e 1.40. O ultimo e o pesado: tem mais espera antes e depois.
-clip("skill5", 2.1, [(0, GUARD), (0.33, ABOVE, "o"), (0.4, RAISED, "i"), (0.53, after(RAISED)), (2.1, GUARD)])
-# 6: a arma erguida pulsa em 0.60, 1.10 e 1.60.
-PULSE = RAISED.but(r=tuple(np.array(RAISED["r"], float) + (0, 2.2, 0)), body=((-18, 10, 2), (0, 0, 1)))
-clip("skill6", 2.3, [(0, GUARD), (0.53, ABOVE, "o"), (0.6, RAISED, "i"), (0.73, after(RAISED)), (2.3, GUARD)])
-# 7: junta forca ate 1.18 e estoura em 1.30.
-clip("skill7", 2.3, [(0, GUARD), (.55, RAISED, "s"), (1.23, ABOVE, "o"), (1.3, BELOW, "i"), (1.43, after(BELOW)), (1.7, BELOW, "o"), (2.3, GUARD)])
-
 # ---------------------------------------------------------------- guardar e sacar
 if BAINHA:
     # A bainha vem ao encontro da lamina, a ponta acha a boca e a mao empurra. k: 0 = ponta na boca, 1 = fechada.
@@ -197,14 +164,6 @@ clip("enter_mode_common", 2.6, [(0, STAND), (.35, BOWED, "s"), (.70, BOWED.but(h
                                 (1.95, LEFT, "s"), (2.03, MIDDLE, "i"), (2.10, TO_RIGHT, "o"), (2.28, after(TO_RIGHT)), (2.6, GUARD)])
 # Do simples para o comum: a arma ja esta na mao.
 clip("enter_mode_common2", 1.5, [(0, GUARD), (.30, RAISED, "s"), (.52, after(RAISED, -.8)), (.60, BELOW, "i"), (.85, after(BELOW)), (1.2, RAISED, "s"), (1.5, GUARD, "o")])
-# Referência: o despertar. Encolhe, treme, ergue e bate no chao em 3.0 (impact em TIMING).
-SHRUNK = GUARD.but(body=((34, 0, 0), (0, 0, 0)), head=((30, 0, 0), (0, 0, 0)), r=(6, 9.5, -9), sword=((-.10, -1, -.35), (0, 0, -1)), l=(-5, 11, -9), junto=0, root=((0, 0, 0), (0, -3.4, 1)), stretch=5, right_leg=((40, 0, 4), (0, 0, -2)), left_leg=((-36, 0, -4), (0, 0, 2)))
-JOLT = SHRUNK.but(body=((-24, 0, 0), (0, 0, 0)), head=((-30, 0, 0), (0, 0, 0)), r=(14, 18, 4), l=(-14, 18, 4), sword=((.7, .3, -.4), UP), root=((4, 0, 0), (0, .6, 0)), **legs(4, -14, 5))
-JOLT = ABOVE
-ASCEND = BELOW
-clip("enter_mode_full", 4.4, [(0, GUARD), (.45, SHRUNK, "s"), (.90, SHRUNK.but(body=((37, 3, 2), (0, 0, 0)))), (1.35, SHRUNK.but(body=((35, -3, -2), (0, 0, 0)))), (1.75, SHRUNK.but(body=((38, 0, 0), (0, 0, 0)))), (1.86, JOLT, "o"), (2.10, after(JOLT)),
-                              (2.55, RAISED.but(root=((0, 0, 0), (0, .4, 0))), "s"), (2.80, ABOVE, "s"), (3.0, ASCEND, "i"),
-                              (3.50, after(ASCEND)), (4.0, RAISED, "s"), (4.4, GUARD, "o")])
 clip("exit_mode_simple", 1.1, [(0, GUARD), (.20, TURN, "s"), (.38, guardar(0), "s"), (.68, guardar(1), "s"), (.84, guardar(1)), (1.1, STAND)])
 clip("exit_mode", 1.6, [(0, GUARD), (.22, LEFT, "s"), (.28, MIDDLE, "i"), (.34, TO_RIGHT, "o"), (.52, after(TO_RIGHT)), (.70, TURN, "s"), (.86, guardar(0), "s"), (1.14, guardar(1), "i"), (1.32, guardar(1)), (1.6, STAND)])
 
@@ -220,9 +179,6 @@ if BAINHA:
     TIMING["enter_mode_common"].update(hand=[.90, 1.60], slide=[-1, 1.44])
     TIMING["exit_mode_simple"].update(hand=[.14, .98], see=[.12, 1.1], slide=[.38, -1])
     TIMING["exit_mode"].update(hand=[.60, 1.50], see=[.58, 1.6], slide=[.86, -1])
-for _nome in sorted(UPPER) + ["leap", "dive", "dive_land"]:
-    TIMING.setdefault(_nome, dict(length=SAMPLES[_nome][0]))
-
 # ---------------------------------------------------------------- primeira pessoa: um clipe fp_ para cada um dos de cima, com os MESMOS segundos
 # F(mao direita, ponta, mao esquerda): x para a direita, y para cima, z para LONGE do olho. A tela vai mais ou menos de x -12 a 12 e y -9 a 9 em z 12.
 def F(r, sword, l=(-13, -13, 7), sheath=None, junto=0, **k):
@@ -274,23 +230,6 @@ def slip(p, y=-.5):
     return p.but(r=tuple(np.array(p["r"], float) + (0, y, .3)))
 
 
-fp("hit1", 0.75, [(0, FI), (0.08, VTR, "o"), (0.15, VTL, "i"), (0.28, slip(VTL)), (0.75, FI)])
-fp("hit2", 0.8, [(0, FI), (0.08, VTL, "o"), (0.15, VTR, "i"), (0.28, slip(VTR)), (0.8, FI)])
-fp("hit3", 1.05, [(0, FI), (0.18, VA, "o"), (0.25, VB, "i"), (0.38, slip(VB)), (1.05, FI)])
-fp("skill1", 0.95, [(0, FI), (0.23, VP, "o"), (0.3, VM, "i"), (0.43, slip(VM)), (0.95, FI)])
-fp("skill1_awake", 1.4, [(0, FI), (0.23, VP, "o"), (0.3, VM, "i"), (0.43, slip(VM)), (0.60, VT, "o"), (1.4, FI)])
-fp("skill2", 1.25, [(0, FI), (0.48, VTR, "o"), (0.55, VTL, "i"), (0.68, slip(VTL)), (1.25, FI)])
-fp("skill2_awake", 1.25, [(0, FI), (0.48, VTR, "o"), (0.55, VTL, "i"), (0.68, slip(VTL)), (0.85, VM, "o"), (1.25, FI)])
-fp("skill3", 1.2, [(0, FI), (0.43, VA, "o"), (0.5, VB, "i"), (0.63, slip(VB)), (1.2, FI)])
-fp("skill3_awake", 1.4, [(0, FI), (0.43, VA, "o"), (0.5, VB, "i"), (0.63, slip(VB)), (0.80, VM, "o"), (1.4, FI)])
-fp("leap", 1.4, [(0, F((10.5, -12, 10), (-.2, .7, .7))), (.10, F((10, -4, 10.5), (-.12, 1, .3), (-9, -4, 10.5), edge=(0, 0, -1)), "o"), (.28, F((10.4, -11, 11), (-.3, .85, .6), (-9, -11, 11))), (.62, F((10.4, -11, 11), (-.3, .85, .6), (-9, -11, 11))), (.82, FA, "o"), (1.4, FA)])
-VD = F((3.5, -6.5, 13), (-.05, -.55, 1), (-.5, -7.6, 12.5))
-fp("dive", .6, [(0, FA), (.14, VD, "s"), (.6, VD)])
-VS = F((4, -10.5, 13), (-.05, -.8, 1), (0, -11.4, 12.5))
-fp("dive_land", .7, [(0, VS), (.25, VS), (.7, FI)])
-fp("skill5", 2.1, [(0, FI), (0.33, VA, "o"), (0.4, VU, "i"), (0.53, slip(VU)), (2.1, FI)])
-fp("skill6", 2.3, [(0, FI), (0.53, VA, "o"), (0.6, VU, "i"), (0.73, slip(VU)), (2.3, FI)])
-fp("skill7", 2.3, [(0, FI), (.55, VU, "s"), (1.23, VA, "o"), (1.3, VB, "i"), (1.43, slip(VB)), (1.7, VB, "o"), (2.3, FI)])
 if BAINHA:
     FAX = unit((-.93, -.20, .02))
 
@@ -313,3 +252,6 @@ else:
 fp("enter_mode_simple", .9, [(0, fn(1, 12)), (.28, fn(1), "o"), (.34, fn(1)), (.44, fn(0), "o"), (.54, VTR, "o"), (.66, slip(VTR)), (.9, FI)])
 fp("exit_mode_simple", 1.1, [(0, FI), (.20, FT), (.38, fn(0)), (.68, fn(1), "s"), (.84, fn(1)), (1.1, fn(1, 12))])
 fp("exit_mode", 1.6, [(0, FI), (.22, VL, "s"), (.28, VM, "i"), (.34, VTR, "o"), (.52, slip(VTR)), (.70, FT, "s"), (.86, fn(0), "s"), (1.14, fn(1), "i"), (1.32, fn(1)), (1.6, fn(1, 12))])
+
+school = "quilha"
+exec(Path(__file__).with_name("school_motion.py").read_text(encoding="utf8"))

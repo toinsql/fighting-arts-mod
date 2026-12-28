@@ -40,104 +40,29 @@ public final class SedaSkills extends SchoolCombat {
         fx(p, Effect.SIGN, duration, shape, a, b);
     }
 
-    /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.SEDA_1 a SEDA_3. */
-    private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
-        if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
-        if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.SEDA_1 : combo == 2 ? BasicArea.Blow.SEDA_2 : BasicArea.Blow.SEDA_3;
-        for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
-            done.add(e.getUUID());
-            if (hit(p, e, power * BLOW_POWER[combo], "basic")) contact(p,e,power);
-        }
+    @Override SchoolScore score() { return SCORE; }
+    @Override SoundEvent accent() { return SoundEvents.PLAYER_ATTACK_SWEEP; }
+
+    // A mão esquerda guarda a trajetória. Na sexta técnica o eco permanece no mundo.
+    private Vec3 echoFrom, echoTo;
+    private UUID left;
+    private long eclipse;
+    @Override void prepare(ServerPlayer p,int age) {
+        if (action == 2 && age == 8) propel(p,side(p).scale(.52).add(0,.12,0));
     }
-
-    private Vec3 thread, tip;
-    private long until;
-    private boolean left;
-
-    private void weave(ServerPlayer p, Vec3 center, boolean off, double size) {
-        Vec3 axis = forward(p).yRot(1.5708f).add(0,off ? -.95 : .95,0).normalize();
-        thread = clip(p,center,center.add(axis.scale(-size))).getLocation();
-        tip = clip(p,center,center.add(axis.scale(size))).getLocation();
-        left = off;
-        until = p.level().getGameTime()+40;
-        sign(p,off ? 6 : 5,40,thread,tip);
-    }
-
-    private boolean close(ServerPlayer p,Vec3 at,boolean off) {
-        if (thread == null || left == off || p.level().getGameTime() > until) return false;
-        Vec3 span = tip.subtract(thread), delta = at.subtract(thread);
-        Vec3 near = thread.add(span.scale(Math.clamp(delta.dot(span)/Math.max(.01,span.lengthSqr()),0,1)));
-        Vec3 axis = forward(p).yRot(1.5708f).add(0,off ? -.95 : .95,0).normalize();
-        if (near.distanceTo(at) > 1.35 || Math.abs(axis.dot(span.normalize())) > .71) return false;
-        thread = null;
-        sign(p,8,10,near.subtract(axis),near.add(axis));
-        sound(p,near,SoundEvents.SHEEP_SHEAR,1.3f,1.6f);
-        return true;
-    }
-
-    @Override void contact(ServerPlayer p,LivingEntity e,double power) {
-        Vec3 c = Bodies.box(e).getCenter();
-        if (combo == 1) weave(p,c,false,1.8);
-        if (combo == 2 && close(p,c,true)) stun(p,e,8,true);
-        if (combo == 3) shove(e,forward(p).scale(.45));
-    }
-
-    @Override void counter(ServerPlayer p,LivingEntity e) {
-        shove(e,side(p).scale(.65));
-        sound(p,p.position(),SoundEvents.SHEEP_SHEAR,1.1f,.8f);
-    }
-
-    @Override void technique(ServerPlayer p,int age,double power) {
-        Vec3 a = chest(p), d = forward(p);
-        int i = awake ? 1 : 0;
-        switch (action) {
-            case WAVE, THRUST -> {
-                boolean off = action == THRUST;
-                if (age != (off ? 11 : 6)) return;
-                Vec3 c = point(p,2.4).add(0,awake && p.isShiftKeyDown() ? -.5 : 0,0);
-                boolean crossed = close(p,c,off);
-                double damage = (off ? THRUST_POWER : WAVE_POWER)[i];
-                for (var e : cut(p,a,point(p,3.7),.92,power*(damage+(crossed ? 1.2 : 0))))
-                    if (crossed) stun(p,e,9,true);
-                if (!crossed && (!off || awake)) weave(p,c,off,2);
-                if (awake && crossed) propel(p,side(p).scale(.67).add(0,.12,0));
-            }
-            case BLAST -> {
-                if (age == 0) {
-                    brace(p,awake && thread != null && start < until ? 18 : 9);
-                    thread = null;
-                }
-                if (age == 10) cut(p,a,point(p,3),1.4,power*BLAST_POWER[i]);
-            }
-            case FLURRY -> {
-                if (age != 8) return;
-                weave(p,point(p,2.5),true,3.4);
-                cut(p,thread,tip,.88,power*3.8);
-            }
-            case CHANT -> {
-                if (age != 12) return;
-                Vec3 b = thread != null && start < until ? thread.lerp(tip,.5) : a.subtract(d.scale(3));
-                boolean stitch = close(p,b,!left);
-                cut(p,a,b,1,power*(stitch ? 4.6 : 2.2));
-                propel(p,side(p).scale(.6).add(0,.12,0));
-            }
-            case FINISH -> {
-                still(p);
-                if (age == 0) aim = d;
-                if (age == 0 || age == 26) {
-                    for (int n : new int[]{-1,1}) {
-                        Vec3 x = aim.yRot(1.5708f).scale(n*3);
-                        Vec3 b = a.subtract(x).add(0,-.8,0), c = a.add(aim.scale(7)).add(x).add(0,1.3,0);
-                        if (age == 0) sign(p,7,26,b,c);
-                        else {
-                            done.clear();
-                            cut(p,b,c,.9,power*FINISH_POWER*.5);
-                        }
-                    }
-                }
-            }
+    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
+        if (action == 6 && beat.gesture() == 'A') {
+            echoFrom = a;
+            echoTo = b;
+            sign(p,5,14,a,b);
+        } else if (action == 6) { a = echoTo; b = echoFrom; }
+        for (var e : strikeZone(p,a,b,damage)) {
+            if (beat.gesture() == 'A') { left = e.getUUID(); eclipse = start + 52; }
+            if (beat.gesture() == 'X' && e.getUUID().equals(left) && eclipse > start) {
+                stun(p,e,11,false);
+                sign(p,5,11,a,Bodies.box(e).getCenter());
+                left = null;
+            } else if (action == 5 || action == 7) gather(e,a.lerp(b,.65));
         }
     }
 
@@ -147,12 +72,12 @@ public final class SedaSkills extends SchoolCombat {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
-                k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
+                k.sign(p,11,IMPACT - 8,chest(p),forward(p));
                 sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
             }
             if (age == IMPACT) {
                 k.sign(p, 10, 40, chest(p), forward(p));
-                k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
+                sound(p,p.position(),k.accent(),1.3f,.58f);
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
@@ -245,13 +170,13 @@ public final class SedaSkills extends SchoolCombat {
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = TICKS[key][k.awake ? 1 : 0];
+        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
         if (leap != null) {
             if (p.isFallFlying()) p.stopFallFlying();
             p.setOnGround(false);
             propel(p, leap.velocity());
             p.fallDistance = 0;
-            k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
+            k.sign(p,12,17,chest(p),leap.velocity());
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
         }
         sync(p);
@@ -315,22 +240,8 @@ public final class SedaSkills extends SchoolCombat {
         int age = (int) (now - start);
         if (age >= limit) { end(p); return; }
         double power = power(p);
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
-            case BASIC -> blow(p, age, power);
-            case WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p, age, power);
+            case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
             case LEAP -> {
                 p.fallDistance = 0;
                 if (age > 2 && p.onGround()) {
@@ -341,7 +252,7 @@ public final class SedaSkills extends SchoolCombat {
             case DIVE -> {
                 p.fallDistance = 0;
                 if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
+                if (age >= 2) propel(p, aim.scale(0.58).add(0, -1.45, 0));
                 else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
             }
             default -> {}
@@ -349,10 +260,10 @@ public final class SedaSkills extends SchoolCombat {
     }
 
     private void crash(ServerPlayer p, double power) {
-        fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
+        sign(p,13,16,chest(p),forward(p));
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+        for (var e : around(p, p.position(), 2.8)) if (hit(p, e, power * DIVE_POWER, "dive")) {
+            shove(e,side(p).scale(.4));
             stun(p, e, 14, true);
         }
         action = DIVE_LAND;

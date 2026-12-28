@@ -40,111 +40,36 @@ public final class SondaSkills extends SchoolCombat {
         fx(p, Effect.SIGN, duration, shape, a, b);
     }
 
-    /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.SONDA_1 a SONDA_3. */
-    private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
-        if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
-        if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.SONDA_1 : combo == 2 ? BasicArea.Blow.SONDA_2 : BasicArea.Blow.SONDA_3;
-        for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
-            done.add(e.getUUID());
-            if (hit(p, e, power * BLOW_POWER[combo], "basic")) contact(p,e,power);
+    @Override SchoolScore score() { return SCORE; }
+    @Override SoundEvent accent() { return SoundEvents.TRIDENT_RETURN; }
+
+    // Arpão. A ponta fisga, o cabo recolhe e o jogador decide quando soltar.
+    private UUID hook;
+    private long expiry;
+    @Override void prepare(ServerPlayer p,int age) {
+        if (action == 5 && age > 7 && age < 19 && hook != null) {
+            var mob = p.serverLevel().getEntity(hook);
+            if (mob instanceof LivingEntity e && valid(p,e) && Bodies.sees(p,e) && e.distanceTo(p) < 12) {
+                sign(p,2,3,chest(p),Bodies.box(e).getCenter());
+                if (e.distanceTo(p) > 2.7) gather(e,point(p,2.2));
+            }
         }
     }
 
-    private UUID buoy;
-    private long expires, trapUntil;
-    private Vec3 trap, end;
-    private boolean riposte;
-
-    private void mark(ServerPlayer p, LivingEntity e) {
-        buoy = e.getUUID();
-        expires = p.level().getGameTime() + 60;
-        sign(p,2,18,Bodies.box(e).getCenter(),forward(p));
-        sound(p,e.position(),SoundEvents.TRIDENT_RETURN,.8f,.65f);
-    }
-
-    @Override void contact(ServerPlayer p, LivingEntity e, double power) {
-        if (Bodies.feet(e).distanceTo(p.position()) >= 3.5) mark(p,e);
-        if (combo == 3) shove(e,forward(p).scale(.38));
-    }
-
-    @Override void counter(ServerPlayer p, LivingEntity e) {
-        shove(e,side(p).scale(.75).add(0,.2,0));
-        riposte = true;
-    }
-
-    @Override void passive(ServerPlayer p,long now) {
-        if (trap == null || now > trapUntil || chest(p).distanceToSqr(trap) > 400) return;
-        for (var e : line(p,trap,end,.6)) {
-            if (!Bodies.sees(p,e)) continue;
-            if (hit(p,e,power(p)*3.8,"5")) {
-                shove(e,new Vec3(0,.78,0));
-                sign(p,2,12,Bodies.box(e).getCenter(),forward(p));
-            }
-            trap = null;
-            break;
+    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
+        for (var e : strikeZone(p,a,b,damage)) {
+            boolean hooked = e.getUUID().equals(hook) && start < expiry;
+            if (action == 1 || action == 5 && beat.gesture() == 'T' || action == 10 && e.distanceTo(p) > 3) {
+                hook = e.getUUID();
+                expiry = start + 65;
+                sign(p,2,14,a,Bodies.box(e).getCenter());
+                if (e.distanceTo(p) >= 4) stun(p,e,7,true);
+            } else if (action == 2 || action == 6) {
+                gather(e,point(p,1.6));
+                if (hooked) { stun(p,e,12,true); hook = null; }
+            } else if (action == 3 || action == 7) shove(e,new Vec3(0,action == 7 ? -1 : .52,0));
         }
-    }
-
-    @Override void technique(ServerPlayer p,int age,double power) {
-        Vec3 a = chest(p), d = forward(p);
-        int i = awake ? 1 : 0;
-        if (age == 0) {
-            riposte = false;
-            if (action == BLAST || action == CHANT) brace(p,action == BLAST ? 10 : 18);
-            if (action == FINISH) {
-                aim = point(p,10);
-                sign(p,7,FINISH_AT,a.add(d.scale(2)),aim);
-            }
-        }
-        switch (action) {
-            case WAVE -> {
-                if (age != 6) return;
-                Vec3 tip = point(p,4.5);
-                fx(p,Effect.THRUST,12,0,a,tip);
-                for (var e : cut(p,a,tip,.48,power*WAVE_POWER[i])) {
-                    boolean perfect = Bodies.feet(e).distanceTo(p.position()) >= 3.5;
-                    if (awake && e.getUUID().equals(buoy) && expires >= start) {
-                        buoy = null;
-                        shove(e,d.scale(p.isShiftKeyDown() ? -.62 : .42).add(0,.73,0));
-                        sign(p,2,14,Bodies.box(e).getCenter(),d);
-                    } else if (perfect) { mark(p,e); stun(p,e,9,true); }
-                }
-            }
-            case THRUST -> {
-                if (age != THRUST_AT) return;
-                for (var e : cut(p,a,point(p,3),.72,power*THRUST_POWER[i])) shove(e,d.scale(.24));
-                propel(p,d.scale(awake && p.isShiftKeyDown() ? -.28 : -.82).add(0,.2,0));
-            }
-            case BLAST -> {
-                if (age == BLAST_AT || awake && age == BLAST_AT+7) {
-                    for (var e : cut(p,a,point(p,riposte ? 5 : 3.2),1,power*BLAST_POWER[i]*(riposte ? 1.25 : 1)))
-                        shove(e,d.scale(.45).add(0,.25,0));
-                }
-            }
-            case FLURRY -> {
-                if (age != 8) return;
-                Vec3 c = point(p,3);
-                trap = clip(p,c,c.add(side(p).scale(3))).getLocation();
-                end = clip(p,c,c.add(side(p).scale(-3))).getLocation();
-                trapUntil = start+68;
-                sign(p,7,60,trap,end);
-            }
-            case CHANT -> {
-                still(p);
-                if (age == 0) aim = d;
-                if (age == 16 && aim.dot(d) >= -.01) cut(p,a,point(p,5),.7,power*(riposte ? 4 : 2));
-            }
-            case FINISH -> {
-                still(p);
-                if (age == FINISH_AT) {
-                    Vec3 from = a.add(aim.subtract(a).normalize().scale(2.8));
-                    for (var e : cut(p,from,aim,1.25,power*FINISH_POWER)) shove(e,new Vec3(0,-1,0));
-                    sign(p,2,20,aim,d);
-                }
-            }
-        }
+        if (action == 3 && beat.gesture() == 'U') propel(p,forward(p).scale(-.52).add(0,.32,0));
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -153,12 +78,12 @@ public final class SondaSkills extends SchoolCombat {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
-                k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
+                k.sign(p,11,IMPACT - 8,chest(p),forward(p));
                 sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
             }
             if (age == IMPACT) {
                 k.sign(p, 10, 40, chest(p), forward(p));
-                k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
+                sound(p,p.position(),k.accent(),1.3f,.58f);
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
@@ -251,13 +176,13 @@ public final class SondaSkills extends SchoolCombat {
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = TICKS[key][k.awake ? 1 : 0];
+        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
         if (leap != null) {
             if (p.isFallFlying()) p.stopFallFlying();
             p.setOnGround(false);
             propel(p, leap.velocity());
             p.fallDistance = 0;
-            k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
+            k.sign(p,12,17,chest(p),leap.velocity());
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
         }
         sync(p);
@@ -321,22 +246,8 @@ public final class SondaSkills extends SchoolCombat {
         int age = (int) (now - start);
         if (age >= limit) { end(p); return; }
         double power = power(p);
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
-            case BASIC -> blow(p, age, power);
-            case WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p, age, power);
+            case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
             case LEAP -> {
                 p.fallDistance = 0;
                 if (age > 2 && p.onGround()) {
@@ -347,7 +258,7 @@ public final class SondaSkills extends SchoolCombat {
             case DIVE -> {
                 p.fallDistance = 0;
                 if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
+                if (age >= 2) propel(p, aim.scale(0.8).add(0, -1.35, 0));
                 else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
             }
             default -> {}
@@ -355,10 +266,10 @@ public final class SondaSkills extends SchoolCombat {
     }
 
     private void crash(ServerPlayer p, double power) {
-        fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
+        sign(p,13,16,chest(p),forward(p));
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+        for (var e : around(p, p.position(), 2.5)) if (hit(p, e, power * DIVE_POWER, "dive")) {
+            gather(e,point(p,1));
             stun(p, e, 14, true);
         }
         action = DIVE_LAND;

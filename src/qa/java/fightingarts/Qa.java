@@ -451,6 +451,9 @@ final class Qa {
         if (want("seda")) QaScenes.seda();
         if (want("farol")) QaScenes.farol();
         if (want("quilha")) QaScenes.quilha();
+        for (var id : new StyleId[]{StyleId.SONDA, StyleId.QUILHA, StyleId.FAROL, StyleId.SEDA, StyleId.NEVE, StyleId.VIELA}) {
+            if (want("take" + id.id())) QaScenes.review(id);
+        }
         if (want("escolas")) QaScenes.escolas();
         if (want("sonda")) QaScenes.sonda();
         if (want("sheaths")) QaScenes.sheaths();
@@ -506,7 +509,7 @@ final class Qa {
             return;
         }
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)) mc.setScreen(null);
         if (at < 0) {
             if (++wait < 40) return;
             script();

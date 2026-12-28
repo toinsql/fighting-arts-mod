@@ -40,97 +40,31 @@ public final class VielaSkills extends SchoolCombat {
         fx(p, Effect.SIGN, duration, shape, a, b);
     }
 
-    /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.VIELA_1 a VIELA_3. */
-    private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
-        if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
-        if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.VIELA_1 : combo == 2 ? BasicArea.Blow.VIELA_2 : BasicArea.Blow.VIELA_3;
-        for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
-            done.add(e.getUUID());
-            if (hit(p, e, power * BLOW_POWER[combo], "basic")) contact(p,e,power);
-        }
+    @Override SchoolScore score() { return SCORE; }
+    @Override SoundEvent accent() { return SoundEvents.FIREWORK_ROCKET_BLAST; }
+
+    // Pavio. O corte deixa pólvora onde o alvo estava. O jogador pode detonar de longe.
+    private Vec3 powder;
+    private long expiry;
+    @Override void passive(ServerPlayer p,long now) {
+        if (powder != null && now < expiry && now % 4 == 0) sign(p,2,6,powder,forward(p));
     }
-
-    private boolean spent, wall;
-    private long lastSupport;
-
-    private static boolean nearWall(ServerPlayer p) {
-        return !p.level().noCollision(p,p.getBoundingBox().inflate(.86,0,.86));
-    }
-
-    @Override void contact(ServerPlayer p,LivingEntity e,double power) {
-        if (nearWall(p)) {
-            landed = true;
-            sign(p,2,10,Bodies.box(e).getCenter(),forward(p));
-            stun(p,e,5,true);
+    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
+        if (beat.gesture() == 'E' && action != 7 && powder != null && start <= expiry
+                && powder.distanceTo(a) < 9 && clip(p,a,powder).getType() == HitResult.Type.MISS) {
+            b = powder;
+            powder = null;
         }
-        if (combo == 3) shove(e,side(p).scale(.48));
-    }
-
-    @Override void counter(ServerPlayer p,LivingEntity e) {
-        shove(e,forward(p).scale(.86).add(0,.2,0));
-        propel(p,forward(p).scale(.52));
-    }
-
-    @Override void technique(ServerPlayer p,int age,double power) {
-        Vec3 a = chest(p), d = forward(p);
-        int i = awake ? 1 : 0;
-        if (age == 0) {
-            if (start-lastSupport > 40) spent = false;
-            wall = nearWall(p);
-            if (!wall && awake && !spent && p.onGround() && (action == WAVE || action == THRUST || action == FLURRY)) {
-                spent = wall = true;
-                lastSupport = start;
+        for (var e : strikeZone(p,a,b,damage)) {
+            if (beat.gesture() == 'L' || beat.gesture() == 'U') {
+                powder = Bodies.box(e).getCenter();
+                expiry = start + 68;
+                sign(p,2,10,powder,forward(p));
             }
-            if (wall) sign(p,2,14,a,d);
+            if (beat.gesture() == 'E') shove(e,forward(p).scale(.32).add(0,.43,0));
+            if (action == 2) slow(e,22,0);
         }
-        switch (action) {
-            case WAVE -> {
-                if (age == 6) cut(p,a,point(p,2.95),.52,power*WAVE_POWER[i]);
-                if (age == 10 && wall) {
-                    done.clear();
-                    cut(p,point(p,2.95),a,.7,power*(awake ? 1.4 : .8));
-                }
-            }
-            case THRUST -> {
-                if (age != 11) return;
-                for (var e : cut(p,a,point(p,2.6),.85,power*THRUST_POWER[i])) {
-                    if (wall) { shove(e,side(p).scale(.44)); stun(p,e,12,true); }
-                }
-            }
-            case BLAST -> {
-                if (age != 10) return;
-                Vec3 b = point(p,awake ? 4.5 : 3);
-                cut(p,a.add(0,-.58,0),b.add(0,-.58,0),1,power*BLAST_POWER[i]);
-                if (awake) fx(p,Effect.BLAST,15,0,b.add(0,-1,0),new Vec3(1.8,0,0));
-            }
-            case FLURRY -> {
-                if (age == 8) {
-                    Vec3 corner = point(p,2.4);
-                    cut(p,a,corner,.86,power*3.7);
-                    if (wall) cut(p,corner,corner.add(side(p).scale(3)),.95,power*3.7);
-                }
-            }
-            case CHANT -> {
-                if (age == 0) brace(p,12);
-                if (age == 12) cut(p,a,point(p,3),1,power*3);
-            }
-            case FINISH -> {
-                still(p);
-                if (age == 0) aim = d;
-                for (int n : new int[]{-1,1}) {
-                    int tick = n == -1 ? 26 : 34;
-                    Vec3 x = aim.yRot(1.5708f).scale(n*1.3);
-                    Vec3 b = a.add(x), c = a.add(aim.scale(6)).subtract(x);
-                    if (age == 0) sign(p,7,tick,b,c);
-                    if (age == tick) {
-                        done.clear();
-                        cut(p,b,c,.94,power*FINISH_POWER*.5);
-                    }
-                }
-            }
-        }
+        if (action == 3) propel(p,forward(p).scale(-.78).add(0,.26,0));
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -139,12 +73,12 @@ public final class VielaSkills extends SchoolCombat {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
-                k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
+                k.sign(p,11,IMPACT - 8,chest(p),forward(p));
                 sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
             }
             if (age == IMPACT) {
                 k.sign(p, 10, 40, chest(p), forward(p));
-                k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
+                sound(p,p.position(),k.accent(),1.3f,.58f);
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
@@ -237,13 +171,13 @@ public final class VielaSkills extends SchoolCombat {
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = TICKS[key][k.awake ? 1 : 0];
+        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
         if (leap != null) {
             if (p.isFallFlying()) p.stopFallFlying();
             p.setOnGround(false);
             propel(p, leap.velocity());
             p.fallDistance = 0;
-            k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
+            k.sign(p,12,17,chest(p),leap.velocity());
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
         }
         sync(p);
@@ -307,22 +241,8 @@ public final class VielaSkills extends SchoolCombat {
         int age = (int) (now - start);
         if (age >= limit) { end(p); return; }
         double power = power(p);
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
-            case BASIC -> blow(p, age, power);
-            case WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p, age, power);
+            case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
             case LEAP -> {
                 p.fallDistance = 0;
                 if (age > 2 && p.onGround()) {
@@ -333,7 +253,7 @@ public final class VielaSkills extends SchoolCombat {
             case DIVE -> {
                 p.fallDistance = 0;
                 if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
+                if (age >= 2) propel(p, aim.scale(0.24).add(0, -1.2, 0));
                 else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
             }
             default -> {}
@@ -341,10 +261,10 @@ public final class VielaSkills extends SchoolCombat {
     }
 
     private void crash(ServerPlayer p, double power) {
-        fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
+        sign(p,13,16,chest(p),forward(p));
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+        for (var e : around(p, p.position(), 3.3)) if (hit(p, e, power * DIVE_POWER, "dive")) {
+            shove(e,e.position().subtract(p.position()).normalize().scale(.8));
             stun(p, e, 14, true);
         }
         action = DIVE_LAND;

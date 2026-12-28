@@ -8,6 +8,44 @@ import net.minecraft.world.phys.Vec3;
 final class QaScenes {
     private QaScenes() {}
 
+    static void review(StyleId id) {
+        String name = "take" + id.id();
+        kit(id);
+        if (id == StyleId.SONDA) {
+            scene(name+"_slots","fp",0,()->{},()->{
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            },0,6);
+            run("close inventory",()->net.minecraft.client.Minecraft.getInstance().setScreen(null));
+        }
+        var score = new SchoolScore(id.id());
+        enter(id,StyleMode.COMMON);
+        hud(name);
+        basics(name);
+        for (boolean awake : new boolean[]{false,true}) {
+            if (awake) {
+                ceremony(id,StyleMode.AWAKENED,name+"_reveal",30,56,63,70,80);
+                hud(name+"_awake");
+            }
+            for (int key=1;key<=(awake ? 7 : 4);key++) {
+                String phase = name + (awake ? "_awake" : "_base");
+                for (String view : new String[]{"fp",key == 7 ? "wide" : "side"}) {
+                    if (key == 4) skill(phase,key,view,-8,9,14,8,17,23);
+                    else {
+                        var beats = score.beats(key,0,awake);
+                        var first = beats.getFirst();
+                        var last = beats.getLast();
+                        var ticks = new java.util.TreeSet<Integer>();
+                        ticks.add(first.tick()-2);
+                        for (var note : beats) ticks.add(note.tick()+2);
+                        ticks.add(last.length()-3);
+                        skill(phase,key,view,2,2.4,2,ticks.stream().mapToInt(t->t).toArray());
+                    }
+                }
+            }
+        }
+    }
+
     static void escolas() {
         for (var id : new StyleId[]{StyleId.SONDA, StyleId.QUILHA, StyleId.FAROL, StyleId.SEDA, StyleId.NEVE, StyleId.VIELA}) {
             kit(id);

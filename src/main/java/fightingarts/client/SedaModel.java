@@ -115,7 +115,7 @@ final class SedaModel {
     }
 
     private static void secondary(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f hand) {
-        part(pose, buffers, light, p, stack, hand.rotateX(-.48f).rotateY(.25f), true, false);
+        part(pose, buffers, light, p, stack, hand, true, false);
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {

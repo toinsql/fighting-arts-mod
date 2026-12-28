@@ -135,55 +135,84 @@ final class NeveCheck {
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
-        then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
-        then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
-        then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
-
-        then(30, "tecla 1", p -> { fresh(p, 2.4); press(p, WAVE); });
-        then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 2.4); press(p, THRUST); });
-        then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
-        then(6, "tecla 2 acertou", p -> { lost(p, 0, "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
-        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
+        then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p,0.9,"golpe 1"); StyleService.attack(p,false); });
+        then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p,false));
+        then(12, "combo inteiro", p -> lost(p,3.25,"combo"));
+        then(28,"skill1",p -> { fresh(p,2.4); press(p,1); });
+        then(5,"preparo",p -> lost(p,0,"skill1 cedo"));
+        then(5,"impacto",p -> { lost(p,2.2,"skill1"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill2",p -> { fresh(p,2.4); press(p,2); });
+        then(9,"preparo",p -> lost(p,0,"skill2 cedo"));
+        then(5,"impacto",p -> { lost(p,2.4,"skill2"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill3",p -> { fresh(p,2.4); press(p,3); });
+        then(11,"preparo",p -> lost(p,0,"skill3 cedo"));
+        then(5,"impacto",p -> { lost(p,2.5,"skill3"); require(other.getHealth()==500,"alvo lateral"); });
         then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
         then(7, "no alto", p -> { require(p.getY() > BASE.y + 0.65, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
         then(48, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
             require(!NeveSkills.busy(p), "o salto acabou");
         });
-        // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
-        then(20, "emendar 3 com 2", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 5, "3 virou 2", p -> press(p, THRUST));
-        then(THRUST_AT + 4, "3 e 2", p -> lost(p, BLAST_POWER[0] + 0 * chainShare(1), "tecla 3 e tecla 2"));
-        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
-        then(THRUST_AT + 4, "quem erra espera", p -> { NeveSkills.input(p, BLAST); require(NeveSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
 
-        then(30, "distância", p -> { fresh(p, 9); press(p, WAVE); });
-        then(26, "fora do alcance", p -> lost(p, 0, "não pode alcançar nove blocos"));
-        then(5, "recarga", p -> {
-            int energy = SantoryuSkills.energy(p);
-            NeveSkills.input(p, WAVE);
-            require(SantoryuSkills.energy(p) == energy, "cobrou durante recarga");
+        then(20, "erro", p -> { fresh(p,12); press(p,WAVE); });
+        then(9, "errar trava", p -> {
+            lost(p,0,"fora do alcance");
+            NeveSkills.input(p,THRUST);
+            require(NeveSkills.peek(p).action() == WAVE,"cancelou no erro");
         });
-        then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Neve.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 2.4); press(p, WAVE); });
-        then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 2.4); press(p, THRUST); });
-        then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, 0, "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
-        then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(20, "tecla 5", p -> lost(p, 0, "tecla 5"));
-        then(30, "tecla 6", p -> { fresh(p, 2.4); press(p, CHANT); });
-        then(24, "tecla 6", p -> lost(p, 4, "tecla 6"));
-        then(30, "tecla 7", p -> { fresh(p, 3.45); press(p, FINISH); });
-        then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(20, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
-
-        then(32, "folha seca", p -> { fresh(p,2.4); press(p,FLURRY); });
-        then(16, "saque perfeito", p -> press(p,WAVE));
-        then(15, "volta", p -> lost(p,WAVE_POWER[1]*1.25+.85,"saque e volta"));
+        then(24, "recarga", p -> {
+            int energy = SantoryuSkills.energy(p);
+            NeveSkills.input(p,WAVE);
+            require(SantoryuSkills.energy(p) == energy,"cobrou na recarga");
+        });
+        then(12, "parede", p -> {
+            fresh(p,3);
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,1)), Blocks.STONE.defaultBlockState());
+            press(p,THRUST);
+        });
+        then(28, "parede bloqueou", p -> {
+            lost(p,0,"atravessou parede");
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,1)), Blocks.AIR.defaultBlockState());
+        });
+        then(10, "emendar 1 com 2", p -> { fresh(p,2.4); press(p,WAVE); });
+        then(11, "1 virou 2", p -> press(p,THRUST));
+        then(14, "redução de combo", p -> lost(p,2.2+2.4*chainShare(1),"1 + 2"));
+        then(25, "prioridade", p -> {
+            fresh(p,3);
+            var inv = p.getInventory();
+            inv.setItem(0,new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+            inv.setItem(32,new ItemStack(CombatConsumables.AURORA.get()));
+            require(CombatConsumables.firstSlot(inv) == 0 && CombatConsumables.firstSlot(inv,true) == 32,"Shift Q");
+            CombatConsumables.setHeld(p,true,true);
+        });
+        then(6, "interromper", p -> {
+            CombatConsumables.setHeld(p,false);
+            require(!p.getInventory().getItem(32).isEmpty(),"gastou cedo");
+            CombatConsumables.setHeld(p,true,true);
+        });
+        then(32, "despertar", p -> {
+            require(p.getInventory().getItem(32).isEmpty() && p.getInventory().getItem(0).getCount() == 1,"consumo");
+            StyleService.toggle(p, StyleMode.AWAKENED);
+        });
+        then(Neve.duration(StyleService.AWAKENING,StyleMode.AWAKENED)+6,"ativo",p -> active(p,StyleMode.AWAKENED));
+        then(28,"skill1_awake",p -> { fresh(p,2.4); press(p,1); });
+        then(4,"preparo",p -> lost(p,0,"skill1_awake cedo"));
+        then(5,"impacto",p -> { lost(p,2.9,"skill1_awake"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill2_awake",p -> { fresh(p,2.4); press(p,2); });
+        then(8,"preparo",p -> lost(p,0,"skill2_awake cedo"));
+        then(5,"impacto",p -> { lost(p,3.2,"skill2_awake"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill3_awake",p -> { fresh(p,2.4); press(p,3); });
+        then(10,"preparo",p -> lost(p,0,"skill3_awake cedo"));
+        then(5,"impacto",p -> { lost(p,3.3,"skill3_awake"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill5",p -> { fresh(p,2.4); press(p,5); });
+        then(12,"preparo",p -> lost(p,0,"skill5 cedo"));
+        then(5,"impacto",p -> { lost(p,4.3,"skill5"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill6",p -> { fresh(p,2.4); press(p,6); });
+        then(16,"preparo",p -> lost(p,0,"skill6 cedo"));
+        then(5,"impacto",p -> { lost(p,4.0,"skill6"); require(other.getHealth()==500,"alvo lateral"); });
+        then(28,"skill7",p -> { fresh(p,2.4); press(p,7); });
+        then(30,"preparo",p -> lost(p,0,"skill7 cedo"));
+        then(5,"impacto",p -> { lost(p,9.5,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!NeveSkills.busy(p), "a skill continua sem a arma");

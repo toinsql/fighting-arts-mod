@@ -40,104 +40,32 @@ public final class FarolSkills extends SchoolCombat {
         fx(p, Effect.SIGN, duration, shape, a, b);
     }
 
-    /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.FAROL_1 a FAROL_3. */
-    private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
-        if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
-        if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.FAROL_1 : combo == 2 ? BasicArea.Blow.FAROL_2 : BasicArea.Blow.FAROL_3;
-        for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
-            done.add(e.getUUID());
-            if (hit(p, e, power * BLOW_POWER[combo], "basic")) contact(p,e,power);
-        }
+    @Override SchoolScore score() { return SCORE; }
+    @Override SoundEvent accent() { return SoundEvents.SHIELD_BLOCK; }
+
+    // O escudo recebe um impacto. O espelho guarda esse ângulo para a próxima estocada.
+    private Vec3 mirror;
+    private long lightUntil;
+    @Override void prepare(ServerPlayer p,int age) {
+        if (age == 0 && (action == 3 || action == 6)) brace(p,action == 3 ? 11 : 16);
     }
-
-    private long lit, beamUntil, expires;
-    private Vec3 beacon, beam;
-    private final Set<UUID> safe = new HashSet<>();
-
-    void light(ServerPlayer p) {
-        lit = p.level().getGameTime() + 60;
+    @Override void counter(ServerPlayer p, LivingEntity attacker) {
+        lightUntil = start + 85;
         sign(p,4,18,chest(p),forward(p));
-        sound(p,p.position(),SoundEvents.BEACON_POWER_SELECT,.8f,1.6f);
+        if (attacker != null && attacker.distanceTo(p) < 4) shove(attacker,forward(p).scale(.4));
     }
-
-    @Override void counter(ServerPlayer p,LivingEntity e) {
-        light(p);
-        shove(e,forward(p).scale(.3));
-    }
-
-    @Override void passive(ServerPlayer p,long now) {
-        if (beacon != null && now <= beamUntil && !line(p,beacon,beam,.35).isEmpty()) {
-            light(p);
-            beamUntil = now-1;
+    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
+        if (action == 2 && lightUntil > start) { b = point(p,12); damage *= 1.2; lightUntil = 0; }
+        if (action == 5) {
+            if (beat.gesture() == 'B') mirror = b;
+            else { b = a; a = mirror; }
         }
-    }
-
-    @Override void contact(ServerPlayer p,LivingEntity e,double power) {
-        if (combo == 3) shove(e,forward(p).scale(.55).add(0,.14,0));
-    }
-
-    @Override void technique(ServerPlayer p,int age,double power) {
-        Vec3 a = chest(p), d = forward(p);
-        int i = awake ? 1 : 0;
-        switch (action) {
-            case WAVE -> {
-                if (age != 6) return;
-                boolean bright = lit > start;
-                Vec3 b = point(p,bright ? 4.6 : 3.3);
-                if (bright) {
-                    lit = 0;
-                    if (awake) cut(p,b,b.add(side(p).scale(2)),.65,power*WAVE_POWER[i]);
-                    sign(p,4,14,b,d);
-                }
-                cut(p,a,b,.65,power*WAVE_POWER[i]*(bright ? 1.25 : 1));
-            }
-            case THRUST -> {
-                if (age == 0) brace(p,11);
-                if (age == 11) cut(p,a,point(p,2.9),.9,power*THRUST_POWER[i]);
-            }
-            case BLAST -> {
-                if (age != 10) return;
-                for (var e : cut(p,a,point(p,3),1.55,power*BLAST_POWER[i])) shove(e,d.scale(.95).add(0,.24,0));
-                if (awake) brace(p,14);
-            }
-            case FLURRY -> {
-                if (age != 8) return;
-                beacon = a;
-                beam = point(p,10);
-                expires = beamUntil = start+88;
-                sign(p,7,80,a,beam);
-                sign(p,4,80,a,d);
-            }
-            case CHANT -> {
-                if (age != 12) return;
-                Vec3 to = beam != null && start < expires ? beam : point(p,6);
-                propel(p,to.subtract(a).normalize().scale(1.16).add(0,.13,0));
-                brace(p,14);
-                cut(p,a,to,.9,power*2.8);
-            }
-            case FINISH -> {
-                still(p);
-                if (age == 0) {
-                    safe.clear();
-                    aim = d;
-                    sign(p,4,42,a,d);
-                    sign(p,7,26,a,a.add(d.scale(8)));
-                }
-                if (age != 26 && age != 33 && age != 40) return;
-                done.clear();
-                sound(p,a,SoundEvents.BEACON_ACTIVATE,1,.6f+age*.02f);
-                for (int ray=-3;ray<=3;ray++) {
-                    Vec3 to = a.add(aim.yRot(ray*.21f).scale(8));
-                    sign(p,8,8,a,to);
-                    for (var e : line(p,a,to,.75)) {
-                        if (!Bodies.sees(p,e) || safe.contains(e.getUUID()) || !done.add(e.getUUID())) continue;
-                        if (!hit(p,e,power*FINISH_POWER/3,"7") && age == 26) safe.add(e.getUUID());
-                    }
-                }
-            }
+        for (var e : strikeZone(p,a,b,damage)) {
+            if (beat.gesture() == 'B') { stun(p,e,8,true); shove(e,forward(p).scale(.23)); }
+            if (action == 5 && beat.gesture() == 'H') gather(e,b);
+            if (action == 6) shove(e,e.position().subtract(p.position()).normalize().scale(.82));
         }
+        if (action == 6) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,45,0,false,false,true));
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -146,12 +74,12 @@ public final class FarolSkills extends SchoolCombat {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
-                k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
+                k.sign(p,11,IMPACT - 8,chest(p),forward(p));
                 sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
             }
             if (age == IMPACT) {
                 k.sign(p, 10, 40, chest(p), forward(p));
-                k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
+                sound(p,p.position(),k.accent(),1.3f,.58f);
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
@@ -244,13 +172,13 @@ public final class FarolSkills extends SchoolCombat {
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = TICKS[key][k.awake ? 1 : 0];
+        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
         if (leap != null) {
             if (p.isFallFlying()) p.stopFallFlying();
             p.setOnGround(false);
             propel(p, leap.velocity());
             p.fallDistance = 0;
-            k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
+            k.sign(p,12,17,chest(p),leap.velocity());
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
         }
         sync(p);
@@ -314,22 +242,8 @@ public final class FarolSkills extends SchoolCombat {
         int age = (int) (now - start);
         if (age >= limit) { end(p); return; }
         double power = power(p);
-        if (action >= 1 && action <= 7 && action != LEAP) {
-            if (age == 0 && action == FINISH) {
-                fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(3,0,0));
-                sound(p,p.position(),SoundEvents.BEACON_ACTIVATE,1,.8f);
-            }
-            if (age == 0 && (action == THRUST || action == BLAST)) fx(p, Effect.CHARGE, 9, 0, Vec3.ZERO, Vec3.ZERO);
-            if (age == 5 && action == WAVE || age == 10 && action == THRUST || age == 9 && action == BLAST || age == 7 && action == FLURRY)
-                fx(p, Effect.SWING, 9, action == THRUST ? 2 : action == BLAST ? 3 : 1, Vec3.ZERO, Vec3.ZERO);
-            if (action == FINISH && age == FINISH_AT) {
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-                sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.85f);
-            }
-        }
         switch (action) {
-            case BASIC -> blow(p, age, power);
-            case WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p, age, power);
+            case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
             case LEAP -> {
                 p.fallDistance = 0;
                 if (age > 2 && p.onGround()) {
@@ -340,7 +254,7 @@ public final class FarolSkills extends SchoolCombat {
             case DIVE -> {
                 p.fallDistance = 0;
                 if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
+                if (age >= 2) propel(p, aim.scale(0.38).add(0, -1.6, 0));
                 else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
             }
             default -> {}
@@ -348,10 +262,10 @@ public final class FarolSkills extends SchoolCombat {
     }
 
     private void crash(ServerPlayer p, double power) {
-        fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
+        sign(p,13,16,chest(p),forward(p));
         sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+        for (var e : around(p, p.position(), 3)) if (hit(p, e, power * DIVE_POWER, "dive")) {
+            shove(e,forward(p).scale(.7));
             stun(p, e, 14, true);
         }
         action = DIVE_LAND;

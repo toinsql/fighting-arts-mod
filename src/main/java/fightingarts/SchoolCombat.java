@@ -42,10 +42,56 @@ abstract class SchoolCombat {
 
     abstract boolean hit(ServerPlayer p, LivingEntity e, double damage, String id);
     abstract void sign(ServerPlayer p, int shape, int duration, Vec3 a, Vec3 b);
-    abstract void technique(ServerPlayer p, int age, double power);
+    abstract SchoolScore score();
+    abstract SoundEvent accent();
+    abstract void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 origin, Vec3 end, double power);
     void passive(ServerPlayer p, long now) {}
-    void contact(ServerPlayer p, LivingEntity e, double power) {}
     void beginMove(ServerPlayer p, long now) {}
+    void prepare(ServerPlayer p, int age) {}
+    Vec3 locked;
+    SchoolScore.Beat beat;
+
+    void technique(ServerPlayer p, int age, double power) {
+        var notes = score().beats(action,combo,awake);
+        if (age == 0 && action == 7) {
+            locked = p.getLookAngle();
+            var first = notes.getFirst();
+            sign(p,7,first.tick(),chest(p),point(p,first.reach()));
+            sound(p,p.position(),accent(),1,.55f);
+        }
+        if (action == 7) still(p);
+        prepare(p,age);
+        for (var note : notes) if (age == note.tick()) {
+            beat = note;
+            done.clear();
+            Vec3 a = chest(p);
+            Vec3 b = action == 7 ? clip(p,a,a.add(locked.scale(note.reach()))).getLocation() : point(p,note.reach());
+            if (action == 7 && note == notes.getFirst())
+                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), locked);
+            sound(p,a,accent(),action == 10 ? .38f : .85f,
+                    (float)(action == 7 ? .7 : 1 + note.tick() % 5 * .095 + combo * .07));
+            strike(p,note,a,b,power * note.damage());
+        }
+    }
+
+    List<LivingEntity> strikeZone(ServerPlayer p, Vec3 a, Vec3 b, double damage) {
+        double width = beat.width();
+        if (beat.gesture() == 'E') {
+            drawBeat(p,a,b);
+            List<LivingEntity> result = new ArrayList<>();
+            for (var e : around(p,b,width)) {
+                if (Math.abs(Bodies.box(e).getCenter().y-b.y) > width+1 || !Bodies.sees(p,e)) continue;
+                if (hit(p,e,damage,Integer.toString(action))) result.add(e);
+            }
+            return result;
+        }
+        return cut(p,a,b,width,damage);
+    }
+
+    void drawBeat(ServerPlayer p, Vec3 a, Vec3 b) {
+        sign(p,(int)Math.round(beat.width()*100) * 10000 + action * 100 + beat.gesture(), action == 7 ? 18 : action == 10 ? 6 : 10,a,b);
+    }
+
     void counter(ServerPlayer p, LivingEntity attacker) {}
 
     void resetGuard() { until = 0; }
@@ -92,10 +138,9 @@ abstract class SchoolCombat {
     List<LivingEntity> cut(ServerPlayer p, Vec3 a, Vec3 b, double width, double damage) {
         var struck = new ArrayList<LivingEntity>();
         if (a.distanceToSqr(b) < .01 || chest(p).distanceToSqr(a) > 400) return struck;
-        if (done.isEmpty()) sound(p,a,SoundEvents.PLAYER_ATTACK_SWEEP,.65f,action == 7 ? .6f : .98f+action*.08f);
-        sign(p, action == 7 ? 8 : 1, 10, a, b);
+        drawBeat(p,a,b);
         for (var e : line(p,a,b,width)) {
-            if (!Bodies.sees(p,e) || done.contains(e.getUUID()) || !hit(p,e,damage,Integer.toString(action))) continue;
+            if (!Bodies.sees(p,e) || done.contains(e.getUUID()) || !hit(p,e,damage,action == 10 ? "basic" : Integer.toString(action))) continue;
             done.add(e.getUUID());
             struck.add(e);
         }

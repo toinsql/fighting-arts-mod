@@ -110,20 +110,11 @@ public final class Neve {
     private static final Move[] MOVES = {null, new Move(25, 150), new Move(30, 200), new Move(35, 240), new Move(15, 80),
             new Move(45, 400), new Move(45, 480), new Move(125, 1800)};
 
-    /** Quantos ticks cada golpe do combo trava o proximo. Posicao 0 nao existe. */
-    static final int[] RECOVERY = {0,10,10,16};
-    /** Tick em que cada golpe do combo acerta. Tem que bater com o clipe hit1, hit2, hit3. */
-    static final int[] BLOW_AT = {0, 3, 3, 5};
-    /** Quanto dura cada skill em ticks: {normal, desperta}. O salto acaba no chao. */
-    static final int[][] TICKS = {{0, 0}, {16, 24}, {22, 22}, {22, 26}, {160, 160}, {40, 40}, {44, 44}, {44, 44}};
-    /** Em que ticks cada skill acerta. O clipe skillN chega no golpe no mesmo tick (tick / 20 = segundos). */
-    static final int[] WAVE_AT = {6, 10, 14}, FLURRY_AT = {8, 14, 20, 28}, CHANT_AT = {12, 22, 32};
-    static final int THRUST_AT = 11, BLAST_AT = 10, FINISH_AT = 26;
+    static final SchoolScore SCORE = new SchoolScore("neve");
+    static final int[] RECOVERY = {0,SCORE.beats(BASIC,1,false).getFirst().length(),
+            SCORE.beats(BASIC,2,false).getFirst().length(),SCORE.beats(BASIC,3,false).getFirst().length()};
+    static final double DIVE_POWER = 2.3;
 
-    /** Dano em vezes o dano da arma: {normal, desperto}. Compare com docs/estilos/guia/09-EQUILIBRIO-E-COMBOS.md antes de mudar. */
-    static final double[] WAVE_POWER = {2.1, 2.8}, THRUST_POWER = {2.4, 3.2}, BLAST_POWER = {2.5, 3.3}, FLURRY_POWER = {1, 1, 1.2, 3.2};
-    static final double[] BLOW_POWER = {0, .9, .95, 1.4};
-    static final double DIVE_POWER = 2.2, FINISH_POWER = 9;
     /** Alcance em blocos. O desenho usa os mesmos numeros. */
     public static final double WAVE_WIDE = 2.1, WAVE_SPEED = 1.7, BLAST_RADIUS = 3.6, CHANT_RADIUS = 9, FINISH_RADIUS = 7;
     public static final double[] THRUST_REACH = {12, 20};
@@ -143,19 +134,10 @@ public final class Neve {
 
     /** A partir de que tick uma skill que ACERTOU pode virar outra: logo depois do ultimo impacto. */
     static int leaveAt(int action, int combo, boolean awake) {
-        return switch (action) {
-            case BASIC -> BLOW_AT[combo] + 2;
-            case WAVE -> awake ? WAVE_AT[2] + 3 : WAVE_AT[0] + 3;
-            case THRUST -> THRUST_AT + 3;
-            case BLAST -> BLAST_AT + 4;
-            case FLURRY -> FLURRY_AT[0] + 4;
-            case CHANT -> CHANT_AT[0] + 3;
-            default -> Integer.MAX_VALUE;
-        };
+        return SCORE.release(action, combo, awake);
     }
 
-    /** Skills cujo golpe sai da mao e segue sozinho. Podem emendar mesmo sem acertar. */
-    static boolean fliesAlone(int action) { return action == CHANT || action == FLURRY; }
+    static boolean fliesAlone(int action) { return false; }
 
     // ---------------------------------------------------------------- rede (nao precisa mexer)
     public static Consumer<Status> status = s -> {};
