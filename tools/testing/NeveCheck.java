@@ -218,11 +218,40 @@ final class NeveCheck {
         then(5,"impacto",p -> { lost(p,9.5,"skill7"); require(other.getHealth()==500,"alvo lateral"); });
         then(28,"folha sem alvo na frente",p->{
             fresh(p,14);
+            target.setPos(BASE.add(-5,0,8));
             other.setPos(BASE.add(4,0,6));
             press(p,7);
         });
         then(12,"escrever virando a câmera",p->p.connection.teleport(BASE.x,BASE.y,BASE.z,-90,0));
         then(46,"ler a diagonal",p->require(target.getHealth()==500 && other.getHealth()<500,"traço da mira"));
+        then(35,"corte em profundidade",p->{
+            fresh(p,36);
+            other.setPos(BASE.add(0,0,50));
+            for (int z=12;z<=51;z++) {
+                var foot=BlockPos.containing(BASE.add(0,-1,z));
+                p.level().setBlockAndUpdate(foot,Blocks.STONE.defaultBlockState());
+                for (int y=1;y<=3;y++) p.level().setBlockAndUpdate(foot.above(y),Blocks.AIR.defaultBlockState());
+            }
+            for (int z:new int[]{12,23,32,46}) p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,z)),Blocks.STONE.defaultBlockState());
+            press(p,7);
+        });
+        then(52,"a tinta não quebra cedo",p->require(p.level().getBlockState(BlockPos.containing(BASE.add(0,1,12))).is(Blocks.STONE),"quebra antecipada"));
+        then(22,"fatia até 48",p->{
+            for (int z:new int[]{12,23,32,46}) require(p.level().getBlockState(BlockPos.containing(BASE.add(0,1,z))).isAir(),"parede intacta em "+z);
+            lost(p,9.5,"alvo após três paredes");
+            require(other.getHealth()==500,"passou de 48");
+        });
+        then(25,"cofre protegido",p->{
+            fresh(p,10);
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,4)),Blocks.CHEST.defaultBlockState());
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,7)),Blocks.STONE.defaultBlockState());
+            press(p,7);
+        });
+        then(72,"cofre barra o corte",p->{
+            require(p.level().getBlockState(BlockPos.containing(BASE.add(0,1,4))).is(Blocks.CHEST),"removeu baú");
+            require(p.level().getBlockState(BlockPos.containing(BASE.add(0,1,7))).is(Blocks.STONE),"quebrou atrás do baú");
+            lost(p,0,"alvo atrás do baú");
+        });
         then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!NeveSkills.busy(p), "a skill continua sem a arma");

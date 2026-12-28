@@ -565,6 +565,28 @@ public final class SchoolFx {
                 p.ink(Ramp.SPARK,1,gone).board(Cell.TWINKLE,0,shell,1.5,spin);
                 p.ink(Ramp.DRAGON,.94).ring(b.add(0,-.91,0),X,Z,1.25,.09);
             }
+            case 93,94 -> {
+                if (a.distanceToSqr(b)<1e-6) return;
+                Vec3 side=side(b.subtract(a));
+                p.ink(Ramp.INK,.93,gone).scratch(a,b,side.scale(id==93?.24:.05),true);
+                p.ink(id==93?Ramp.PEARL:Ramp.BLOOD,1,gone).streak(a,b,id==93?.078:.029);
+                if (id==93) {
+                    p.ink(Ramp.WHITE,1,gone).board(Cell.TWINKLE,0,b,.6*(1-k),spin);
+                    p.bolt(a,b,.021,seed,.22,1);
+                }
+            }
+            case 95 -> {
+                Vec3 x=side(b),y=x.cross(b).normalize();
+                p.ink(Ramp.PEARL,1,gone).slash(a,x,y,1.2*out(k*3),-.9,4.6,.13,k);
+                for (int i=0;i<9;i++) {
+                    double w=Math.TAU*i/9;
+                    Vec3 shard=a.add(turn(x,y,w).scale((.25+chance(seed,i))*out(k)*1.9))
+                            .add(0,.45*k-1.28*k*k,0);
+                    p.ink(i%3==0?Ramp.PEARL:i%3==1?Ramp.INK:Ramp.BLOOD,.96,gone)
+                            .box(shard,turn(x,y,w+spin).scale(.15),turn(x,y,w+spin+1.57).scale(.063),b.scale(.031));
+                }
+                p.ink(Ramp.WHITE,.89,gone).sparks(a,UP,2.4,10,1.6,t,life,.045,seed);
+            }
             case 92 -> {
                 p.ink(Ramp.SOOT,.95,gone).smoke(a,2,3.4,13,1,k,seed);
                 p.ink(Ramp.BLAST,1,gone).sparks(a,UP,3.1,35,4,t,life,.13,seed);

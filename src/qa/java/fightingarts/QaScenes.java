@@ -30,7 +30,25 @@ final class QaScenes {
             for (int key=1;key<=(awake ? 7 : 4);key++) {
                 String phase = name + (awake ? "_awake" : "_base");
                 for (String view : new String[]{"fp",key == 7 ? "wide" : "side"}) {
-                    if (key == 4) {
+                    if (key==7 && id==StyleId.NEVE) {
+                        scene(phase+"_7",view,0,()->{
+                            server(w->{
+                                for(int x=-7;x<=7;x++) for(int y=-60;y<-54;y++)
+                                    w.setBlockAndUpdate(new net.minecraft.core.BlockPos(x,y,10),
+                                            net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                            });
+                            husk(new Vec3(0,0,5));
+                        },()->{
+                            tap(slot(7));
+                            for(int i=1;i<=20;i++) {
+                                int angle=i<=10?i*3:30-(i-10)*6;
+                                later(i*2,()->{
+                                    mc().player.setYRot(angle);
+                                    mc().player.setXRot(-5+angle*.21f);
+                                });
+                            }
+                        },2,10,21,40,47,52,56,59,61,65,71);
+                    } else if (key == 4) {
                         scene(phase+"_4",view,-4,()->husk(new Vec3(0,0,5)),()->{
                             tap(slot(4));
                             later(8,()->tap(mc().options.keyAttack));

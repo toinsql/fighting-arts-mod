@@ -47,7 +47,7 @@ public final class NeveSkills extends SchoolCombat {
     private final List<Stroke> strokes=new ArrayList<>();
     private boolean parried, precise;
     private int calm;
-    private final List<Vec3> brush=new ArrayList<>();
+    private final NeveCanvas canvas=new NeveCanvas();
     private Vec3 previous, anchor;
     @Override void passive(ServerPlayer p,long now) {
         strokes.removeIf(s->now>=s.expires || s.from.distanceToSqr(chest(p))>324);
@@ -65,8 +65,7 @@ public final class NeveSkills extends SchoolCombat {
         calm=0;
     }
     @Override void stage(ServerPlayer p,int ticks) {
-        brush.clear();
-        brush.add(chest(p));
+        canvas.begin(p);
         sign(p,62,ticks,chest(p),point(p,12));
         sign(p,89,ticks+16,chest(p),point(p,12));
         for (var s:strokes) sign(p,64,ticks,s.from,s.to);
@@ -74,14 +73,11 @@ public final class NeveSkills extends SchoolCombat {
     @Override void prepare(ServerPlayer p,int age) {
         if (age==0 && action==3) { parried=false; brace(p,7); }
         if (action==6) still(p);
-        if (action==7 && age<=45 && age%5==0) {
-            Vec3 tip=point(p,age==0?12:8);
-            Vec3 last=brush.getLast();
-            if (tip.distanceToSqr(last)<.36 || clip(p,last,tip).getType()!=HitResult.Type.MISS) return;
-            brush.add(tip);
-            sign(p,64,54-age,last,tip);
-            sound(p,tip,accent(),.5f,.74f+age*.018f);
+        if (action==7 && age<=45) {
+            canvas.sample(p,this,p.getLookAngle(),age);
+            if (age%10==0) sound(p,chest(p),accent(),.5f,.74f+age*.018f);
         }
+        if (action==7 && age>NeveCanvas.RELEASE) canvas.advance(p,this,age-NeveCanvas.RELEASE);
     }
     @Override void counter(ServerPlayer p,LivingEntity attacker) { parried=true; }
     private void write(ServerPlayer p,Vec3 a,Vec3 b) {
@@ -101,15 +97,7 @@ public final class NeveSkills extends SchoolCombat {
             }
             strokes.clear();
             if (action==7) {
-                if (p.isShiftKeyDown()) brush.add(a);
-                for (int i=1;i<brush.size();i++) {
-                    Vec3 from=brush.get(i-1);
-                    if (!visible(p,from,16)) continue;
-                    Vec3 to=clip(p,from,brush.get(i)).getLocation();
-                    sign(p,63,20,from,to);
-                    cut(p,from,to,i==1?beat.width():.75,damage);
-                }
-                brush.clear();
+                canvas.release(p,this,damage);
                 return;
             }
         }

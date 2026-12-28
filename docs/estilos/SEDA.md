@@ -16,15 +16,15 @@ Clique 1 em 3 · 0,85× | Clique 2 em 3 · 0,95× | Clique 3 em 5 · 1,35×
 
 *7 · 2,25× → 7 + 14 · 3,05× · 25 energia · 9 s*
 
-**3 · Conjunção** — Cruze os fios sobre a última vítima da esquerda para atordoar. Desperto, termine de baixo para cima.
+**3 · Conjunção** — Feche a tesoura. Se as duas mãos deixaram fios, o trecho entre as pontas também corta. O despertar acrescenta um corte ascendente.
 
 *9 · 2,55× → 9 + 16 · 3,40× · 30 energia · 10.75 s*
 
-**4 · Órbita Oblíqua** — Salte obliquamente. Shift inverte a órbita. No mergulho, jogue a vítima para o lado.
+**4 · Órbita Oblíqua** — Descreva uma meia-lua ao redor do ponto à frente. Shift inverte o sentido. Clique para rasgar a corda do arco de volta à origem.
 
-*mergulho · 15 energia · 3.7 s*
+*manobra · 15 energia · 3.7 s*
 
-**5 · Quatro Fases** — Quatro mudanças de mão convergem em uma tesoura.
+**5 · Quatro Fases** — Alterne as mãos durante quatro varreduras circulares. Os passos mudam de lado e recolhem a formação para a tesoura final.
 
 *5 + 10 + 15 + 22 · 4,65× · 60 energia · 21.25 s*
 
@@ -32,12 +32,12 @@ Clique 1 em 3 · 0,85× | Clique 2 em 3 · 0,95× | Clique 3 em 5 · 1,35×
 
 *10 + 24 · 4,30× · 48 energia · 22.25 s*
 
-**7 · Syzygia** — Esquerda e direita comprimem a formação antes do X final.
+**7 · Syzygia** — Duas luas surgem nas extremidades dos fios. Sem fios, elas se abrem de cada lado. Ajuste o terceiro vértice com a mira até o tick 24. Cada lâmina corta a partir de sua lua. O eclipse fecha o triângulo e o X atinge também quem ficou dentro.
 
-*24 + 29 + 35 · 9,00× · 125 energia · 87 s*
+*29 + 42 + 56 · 9,00× · 125 energia · 87 s*
 
-**Combo** — 1 → 3 para prender. Desperto, 6 → 3 para usar o alvo escolhido pelo eco.
+**Combo** — 1 → 3 no Comum. No despertar, separe as pontas com o 2, ajuste o ângulo e feche a área com 7.
 
-**Como enfrentar** — Quebre a linha do eco. A marca só vale para a última vítima da esquerda.
+**Como enfrentar** — Saia da área entre os fios antes do eclipse. Os marcadores normais expiram em até 3,5 s.
 
 [Controles e outras escolas](SEIS-ESCOLAS.md)
