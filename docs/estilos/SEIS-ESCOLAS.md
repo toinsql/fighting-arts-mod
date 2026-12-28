@@ -14,7 +14,9 @@ Coloque as armas nos encaixes do Fighting Arts, selecione uma posição vazia da
 - **Shift + Q** em modo de ataque prioriza a **Pitaia da Aurora** da aba Combate, inclusive com fome cheia ou outra comida à frente. Segure até terminar de comer. Disponível também com `/give @s fightingarts:aurora`. Não há receita. Q sozinho mantém a fila normal.
 - A confirmação de acerto abre a troca de técnica após o último contato. A fila aceita a próxima tecla até oito ticks antes. Habilidades diferentes no mesmo combo sofrem redução de 12% a cada uma até 64%, com até dois atordoamentos. A tecla 7 compromete a direção ao iniciar e exige muita energia.
 
-Os números abaixo medem dano bruto em múltiplos da arma principal, antes de armadura, encantamentos e redução de combo. Cada golpe pode errar separadamente. Os tempos de contato usam ticks a partir do começo da animação, a 20 ticks por segundo.
+No Nitoryu, os golpes da esquerda (rubro) usam a katana do segundo encaixe. Os da direita (violeta) usam a do primeiro. O X aplica uma vez a média das duas e considera os encantamentos de ambas.
+
+Os números abaixo medem dano bruto em múltiplos da arma que ataca, antes de armadura, encantamentos e redução de combo. Cada golpe pode errar separadamente. Os tempos de contato usam ticks a partir do começo da animação, a 20 ticks por segundo.
 
 ## 01 · Arpão de Ressaca
 
