@@ -55,8 +55,11 @@ abstract class SchoolCombat {
         var notes = score().beats(action,combo,awake);
         if (age == 0 && action == 7) {
             locked = p.getLookAngle();
-            var first = notes.getFirst();
-            sign(p,7,first.tick(),chest(p),point(p,first.reach()));
+            // Each contact warns for its own range and width. Negative shapes are
+            // previews, leaving positive shape IDs exclusively for actual strikes.
+            for (var note : notes) {
+                sign(p, -encoded(note), note.tick(), chest(p), point(p,note.reach()));
+            }
             sound(p,p.position(),accent(),1,.55f);
         }
         if (action == 7) still(p);
@@ -88,8 +91,12 @@ abstract class SchoolCombat {
         return cut(p,a,b,width,damage);
     }
 
+    private int encoded(SchoolScore.Beat note) {
+        return (int)Math.round(note.width()*100) * 10000 + action * 100 + note.gesture();
+    }
+
     void drawBeat(ServerPlayer p, Vec3 a, Vec3 b) {
-        sign(p,(int)Math.round(beat.width()*100) * 10000 + action * 100 + beat.gesture(), action == 7 ? 18 : action == 10 ? 6 : 10,a,b);
+        sign(p,encoded(beat), action == 7 ? 18 : action == 10 ? 6 : 10,a,b);
     }
 
     void counter(ServerPlayer p, LivingEntity attacker) {}

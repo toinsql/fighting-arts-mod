@@ -140,6 +140,22 @@ final class SedaCheck {
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p,0.85,"golpe 1"); StyleService.attack(p,false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p,false));
         then(12, "combo inteiro", p -> lost(p,3.15,"combo"));
+        then(24, "duas katanas de materiais diferentes", p -> {
+            fresh(p,2.4);
+            var iron = FloodbornGear.sample("simplyswords:iron_katana");
+            require(Seda.weapon(iron), "katana de ferro válida");
+            StyleWeapons.of(p).setItem(1,iron);
+        });
+        then(4, "corte alternado", p -> {
+            active(p, StyleMode.COMMON);
+            require(power(p) != SantoryuSkills.swordDamage(p,StyleWeapons.of(p).getItem(1)), "danos distintos");
+            press(p,1);
+        });
+        then(6, "só a esquerda", p -> lost(p,.9*SantoryuSkills.swordDamage(p,StyleWeapons.of(p).getItem(1))/power(p),"esquerda"));
+        then(6, "retorno da direita", p -> {
+            lost(p,1.1+.9*SantoryuSkills.swordDamage(p,StyleWeapons.of(p).getItem(1))/power(p),"direita");
+            StyleWeapons.of(p).setItem(1,Seda.sample());
+        });
         then(28,"skill1",p -> { fresh(p,2.4); press(p,1); });
         then(2,"preparo",p -> lost(p,0,"skill1 cedo"));
         then(10,"impacto",p -> { lost(p,2.0,"skill1"); require(other.getHealth()==500,"alvo lateral"); });

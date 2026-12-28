@@ -64,6 +64,11 @@ public final class SedaSkills extends SchoolCombat {
             echoTo = b;
             sign(p,5,14,a,b);
         } else if (action == 6) { a = echoTo; b = echoFrom; }
+        // Pose A leads with the left hand. X makes a single, shared contact.
+        if (beat.gesture() == 'A' || beat.gesture() == 'X') {
+            double offhand = SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(1)) * beat.damage();
+            damage = beat.gesture() == 'A' ? offhand : (damage + offhand) * .5;
+        }
         for (var e : strikeZone(p,a,b,damage)) {
             if (beat.gesture() == 'A') { left = e.getUUID(); eclipse = start + 52; }
             if (beat.gesture() == 'X' && e.getUUID().equals(left) && eclipse > start) {
@@ -289,11 +294,14 @@ public final class SedaSkills extends SchoolCombat {
         boolean skill = !id.equals("basic");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
         if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
-        ItemStack weapon = StyleWeapons.of(p).getItem(action == THRUST || action == BASIC && combo == 2 ? 1 : 0);
-        var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(weapon)), "seda_" + id);
+        var kit = StyleWeapons.of(p);
+        char hand = action == DIVE || action == DIVE_LAND || beat == null ? 'R' : beat.gesture();
+        List<ItemStack> weapons = hand == 'X' ? List.of(kit.getItem(0),kit.getItem(1))
+                : List.of(kit.getItem(hand == 'A' ? 1 : 0));
+        var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), weapons), "seda_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
         e.invulnerableTime = 0;
-        if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, skill, List.of(weapon))) {
+        if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, skill, weapons)) {
             e.invulnerableTime = old;
             return false;
         }

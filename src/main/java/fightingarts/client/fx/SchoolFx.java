@@ -20,16 +20,20 @@ public final class SchoolFx {
             default -> awake ? Ramp.DRAGON : Ramp.BLAST;
         };
         p.ink(tint,1,fade).seed(seed);
+        if (shape < 0) {
+            warn(p, school, a, b, (char)(-shape % 100), (-shape / 10000) / 100., k, tint, seed);
+            return;
+        }
         if (shape >= 100) {
             int key = shape / 100 % 100;
             char move = (char)(shape % 100);
             double radius = (shape / 10000) / 100.;
             double reach = a.distanceTo(b);
             if (reach < .04) return;
-            Vec3 d = b.subtract(a).normalize(), r = side(d), u = d.cross(r).normalize();
+            Vec3 d = b.subtract(a).normalize(), r = side(d), u = r.cross(d).normalize();
             double force = key == 7 ? 2.3 : key == 10 ? .68 : 1;
             double w = .12*force;
-            if ("LRIAUDX".indexOf(move) >= 0) {
+            if (school != StyleId.SEDA && "LRIAUDX".indexOf(move) >= 0) {
                 double slant = switch (move) {
                     case 'D','U' -> 1.57;
                     case 'X' -> .72;
@@ -38,7 +42,7 @@ public final class SchoolFx {
                 };
                 double dir = "LXD".indexOf(move) >= 0 ? -1 : 1;
                 for (int j=0;j<(move=='X'?2:1);j++) {
-                    Vec3 across = turn(r,UP,j==0 ? slant : -slant).scale(j==0 ? dir : -dir);
+                    Vec3 across = turn(r,u,j==0 ? slant : -slant).scale(j==0 ? dir : -dir);
                     p.ink(j==0?tint:Ramp.PEARL,.92,fade);
                     double angle = Math.atan2(radius*1.65,reach);
                     p.slash(a,d,across,reach,-angle,angle,.36,k*.8+.14);
@@ -83,11 +87,20 @@ public final class SchoolFx {
                     p.ink(Ramp.SPARK,.9,fade).sparks(hub,UP,2.6,14,1.25*force,t,life,.05,seed);
                 }
                 case SEDA -> {
-                    for (int j : new int[]{-1,1}) {
-                        p.ink(j==1?Ramp.MOON:Ramp.BLOOD,.84,fade);
-                        Vec3 v = r.scale(j*.95).add(UP.scale(.45));
-                        p.slash(a.lerp(b,.52),d,v,reach*.48,radius,-1.44,1.44,.19,k*.72+.16,.04);
-                        p.sparks(b,v,.6,6,1.3*force,t,life,.045,seed+j);
+                    // One blade per contact except the scissor. Keep the offhand
+                    // crescent pink even when awakened so the next X is readable.
+                    boolean both = move == 'X';
+                    for (int i = 0; i < (both ? 2 : 1); i++) {
+                        boolean left = move == 'A' || both && i == 1;
+                        double sign = left ? 1 : -1;
+                        Vec3 sweep = move == 'U' ? u : move == 'R' ? turn(r,u,-.21)
+                                : r.scale(sign).add(u.scale(both ? .72 : -.32)).normalize();
+                        Vec3 pivot = a.lerp(b,.42);
+                        p.ink(left ? Ramp.BLOOD : Ramp.MOON,.91,fade);
+                        p.slash(pivot,d,sweep,reach*.58,radius*1.4,-1.46,1.46,.24,k*.74+.16,.04);
+                        p.sparks(b,sweep,.48,6,1.35*force,t,life,.041,seed+i);
+                        p.ink(Ramp.PEARL,.91,fade);
+                        p.slash(pivot,d,sweep,reach*.58,radius*1.4,-1.46,1.46,.036,k*.74+.16,.04);
                     }
                 }
                 case NEVE -> {
@@ -111,11 +124,7 @@ public final class SchoolFx {
             }
             return;
         }
-        if (shape == 7) {
-            p.ink(tint,.8,0).streak(a,b,.04);
-            p.ring(b.add(0,-.9,0),X,Z,1.5-k,.06);
-            for (int i=0;i<6;i++) p.board(Cell.TWINKLE,i,a.lerp(b,(i+k)/6),.18,spin);
-        } else if (shape == 9 || shape == 4) {
+        if (shape == 9 || shape == 4) {
             rose(p,a.add(b.scale(.75)),side(b),UP,.82,spin);
         } else if (shape == 2 && school == StyleId.SONDA) {
             p.streak(a,b,.034);
@@ -197,6 +206,63 @@ public final class SchoolFx {
             case VIELA -> {
                 p.ink(Ramp.SOOT,.47,gone).smoke(at,size*.42,.61,4,.36,k,seed);
                 p.ink(Ramp.BLAST,.95,gone).sparks(at,d.scale(-1).add(0,.35,0),1.48,17,size*1.64,t,8,.05,seed);
+            }
+            default -> {}
+        }
+    }
+
+    /** Clockwise fuse for blasts, twin edges for cuts. No flashes until impact. */
+    private static void warn(Pen p, StyleId school, Vec3 a, Vec3 b, char gesture,
+                             double radius, double k, Ramp color, long seed) {
+        Vec3 d = b.subtract(a).normalize(), r = side(d), up = r.cross(d);
+        Vec3 foot = b.add(0,-.98,0);
+        double strength = .42 + k*k*.5;
+        p.ink(color,strength,0);
+        if (gesture == 'E') {
+            p.ring(foot,X,Z,radius,.034);
+            if (school == StyleId.QUILHA) {
+                for (int i=0; i<8; i++) {
+                    double angle = i*Math.PI/4;
+                    Vec3 outer = foot.add(polar(angle,radius,0));
+                    p.bolt(outer,outer.lerp(foot,k),.05,seed+i,.13,1);
+                }
+            } else {
+                Vec3 ember = foot.add(polar(k*Math.TAU,radius,.04));
+                p.streak(a.lerp(b,.28),b,.019);
+                p.ink(Ramp.SPARK,1,0).board(Cell.TWINKLE,0,ember,.32,k*6);
+                p.ring(foot,X,Z,radius*(1-k),.024);
+            }
+            return;
+        }
+        if (school == StyleId.SEDA) {
+            // Stagger the lock-on of the two blades and the final closing X.
+            int hand = gesture == 'A' ? 1 : -1;
+            if (gesture == 'X' && k < .63) return;
+            for (int i=0;i<(gesture=='X'?2:1);i++) {
+                int which = i==0 ? hand : -hand;
+                Vec3 v = r.scale(which).add(up.scale(.66)).normalize();
+                p.ink(which>0?Ramp.BLOOD:Ramp.MOON,strength,0);
+                p.streak(b.subtract(v.scale(radius)),b.add(v.scale(radius*(2*k-1))),.046);
+            }
+            return;
+        }
+        for (int j=-1;j<=1;j+=2) {
+            Vec3 offset = r.scale(j*radius);
+            p.streak(a.add(offset),b.add(offset),.024);
+        }
+        switch (school) {
+            case SONDA -> {
+                for (int i=0;i<2;i++) {
+                    double phase = i*Math.PI + k*5;
+                    p.water(q -> a.lerp(b,q).add(turn(r,up,phase+q*4).scale(radius*(1-k*.7))),
+                            q -> .046*q,14);
+                }
+            }
+            case FAROL -> rose(p,a.lerp(b,.28+.65*k),r,up,radius,k*1.57);
+            case NEVE -> {
+                Vec3 brush = a.lerp(b,k);
+                p.ink(Ramp.INK,.87,0).scratch(a,brush,r.scale(.12),true);
+                p.ink(Ramp.BLOOD,1,0).board(Cell.TWINKLE,0,brush,.26,0);
             }
             default -> {}
         }

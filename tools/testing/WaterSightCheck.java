@@ -91,6 +91,11 @@ final class WaterSightCheck {
                     require(p.isInWater() && !p.isSwimming(), "the server tracks the dive without enabling swimming");
                     p.connection.teleport(220.5, 100, -290.5, 0, 7);
                     p.setDeltaMovement(Vec3.ZERO);
+                    // Wait for the arena chunks before creating the targets.
+                    aquatic = spawn(p, EntityType.SQUID, new Vec3(220.5, 97.5, -264.0));
+                    insideWall = spawn(p, EntityType.COW, new Vec3(215.5, 100, -266.5));
+                    outsideWall = spawn(p, EntityType.COW, new Vec3(225.5, 100, -265.5));
+                    distant = spawn(p, EntityType.COW, new Vec3(220.5, 100, -258.5));
                     StyleService.toggle(p, StyleMode.COMMON);
                 });
                 stage++;
@@ -106,6 +111,7 @@ final class WaterSightCheck {
             case 4 -> {
                 if (!active(StyleMode.AWAKENED) || now - StyleClient.local().phaseStart() < 8) return;
                 server(p -> {
+                    System.out.println("[QA] pool "+p.position()+" target "+aquatic.position()+" wet="+aquatic.isInWater()+" alive="+aquatic.isAlive()+" sight="+p.hasLineOfSight(aquatic));
                     require(aquatic.isInWater() && p.distanceTo(aquatic) > 25 && p.hasLineOfSight(aquatic),
                             "aquatic target sits behind a water surface over 25 blocks away");
                     require(p.distanceTo(insideWall) < 25 && p.distanceTo(outsideWall) > 25
@@ -183,10 +189,6 @@ final class WaterSightCheck {
         p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(210, 95, -294, 232, 107, -255))
                 .forEach(net.minecraft.world.entity.Entity::discard);
         p.connection.teleport(220.5, 98.5, -283.5, 0, 0);
-        aquatic = spawn(p, EntityType.SQUID, new Vec3(220.5, 97.5, -264.0));
-        insideWall = spawn(p, EntityType.COW, new Vec3(215.5, 100, -266.5));
-        outsideWall = spawn(p, EntityType.COW, new Vec3(225.5, 100, -265.5));
-        distant = spawn(p, EntityType.COW, new Vec3(220.5, 100, -258.5));
         StyleService.toggle(p, StyleMode.SIMPLE);
         MC.execute(() -> {
             MC.options.setCameraType(CameraType.FIRST_PERSON);
