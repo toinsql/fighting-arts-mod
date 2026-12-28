@@ -74,7 +74,7 @@ jobs:
             echo '7be6beb5f72c03b7c9f44568c11577f2ba50aec8d16af34d860294718cd2ab550691a8e82756d96c6f0bdd1111e2de8aa68db970c5762be659ad4aec69940ebd  run/qa/mods/SimplyTooltips-neoforge-0.1.5.jar' | sha512sum -c -
           fi
           for name in $(printf '%s' "$MSG" | tr '\n' ' ' | sed -n 's/.*\[env:\([A-Z_,]*\)\].*/\1/p' | tr ',' ' '); do export "$name=1"; done
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xdotool xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.
