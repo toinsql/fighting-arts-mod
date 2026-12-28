@@ -454,6 +454,11 @@ final class Qa {
         for (var id : new StyleId[]{StyleId.SONDA, StyleId.QUILHA, StyleId.FAROL, StyleId.SEDA, StyleId.NEVE, StyleId.VIELA}) {
             if (want("take" + id.id())) QaScenes.review(id);
         }
+        if (want("retomada")) {
+            kit(StyleId.NEVE);
+            enter(StyleId.NEVE,StyleMode.COMMON);
+            basics("retomada");
+        }
         if (want("escolas")) QaScenes.escolas();
         if (want("sonda")) QaScenes.sonda();
         if (want("sheaths")) QaScenes.sheaths();
