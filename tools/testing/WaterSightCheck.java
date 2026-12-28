@@ -59,6 +59,16 @@ final class WaterSightCheck {
             case 0 -> { if (prepared) stage++; }
             case 1 -> {
                 if (!active(StyleMode.SIMPLE) || !MC.player.isInWater()) return;
+                // Kit entry can last longer than the entire descent. Start the measurement
+                // with a fresh immersion after both worlds have loaded the pool.
+                server(p -> {
+                    p.connection.teleport(220.5, 99.6, -283.5, 0, 0);
+                    p.setDeltaMovement(Vec3.ZERO);
+                });
+                stage = 10;
+            }
+            case 10 -> {
+                if (!MC.player.isInWater() || MC.player.getY() < 99 || MC.player.onGround()) return;
                 surfaceHeight = MC.player.getY();
                 diveTick = now;
                 stage = 11;

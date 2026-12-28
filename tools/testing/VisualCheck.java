@@ -196,8 +196,18 @@ final class VisualCheck {
             require(MC.player.getDeltaMovement().y<-.1,"descending dash never adds upward impulse");
             captureOnce("leap-dash");
         }
-        if(tick==200)server(p->{reset(p);p.connection.teleport(220.5,100,-290.5,0,0);});
-        if(tick==210)SantoryuSkills.request(2,0);
+        if(tick==200)server(p->{
+            reset(p);
+            p.connection.teleport(220.5,100,-290.5,0,0);
+            extended = cow(p,223.7,-288.2);
+            distant = cow(p,226.1,-288.2);
+            covered = cow(p,220.5,-286.5);
+            behind = cow(p,220.5,-292.5);
+        });
+        if(tick==210) {
+            require(MC.level.getEntity(extended.getId()) != null, "moon target tracked before cast");
+            SantoryuSkills.request(2,0);
+        }
         if(tick==220) captureOnce("moon-wall");
         if(tick==260) {
             require(coverageMoon, "server verified stun from the real Moon Slash impact through expiry");
@@ -512,10 +522,6 @@ final class VisualCheck {
         for (int y=100;y<=102;y++) for (int x=219;x<=221;x++) {
             level.setBlockAndUpdate(new BlockPos(x,y,-288),Blocks.STONE.defaultBlockState());
         }
-        extended = cow(p,223.7,-288.2);
-        distant = cow(p,226.1,-288.2);
-        covered = cow(p,220.5,-286.5);
-        behind = cow(p,220.5,-292.5);
         p.connection.teleport(220.5,100,-290.5,0,0);
         var slots=StyleWeapons.of(p);
         slots.setItem(0,new ItemStack(Items.DIAMOND_SWORD));

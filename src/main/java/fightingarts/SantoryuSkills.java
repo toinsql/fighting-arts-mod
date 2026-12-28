@@ -633,14 +633,18 @@ public final class SantoryuSkills {
                 if(now-c.leapStart>=2 && p.onGround() && c.leapLanded<0) {
                     c.leapLanded=now;
                     c.leapLandingY=p.getY();
+                    c.leapPreviousY=p.getY();
                     sound(p,net.minecraft.sounds.SoundEvents.PLAYER_SMALL_FALL,.6f,1.1f);
                     effect(p,8,p.position(),p.position(),p.getId());
                     if(c.skill==4)c.skill=0;
                     sync(p,c);
                 }
                 if (c.leapLanded >= 0) {
-                    // A movement packet can briefly report airborne even at a stable landing.
-                    boolean risingAgain = !p.onGround() && p.getY() - c.leapLandingY >= LEAP_REJUMP_HEIGHT;
+                    // The server can rewind to the last descending position for a single tick.
+                    // Require a second upward sample before treating it as another jump.
+                    boolean risingAgain = !p.onGround() && c.leapPreviousY - c.leapLandingY >= LEAP_REJUMP_HEIGHT
+                            && p.getY() > c.leapPreviousY;
+                    c.leapPreviousY = p.getY();
                     if (now - c.leapLanded >= LEAP_LANDING_GRACE_TICKS || risingAgain) c.leapStart = -1;
                 } else if (now - c.leapStart > 160) {
                     c.leapStart = -1;
@@ -1299,7 +1303,7 @@ public final class SantoryuSkills {
 
     private static final class Combat {
         int energy,awakeningHits,skill,combo,preparationTicks;long start,swing=-1,fireStart=-1,leapStart=-1,leapLanded=-1;
-        double leapLandingY;
+        double leapLandingY, leapPreviousY;
         boolean awakened;
         long visionStart=-1,visionEnd=-1,deepUntil=-1,dragonTick=-1;
         int visionExitTicks;

@@ -85,6 +85,16 @@ final class DefenseCheck {
             case 1 -> {
                 // Vanilla rejects incoming hits during the login protection window.
                 if (active(style, StyleMode.SIMPLE) && age(style) >= 60) {
+                    stage = -3;
+                    server(p -> {
+                        front = spawn(p, 1.8);
+                        back = spawn(p, -1.8);
+                        stage = -4;
+                    });
+                }
+            }
+            case -4 -> {
+                if (MC.level.getEntity(front.getId()) != null && MC.level.getEntity(back.getId()) != null) {
                     MC.player.setSwimming(true);
                     require(!MC.player.isSwimming(), "client cannot predict swimming in simple mode");
                     MC.options.keyUse.setDown(true);
@@ -151,6 +161,7 @@ final class DefenseCheck {
                 require(!p.isSwimming(), "server cannot start swimming in simple mode");
                 setEnergy(p, 0);
                 float health = p.getHealth();
+                require(front.isAlive() && back.isAlive(), "both melee opponents are alive");
                 require(!front.doHurtTarget(p) && p.getHealth() == health, "perfect guard cancels mob melee");
                 require(energy(p) == 0 && charges(p)[0] == now + 300, "simple parry spends one charge at zero energy");
                 require(StyleDefense.disarmed(front) && !SantoryuSkills.stunned(front), "parry disables attacks only");
@@ -266,8 +277,7 @@ final class DefenseCheck {
         p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
         p.setHealth(p.getMaxHealth());
         for (int i = 0; i < 3; i++) StyleWeapons.of(p).setItem(i, new ItemStack(Items.IRON_SWORD));
-        front = spawn(p, 1.8);
-        back = spawn(p, -1.8);
+        // Spawn after chunk hand-off to the player, just before the guard input.
         attacker = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "GuardAttacker"));
         attacker.setPos(ARENA.add(0, 0, 2.6));
         attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
