@@ -65,6 +65,7 @@ final class VisualCheck {
                 if (seenAir && p.onGround() && landedAt < 0) landedAt = now;
                 if (landedAt >= 0 && !coverageLanding) {
                     long age = now - landedAt;
+                    System.out.println("[probe] landing tick="+tick+" age="+age+" server="+now+" y="+p.getY()+" onGround="+p.onGround()+" protection="+SantoryuSkills.suppressFalling(p));
                     if (age < 10) {
                         require(SantoryuSkills.suppressFalling(p), "falling attack protected for half second after landing");
                         if (age == 2 && landingGroundGap) p.setOnGround(true);
@@ -75,6 +76,7 @@ final class VisualCheck {
                     }
                 }
             }
+            if(tick>=207 && tick<=260 && now%4==0)System.out.println("[probe] moon tick="+tick+" p="+p.position()+" target="+extended.position()+" health="+extended.getHealth()+" visible="+Bodies.sees(p,extended)+" impact="+moonImpactTick+" now="+now);
             if (moonImpactTick >= 0 && !coverageMoon) {
                 long age = now - moonImpactTick;
                 if (age > 0 && age < 30) {

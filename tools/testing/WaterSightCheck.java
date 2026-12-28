@@ -65,6 +65,7 @@ final class WaterSightCheck {
             }
             case 11 -> {
                 if (now - diveTick < 12) return;
+                System.out.println("[probe] origin="+surfaceHeight+" end="+MC.player.getY()+" water="+MC.player.isInWater()+" swim="+MC.player.isSwimming()+" grounded="+MC.player.onGround()+" dt="+(now-diveTick));
                 require(surfaceHeight - MC.player.getY() > .1 && !MC.player.isSwimming(),
                         "natural water gravity works without forced upward drift");
                 surfaceHeight = MC.player.getY();
@@ -74,6 +75,7 @@ final class WaterSightCheck {
             }
             case 2 -> {
                 if (now - diveTick < 20) return;
+                System.out.println("[probe] origin="+surfaceHeight+" end="+MC.player.getY()+" water="+MC.player.isInWater()+" swim="+MC.player.isSwimming()+" grounded="+MC.player.onGround()+" dt="+(now-diveTick));
                 require(surfaceHeight - MC.player.getY() >= .7 && MC.player.isEyeInFluid(FluidTags.WATER)
                         && !MC.player.isSwimming(), "Shift dives below the surface while the player stays upright");
                 MC.options.keyShift.setDown(false);

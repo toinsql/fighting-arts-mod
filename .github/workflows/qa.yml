@@ -56,7 +56,7 @@ jobs:
           JOB: ${{ matrix.job }}
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          if [[ "$MSG" == *"[floodborn]"* || "$JOB" =~ (SondaCheck|QuilhaCheck|FarolCheck|SedaCheck|NeveCheck|VielaCheck|shots:take|shots:escolas|BossCheck_(sonda|quilha|farol|seda|neve|viela)) ]]; then
+          if [[ "$JOB" == *Check_clean ]]; then :; elif [[ "$MSG" == *"[floodborn]"* || "$JOB" =~ (SondaCheck|QuilhaCheck|FarolCheck|SedaCheck|NeveCheck|VielaCheck|shots:take|shots:escolas|BossCheck_(sonda|quilha|farol|seda|neve|viela)) ]]; then
             mkdir -p run/qa/mods
             curl -fsSL --retry 4 'https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar' -o 'run/qa/mods/architectury-13.0.12-neoforge.jar'
             echo '286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f  run/qa/mods/architectury-13.0.12-neoforge.jar' | sha512sum -c -
@@ -79,6 +79,7 @@ jobs:
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.
           case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
+          if [ "${FA_STYLE:-}" = quilhaSolo ]; then export FA_STYLE=quilha FA_BOSSES=titan; fi
           if [ "$what" = BossCheck ]; then
             mkdir -p run/qa/mods
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)

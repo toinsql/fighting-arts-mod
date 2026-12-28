@@ -153,6 +153,7 @@ final class DefenseCheck {
                 float health = p.getHealth();
                 require(!front.doHurtTarget(p) && p.getHealth() == health, "perfect guard cancels mob melee");
                 require(energy(p) == 0 && charges(p)[0] == now + 300, "simple parry spends one charge at zero energy");
+                System.out.println("[probe] now="+now+" guard="+StyleDefense.guarding(p)+" disarm="+StyleDefense.disarmed(front)+" stun="+SantoryuSkills.stunned(front)+" immune="+Bodies.unshaken(front));
                 require(StyleDefense.disarmed(front) && !SantoryuSkills.stunned(front), "parry disables attacks only");
                 require(!front.doHurtTarget(back), "parried mob cannot attack another target");
             }
