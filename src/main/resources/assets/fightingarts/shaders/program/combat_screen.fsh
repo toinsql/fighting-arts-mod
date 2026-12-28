@@ -98,6 +98,71 @@ bool silenceInk(vec2 uv, vec2 a, int step) {
     return bright;
 }
 
+// One still per school. Use the captured luma for the silhouette, then ink
+// hard edges only. HUD, timing, accessibility toggle and freeze stay shared.
+bool schoolInk(vec2 uv, vec2 a) {
+    float r = length(a);
+    float angle = atan(a.y, a.x + 0.000001);
+    float grey = luma(uv);
+    bool figure = grey > .45 + .18*smoothstep(.17,.67,r);
+    if (Style == 6.0) {
+        // Breaking wave and the barb of the spear.
+        float spiral = fract(angle*.477465 + 1.88*r);
+        float surf = abs(spiral-.5 + .027*sin(28.*angle+12.*r));
+        bool foam = surf < .145*(1.-smoothstep(.04,.77,r)) || abs(surf-.193)<.012;
+        vec2 v = vec2(abs(a.x),a.y);
+        bool fang = knife(v,vec2(.006,-.10),vec2(.119,.101),.023,.75);
+        return (r>.102 && foam) || fang || abs(a.x)<.014*max(0.,1.-2.*abs(a.y)) || figure;
+    }
+    if (Style == 7.0) {
+        // Bent shards of the fault, tallest in the middle.
+        float x = abs(a.x + .16*a.y);
+        float column = floor(x*14.);
+        float h = (.37+.24*noise1(column+4.))*max(0.,1.-1.45*x);
+        float v = a.y+.13-.1*x;
+        float gap = abs(fract(x*14.)-.5);
+        bool basalt = v>0. && v<h && gap < .39*(1.-smoothstep(.62,1.,v/max(.0001,h)));
+        float crack = a.y+.13-.1*x-.019*sin(31.*a.x)-.009*sin(79.*a.x);
+        return (basalt && (gap>.31 || v>h*.65 || grey>.29)) || abs(crack)<.018 || figure;
+    }
+    if (Style == 8.0) {
+        // Eight lancets of a rose window, with dark leading.
+        float rose = abs(cos(4.*angle));
+        float rim = abs(r-.34);
+        float petal = abs(r-.08-.23*rose);
+        if (rim<.026 || petal<.022) return rim<.011 || petal<.009;
+        return figure || (r<.34 && r*.98<.09*rose) || (r>.37 && rose>.995);
+    }
+    if (Style == 9.0) {
+        // Two opposing crescent blades.
+        vec2 q = vec2(abs(a.x),a.y*sign(a.x));
+        float outer = length(q-vec2(.041,-.018));
+        float inner = length(q-vec2(-.042,.036));
+        bool edge = outer<.34 && inner>.34;
+        float seam = abs(abs(a.y)-.61*abs(a.x));
+        return edge || seam<.025*max(0.,1.-1.62*r) || abs(outer-.363)<.004 || figure;
+    }
+    if (Style == 10.0) {
+        // A single white brush stroke, flecks and a shifted silhouette.
+        float y = a.y-.23*a.x+.056*a.x*a.x;
+        float grain = noise1(floor(uv.x*170.));
+        float w = .039*(1.-smoothstep(.05,.9,abs(a.x)))+.006*grain;
+        if (abs(y)<w || abs(y-.047)<.003 || abs(y+.063)<.002) return true;
+        return luma(uv+vec2(.021,-.008)*sign(y)) > .47+.29*abs(y);
+    }
+    // Broadside: three staggered muzzle flashes, each with its own rim.
+    bool flash = false;
+    for (int j=-1;j<=1;j++) {
+        float i = float(j);
+        vec2 q = a-vec2(i*.298,.05*i*i);
+        float d = length(q);
+        float spoke = abs(cos(5.*atan(q.y,q.x+.000001)+i*.83));
+        float size = .17-.045*i*i;
+        flash = flash || d < size*(.36+.77*pow(spoke,8.)) || abs(d-size)<.006;
+    }
+    return flash || figure;
+}
+
 void main() {
     vec2 p = texCoord - Center;
     vec2 a = vec2(p.x * Aspect, p.y);
@@ -105,6 +170,10 @@ void main() {
     float radius = length(a);
 
     if (Mode == 1.0) {
+        if (Style >= 6.0) {
+            fragColor = vec4(schoolInk(texCoord,a) ? LightColor : DarkColor, 1.0);
+            return;
+        }
         if (Style > 2.5) {
             fragColor = vec4(silenceInk(texCoord, texCoord * vec2(Aspect, 1.0) - vec2(Aspect, 1.0) * 0.5, int(Style - 2.5)) ? LightColor : DarkColor, 1.0);
             return;

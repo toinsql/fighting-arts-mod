@@ -83,12 +83,77 @@ def gesture(c):
         "X":(openarms,cross,after(cross))
     }[c]
 
+def signature(name, index, c):
+    # Keep the silhouette through the whole release, including FP. Avoid changing
+    # hands mid-stroke, especially when a shield or a second katana is visible.
+    pre, hit, end = gesture(c)
+    if school == "sonda":
+        if c in "PT":
+            hit = form(33,17,-5,(2,18,-11),(.02,.03,-1))
+            end = form(39,23,-8,(1,18,-14),(-.04,.06,-1))
+        if c == "H":
+            hit = form(12,2,5,(4,19,-5),(-.21,.21,-1))
+            end = form(-21,-11,10,(8,22,2),(-.34,.38,-1))
+        if name == "skill7":
+            pre = form(11,-22,-4,(3,29,-3),(.09,.89,-.55))
+            hit = form(18,26,4,(1,14,-9),(-.07,-.67,-1))
+            end = form(21,29,6,(1,12,-7),(-.07,-.89,-1))
+    elif school == "quilha":
+        if c == "D" or c == "E":
+            pre = weight
+            hit = form(28,28,-6,(4,12,-11),(-.18,-.46,-1))
+            end = form(39,31,-8,(2,11,-10),(-.24,-.64,-1))
+        if name=="skill6":
+            # Three hammering beats trace a fault from right to left.
+            hit = hit.but(r=(6-index*3,13-index,-10),sword=(.28-index*.26,-.51,-1))
+            pre = pre.but(r=(7-index*3,26+index,-4))
+    elif school == "farol":
+        if c in "PT":
+            pre = form(-21,-4,6,(11,19,1),(-.24,.10,-1),(-4,19,-9))
+            hit = form(31,13,-5,(5,20,-14),(-.11,.04,-1),(-7,19,-8))
+            end = form(36,16,-8,(4,19,-15),(-.12,-.05,-1),(-8,17,-6))
+        if c == "R":
+            pre = form(22,-4,-4,(1,23,-9),(-.86,.36,-.46),(-9,18,-5))
+            hit = form(21,11,0,(4,19,-13),(.1,.04,-1),(-8,18,-7))
+            end = form(-38,12,7,(12,17,-5),(.89,-.19,-.25),(-5,20,-10))
+    elif school == "seda":
+        if c == "L":
+            pre = form(-33,-5,10,(14,22,-1),(.86,.21,-.35),(-6,16,-5),(-.2,-.54,-1))
+            hit = form(22,14,-5,(3,20,-14),(-.21,-.1,-1),(-10,14,-1),(-.88,-.11,-.4))
+            end = form(48,14,-9,(-5,16,-8),(-.85,-.25,-.29),(-9,15,3),(-.9,.2,-.48))
+        if name=="skill7" and c=="X":
+            hit = form(0,22,0,(2,19,-15),(-.68,.36,-1),(-2,19,-15),(.68,.36,-1))
+            end = form(0,28,0,(-3,15,-11),(-1,-.11,-.46),(3,15,-11),(1,-.11,-.46))
+    elif school == "neve":
+        if c == "I":
+            # The thumb remains at the hip while the right arm draws and returns.
+            hit = form(26,12,-9,(2,16,-13),(.17,.08,-1),(-7,14,-3))
+            end = form(-31,9,6,(12,19,-6),(.94,.24,-.34),(-7,14,-3))
+            if name=="skill7":
+                pre = south.but(body=((24,46,9),(0,-1,-1)))
+                hit = form(8,22,1,(5,18,-15),(.14,.23,-1))
+                end = form(-48,14,12,(14,23,-4),(.88,.42,-.34))
+        if c == "H":
+            hit = drawn
+            end = south
+    elif school == "viela":
+        if c in "PT":
+            hit = form(39,8,-12,(4,19,-14),(-.14,.07,-1),(-11,17,2))
+            end = form(24,-8,-3,(8,25,-6),(-.19,.51,-1),(-9,16,-1))
+        if c == "E":
+            # The free hand lights the powder. Three detonations, three recoils.
+            offset = (index-1)*3 if name=="skill7" else 0
+            pre = form(-25,19,-8,(8,16,-5),(-.2,-.6,-1),(-6,16,-8))
+            hit = form(-36,12,8,(11,21,1),(.71,.34,-.3),(-5+offset,20,-14))
+            end = form(-24,-15,11,(12,24,3),(.61,.76,-.21),(-8,23,-6))
+    return pre, hit, end
+
 for name,seq in notes.items():
     keys = [(0,GUARD)]
     duration = int(seq[0]["length"])/20
     for index,row in enumerate(seq):
         tick = int(row["tick"])
-        pre,contact,follow = gesture(row["motion"])
+        pre,contact,follow = signature(name,index,row["motion"])
         wake = "_awake" in name
         # Use a deeper windup for a committed release, shorten it on follow-ups.
         if index == 0 and tick >= 13:

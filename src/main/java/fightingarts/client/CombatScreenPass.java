@@ -114,6 +114,15 @@ final class CombatScreenPass {
             case VENDAVAL, VENDAVAL_HIT -> 2f;
             case ANGEL, ANGEL_HIT -> 1f;
             case SILENCE -> 3f + still(cue);
+            case CROSS -> switch (cue.style()) {
+                case SONDA -> 6f;
+                case QUILHA -> 7f;
+                case FAROL -> 8f;
+                case SEDA -> 9f;
+                case NEVE -> 10f;
+                case VIELA -> 11f;
+                default -> 0f;
+            };
             default -> 0f;
         });
         shader.safeGetUniform("Mode").set(frame ? 1f : cue.kind() == Kind.DASH_START ? 2f : 0f);

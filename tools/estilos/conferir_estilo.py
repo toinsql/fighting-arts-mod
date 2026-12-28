@@ -12,6 +12,15 @@ from PIL import Image
 from animar import OBRIGATORIOS
 from registros import A, C, GERADOS, J, MOLDES, RAIZ, REGISTROS, ler, trocar
 
+CONTATO = {
+    "sonda": ("SPLASH", "TRIDENT_HIT"),
+    "quilha": ("ASH", "STONE_BREAK"),
+    "farol": ("END_ROD", "AMETHYST_BLOCK_HIT"),
+    "seda": ("CRIT", "CHAIN_HIT"),
+    "neve": ("SNOWFLAKE", "PLAYER_ATTACK_SWEEP"),
+    "viela": ("SMALL_FLAME", "FIREWORK_ROCKET_SHOOT"),
+}
+
 LIVRES = ("StyleWeapons.java", "StyleWeaponSlot.java", "QaScenes.java", "README.md")
 
 
@@ -51,6 +60,9 @@ def main():
         if "__CENAS__" in texto:
             texto = "static void modelo() {"
         linha = next(l for l in texto.split("\n") if "odelo" in l or "MODELO" in l or "__TITULO__" in l)
+        if external and i in CONTATO and arquivo.endswith("CombatFeedbackClient.java"):
+            particle, sound = CONTATO[i]
+            linha = linha.replace("ParticleTypes.CRIT", "ParticleTypes." + particle).replace("SoundEvents.CHAIN_HIT", "SoundEvents." + sound)
         # Dual kits must synchronize and equip BOTH items, including the shield.
         if i in ("farol", "seda"):
             secondary = "new ItemStack(net.minecraft.world.item.Items.SHIELD)" if i == "farol" else "Modelo.sample()"
