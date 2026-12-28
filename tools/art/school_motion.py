@@ -114,4 +114,3 @@ both("enter_mode_full",4.4,[(0,GUARD),(.65,rest),(1.5,after(rest,-1)),(2.1,crest
 TIMING["enter_mode_full"]["impact"] = 3.
 FI = camera(GUARD)
 fp("idle",3.2,[(0,FI),(1.6,camera(breathe(GUARD))),(3.2,FI)],True)
-

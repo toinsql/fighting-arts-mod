@@ -37,4 +37,3 @@ final class SchoolScore {
         return beats(action, combo, awake).getLast().tick + (action == 10 ? 2 : 3);
     }
 }
-

@@ -71,6 +71,13 @@ final class BossCheck {
         var kit = StyleWeapons.of(p);
         kit.clearContent();
         switch (STYLE) {
+            case "sonda" -> { kit.setItem(0, Sonda.sample()); }
+            case "quilha" -> { kit.setItem(0, Quilha.sample()); }
+            case "farol" -> { kit.setItem(0, Farol.sample()); kit.setItem(1, new ItemStack(Items.SHIELD)); }
+            case "seda" -> { kit.setItem(0, Seda.sample()); kit.setItem(1, Seda.sample()); }
+            case "neve" -> { kit.setItem(0, Neve.sample()); }
+            case "viela" -> { kit.setItem(0, Viela.sample()); }
+
             case "santoryu" -> { for (int i = 0; i < 3; i++) kit.setItem(i, new ItemStack(Items.IRON_SWORD)); }
             case "enxada" -> kit.setItem(0, new ItemStack(Items.IRON_HOE));
             case "materia" -> { for (int i = 0; i < 2; i++) kit.setItem(i, new ItemStack(MatterItems.BLADE.get())); }

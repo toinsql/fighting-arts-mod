@@ -56,7 +56,7 @@ jobs:
           JOB: ${{ matrix.job }}
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          if [[ "$GITHUB_REF_NAME" == estilo-mare-viva* || "$MSG" == *"[floodborn]"* ]]; then
+          if [[ "$MSG" == *"[floodborn]"* || "$JOB" =~ (SondaCheck|QuilhaCheck|FarolCheck|SedaCheck|NeveCheck|VielaCheck|shots:take|shots:escolas|BossCheck_(sonda|quilha|farol|seda|neve|viela)) ]]; then
             mkdir -p run/qa/mods
             curl -fsSL --retry 4 'https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar' -o 'run/qa/mods/architectury-13.0.12-neoforge.jar'
             echo '286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f  run/qa/mods/architectury-13.0.12-neoforge.jar' | sha512sum -c -
@@ -74,7 +74,7 @@ jobs:
             echo '7be6beb5f72c03b7c9f44568c11577f2ba50aec8d16af34d860294718cd2ab550691a8e82756d96c6f0bdd1111e2de8aa68db970c5762be659ad4aec69940ebd  run/qa/mods/SimplyTooltips-neoforge-0.1.5.jar' | sha512sum -c -
           fi
           for name in $(printf '%s' "$MSG" | tr '\n' ' ' | sed -n 's/.*\[env:\([A-Z_,]*\)\].*/\1/p' | tr ',' ' '); do export "$name=1"; done
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xdotool xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.

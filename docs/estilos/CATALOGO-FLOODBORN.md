@@ -962,4 +962,3 @@ As fichas a seguir não são controles ativos. A rapieira e a espada longa já t
 **V · Canhão de Rua** — 5 · Carregue sucata · 6 · Escolha a abertura no giro · 7 · Esvazie o cano em três cones crescentes.
 
 **Rota e resposta** — 2 → 1 → 4. Abra distância.
-
