@@ -79,7 +79,9 @@ public final class VielaSkills extends SchoolCombat {
             // Low aim keeps the rolling barrage. Shift manually places this shot.
             double reach=impact==27?3:impact==43?4:5;
             sight=p.isShiftKeyDown()?point(p,12):point(p,reach);
-            Vec3 gun=salvo.add(locked.scale(reach)).add(locked.yRot(-1.5707964f).scale(4)).add(0,4,0);
+            Vec3 bow=locked.multiply(1,0,1).normalize();
+            if (bow.lengthSqr()<.01) bow=new Vec3(0,0,1);
+            Vec3 gun=salvo.add(bow.scale(7.46)).add(bow.cross(new Vec3(0,1,0)).scale((reach-4)*1.86)).add(0,2,0);
             sign(p,91,9,gun,sight);
             sound(p,gun,SoundEvents.FIREWORK_ROCKET_BLAST,1.25f,.62f);
         }

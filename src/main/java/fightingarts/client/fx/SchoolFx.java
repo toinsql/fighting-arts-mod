@@ -544,20 +544,56 @@ public final class SchoolFx {
                 if (t>=48) p.ink(Ramp.PEARL,1,gone).beam(mid.subtract(x.scale(6)),mid.add(x.scale(6)),.051);
             }
             case 90 -> {
-                Vec3 ship=a.add(d.scale(4)).add(r.scale(5.4)).add(0,3+.26*Math.sin(spin),0);
-                for (int i=0;i<3;i++) {
-                    p.ink(i==2?Ramp.RUST:Ramp.SOOT,1,gone).box(ship.add(0,i*.37,0),d.scale(3.4+i*.5),UP.scale(.23),r.scale(.48+.3*i));
-                    Vec3 port=ship.add(d.scale(i-1)).add(0,1,0).subtract(r.scale(1.4));
-                    p.ink(Ramp.STEEL,1,gone).shaft(port,port.add(r.scale(1.3)),.32);
-                    p.ink(Ramp.SPARK,1,gone).ring(port,d,UP,.3,.05);
+                // Show the broadside to the swordsman. This basis also drives the three projectiles.
+                Vec3 keel=a.add(d.scale(9)).add(0,1.24+1.85*(1-out(t/14)),0);
+                for (int i=0;i<6;i++) {
+                    double length=2.15+i*.38;
+                    double breadth=.36+i*.148;
+                    Vec3 deck=keel.add(0,i*.245,0);
+                    p.ink(i==5?Ramp.RUST:Ramp.SOOT,1,gone)
+                        .box(deck,r.scale(length),UP.scale(.13),d.scale(breadth));
+                    for (int j:new int[]{-1,1}) {
+                        Vec3 edge=deck.add(r.scale(length*j));
+                        p.ink(Ramp.BARK,1,gone).spike(edge,edge.add(r.scale(j*1.04)).add(0,.64,0),breadth*.7);
+                    }
                 }
-                p.ink(Ramp.BARK,1,gone).shaft(ship,ship.add(0,6,0),.14);
-                for (int i=0;i<9;i++) {
-                    double q=i/8.;
-                    Vec3 at=ship.add(0,2.3+q*3.3,0).subtract(r.scale(.7*Math.sin(q*3.14)));
-                    p.ink(i==0||i==8?Ramp.RUST:Ramp.SOOT,.9,gone).box(at,d.scale(2.45-.67*q),UP.scale(.208),r.scale(.07));
+                Vec3 prow=keel.add(r.scale(4.35)).add(0,1.55,0);
+                p.ink(Ramp.RUST,.98,gone).shaft(prow,prow.add(r.scale(1.55)).add(0,.97,0),.106);
+                for (int j=-1;j<=1;j++) {
+                    Vec3 port=keel.add(r.scale(j*1.86)).add(0,.76,0).subtract(d.scale(1.54));
+                    p.ink(Ramp.STEEL,1,gone).shaft(port,port.add(d.scale(1.3)),.29);
+                    p.ink(Ramp.BLAST,1,gone).ring(port,r,UP,.3,.069);
+                    double flash=1-Math.min(1,Math.abs(t-(j<0?18:j==0?34:52))/4);
+                    if (flash>0) p.ink(Ramp.SPARK,1,gone).board(Cell.TWINKLE,0,port,flash*1.64,spin);
                 }
-                p.ink(Ramp.BLAST,.98,gone).ring(ship.add(0,4,0).subtract(r.scale(.86)),d,UP,.78,.14);
+                for (int i=-1;i<=1;i++) {
+                    double h=i==0?5.53:4.13, width=i==0?1.3:.81;
+                    Vec3 foot=keel.add(r.scale(i*2.52)), mast=foot.add(0,h,0);
+                    p.ink(Ramp.BARK,1,gone).shaft(foot,mast,.097);
+                    Vec3 yard=mast.add(0,-.46,0);
+                    p.ink(Ramp.RUST,1,gone).shaft(yard.subtract(r.scale(width+.16)),yard.add(r.scale(width+.16)),.062);
+                    for (int j:new int[]{-1,1}) p.ink(Ramp.SPARK,.75,gone)
+                            .streak(mast,foot.add(r.scale(j*1.63)).add(0,1.33,0),.021);
+                    for (int row=0;row<12;row++) {
+                        double q=row/11.;
+                        Vec3 at=yard.add(0,-q*(h-2.23),0).subtract(d.scale(.14+.42*Math.sin(q*3.14)));
+                        p.ink(row==0||row==11?Ramp.RUST:Ramp.SOOT,.97,gone)
+                                .box(at,r.scale(width*(1-.12*q)),UP.scale((h-2.23)/21),d.scale(.05));
+                    }
+                    if (i==0) {
+                        Vec3 crest=yard.add(0,-1.54,0).subtract(d.scale(.63));
+                        p.ink(Ramp.SPARK,.96,gone).ring(crest,r,UP,.58,.085);
+                        for (int j:new int[]{-1,1}) p.streak(crest.add(r.scale(.75)).add(0,j*.68,0),
+                                crest.subtract(r.scale(.75)).add(0,-j*.68,0),.051);
+                        p.ink(Ramp.BLOOD,1,gone).spike(mast,mast.subtract(r.scale(1.52)).add(0,.26*Math.sin(spin),0),.21);
+                    }
+                }
+                for (int i=0;i<4;i++) {
+                    double off=i*.4;
+                    p.ink(i%2==0?Ramp.BLAST:Ramp.SMOKE,.72,gone).water(
+                            q->keel.add(r.scale((q-.5)*9)).add(0,-.13+Math.sin(q*10+spin+off)*.2,0)
+                              .add(d.scale(off-.8)),q->.2*Math.sin(q*Math.PI),14);
+                }
             }
             case 91 -> {
                 Vec3 shell=a.lerp(b,k).add(0,5*k*(1-k),0);
