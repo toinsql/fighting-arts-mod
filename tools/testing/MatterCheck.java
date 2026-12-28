@@ -63,7 +63,9 @@ final class MatterCheck {
     private static volatile long testedThrowStart = -1;
     private static boolean wallStrikeStarted, checkedDualHook, startedDualHook;
     private static boolean checkedPullJump;
-    private static double pullFloor, pullJumpPeak;
+    private static double pullJumpPeak;
+    private static volatile double pullFloor, localPeak;
+    private static volatile boolean measuringPull;
     private static boolean highHookStarted, checkedHighHook;
     private static int slingshotTaps;
     private static volatile boolean commonTethered;
@@ -316,6 +318,8 @@ final class MatterCheck {
                 clientReleaseVelocity = MC.player.getDeltaMovement();
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            if (measuringPull && MC.player != null)
+                localPeak = Math.max(localPeak, MC.player.getY()-pullFloor);
             MC.options.pauseOnLostFocus = false;
             if (MC.level != null && !fightingarts.client.MatterClient.blackSky()) cloudHeight = MC.level.effects().getCloudHeight();
             if (MC.player != null && MC.screen != null) MC.setScreen(null);
@@ -687,6 +691,9 @@ final class MatterCheck {
     }
 
     private static void check(ServerPlayer player) {
+        // Sample even in the ten-tick input wait. A batch of movement packets
+        // can skip the apex on the integrated server, so sample the owner too.
+        if (measuringPull) pullJumpPeak = Math.max(pullJumpPeak, player.getY()-pullFloor);
         if (++ticks < 65 || ticks < next || stage >= 16) return;
         require(ticks < 4100, "timeout on stage " + stage);
         StyleState style = StyleService.current(player);
@@ -807,6 +814,7 @@ final class MatterCheck {
                     player.setXRot(0);
                     grappleStart = player.getZ();
                     pullFloor = player.getY();
+                    measuringPull = true;
                     Vec3 acrossFloor = new Vec3(.40, 0, 0);
                     require(MatterGrapple.wouldDragOnGround(player, Vec3.ZERO, acrossFloor)
                                     && !MatterGrapple.wouldDragOnGround(player, Vec3.ZERO, acrossFloor.scale(.2)),
@@ -840,6 +848,9 @@ final class MatterCheck {
                     double height = player.getY() - pullFloor;
                     pullJumpPeak = Math.max(pullJumpPeak, height);
                     if ((pullJumpPeak < 2 || height >= pullJumpPeak - .025) && ticks < next + 45) return;
+                    measuringPull = false;
+                    System.out.println("FA-MATTER hook client peak " + localPeak + " server peak " + pullJumpPeak);
+                    require(localPeak >= 2.75 && localPeak < 3.25, "client hook apex " + localPeak);
                     require(pullJumpPeak >= 2.75 && pullJumpPeak < 3.25,
                             "a grounded pull starts a three-block jump: " + pullJumpPeak);
                     System.out.println("FA-MATTER grounded hook lift " + pullJumpPeak);
