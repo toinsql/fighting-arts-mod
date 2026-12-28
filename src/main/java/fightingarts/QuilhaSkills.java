@@ -43,31 +43,59 @@ public final class QuilhaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.MACE_SMASH_GROUND; }
 
-    // O talho fica no terreno. Erguer a lâmina de dentro da fratura estende o corte.
-    private Vec3 fault;
-    private long expiry;
+    private record Fault(Vec3 at,long until) {}
+    private final List<Fault> faults=new ArrayList<>();
+    private Vec3 epicenter, rail;
+    private void split(ServerPlayer p,Vec3 at) {
+        var ground=clip(p,at.add(0,.1,0),at.add(0,-3,0));
+        if (ground.getType()==HitResult.Type.MISS) return;
+        Vec3 spot=ground.getLocation().add(0,.18,0);
+        faults.removeIf(f->f.at.distanceToSqr(spot)<1);
+        if (faults.size()==3) faults.removeFirst();
+        faults.add(new Fault(spot,p.level().getGameTime()+160));
+        sign(p,30,10,spot,forward(p));
+    }
     @Override void passive(ServerPlayer p,long now) {
-        if (fault != null && now < expiry && now % 5 == 0) sign(p,3,7,fault,forward(p));
+        faults.removeIf(f->now>=f.until || f.at.distanceToSqr(p.position())>400);
+        if (now%8==0) for (var f:faults) sign(p,30,9,f.at,forward(p));
+    }
+    @Override void stage(ServerPlayer p,int ticks) {
+        epicenter=point(p,4);
+        sign(p,31,ticks,epicenter,locked);
+        for (var f:faults) sign(p,34,ticks,f.at,epicenter);
     }
     @Override void prepare(ServerPlayer p,int age) {
-        if (action == 5 || action == 6) still(p);
+        if (action==5 || action==6) still(p);
     }
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        boolean lift = action == 2 && fault != null && start < expiry && fault.distanceTo(b) < 2.6;
-        if (lift) {
-            b = point(p,7);
-            fault = null;
+    private void erupt(ServerPlayer p,Vec3 at,double r,double power) {
+        sign(p,32,18,at,new Vec3(r,0,0));
+        for (var e:disk(p,at,r,power)) shove(e,new Vec3(0,.88,0));
+    }
+    @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
+        if (action==7 || action==5) {
+            erupt(p,action==7 ? epicenter : chest(p),action==7?3.8:3.25,damage);
+            for (var f:faults) erupt(p,f.at,2.35,damage*.8);
+            faults.clear();
+            return;
         }
-        for (var e : strikeZone(p,a,b,damage)) {
-            if (action == 2) shove(e,new Vec3(0,lift ? .93 : .47,0));
-            if (action == 3) shove(e,side(p).scale(beat.gesture() == 'L' ? .58 : -.58));
-            if (action == 5 || action == 7) stun(p,e,13,false);
+        if (action==3) {
+            sign(p,33,10,a,side(p));
+            for (var e:disk(p,a,3.45,damage)) shove(e,side(p).scale(beat.gesture()=='L'?.69:-.69));
+            return;
         }
-        if (beat.gesture() == 'D' || action == 5) {
-            fault = b;
-            expiry = start + 72;
-            sign(p,3,12,b,forward(p));
+        if (action==2 && !faults.isEmpty()) {
+            var f=faults.removeLast();
+            erupt(p,f.at,2.1,damage);
         }
+        if (action==6) {
+            Vec3 previous=a;
+            sign(p,34,14,previous,b);
+            if (visible(p,previous,12)) cut(p,previous,clip(p,previous,b).getLocation(),.92,damage);
+            erupt(p,b,1.75,damage);
+        } else for (var e:strikeZone(p,a,b,damage)) {
+            if (action==2) shove(e,new Vec3(0,.56,0));
+        }
+        if (beat.gesture()=='D') split(p,b);
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -165,23 +193,15 @@ public final class QuilhaSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.QUILHA, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.MACE_SMASH_GROUND,.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -205,11 +225,10 @@ public final class QuilhaSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -246,33 +265,43 @@ public final class QuilhaSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.1).add(0, -2.15, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.7)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e,new Vec3(0,.65,0));
-            stun(p, e, 14, true);
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        rail=chest(p);
+        aim=forward(p);
+        split(p,rail);
+        propel(p,aim.scale(.72));
+    }
+
+    private void follow(ServerPlayer p) {
+        propel(p,Vec3.ZERO);
+        split(p,chest(p));
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==LEAP) {
+            if (age>=16 || p.horizontalCollision || !p.onGround() && age>3) { settle(p); return; }
+            propel(p,aim.scale(.64).add(0,Math.min(0,p.getDeltaMovement().y),0));
+            if (age%4==0) split(p,chest(p));
+            if (age%2==0) sign(p,34,7,rail,chest(p));
+        } else if (age==3) {
+            for (var f:faults) erupt(p,f.at,1.9,power*DIVE_POWER);
+            faults.clear();
+            erupt(p,chest(p),2,power*DIVE_POWER);
+            settle(p);
         }
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

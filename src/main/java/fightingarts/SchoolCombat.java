@@ -45,6 +45,28 @@ abstract class SchoolCombat {
     abstract SchoolScore score();
     abstract SoundEvent accent();
     abstract void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 origin, Vec3 end, double power);
+    abstract void stage(ServerPlayer p,int ticks);
+
+    // A persistent object cannot punch through a wall built after placement.
+    boolean visible(ServerPlayer p,Vec3 at,double range) {
+        return at != null && at.distanceToSqr(chest(p)) <= range*range
+                && clip(p,chest(p),at).getType() == HitResult.Type.MISS;
+    }
+
+    List<LivingEntity> disk(ServerPlayer p,Vec3 at,double radius,double damage) {
+        var victims = new ArrayList<LivingEntity>();
+        if (!visible(p,at,20)) return victims;
+        for (var e : around(p,at,radius)) {
+            if (done.contains(e.getUUID()) || !Bodies.sees(p,e) ||
+                    Math.abs(Bodies.box(e).getCenter().y-at.y)>3) continue;
+            if (hit(p,e,damage,action==10 ? "basic" : action>=11 ? "dive" : Integer.toString(action))) {
+                done.add(e.getUUID());
+                victims.add(e);
+            }
+        }
+        return victims;
+    }
+
     void passive(ServerPlayer p, long now) {}
     void beginMove(ServerPlayer p, long now) {}
     void prepare(ServerPlayer p, int age) {}
@@ -57,9 +79,7 @@ abstract class SchoolCombat {
             locked = p.getLookAngle();
             // Each contact warns for its own range and width. Negative shapes are
             // previews, leaving positive shape IDs exclusively for actual strikes.
-            for (var note : notes) {
-                sign(p, -encoded(note), note.tick(), chest(p), point(p,note.reach()));
-            }
+            stage(p, notes.getFirst().tick());
             sound(p,p.position(),accent(),1,.55f);
         }
         if (action == 7) still(p);
@@ -69,7 +89,7 @@ abstract class SchoolCombat {
             done.clear();
             Vec3 a = chest(p);
             Vec3 b = action == 7 ? clip(p,a,a.add(locked.scale(note.reach()))).getLocation() : point(p,note.reach());
-            if (action == 7 && note == notes.getFirst())
+            if (action == 7 && note == notes.getLast())
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), locked);
             sound(p,a,accent(),action == 10 ? .38f : .85f,
                     (float)(action == 7 ? .7 : 1 + note.tick() % 5 * .095 + combo * .07));
@@ -145,9 +165,9 @@ abstract class SchoolCombat {
     List<LivingEntity> cut(ServerPlayer p, Vec3 a, Vec3 b, double width, double damage) {
         var struck = new ArrayList<LivingEntity>();
         if (a.distanceToSqr(b) < .01 || chest(p).distanceToSqr(a) > 400) return struck;
-        drawBeat(p,a,b);
+        if (action <= 10) drawBeat(p,a,b);
         for (var e : line(p,a,b,width)) {
-            if (!Bodies.sees(p,e) || done.contains(e.getUUID()) || !hit(p,e,damage,action == 10 ? "basic" : Integer.toString(action))) continue;
+            if (!Bodies.sees(p,e) || done.contains(e.getUUID()) || !hit(p,e,damage,action == 10 ? "basic" : action>=11 ? "dive" : Integer.toString(action))) continue;
             done.add(e.getUUID());
             struck.add(e);
         }

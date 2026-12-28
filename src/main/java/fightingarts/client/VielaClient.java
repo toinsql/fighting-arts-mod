@@ -29,7 +29,6 @@ public final class VielaClient {
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/viela_seals.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
-    private static boolean leaping;
 
     private VielaClient() {}
 
@@ -65,7 +64,6 @@ public final class VielaClient {
         if (level == MC.level) return;
         level = MC.level;
         STATES.clear();
-        leaping = false;
     }
 
     static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
@@ -80,31 +78,20 @@ public final class VielaClient {
         return s != null && s.style() == StyleId.VIELA && !s.phase().equals("OFF");
     }
 
-    /** Teclas 1 a 9. O salto espera soltar, para dar tempo de mirar. */
+    /** Teclas 1 a 9. A manobra começa ao pressionar 4. */
     static void keys() {
         var s = StyleClient.local();
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
-            if (n == LEAP) leaping = true;
-            else input(n);
+            input(n);
         }
-        if (leaping && !slots[LEAP - 1].isDown()) {
-            leaping = false;
-            if (s.phase().equals("ACTIVE") && !DefenseClient.localGuarding()) input(LEAP);
-        }
-    }
-
-    static boolean aiming() {
-        var k = state(MC.player);
-        return leaping && equipped() && k != null && k.action() == 0 && k.ready()[LEAP] <= level.getGameTime();
     }
 
     static void tick() {
         world();
         if (level == null || MC.player == null) return;
-        if (leaping && (!equipped() || MC.screen != null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE"))) leaping = false;
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */

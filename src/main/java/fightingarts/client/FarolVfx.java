@@ -54,7 +54,6 @@ final class FarolVfx {
             if (style == null || style.style() != StyleId.FAROL || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;
             if (!player.isInvisibleTo(MC.player)) actor(p, player, style, partial);
         }
-        if (FarolClient.aiming()) aim(p, partial);
     }
 
     private static void actor(Pen p, Player player, StyleState style, float partial) {
@@ -64,13 +63,5 @@ final class FarolVfx {
         if (rising && (p.now - style.phaseStart()) / 20 < timing("enter_mode_full").impact()) return;
         if (awake && !inside && (rising || style.phase().equals("ACTIVE"))) FarolFx.aura(p, feet, FxStage.light(feet), player.getId());
         var s = FarolClient.state(player);
-        if (s != null && s.action() == DIVE && !inside) FarolFx.dive(p, feet.add(0, -.2, 0), player.getDeltaMovement().add(0, -1, 0), awake, player.getId());
-    }
-
-    /** Arco do salto enquanto a tecla 4 esta apertada. */
-    private static void aim(Pen p, float partial) {
-        Vec3 start = MC.player.getPosition(partial);
-        var plan = fightingarts.LeapTrajectory.school(StyleId.FAROL, MC.player, start, start.add(0, MC.player.getEyeHeight(), 0), MC.player.getViewVector(partial), StyleClient.local().mode());
-        if (plan != null) FarolFx.aim(p, plan.path(), plan.landing());
     }
 }

@@ -43,29 +43,57 @@ public final class NeveSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.AMETHYST_BLOCK_CHIME; }
 
-    // Caligrafia. Primeiro corte escreve, golpe de volta lê a marca.
-    private UUID seal;
-    private long expiry;
-    private boolean parried;
-    @Override void prepare(ServerPlayer p,int age) {
-        if (age == 0 && action == 3) { parried = false; brace(p,7); }
-        if (action == 6) still(p);
-    }
-    @Override void counter(ServerPlayer p,LivingEntity attacker) { parried = true; }
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        if (action == 3 && parried) { b = point(p,6); damage *= 1.25; }
-        if (action == 5) propel(p,forward(p).scale(1.1).add(0,.08,0));
-        for (var e : strikeZone(p,a,b,damage)) {
-            if (beat.gesture() == 'I' || action == 2) {
-                seal = e.getUUID();
-                expiry = start + 80;
-                sign(p,6,20,Bodies.box(e).getCenter(),forward(p));
-            } else if (seal != null && seal.equals(e.getUUID()) && expiry >= start) {
-                seal = null;
-                stun(p,e,13,false);
-                sign(p,6,12,Bodies.box(e).getCenter(),side(p));
-            }
+    private record Stroke(Vec3 from,Vec3 to,long expires) {}
+    private final List<Stroke> strokes=new ArrayList<>();
+    private boolean parried, precise;
+    private int calm;
+    private Vec3 previous, anchor;
+    @Override void passive(ServerPlayer p,long now) {
+        strokes.removeIf(s->now>=s.expires || s.from.distanceToSqr(chest(p))>324);
+        if (action==0 && p.onGround() && previous!=null && previous.distanceToSqr(p.position())<.0025) {
+            if (calm<20 && ++calm==20) sound(p,chest(p),accent(),.65f,1.95f);
+        } else calm=0;
+        previous=p.position();
+        if (now%8==0) {
+            for (var s:strokes) sign(p,60,9,s.from,s.to);
+            if (calm==20) sign(p,61,9,chest(p),forward(p));
         }
+    }
+    @Override void beginMove(ServerPlayer p,long now) {
+        precise=calm==20;
+        calm=0;
+    }
+    @Override void stage(ServerPlayer p,int ticks) {
+        sign(p,62,ticks,chest(p),point(p,12));
+        for (var s:strokes) sign(p,64,ticks,s.from,s.to);
+    }
+    @Override void prepare(ServerPlayer p,int age) {
+        if (age==0 && action==3) { parried=false; brace(p,7); }
+        if (action==6) still(p);
+    }
+    @Override void counter(ServerPlayer p,LivingEntity attacker) { parried=true; }
+    private void write(ServerPlayer p,Vec3 a,Vec3 b) {
+        if (strokes.size()==3) strokes.removeFirst();
+        strokes.add(new Stroke(a,b,p.level().getGameTime()+120));
+        sign(p,60,10,a,b);
+    }
+    @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
+        if (action==3 && parried) { b=point(p,6); damage*=1.25; }
+        if (action==5) propel(p,forward(p).scale(1.1).add(0,.08,0));
+        if (precise && (action==1 || action==10)) b=point(p,beat.reach()+3);
+        if (action==6 || action==7) {
+            for (var s:strokes) if (visible(p,s.from,18)) {
+                Vec3 tip=clip(p,s.from,s.to).getLocation();
+                sign(p,63,13,s.from,tip);
+                for (var e:cut(p,s.from,tip,1,damage)) stun(p,e,13,false);
+            }
+            strokes.clear();
+            if (action==7) sign(p,63,20,a,b);
+        }
+        for (var e:cut(p,a,b,beat.width(),damage)) {
+            if (precise || parried && action==3) slow(e,30,3);
+        }
+        if (action==1 || action==2 || action==5 || action==10 && combo==1) write(p,a,b);
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -163,23 +191,15 @@ public final class NeveSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.NEVE, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.AMETHYST_BLOCK_CHIME,.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -203,11 +223,10 @@ public final class NeveSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -244,33 +263,50 @@ public final class NeveSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.65).add(0, -1.9, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 2.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            slow(e,24,0);
-            stun(p, e, 14, true);
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        anchor=chest(p);
+        aim=forward(p).scale(-1);
+        propel(p,aim.scale(1.28).add(0,.18,0));
+        sign(p,65,20,anchor,aim);
+    }
+
+    private void follow(ServerPlayer p) {
+        if (visible(p,anchor,9)) {
+            Vec3 dst=anchor.add(0,-1.05,0);
+            Vec3 delta=dst.subtract(p.position());
+            if (p.level().noCollision(p,p.getBoundingBox().expandTowards(delta))) {
+                Vec3 old=chest(p);
+                p.connection.teleport(dst.x,dst.y,dst.z,p.getYRot(),p.getXRot());
+                anchor=old;
+                propel(p,Vec3.ZERO);
+            }
         }
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==LEAP) {
+            if (age==5) propel(p,new Vec3(0,p.getDeltaMovement().y,0));
+            if (age>=20) { write(p,chest(p),anchor); settle(p); }
+        } else if (age==3) {
+            Vec3 end=clip(p,chest(p),anchor).getLocation();
+            sign(p,63,10,chest(p),end);
+            cut(p,chest(p),end,.9,power*DIVE_POWER);
+            write(p,chest(p),end);
+            settle(p);
+        }
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

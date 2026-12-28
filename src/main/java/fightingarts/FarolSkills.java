@@ -43,32 +43,78 @@ public final class FarolSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.SHIELD_BLOCK; }
 
-    // O escudo recebe um impacto. O espelho guarda esse ângulo para a próxima estocada.
-    private Vec3 mirror;
-    private long lightUntil;
-    @Override void prepare(ServerPlayer p,int age) {
-        if (age == 0 && (action == 3 || action == 6)) brace(p,action == 3 ? 11 : 16);
-    }
+    private Vec3 mirror, pane, normal;
+    private long lightUntil, paneUntil;
+    private int facets;
     void light(ServerPlayer p) {
-        lightUntil = p.level().getGameTime() + 85;
-        sign(p,4,18,chest(p),forward(p));
+        facets=Math.min(3,facets+1);
+        lightUntil=p.level().getGameTime()+140;
+        sign(p,40+facets,14,chest(p),forward(p));
     }
-    @Override void counter(ServerPlayer p, LivingEntity attacker) {
+    @Override void counter(ServerPlayer p,LivingEntity attacker) {
         light(p);
-        if (attacker != null && attacker.distanceTo(p) < 4) shove(attacker,forward(p).scale(.4));
+        if (attacker!=null && attacker.distanceTo(p)<4) shove(attacker,forward(p).scale(.4));
     }
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        if (action == 2 && lightUntil > start) { b = point(p,12); damage *= 1.2; lightUntil = 0; }
-        if (action == 5) {
-            if (beat.gesture() == 'B') mirror = b;
-            else { b = a; a = mirror; }
+    @Override void passive(ServerPlayer p,long now) {
+        if (now>=lightUntil) facets=0;
+        if (facets>0 && now%8==0) sign(p,40+facets,9,chest(p),forward(p));
+        if (pane==null || now>=paneUntil || pane.distanceToSqr(chest(p))>225) return;
+        if (now%5==0) sign(p,44,6,pane,normal);
+        for (var arrow:p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class,
+                new AABB(pane,pane).inflate(5))) {
+            Vec3 v=arrow.getDeltaMovement();
+            double closing=v.dot(normal);
+            if (arrow.getOwner()==p || closing>=-.05) continue;
+            Vec3 delta=arrow.position().subtract(pane);
+            double t=-delta.dot(normal)/closing;
+            if (t<0 || t>1 || delta.add(v.scale(t)).lengthSqr()>4) continue;
+            arrow.setDeltaMovement(v.subtract(normal.scale(2*closing)));
+            arrow.setOwner(p);
+            arrow.hurtMarked=true;
+            light(p);
+            sound(p,pane,SoundEvents.SHIELD_BLOCK,.9f,1.65f);
         }
-        for (var e : strikeZone(p,a,b,damage)) {
-            if (beat.gesture() == 'B') { stun(p,e,8,true); shove(e,forward(p).scale(.23)); }
-            if (action == 5 && beat.gesture() == 'H') gather(e,b);
-            if (action == 6) shove(e,e.position().subtract(p.position()).normalize().scale(.82));
+    }
+    @Override void stage(ServerPlayer p,int ticks) {
+        sign(p,45,ticks,chest(p),point(p,10));
+        brace(p,15);
+    }
+    @Override void prepare(ServerPlayer p,int age) {
+        if (age==0 && (action==3 || action==6)) brace(p,action==3?11:16);
+    }
+    @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
+        if (action==6) {
+            pane=point(p,2.4);
+            normal=forward(p);
+            paneUntil=p.level().getGameTime()+120;
+            for (var e:disk(p,pane,2.7,damage)) shove(e,normal.scale(.85));
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,45,0,false,false,true));
+            return;
         }
-        if (action == 6) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,45,0,false,false,true));
+        if (action==2 || action==7) {
+            int count=facets;
+            facets=0;
+            if (action==2 && count>0) b=point(p,12);
+            cut(p,a,b,beat.width(),damage*(1+.10*count));
+            Vec3 dir=b.subtract(a).normalize();
+            for (int i=1;i<=count;i++) {
+                Vec3 ray=dir.yRot((i%2==0?1:-1)*.32f*((i+1)/2));
+                Vec3 tip=clip(p,a,a.add(ray.scale(10))).getLocation();
+                sign(p,46,13,a,tip);
+                cut(p,a,tip,.48,damage*.7);
+            }
+            if (action==7) sign(p,47,21,a,b);
+            return;
+        }
+        if (action==5) {
+            if (beat.gesture()=='B') { mirror=b; sign(p,48,14,a,b); }
+            else { b=a; a=mirror; if (!visible(p,a,10)) return; }
+        }
+        for (var e:cut(p,a,b,beat.width(),damage)) {
+            if (beat.gesture()=='B') { stun(p,e,8,true); shove(e,forward(p).scale(.23)); }
+            if (action==5 && beat.gesture()=='H') gather(e,b);
+            if (action==3 && facets>0) slow(e,42,2);
+        }
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -166,23 +212,15 @@ public final class FarolSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.FAROL, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.SHIELD_BLOCK,.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -206,11 +244,10 @@ public final class FarolSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -247,33 +284,41 @@ public final class FarolSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.38).add(0, -1.6, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e,forward(p).scale(.7));
-            stun(p, e, 14, true);
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        aim=forward(p);
+        brace(p,19);
+        propel(p,aim.scale(.54));
+    }
+
+    private void follow(ServerPlayer p) {
+        propel(p,aim.scale(-.32).add(0,.22,0));
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==LEAP) {
+            aim=aim.lerp(forward(p),.17).normalize();
+            if (age>=20 || p.horizontalCollision) { settle(p); return; }
+            propel(p,aim.scale(.55).add(0,p.getDeltaMovement().y,0));
+            if (age%3==0) sign(p,49,4,chest(p).add(aim),aim);
+        } else if (age==3) {
+            Vec3 b=point(p,3.6);
+            sign(p,46,11,chest(p),b);
+            for (var e:cut(p,chest(p),b,.92,power*DIVE_POWER)) shove(e,aim.scale(1.1).add(0,.23,0));
+            settle(p);
         }
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

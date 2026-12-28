@@ -129,7 +129,7 @@ final class FarolCheck {
 
     private static void script() {
         then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
-        then(40, "simples so tem o salto", p -> {
+        then(40, "simples só tem manobra", p -> {
             active(p, StyleMode.SIMPLE);
             fresh(p, 2.2);
             FarolSkills.input(p, THRUST);
@@ -149,13 +149,15 @@ final class FarolCheck {
         then(28,"skill3",p -> { fresh(p,2.4); press(p,3); });
         then(10,"preparo",p -> lost(p,0,"skill3 cedo"));
         then(5,"impacto",p -> { lost(p,2.1,"skill3"); require(other.getHealth()==500,"alvo lateral"); });
-        then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
-        then(7, "no alto", p -> { require(p.getY() > BASE.y + 0.65, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
+        then(20, "escudo guiado", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
+        then(7, "trajetória", p -> { require(p.getZ()>BASE.z+.65 && p.getY()<BASE.y+.6, "posição " + p.position()); StyleService.attack(p, false); });
         then(48, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
-            require(!FarolSkills.busy(p), "o salto acabou");
+            require(!FarolSkills.busy(p), "a manobra acabou");
         });
 
+        then(30,"capturar luz",p->{ fresh(p,9); FarolSkills.of(p).light(p); press(p,2); });
+        then(13,"raio ampliado",p->lost(p,2.53,"refração"));
         then(20, "erro", p -> { fresh(p,12); press(p,WAVE); });
         then(7, "errar trava", p -> {
             lost(p,0,"fora do alcance");

@@ -43,28 +43,72 @@ public final class VielaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.FIREWORK_ROCKET_BLAST; }
 
-    // Pavio. O corte deixa pólvora onde o alvo estava. O jogador pode detonar de longe.
-    private Vec3 powder;
-    private long expiry;
-    @Override void passive(ServerPlayer p,long now) {
-        if (powder != null && now < expiry && now % 4 == 0) sign(p,2,6,powder,forward(p));
+    private record Mine(Vec3 at,long expires) {}
+    private final List<Mine> mines=new ArrayList<>();
+    private Vec3 salvo;
+    private void plant(ServerPlayer p,Vec3 at) {
+        if (!visible(p,at,12)) return;
+        mines.removeIf(m->m.at.distanceToSqr(at)<.8);
+        if (mines.size()==4) mines.removeFirst();
+        mines.add(new Mine(at,p.level().getGameTime()+180));
+        sign(p,70,10,at,forward(p));
     }
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        if (beat.gesture() == 'E' && action != 7 && powder != null && start <= expiry
-                && powder.distanceTo(a) < 9 && clip(p,a,powder).getType() == HitResult.Type.MISS) {
-            b = powder;
-            powder = null;
-        }
-        for (var e : strikeZone(p,a,b,damage)) {
-            if (beat.gesture() == 'L' || beat.gesture() == 'U') {
-                powder = Bodies.box(e).getCenter();
-                expiry = start + 68;
-                sign(p,2,10,powder,forward(p));
+    @Override void passive(ServerPlayer p,long now) {
+        mines.removeIf(m->m.expires<=now || m.at.distanceToSqr(chest(p))>400);
+        if (now%6==0) {
+            Vec3 prev=null;
+            for (var m:mines) {
+                sign(p,70,7,m.at,forward(p));
+                if (prev!=null && linked(p,prev,m.at)) sign(p,71,7,prev,m.at);
+                prev=m.at;
             }
-            if (beat.gesture() == 'E') shove(e,forward(p).scale(.32).add(0,.43,0));
-            if (action == 2) slow(e,22,0);
         }
-        if (action == 3) propel(p,forward(p).scale(-.78).add(0,.26,0));
+    }
+    private boolean linked(ServerPlayer p,Vec3 a,Vec3 b) {
+        return a.distanceToSqr(b)<36 && clip(p,a,b).getType()==HitResult.Type.MISS;
+    }
+    @Override void stage(ServerPlayer p,int ticks) {
+        salvo=chest(p);
+        sign(p,72,ticks,salvo,locked);
+    }
+    private void ignite(ServerPlayer p,Vec3 at,double radius,double damage) {
+        List<Vec3> trail=new ArrayList<>();
+        trail.add(at);
+        for (int i=0;i<trail.size();i++) {
+            Vec3 center=trail.get(i);
+            sign(p,73,13,center,new Vec3(radius,0,0));
+            for (var e:disk(p,center,radius,damage)) shove(e,forward(p).scale(.22).add(0,.41,0));
+            for (var it=mines.iterator();it.hasNext();) {
+                Vec3 next=it.next().at;
+                if (linked(p,center,next) && visible(p,next,20)) {
+                    if (next.distanceToSqr(center)>.04) {
+                        trail.add(next);
+                        sign(p,74,8,center,next);
+                    }
+                    it.remove();
+                }
+            }
+        }
+    }
+    @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
+        if (action==7) {
+            b=clip(p,salvo,salvo.add(locked.scale(beat.reach()))).getLocation();
+            Vec3 gun=b.add(side(p).scale(beat.tick()==31?-4:4)).add(0,5,0);
+            sign(p,75,10,gun,b);
+            ignite(p,b,beat.width(),damage);
+        } else if (beat.gesture()=='E') {
+            if (action==3 && !mines.isEmpty() && visible(p,mines.getFirst().at,14)) b=mines.getFirst().at;
+            ignite(p,b,beat.width(),damage);
+            if (action==3) propel(p,forward(p).scale(-.78).add(0,.26,0));
+        } else {
+            for (var e:cut(p,a,b,beat.width(),damage)) {
+                if (action==2) slow(e,22,0);
+                if (action==5) shove(e,new Vec3(0,.58,0));
+                if (action==10 && combo==3) plant(p,Bodies.box(e).getCenter());
+            }
+            if (action==1 || action==2 || action==6) plant(p,b);
+            if (action==6) sign(p,74,7,a,b);
+        }
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -162,23 +206,15 @@ public final class VielaSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.VIELA, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.FIREWORK_ROCKET_BLAST,.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -202,11 +238,10 @@ public final class VielaSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -243,33 +278,37 @@ public final class VielaSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.24).add(0, -1.2, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 3.3)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e,e.position().subtract(p.position()).normalize().scale(.8));
-            stun(p, e, 14, true);
-        }
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        aim=forward(p);
+        plant(p,chest(p));
+        sign(p,73,11,p.position(),new Vec3(1.4,0,0));
+        p.setOnGround(false);
+        propel(p,aim.scale(-.48).add(0,.86,0));
+    }
+
+    private void follow(ServerPlayer p) {
+        aim=chest(p);
+        Vec3 dir=p.getLookAngle();
+        propel(p,dir.scale(1.16).add(0,.18,0));
+        sign(p,74,8,aim,aim.add(dir.scale(-2)));
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==DIVE && age==3) ignite(p,aim,2.9,power*DIVE_POWER);
+        if (age>4 && (p.onGround() || p.isInWater())) settle(p);
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

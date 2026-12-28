@@ -43,33 +43,69 @@ public final class SondaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.TRIDENT_RETURN; }
 
-    // Arpão. A ponta fisga, o cabo recolhe e o jogador decide quando soltar.
     private UUID hook;
     private long expiry;
+    private Vec3 pool, pivot;
+    private LivingEntity catchOf(ServerPlayer p) {
+        if (hook == null || p.level().getGameTime() >= expiry) return null;
+        var found = p.serverLevel().getEntity(hook);
+        return found instanceof LivingEntity e && valid(p,e) && Bodies.sees(p,e)
+                && e.distanceTo(p)<14 ? e : null;
+    }
+    @Override void passive(ServerPlayer p,long now) {
+        if (now%3!=0 || hook==null) return;
+        var e = catchOf(p);
+        if (e==null) hook=null;
+        else sign(p,20,4,chest(p),Bodies.box(e).getCenter());
+    }
+    @Override void stage(ServerPlayer p,int ticks) {
+        var e=catchOf(p);
+        pool=e==null ? point(p,4) : Bodies.box(e).getCenter();
+        sign(p,21,ticks,pool,locked);
+    }
     @Override void prepare(ServerPlayer p,int age) {
-        if (action == 5 && age > 7 && age < 19 && hook != null) {
-            var mob = p.serverLevel().getEntity(hook);
-            if (mob instanceof LivingEntity e && valid(p,e) && Bodies.sees(p,e) && e.distanceTo(p) < 12) {
-                sign(p,2,3,chest(p),Bodies.box(e).getCenter());
-                if (e.distanceTo(p) > 2.7) gather(e,point(p,2.2));
-            }
+        if (action==7 && age>3 && age<26 && visible(p,pool,14)) {
+            if (age%3==0) for (var e:around(p,pool,4.6))
+                if (Bodies.sees(p,e)) gather(e,pool);
+        }
+        if (action==5 && age>7 && age<19) {
+            var e=catchOf(p);
+            if (e!=null && e.distanceTo(p)>2.6) gather(e,point(p,2));
         }
     }
-
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        for (var e : strikeZone(p,a,b,damage)) {
-            boolean hooked = e.getUUID().equals(hook) && start < expiry;
-            if (action == 1 || action == 5 && beat.gesture() == 'T' || action == 10 && e.distanceTo(p) > 3) {
-                hook = e.getUUID();
-                expiry = start + 65;
-                sign(p,2,14,a,Bodies.box(e).getCenter());
-                if (e.distanceTo(p) >= 4) stun(p,e,7,true);
-            } else if (action == 2 || action == 6) {
-                gather(e,point(p,1.6));
-                if (hooked) { stun(p,e,12,true); hook = null; }
-            } else if (action == 3 || action == 7) shove(e,new Vec3(0,action == 7 ? -1 : .52,0));
+    @Override void strike(ServerPlayer p,SchoolScore.Beat beat,Vec3 a,Vec3 b,double damage) {
+        var prey=catchOf(p);
+        if (action==7) {
+            sign(p,22,25,pool,locked);
+            for (var e:disk(p,pool,3,damage)) shove(e,new Vec3(0,1.28,0));
+            hook=null;
+            return;
         }
-        if (action == 3 && beat.gesture() == 'U') propel(p,forward(p).scale(-.52).add(0,.32,0));
+        if (action==6) {
+            Vec3 center=prey==null ? a : Bodies.box(prey).getCenter();
+            boolean inward=beat.gesture()=='L';
+            sign(p,inward?23:24,12,center,forward(p));
+            for (var e:disk(p,center,4,damage)) {
+                if (inward) gather(e,center);
+                else shove(e,Bodies.feet(e).subtract(center).multiply(1,0,1).normalize().scale(.85).add(0,.25,0));
+            }
+            return;
+        }
+        if (prey!=null && (action==2 || action==5 && beat.gesture()=='H')) b=Bodies.box(prey).getCenter();
+        for (var e:cut(p,a,b,beat.width(),damage)) {
+            if (action==1 || action==5 && beat.gesture()=='T' || action==10 && e.distanceTo(p)>3) {
+                hook=e.getUUID();
+                expiry=p.level().getGameTime()+80;
+                if (e.distanceTo(p)>=4) stun(p,e,7,true);
+            } else if (action==2 || action==5) {
+                if (e==prey) {
+                    shove(e,chest(p).subtract(b).normalize().scale(1.05).add(0,.22,0));
+                    stun(p,e,12,true);
+                    hook=null;
+                } else gather(e,point(p,1.6));
+            } else if (action==3) shove(e,new Vec3(0,beat.gesture()=='U'?.72:-1,0));
+        }
+        if (action==3 && beat.gesture()=='U') propel(p,forward(p).scale(-.52).add(0,.32,0));
     }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
@@ -167,23 +203,15 @@ public final class SondaSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.SONDA, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.TRIDENT_RIPTIDE_1.value(),.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -207,11 +235,10 @@ public final class SondaSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -248,33 +275,46 @@ public final class SondaSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.8).add(0, -1.35, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 2.5)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            gather(e,point(p,1));
-            stun(p, e, 14, true);
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        var prey=catchOf(p);
+        pivot=prey==null ? point(p,2).add(0,-.95,0) : Bodies.box(prey).getCenter();
+        aim=prey==null ? forward(p) : side(p);
+        sign(p,25,10,chest(p),pivot);
+        p.setOnGround(false);
+        propel(p,aim.scale(.64).add(0,.83,0));
+    }
+
+    private void follow(ServerPlayer p) {
+        var e=catchOf(p);
+        aim=e==null ? forward(p).add(0,-1.8,0).normalize()
+                : Bodies.box(e).getCenter().subtract(chest(p)).normalize();
+        if (aim.y>-.25) aim=aim.add(0,-1,0).normalize();
+        sign(p,25,6,chest(p),chest(p).add(aim.scale(4)));
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==LEAP) {
+            if (age>3 && p.onGround()) settle(p);
+            return;
         }
+        if (p.onGround() || p.isInWater() || age>=12) {
+            sign(p,24,11,chest(p),aim);
+            for (var e:disk(p,chest(p),2.6,power*DIVE_POWER)) stun(p,e,10,true);
+            settle(p);
+        } else propel(p,aim.scale(1.48));
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

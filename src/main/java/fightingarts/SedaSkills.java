@@ -43,39 +43,70 @@ public final class SedaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.PLAYER_ATTACK_SWEEP; }
 
-    // A mão esquerda guarda a trajetória. Na sexta técnica o eco permanece no mundo.
-    private Vec3 echoFrom, echoTo, hinge;
-    private UUID left;
-    private long eclipse;
-    @Override void prepare(ServerPlayer p,int age) {
-        if (action == 2 && age == 8) propel(p,side(p).scale(.52).add(0,.12,0));
+    private Vec3 red, violet, center, origin, echoFrom, echoTo;
+    private long expires;
+    private double turn;
+    @Override void passive(ServerPlayer p,long now) {
+        if (now>=expires) { red=violet=null; return; }
+        if (now%5==0) {
+            if (red!=null) sign(p,50,6,red,chest(p));
+            if (violet!=null) sign(p,51,6,violet,chest(p));
+        }
     }
-    @Override void strike(ServerPlayer p, SchoolScore.Beat beat, Vec3 a, Vec3 b, double damage) {
-        if (action == 2 && awake) {
-            if (beat.gesture() == 'R') hinge = a.lerp(b,.65);
-            else if (hinge != null && hinge.distanceToSqr(a) < 25) {
-                // Finish diagonally across the original lane after the sidestep.
-                Vec3 diagonal = hinge.subtract(a).normalize().scale(beat.reach());
-                b = clip(p,a,a.add(diagonal)).getLocation();
+    @Override void stage(ServerPlayer p,int ticks) {
+        center=point(p,3);
+        Vec3 cross=side(p).scale(3);
+        if (!visible(p,red,10)) red=center.add(cross);
+        if (!visible(p,violet,10)) violet=center.subtract(cross);
+        expires=start+42;
+        sign(p,52,ticks,red,violet);
+    }
+    @Override void prepare(ServerPlayer p,int age) {
+        if (action==2 && age==8) propel(p,side(p).scale(.52).add(0,.12,0));
+        if (action==5 && age%5==2 && age<=18) {
+            Vec3 lateral=side(p).scale(age<10?.34:-.34);
+            propel(p,lateral.add(0,.08,0));
+        }
+    }
+    @Override void strike(ServerPlayer p,SchoolScore.Beat note,Vec3 a,Vec3 b,double damage) {
+        char hand=note.gesture();
+        if (hand=='A' || hand=='X') {
+            double off=SantoryuSkills.swordDamage(p,StyleWeapons.of(p).getItem(1))*note.damage();
+            damage=hand=='A'?off:(damage+off)*.5;
+        }
+        if (action==6) {
+            if (hand=='A') {
+                echoFrom=a; echoTo=b;
+                sign(p,53,14,a,b);
+            } else {
+                a=echoTo; b=echoFrom;
+                if (!visible(p,a,12)) return;
             }
         }
-        if (action == 6 && beat.gesture() == 'A') {
-            echoFrom = a;
-            echoTo = b;
-            sign(p,5,14,a,b);
-        } else if (action == 6) { a = echoTo; b = echoFrom; }
-        // Pose A leads with the left hand. X makes a single, shared contact.
-        if (beat.gesture() == 'A' || beat.gesture() == 'X') {
-            double offhand = SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(1)) * beat.damage();
-            damage = beat.gesture() == 'A' ? offhand : (damage + offhand) * .5;
+        if (action==7) {
+            if (hand=='X') {
+                sign(p,54,17,red,violet);
+                for (var e:disk(p,center,3,damage)) stun(p,e,11,false);
+            } else {
+                Vec3 blade=hand=='A'?red:violet;
+                if (visible(p,blade,12)) cut(p,blade,center,1.1,damage);
+            }
         }
-        for (var e : strikeZone(p,a,b,damage)) {
-            if (beat.gesture() == 'A') { left = e.getUUID(); eclipse = start + 52; }
-            if (beat.gesture() == 'X' && e.getUUID().equals(left) && eclipse > start) {
-                stun(p,e,11,false);
-                sign(p,5,11,a,Bodies.box(e).getCenter());
-                left = null;
-            } else if (action == 5 || action == 7) gather(e,a.lerp(b,.65));
+        if (action==5) {
+            sign(p,hand=='A'?50:51,7,a,b);
+            for (var e:disk(p,a,3.8,damage)) gather(e,point(p,1.9));
+        } else cut(p,a,b,note.width(),damage);
+        if (hand=='X') {
+            if (visible(p,red,12) && visible(p,violet,12)) {
+                sign(p,54,11,red,violet);
+                for (var e:cut(p,red,clip(p,red,violet).getLocation(),.72,damage)) stun(p,e,10,false);
+            }
+            red=violet=null;
+        } else if (action!=7) {
+            Vec3 offset=side(p).scale(hand=='A'?1.15:-1.15);
+            Vec3 end=clip(p,a,b.add(offset)).getLocation();
+            if (hand=='A') red=end; else violet=end;
+            expires=start+70;
         }
     }
 
@@ -174,23 +205,15 @@ public final class SedaSkills extends SchoolCombat {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.school(StyleId.SEDA, p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
-        }
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = key == LEAP ? 160 : SCORE.beats(key,0,k.awake).getLast().length();
-        if (leap != null) {
+        k.limit = key == LEAP ? 48 : SCORE.beats(key,0,k.awake).getLast().length();
+        if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.sign(p,12,17,chest(p),leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            k.launch(p);
+            sound(p,p.position(),SoundEvents.PLAYER_ATTACK_SWEEP,.75f,1.1f);
         }
         sync(p);
         k.advance(p, now);
@@ -214,11 +237,10 @@ public final class SedaSkills extends SchoolCombat {
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
         if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            if (now - k.start < 3) return;
+            k.begin(p,s,DIVE,now);
+            k.limit = 36;
+            k.follow(p);
             sync(p);
             return;
         }
@@ -255,33 +277,45 @@ public final class SedaSkills extends SchoolCombat {
         double power = power(p);
         switch (action) {
             case BASIC, WAVE, THRUST, BLAST, FLURRY, CHANT, FINISH -> technique(p,age,power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(0.58).add(0, -1.45, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case LEAP, DIVE -> travel(p,age,power);
             default -> {}
         }
     }
 
-    private void crash(ServerPlayer p, double power) {
-        sign(p,13,16,chest(p),forward(p));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
-        for (var e : around(p, p.position(), 2.8)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e,side(p).scale(.4));
-            stun(p, e, 14, true);
+    private void launch(ServerPlayer p) {
+        p.fallDistance = 0;
+        origin=chest(p);
+        center=point(p,3);
+        turn=p.isShiftKeyDown()?-1:1;
+        aim=origin.subtract(center);
+        if (aim.lengthSqr()<1) aim=forward(p).scale(-2);
+        propel(p,side(p).scale(.62).add(0,.14,0));
+    }
+
+    private void follow(ServerPlayer p) {
+        propel(p,origin.subtract(chest(p)).normalize().scale(.79));
+    }
+
+    private void travel(ServerPlayer p,int age,double power) {
+        p.fallDistance = 0;
+        if (action==LEAP) {
+            if (age>=15) { settle(p); return; }
+            Vec3 next=center.add(aim.yRot((float)(turn*(age+1)*Math.PI/15)));
+            Vec3 velocity=next.subtract(chest(p)).multiply(1,0,1);
+            propel(p,velocity.normalize().scale(Math.min(.82,velocity.length())).add(0,p.getDeltaMovement().y,0));
+            if (age%3==0) sign(p,55,6,center,chest(p));
+        } else if (age==3) {
+            Vec3 tip=clip(p,chest(p),origin).getLocation();
+            sign(p,54,13,chest(p),tip);
+            cut(p,chest(p),tip,1,power*DIVE_POWER);
+            settle(p);
         }
+    }
+
+    private void settle(ServerPlayer p) {
         action = DIVE_LAND;
         start = p.level().getGameTime();
-        limit = 13;
+        limit = 10;
         sync(p);
     }
 

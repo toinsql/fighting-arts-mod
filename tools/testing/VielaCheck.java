@@ -127,7 +127,7 @@ final class VielaCheck {
 
     private static void script() {
         then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
-        then(40, "simples so tem o salto", p -> {
+        then(40, "simples só tem manobra", p -> {
             active(p, StyleMode.SIMPLE);
             fresh(p, 2.2);
             VielaSkills.input(p, THRUST);
@@ -147,13 +147,16 @@ final class VielaCheck {
         then(28,"skill3",p -> { fresh(p,2.4); press(p,3); });
         then(8,"preparo",p -> lost(p,0,"skill3 cedo"));
         then(5,"impacto",p -> { lost(p,2.6,"skill3"); require(other.getHealth()==500,"alvo lateral"); });
-        then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
-        then(7, "no alto", p -> { require(p.getY() > BASE.y + 0.65, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
+        then(20, "coice", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
+        then(7, "trajetória", p -> { require(p.getY()>BASE.y+.65 && p.getZ()<BASE.z-.3, "posição " + p.position()); StyleService.attack(p, false); });
         then(48, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
-            require(!VielaSkills.busy(p), "o salto acabou");
+            require(!VielaSkills.busy(p), "a manobra acabou");
         });
 
+        then(30,"plantar barril",p->{ fresh(p,3); press(p,1); });
+        then(19,"detonar de costas",p->{ p.setYRot(175); press(p,3); });
+        then(15,"detonação remota",p->require(500-target.getHealth()>power(p)*3,"pólvora inerte"));
         then(20, "erro", p -> { fresh(p,12); press(p,WAVE); });
         then(7, "errar trava", p -> {
             lost(p,0,"fora do alcance");
