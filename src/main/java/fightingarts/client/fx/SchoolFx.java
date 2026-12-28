@@ -20,6 +20,10 @@ public final class SchoolFx {
             default -> awake ? Ramp.DRAGON : Ramp.BLAST;
         };
         p.ink(tint,1,fade).seed(seed);
+        if (shape >= 20 && shape < 100) {
+            landmark(p,shape,a,b,t,life,seed);
+            return;
+        }
         if (shape < 0) {
             warn(p, school, a, b, (char)(-shape % 100), (-shape / 10000) / 100., k, tint, seed);
             return;
@@ -274,6 +278,145 @@ public final class SchoolFx {
             double t = i*Math.PI/4+angle;
             p.scratch(center.add(turn(r,u,t).scale(radius*.57)),center.add(turn(r,u,t+.785).scale(radius)),
                     turn(r,u,t+1.57).scale(.05),true);
+        }
+    }
+    /** World-space landmarks from the server. b is an endpoint, normal or size per event. */
+    private static void landmark(Pen p,int id,Vec3 a,Vec3 b,double t,double life,long seed) {
+        double k=t/life, fade=ease((k-.68)*3.125), s=out(k*4), spin=t*.18;
+        Vec3 floor=a.add(0,-.91,0);
+        switch (id) {
+            case 20,25 -> {
+                if (a.distanceToSqr(b)<.01) return;
+                p.ink(id==20?Ramp.STORM:Ramp.FOAM,.85,fade).water(
+                        q->a.lerp(b,q).add(0,-Math.sin(q*Math.PI)*(id==20?.32:0),0),
+                        q->id==20?.024:.072,14);
+                p.ring(b,side(b.subtract(a)),UP,.3,.03);
+            }
+            case 21,22,23,24 -> {
+                boolean rise=id==22;
+                double radius=rise?3*(1-k):id==21?4.6-1.6*k:id==23?4*(1-k):4*s;
+                double height=rise?8*s:id==21?1.8*k:.6;
+                for (int i=0;i<7;i++) {
+                    double angle=i*Math.TAU/7+spin*(id==24?-1:1);
+                    p.ink(i%2==0?Ramp.WATER:Ramp.STORM,.88,fade)
+                        .water(q->floor.add(polar(angle+q*2.4,radius*(1-.68*q),height*q)),
+                               q->(.08+(rise?.38:.13)*q)*(1-.5*k),16);
+                    p.ink(Ramp.FOAM,.94,fade).slash(floor.add(0,.12,0),X,Z,radius,angle,angle+.83,.12,.42);
+                }
+                if (rise) {
+                    p.ink(Ramp.FOAM,.86,fade).spike(floor.add(0,10*(1-s),0),floor.add(0,9,0),.42);
+                    p.sparks(a,UP,2.7,32,3,t,life,.08,seed);
+                }
+            }
+            case 30,31,32 -> {
+                Vec3 base=id==30?a:floor;
+                double radius=id==30?1.12:id==31?3.8:b.x;
+                for (int i=0;i<(id==30?5:14);i++) {
+                    double w=Math.TAU*i/(id==30?5:14);
+                    Vec3 foot=base.add(polar(w,radius*(.68+chance(24,i)*.28),0));
+                    p.ink(Ramp.BLAST,.96,fade).bolt(base,foot,.044,56+i,.13,1);
+                    if (id==30) continue;
+                    double h=(id==31?k*k*2.2:Math.sin(Math.PI*out(k))*4.6)*(.65+chance(42,i));
+                    Vec3 crown=foot.add(polar(w,-.58,h));
+                    p.ink(Ramp.SOOT,1,fade).spike(foot,crown,.42);
+                    p.ink(Ramp.RUST,1,fade).bolt(foot,crown,.065,83+i,.11,1);
+                }
+                if (id==32) p.dust(base,radius,24,1,k,seed);
+            }
+            case 33 -> {
+                p.ink(Ramp.STEEL,.9,fade).slash(a,X,Z,3.45,spin,spin+5.95,.36,k);
+                p.dust(floor,3.4,16,.65,k,seed);
+            }
+            case 34 -> {
+                if (a.distanceToSqr(b)>.01) p.ink(Ramp.BLAST,1,fade).bolt(a,b,.082,seed,.18,2);
+            }
+            case 41,42,43 -> {
+                for (int i=0;i<id-40;i++) {
+                    Vec3 gem=a.add(side(b).scale(-.63)).add(0,.1+i*.31,0).add(b.scale(.72));
+                    p.ink(Ramp.SPARK,.93,fade).crystal(gem,UP,.19,.09);
+                }
+            }
+            case 44,49 -> {
+                double r=id==44?2:1;
+                Vec3 x=side(b);
+                p.ink(Ramp.HOLY,.65,fade);
+                rose(p,a,x,UP,r,0);
+                for (int i=0;i<8;i++) {
+                    Vec3 ray=turn(x,UP,i*Math.PI/4);
+                    p.ink(i%2==0?Ramp.SPARK:Ramp.GUARD,.8,fade).streak(a.add(ray.scale(.32)),a.add(ray.scale(r)),.038);
+                }
+            }
+            case 45,46,47,48 -> {
+                Vec3 d=b.subtract(a).normalize(),x=side(d),u=x.cross(d).normalize();
+                if (d.lengthSqr()<.5) return;
+                if (id==45 || id==47) {
+                    for (int i=1;i<=4;i++) {
+                        Vec3 hub=a.lerp(b,.2*i);
+                        p.ink(i%2==0?Ramp.HOLY:Ramp.SPARK,.75,fade);
+                        rose(p,hub,x,u,.1+1.4*(id==45?k:s),spin*(i%2==0?1:-1));
+                    }
+                }
+                if (id==48) rose(p.ink(Ramp.SPARK,.9,fade),a.lerp(b,k),x,u,.72,spin);
+                else p.ink(Ramp.SPARK,.82,fade).beam(a,b,id==45?.022:id==47?.32*(1-k):.11);
+            }
+            case 50,51,52,53,54,55 -> {
+                Vec3 d=b.subtract(a);
+                if (d.lengthSqr()<.01) return;
+                if (id==50 || id==51 || id==53) {
+                    p.ink(id==50?Ramp.BLOOD:Ramp.MOON,.76,fade).streak(a,b,id==53?.065:.024);
+                    p.ring(a,side(d),UP,.29,.04);
+                } else {
+                    Vec3 mid=a.lerp(b,.5),x=flat(d);
+                    double r=Math.max(.6,d.length()*.5);
+                    for (int i=0;i<2;i++) {
+                        double w=i*Math.PI+spin;
+                        p.ink(i==0?Ramp.BLOOD:Ramp.MOON,.95,fade);
+                        if (id==54) p.beam(a.add(0,i==0?1:-1,0),b.add(0,i==0?-1:1,0),.13*(1-k));
+                        else p.slash(id==55?a:mid,x,id==55?side(d):UP,id==55?2*r:r,w,w+2.92,.25,k);
+                    }
+                }
+            }
+            case 60,61,62,63,64,65 -> {
+                if (id==61) {
+                    p.ink(Ramp.PEARL,.9,fade).board(Cell.TWINKLE,0,a.add(b.scale(.87)).add(side(b).scale(.55)),.34,spin);
+                } else if (id==65) {
+                    p.ink(Ramp.INK,.72,fade).spike(floor,a.add(0,.8,0),.34);
+                    p.ink(Ramp.PEARL,.85,fade).streak(a,a.add(side(b).scale(1.6)),.042);
+                } else if (a.distanceToSqr(b)>.01) {
+                    p.ink(Ramp.INK,1,fade).streak(a,b,id==63?.31*(1-k):.048);
+                    p.ink(Ramp.PEARL,.96,fade).streak(a,b,id==63?.10:.014);
+                    if (id==62 || id==63) for (int i=0;i<22;i++) {
+                        Vec3 page=a.lerp(b,chance(55,i)).add(polar(i*2.4,(id==62?1-k:k)*3.1,(chance(24,i)-.3)*2));
+                        p.ink(i%3==0?Ramp.INK:Ramp.PEARL,.83,fade)
+                            .box(page,turn(X,UP,i+spin).scale(.08),turn(X,UP,i+spin+1.57).scale(.17),Z.scale(.012));
+                    }
+                }
+            }
+            case 70 -> {
+                p.ink(Ramp.SOOT,.97,fade).box(a,X.scale(.19),UP.scale(.24),Z.scale(.19));
+                for (int i=-1;i<=1;i+=2) p.ink(Ramp.RUST,.92,fade).ring(a.add(0,.14*i,0),X,Z,.26,.033);
+                p.ink(Ramp.SPARK,1,fade).sparks(a.add(0,.26,0),UP,.7,5,.44,t,life,.038,seed);
+            }
+            case 71,74,75 -> {
+                if (a.distanceToSqr(b)<.01) return;
+                p.ink(Ramp.BLAST,.95,fade).streak(a,b,id==71?.026:id==75?.21:.087);
+                p.ink(Ramp.SPARK,1,fade).board(Cell.TWINKLE,0,a.lerp(b,k),id==71?.23:.91,spin);
+            }
+            case 72 -> {
+                Vec3 right=side(b);
+                for (int i=0;i<3;i++) {
+                    Vec3 aim=a.add(b.scale(3+i)),gun=aim.add(right.scale(i==1?-4:4)).add(0,5,0);
+                    Vec3 axis=aim.subtract(gun).normalize();
+                    p.ink(Ramp.SOOT,1,fade).shaft(gun.subtract(axis.scale(2*s)),gun,.49);
+                    p.ink(Ramp.SPARK,.94,fade).ring(gun,side(axis),side(axis).cross(axis).normalize(),.43,.102);
+                    p.streak(gun,aim,.024);
+                }
+            }
+            case 73 -> {
+                p.ink(Ramp.BLAST,1,fade).ring(a,X,Z,b.x*s,.18*(1-k));
+                p.ink(Ramp.SPARK,1,fade).sparks(a,UP,3,27,b.x,t,life,.082,seed);
+                p.ink(Ramp.SMOKE,.82,fade).dust(a,b.x,14,.77,k,seed);
+            }
         }
     }
 }

@@ -30,13 +30,19 @@ final class QaScenes {
             for (int key=1;key<=(awake ? 7 : 4);key++) {
                 String phase = name + (awake ? "_awake" : "_base");
                 for (String view : new String[]{"fp",key == 7 ? "wide" : "side"}) {
-                    if (key == 4) skill(phase,key,view,-8,9,14,8,17,23);
+                    if (key == 4) {
+                        scene(phase+"_4",view,-4,()->husk(new Vec3(0,0,5)),()->{
+                            tap(slot(4));
+                            later(8,()->tap(mc().options.keyAttack));
+                        },10,4,8,12,16,21);
+                    }
                     else {
                         var beats = score.beats(key,0,awake);
                         var first = beats.getFirst();
                         var last = beats.getLast();
                         var ticks = new java.util.TreeSet<Integer>();
                         ticks.add(first.tick()-2);
+                        if (key==7) { ticks.add(10); ticks.add(last.tick()+7); }
                         for (var note : beats) ticks.add(note.tick()+2);
                         ticks.add(last.length()-3);
                         skill(phase,key,view,2,2.4,2,ticks.stream().mapToInt(t->t).toArray());

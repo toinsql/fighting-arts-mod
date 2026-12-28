@@ -148,12 +148,59 @@ def signature(name, index, c):
             end = form(-24,-15,11,(12,24,3),(.61,.76,-.21),(-8,23,-6))
     return pre, hit, end
 
+# Individual footwork, guards and recoveries. All contacts still come from the server score.
+def choreograph(name,index,pre,hit,end):
+    if name.startswith("hit"):
+        if school=="sonda" and name=="hit2": return THRUST, PULLED, low
+        if school=="quilha" and name=="hit3": return ABOVE, land, low
+        if school=="viela" and name=="hit3": return RIGHT, drawn, roll
+        return pre,hit,end
+    n=int(name[5])
+    wake=name.endswith("awake")
+    if school=="sonda":
+        if n==2 and index==0: pre,hit,end=THRUST,PULLED,RIGHT
+        if n==5 and index==1: pre,hit,end=THRUST,low,after(low,1)
+        if n==6: pre,hit,end=(RIGHT,MIDDLE,TO_LEFT) if index==0 else (TO_LEFT,lift,RIGHT)
+        if n==7: pre,hit,end=ABOVE,BELOW,after(BELOW,2)
+    elif school=="quilha":
+        if n==2: pre,hit,end=BELOW,lift,weight
+        if n==3: pre=TO_LEFT if index else RIGHT
+        if n==5: pre,hit,end=weight,low,after(low,2)
+        if n==7: pre=ABOVE.but(r=(2,29,-2))
+    elif school=="farol":
+        if n==1 and not index: pre,hit,end=parry,bash,parry
+        if n==3: pre=bash
+        if n==5: pre,hit,end=(parry,bash,openarms) if not index else (openarms,drawn,parry)
+        if n==6: pre,hit,end=low,bash,after(bash,.45)
+        if n==7: pre=cross
+    elif school=="seda":
+        if n==2: pre=leftend if not index else openarms
+        if n==3 and not index: pre,hit,end=openarms,cross,after(cross,1)
+        if n==5: pre=(cross,TO_LEFT,freeleft,openarms)[index]
+        if n==6: pre=freeleft if index==0 else leftend
+        if n==7 and index==0: pre=openarms
+    elif school=="neve":
+        if n==1: pre=south
+        if n==2: pre=low
+        if n==3: pre=parry
+        if n==5: pre,end=after(south,1.6),TO_RIGHT
+        if n==6: pre,hit,end=TO_RIGHT,south,after(south,1)
+    else:
+        if n==1 and not index: pre,end=roll,low
+        if n==2 and not index: pre=RIGHT
+        if n==3: pre=low
+        if n==5 and not index: pre,hit,end=low,lift,high
+        if n==6: pre=(parry,roll,high)[index]
+    if wake and index==0: pre=after(pre,1.4,-7)
+    return pre,hit,end
+
 for name,seq in notes.items():
     keys = [(0,GUARD)]
     duration = int(seq[0]["length"])/20
     for index,row in enumerate(seq):
         tick = int(row["tick"])
         pre,contact,follow = signature(name,index,row["motion"])
+        pre,contact,follow=choreograph(name,index,pre,contact,follow)
         wake = "_awake" in name
         # Use a deeper windup for a committed release, shorten it on follow-ups.
         if index == 0 and tick >= 13:
@@ -168,14 +215,42 @@ for name,seq in notes.items():
     assert all(x[0]<y[0] for x,y in zip(keys,keys[1:]))
     both(name,duration,keys)
 
-air = crest.but(**legs(47,-37,9,10))
-drop = land.but(**legs(-25,28,7,-15))
-both("leap",1.4,[(0,LOW),(.12,rest,"i"),(.32,air,"o"),(.82,after(air,-.8)),(1.4,drop)])
-both("dive",.6,[(0,air),(.14,drop,"i"),(.6,drop)])
-both("dive_land",.7,[(0,land),(.1,after(land,1.6)),(.7,GUARD)])
+if school=="sonda":
+    vault=BELOW.but(**legs(64,-38,10))
+    air=THRUST.but(**legs(35,-47,12))
+    flight=[(0,low),(.1,vault,"i"),(.37,air,"o"),(.72,ABOVE),(1.4,vault)]
+    follow=[(0,air),(.09,ABOVE),(.19,vault,"i"),(.6,vault)]
+    ritual=[(.54,BELOW),(1.1,THRUST),(1.68,PULLED),(2.3,ABOVE),(2.86,high)]
+elif school=="quilha":
+    plough=low.but(**legs(-39,45,8),r=(6,12,-10),sword=(.15,-.67,-1))
+    flight=[(0,weight),(.12,plough),(.45,after(plough,1.4)),(.8,plough)]
+    follow=[(0,plough),(.1,BELOW),(.15,lift,"i"),(.6,weight)]
+    ritual=[(.38,low),(1.35,BELOW),(1.86,weight),(2.64,ABOVE),(2.86,weight)]
+elif school=="farol":
+    ram=bash.but(**legs(38,-32,7))
+    flight=[(0,parry),(.09,ram),(.42,ram.but(**legs(-35,32))),(.76,ram),(1,parry)]
+    follow=[(0,ram),(.08,parry),(.15,THRUST,"i"),(.6,parry)]
+    ritual=[(.4,parry),(.95,bash),(1.54,high),(2,openarms),(2.75,bash)]
+elif school=="seda":
+    stride=openarms.but(**legs(29,-41,13,21))
+    flight=[(0,cross),(.15,stride),(.38,freeleft.but(**legs(-36,28,12,-20))),(.61,stride),(.75,cross)]
+    follow=[(0,stride),(.09,openarms),(.15,cross,"i"),(.6,cross)]
+    ritual=[(.33,cross),(.86,freeleft),(1.27,leftend),(1.92,openarms),(2.75,after(openarms,-1))]
+elif school=="neve":
+    glide=south.but(**legs(-41,27,5))
+    flight=[(0,south),(.1,glide),(.27,south),(.86,after(south,.35)),(1,south)]
+    follow=[(0,south),(.12,drawn),(.15,TO_RIGHT,"i"),(.6,south)]
+    ritual=[(.72,south),(1.45,after(south,1)),(2.29,drawn),(2.44,TO_RIGHT),(2.85,south)]
+else:
+    kick=roll.but(**legs(53,-63,13))
+    flight=[(0,low),(.11,kick),(.31,high),(.61,openarms.but(**legs(-33,46))),(1.3,roll)]
+    follow=[(0,high),(.08,kick),(.15,drawn,"i"),(.5,roll)]
+    ritual=[(.26,roll),(.57,lift),(1.11,low),(1.6,TO_RIGHT),(2.37,high),(2.78,roll)]
+both("leap",flight[-1][0],flight)
+both("dive",follow[-1][0],follow)
+both("dive_land",.5,[(0,land),(.11,after(land,1.4)),(.5,GUARD)])
 both("enter_mode_common2",1.5,[(0,GUARD),(.35,rest),(.58,crest,"i"),(.8,after(crest)),(1.5,GUARD)])
-both("enter_mode_full",4.4,[(0,GUARD),(.65,rest),(1.5,after(rest,-1)),(2.1,crest),(2.65,rest),
-                              (3,land,"i"),(3.15,after(land,1.3)),(3.62,crest),(4.4,GUARD)])
+both("enter_mode_full",4.4,[(0,GUARD),*ritual,(3,land,"i"),(3.15,after(land,1.3)),(3.62,crest),(4.4,GUARD)])
 TIMING["enter_mode_full"]["impact"] = 3.
 FI = camera(GUARD)
 fp("idle",3.2,[(0,FI),(1.6,camera(breathe(GUARD))),(3.2,FI)],True)

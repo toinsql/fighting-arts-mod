@@ -62,6 +62,5 @@ final class QuilhaVfx {
         boolean rising = style.phase().equals(StyleService.AWAKENING);
         if (rising && (p.now - style.phaseStart()) / 20 < timing("enter_mode_full").impact()) return;
         if (awake && !inside && (rising || style.phase().equals("ACTIVE"))) QuilhaFx.aura(p, feet, FxStage.light(feet), player.getId());
-        var s = QuilhaClient.state(player);
     }
 }

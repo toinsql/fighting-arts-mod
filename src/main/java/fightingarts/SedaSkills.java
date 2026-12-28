@@ -43,7 +43,7 @@ public final class SedaSkills extends SchoolCombat {
     @Override SchoolScore score() { return SCORE; }
     @Override SoundEvent accent() { return SoundEvents.PLAYER_ATTACK_SWEEP; }
 
-    private Vec3 red, violet, center, origin, echoFrom, echoTo;
+    private Vec3 hinge, red, violet, center, origin, echoFrom, echoTo;
     private long expires;
     private double turn;
     @Override void passive(ServerPlayer p,long now) {
@@ -73,6 +73,13 @@ public final class SedaSkills extends SchoolCombat {
         if (hand=='A' || hand=='X') {
             double off=SantoryuSkills.swordDamage(p,StyleWeapons.of(p).getItem(1))*note.damage();
             damage=hand=='A'?off:(damage+off)*.5;
+        }
+        if (action==2 && awake) {
+            if (hand=='R') hinge=a.lerp(b,.6);
+            else if (visible(p,hinge,6)) {
+                Vec3 diagonal=hinge.subtract(a).normalize().scale(note.reach());
+                b=clip(p,a,a.add(diagonal)).getLocation();
+            }
         }
         if (action==6) {
             if (hand=='A') {

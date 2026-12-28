@@ -32,7 +32,25 @@ public final class VielaClient {
 
     private VielaClient() {}
 
+    private static double lens(double partial,boolean roll) {
+        if (MC.level==null || MC.player==null || !equipped()) return 0;
+        var state=state(MC.player);
+        if (state==null || state.action()!=FINISH) return 0;
+        double t=MC.level.getGameTime()+partial-state.start();
+        if (t<0 || t>38+9) return 0;
+        double wind=ease(t/38)*(1-ease((t-38)/4));
+        double kick=t<38?0:1-ease((t-38)/8);
+        return (roll ? wind*2*Math.sin(t*.93) : 3*wind + 6*kick)*CombatFeedbackClient.cameraScale();
+    }
+
     static void install() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e)->{
+                if (e.usedConfiguredFov()) e.setFOV(e.getFOV()+lens(e.getPartialTick(),false)*MC.options.fovEffectScale().get());
+            });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e)->
+                e.setRoll(e.getRoll()+(float)(lens(e.getPartialTick(),true)*MC.options.damageTiltStrength().get())));
         Viela.status = s -> {
             world();
             if (level == null) return;
@@ -113,10 +131,10 @@ public final class VielaClient {
         double angle = heading, distance, focus, rise, shake = 0;
         if (s.phase().equals(StyleService.AWAKENING)) {
             double hit = timing("enter_mode_full").impact(), near = ease(t / (hit * .8)), after = ease((t - hit) / 1.1);
-            angle += 40 - 70 * ease(t / hit) + 20 * after;
+            angle += -52 + 40*near + 42*after;
             distance = 4.2 - 2.0 * near + 2.4 * after;
             focus = 1.0 + .15 * near;
-            rise = .9 - .6 * near + .7 * after;
+            rise = -.28 + .55*near + .75*after;
             if (t >= hit) shake = 1 - ease((t - hit) / .5);
         } else if (s.phase().equals("UPGRADING")) {
             double k = ease(t / 1.2);
