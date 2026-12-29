@@ -10,8 +10,11 @@ public final class SchoolFx {
     private SchoolFx() {}
 
     public static void paint(Pen p, StyleId school, int shape, Vec3 a, Vec3 b, boolean awake, double t, double life, long seed) {
+        paint(p,school,shape,a,b,awake,t,life,seed,null);
+    }
+    public static void paint(Pen p, StyleId school, int shape, Vec3 a, Vec3 b, boolean awake, double t, double life, long seed, Ramp custom) {
         double k = t/life, fade = ease((k-.52)*2.1), spin = t*.14;
-        Ramp tint = switch (school) {
+        Ramp tint = custom!=null?custom:switch (school) {
             case SONDA -> awake ? Ramp.WATER : Ramp.STORM;
             case QUILHA -> awake ? Ramp.BLAST : Ramp.RUST;
             case FAROL -> awake ? Ramp.HOLY : Ramp.SPARK;

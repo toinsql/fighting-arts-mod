@@ -150,6 +150,7 @@ abstract class SchoolCombat {
             case SEDA -> SedaSkills.of(p);
             case NEVE -> NeveSkills.of(p);
             case VIELA -> VielaSkills.of(p);
+            case ATLAS -> AtlasSkills.of(p);
             default -> null;
         };
         return kit != null && kit.intercept(p, attacker);

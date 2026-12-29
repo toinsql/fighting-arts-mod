@@ -12,7 +12,8 @@ public enum StyleId {
     FAROL("farol"),
     SEDA("seda"),
     NEVE("neve"),
-    VIELA("viela");
+    VIELA("viela"),
+    ATLAS("atlas");
 
     private final String id;
 

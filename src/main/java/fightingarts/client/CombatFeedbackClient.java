@@ -176,7 +176,7 @@ public final class CombatFeedbackClient {
         if (cue.kind() == Kind.PERIODIC) {
             var particle = switch (cue.style()) {
                 case SANTORYU, HIGHWOOD, ESGRIMA -> ParticleTypes.CRIT;
-                case VIELA -> ParticleTypes.SMALL_FLAME;
+                case VIELA, ATLAS -> ParticleTypes.SMALL_FLAME;
                 case NEVE -> ParticleTypes.SNOWFLAKE;
                 case SEDA -> ParticleTypes.CRIT;
                 case FAROL -> ParticleTypes.END_ROD;
@@ -206,7 +206,7 @@ public final class CombatFeedbackClient {
         lastContactSound = new Pulse(cue, System.nanoTime(), false);
         var sound = switch (cue.style()) {
             case SANTORYU, ESGRIMA -> SoundEvents.CHAIN_HIT;
-            case VIELA -> SoundEvents.FIREWORK_ROCKET_SHOOT;
+            case VIELA, ATLAS -> SoundEvents.FIREWORK_ROCKET_SHOOT;
             case NEVE -> SoundEvents.PLAYER_ATTACK_SWEEP;
             case SEDA -> SoundEvents.CHAIN_HIT;
             case FAROL -> SoundEvents.AMETHYST_BLOCK_HIT;

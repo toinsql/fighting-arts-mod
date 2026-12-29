@@ -120,7 +120,7 @@ final class CombatScreenPass {
                 case FAROL -> 8f;
                 case SEDA -> 9f;
                 case NEVE -> 10f;
-                case VIELA -> 11f;
+                case VIELA, ATLAS -> 11f;
                 default -> 0f;
             };
             default -> 0f;

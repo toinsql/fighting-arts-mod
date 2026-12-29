@@ -20,6 +20,7 @@ final class DebugCommands {
                             HighwoodSkills.reset(player);
                             EsgrimaSkills.reset(player);
                             VielaSkills.reset(player);
+                            AtlasSkills.reset(player);
                             NeveSkills.reset(player);
                             SedaSkills.reset(player);
                             FarolSkills.reset(player);

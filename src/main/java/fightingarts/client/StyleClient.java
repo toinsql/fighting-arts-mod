@@ -40,6 +40,7 @@ public final class StyleClient {
   KungFuClient.install();
   EsgrimaClient.install();
   VielaClient.install();
+  AtlasClient.install();
   NeveClient.install();
   SedaClient.install();
   FarolClient.install();
@@ -75,6 +76,7 @@ public final class StyleClient {
    KungFuClient.changed(s);
    EsgrimaClient.changed(s);
    VielaClient.changed(s);
+   AtlasClient.changed(s);
    NeveClient.changed(s);
    SedaClient.changed(s);
    FarolClient.changed(s);
@@ -85,11 +87,11 @@ public final class StyleClient {
     if (s.style() == StyleId.SANTORYU && MC.options.getCameraType().isFirstPerson()) AnimationRenderer.recordFirstPersonAttack(MC.player, old, s);
     AttackHotbar.stateChanged(old, s);
     // With the scroll removed the OFF snapshot resolves to the empty kit (Santoryu).
-    if (old!=null && (old.style()==StyleId.KUNGFU || old.style()==StyleId.HIGHWOOD || old.style()==StyleId.SONDA || old.style()==StyleId.QUILHA || old.style()==StyleId.FAROL || old.style()==StyleId.SEDA || old.style()==StyleId.NEVE || old.style()==StyleId.VIELA || old.style()==StyleId.ESGRIMA) && s.phase().equals("OFF")) SkillHud.clearPanel();
+    if (old!=null && (old.style()==StyleId.KUNGFU || old.style()==StyleId.HIGHWOOD || old.style()==StyleId.SONDA || old.style()==StyleId.QUILHA || old.style()==StyleId.FAROL || old.style()==StyleId.SEDA || old.style()==StyleId.NEVE || old.style()==StyleId.ATLAS || old.style()==StyleId.VIELA || old.style()==StyleId.ESGRIMA) && s.phase().equals("OFF")) SkillHud.clearPanel();
     if (isCinematic()) {
      startEntryCamera();
      if (s.phase().equals(StyleService.AWAKENING)) entryImpactTick = Long.MIN_VALUE;
-     else if (s.style() == StyleId.KUNGFU || s.style()==StyleId.HIGHWOOD || s.style()==StyleId.SONDA || s.style()==StyleId.QUILHA || s.style()==StyleId.FAROL || s.style()==StyleId.SEDA || s.style()==StyleId.NEVE || s.style()==StyleId.VIELA || s.style()==StyleId.ESGRIMA) entryImpactTick = Long.MIN_VALUE;
+     else if (s.style() == StyleId.KUNGFU || s.style()==StyleId.HIGHWOOD || s.style()==StyleId.SONDA || s.style()==StyleId.QUILHA || s.style()==StyleId.FAROL || s.style()==StyleId.SEDA || s.style()==StyleId.NEVE || s.style()==StyleId.ATLAS || s.style()==StyleId.VIELA || s.style()==StyleId.ESGRIMA) entryImpactTick = Long.MIN_VALUE;
      else if (s.style() == StyleId.ENXADA)
       entryImpactTick = s.phaseStart() + EnxadaAnimationTiming.seconds(EnxadaAnimationTiming.transition(s.phase(), s.mode())) * 20;
      else if (s.style() == StyleId.MATERIA)
@@ -163,6 +165,7 @@ public final class StyleClient {
   KungFuClient.tick();
   EsgrimaClient.tick();
   VielaClient.tick();
+  AtlasClient.tick();
   NeveClient.tick();
   SedaClient.tick();
   FarolClient.tick();
@@ -210,6 +213,7 @@ public final class StyleClient {
    else if (KungFuClient.equipped()) KungFuClient.keys();
    else if (EsgrimaClient.equipped()) EsgrimaClient.keys();
    else if (VielaClient.equipped()) VielaClient.keys();
+   else if (AtlasClient.equipped()) AtlasClient.keys();
    else if (NeveClient.equipped()) NeveClient.keys();
    else if (SedaClient.equipped()) SedaClient.keys();
    else if (FarolClient.equipped()) FarolClient.keys();
@@ -308,13 +312,14 @@ public final class StyleClient {
  public static double[] camera(float partialTick) {
   if (!isCinematic(partialTick) || entryCamera == null || MC.getCameraEntity() != MC.player) return null;
   double elapsed = MC.level.getGameTime() - local().phaseStart() + (double)partialTick;
-  if (local().style()==StyleId.HIGHWOOD || local().style()==StyleId.KUNGFU || local().style()==StyleId.SONDA || local().style()==StyleId.QUILHA || local().style()==StyleId.FAROL || local().style()==StyleId.SEDA || local().style()==StyleId.NEVE || local().style()==StyleId.VIELA || local().style()==StyleId.ESGRIMA || local().phase().equals(StyleService.AWAKENING)) {
+  if (local().style()==StyleId.HIGHWOOD || local().style()==StyleId.KUNGFU || local().style()==StyleId.SONDA || local().style()==StyleId.QUILHA || local().style()==StyleId.FAROL || local().style()==StyleId.SEDA || local().style()==StyleId.NEVE || local().style()==StyleId.ATLAS || local().style()==StyleId.VIELA || local().style()==StyleId.ESGRIMA || local().phase().equals(StyleService.AWAKENING)) {
    Vec3 feet = MC.player.getPosition(partialTick);
    double[] pose = switch (local().style()) {
     case HIGHWOOD -> HighwoodClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case KUNGFU -> KungFuClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case ESGRIMA -> EsgrimaClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case VIELA -> VielaClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
+    case ATLAS -> AtlasClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case NEVE -> NeveClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case SEDA -> SedaClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case FAROL -> FarolClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
@@ -443,6 +448,10 @@ public final class StyleClient {
   }
   if (VielaClient.equipped()) {
    if(draw) VielaClient.title(g,local(),(MC.level.getGameTime()+partialTick-local().phaseStart())/20.);
+   return;
+  }
+  if (AtlasClient.equipped()) {
+   if(draw) AtlasClient.title(g,local(),(MC.level.getGameTime()+partialTick-local().phaseStart())/20.);
    return;
   }
   if (EsgrimaClient.equipped()) {

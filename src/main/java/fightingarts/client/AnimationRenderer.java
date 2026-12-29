@@ -88,6 +88,10 @@ public final class AnimationRenderer {
             VielaAnimation.apply(model, player, current, partialTick);
             return;
         }
+        if (current != null && current.style() == fightingarts.StyleId.ATLAS) {
+            AtlasAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         if (current != null && current.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaAnimation.apply(model, player, current, partialTick);
             return;
@@ -127,7 +131,7 @@ public final class AnimationRenderer {
 
     static void recordAttack(StyleState previous, StyleState current) {
         UUID player = current.playerId();
-        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.SONDA || current.style() == fightingarts.StyleId.QUILHA || current.style() == fightingarts.StyleId.FAROL || current.style() == fightingarts.StyleId.SEDA || current.style() == fightingarts.StyleId.NEVE || current.style() == fightingarts.StyleId.VIELA || current.style() == fightingarts.StyleId.ESGRIMA || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
+        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.SONDA || current.style() == fightingarts.StyleId.QUILHA || current.style() == fightingarts.StyleId.FAROL || current.style() == fightingarts.StyleId.SEDA || current.style() == fightingarts.StyleId.NEVE || current.style() == fightingarts.StyleId.ATLAS || current.style() == fightingarts.StyleId.VIELA || current.style() == fightingarts.StyleId.ESGRIMA || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
             ATTACKS.remove(player);
             return;
         }
@@ -973,6 +977,8 @@ public final class AnimationRenderer {
             NeveAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.VIELA) {
             VielaAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.ATLAS) {
+            AtlasAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.HIGHWOOD) {

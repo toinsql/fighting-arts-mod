@@ -22,6 +22,7 @@ public final class FightingArts {
         Highwood.register(modBus);
         Esgrima.register(modBus);
         Viela.register(modBus);
+        Atlas.register(modBus);
         Neve.register(modBus);
         Seda.register(modBus);
         Farol.register(modBus);

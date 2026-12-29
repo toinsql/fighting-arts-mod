@@ -88,6 +88,7 @@ public final class FxStage {
         PAINTERS.add(HighwoodVfx::paint);
         PAINTERS.add(EsgrimaVfx::paint);
         PAINTERS.add(VielaVfx::paint);
+        PAINTERS.add(AtlasVfx::paint);
         PAINTERS.add(NeveVfx::paint);
         PAINTERS.add(SedaVfx::paint);
         PAINTERS.add(FarolVfx::paint);

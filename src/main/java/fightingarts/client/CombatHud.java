@@ -73,7 +73,7 @@ final class CombatHud {
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
                 case ESGRIMA -> ESGRIMA;
-                case VIELA -> VIELA;
+                case VIELA, ATLAS -> VIELA;
                 case NEVE -> NEVE;
                 case SEDA -> SEDA;
                 case FAROL -> FAROL;
@@ -122,6 +122,7 @@ final class CombatHud {
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
             case ESGRIMA -> EsgrimaClient.row(style, shared, now);
             case VIELA -> VielaClient.row(style, shared, now);
+            case ATLAS -> AtlasClient.row(style, shared, now);
             case NEVE -> NeveClient.row(style, shared, now);
             case SEDA -> SedaClient.row(style, shared, now);
             case FAROL -> FarolClient.row(style, shared, now);
@@ -143,6 +144,7 @@ final class CombatHud {
             case HIGHWOOD -> HighwoodClient.tools(tools);
             case ESGRIMA -> EsgrimaClient.tools(tools, now);
             case VIELA -> VielaClient.tools(tools, now);
+            case ATLAS -> AtlasClient.tools(tools, now);
             case NEVE -> NeveClient.tools(tools, now);
             case SEDA -> SedaClient.tools(tools, now);
             case FAROL -> FarolClient.tools(tools, now);
@@ -185,7 +187,7 @@ final class CombatHud {
             mirrored(g, skin.sheet, left + width + 6, y, 0, 44, 48, 20);
         }
         switch (style.style()) {
-            case SONDA, QUILHA, FAROL, SEDA, NEVE, VIELA -> {
+            case SONDA, QUILHA, FAROL, SEDA, NEVE, ATLAS, VIELA -> {
                 for (var move : row) if (move.active()) {
                     var title = Component.translatable("fightingarts." + style.style().id() + ".skill." + move.key());
                     text(g, title.getString(), g.guiWidth() / 2f, top - 15, awakened ? skin.accent : skin.glare, skin.dark);

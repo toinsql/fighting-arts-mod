@@ -1,0 +1,184 @@
+package fightingarts;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import static fightingarts.Atlas.*;
+
+/**
+ * Joga o estilo sozinho e confere custo, dano e modos. Rodar: [fixtures:AtlasCheck] na mensagem do commit ou
+ * gradlew :runQa -Pfixture=AtlasCheck. Os numeros vem de Atlas.java: se voce mudar a tabela, o teste acompanha.
+ * then(espera, "nome", acao): espera em ticks, depois roda a acao.
+ */
+final class AtlasCheck {
+    private static final Minecraft MC = Minecraft.getInstance();
+    private static final Vec3 BASE = new Vec3(411.5, 105, -290.5);
+    private record Step(int after, String name, Consumer<ServerPlayer> act) {}
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static volatile boolean ready, done;
+    private static boolean reported;
+    private static final School card=BOOK.get(Integer.parseInt(System.getenv("FA_STYLE")));
+    private static volatile String shot;
+    private static ServerPlayer actor;
+    private static int at, left;
+    private static Mob target, other;
+
+    private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
+
+    private static void require(boolean ok, String what) {
+        if (!ok) throw new AssertionError("FA-ATLAS FAIL " + what);
+    }
+
+    private static Mob cow(ServerPlayer p, double x, double z) {
+        var cow = EntityType.COW.create(p.serverLevel());
+        cow.setNoAi(true);
+        cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        cow.setHealth(500);
+        cow.setPos(BASE.add(x, 0, z));
+        p.serverLevel().addFreshEntity(cow);
+        return cow;
+    }
+
+    /** Jogador no lugar, energia cheia, recargas zeradas, um alvo na frente e outro 11 blocos para o lado. */
+    private static void fresh(ServerPlayer p, double distance) {
+        p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.fallDistance = 0;
+        AtlasSkills.reset(p);
+        SantoryuSkills.debugReset(p);
+        p.removeAllEffects();
+        if (target != null) target.discard();
+        if (other != null) other.discard();
+        target = cow(p, 0, distance);
+        other = cow(p, 11, distance);
+    }
+
+    private static double power(ServerPlayer p) { return SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); }
+
+    /** O alvo perdeu exatamente isto, em vezes o dano da arma. */
+    private static void lost(ServerPlayer p, double swords, String what) {
+        double took = (500 - target.getHealth()) / power(p);
+        System.out.println(String.format(java.util.Locale.ROOT, "[QA] atlas %s: %.2f armas, %.1f de dano", what, took, took * power(p)));
+        require(Math.abs(took - swords) < .02, what + ": esperava " + swords + " e deu " + took);
+    }
+
+    private static void press(ServerPlayer p, int key) {
+        int before = SantoryuSkills.energy(p);
+        AtlasSkills.input(p, key);
+        require(before - SantoryuSkills.energy(p) == card.moves()[key-1].energy(), "custo da tecla " + key + ": " + (before - SantoryuSkills.energy(p)));
+    }
+
+    static void install() {
+        script();
+        FixtureCommands.prepareAfterClearingKit(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            for (var b : BlockPos.betweenClosed(396, 104, -306, 428, 122, -262))
+                p.level().setBlockAndUpdate(b, b.getY() == 104 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
+            require(Atlas.weapon(FloodbornGear.sample(card.item())), "sample() precisa passar em weapon()");
+            require(new StyleWeaponSlot(p, 0).mayPlace(FloodbornGear.sample(card.item())), "a arma entra no primeiro encaixe");
+            StyleWeapons.of(p).setItem(0, FloodbornGear.sample(card.item()));
+            require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.ATLAS, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
+            actor = p;
+            left = 40;
+        });
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+            if (actor == null || !ready || done) return;
+            actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
+            if (actor == null || --left > 0) return;
+            Step step = STEPS.get(at);
+            System.out.println("[QA] atlas " + step.name);
+            step.act.accept(actor);
+            if (++at == STEPS.size()) done = true;
+            else left = STEPS.get(at).after;
+        });
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            if (MC.player == null) return;
+            MC.options.pauseOnLostFocus = false;
+            if (MC.player.tickCount >= 10 && MC.screen == null) ready = true;
+            if (MC.screen != null && !MC.player.isDeadOrDying()) MC.setScreen(null);
+            if(shot!=null) {
+                net.minecraft.client.Screenshot.grab(new java.io.File("."), "atlas"+card.number()+"-"+shot+".png", MC.getMainRenderTarget(), text->System.out.println(text.getString()));
+                shot=null;
+            }
+            if (done && !reported) {
+                reported = true;
+                System.out.println("FA-REVIEW PASS Atlas " + STEPS.size() + " steps");
+                MC.stop();
+            }
+        });
+    }
+
+    private static void active(ServerPlayer p, StyleMode mode) {
+        var s = StyleService.current(p);
+        require(s != null && s.style() == StyleId.ATLAS && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
+    }
+
+    private static void script() {
+        then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
+        then(40, "simples só tem manobra", p -> {
+            active(p, StyleMode.SIMPLE);
+            fresh(p, 2.2);
+            AtlasSkills.input(p, THRUST);
+            require(!AtlasSkills.busy(p), "skill comum aberta no simples");
+        });
+        then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
+        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
+        then(18,"básico isolado",p->{ require(target.getHealth()<500,"sem dano básico"); require(other.getHealth()==500,"colateral"); });
+        for(int key:new int[]{1,2,3,4}) check(key);
+        then(25, "prioridade", p -> {
+            fresh(p,3);
+            var inv = p.getInventory();
+            inv.setItem(0,new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+            inv.setItem(32,new ItemStack(CombatConsumables.AURORA.get()));
+            require(CombatConsumables.firstSlot(inv) == 0 && CombatConsumables.firstSlot(inv,true) == 32,"Shift Q");
+            CombatConsumables.setHeld(p,true,true);
+        });
+        then(6, "interromper", p -> {
+            CombatConsumables.setHeld(p,false);
+            require(!p.getInventory().getItem(32).isEmpty(),"gastou cedo");
+            CombatConsumables.setHeld(p,true,true);
+        });
+        then(32, "despertar", p -> {
+            require(p.getInventory().getItem(32).isEmpty() && p.getInventory().getItem(0).getCount() == 1,"consumo");
+            StyleService.toggle(p, StyleMode.AWAKENED);
+        });
+        then(Atlas.duration(StyleService.AWAKENING,StyleMode.AWAKENED)+6,"ativo",p -> active(p,StyleMode.AWAKENED));
+        for(int key=1;key<=7;key++) check(key);
+        then(card.impact()+24,"encerrar",p->{
+            require(!AtlasSkills.busy(p),"técnica travada");
+            StyleWeapons.of(p).setItem(0,ItemStack.EMPTY);
+        });
+        then(8,"limpeza",p->require(!AtlasSkills.busy(p),"ação sem arma"));
+    }
+    private static void check(int key) {
+        then(52,"tecla "+key,p->{
+            fresh(p,2.1);
+            press(p,key);
+            require(AtlasSkills.peek(p).action()==key,"ação "+key);
+            if(key==7) MC.execute(()->MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        });
+        then(key==7?22:6,"contato",p->{
+            if(key==7) AtlasSkills.input(p,8);
+            if(key==7 || key==1 && StyleService.current(p).mode()==StyleMode.AWAKENED) shot="skill"+key;
+            require(other.getHealth()==500,"alvo lateral");
+        });
+    }
+}

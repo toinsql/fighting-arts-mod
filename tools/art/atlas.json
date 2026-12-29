@@ -1,0 +1,282 @@
+{
+ "9": {
+  "name": "Arco de Bambu",
+  "wake": "Floresta Curvada",
+  "id": "simplymore:diamond_great_katana",
+  "stance": "gbamoc",
+  "grip": 0.72,
+  "lean": -8,
+  "color": "#94e3aa",
+  "icons": [
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L12 57 M15 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L18 57 M15 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L24 57 M15 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M15 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L36 57 M15 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L42 57 M15 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L48 57 M15 5 l5 0",
+   "M10 51 Q42 43 53 9 Q50 41 10 51 M14 53 L7 47 M17 46 L7 56 M24 28 L21 18 M34 23 L34 11"
+  ],
+  "moves": [
+   [
+    "Nó baixo",
+    20,
+    6
+   ],
+   [
+    "Porta de correr",
+    30,
+    9
+   ],
+   [
+    "Estalo verde",
+    35,
+    11
+   ],
+   [
+    "Vara de travessia",
+    15,
+    5
+   ],
+   [
+    "Armadilha de junco",
+    40,
+    17
+   ],
+   [
+    "Lua vergada",
+    55,
+    22
+   ],
+   [
+    "O céu é uma corda",
+    135,
+    88
+   ]
+  ]
+ },
+ "10": {
+  "name": "Dízimo da Cinza",
+  "wake": "O Santo Oco",
+  "id": "simplyswords:diamond_claymore",
+  "stance": "kbnahl",
+  "grip": 1.0,
+  "lean": 13,
+  "color": "#ee948c",
+  "icons": [
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L12 57 M16 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L18 57 M16 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L24 57 M16 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M16 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L36 57 M16 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L42 57 M16 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M16 5 l5 0",
+   "M32 5 L43 21 L36 36 H28 L21 21 Z M16 37 H48 M32 37 V56 M26 56 H38 M32 12 V31"
+  ],
+  "moves": [
+   [
+    "Penitência",
+    25,
+    7
+   ],
+   [
+    "Confissão",
+    20,
+    10
+   ],
+   [
+    "Incensário",
+    35,
+    12
+   ],
+   [
+    "Procissão",
+    15,
+    6
+   ],
+   [
+    "Ex-voto",
+    45,
+    19
+   ],
+   [
+    "Jejum",
+    50,
+    24
+   ],
+   [
+    "A Última Missa",
+    145,
+    96
+   ]
+  ]
+ },
+ "12": {
+  "name": "Rua sem Nome",
+  "wake": "Toda Luz Mente",
+  "id": "arsenal:diamond_dagger",
+  "stance": "meagif",
+  "grip": 0.0,
+  "lean": -12,
+  "color": "#bfcde3",
+  "icons": [
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L12 57 M18 5 l5 0",
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L18 57 M18 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L24 57 M18 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M18 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L36 57 M18 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L42 57 M18 5 l5 0",
+   "M10 51 L21 25 L56 10 L30 34 Z M6 57 L48 57 M18 5 l5 0",
+   "M5 32 Q32 3 59 32 Q32 61 5 32 Z M32 11 L38 30 L32 53 L26 30 Z"
+  ],
+  "moves": [
+   [
+    "Troco",
+    15,
+    5
+   ],
+   [
+    "Costura",
+    25,
+    8
+   ],
+   [
+    "Bolso falso",
+    30,
+    11
+   ],
+   [
+    "Passa-muro",
+    15,
+    4
+   ],
+   [
+    "Cortina de cozinha",
+    45,
+    18
+   ],
+   [
+    "Álibi",
+    50,
+    22
+   ],
+   [
+    "Assassinato à Luz do Dia",
+    125,
+    85
+   ]
+  ]
+ },
+ "13": {
+  "name": "Andorinha Inversa",
+  "wake": "Migratória",
+  "id": "simplymore:diamond_backhand_blade",
+  "stance": "gldmja",
+  "grip": 0.0,
+  "lean": -16,
+  "color": "#ffbf70",
+  "icons": [
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L12 57 M19 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L18 57 M19 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L24 57 M19 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M19 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L36 57 M19 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M19 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M19 5 l5 0",
+   "M6 13 Q29 19 32 35 Q35 19 58 13 L43 33 L34 37 L46 54 L32 44 L18 54 L30 37 L21 33 Z"
+  ],
+  "moves": [
+   [
+    "Rente ao chão",
+    20,
+    6
+   ],
+   [
+    "Asa quebrada",
+    25,
+    8
+   ],
+   [
+    "Vira-casaca",
+    35,
+    12
+   ],
+   [
+    "Parafuso",
+    15,
+    4
+   ],
+   [
+    "Rasante de verão",
+    45,
+    15
+   ],
+   [
+    "Muda de penas",
+    40,
+    20
+   ],
+   [
+    "Céu de Cabeça para Baixo",
+    130,
+    82
+   ]
+  ]
+ },
+ "14": {
+  "name": "Balança de Anúbis",
+  "wake": "Senhor das Duas Terras",
+  "id": "simplymore:diamond_khopesh",
+  "stance": "ehjcoa",
+  "grip": 0.0,
+  "lean": 8,
+  "color": "#f8ca61",
+  "icons": [
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L12 57 M20 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L18 57 M20 5 l5 0",
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L24 57 M20 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M20 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L36 57 M20 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L42 57 M20 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L48 57 M20 5 l5 0",
+   "M32 9 V54 M16 54 H48 M9 21 H55 M6 39 L15 21 L24 39 Q15 49 6 39 H24 M40 39 L49 21 L58 39 Q49 49 40 39 H58"
+  ],
+  "moves": [
+   [
+    "Cajado do pastor",
+    20,
+    7
+   ],
+   [
+    "Duna falsa",
+    30,
+    11
+   ],
+   [
+    "Escaravelho",
+    25,
+    10
+   ],
+   [
+    "Barca solar",
+    15,
+    5
+   ],
+   [
+    "Urna canópica",
+    45,
+    18
+   ],
+   [
+    "Olho do deserto",
+    55,
+    21
+   ],
+   [
+    "O Peso de um Coração",
+    145,
+    95
+   ]
+  ]
+ }
+}

@@ -106,6 +106,8 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean atlas() { return Atlas.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty(); }
+
     public boolean viela() {
         return (Viela.weapon(getItem(0)) || Farol.weapon(getItem(0)) || straight(getItem(0))) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }

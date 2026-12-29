@@ -34,6 +34,8 @@ public final class StyleWeaponSlot extends Slot {
         if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()
                 && (weapons.getItem(0).isEmpty() || weapons.getItem(0).is(net.minecraft.world.item.Items.BOW));
         if (weapons.archery()) return false;
+        if (Atlas.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.atlas() && position != 0) return false;
         if (weapons.quilha() && position != 0) return false;
         if (Quilha.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         var first = weapons.getItem(0);
