@@ -1302,6 +1302,11 @@ public final class AnimationRenderer {
         return sprinting ? "fa_run" : "fa_walk";
     }
 
+    static MobPresentation.Track mobTrack(String name) {
+        ensureLoaded();
+        return new MobPresentation.Track(CLIPS.get("fa_" + name), RIG);
+    }
+
     private static void ensureLoaded() {
         if (!CLIPS.isEmpty()) return;
         try {
@@ -1388,7 +1393,7 @@ public final class AnimationRenderer {
         modelBone(part, bone, animated, bind);
     }
 
-    private static void modelBone(net.minecraft.client.model.geom.ModelPart part,String name,Map<String,org.joml.Matrix4f> worlds,Map<String,org.joml.Matrix4f> bind){
+    static void modelBone(net.minecraft.client.model.geom.ModelPart part,String name,Map<String,org.joml.Matrix4f> worlds,Map<String,org.joml.Matrix4f> bind){
         org.joml.Matrix4f w=worlds.get(name),b=bind.get(name);if(w==null||b==null)return;
         // Apply the Blockbench rig's animated world delta to Minecraft's native bind pose.
         // Their rigs have different pivots (notably torso), so copying BB world origins to ModelPart

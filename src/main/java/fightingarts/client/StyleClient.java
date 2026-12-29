@@ -55,6 +55,8 @@ public final class StyleClient {
    if (MC.player != null) MC.player.setDeltaMovement(impulse.x(), MC.player.getDeltaMovement().y, impulse.z());
   };
   NeoForge.EVENT_BUS.addListener(DamageNumbers::render);
+  StyleNetwork.clientMobFrame = MobPresentation::receive;
+  NeoForge.EVENT_BUS.addListener(MobPresentation::bars);
   StyleNetwork.clientReceiver=s-> {
    StyleState old=AnimationRenderer.STATES.put(s.playerId(),s);
    EnxadaCinematic.observe(s);

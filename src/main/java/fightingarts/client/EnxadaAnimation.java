@@ -135,6 +135,11 @@ final class EnxadaAnimation {
         }
     }
 
+    static MobPresentation.Track mobTrack(String name) {
+        load();
+        return new MobPresentation.Track(CLIPS.get(name), RIG);
+    }
+
     private static void load() {
         if (loaded) return;
         loaded = true;

@@ -304,6 +304,11 @@ final class MatterAnimation {
         return AnimationRenderer.Clip.vec(RIG.get(name).get("origin"));
     }
 
+    static MobPresentation.Track mobTrack(String name) {
+        load();
+        return new MobPresentation.Track(CLIPS.get("fa_" + name), RIG);
+    }
+
     private static void load() {
         if (loaded) return;
         for (var entry : read("animations/matter.json").getAsJsonObject("animations").entrySet())

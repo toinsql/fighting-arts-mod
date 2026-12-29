@@ -31,6 +31,11 @@ public final class HighwoodAnimation {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
     }
+    static MobPresentation.Track mobTrack(String name) {
+        load();
+        return new MobPresentation.Track(clips.get(name), rig);
+    }
+
     private static void load() {
         if(!clips.isEmpty()) return;
         try {

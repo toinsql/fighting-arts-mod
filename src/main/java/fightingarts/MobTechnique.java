@@ -71,6 +71,47 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             move("cantiga",6,60,440,9,10,2,Effect.SLEEP),
             move("silencio",7,180,1800,13,12,15,Effect.SILENCE));
 
+    boolean fist() {
+        return switch (id) {
+            case "palma", "onda", "poca", "chuva_punhos" -> true;
+            default -> false;
+        };
+    }
+
+    // Held techniques pay only for the ticks they actually run.
+    int debit(StyleId style, long age) {
+        if (slot == 0) return age == 0 ? cost : 0;
+        if (style == StyleId.KUNGFU && slot == 1)
+            return MatterSkills.drainForTick(KungFu.move(false, 1).energy(), age);
+        if (style == StyleId.MATERIA && slot == 3)
+            return MatterSkills.drainForTick(MatterSkillSpec.get(3,false).cost(), age);
+        if (id.equals("tempestade") || id.equals("deslize") || id.equals("corrida"))
+            return age % 2 == 0 ? 1 : 0;
+        if (age != 0) return 0;
+        return switch (style) {
+            case SANTORYU -> SantoryuSkills.COST[slot-1];
+            case ESGRIMA -> Esgrima.move(slot).energy();
+            case HIGHWOOD -> Highwood.COST[slot];
+            case ENXADA -> EnxadaSkills.COST[slot-1];
+            case KUNGFU -> KungFu.move(fist(),slot).energy();
+            case MATERIA -> MatterSkillSpec.get(matterKey(),id.equals("dominio")).cost();
+        };
+    }
+
+    private int matterKey() { return slot == 5 ? 6 : slot == 6 ? 5 : slot; }
+
+    int lockTicks(StyleId style) {
+        if (slot == 0) return cooldown;
+        return switch (style) {
+            case KUNGFU -> KungFu.move(fist(),slot).cooldown();
+            case ESGRIMA -> Esgrima.move(slot).cooldown();
+            case ENXADA -> EnxadaSkills.COOLDOWN[slot-1];
+            case SANTORYU -> SantoryuSkills.COOLDOWN[slot-1];
+            case MATERIA -> Math.max(1,20 * MatterSkillSpec.get(matterKey(),id.equals("dominio")).cooldownSeconds());
+            case HIGHWOOD -> slot == 4 ? 20 : cooldown;
+        };
+    }
+
     static List<MobTechnique> kit(StyleId style) {
         return switch (style) {
             case SANTORYU -> SWORDS;

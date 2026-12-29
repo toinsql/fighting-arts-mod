@@ -28,7 +28,7 @@ public final class MobStyles {
     static final ModConfigSpec.IntValue CHARGE = CONFIG.defineInRange("awakeningCharge", 5, 1, 100);
     static final ModConfigSpec.IntValue DURATION = CONFIG.defineInRange("awakeningTicks", 500, 20, 6000);
     static final ModConfigSpec.IntValue DASH = CONFIG.defineInRange("dashCooldown", 38, 5, 600);
-    static final ModConfigSpec.IntValue REGEN = CONFIG.defineInRange("energyPerSecond", 12, 0, 200);
+    static final ModConfigSpec.IntValue REGEN = CONFIG.defineInRange("energyPerSecond", -1, -1, 200);
     static final Map<StyleId, ModConfigSpec.IntValue> MASK = new EnumMap<>(StyleId.class);
     static final ModConfigSpec SPEC;
     static {
@@ -87,6 +87,14 @@ public final class MobStyles {
     @SubscribeEvent
     public static void leave(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob mob) detach(mob);
+    }
+
+    @SubscribeEvent
+    public static void resources(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide && ENABLED.get()) {
+            var fighter = ACTIVE.get(mob);
+            if (fighter != null) fighter.meters(mob.level().getGameTime());
+        }
     }
 
     static FighterGoal opponent(LivingEntity target) { return ACTIVE.get(target); }

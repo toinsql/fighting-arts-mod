@@ -1,0 +1,107 @@
+package fightingarts;
+
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Use the style's wire format. Some effects take a direction, others a world endpoint. */
+final class MobEffectsBridge {
+    private MobEffectsBridge() {}
+
+    static void impact(Mob actor, LivingEntity target, StyleId style, MobTechnique move,
+                       boolean awake, Vec3 point, long tick) {
+        int id = actor.getId(), victim = target.getId(), slot = move.slot();
+        Vec3 eye = actor.getEyePosition(), feet = actor.position();
+        Vec3 dir = point.subtract(eye).normalize();
+        CustomPacketPayload packet = switch (style) {
+            case KUNGFU -> {
+                var effect = switch (move.effect()) {
+                    case THROW -> KungFu.Effect.SLAM;
+                    case PUSH -> KungFu.Effect.PALM;
+                    case STUN -> KungFu.Effect.HEEL;
+                    case WAVE -> KungFu.Effect.SURGE;
+                    case LEAP -> KungFu.Effect.JUMP;
+                    case MIST -> KungFu.Effect.DROWN;
+                    case POOL -> KungFu.Effect.POOL;
+                    case DRAGON -> KungFu.Effect.DRAGONS;
+                    case RAIN -> KungFu.Effect.RAIN;
+                    default -> awake ? KungFu.Effect.WATER : KungFu.Effect.WIND;
+                };
+                Vec3 end = switch (effect) {
+                    case WATER, WIND -> dir.scale(2.4);
+                    case PALM, HEEL, SLAM -> dir;
+                    case POOL, DRAGONS -> target.position();
+                    default -> point;
+                };
+                yield new KungFu.Fx(effect,id,victim,tick,slot == 5 ? 32 : 10,
+                        effect == KungFu.Effect.SLAM ? target.position() : eye,end);
+            }
+            case SANTORYU -> {
+                int kind = switch (slot) {
+                    case 1 -> 1;
+                    case 3 -> SantoryuSkills.WIND;
+                    case 4 -> 7;
+                    case 5 -> SantoryuSkills.RUSH;
+                    case 6 -> 8;
+                    case 7 -> SantoryuSkills.DRAGON;
+                    default -> 6;
+                };
+                yield new SantoryuSkills.Effect(kind,slot == 0 || slot == 2 ? eye : feet,
+                        switch (slot) {
+                            case 3,5 -> dir;
+                            case 4 -> actor.getDeltaMovement();
+                            case 6 -> feet;
+                            default -> point;
+                        },id);
+            }
+            case ENXADA -> {
+                var visual = switch (slot) {
+                    case 1,4 -> EnxadaNetwork.Visual.FURROW;
+                    case 3 -> EnxadaNetwork.Visual.CHOP;
+                    case 5 -> EnxadaNetwork.Visual.ROOT;
+                    case 6 -> EnxadaNetwork.Visual.HOLE;
+                    case 7 -> EnxadaNetwork.Visual.FOG;
+                    case 8 -> EnxadaNetwork.Visual.CROW;
+                    default -> EnxadaNetwork.Visual.SLASH;
+                };
+                yield new EnxadaNetwork.Effect(visual,id,slot == 8 ? 0 : victim,tick,slot >= 5 ? 32 : 10,
+                        slot == 1 || slot == 4 ? feet : slot == 0 || slot == 2 ? eye : target.position(),
+                        slot == 1 || slot == 4 ? target.position().subtract(feet) : dir,slot == 5 ? 2 : 0);
+            }
+            case MATERIA -> {
+                var visual = switch (slot) {
+                    case 1,4 -> MatterNetwork.Visual.SPARK;
+                    case 2 -> MatterNetwork.Visual.HAND;
+                    case 3 -> MatterNetwork.Visual.CROSS;
+                    case 5 -> MatterNetwork.Visual.BOLT;
+                    case 6 -> MatterNetwork.Visual.STRAIGHT_SLASH;
+                    case 7 -> MatterNetwork.Visual.ANGEL;
+                    default -> MatterNetwork.Visual.SLASH;
+                };
+                yield new MatterNetwork.Effect(visual,id,tick,12,slot == 1 ? point : eye,point,awake ? 2.2f : 1.3f);
+            }
+            case HIGHWOOD -> new Highwood.Fx(switch (slot) {
+                case 1,2,3 -> Highwood.Effect.VOLLEY;
+                case 4 -> Highwood.Effect.ROPE;
+                case 5 -> Highwood.Effect.RAIN;
+                case 6 -> Highwood.Effect.ARC;
+                case 7 -> Highwood.Effect.BURST;
+                default -> Highwood.Effect.SHOT;
+            },id,slot == 2 ? 1 : 0,tick,9,slot == 5 ? point.add(0,7,0) : eye,point);
+            case ESGRIMA -> new Esgrima.Fx(switch (slot) {
+                case 1 -> Esgrima.Effect.DASH;
+                case 2 -> Esgrima.Effect.PIERCE;
+                case 3 -> Esgrima.Effect.WAVE;
+                case 4 -> Esgrima.Effect.LAUNCH;
+                case 5 -> Esgrima.Effect.GIANT;
+                case 6 -> Esgrima.Effect.LULL;
+                case 7 -> Esgrima.Effect.HUSH;
+                default -> Esgrima.Effect.THRUST;
+            },id,victim,tick,slot == 5 ? 160 : 16,awake,slot >= 4 ? feet : eye,
+                    slot == 6 ? new Vec3(10,0,0) : slot == 4 ? actor.getDeltaMovement() : point);
+        };
+        PacketDistributor.sendToPlayersTrackingEntity(actor, packet);
+    }
+}

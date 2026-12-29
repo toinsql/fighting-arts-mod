@@ -146,6 +146,7 @@ final class DefenseCheck {
         long now = p.level().getGameTime();
         if (stage == 2 && StyleDefense.guarding(p)) {
             if (parryTick < 0) {
+                require(front.isAlive() && back.isAlive(), "arena actors loaded");
                 parryTick = now;
                 p.setSwimming(true);
                 require(!p.isSwimming(), "server cannot start swimming in simple mode");
@@ -246,6 +247,7 @@ final class DefenseCheck {
             require(p.isSwimming(), "server can swim after leaving attack mode");
             p.setSwimming(false);
             System.out.println("FA-DEFENSE MODES PASS all three modes block and disable swimming, exit restores swimming");
+            p.serverLevel().setChunkForced(13, -19, false);
             stage = 16;
         }
     }
@@ -253,6 +255,8 @@ final class DefenseCheck {
     private static void prepare(ServerPlayer p) {
         p.setGameMode(GameType.SURVIVAL);
         var level = p.serverLevel();
+        // The player ticket arrives after the teleport. Keep both test actors loaded during setup.
+        level.setChunkForced(13, -19, true);
         level.setDayTime(6000);
         for (int x = 204; x <= 239; x++) for (int z = -307; z <= -271; z++) {
             level.setBlock(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState(), 3);
