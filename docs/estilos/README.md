@@ -7,6 +7,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Criar um estilo do zero, passo a passo | [Guia](guia/00-LEIA-PRIMEIRO.md) → [Texto para colar em outra IA](guia/PROMPT.md) |
 | Começar um estilo completo em uma conversa | [Prompt preenchível](PROMPT-NOVO-ESTILO.md) → [Novo estilo](NOVO-ESTILO.md) → [Base compartilhada](BASE-COMPARTILHADA.md) |
 | Integrar um estilo ao código | [Arquitetura](ARQUITETURA.md) → [Base compartilhada](BASE-COMPARTILHADA.md) → [Testes](TESTES-E-REGRESSOES.md) |
+| Jogar as 22 escolas do Atlas | [Guia jogável](ATLAS-JOGAVEL.md) · [Instância](avaliacao/Atlas.mrpack) · [Treino por lote](avaliacao/Treino-Atlas.zip) |
 | Jogar com a enxada | [Enxada](ENXADA.md) |
 | Jogar com as lâminas em dupla | [Lâminas de Matéria](MATERIA.md) |
 | Jogar desarmado e alternar Chute e Soco | [Kung-Fu](KUNG-FU.md) |

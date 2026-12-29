@@ -39,10 +39,12 @@ Solte o clique entre 6 e 12 ticks para avançar, entre 13 e 19 para ganhar alcan
 | 6 | Lua vergada | 55 | 22 s |
 | 7 | O céu é uma corda | 135 | 88 s |
 
-**7 · O céu é uma corda**  
+**7 · O céu é uma corda**
+
 Recue e alinhe o corredor de 28 blocos. Clique para dar arrancadas e ajustar a direção. Até três arrancadas reforçam o corte.
 
-**Experimente**  
+**Experimente**
+
 2 no contato → 3 → 4
 
 ## 10 · Dízimo da Cinza
@@ -61,10 +63,12 @@ Segure no terceiro básico para oferecer vida. Recupere a dívida com a 1 a mais
 | 6 | Jejum | 50 | 24 s |
 | 7 | A Última Missa | 145 | 96 s |
 
-**7 · A Última Missa**  
+**7 · A Última Missa**
+
 Clique até três vezes para oferecer vida e alargar a queda. Shift + clique concede absorção. Só acertar o centro quita a dívida.
 
-**Experimente**  
+**Experimente**
+
 3 → terceiro básico segurado → 1
 
 ## 12 · Rua sem Nome
@@ -83,10 +87,12 @@ A 1 cria passos e atrai criaturas desocupadas. A 2 reabre o corte se o alvo corr
 | 6 | Álibi | 50 | 22 s |
 | 7 | Assassinato à Luz do Dia | 125 | 85 s |
 
-**7 · Assassinato à Luz do Dia**  
+**7 · Assassinato à Luz do Dia**
+
 Circule o centro das quatro lanternas. Clique em setores diferentes a até cinco blocos. Três direções completam o dano. O cálculo usa a posição do jogador no campo.
 
-**Experimente**  
+**Experimente**
+
 1 perto da parede → 4 → 2 → básico por trás
 
 ## 13 · Andorinha Inversa
@@ -105,10 +111,12 @@ Apare com 2, 3 ou 4 para ganhar penas por quatro segundos. A 1 desperta converte
 | 6 | Muda de penas | 40 | 20 s |
 | 7 | Céu de Cabeça para Baixo | 130 | 82 s |
 
-**7 · Céu de Cabeça para Baixo**  
+**7 · Céu de Cabeça para Baixo**
+
 Mire e clique para se impulsionar durante o voo. Até três impulsos ampliam o raio da pirueta na sua posição ao final.
 
-**Experimente**  
+**Experimente**
+
 4 no contato → 1 → 5
 
 ## 14 · Balança de Anúbis
@@ -127,10 +135,12 @@ Clique alternando as faces. Shift mantém a face. A 1 puxa ou desvia e, desperta
 | 6 | Olho do deserto | 55 | 21 s |
 | 7 | O Peso de um Coração | 145 | 95 s |
 
-**7 · O Peso de um Coração**  
+**7 · O Peso de um Coração**
+
 Os dois pratos contam corpos e recursos. Use o clique para despejar um lado. O mais leve lança e o mais pesado derruba. Em empate, o golpe percorre a trave.
 
-**Experimente**  
+**Experimente**
+
 3 → 1 → 5 → 6
 
 ## 15 · Mãos de Ferro
@@ -149,10 +159,12 @@ A 2 e o passo 4 abrem a janela de aparo. Um aparo guarda o encaixe por 2,5 segun
 | 6 | Guarda coletiva | 55 | 24 s |
 | 7 | A Escola Fechou os Portões | 120 | 80 s |
 
-**7 · A Escola Fechou os Portões**  
+**7 · A Escola Fechou os Portões**
+
 Escolha 1 para o alto, 2 para baixo ou 3 para longe antes de receber um golpe. A resposta considera altura e distância do atacante. Cada acerto melhora o fechamento. Clique também carrega o fechamento.
 
-**Experimente**  
+**Experimente**
+
 2 → 4 → 3 → 1
 
 ## 17 · Coroa de Franklin
@@ -171,10 +183,12 @@ A 1 desperta fixa um polo, 2 marca o alvo, 3 rompe a ligação, 4 salta ao condu
 | 6 | Inversão de campo | 50 | 21 s |
 | 7 | O Raio que Subiu | 140 | 90 s |
 
-**7 · O Raio que Subiu**  
+**7 · O Raio que Subiu**
+
 Aponte e clique até três vezes. O raio atravessa os pontos na ordem escolhida, sobe em cada vértice e para se um trecho estiver bloqueado.
 
-**Experimente**  
+**Experimente**
+
 1 → 2 → 4 → 3
 
 ## 19 · Constelação de Caça
@@ -193,10 +207,12 @@ Segure por cinco ticks e solte para fincar uma cópia. A 1 pune junto à parede,
 | 6 | Queda de braço | 45 | 19 s |
 | 7 | Uma Estrela para Cada Erro | 130 | 84 s |
 
-**7 · Uma Estrela para Cada Erro**  
+**7 · Uma Estrela para Cada Erro**
+
 Marque até três posições com cliques. As hastes convergem para um ponto três blocos à frente da mira final. Acerte cruzando as trajetórias.
 
-**Experimente**  
+**Experimente**
+
 Básico longo → 4 → 2 → 3
 
 ## 21 · Estandarte dos Ausentes
@@ -215,10 +231,12 @@ Clique parado para formar, avançando para atacar ou recuando para chamar arquei
 | 6 | Retirada fingida | 40 | 20 s |
 | 7 | A Batalha dos Mil Nomes | 150 | 100 s |
 
-**7 · A Batalha dos Mil Nomes**  
+**7 · A Batalha dos Mil Nomes**
+
 Clique para reposicionar o centro. Escolha até três ordens com 1, 2 e 3. As fileiras atravessam a zona em sequência de resolução, com um acerto por vítima.
 
-**Experimente**  
+**Experimente**
+
 1 → básico recuando → 2 → 3
 
 ## 22 · Ofício do Porteiro
@@ -237,10 +255,12 @@ Alterne o alcance do cabo, do gume e da ponta em dois, quatro e seis blocos. A 1
 | 6 | Tranca tripla | 55 | 21 s |
 | 7 | A Cidade Fecha ao Anoitecer | 135 | 90 s |
 
-**7 · A Cidade Fecha ao Anoitecer**  
+**7 · A Cidade Fecha ao Anoitecer**
+
 Vire a mira para regular o vão. Um clique gira o eixo em 90°. A faixa central recolhe os adversários na hora do fechamento.
 
-**Experimente**  
+**Experimente**
+
 1 de perto → 2 → 4 → básico
 
 ## 24 · Reino de Baixamar
@@ -259,10 +279,12 @@ Use 1 para deixar nascentes e 2 para puxar de volta. A 3 consome água para empu
 | 6 | Fossa | 55 | 23 s |
 | 7 | A Baleia que Engoliu o Céu | 150 | 100 s |
 
-**7 · A Baleia que Engoliu o Céu**  
+**7 · A Baleia que Engoliu o Céu**
+
 Guie a baleia com a mira. Clique para fazê-la saltar e levantar alvos próximos. Espere pouco mais de um segundo entre saltos. A queda acontece na posição guiada.
 
-**Experimente**  
+**Experimente**
+
 1 → 2 → 3
 
 ## 25 · Bastão dos Nove Céus
@@ -281,10 +303,12 @@ R alterna dois, quatro e oito blocos. Acerte com a ponta da 1 para guardar uma o
 | 6 | Banco de nuvens | 50 | 19 s |
 | 7 | O Pilar que Segura o Mundo | 135 | 90 s |
 
-**7 · O Pilar que Segura o Mundo**  
+**7 · O Pilar que Segura o Mundo**
+
 Acompanhe o traço com a mira. Deixe o bastão tombar em uma linha de 30 blocos ou clique durante a preparação para trocar por lançamento vertical ao redor do corpo.
 
-**Experimente**  
+**Experimente**
+
 3 → R → 4 → 1
 
 ## 27 · Último Barqueiro
@@ -303,10 +327,12 @@ A 1 e o terceiro básico recolhem ecos por cinco segundos. A 2 cobra distância,
 | 6 | Meia-noite | 55 | 22 s |
 | 7 | Não Pague ao Barqueiro | 145 | 96 s |
 
-**7 · Não Pague ao Barqueiro**  
+**7 · Não Pague ao Barqueiro**
+
 Guie a barca pela mira. Passe sobre inimigos para guardar até cinco ecos. Cada clique troca um eco por cura próxima. Os restantes traçam cortes no fim.
 
-**Experimente**  
+**Experimente**
+
 1 → 2 → 3 → 6
 
 ## 29 · Coração de Carvalho
@@ -325,10 +351,12 @@ Ataque nos primeiros seis ticks do pulso de um segundo. A 1 puxa com anéis, 2 l
 | 6 | Raiz partida | 50 | 22 s |
 | 7 | Enquanto Houver Pulso | 130 | 86 s |
 
-**7 · Enquanto Houver Pulso**  
+**7 · Enquanto Houver Pulso**
+
 Acompanhe os cinco pulsos. Clique para votar numa direção ou use Shift + clique para defender. A árvore segue a soma dos golpes. Maioria defensiva cura.
 
-**Experimente**  
+**Experimente**
+
 3 → 1 no pulso → 4 → 6
 
 ## 31 · Verdugo das Horas
@@ -347,10 +375,12 @@ Segure a 1 para atrasar a queda. A 2 deixa um peso, 3 castiga vida baixa, 4 avan
 | 6 | Carrilhão | 55 | 25 s |
 | 7 | Faltam Doze Segundos | 150 | 105 s |
 
-**7 · Faltam Doze Segundos**  
+**7 · Faltam Doze Segundos**
+
 Olhe para uma hora à frente do ponteiro e clique para programar até três cortes radiais. O relógio gira em tempo real, com o impacto central perto de doze segundos.
 
-**Experimente**  
+**Experimente**
+
 1 segurada → 4 → solte → 3
 
 ## 34 · Forja Ambulante
@@ -369,10 +399,12 @@ R escolhe mola, chapa ou cunha. O terceiro básico avança a peça. A 2 instala,
 | 6 | Bigorna portátil | 50 | 22 s |
 | 7 | Obra-Prima de Uma Só Batalha | 140 | 96 s |
 
-**7 · Obra-Prima de Uma Só Batalha**  
+**7 · Obra-Prima de Uma Só Batalha**
+
 Clique ou use R para escolher o mecanismo antes do impacto. Mola catapulta o jogador, chapa avança empurrando e cunha corta a partir da instalação.
 
-**Experimente**  
+**Experimente**
+
 R → 2 → 1 → 4 → 5
 
 ## 35 · Ouvido da Montanha
@@ -391,10 +423,12 @@ A 1 sonda e marca o retorno. Use 2 perto da volta para aparar, 3 para preparar o
 | 6 | Falha de fase | 55 | 22 s |
 | 7 | O Mundo Bate de Volta | 145 | 95 s |
 
-**7 · O Mundo Bate de Volta**  
+**7 · O Mundo Bate de Volta**
+
 Clique até três vezes. A distância de cada sensor ao centro define o tempo de viagem. Sincronize as chegadas em até seis ticks para erguer a coluna sem alterar blocos.
 
-**Experimente**  
+**Experimente**
+
 5 → 1 → 4 → 2
 
 ## 37 · Fundo do Céu
@@ -413,10 +447,12 @@ A queda fortalece o básico e a 1. A 2 converte aparo em peso. A 3 acelera e reb
 | 6 | Poço raso | 55 | 23 s |
 | 7 | A Queda de Atlas | 145 | 98 s |
 
-**7 · A Queda de Atlas**  
+**7 · A Queda de Atlas**
+
 Mire e clique para gastar até três pesos mudando o eixo da queda. O último ponto selecionado recebe o impacto. A contribuição de altura do ataque de queda satura em 24 blocos.
 
-**Experimente**  
+**Experimente**
+
 4 → 6 → 3
 
 ## 38 · Rosa dos Ventos
@@ -435,10 +471,12 @@ Segure e solte o básico para acumular giro. Shift escolhe o sentido inverso. R 
 | 6 | Vácuo | 50 | 21 s |
 | 7 | O Furacão Tem Uma Porta | 140 | 92 s |
 
-**7 · O Furacão Tem Uma Porta**  
+**7 · O Furacão Tem Uma Porta**
+
 O olho acompanha o corpo. Há uma passagem segura na parede. Clique para inverter o sentido. A última corrente sai pela abertura.
 
-**Experimente**  
+**Experimente**
+
 Básico longo → R → 1 → 2 → 3
 
 ## 39 · Coro de Morcegos
@@ -457,10 +495,12 @@ A 1 revela, 2 puxa para a superfície, 3 interrompe movimento, 4 segue o reflexo
 | 6 | Silvo | 55 | 20 s |
 | 7 | Catedral Sem Luz | 135 | 90 s |
 
-**7 · Catedral Sem Luz**  
+**7 · Catedral Sem Luz**
+
 Aponte para até três superfícies e clique para gravar os vértices. A revoada percorre os segmentos em ordem inversa, sem repetir dano na mesma vítima.
 
-**Experimente**  
+**Experimente**
+
 1 → 2 → 6 → 4
 
 ## 40 · Anel de Saturno
@@ -479,10 +519,12 @@ Segurar amplia a órbita. A 1 recolhe, 2 fixa em um alvo, 3 lança pela tangente
 | 6 | Retorno de cometa | 50 | 22 s |
 | 7 | O Dia em que Saturno Rachou | 145 | 95 s |
 
-**7 · O Dia em que Saturno Rachou**  
+**7 · O Dia em que Saturno Rachou**
+
 Mire os dois primeiros cliques para escolher o eixo. Clique na janela dourada para concentrar o disparo. Fora dela, guarde uma defesa e cause impacto local.
 
-**Experimente**  
+**Experimente**
+
 2 → básico longo → 3 → 6
 
 ## 45 · Oficina do Cais
@@ -501,10 +543,12 @@ Use flechas comuns. Solte o básico após seis ou doze ticks para subir um ou do
 | 6 | Rato de oficina | 45 | 21 s |
 | 7 | A Fortaleza Cabe no Bolso | 130 | 88 s |
 
-**7 · A Fortaleza Cabe no Bolso**  
+**7 · A Fortaleza Cabe no Bolso**
+
 Cada clique comanda uma torre. As ordens restantes disparam na conclusão até o limite total de três. Sem flechas ainda é possível preparar uma armadilha com pinos existentes.
 
-**Experimente**  
+**Experimente**
+
 1 → 2 → 5 → 4 → básico
 
 ## Bestas compatíveis
@@ -520,3 +564,16 @@ Cada clique comanda uma torre. As ordens restantes disparam na conclusão até o
 - Os cenários são projeções temporárias. A baleia conduz o impacto, sem transformar o ar em água nadável. Os postes, lanternas, dardos e instrumentos são pontos de efeito, sem vida ou colisão de construção. A barca e o cavalo são movimentos e efeitos. As técnicas de voo não criam montarias controláveis.
 - A 7 tem duração fixa por escola. A maioria das decisões usa clique, mira e Shift. A confirmação final é automática. As janelas de defesa usam aparo e a posição do agressor. Não há captura universal de projéteis, reprodução de ataques de outros mods ou leitura da intenção do adversário.
 - Algumas versões despertadas ganham alcance, potência ou um retorno adicional em vez de toda a interação descrita no conceito. Entre os exemplos estão a névoa da adaga, a rampa de areia, a armadura da Claymore e as máquinas do martelo. O tridente, a maça e a besta usam as técnicas do estilo durante o combate.
+
+## Verificação e limites
+
+- [JAR verificado para NeoForge 1.21.1](https://raw.githubusercontent.com/toinsql/fighting-arts-mod/f936cef7deb45162edd99f6350037eac072a047e/fighting-arts-0.1.0.jar) · [Pacote de importação](https://raw.githubusercontent.com/toinsql/fighting-arts-mod/estilo-mare-viva/docs/estilos/avaliacao/Atlas.mrpack) · [Datapack de treino](https://raw.githubusercontent.com/toinsql/fighting-arts-mod/estilo-mare-viva/docs/estilos/avaliacao/Treino-Atlas.zip)
+- SHA-256 do JAR `28a0bf6f58729b2f885bae8ccf40343882b34fb0f91dd3d625551c0883f1fc7b`
+- Os cinco lotes cobrem as escolas 09–14, 15–22, 24–31, 34–39 e 40–45, seguindo a numeração descontínua do catálogo.
+- [Rodada de integração](https://github.com/toinsql/fighting-arts-mod/actions/runs/52418185111). Foram testadas 25 configurações no cliente com servidor integrado. Cada roteiro tem 37 etapas. Ele verifica encaixe e ativação, bloqueio de habilidade no Simples, dano básico, obstáculo sólido, custo, recarga da primeira técnica, consumo prioritário da fruta, ativação do despertar, comandos da 7, alvo lateral e saída do combate. As bestas têm uma verificação de consumo de flechas no ataque básico. O roteiro dispara as rotinas do servidor. Não reproduz todas as teclas físicas, a latência entre jogadores ou todas as combinações.
+- [Revisão de câmera e HUD](https://github.com/toinsql/fighting-arts-mod/actions/runs/52418818660). Amostra com Great Katana, Claymore, Great Spear, Twinblade e besta padrão. O nome da técnica foi movido para cima da barra de experiência, o medidor recebeu o emblema da escola e a abertura do ciclone ganhou bordas douradas.
+- Os testes usam o conjunto de oito mods. O log registra falhas em receitas de barris, bombas, dardos e zarabatana do Arsenal e duas integrações opcionais do Simply Swords. Elas não impediram a ativação das armas testadas. O conjunto inteiro do Floodborn, outros materiais de armas, PvP com dois clientes e a progressão por receitas não foram validados.
+
+## Para manutenção
+
+Use `python tools/testing/atlas_assets.py` com Pillow para comparar o registro, os idiomas, as 176 células de ícones e a duração dos clipes por contato. Os arquivos de referência são `tools/art/atlas.json` e `src/main/resources/assets/fightingarts/styles/atlas<N>_score.csv`. Para recriar poses e ícones de uma escola use, por exemplo, `python tools/art/atlas_motion.py 9` com NumPy, Pillow e ImageMagick. Cada classe Form<N> implementa a mecânica da arma e o AtlasSkills mantém o ciclo de execução. O teste no jogo usa `FA_STYLE=9 ./gradlew :runQa -Pfixture=AtlasCheck` com os mods instalados no ambiente de teste. Use 451, 452 e 453 para as outras bestas.
