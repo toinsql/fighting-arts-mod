@@ -39,7 +39,7 @@ public final class CombatContactWorld {
 
     /** The last step of a sidestep leaves the mark of the braking foot. */
     private static void brake(DashTrace dash, Cue cue) {
-        var player = MC.level.getPlayerByUUID(cue.actor());
+        var player = MobPresentation.actor(cue.actor());
         Vec3 to = cue.point(), from = to.subtract(cue.direction().scale(Math.min(1.1, dash.start.point().distanceTo(to))));
         if (player == null || !player.onGround() || from.distanceToSqr(to) < .1) return;
         FxStage.play(to, CombatFx.SKID, (p, t) -> CombatFx.skid(p, from, to, .42, Ramp.AIR, dash.light, t, cue.sequence()));
@@ -65,6 +65,18 @@ public final class CombatContactWorld {
         DashTrace dash = DASHES.get(player.getUUID());
         var style = AnimationRenderer.STATES.get(player.getUUID());
         if (dash == null || style == null || !style.phase().equals("ACTIVE")) return;
+        stridePose(player,partial,model.body,model.leftLeg,model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
+        model.rightPants.copyFrom(model.rightLeg);
+        model.jacket.zRot = model.body.zRot;
+    }
+
+    static void stridePose(net.minecraft.world.entity.LivingEntity player, float partial,
+                           net.minecraft.client.model.geom.ModelPart body,
+                           net.minecraft.client.model.geom.ModelPart leftLeg,
+                           net.minecraft.client.model.geom.ModelPart rightLeg) {
+        DashTrace dash = DASHES.get(player.getUUID());
+        if (dash == null) return;
         double now = player.level().getGameTime() + partial;
         double age = now - dash.start.tick();
         double release = Math.max(0, dash.endTick - dash.start.tick());
@@ -80,17 +92,14 @@ public final class CombatContactWorld {
         float lead = pose.lead * (air ? 1.15f : 1);
         float trail = pose.trail * (air ? .74f : 1);
         boolean leftLeads = Math.abs(side) > .3 ? side > 0 : (dash.start.sequence() & 1) == 0;
-        var leadLeg = leftLeads ? model.leftLeg : model.rightLeg;
-        var trailLeg = leftLeads ? model.rightLeg : model.leftLeg;
+        var leadLeg = leftLeads ? leftLeg : rightLeg;
+        var trailLeg = leftLeads ? rightLeg : leftLeg;
         leadLeg.xRot = net.minecraft.util.Mth.lerp(blend, leadLeg.xRot, lead * (float)forward);
         trailLeg.xRot = net.minecraft.util.Mth.lerp(blend, trailLeg.xRot, trail * (float)forward);
         leadLeg.zRot = net.minecraft.util.Mth.lerp(blend, leadLeg.zRot, (float)side * pose.spread);
         trailLeg.zRot = net.minecraft.util.Mth.lerp(blend, trailLeg.zRot, (float)side * -pose.spread * .65f);
         double roll = Math.abs(side) > .3 ? side : leftLeads ? .42 : -.42;
-        model.body.zRot += (float)(roll * pose.roll * blend);
-        model.leftPants.copyFrom(model.leftLeg);
-        model.rightPants.copyFrom(model.rightLeg);
-        model.jacket.zRot = model.body.zRot;
+        body.zRot += (float)(roll * pose.roll * blend);
     }
 
     // Push-off, extended stride, then the leading foot comes back under the torso.
@@ -121,7 +130,7 @@ public final class CombatContactWorld {
     static void paint(Pen p, float partial) {
         DASHES.values().removeIf(dash -> p.now - dash.start.tick() > CombatFx.DASH);
         for (var dash : DASHES.values()) {
-            var player = MC.level.getPlayerByUUID(dash.start.actor());
+            var player = MobPresentation.actor(dash.start.actor());
             Vec3 from = dash.start.point();
             Vec3 to = dash.end != null ? dash.end : player == null ? from : player.getPosition(partial);
             if (p.eye.distanceToSqr(to) > REACH * REACH || player == MC.player && SkillEffects.firstPerson() && p.now - dash.start.tick() < 1) continue;

@@ -161,6 +161,10 @@ final class SkillEffects {
 
     private static boolean awakened(int entity) {
         var actor = MC.level.getEntity(entity);
+        if (actor instanceof net.minecraft.world.entity.Mob mob) {
+            var frame = MobPresentation.current(mob);
+            return frame != null && frame.empowered();
+        }
         var style = actor == null ? null : AnimationRenderer.STATES.get(actor.getUUID());
         return style != null && style.mode() == StyleMode.AWAKENED;
     }

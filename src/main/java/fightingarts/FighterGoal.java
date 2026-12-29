@@ -55,14 +55,19 @@ final class FighterGoal extends Goal {
     void meters(long now) {
         if (lastRegen == now) return;
         lastRegen = now;
-        if (now >= guardUntil && cast == null && !waking) {
+        if (dashUntil == now && now > 0)
+            CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_END,mob.position(),mob.getDeltaMovement().normalize());
+        if (now >= guardUntil && now >= focus && cast == null && !waking) {
             int rate = REGEN.get();
             int gain = rate == -1 ? (awakeUntil > now
                     ? (now % 20 % 7 == 0 ? 1 : 0) : (now % SantoryuSkills.PASSIVE_INTERVAL == 0 ? 1 : 0))
                     : MatterSkills.drainForTick(rate, now % 20);
             energy = Math.min(SantoryuSkills.MAX_ENERGY, energy + gain);
         }
-        if (focus > now && (focus - now) % 2 == 0 && (energy == 0 || --energy == 0)) focus = 0;
+        if (focus > now && (focus - now) % 2 == 0) {
+            energy = Math.max(0,energy - 1);
+            if (energy == 0) focus = 0;
+        }
         if (enemy != null && now - lastSync >= 5) sync();
     }
 
@@ -93,6 +98,7 @@ final class FighterGoal extends Goal {
     }
 
     @Override public void stop() {
+        mob.setAggressive(false);
         if (enemy != null) animate("stop",0,0,0);
         cast = null;
         enemy = null;
@@ -101,7 +107,6 @@ final class FighterGoal extends Goal {
         combo = blocks = 0;
         action = "idle";
         mob.getNavigation().stop();
-        mob.setAggressive(false);
     }
 
     @Override public void tick() {
@@ -118,6 +123,7 @@ final class FighterGoal extends Goal {
             guardUntil = 0;
             cast = null;
             waking = false;
+            mob.setAggressive(false);
             action = "disarmed";
             if (d < 4) walk(-.65f, .4f);
             return;
@@ -229,6 +235,7 @@ final class FighterGoal extends Goal {
                     dashUntil = now + 5;
                     energy -= 15;
                     animate("dash",now,now+2,dashUntil);
+                    CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_START,mob.position(),evade);
                     sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f);
                 }
                 dashReady = now + DASH.get();
@@ -284,6 +291,8 @@ final class FighterGoal extends Goal {
         boolean parry = now < parryUntil;
         sound(SoundEvents.SHIELD_BLOCK, parry ? 1.65f : 1);
 
+        CombatFeedback.mob(mob,style,parry ? CombatFeedback.Kind.PARRY : CombatFeedback.Kind.BLOCK,
+                mob.getEyePosition().add(mob.getLookAngle().scale(.5)), mob.getLookAngle());
         action = parry ? "parry" : "block";
         if (parry) {
             StyleDefense.disarm(attacker, now);
@@ -291,8 +300,7 @@ final class FighterGoal extends Goal {
             if (attacker == enemy) opening = now + StyleDefense.DISARM_TICKS;
             gainCharge(2, now);
             animate("parry",now,now,now+5);
-            PacketDistributor.sendToPlayersTrackingEntity(mob, new SantoryuSkills.Effect(
-                    SantoryuSkills.PARRY_EFFECT,mob.getEyePosition(),mob.getLookAngle(),mob.getId()));
+
         }
     }
 

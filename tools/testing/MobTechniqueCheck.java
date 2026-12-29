@@ -1,0 +1,102 @@
+package fightingarts;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** Exercise each legal choice through FighterGoal and the real packet handlers. */
+final class MobTechniqueCheck {
+    record Trial(StyleId style, MobTechnique move, boolean awake) {
+        String key() { return style + "/" + move.id() + "/" + awake; }
+    }
+    private static final Queue<Trial> queue = new ArrayDeque<>();
+    private static final Set<String> seen = ConcurrentHashMap.newKeySet();
+    private static final Set<String> hit = ConcurrentHashMap.newKeySet();
+    private static String clientAction;
+    private static Trial trial;
+    private static int delay = 60, age, tested;
+    private static FighterGoal goal;
+    private static Mob actor, victim;
+
+    static void install() {
+        for (var style : StyleId.values()) for (var move : MobTechnique.kit(style)) {
+            if (!move.ultimate()) queue.add(new Trial(style,move,false));
+            queue.add(new Trial(style,move,true));
+        }
+        var receiver = StyleNetwork.clientMobFrame;
+        StyleNetwork.clientMobFrame = f -> {
+            receiver.accept(f);
+            clientAction = f.style()+"/"+f.action()+"/"+f.empowered();
+            if (f.end() > f.start()) {
+                fightingarts.client.MobClipCheck.verify(f);
+                seen.add(clientAction);
+            }
+        };
+        KungFu.effects = KungFu.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
+        Esgrima.effects = Esgrima.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
+        Highwood.effects = Highwood.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
+        MatterNetwork.clientEffect = MatterNetwork.clientEffect.andThen(f -> hit.add(String.valueOf(clientAction)));
+        EnxadaNetwork.clientEffect = EnxadaNetwork.clientEffect.andThen(f -> hit.add(String.valueOf(clientAction)));
+        SantoryuSkills.clientEffect = SantoryuSkills.clientEffect.andThen(f -> hit.add(String.valueOf(clientAction)));
+        FixtureCommands.prepareAfterClearingKit(p -> {
+            MobDuelCheck.arena(p);
+            actor = MobDuelCheck.left;
+            victim = MobDuelCheck.right;
+            MobStyles.assign(victim,null);
+        });
+        NeoForge.EVENT_BUS.addListener((MobStyles.Decision d) -> {
+            if (d.mob == actor && trial != null)
+                d.scores.replaceAll((name,value) -> name.equals(trial.move.id()) ? 1000. : 0.);
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
+            if (!(e.getEntity() instanceof ServerPlayer p) || actor == null || delay-- > 0) return;
+            long now = p.level().getGameTime();
+            if (trial == null) {
+                trial = queue.poll();
+                if (trial == null) {
+                    System.out.println("FA-REVIEW PASS techniques=" + tested);
+                    actor = null;
+                    Minecraft.getInstance().execute(Minecraft.getInstance()::stop);
+                    return;
+                }
+                MobStyles.assign(actor, trial.style);
+                goal = MobStyles.opponent(actor);
+                age = 0;
+                actor.moveTo(-1,80,.5,-90,0);
+                victim.moveTo(1,80,.5,90,0);
+                actor.setDeltaMovement(0,0,0);
+                victim.setDeltaMovement(0,0,0);
+                victim.setHealth(victim.getMaxHealth());
+                victim.invulnerableTime = 0;
+                actor.setTarget(victim);
+                goal.start();
+                goal.awakeUntil = trial.awake ? now + 200 : 0;
+            }
+            var move = trial.move;
+            actor.setNoAi(false);
+            if (age == 0 || goal.cast != null) goal.tick();
+            actor.setNoAi(true);
+            if (age == 0) {
+                require(goal.cast == move, "selection");
+                require(goal.energy == 200 - move.debit(trial.style,0), "initial cost");
+                require(goal.ready.get(move.slot()) == now + move.lockTicks(trial.style), "cooldown");
+            }
+            require(goal.energy >= 0 && goal.energy <= 200, "energy");
+            if (++age > 90) throw new AssertionError("FA-KIT timeout " + trial.key() + " " + seen.contains(trial.key()));
+            if (goal.cast != null || age < move.windup()+9 || !hit.contains(trial.key())) return;
+            require(seen.contains(trial.key()), "client animation");
+            System.out.println("FA-KIT PASS " + trial.key() + " energy=" + goal.energy);
+            tested++;
+            goal.stop();
+            trial = null;
+        });
+    }
+
+    static void require(boolean ok,String message) {
+        if (!ok) throw new AssertionError("FA-KIT " + trial.key() + " " + message);
+    }
+}

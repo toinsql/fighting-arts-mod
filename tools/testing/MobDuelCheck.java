@@ -21,7 +21,7 @@ final class MobDuelCheck {
     static final Set<String> actions = new HashSet<>();
     static volatile int tick = -100;
     static int frame = -1;
-    static final boolean film = System.getenv("FA_RECORD") != null;
+    static final boolean film = System.getenv("FA_RECORD") != null && "MobDuelCheck".equals(System.getProperty("fa.qa.fixture"));
     static final int HP = 120;
 
     static void install() {
@@ -36,6 +36,13 @@ final class MobDuelCheck {
                 System.out.println("FA-DUEL START");
             }
             if (tick < 0) return;
+            if (film && left.isAlive() && right.isAlive()) {
+                var midpoint = left.position().lerp(right.position(),.5);
+                double range = Math.max(6, 3.8 + left.distanceTo(right)*.65);
+                var goal = new net.minecraft.world.phys.Vec3(midpoint.x,82.25,midpoint.z-range);
+                var camera = player.position().lerp(goal,.115);
+                player.connection.teleport(camera.x,camera.y,camera.z,0,17);
+            }
             if (left.isAlive() && right.isAlive()) {
                 if (left.getTarget() == null) left.setTarget(right);
                 if (right.getTarget() == null) right.setTarget(left);

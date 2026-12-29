@@ -23,6 +23,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class CombatFeedback {
     private static long sequence;
 
+    static void mob(net.minecraft.world.entity.Mob actor, StyleId style, Kind kind, Vec3 point, Vec3 direction) {
+        var level = actor.level();
+        PacketDistributor.sendToPlayersTrackingEntity(actor, new Cue(++sequence,level.dimension(),
+                level.getGameTime(),actor.getUUID(),null,style,kind,point,direction,0,0,false,null));
+    }
+
     private CombatFeedback() {}
 
     public enum Kind {

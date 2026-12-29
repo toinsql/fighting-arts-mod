@@ -19,6 +19,7 @@ def download(record):
 lines = subprocess.check_output(["curl", "-fsSL", "--retry", "3", manifest]).decode().splitlines()
 entries = [line.split("\t") for line in lines]
 records = [r for r in entries if len(r)==5 and r[3].startswith("mods/")
+           and r[3] != "mods/CustomSkinLoader_Universal-15.1.jar"
            and r[3].endswith(".jar") and not r[3].startswith("mods/fighting-arts-")]
 with ThreadPoolExecutor(6) as pool:
     list(pool.map(download, records))

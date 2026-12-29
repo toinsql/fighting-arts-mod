@@ -151,6 +151,19 @@ public final class AwakeningEffects {
             AwakeningStorm.observe(state,field,player.getYRot());
         }
         AwakeningStorm.render(pose,buffers,camera,partial);
+        MobPresentation.each((actor,frame) -> {
+            if (actor.position().distanceToSqr(eye)>4096 || actor.isInvisible()) return;
+            double now = MC.level.getGameTime()+partial;
+            var base = actor.getPosition(partial);
+            if (frame.action().equals("awaken") && now < frame.contact())
+                motes(pose,buffers,base,Math.max(0,now-frame.start())*1.46/12,
+                        frame.uuid().getLeastSignificantBits(),right,up);
+            if (frame.awakeUntil() <= now) return;
+            double elapsed = (now-frame.awakeUntil()+frame.duration())/20;
+            if (elapsed >= 0 && elapsed < .85) shockwave(pose,buffers,base,elapsed);
+            if (frame.style() == fightingarts.StyleId.SANTORYU)
+                bodyLightning(pose,buffers,base,elapsed+4,frame.uuid().hashCode(),right);
+        });
         for (StyleState state : AnimationRenderer.STATES.values()) {
             if(!awakened(state))continue;
             var player=MC.level.getPlayerByUUID(state.playerId());

@@ -146,6 +146,8 @@ final class DefenseCheck {
         long now = p.level().getGameTime();
         if (stage == 2 && StyleDefense.guarding(p)) {
             if (parryTick < 0) {
+                front = spawn(p, 1.8);
+                back = spawn(p, -1.8);
                 require(front.isAlive() && back.isAlive(), "arena actors loaded");
                 parryTick = now;
                 p.setSwimming(true);
@@ -270,8 +272,7 @@ final class DefenseCheck {
         p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
         p.setHealth(p.getMaxHealth());
         for (int i = 0; i < 3; i++) StyleWeapons.of(p).setItem(i, new ItemStack(Items.IRON_SWORD));
-        front = spawn(p, 1.8);
-        back = spawn(p, -1.8);
+
         attacker = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "GuardAttacker"));
         attacker.setPos(ARENA.add(0, 0, 2.6));
         attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -282,7 +283,9 @@ final class DefenseCheck {
 
     private static Zombie spawn(ServerPlayer p, double offset) {
         Zombie zombie = EntityType.ZOMBIE.create(p.level());
+        zombie.setPersistenceRequired();
         zombie.setNoAi(true);
+        MobStyles.assign(zombie, null);
         zombie.setPos(ARENA.add(0, 0, offset));
         zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         p.serverLevel().addFreshEntity(zombie);

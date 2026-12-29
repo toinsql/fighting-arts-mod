@@ -28,7 +28,7 @@ public final class MobPresentation {
         else frames.put(mob,frame);
     }
 
-    private static Track track(StyleId style, String name) {
+    static Track track(StyleId style, String name) {
         return switch (style) {
             case KUNGFU -> KungFuAnimation.mobTrack(name);
             case SANTORYU -> AnimationRenderer.mobTrack(name);
@@ -39,7 +39,7 @@ public final class MobPresentation {
         };
     }
 
-    private static String clip(MobFrame f, boolean hit) {
+    static String clip(MobFrame f, boolean hit) {
         return switch (f.action()) {
             case "guard","parry" -> hit ? "defend_loop" : "defend_start";
             case "dash","corrida" -> "run";
@@ -60,10 +60,12 @@ public final class MobPresentation {
             case "tres_mares","chave" -> "skill2";
             case "deslize","acrobacia" -> "skill4";
             case "raizes","campo","chuva_flechas" -> "skill5";
-            case "enterrar","diagonal" -> "skill6";
-            case "corvo","barragem" -> "skill1";
+            case "enterrar" -> "skill6";
+            case "corvo" -> "skill1";
+            case "barragem" -> hit ? "hit_combo2" : "hit_combo1";
             case "faisca","corrente","gancho" -> hit ? "hit_combo1_final" : "hit_combo1_inicio";
-            case "retorno","dominio" -> "skillslash";
+            case "retorno","diagonal" -> "skillslash";
+            case "dominio" -> hit ? "hit_combo3_final" : "hit_combo3_inicio";
             case "onda" -> "hit_combopunch";
             case "palma","afogamento","poca","dragoes","chuva_punhos" -> "hit_combopunch2";
             case "bow","leque","elemental","ricochete","corda","marca","suprema" -> hit ? "hit_final" : "hit_start";
@@ -78,7 +80,24 @@ public final class MobPresentation {
         };
     }
 
-    private static MobFrame current(LivingEntity entity) {
+    static LivingEntity actor(UUID uuid) {
+        var level = Minecraft.getInstance().level;
+        var player = level.getPlayerByUUID(uuid);
+        if (player != null) return player;
+        for (var actor : frames.keySet())
+            if (actor.level() == level && actor.getUUID().equals(uuid)) return actor;
+        return null;
+    }
+
+    static void each(java.util.function.BiConsumer<LivingEntity,MobFrame> render) {
+        var level = Minecraft.getInstance().level;
+        frames.forEach((actor,f) -> {
+            if (actor.level() == level && actor.isAlive() && level.getGameTime()-f.sent() <= 30)
+                render.accept(actor,f);
+        });
+    }
+
+    static MobFrame current(LivingEntity entity) {
         MobFrame f = frames.get(entity);
         if (f != null && entity.level().getGameTime()-f.sent() > 30) {
             frames.remove(entity);
@@ -136,6 +155,7 @@ public final class MobPresentation {
             if (model instanceof IllagerModel<?> && (i==2 || i==3)) part.visible = true;
             modelBone(part,bones[i],world,bind);
         }
+        if (f.action().equals("dash")) CombatContactWorld.stridePose(actor,partial,parts[0],parts[5],parts[4]);
         if (model instanceof HumanoidModel<?> h) h.hat.copyFrom(h.head);
     }
 
@@ -168,6 +188,7 @@ public final class MobPresentation {
         long left = f.awakeUntil() - actor.level().getGameTime();
         float power = left > 0 ? (float)left/f.duration() : (float)f.charge()/f.required();
         rect(out,matrix,-24,-5,24,5,0xe6121522);
+        stack.translate(0,0,.35);
         rect(out,matrix,-23,-4,-23+46f*f.energy()/SantoryuSkills.MAX_ENERGY,-1,0xff43dcde);
         rect(out,matrix,-23,0,-23+46*Math.clamp(power,0,1),4,
                 left > 0 ? 0xffffce50 : power >= 1 ? 0xfffff3aa : 0xffb483ff);
