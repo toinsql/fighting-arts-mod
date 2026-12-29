@@ -78,6 +78,7 @@ jobs:
           # The game does not always close after a verdict. Give it a minute, then end it.
           if [ "$kind" = fixture ]; then
             (while sleep 5; do
+              if compgen -G "run/qa/crash-reports/crash-*.txt" >/dev/null; then pkill -f runQa || true; pkill java || true; break; fi
               if grep -qE 'FA-REVIEW PASS|AssertionError: FA-|IllegalStateException: FA-' out/run.log 2>/dev/null; then sleep 60; pkill -f runQa || true; pkill java || true; break; fi
             done) &
           fi
