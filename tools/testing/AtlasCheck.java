@@ -175,7 +175,7 @@ final class AtlasCheck {
             require(AtlasSkills.peek(p).action()==key,"ação "+key);
             if(key==7) MC.execute(()->MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         });
-        then(key==7?22:6,"contato",p->{
+        then(key==7?24:10,"contato",p->{
             if(key==7) AtlasSkills.input(p,8);
             if(key==7 || key==1 && StyleService.current(p).mode()==StyleMode.AWAKENED) shot="skill"+key;
             require(other.getHealth()==500,"alvo lateral");

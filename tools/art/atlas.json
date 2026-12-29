@@ -558,5 +558,285 @@
     90
    ]
   ]
+ },
+ "24": {
+  "name": "Reino de Baixamar",
+  "wake": "O Mar Acima de Nós",
+  "id": "minecraft:trident",
+  "stance": "hlnbca",
+  "grip": 0.65,
+  "lean": 6,
+  "color": "#6ae3ed",
+  "icons": [
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L12 57 M30 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L18 57 M30 5 l5 0",
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L24 57 M30 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M30 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L36 57 M30 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L42 57 M30 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L48 57 M30 5 l5 0",
+   "M32 6 V56 M24 14 L32 6 L40 14 M10 14 L17 22 L13 22 Q12 39 32 39 Q52 39 51 22 L47 22 L54 14"
+  ],
+  "moves": [
+   [
+    "Nascente",
+    20,
+    6
+   ],
+   [
+    "Refluxo",
+    25,
+    9
+   ],
+   [
+    "Aríete de espuma",
+    35,
+    12
+   ],
+   [
+    "Nado impossível",
+    15,
+    5
+   ],
+   [
+    "Cardume-lanterna",
+    40,
+    17
+   ],
+   [
+    "Fossa",
+    55,
+    23
+   ],
+   [
+    "A Baleia que Engoliu o Céu",
+    150,
+    100
+   ]
+  ]
+ },
+ "25": {
+  "name": "Bastão dos Nove Céus",
+  "wake": "O Macaco que Roubou a Lua",
+  "id": "simplymore:diamond_quarterstaff",
+  "stance": "cdlofh",
+  "grip": 1.0,
+  "lean": -6,
+  "color": "#ffaf83",
+  "icons": [
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L12 57 M31 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L18 57 M31 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L24 57 M31 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M31 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L36 57 M31 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L42 57 M31 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M31 5 l5 0",
+   "M12 52 L52 12 M8 48 L16 56 M48 8 L56 16 M21 36 Q2 23 17 18 Q31 14 26 26 M43 29 Q61 36 49 47 Q36 53 37 40"
+  ],
+  "moves": [
+   [
+    "Régua",
+    20,
+    5
+   ],
+   [
+    "Giro de moinho",
+    30,
+    10
+   ],
+   [
+    "Pilar",
+    30,
+    12
+   ],
+   [
+    "Salto de vara",
+    15,
+    4
+   ],
+   [
+    "Pelo rebelde",
+    40,
+    15
+   ],
+   [
+    "Banco de nuvens",
+    50,
+    19
+   ],
+   [
+    "O Pilar que Segura o Mundo",
+    135,
+    90
+   ]
+  ]
+ },
+ "27": {
+  "name": "Último Barqueiro",
+  "wake": "O Rio dos Esquecidos",
+  "id": "simplyswords:diamond_scythe",
+  "stance": "akhcio",
+  "grip": 0.8,
+  "lean": 14,
+  "color": "#9abfff",
+  "icons": [
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L12 57 M33 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L18 57 M33 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L24 57 M33 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M33 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L36 57 M33 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M33 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L48 57 M33 5 l5 0",
+   "M10 53 L38 9 Q54 12 55 38 Q44 22 32 21 M7 41 Q31 49 53 41 L45 53 H19 Z"
+  ],
+  "moves": [
+   [
+    "Ceifa rente",
+    20,
+    6
+   ],
+   [
+    "Pedágio",
+    25,
+    9
+   ],
+   [
+    "Sopro da urna",
+    35,
+    12
+   ],
+   [
+    "Remada",
+    15,
+    5
+   ],
+   [
+    "Luz dos perdidos",
+    45,
+    18
+   ],
+   [
+    "Meia-noite",
+    55,
+    22
+   ],
+   [
+    "Não Pague ao Barqueiro",
+    145,
+    96
+   ]
+  ]
+ },
+ "29": {
+  "name": "Coração de Carvalho",
+  "wake": "A Árvore que Sangra",
+  "id": "minecraft:diamond_axe",
+  "stance": "abkehm",
+  "grip": 0.0,
+  "lean": 15,
+  "color": "#ef9b85",
+  "icons": [
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L12 57 M35 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L18 57 M35 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L24 57 M35 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M35 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L36 57 M35 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M35 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M35 5 l5 0",
+   "M7 32 H17 L24 19 L31 46 L37 26 L43 32 H57 M10 23 Q31 0 54 23 M10 40 Q31 64 54 40"
+  ],
+  "moves": [
+   [
+    "Rachar",
+    20,
+    6
+   ],
+   [
+    "Berro",
+    25,
+    10
+   ],
+   [
+    "Tronco duro",
+    35,
+    13
+   ],
+   [
+    "Debandada",
+    15,
+    5
+   ],
+   [
+    "Sangria de inverno",
+    40,
+    18
+   ],
+   [
+    "Raiz partida",
+    50,
+    22
+   ],
+   [
+    "Enquanto Houver Pulso",
+    130,
+    86
+   ]
+  ]
+ },
+ "31": {
+  "name": "Verdugo das Horas",
+  "wake": "Hora sem Perdão",
+  "id": "simplyswords:diamond_greataxe",
+  "stance": "nkgldb",
+  "grip": 1.0,
+  "lean": 19,
+  "color": "#f7a7a7",
+  "icons": [
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L12 57 M37 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L18 57 M37 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L24 57 M37 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M37 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L36 57 M37 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L42 57 M37 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M37 5 l5 0",
+   "M14 8 H50 M14 56 H50 M18 8 Q18 22 32 32 Q46 42 46 56 M46 8 Q46 22 32 32 Q18 42 18 56 M25 16 H39 M29 47 H35"
+  ],
+  "moves": [
+   [
+    "Minutário",
+    25,
+    7
+   ],
+   [
+    "Pesos do relógio",
+    30,
+    10
+   ],
+   [
+    "Sentença",
+    35,
+    14
+   ],
+   [
+    "Passo atrasado",
+    15,
+    5
+   ],
+   [
+    "Ponteiro roubado",
+    45,
+    19
+   ],
+   [
+    "Carrilhão",
+    55,
+    25
+   ],
+   [
+    "Faltam Doze Segundos",
+    150,
+    105
+   ]
+  ]
  }
 }

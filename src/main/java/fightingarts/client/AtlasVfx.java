@@ -46,6 +46,20 @@ final class AtlasVfx {
         int n=f.n();
         double k=t/f.duration(),fade=ease((k-.62)/.38);
         p.ink(tint(id),.95,fade).seed(f.start());
+        if(n==60) {
+            Vec3 dir=flat(b),r=side(dir);
+            for(int j=-4;j<=4;j++) {
+                Vec3 at=a.add(dir.scale(j*.84)).add(0,Math.sin(j*.43+p.now*.15)*.38,0);
+                double radius=1.52*Math.sqrt(1-Math.pow((j-1)/5.4,2));
+                p.ink(j%2==0?Ramp.FOAM:Ramp.WATER,.85,fade).ring(at,r,UP,radius,.17);
+            }
+            for(int j:new int[]{-1,1}) {
+                p.spike(a.subtract(dir.scale(3.6)),a.subtract(dir.scale(5)).add(r.scale(j*2.6)),.65);
+                p.spike(a,a.add(r.scale(j*3.3)).add(0,-1,0),.57);
+                p.ink(Ramp.WHITE).crystal(a.add(dir.scale(2)).add(r.scale(j*1.47)),UP,.31,.12);
+            }
+            return;
+        }
         if(n>=100) {
             SchoolFx.paint(p,StyleId.ATLAS,n,a,b,f.awake(),t,f.duration(),f.start(),tint(id));
         } else if(n==40 || n==52) {
@@ -84,6 +98,39 @@ final class AtlasVfx {
                     }
                 }
                 // next
+                case 24 -> {
+                    for(int i=0;i<5;i++) p.ink(i%2==0?Ramp.FOAM:Ramp.WATER,.67,fade).ring(a.add(0,3+Math.sin(t*.1+i),0),x,z,h+i,.08);
+                }
+                case 25 -> {
+                    Vec3 top=a.add(0,h*4,0);
+                    p.shaft(a,top,.25);
+                    for(int i=0;i<6;i++) p.ink(Ramp.GOLD).ring(a.add(0,(t*.25+i*3)%18,0),x,z,.43,.095);
+                }
+                case 27 -> {
+                    for(int i=-5;i<=5;i++) {
+                        Vec3 v=a.add(b.scale(i*1.7));
+                        for(int j:new int[]{-1,1}) {
+                            Vec3 bank=v.add(r.scale(j*3+Math.sin(i+t*.05)));
+                            p.streak(bank,bank.add(b.scale(2)),.14);
+                            p.crystal(bank.add(0,.65+Math.sin(t*.12+i)*.55,0),UP,.58,.135);
+                        }
+                    }
+                }
+                case 29 -> {
+                    Vec3 trunk=a.subtract(b.scale(5));
+                    p.root(u->trunk.add(0,u*h*2,0),u->.56*(1-u)+.1,9);
+                    for(int i=0;i<10;i++) {
+                        Vec3 v=trunk.add(polar(i*2.4,h,h*1.7+Math.sin(i)*2));
+                        p.spike(trunk.add(0,h,0),v,.34);
+                        p.ink(Ramp.BLOOD,.85,fade).sparks(v,UP,2,8,2,t%12,12,.095,i);
+                    }
+                }
+                case 31 -> {
+                    Vec3 clock=a.subtract(b.scale(5)).add(0,-.92,0);
+                    p.ring(clock,x,z,8,.08);
+                    for(int i=0;i<12;i++) p.crystal(clock.add(polar(i*Math.PI/6,8,0)),UP,1,.16);
+                    p.beam(clock,clock.add(Vec3.directionFromRotation(0,(float)(t*1.5)).scale(8)),.14);
+                }
                 case 15 -> {
                     for(int i=-4;i<=4;i++) {
                         Vec3 end=a.add(turn(r,UP,1.57+i*.35).scale(h));

@@ -56,13 +56,18 @@ abstract class AtlasSkills extends SchoolCombat {
             case 19 -> new Form19(s);
             case 21 -> new Form21(s);
             case 22 -> new Form22(s);
+            case 24 -> new Form24(s);
+            case 25 -> new Form25(s);
+            case 27 -> new Form27(s);
+            case 29 -> new Form29(s);
+            case 31 -> new Form31(s);
             default -> throw new IllegalArgumentException(s.name());
         };
     }
 
     Vec3 origin,center,anchor;
     int meter, taps;
-    long expiry, lastTap;
+    long expiry, lastTap, nextSpecial;
     boolean held;
     LivingEntity mark;
     void control(ServerPlayer p,int key,int age) {
@@ -73,6 +78,7 @@ abstract class AtlasSkills extends SchoolCombat {
             command(p,age);
         }
     }
+    void special(ServerPlayer p) {}
     void order(ServerPlayer p,int key) {}
     void command(ServerPlayer p,int age) { taps=Math.min(3,taps+1); }
     @Override void stage(ServerPlayer p,int ticks) {
@@ -198,6 +204,7 @@ abstract class AtlasSkills extends SchoolCombat {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.ATLAS) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
+        if(key==10 && k.action==0 && now>=k.nextSpecial) { k.nextSpecial=now+6; k.special(p); return; }
         if(k.action==7 && key>=1 && key<=3) { k.order(p,key); return; }
         if(key==8 || key==9 || key==7 && k.action==7) { k.control(p,key,(int)(now-k.start)); return; }
         if(!enabled(s.mode(),key)) return;

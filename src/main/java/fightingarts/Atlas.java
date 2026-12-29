@@ -42,6 +42,11 @@ public final class Atlas {
         add(19, "arsenal:diamond_javelin", "Constelação de Caça", "Órion", new Move(20,100), new Move(25,160), new Move(30,220), new Move(15,80), new Move(40,320), new Move(45,380), new Move(130,1680));
         add(21, "arsenal:diamond_gaundao", "Estandarte dos Ausentes", "O General que Voltou Sozinho", new Move(25,140), new Move(30,200), new Move(35,240), new Move(15,120), new Move(50,380), new Move(40,400), new Move(150,2000));
         add(22, "simplyswords:diamond_halberd", "Ofício do Porteiro", "A Porta de Cem Toneladas", new Move(20,120), new Move(25,160), new Move(35,260), new Move(15,80), new Move(40,320), new Move(55,420), new Move(135,1800));
+        add(24, "minecraft:trident", "Reino de Baixamar", "O Mar Acima de Nós", new Move(20,120), new Move(25,180), new Move(35,240), new Move(15,100), new Move(40,340), new Move(55,460), new Move(150,2000));
+        add(25, "simplymore:diamond_quarterstaff", "Bastão dos Nove Céus", "O Macaco que Roubou a Lua", new Move(20,100), new Move(30,200), new Move(30,240), new Move(15,80), new Move(40,300), new Move(50,380), new Move(135,1800));
+        add(27, "simplyswords:diamond_scythe", "Último Barqueiro", "O Rio dos Esquecidos", new Move(20,120), new Move(25,180), new Move(35,240), new Move(15,100), new Move(45,360), new Move(55,440), new Move(145,1920));
+        add(29, "minecraft:diamond_axe", "Coração de Carvalho", "A Árvore que Sangra", new Move(20,120), new Move(25,200), new Move(35,260), new Move(15,100), new Move(40,360), new Move(50,440), new Move(130,1720));
+        add(31, "simplyswords:diamond_greataxe", "Verdugo das Horas", "Hora sem Perdão", new Move(25,140), new Move(30,200), new Move(35,280), new Move(15,100), new Move(45,380), new Move(55,500), new Move(150,2100));
     }
     public static School find(ItemStack stack) {
         if (stack.isEmpty()) return null;
