@@ -44,7 +44,7 @@ final class Form25 extends AtlasSkills {
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==7 && taps>0) { for(var e:burst(p,a,4,d)) shove(e,new Vec3(0,1.12,0)); return; }
         if(action==3) { mirror=a; propel(p,new Vec3(0,.9,0)); zone(p,a,2,16); }
-        if(action==6) { buff(p,MobEffects.SLOW_FALLING,60,0); buff(p,MobEffects.@Override void jump(ServerPlayer p),60,2); zone(p,a,2,40); return; }
+        if(action==6) { buff(p,MobEffects.SLOW_FALLING,60,0); buff(p,MobEffects.JUMP,60,2); zone(p,a,2,40); return; }
         if(action==5 && visible(p,mirror,15)) { a=mirror; mirror=null; }
         if(action==1 || action==10) b=point(p,length);
         for(var e:cut(p,a,b,note.width(),d)) {

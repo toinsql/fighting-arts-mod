@@ -308,7 +308,7 @@ public final class AtlasAnimation {
             String bone = right ? "right_arm" : "left_arm";
             float[] arm = frame.transform(bone), pivot = Clip.vec(RIG.get(bone).get("origin"));
             pose.pushPose();
-            var at = new Matrix4f().translation((pivot[0] + arm[0]) / 16, (pivot[1] + arm[1] - 28) / 16, (pivot[2] + arm[2] - 3) / 16)
+            var at = new Matrix4f().translation((pivot[0] + arm[0]) / 16, (pivot[1] + arm[1] - 29.6f) / 16, (pivot[2] + arm[2] - 8.8f) / 16)
                     .rotateZYX((float) Math.toRadians(arm[5]), (float) Math.toRadians(arm[4]), (float) Math.toRadians(arm[3]));
             arms[right ? 0 : 1] = at;
             pose.mulPose(at);
