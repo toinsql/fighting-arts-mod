@@ -104,6 +104,26 @@ final class AtlasVfx {
                     }
                 }
                 // next
+                case 40 -> {
+                    for(int i=0;i<3;i++) {
+                        Vec3 axis=turn(r,UP,Math.sin(t*.13)*i*1.1);
+                        p.ink(Math.abs(t%24-12)<=4?Ramp.GOLD:Ramp.MOON,.86,fade).ring(a,axis,b,h+i*.42,.115);
+                        p.crystal(a.add(turn(axis,b,t*.19+i*2).scale(h+i*.42)),UP,.68,.28);
+                    }
+                }
+                case 45 -> {
+                    for(int i=-1;i<=1;i++) {
+                        Vec3 base=a.add(r.scale(i*3.3)).add(0,-1,0);
+                        for(int j=0;j<4;j++) {
+                            Vec3 foot=base.add(polar(j*1.571,.84,0));
+                            p.shaft(foot,foot.add(0,h*.65,0),.16);
+                        }
+                        Vec3 top=base.add(0,h*.65,0);
+                        p.box(top,x.scale(.95),UP.scale(.16),z.scale(.95));
+                        p.shaft(top.add(0,.6,0),top.add(0,.6,0).add(b.scale(2)),.15);
+                        p.ring(top.add(0,.6,0),r,UP,.55,.075);
+                    }
+                }
                 case 34 -> {
                     for(int i:new int[]{-1,1}) {
                         Vec3 base=a.add(r.scale(3*i)),joint=base.add(0,h,0);

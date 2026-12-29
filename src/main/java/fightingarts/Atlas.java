@@ -52,6 +52,8 @@ public final class Atlas {
         add(37, "minecraft:mace", "Fundo do Céu", "Atlas Desperto", new Move(20,120), new Move(30,200), new Move(35,240), new Move(15,100), new Move(45,340), new Move(55,460), new Move(145,1960));
         add(38, "simplyswords:diamond_twinblade", "Rosa dos Ventos", "Olho Azul", new Move(20,120), new Move(25,160), new Move(30,220), new Move(15,100), new Move(40,320), new Move(50,420), new Move(140,1840));
         add(39, "simplyswords:diamond_warglaive", "Coro de Morcegos", "A Caverna Acorda", new Move(15,100), new Move(25,180), new Move(35,240), new Move(15,100), new Move(40,320), new Move(55,400), new Move(135,1800));
+        add(40, "simplyswords:diamond_chakram", "Anel de Saturno", "O Pequeno Sistema Solar", new Move(20,120), new Move(25,180), new Move(30,220), new Move(15,100), new Move(45,360), new Move(50,440), new Move(145,1900));
+        add(45, "minecraft:crossbow", "Oficina do Cais", "A Última Guarnição", new Move(20,120), new Move(25,180), new Move(30,240), new Move(15,100), new Move(40,360), new Move(45,420), new Move(130,1760));
     }
     public static School find(ItemStack stack) {
         if (stack.isEmpty()) return null;

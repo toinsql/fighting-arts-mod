@@ -66,6 +66,8 @@ abstract class AtlasSkills extends SchoolCombat {
             case 37 -> new Form37(s);
             case 38 -> new Form38(s);
             case 39 -> new Form39(s);
+            case 40 -> new Form40(s);
+            case 45 -> new Form45(s);
             default -> throw new IllegalArgumentException(s.name());
         };
     }
@@ -282,7 +284,7 @@ abstract class AtlasSkills extends SchoolCombat {
         k.passive(p, now);
     }
 
-    static double power(ServerPlayer p) { return SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); }
+    static double power(ServerPlayer p) { double base=SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); return of(p).kit.number()==45?Math.max(base,6):base; }
 
     private void advance(ServerPlayer p, long now) {
         if (action == 0 || last == now) return;

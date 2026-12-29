@@ -31,7 +31,16 @@ final class AtlasCheck {
     private static final List<Step> STEPS = new ArrayList<>();
     private static volatile boolean ready, done;
     private static boolean reported;
-    private static final School card=BOOK.get(Integer.parseInt(System.getenv("FA_STYLE")));
+    private static final int sample=Integer.parseInt(System.getenv("FA_STYLE"));
+    private static final School card=BOOK.get(sample>=451?45:sample);
+    private static String item() {
+        return switch(sample) {
+            case 451 -> "arsenal:heavy_crossbow";
+            case 452 -> "arsenal:dual_crossbow";
+            case 453 -> "arsenal:scatter_crossbow";
+            default -> card.item();
+        };
+    }
     private static volatile String shot;
     private static ServerPlayer actor;
     private static int at, left;
@@ -87,14 +96,15 @@ final class AtlasCheck {
         script();
         FixtureCommands.prepareAfterClearingKit(p -> {
             p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().setItem(8,new ItemStack(net.minecraft.world.item.Items.ARROW,64));
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             for (var b : BlockPos.betweenClosed(396, 104, -306, 428, 122, -262))
                 p.level().setBlockAndUpdate(b, b.getY() == 104 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
             p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
-            require(Atlas.weapon(FloodbornGear.sample(card.item())), "sample() precisa passar em weapon()");
-            require(new StyleWeaponSlot(p, 0).mayPlace(FloodbornGear.sample(card.item())), "a arma entra no primeiro encaixe");
-            StyleWeapons.of(p).setItem(0, FloodbornGear.sample(card.item()));
+            require(Atlas.weapon(FloodbornGear.sample(item())), "sample() precisa passar em weapon()");
+            require(new StyleWeaponSlot(p, 0).mayPlace(FloodbornGear.sample(item())), "a arma entra no primeiro encaixe");
+            StyleWeapons.of(p).setItem(0, FloodbornGear.sample(item()));
             require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.ATLAS, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
             actor = p;
             left = 40;
@@ -115,7 +125,7 @@ final class AtlasCheck {
             if (MC.player.tickCount >= 10 && MC.screen == null) ready = true;
             if (MC.screen != null && !MC.player.isDeadOrDying()) MC.setScreen(null);
             if(shot!=null) {
-                net.minecraft.client.Screenshot.grab(new java.io.File("."), "atlas"+card.number()+"-"+shot+".png", MC.getMainRenderTarget(), text->System.out.println(text.getString()));
+                net.minecraft.client.Screenshot.grab(new java.io.File("."), "atlas"+sample+"-"+shot+".png", MC.getMainRenderTarget(), text->System.out.println(text.getString()));
                 shot=null;
             }
             if (done && !reported) {
@@ -141,7 +151,7 @@ final class AtlasCheck {
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
-        then(18,"básico isolado",p->{ require(target.getHealth()<500,"sem dano básico"); require(other.getHealth()==500,"colateral"); });
+        then(18,"básico isolado",p->{ if(card.number()==45) require(p.getInventory().getItem(8).getCount()==(sample==453?61:63),"munição"); require(target.getHealth()<500,"sem dano básico"); require(other.getHealth()==500,"colateral"); });
         for(int key:new int[]{1,2,3,4}) check(key);
         then(25, "prioridade", p -> {
             fresh(p,3);
