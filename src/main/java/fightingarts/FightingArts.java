@@ -12,6 +12,8 @@ public final class FightingArts {
     public static final String MOD_ID = "fightingarts";
 
     public FightingArts(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, MobStyles.SPEC);
+        NeoForge.EVENT_BUS.register(MobStyles.class);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CombatPresentationConfig.SPEC);
         StyleNetwork.registerPayloads(modBus);
         StyleWeapons.register(modBus);

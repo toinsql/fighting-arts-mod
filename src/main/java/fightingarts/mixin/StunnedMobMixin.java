@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Mob.class)
-abstract class StunnedMobMixin {
+abstract class StunnedMobMixin implements fightingarts.MobStyles.Host {
+    public GoalSelector fightingarts$goals() { return goalSelector; }
     @Shadow @org.spongepowered.asm.mixin.Final protected GoalSelector goalSelector;
     @Shadow @org.spongepowered.asm.mixin.Final protected GoalSelector targetSelector;
 

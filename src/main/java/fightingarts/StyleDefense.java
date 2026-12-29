@@ -28,6 +28,12 @@ public final class StyleDefense {
     private static final Map<ServerPlayer, Opening> OPENINGS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Guard> GUARDS = new WeakHashMap<>();
     private static final Map<LivingEntity, Long> DISARMED = new WeakHashMap<>();
+    static void disarm(LivingEntity entity, long now) {
+        if (!Bodies.unshaken(entity)) {
+            DISARMED.merge(entity, now + DISARM_TICKS, Math::max);
+            entity.stopUsingItem();
+        }
+    }
 
     private StyleDefense() {}
 
@@ -106,10 +112,9 @@ public final class StyleDefense {
         CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
                 ? hitter : null, towardAttack, event.getAmount(), parry);
         if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
-            if (!Bodies.unshaken(attacker)) DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
+            disarm(attacker, now);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
-            attacker.stopUsingItem();
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .9f, 1.65f);
             CombatFeedback.emit(defender, attacker, CombatFeedback.Kind.PARRY, contact, towardAttack, DISARM_TICKS);
             if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
@@ -121,7 +126,7 @@ public final class StyleDefense {
         }
     }
 
-    private static boolean fromFront(ServerPlayer player, DamageSource source) {
+    static boolean fromFront(LivingEntity player, DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_SHIELD)
                 || source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) return false;
         var position = source.getSourcePosition();
