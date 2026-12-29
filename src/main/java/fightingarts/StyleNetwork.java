@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public final class StyleNetwork {
+    public static Consumer<MobFrame> clientMobFrame = frame -> {};
     public static Consumer<StyleState> clientReceiver = state -> {};
     public static Consumer<DamageNumber> clientDamageReceiver = damage -> {};
     public static Consumer<CombatFeedback.Cue> clientCombatFeedback = cue -> {};
@@ -36,7 +37,7 @@ public final class StyleNetwork {
     public static void requestGuard(boolean held) { PacketDistributor.sendToServer(new GuardInput(held)); }
     public static void requestConsumable(boolean held) { PacketDistributor.sendToServer(new ConsumableInput(held)); }
     private static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r=e.registrar("19");
+        PayloadRegistrar r=e.registrar("20");
         r.playToServer(DashInput.TYPE, DashInput.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) CombatDash.request(player, packet.forward(), packet.left());
         }));
@@ -59,6 +60,7 @@ public final class StyleNetwork {
                 (packet, context) -> context.enqueueWork(() -> clientGuardReceiver.accept(packet.pose())));
         r.playToServer(Toggle.TYPE,Toggle.CODEC,(p,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer sp) StyleService.toggle(sp,p.mode());}));
         r.playToServer(Attack.TYPE,Attack.CODEC,(p,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer sp) StyleService.attack(sp,p.fallingOnly());}));
+        r.playToClient(MobFrame.TYPE, MobFrame.CODEC, (p,c) -> c.enqueueWork(() -> clientMobFrame.accept(p)));
         r.playToClient(AirJump.TYPE,AirJump.CODEC,(p,c)->c.enqueueWork(()->clientJumpReceiver.accept(p)));
         r.playToClient(Snapshot.TYPE,Snapshot.CODEC,(p,c)->p.handle(c));
         r.playToClient(DamageNumber.TYPE, DamageNumber.CODEC,
