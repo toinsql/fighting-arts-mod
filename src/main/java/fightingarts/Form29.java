@@ -29,7 +29,7 @@ import static fightingarts.Atlas.*;
 final class Form29 extends AtlasSkills {
     Form29(School s) { super(s); }
     Vec3 majority=Vec3.ZERO;
-    int beatIndex,miss;
+    int beatIndex,miss,missed;
     @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(1.05).add(0,.19,0)); }
     @Override void counter(ServerPlayer p,LivingEntity e) { meter=Math.min(3,meter+1); }
     @Override void passive(ServerPlayer p,long now) {
@@ -39,7 +39,8 @@ final class Form29 extends AtlasSkills {
         super.prepare(p,t);
         if(action==3 && t==1) brace(p,12);
         if(action==7 && t%20==4) {
-            if(t==4) { majority=Vec3.ZERO; beatIndex=-1; miss=0; }
+            if(t==4) { majority=Vec3.ZERO; beatIndex=-1; miss=missed=0; }
+            else if(beatIndex<t/20-1 && ++missed==2) release(p);
             sound(p,chest(p),SoundEvents.MACE_SMASH_GROUND_HEAVY,1,.6f);
             zone(p,chest(p),2.5,10);
         }
@@ -48,11 +49,19 @@ final class Form29 extends AtlasSkills {
         if(t%20>11 || beatIndex==t/20) return;
         beatIndex=t/20;
         if(p.isShiftKeyDown()) { miss++; buff(p,MobEffects.DAMAGE_RESISTANCE,30,1); }
-        else { majority=majority.add(forward(p)); trace(p,chest(p),point(p,11)); taps++; }
+        else {
+            majority=majority.add(forward(p)); taps++;
+            Vec3 end=point(p,10);
+            sign(p,84,11,chest(p),end);
+            for(var e:line(p,chest(p),end,.62)) if(Bodies.sees(p,e)) hit(p,e,power(p)*.56,"7");
+        }
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==7) {
-            if(miss>taps) { p.heal(6); zone(p,a,4,30); return; }
+            if(miss>taps) {
+                for(var e:p.level().players()) if(e==p || p.isAlliedTo(e) && e.distanceTo(p)<4) e.heal(6);
+                zone(p,a,4,30); return;
+            }
             if(majority.lengthSqr()>.01) b=clip(p,a,a.add(majority.normalize().scale(11))).getLocation();
             cut(p,a,b,1.9,d*(.5+.1*taps)); return;
         }

@@ -31,9 +31,22 @@ final class Form27 extends AtlasSkills {
     final Map<LivingEntity,Vec3> echoes=new HashMap<>();
     long expires;
     LivingEntity toll;
+    final Set<UUID> recovered=new HashSet<>();
+    Vec3 rescue;
+    long rescueUntil;
+    @Override boolean intercept(ServerPlayer owner,LivingEntity victim) {
+        if(rescue==null || owner.level().getGameTime()>=rescueUntil || pos(victim).distanceTo(rescue)>3 ||
+                !visible(owner,rescue,16)) return false;
+        sign(owner,69,10,rescue,forward(owner)); rescue=null; return true;
+    }
     @Override void jump(ServerPlayer p) { Vec3 to=echoes.values().stream().findFirst().orElse(point(p,4)); propel(p,to.subtract(chest(p)).normalize().scale(1.25).add(0,.21,0)); }
     @Override void passive(ServerPlayer p,long now) {
         if(now>=expires) echoes.clear();
+        if(rescue!=null && now<rescueUntil && now%6==0) sign(p,51,7,rescue,forward(p));
+        if(action==7) echoes.entrySet().removeIf(entry->{
+            if(pos(entry.getKey()).distanceTo(entry.getValue())>.78) return false;
+            recovered.add(entry.getKey().getUUID()); return true;
+        });
         echoes.keySet().removeIf(e->!valid(p,e) || e.distanceTo(p)>16);
         if(toll!=null && echoes.containsKey(toll) && pos(toll).distanceTo(echoes.get(toll))>6 && Bodies.sees(p,toll)) {
             slow(toll,34,2); trace(p,pos(toll),echoes.get(toll)); toll=null;
@@ -48,19 +61,26 @@ final class Form27 extends AtlasSkills {
     }
     @Override void prepare(ServerPlayer p,int t) {
         super.prepare(p,t);
+        if(action==7 && t==0) recovered.clear();
         if(action==7 && t%6==0) {
             center=point(p,6); sign(p,51,7,center,forward(p));
-            for(var e:around(p,center,2.6)) if(echoes.size()<5 && Bodies.sees(p,e)) echoes.putIfAbsent(e,center);
+            for(var e:around(p,center,2.6)) if(echoes.size()<5 && !recovered.contains(e.getUUID()) && Bodies.sees(p,e)) echoes.putIfAbsent(e,center);
             expires=p.level().getGameTime()+120;
         }
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==7 || action==6) {
             for(var entry:echoes.entrySet()) cut(p,entry.getValue().add(0,.6,0),pos(entry.getKey()),.9,d);
-            if(action==7) { burst(p,center,2,d); echoes.clear(); }
+            if(action==7) { zone(p,center,2,13); echoes.clear(); }
             return;
         }
-        if(action==5) { command(p,0); return; }
+        if(action==5) {
+            if(!echoes.isEmpty()) {
+                var it=echoes.values().iterator(); rescue=it.next(); it.remove();
+                rescueUntil=p.level().getGameTime()+100;
+            }
+            return;
+        }
         if(action==3) { echoes.replaceAll((e,v)->clip(p,v,v.add(forward(p).scale(5))).getLocation()); return; }
         for(var e:cut(p,a,b,note.width(),d)) {
             if((action==1 || action==10 && combo==3) && echoes.size()<5) { echoes.put(e,pos(e)); expires=p.level().getGameTime()+100; }

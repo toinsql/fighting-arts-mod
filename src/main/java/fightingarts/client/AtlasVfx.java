@@ -121,6 +121,34 @@ final class AtlasVfx {
             }
             return;
         }
+        if(n==81) {
+            for(int i=-7;i<=7;i++) {
+                double reach=Math.sqrt(64-i*i);
+                Vec3 v=a.add(i,.22*Math.sin(p.now*.14+i),0);
+                p.ink(i%2==0?Ramp.WATER:Ramp.FOAM,.35,fade).streak(v.add(0,0,-reach),v.add(0,0,reach),.29);
+            }
+            p.ink(Ramp.FOAM,.8,fade).ring(a,x,z,8,.07); return;
+        }
+        if(n==82) {
+            for(int i=0;i<5;i++) p.ink(Ramp.BREEZE,.68,fade).smoke(a.add(polar(i*1.25,.69,0)),.55,.28,2,.29,k,i);
+            p.ink(Ramp.GOLD).ring(a,x,z,1.3,.04); return;
+        }
+        if(n==83) {
+            p.shaft(a,b,.21);
+            for(int i=1;i<=4;i++) p.ink(Ramp.GOLD).ring(a.lerp(b,i*.24),x,z,.31,.05);
+            return;
+        }
+        if(n==84) {
+            Vec3 fall=a.add(0,5*(1-k),0);
+            p.root(u->fall.lerp(b,u),u->.29*(1-u)+.052,9);
+            p.ink(Ramp.BLOOD).sparks(b,UP,2,16,1.8,t,11,.07,f.start()); return;
+        }
+        if(n==85) {
+            Vec3 v=a.add(0,2.8+.13*Math.sin(p.now*.25),0);
+            p.shaft(v,v.add(0,1.7,0),.08);
+            p.slash(v,UP.scale(-1),side(b),1.12,-1.1,1.1,.38,.6);
+            p.ring(a.add(0,-.9,0),x,z,2,.05); return;
+        }
         if(n==60) {
             Vec3 dir=flat(b),r=side(dir);
             for(int j=-4;j<=4;j++) {

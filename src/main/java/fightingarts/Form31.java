@@ -29,8 +29,13 @@ import static fightingarts.Atlas.*;
 final class Form31 extends AtlasSkills {
     Form31(School s) { super(s); }
     final Map<Integer,Vec3> hours=new HashMap<>();
-    Vec3 edge;
-    long delay;
+    record Edge(Vec3 point,long until,boolean held,int key) {}
+    final List<Edge> suspended=new ArrayList<>();
+    int sacrificed;
+    @Override void release(ServerPlayer p) {
+        if(action==7 && p.level().getGameTime()-start>=12) { sacrificed=hours.size(); hours.clear(); }
+        super.release(p);
+    }
     @Override void jump(ServerPlayer p) { aim=forward(p); trace(p,chest(p),point(p,5)); }
     @Override void travel(ServerPlayer p,int age,double power) {
         if(action==4 && age==7) propel(p,aim.scale(1.26).add(0,.34,0));
@@ -43,7 +48,7 @@ final class Form31 extends AtlasSkills {
     @Override void prepare(ServerPlayer p,int t) {
         super.prepare(p,t);
         if(action==7) {
-            if(t==0) hours.clear();
+            if(t==0) { hours.clear(); sacrificed=0; }
             if(t%5==0) for(var v:hours.values()) sign(p,51,6,v,forward(p));
             if(t%20==0 && hours.containsKey(t/20)) {
                 Vec3 end=hours.remove(t/20);
@@ -55,20 +60,26 @@ final class Form31 extends AtlasSkills {
     }
     @Override void passive(ServerPlayer p,long now) {
         super.passive(p,now);
-        if(edge!=null && (now>=delay || action==1 && !held)) {
-            if(visible(p,edge,12)) {
-                trace(p,edge.add(0,6,0),edge);
-                for(var e:around(p,edge,2)) if(Bodies.sees(p,e)) hit(p,e,power(p)*2,"2");
+        for(var iter=suspended.iterator();iter.hasNext();) {
+            var edge=iter.next();
+            if(now<edge.until() && (!edge.held() || held)) {
+                if(now%5==0) sign(p,85,6,edge.point(),forward(p));
+                continue;
             }
-            edge=null;
+            iter.remove();
+            if(!visible(p,edge.point(),12)) continue;
+            trace(p,edge.point().add(0,6,0),edge.point());
+            for(var e:around(p,edge.point(),2)) if(Bodies.sees(p,e)) hit(p,e,power(p)*2,Integer.toString(edge.key()));
         }
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==1 && held || action==2 || action==6) {
-            edge=b; delay=p.level().getGameTime()+(action==2?22:34); zone(p,b,2,22);
+            if(suspended.size()>=(awake?2:1)) suspended.removeFirst();
+            suspended.add(new Edge(b.lerp(a,.02),p.level().getGameTime()+(action==2?22:34),action==1,action));
+            zone(p,b,2,22);
             if(action!=6) return;
         }
-        if(action==7) { burst(p,origin,5,d*.72); return; }
+        if(action==7) { burst(p,origin,5,d*(.72+sacrificed*.09)); return; }
         for(var e:cut(p,a,b,note.width(),d)) if(action==3 && e.getHealth()<e.getMaxHealth()*.35) slow(e,40,2);
     }
     @Override int gauge() { return hours.size(); }
