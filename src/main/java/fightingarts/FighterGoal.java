@@ -27,7 +27,11 @@ final class FighterGoal extends Goal {
     long hitAt, guardStart, guardUntil, parryUntil, dashUntil, opening, awakeUntil, recover, guardReady,
             dashReady, focus, giant, marked, lastHit, nextThink;
     String last = "";
-    boolean waking;
+    boolean waking, fist;
+    private String intent = "";
+    private boolean retreat;
+    private Vec3 anchor;
+    private long switched;
     String action = "idle";
 
     private String clip = "idle";
@@ -45,10 +49,12 @@ final class FighterGoal extends Goal {
         sync();
     }
 
+    void detach() { animate("stop",0,0,0); }
+
     void sync() {
         lastSync = level.getGameTime();
         PacketDistributor.sendToPlayersTrackingEntity(mob, new MobFrame(mob.getId(), mob.getUUID(),
-                style, clip, began, contact, ends, empowered, strike, energy, charge, CHARGE.get(),
+                style, clip, began, contact, ends, empowered, fist, strike, energy, charge, CHARGE.get(),
                 awakeUntil, DURATION.get(), lastSync));
     }
 
@@ -68,7 +74,8 @@ final class FighterGoal extends Goal {
             energy = Math.max(0,energy - 1);
             if (energy == 0) focus = 0;
         }
-        if (enemy != null && now - lastSync >= 5) sync();
+        if (enemy == null && now - lastSync >= 20) animate("rest",0,0,0);
+        else if (enemy != null && now - lastSync >= 5) sync();
     }
 
     private void gainCharge(int count, long now) {
@@ -99,11 +106,12 @@ final class FighterGoal extends Goal {
 
     @Override public void stop() {
         mob.setAggressive(false);
-        if (enemy != null) animate("stop",0,0,0);
+        if (enemy != null) animate("rest",0,0,0);
         cast = null;
         enemy = null;
         waking = false;
         guardUntil = dashUntil = opening = marked = 0;
+        intent = "";
         combo = blocks = 0;
         action = "idle";
         mob.getNavigation().stop();
@@ -135,16 +143,17 @@ final class FighterGoal extends Goal {
                 charge = 0;
                 energy = SantoryuSkills.MAX_ENERGY;
                 awakeUntil = now + DURATION.get();
-                animate("awaken",began,now,now+10);
-                recover = now+10;
+                animate("idle",now,now,now);
+                recover = now+1;
                 sound(SoundEvents.TOTEM_USE, 1.5f);
             }
             return;
         }
         if (cast != null) {
+            prepare(now);
             int debit = cast.debit(style, now - began);
             if (cast.id().equals("chuva_punhos") && now >= hitAt && pulses > 0) debit += 5;
-            if (energy < debit || cast.ultimate() && now >= awakeUntil) {
+            if (energy < debit || !cast.allowed(style,now < awakeUntil)) {
                 cast = null;
                 mob.setAggressive(false);
                 animate("idle",now,now,now);
@@ -175,7 +184,10 @@ final class FighterGoal extends Goal {
         boolean punish = opening > now || StyleDefense.disarmed(enemy) || SantoryuSkills.stunned(enemy)
                 || other != null && other.recover > now + 3;
         boolean awake = awakeUntil > now;
-        var decision = new Decision(mob, enemy, style, energy, awake);
+        boolean exposed = energy < 45 || shield || threat;
+        double ideal = FighterFootwork.spacing(style,fist,exposed,punish);
+        boolean makeSpace = !punish && d < ideal - .55;
+        var decision = new Decision(mob, enemy, style, energy, awake, fist);
         var scores = decision.scores;
         double hp = mob.getHealth() / mob.getMaxHealth();
         if (!awake && charge >= CHARGE.get() && mob.onGround() && d <= 15
@@ -189,7 +201,8 @@ final class FighterGoal extends Goal {
             scores.put("dash", threat ? 99. : shield ? 82. : energy < 45 ? 65. : 19.);
         int mask = MASK.get(style).get();
         for (var move : MobTechnique.kit(style)) {
-            if (move.ultimate() && !awake || move.slot() > 0 && (mask & (1 << (move.slot()-1))) == 0
+            if (!move.allowed(style,awake) || !move.allowed(style,false) && now + move.windup() >= awakeUntil
+                    || move.slot() > 0 && (mask & (1 << (move.slot()-1))) == 0
                     || energy < move.debit(style,0) || d > move.range() || ready.getOrDefault(move.slot(), 0L) > now) continue;
             double score = move.slot() == 0 ? 28 : 40 + mob.getRandom().nextInt(22);
             if (move.ultimate()) score += 26;
@@ -207,6 +220,30 @@ final class FighterGoal extends Goal {
                 case MARK, FOCUS, GIANT -> hp > .25 && d > 3 ? 18 : -18;
                 default -> 0;
             };
+            if (move.effect() == MobTechnique.Effect.LEAP) {
+                if (makeSpace) score += 64;
+                else if (Math.abs(d-ideal)<1.2) score -= 38;
+            }
+            if (move.effect() == MobTechnique.Effect.RUSH && makeSpace) score -= 75;
+            if (move.windup() >= 15) {
+                if (threat || !punish && d < 3) score -= 45;
+                else if (punish || d > 6 || enemy.getDeltaMovement().horizontalDistance()<.05) score += 22;
+            }
+            if (style == StyleId.KUNGFU) {
+                boolean switchNeeded = move.stanceBound() && move.fist()!=fist;
+                if (switchNeeded && now < switched + 12 && switched != 0) continue;
+                if (switchNeeded) score -= 7;
+                score += switch (move.id()) {
+                    case "palma" -> makeSpace || d < 1.7 ? 52 : -10;
+                    case "onda" -> d > 4 ? 35 : -15;
+                    case "chave" -> punish || shield ? 41 : -6;
+                    case "calcanhar" -> punish || d < 2.8 ? 32 : 0;
+                    case "poca" -> d < 4 || enemy.getDeltaMovement().horizontalDistance()<.08 ? 26 : -16;
+                    case "afogamento" -> d > 5 ? 24 : -6;
+                    default -> 0;
+                };
+                if (intent.equals(move.id())) score += 70;
+            }
             scores.put(move.id(), score);
         }
         var legal = Set.copyOf(scores.keySet());
@@ -217,7 +254,11 @@ final class FighterGoal extends Goal {
         action = choice;
         mob.getNavigation().stop();
         switch (choice) {
-            case "awaken" -> { waking = true; hitAt = now + 12; animate("awaken",now,hitAt,hitAt+10); }
+            case "awaken" -> {
+                waking = true;
+                hitAt = now + MobTechnique.awakening(style);
+                animate("awaken",now,hitAt,hitAt);
+            }
             case "guard" -> {
                 boolean precise = attacking && mob.getRandom().nextDouble() < PARRY.get();
                 long start = precise ? other.hitAt - 1 : now;
@@ -229,34 +270,54 @@ final class FighterGoal extends Goal {
             }
             case "dash" -> {
                 side = -side;
-                Vec3 dir = direction();
-                Vec3 evade = dir.yRot(side * 1.57f).add(dir.scale(d < 4 ? -.8 : .45)).normalize();
-                if (impulse(evade, .94, .13)) {
+                Vec3 path = FighterFootwork.route(mob,enemy,ideal,3.8,side,true);
+                Vec3 evade = path.normalize();
+                if (travel(path,.13)) {
                     dashUntil = now + 5;
                     energy -= 15;
                     animate("dash",now,now+2,dashUntil);
                     CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_START,mob.position(),evade);
                     sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f);
                 }
-                dashReady = now + DASH.get();
+                dashReady = now + (path.lengthSqr()>0 ? DASH.get() : 4);
             }
             case "move" -> {
-                double ideal = style == StyleId.HIGHWOOD ? 9 : energy < 35 || shield ? 4.5 : 2.1;
                 if (d > ideal + 1.5) mob.getNavigation().moveTo(enemy, 1.16);
                 else walk(d < ideal ? -.55f : .35f, .8f);
                 nextThink = now + 4;
             }
             default -> {
-                cast = MobTechnique.kit(style).stream().filter(t -> t.id().equals(choice)).findFirst().orElseThrow();
-                hitAt = now + cast.windup();
+                var next = MobTechnique.kit(style).stream().filter(t -> t.id().equals(choice)).findFirst().orElseThrow();
+                if (style == StyleId.KUNGFU && next.stanceBound() && next.fist()!=fist) {
+                    // Change stance while idle. Recheck target, range and resources after the transition.
+                    fist = next.fist();
+                    switched = now;
+                    combo = 0;
+                    intent = choice;
+                    action = fist ? "fists" : "kicks";
+                    recover = now+4;
+                    animate(action,now,recover,recover);
+                    sound(SoundEvents.PLAYER_ATTACK_SWEEP,1.6f);
+                    return;
+                }
+                intent = "";
+                cast = next;
+                retreat = makeSpace;
+                anchor = null;
+                hitAt = now + cast.contactTick(style,combo);
                 aim = enemy.getBoundingBox().getCenter().add(enemy.getDeltaMovement().scale(Math.min(4, cast.windup())));
                 energy -= cast.debit(style,0);
                 ready.put(cast.slot(), now + cast.lockTicks(style));
-                animate(choice, now, hitAt, hitAt + 8);
+                animate(choice, now, hitAt, now+cast.duration(style,awake,combo));
                 last = choice;
                 pulses = 0;
                 mob.setAggressive(true);
-                if (cast.effect() == MobTechnique.Effect.LEAP) impulse(direction(), .5, .4);
+                if (cast.effect() == MobTechnique.Effect.LEAP) {
+                    double landing = retreat ? Math.max(ideal,5.5) : 2.25;
+                    travel(FighterFootwork.route(mob,enemy,landing,4.8,side,retreat),.36);
+                }
+                if (choice.equals("chave")) travel(FighterFootwork.route(mob,enemy,1.8,2,side,false),.25);
+                MobEffectsBridge.start(mob,enemy,cast,now);
             }
         }
     }
@@ -267,14 +328,67 @@ final class FighterGoal extends Goal {
         mob.getMoveControl().strafe(forward, sideways * side);
     }
 
-    private boolean impulse(Vec3 dir, double speed, double lift) {
-        Vec3 step = dir.scale(speed);
-        for (int i = 1; i <= 3; i++) {
-            var box = mob.getBoundingBox().move(step.scale(i));
-            if (!level.noCollision(mob, box) || !level.getWorldBorder().isWithinBounds(box)
-                    || level.noCollision(mob, box.move(0,-1.2,0))) return false;
+    private void prepare(long now) {
+        long age = now-began;
+        boolean seen = mob.hasLineOfSight(enemy);
+        if (seen && pulses == 0 && (cast.id().equals("tres_mares") ? age <= SantoryuSkills.DRAGON_AIM_TICKS
+                : now <= hitAt-3 && cast.windup() >= 10))
+            aim = enemy.getBoundingBox().getCenter().add(enemy.getDeltaMovement().scale(Math.min(3,hitAt-now)));
+        if (!seen) return;
+        switch (cast.id()) {
+            case "vendaval" -> {
+                if (age == 13) PacketDistributor.sendToPlayersTrackingEntity(mob,new SantoryuSkills.Effect(
+                        SantoryuSkills.WIND,mob.position(),direction(),mob.getId()));
+                if (empowered && age >= 13 && age < 43 && mob.distanceTo(enemy)<10 && !Bodies.unshaken(enemy)) {
+                    Vec3 pull = direction().scale(-.09);
+                    enemy.push(pull.x,0,pull.z);
+                }
+            }
+            case "chave" -> {
+                if (age == 2 && mob.distanceTo(enemy) < 3.7 && !Bodies.unshaken(enemy)) anchor = enemy.position();
+                if (anchor != null && mob.distanceTo(enemy)<5) {
+                    double turn = KungFu.ease((age-2)/20.);
+                    Vec3 center = anchor.add(0,Math.sin(turn*Math.PI)*1.25,0);
+                    if (age < 22) {
+                        pin(center.add(direction().scale(.44*turn+.68*Math.sin(2*Math.PI*turn))));
+                        mob.move(MoverType.SELF,KungFu.grip(enemy,mob.getYRot()).subtract(mob.position()));
+                        mob.setDeltaMovement(Vec3.ZERO);
+                    } else {
+                        mob.move(MoverType.SELF,center.subtract(direction().scale(1.08)).subtract(mob.position()));
+                        pin(anchor);
+                    }
+                    aim = enemy.getBoundingBox().getCenter();
+                }
+            }
+            case "dragoes" -> {
+                if (age == 12 && mob.distanceTo(enemy)<=24 && !Bodies.unshaken(enemy)) anchor = enemy.position();
+                if (anchor != null && mob.distanceTo(enemy)<30) {
+                    pin(anchor.add(0,10*KungFu.ease((age-25)/10.),0));
+                    aim = enemy.getBoundingBox().getCenter();
+                }
+            }
+            case "cantiga" -> {
+                if ((age==12 || age==22) && mob.distanceTo(enemy)<10)
+                    enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,age==12?1:3),mob);
+            }
+            default -> {}
         }
-        mob.setDeltaMovement(step.x, lift, step.z);
+    }
+
+    private void pin(Vec3 point) {
+        Vec3 delta = point.subtract(enemy.position());
+        if (delta.lengthSqr()>16 || !level.getWorldBorder().isWithinBounds(enemy.getBoundingBox().move(delta))) return;
+        enemy.move(MoverType.SELF,delta);
+        enemy.setDeltaMovement(Vec3.ZERO);
+        enemy.fallDistance = 0;
+        enemy.hurtMarked = true;
+        SantoryuSkills.stunWithMomentum(enemy,2);
+    }
+
+    private boolean travel(Vec3 path, double lift) {
+        if (path.lengthSqr() < .1) return false;
+        Vec3 step = path.scale(lift > .2 ? .14 : .23);
+        mob.setDeltaMovement(step.x,lift,step.z);
         mob.hasImpulse = true;
         return true;
     }
@@ -319,17 +433,21 @@ final class FighterGoal extends Goal {
                 || enemy.getBoundingBox().inflate(area ? 3 : focus > now ? 2 : 1.15).contains(aim));
         if (visible) {
             Vec3 point = area ? aim : connects ? enemy.getBoundingBox().getCenter() : aim;
-            MobEffectsBridge.impact(mob, enemy, style, move, empowered, point, now);
+            MobEffectsBridge.impact(mob, enemy, style, move, empowered, point, now, pulses);
             switch (effect) {
-                case RECALL -> impulse(direction().reverse(), 1.12, .28);
+                case RECALL -> travel(FighterFootwork.route(mob,enemy,style == StyleId.HIGHWOOD ? 10 : 6,5,side,false),.2);
                 case FOCUS -> focus = now + 160;
                 case GIANT -> giant = now + 160;
                 case MARK -> marked = now + 300;
-                case RUSH, BREAK -> { if (d > 3) impulse(direction(), .78,.1); }
+                case RUSH, BREAK -> {
+                    if (d > 3) travel(FighterFootwork.route(mob,enemy,2,Math.min(d-1.7,6),side,false),.1);
+                }
                 default -> {}
             }
         }
-        if (connects && move.damage() > 0) {
+        if (effect == MobTechnique.Effect.LEAP && retreat) connects = false;
+        if (move.id().equals("chave") && anchor == null && !Bodies.unshaken(enemy)) connects = false;
+        if (connects && move.damage() > 0 && (effect != MobTechnique.Effect.SLEEP || pulses == 2)) {
             if (effect == MobTechnique.Effect.BREAK && enemy instanceof Mob target) {
                 var defender = opponent(target);
                 if (defender != null && defender.parryUntil <= now) defender.guardUntil = 0;
@@ -338,6 +456,7 @@ final class FighterGoal extends Goal {
                     * (marked > now ? 1.3 : 1) * (opening > now ? 1.25 : 1);
             float amount = (float)(move.damage() * power * DAMAGE.get());
             if (move.slot() == 0 && combo == 2 && now - lastHit <= 35) amount *= 1.5f;
+            if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 blocks = 0;
                 combo = now - lastHit > 35 ? 1 : (combo + 1) % 3;
@@ -351,20 +470,16 @@ final class FighterGoal extends Goal {
                 if (!Bodies.unshaken(enemy)) applyEffect(effect, now);
             } else blocks++;
         }
-        int repeats = switch (effect) {
-            case FLURRY, SPIN, RAIN, DRAGON, POOL, FIELD, RAVEN -> 2;
-            case FAN, BOUNCE, BLEED, MIST, DOMAIN -> 1;
-            default -> 0;
-        };
-        if (connects && pulses++ < repeats && !StyleDefense.disarmed(mob)) {
-            hitAt = now + 11;
-            contact = hitAt;
-            ends = hitAt + 8;
+        int interval = move.interval(pulses,empowered);
+        if (connects && interval > 0 && !StyleDefense.disarmed(mob)) {
+            pulses++;
+            hitAt = now + interval;
+            ends = Math.max(ends,hitAt+2);
             sync();
             if (!area && effect != MobTechnique.Effect.BOUNCE) aim = enemy.getBoundingBox().getCenter();
             return;
         }
-        recover = now + (move.slot() == 0 ? 6 : move.windup() >= 10 ? 13 : 8);
+        recover = Math.max(ends,now+1);
         ends = recover;
         cast = null;
         sync();
@@ -372,9 +487,9 @@ final class FighterGoal extends Goal {
 
     private void applyEffect(MobTechnique.Effect effect, long now) {
         switch (effect) {
-            case THROW -> { enemy.push(0,.55,0); SantoryuSkills.stunWithMomentum(enemy, 15); }
+            case THROW -> SantoryuSkills.stunWithMomentum(enemy,empowered ? 40 : 30);
             case STUN, SLEEP, ROOT, DOMAIN, BURROW -> SantoryuSkills.stun(enemy,
-                    effect == MobTechnique.Effect.SLEEP ? 30 : 13);
+                    cast.id().equals("calcanhar") ? 60 : effect == MobTechnique.Effect.SLEEP ? 30 : 13);
             case PULL, PUSH, BREAK -> {
                 Vec3 v = direction().scale(effect == MobTechnique.Effect.PULL ? -.85 : 1.05);
                 enemy.push(v.x,.22,v.z);

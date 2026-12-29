@@ -65,7 +65,10 @@ public final class MobStyles {
 
     private static void detach(Mob mob) {
         FighterGoal old = ACTIVE.remove(mob);
-        if (old != null) ((Host)mob).fightingarts$goals().removeGoal(old);
+        if (old != null) {
+            ((Host)mob).fightingarts$goals().removeGoal(old);
+            if (!mob.isRemoved()) old.detach();
+        }
     }
 
     @SubscribeEvent
@@ -111,15 +114,16 @@ public final class MobStyles {
         public final LivingEntity target;
         public final StyleId style;
         public final int energy;
-        public final boolean awakened;
+        public final boolean awakened, fist;
         public final Map<String, Double> scores = new LinkedHashMap<>();
 
-        Decision(Mob mob, LivingEntity target, StyleId style, int energy, boolean awakened) {
+        Decision(Mob mob, LivingEntity target, StyleId style, int energy, boolean awakened, boolean fist) {
             this.mob = mob;
             this.target = target;
             this.style = style;
             this.energy = energy;
             this.awakened = awakened;
+            this.fist = fist;
         }
     }
 }

@@ -10,8 +10,27 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class MobEffectsBridge {
     private MobEffectsBridge() {}
 
+    static void start(Mob actor, LivingEntity target, MobTechnique move, long now) {
+        int id = actor.getId();
+        CustomPacketPayload cue = switch (move.id()) {
+            case "dragoes" -> new KungFu.Fx(KungFu.Effect.DRAGONS,id,target.getId(),now,58,actor.getEyePosition(),target.position());
+            case "chave" -> new KungFu.Fx(KungFu.Effect.JUMP,id,-1,now,9,actor.position(),actor.position());
+            case "dominio" -> new MatterNetwork.Effect(MatterNetwork.Visual.ANGEL_CHARGE,id,now,move.windup(),
+                    actor.position(),actor.position(),8);
+            case "alma" -> new Esgrima.Fx(Esgrima.Effect.GIANT,id,-1,now,Esgrima.REQUIEM_TICKS+8,
+                    true,actor.position(),Vec3.ZERO);
+            default -> null;
+        };
+        if (cue != null) PacketDistributor.sendToPlayersTrackingEntity(actor,cue);
+    }
+
     static void impact(Mob actor, LivingEntity target, StyleId style, MobTechnique move,
-                       boolean awake, Vec3 point, long tick) {
+                       boolean awake, Vec3 point, long tick, int pulse) {
+        if (move.id().equals("dragoes")) {
+            PacketDistributor.sendToPlayersTrackingEntity(actor,new KungFu.Fx(KungFu.Effect.SPLASH,actor.getId(),
+                    target.getId(),tick,7,point,actor.getLookAngle()));
+            return;
+        }
         int id = actor.getId(), victim = target.getId(), slot = move.slot();
         Vec3 eye = actor.getEyePosition(), feet = actor.position();
         Vec3 dir = point.subtract(eye).normalize();
@@ -41,7 +60,7 @@ final class MobEffectsBridge {
             case SANTORYU -> {
                 int kind = switch (slot) {
                     case 1 -> 1;
-                    case 3 -> SantoryuSkills.WIND;
+                    case 3 -> 3;
                     case 4 -> 7;
                     case 5 -> SantoryuSkills.RUSH;
                     case 6 -> 8;
@@ -50,7 +69,7 @@ final class MobEffectsBridge {
                 };
                 yield new SantoryuSkills.Effect(kind,slot == 0 || slot == 2 ? eye : feet,
                         switch (slot) {
-                            case 3,5 -> dir;
+                            case 5 -> dir;
                             case 4 -> actor.getDeltaMovement();
                             case 6 -> feet;
                             default -> point;
@@ -95,12 +114,12 @@ final class MobEffectsBridge {
                 case 2 -> Esgrima.Effect.PIERCE;
                 case 3 -> Esgrima.Effect.WAVE;
                 case 4 -> Esgrima.Effect.LAUNCH;
-                case 5 -> Esgrima.Effect.GIANT;
+                case 5 -> Esgrima.Effect.REAP;
                 case 6 -> Esgrima.Effect.LULL;
                 case 7 -> Esgrima.Effect.HUSH;
                 default -> Esgrima.Effect.THRUST;
             },id,victim,tick,slot == 5 ? 160 : 16,awake,slot >= 4 ? feet : eye,
-                    slot == 6 ? new Vec3(10,0,0) : slot == 4 ? actor.getDeltaMovement() : point);
+                    slot == 5 ? new Vec3(pulse,actor.getYRot(),0) : slot == 6 ? new Vec3(10,0,0) : slot == 4 ? actor.getDeltaMovement() : point);
         };
         PacketDistributor.sendToPlayersTrackingEntity(actor, packet);
     }

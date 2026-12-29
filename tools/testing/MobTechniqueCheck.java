@@ -24,7 +24,7 @@ final class MobTechniqueCheck {
 
     static void install() {
         for (var style : StyleId.values()) for (var move : MobTechnique.kit(style)) {
-            if (!move.ultimate()) queue.add(new Trial(style,move,false));
+            if (move.allowed(style,false)) queue.add(new Trial(style,move,false));
             queue.add(new Trial(style,move,true));
         }
         var receiver = StyleNetwork.clientMobFrame;
@@ -74,7 +74,8 @@ final class MobTechniqueCheck {
                 victim.invulnerableTime = 0;
                 actor.setTarget(victim);
                 goal.start();
-                goal.awakeUntil = trial.awake ? now + 200 : 0;
+                goal.awakeUntil = trial.awake ? now + 400 : 0;
+                goal.fist = trial.style == StyleId.KUNGFU && trial.move.fist();
             }
             var move = trial.move;
             actor.setNoAi(false);
@@ -82,11 +83,13 @@ final class MobTechniqueCheck {
             actor.setNoAi(true);
             if (age == 0) {
                 require(goal.cast == move, "selection");
+                require(goal.hitAt-now == move.contactTick(trial.style,0),"preparation");
                 require(goal.energy == 200 - move.debit(trial.style,0), "initial cost");
                 require(goal.ready.get(move.slot()) == now + move.lockTicks(trial.style), "cooldown");
             }
             require(goal.energy >= 0 && goal.energy <= 200, "energy");
-            if (++age > 90) throw new AssertionError("FA-KIT timeout " + trial.key() + " " + seen.contains(trial.key()));
+            if (age < move.contactTick(trial.style,0)) require(goal.cast==move && goal.pulses==0,"early impact");
+            if (++age > 200) throw new AssertionError("FA-KIT timeout " + trial.key() + " " + seen.contains(trial.key()));
             if (goal.cast != null || age < move.windup()+9 || !hit.contains(trial.key())) return;
             require(seen.contains(trial.key()), "client animation");
             System.out.println("FA-KIT PASS " + trial.key() + " energy=" + goal.energy);

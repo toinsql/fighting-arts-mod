@@ -1,0 +1,99 @@
+package fightingarts;
+
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+final class MobGearCheck {
+    static final Minecraft MC = Minecraft.getInstance();
+    static volatile String shot;
+    static int ticks = -60, count;
+    static Mob actor, target;
+    static String select;
+    static FighterGoal goal;
+    static void check(boolean ok, String name) {
+        if (!ok) throw new AssertionError("FA-GEAR " + name);
+    }
+
+    static void install() {
+        FixtureCommands.prepareAfterClearingKit(p -> {
+            MobDuelCheck.arena(p);
+            actor = MobDuelCheck.right;
+            target = MobDuelCheck.left;
+            MobStyles.assign(target,null);
+            actor.moveTo(.5,80,.5,158,0);
+            actor.setYBodyRot(158);
+            actor.setYHeadRot(158);
+            target.moveTo(8,80,.5,90,0);
+            p.connection.teleport(.5,79.42,-2.6,0,0);
+        });
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> {
+            if (shot==null || MC.player==null) return;
+            String file = shot;
+            shot = null;
+            Screenshot.grab(MC.gameDirectory,file+".png",MC.getMainRenderTarget(),message -> {});
+            count++;
+        });
+        NeoForge.EVENT_BUS.addListener((MobStyles.Decision event) -> {
+            if (event.mob==actor && select!=null)
+                event.scores.replaceAll((name,v)->name.equals(select)?1000.:0.);
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
+            if (!(e.getEntity() instanceof ServerPlayer p) || actor==null || ++ticks<0) return;
+            int index = ticks/36;
+            if (index<StyleId.values().length) {
+                var style = StyleId.values()[index];
+                if (ticks%36==0) MobStyles.assign(actor,style);
+                if (ticks%36==30) shot = "gear-"+style.id();
+                return;
+            }
+            int time = ticks - StyleId.values().length*36;
+            if (time == 0) {
+                check(count==6,"captures");
+                var close = FighterFootwork.route(actor,target,2,4,1,false);
+                check(actor.position().add(close).distanceTo(target.position())<5,"approach");
+                target.moveTo(2.5,80,.5,90,0);
+                var away = FighterFootwork.route(actor,target,6,4,1,true);
+                check(actor.position().add(away).distanceTo(target.position())>4,"retreat");
+                target.moveTo(8,80,.5,90,0);
+                MobStyles.assign(actor,StyleId.KUNGFU);
+                actor.setTarget(target);
+                goal=MobStyles.opponent(actor);
+                goal.start();
+                goal.awakeUntil=p.level().getGameTime()+200;
+                select="onda";
+            }
+            if (time==18) {
+                target.moveTo(2.5,80,.5,90,0);
+                select="calcanhar";
+            }
+            actor.setNoAi(false);
+            goal.tick();
+            actor.setNoAi(true);
+            if (time==0) check(goal.fist && goal.cast==null && goal.energy==200,"switch to fist");
+            if (time==4) check(goal.cast!=null && goal.cast.id().equals("onda"),"wave after switch");
+            if (time==18) {
+                check(goal.ready.get(3)>p.level().getGameTime(),"slot on cooldown");
+                check(goal.cast==null,"no bypass");
+                select="chave";
+                goal.nextThink = p.level().getGameTime()+4;
+            }
+            if (time==22) check(!goal.fist && goal.cast==null,"switch to kick");
+            if (time==26) {
+                check(goal.cast!=null && goal.cast.id().equals("chave"),"grab after switch");
+                StyleDefense.disarm(actor,p.level().getGameTime());
+            }
+            if (time==27) {
+                check(goal.cast==null && !actor.isAggressive(),"cancel before contact");
+                System.out.println("FA-REVIEW PASS gear=6 approach retreat fists kicks cooldown cancel");
+                actor=null;
+                MC.execute(MC::stop);
+            }
+        });
+    }
+}

@@ -41,13 +41,15 @@ public final class MobPresentation {
 
     static String clip(MobFrame f, boolean hit) {
         return switch (f.action()) {
+            case "fists" -> "idle2";
+            case "kicks" -> "idle";
             case "guard","parry" -> hit ? "defend_loop" : "defend_start";
             case "dash","corrida" -> "run";
             case "awaken" -> f.style() == StyleId.MATERIA ? "enter_mode_full_matter" : "enter_mode_full";
             case "basic" -> switch (f.style()) {
                 case ESGRIMA -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
-                case KUNGFU -> f.empowered() ? (f.combo()==1 ? "hit_combopunch2" : "hit_combopunch")
+                case KUNGFU -> f.fist() ? (f.combo()==1 ? "hit_combopunch2" : "hit_combopunch")
                         : "hit_combo" + (1+f.combo()%2);
                 default -> "hit_combo" + (1+f.combo()%2);
             };
@@ -62,7 +64,8 @@ public final class MobPresentation {
             case "raizes","campo","chuva_flechas" -> "skill5";
             case "enterrar" -> "skill6";
             case "corvo" -> "skill1";
-            case "barragem" -> hit ? "hit_combo2" : "hit_combo1";
+            case "barragem" -> f.fist() ? (hit ? "hit_combopunch2" : "hit_combopunch")
+                    : (hit ? "hit_combo2" : "hit_combo1");
             case "faisca","corrente","gancho" -> hit ? "hit_combo1_final" : "hit_combo1_inicio";
             case "retorno","diagonal" -> "skillslash";
             case "dominio" -> hit ? "hit_combo3_final" : "hit_combo3_inicio";
@@ -117,19 +120,52 @@ public final class MobPresentation {
         double now = actor.level().getGameTime()+partial;
         boolean hit = now >= f.contact();
         boolean active = now < f.end();
-        String gait = actor.walkAnimation.speed() > .04f ? "walk" : "idle";
+        String gait = actor.walkAnimation.speed() > .04f ? "walk" : f.style()==StyleId.KUNGFU && f.fist() ? "idle2" : "idle";
         Track base = track(f.style(),gait);
         Pose pose = base.clip.sample((actor.tickCount + partial)/20.);
         if (active) {
+            double age = Math.max(0,now-f.start());
             String name = clip(f,hit);
+            double time = age / 20.;
+            boolean loop = false;
+            switch (f.action()) {
+                case "presas","colheita" -> {
+                    if (hit) time = (now-f.contact()) / 20.;
+                    else time = track(f.style(),name).clip.length()*age/Math.max(1,f.contact()-f.start());
+                }
+                case "garca","guard","parry" -> {
+                    if (hit) time = (now-f.contact()) / 20.;
+                    loop = hit && !f.action().equals("garca");
+                }
+                case "bow","leque","elemental","ricochete","corda","marca","suprema" -> {
+                    if (hit) time = (now-f.contact()) / 20.;
+                    else if (time >= .5) { name = "hit_loop"; time -= .5; loop = true; }
+                }
+                case "barragem","chuva_punhos" -> {
+                    double beat = f.action().equals("barragem") ? 4 : 2;
+                    boolean second = (int)(age / beat)%2==1;
+                    name = f.fist() ? (second?"hit_combopunch2":"hit_combopunch") : (second?"hit_combo2":"hit_combo1");
+                    time = (age%beat)/beat*.18;
+                }
+                case "chave" -> time = Math.max(0,age-2)*3/20.;
+                case "dash","corrida","giro" -> loop = true;
+                case "olho" -> {
+                    if (age >= 20) { name = "skill1_idle"; time -= 1; loop = true; }
+                }
+                default -> {}
+            }
+            if (f.style()==StyleId.MATERIA && (name.endsWith("_inicio") || name.endsWith("_final"))) {
+                String prefix = name.substring(0,name.lastIndexOf('_'));
+                if (time >= MatterAnimationTiming.HIT_CATCH) {
+                    name = prefix+"_final"; time -= MatterAnimationTiming.HIT_CATCH;
+                } else if (time >= MatterAnimationTiming.HIT_THROW) {
+                    name = prefix+"_meioloop"; time -= MatterAnimationTiming.HIT_THROW; loop = true;
+                } else name = prefix+"_inicio";
+            }
             var motion = track(f.style(),name).clip;
             if (motion != null) {
-                boolean split = !clip(f,false).equals(clip(f,true));
-                double t = hit ? (now-f.contact())/Math.max(1,f.end()-f.contact())
-                        : (now-f.start())/Math.max(1,f.contact()-f.start());
-                if (!split) t = hit ? .55 + .45*t : .55*t;
-                float blend = (float)Math.clamp(Math.min(now-f.start(),f.end()-now)/2,0,1);
-                pose = pose.mix(motion.sampleOnce(motion.length()*t),blend);
+                float blend = (float)Math.clamp(Math.min(age,f.end()-now)/2,0,1);
+                pose = pose.mix(loop ? motion.sample(time) : motion.sampleOnce(time),blend);
             }
         }
         List<Runnable> undo = new ArrayList<>();
@@ -181,7 +217,7 @@ public final class MobPresentation {
         if (undo != null) undo.forEach(Runnable::run);
         MobFrame f = current(actor);
         var mc = Minecraft.getInstance();
-        if (f == null || mc.player == null || actor.isInvisibleTo(mc.player)
+        if (f == null || f.action().equals("rest") || mc.player == null || actor.isInvisibleTo(mc.player)
                 || actor.distanceToSqr(mc.player)>32*32 || !actor.isAlive()) return;
         var stack = e.getPoseStack();
         stack.pushPose();
