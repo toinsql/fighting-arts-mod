@@ -180,6 +180,32 @@ final class AtlasVfx {
             }
             return;
         }
+        if(n==90) {
+            p.ink(Ramp.GOLD).ring(a,side(b),UP,.29,.085); return;
+        }
+        if(n==91) {
+            Vec3 axis=polar(b.y*1.04,1,0);
+            p.ink(Math.abs(b.z%24-12)<=4?Ramp.GOLD:Ramp.PEARL,.82,fade);
+            p.ring(a,axis,turn(side(axis),UP,b.y*.52),b.x,.065); return;
+        }
+        if(n==92 || n==93) {
+            Vec3 r=side(b),d=flat(b);
+            for(int j=0;j<4;j++) {
+                Vec3 foot=a.add(polar(j*1.571,.65,-.4));
+                p.shaft(foot,foot.add(0,-1.82,0),.105);
+            }
+            p.box(a.add(0,-.39,0),x.scale(.76),UP.scale(.15),z.scale(.76));
+            p.ink(n==93?Ramp.GOLD:Ramp.RUST).shaft(a,a.add(b.scale(1.3)),.13);
+            p.ring(a,r,UP,.49,.065);
+            p.shaft(a.add(r.scale(.8)),a.subtract(r.scale(.8)),.066);
+            return;
+        }
+        if(n==94) {
+            Vec3 r=side(b);
+            p.box(a,b.scale(.49),UP.scale(.18),r.scale(.31));
+            for(int i:new int[]{-1,1}) p.ink(Ramp.GOLD).ring(a.add(r.scale(.31*i)),b,UP,.22,.07);
+            return;
+        }
         if(n==60) {
             Vec3 dir=flat(b),r=side(dir);
             for(int j=-4;j<=4;j++) {
@@ -258,19 +284,7 @@ final class AtlasVfx {
                         p.crystal(a.add(turn(axis,b,t*.19+i*2).scale(h+i*.42)),UP,.68,.28);
                     }
                 }
-                case 45 -> {
-                    for(int i=-1;i<=1;i++) {
-                        Vec3 base=a.add(r.scale(i*3.3)).add(0,-1,0);
-                        for(int j=0;j<4;j++) {
-                            Vec3 foot=base.add(polar(j*1.571,.84,0));
-                            p.shaft(foot,foot.add(0,h*.65,0),.16);
-                        }
-                        Vec3 top=base.add(0,h*.65,0);
-                        p.box(top,x.scale(.95),UP.scale(.16),z.scale(.95));
-                        p.shaft(top.add(0,.6,0),top.add(0,.6,0).add(b.scale(2)),.15);
-                        p.ring(top.add(0,.6,0),r,UP,.55,.075);
-                    }
-                }
+                case 45 -> { if(n!=70) p.ink(Ramp.GOLD).ring(a,x,z,h,.08); }
                 case 34 -> {
                     for(int i:new int[]{-1,1}) {
                         Vec3 base=a.add(r.scale(3*i)),joint=base.add(0,h,0);

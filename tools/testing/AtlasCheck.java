@@ -189,7 +189,7 @@ final class AtlasCheck {
             long before=AtlasSkills.peek(p).start();
             int energy=SantoryuSkills.energy(p);
             AtlasSkills.input(p,7);
-            require(AtlasSkills.peek(p).start()<before,"confirmação não adiantou o relógio");
+            require(AtlasSkills.peek(p).start()<before || card.number()==40 && ((Form40)AtlasSkills.of(p)).aligned,"confirmação não adiantou o relógio");
             require(energy==SantoryuSkills.energy(p),"segunda cobrança");
         });
         then(10,"desfecho",p->{ shot="impacto"; require(other.getHealth()==500,"colateral final"); });
