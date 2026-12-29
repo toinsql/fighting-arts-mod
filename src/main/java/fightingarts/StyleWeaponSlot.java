@@ -29,6 +29,15 @@ public final class StyleWeaponSlot extends Slot {
     public boolean mayPlace(ItemStack stack) {
         if (locked()) return false;
         StyleWeapons weapons = StyleWeapons.of(owner);
+        if (!StyleAccess.admin(owner)) {
+            StyleId incoming = StyleAccess.weapon(stack);
+            if (incoming == null) return false;
+            for (int i = 0; i < weapons.getContainerSize(); i++) {
+                ItemStack current = weapons.getItem(i);
+                if (!current.isEmpty() && StyleAccess.weapon(current) != incoming) return false;
+            }
+            if (incoming == StyleId.ESGRIMA && position != 0 && !extra) return false;
+        }
         if (stack.is(net.minecraft.world.item.Items.BOW)) return position == 0 && weapons.getItem(2).isEmpty()
                 && (weapons.getItem(1).isEmpty() || weapons.getItem(1).is(Highwood.QUIVER.get()));
         if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()

@@ -194,6 +194,7 @@ public final class EsgrimaSkills {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.ESGRIMA) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
+        if (!Mastery.check(p, StyleId.ESGRIMA, key)) return;
         if (k.hush >= 0) {
             if (key == HUSH && k.action != FINALE && k.action != HUSH) k.finish(p, now);
             return;

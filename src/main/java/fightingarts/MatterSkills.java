@@ -278,6 +278,7 @@ final class MatterSkills {
         StyleMode mode = style.mode();
         boolean transformed = mode == StyleMode.AWAKENED && matter(player);
         if (!mode.allowsSkill(key)) return;
+        if (!Mastery.check(player, StyleId.MATERIA, key)) return;
         if (key == 4 && !transformed) {
             startGrapple(player, s, mode, now);
             return;

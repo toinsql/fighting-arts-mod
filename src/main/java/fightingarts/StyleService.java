@@ -77,6 +77,11 @@ public final class StyleService {
 
     static boolean inAttackMode(ServerPlayer player) { return STATES.containsKey(player.getUUID()); }
 
+    static boolean awakened(ServerPlayer player, StyleId style) {
+        var state = STATES.get(player.getUUID());
+        return state != null && state.style == style && state.mode == StyleMode.AWAKENED;
+    }
+
     static boolean enxada(ServerPlayer player) {
         var state = STATES.get(player.getUUID());
         return state != null && state.style == StyleId.ENXADA;
@@ -120,10 +125,10 @@ public final class StyleService {
                     || !player.isAlive() || player.isSpectator() || !player.onGround() || player.isPassenger()
                     || !player.getOffhandItem().isEmpty() || !validKit(player, state.style)
                     || locked(state, now) || state.style == StyleId.MATERIA && MatterSkills.busy(player)
-                    || !SantoryuSkills.consumeAwakening(player)) return;
+                    || !Mastery.checkAwakening(player,state.style) || !SantoryuSkills.consumeAwakening(player)) return;
             int energyBeforeAwakening = SantoryuSkills.energy(player);
             if (state.style == StyleId.MATERIA) MatterSkills.beginAwakening(player);
-            if (state.style == StyleId.HIGHWOOD) HighwoodSkills.cancel(player);
+            if (state.style == StyleId.HIGHWOOD) HighwoodSkills.beginAwakening(player);
             state = createState(state.style, mode, AWAKENING, now, player, false);
             state.energyBeforeAwakening = energyBeforeAwakening;
             STATES.put(player.getUUID(), state);
@@ -145,7 +150,7 @@ public final class StyleService {
         if (state == null || state.phase.equals("OFF")) {
             if (!player.isAlive() || player.isSpectator()) return;
             StyleId style = equippedStyle(player);
-            if (!validKit(player, style)) return;
+            if (!validKit(player, style) || !Mastery.check(player,style,1)) return;
             if (!player.getOffhandItem().isEmpty()) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.fightingarts.free_offhand"), true);
                 return;
@@ -582,8 +587,16 @@ public final class StyleService {
             case ESGRIMA -> StyleWeapons.of(player).fencing();
             case ENXADA -> StyleWeapons.of(player).hasHoe();
             case MATERIA -> StyleWeapons.of(player).hasMatterPair();
-            case SANTORYU -> !StyleWeapons.of(player).hasMatterBlade()
-                    && findSwords(player).size() == StyleWeapons.SANTORYU_SLOTS;
+            case SANTORYU -> {
+                var kit = StyleWeapons.of(player);
+                boolean valid = !kit.hasMatterBlade();
+                for (int i = 0; valid && i < StyleWeapons.SANTORYU_SLOTS; i++) {
+                    var sword = kit.getItem(i);
+                    valid = sword.is(net.minecraft.tags.ItemTags.SWORDS)
+                            && (StyleAccess.admin(player) || StyleAccess.weapon(sword) == StyleId.SANTORYU);
+                }
+                yield valid;
+            }
         };
     }
 
@@ -649,13 +662,14 @@ public final class StyleService {
         };
         if (mode == StyleMode.NONE) return;
         StyleId style = StyleId.saved(data.getString(SAVED_STYLE));
-        if (!validKit(player, style) || !player.getOffhandItem().isEmpty()
+        if (!validKit(player, style) || !Mastery.check(player,style,1) || !player.getOffhandItem().isEmpty()
                 || !player.isAlive() || player.isSpectator() || player.isPassenger()) {
             if (style == StyleId.ENXADA && mode == StyleMode.AWAKENED) EnxadaSkills.clearSouls(player);
             saveMode(player, null);
             return;
         }
         int remaining = Math.clamp(data.getInt(SAVED_AWAKENING_TIME), 0, AWAKENED_TICKS);
+        if (mode == StyleMode.AWAKENED && !Mastery.canAwaken(player,style)) remaining = 0;
         if (style == StyleId.MATERIA && mode == StyleMode.AWAKENED && remaining == 0) MatterSkills.enterCommon(player);
         if (mode == StyleMode.AWAKENED && remaining == 0) {
             if (style == StyleId.ENXADA) EnxadaSkills.clearSouls(player);
@@ -737,13 +751,16 @@ public final class StyleService {
             sheathTicks = EnxadaAnimationTiming.ticks(EnxadaAnimationTiming.transition(s.phase, s.mode));
         if (s.style == StyleId.MATERIA && s.phase.equals("SHEATHING"))
             sheathTicks = MatterAnimationTiming.phaseTicks(s.phase, s.mode, false);
-        if (p.isPassenger() || !validKit(p, s.style) || !freeOffhand(p)
+        if ((!p.isCreative() && Mastery.rank(p,s.style)==0) || p.isPassenger() || !validKit(p, s.style) || !freeOffhand(p)
                 || !p.isAlive() || p.isSpectator() || (s.phase.equals("SHEATHING") && now - s.phaseStart >= sheathTicks)) {
             if (p.isAlive() && !p.isSpectator() && s.phase.equals(AWAKENING)) cancelAwakening(p, s);
             disable(p);
             return;
         }
         if (s.phase.equals("ACTIVE")) {
+            if (s.mode == StyleMode.AWAKENED && !Mastery.canAwaken(p,s.style)) expireAwakening(p,s);
+            if (s.mode == StyleMode.AWAKENED && StyleAccess.admin(p) && s.awakeningEndsAt >= now)
+                s.awakeningEndsAt = now + awakeningDuration(p, s);
             if (s.mode == StyleMode.AWAKENED && now >= s.awakeningEndsAt
                     && !(s.style == StyleId.MATERIA && (MatterSkills.holdsAwakening(p) || MatterDomain.close(p)))) expireAwakening(p, s);
             if (!sameLists(s.swords, currentSwords)) {

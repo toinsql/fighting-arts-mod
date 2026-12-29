@@ -124,7 +124,7 @@ public final class EsgrimaClient {
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
-            if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
+            if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || MasteryScreen.locked(n) || SlowView.slowed()) continue;
             if (n == LEAP) leaping = true;
             else input(n);
         }
@@ -265,7 +265,7 @@ public final class EsgrimaClient {
                 angle + 180 + Math.sin(t * 93) * shake * 2.1, Math.toDegrees(Math.atan2(rise, distance))};
     }
 
-    private static void icon(GuiGraphics g, int cell, int x, int y, int size) {
+    static void icon(GuiGraphics g, int cell, int x, int y, int size) {
         RenderSystem.enableBlend();
         g.blit(SEALS, x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
     }

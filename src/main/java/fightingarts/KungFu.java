@@ -65,7 +65,7 @@ public final class KungFu {
             new Move("surge",35,120), LEAP, new Move("pool",75,300), new Move("rain",5,400)};
     public static Move move(boolean fist, int key) { return (fist ? FISTS : KICKS)[key]; }
     public static boolean enabled(StyleMode mode, int key) {
-        return key >= 1 && key <= 6 && (key == 4 || mode == StyleMode.AWAKENED || mode == StyleMode.COMMON && key <= 2);
+        return key >= 1 && key <= 6 && (key == 4 || mode == StyleMode.AWAKENED || mode == StyleMode.COMMON && key <= 3);
     }
     public static Vec3 dropOffset(Vec3 look,int n) {
         double a=n*2.399963;

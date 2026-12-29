@@ -113,6 +113,7 @@ final class KungFuSkills {
             return;
         }
         if (!enabled(s.mode(),key) || now<k.ready(p,key) || key==4 && p.getAbilities().flying) return;
+        if (!Mastery.check(p, StyleId.KUNGFU, key)) return;
         var lock = key==6 && !k.fist ? aim(p,24,.8) : null;
         if (key==6 && !k.fist && lock==null) return;
         Vec3 floor = key==5 && k.fist ? poolFloor(p) : null;

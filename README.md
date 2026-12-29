@@ -1,6 +1,12 @@
 # Fighting Arts
 
-Mod de estilos de luta para Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21. Os estilos jogáveis são Três Espadas (Santoryu), Akker e Lâminas de Matéria. [Santoryu](docs/estilos/SANTORYU.md) · [Akker](docs/estilos/ENXADA.md) · [Lâminas de Matéria](docs/estilos/MATERIA.md)
+Mod de estilos de luta para Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21. Os seis estilos têm pergaminhos e maestria própria. [Santoryu](docs/estilos/SANTORYU.md) · [Akker](docs/estilos/ENXADA.md) · [Lâminas de Matéria](docs/estilos/MATERIA.md)
+
+## Primeiros passos no survival
+
+Equipe um kit completo e abra o **Livro de Maestria** com **M** para ver o treino daquele estilo. Para obter o pergaminho, leve um livro na mão principal e o ingrediente da tabela de trocas na outra até um bibliotecário adulto. Interaja com ele fora do combate e use o pergaminho recebido. Equipe o kit do estilo e pressione **X** para treinar com a primeira técnica. O modo simples usa a técnica 4, liberada no quarto nível. Depois, conclua a prova do despertar e desperte os quatro golpes em sequência para iniciar o treino da técnica 5.
+
+Veja a [tabela de trocas, missões e integração com outros mods](docs/MAESTRIA.md).
 
 ## Compilar e executar
 
@@ -9,7 +15,11 @@ Mod de estilos de luta para Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21. 
 .\gradlew.bat runClient
 ```
 
-O mod fica em `build/libs/`. Para equipar o Santoryu, coloque três espadas no painel de armas acima da mão secundária e deixe a offhand vazia. F em um slot vazio da hotbar entra no simples, X entra no comum ou faz upgrade, e V desperta do comum no chão quando houver carga completa. A [ficha do Santoryu](docs/estilos/SANTORYU.md) detalha modos, controles, condições, habilidades e recursos.
+O mod fica em `build/libs/`. Para equipar o Santoryu, coloque três espadas no painel de armas acima da mão secundária e deixe a offhand vazia. F em um slot vazio da hotbar entra no simples, X entra no comum ou faz upgrade, e V desperta do comum no chão após a prova, com carga completa. A [ficha do Santoryu](docs/estilos/SANTORYU.md) detalha modos, controles, condições, habilidades e recursos.
+
+## Equipamento e administração
+
+Para trocar de estilo, retire as armas do conjunto anterior. O bloqueio de armas de outros estilos também vale fora do combate. Operadores de nível 2 ou superior podem usar `/fightingarts admin` para alternar o modo de teste pessoal, que libera essas armas e mantém energia e despertar cheios.
 
 ## Controles de combate
 

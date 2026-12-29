@@ -30,7 +30,8 @@ public final class CombatRestrictions {
     }
 
     @SubscribeEvent public static void attack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
-        if (blocksCombatActions(event.getEntity()) || event.getEntity() instanceof ServerPlayer player
+        if (StyleAccess.deny(event.getEntity(), event.getEntity().getMainHandItem())
+                || blocksCombatActions(event.getEntity()) || event.getEntity() instanceof ServerPlayer player
                 && (StyleDefense.disarmed(player) || StyleDefense.guarding(player) || SantoryuSkills.visionActive(player))) event.setCanceled(true);
     }
     @SubscribeEvent public static void damage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
@@ -40,23 +41,23 @@ public final class CombatRestrictions {
                         || attacker instanceof ServerPlayer player && SantoryuSkills.visionActive(player))) event.setCanceled(true);
     }
     @SubscribeEvent public static void leftClick(PlayerInteractEvent.LeftClickBlock event) {
-        if (active(event.getEntity()) || blocksCombatActions(event.getEntity())) event.setCanceled(true);
+        if (StyleAccess.deny(event.getEntity(), event.getItemStack()) || active(event.getEntity()) || blocksCombatActions(event.getEntity())) event.setCanceled(true);
     }
     @SubscribeEvent public static void breakBlock(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
-        if (event.getPlayer() instanceof ServerPlayer p && (MatterDomain.restricted(p) || active(p) && !SantoryuSkills.cuttingBlock(p,event.getPos())
+        if (event.getPlayer() instanceof ServerPlayer p && (StyleAccess.blocked(p, p.getMainHandItem()) || MatterDomain.restricted(p) || active(p) && !SantoryuSkills.cuttingBlock(p,event.getPos())
                 && !HighwoodEffects.checking(event) && !EnxadaSoil.checking(p, event.getPos()) && !MatterTerrain.cutting(p, event.getPos()))) event.setCanceled(true);
     }
     @SubscribeEvent public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())
+        if (StyleAccess.deny(event.getEntity(), event.getItemStack()) || blocksCombatActions(event.getEntity()) || active(event.getEntity())
                 && !event.getLevel().getBlockState(event.getPos()).is(Bodies.USABLE)) event.setCanceled(true);
     }
     @SubscribeEvent public static void useItem(PlayerInteractEvent.RightClickItem event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        if (StyleAccess.deny(event.getEntity(), event.getItemStack()) || blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
     }
     @SubscribeEvent public static void useEntity(PlayerInteractEvent.EntityInteract event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        if (StyleAccess.deny(event.getEntity(), event.getItemStack()) || blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
     }
     @SubscribeEvent public static void useEntitySpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        if (StyleAccess.deny(event.getEntity(), event.getItemStack()) || blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
     }
 }

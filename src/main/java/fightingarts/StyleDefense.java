@@ -106,6 +106,10 @@ public final class StyleDefense {
         CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
                 ? hitter : null, towardAttack, event.getAmount(), parry);
         if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
+            if (!defender.isCreative() && attacker instanceof net.minecraft.world.entity.monster.Enemy) {
+                var state = StyleService.current(defender);
+                Mastery.advance(defender,state.style(),state.mode()==StyleMode.AWAKENED ? "mastery.counter" : "mastery.parry",1);
+            }
             if (!Bodies.unshaken(attacker)) DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));

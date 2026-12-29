@@ -19,6 +19,7 @@ public final class FightingArts {
         EnxadaNetwork.register(modBus);
         MatterItems.register(modBus);
         KungFu.register(modBus);
+        Mastery.register(modBus);
         Highwood.register(modBus);
         Esgrima.register(modBus);
         MatterNetwork.register(modBus);
@@ -34,6 +35,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(CombatDash.class);
         NeoForge.EVENT_BUS.register(CombatSlide.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);
+        NeoForge.EVENT_BUS.register(StyleAccess.class);
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);
         NeoForge.EVENT_BUS.register(CombatConsumables.class);
         NeoForge.EVENT_BUS.register(StyleWeapons.class);

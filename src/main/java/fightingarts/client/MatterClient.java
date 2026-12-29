@@ -290,7 +290,7 @@ public final class MatterClient {
                 var status = local();
                 boolean matter = isMatter(style, status);
                 int skill = MatterSkillSpec.skillForSlot(i + 1, style.mode(), matter);
-                if (!style.phase().equals("ACTIVE") || !style.mode().allowsSkill(skill)) continue;
+                if (!style.phase().equals("ACTIVE") || !style.mode().allowsSkill(skill) || MasteryScreen.locked(skill)) continue;
                 if (skill == 4 && !matter && domain == null) {
                     if (status != null && (status.action() == 0 || status.action() == 4)
                             && (status.availableHands() != 0 || status.start() == releasedHook))
@@ -305,7 +305,7 @@ public final class MatterClient {
         }
     }
 
-    private static boolean isMatter(StyleState style, MatterNetwork.Status status) {
+    static boolean isMatter(StyleState style, MatterNetwork.Status status) {
         return style != null && style.mode() == StyleMode.AWAKENED && status != null && status.has(MatterNetwork.MATTER);
     }
 

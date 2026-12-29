@@ -92,7 +92,7 @@ public final class KungFuClient {
         var s=StyleClient.local();
         for(int i=0;i<9;i++) while(MC.options.keyHotbarSlots[i].consumeClick()) {
             int n=i+1;
-            if(!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(),n)) continue;
+            if(!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(),n) || MasteryScreen.locked(n)) continue;
             
             if(n==1 || n==6 && state(MC.player)!=null && state(MC.player).fist()) {
                 if(held!=0) continue;
@@ -109,7 +109,7 @@ public final class KungFuClient {
         boolean cancel=!equipped() || MC.screen!=null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE");
         outlined=null;
         Status local=state(MC.player);
-        if(!cancel && local!=null && !local.fist() && MC.options.keyHotbarSlots[5].isDown()
+        if(!cancel && !MasteryScreen.locked(6) && local!=null && !local.fist() && MC.options.keyHotbarSlots[5].isDown()
                 && StyleClient.local().mode()==StyleMode.AWAKENED)
             outlined=local.action()==6?level.getEntity(local.target()):aim(MC.player,24,.8);
         if(!cancel && local!=null && !local.fist() && local.action()==2) {
@@ -242,7 +242,7 @@ public final class KungFuClient {
         }
     }
     // The Flow sheet has 32px cells with a four-pixel transparent margin.
-    private static void icon(GuiGraphics g,int cell,int cx,int cy,int size) {
+    static void icon(GuiGraphics g,int cell,int cx,int cy,int size) {
         g.blit(SEALS,cx-size/2,cy-size/2,size,size,(cell%4)*32+3,(cell/4)*32+3,26,26,128,128);
     }
     static List<CombatHud.Skill> row(StyleState style,SantoryuSkills.Status shared,double now) {

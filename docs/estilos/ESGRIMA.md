@@ -1,6 +1,6 @@
 # Esgrima · Valsa da Alma
 
-Uma espada longa e leve sozinha no primeiro encaixe de estilo. Três espadas continuam sendo Santoryu. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Uma espada longa e leve sozinha no primeiro encaixe de estilo. Três espadas comuns continuam sendo Santoryu. A Bengala-Florete e outras lâminas exclusivas de Esgrima não entram no trio. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
 
 ## Armas e bainhas
 

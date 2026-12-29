@@ -82,7 +82,7 @@ public final class SkillHud {
             while(MC.options.keyHotbarSlots[i].consumeClick()){
                 if(i==5 && local()!=null && local().visionStart()>=0){SantoryuSkills.request(6,0);continue;}
                 if(style==null || !style.mode().allowsSkill(i+1) || !style.phase().equals("ACTIVE") || DefenseClient.localGuarding())continue;
-                if(sightActive() && i!=3)continue;
+                if(MasteryScreen.locked(i+1) || sightActive() && i!=3)continue;
                 if(i==3){
                     if (style.mode() != StyleMode.SIMPLE || simpleLeapReady(local(), MC.level.getGameTime())) aiming=true;
                 }
@@ -201,6 +201,11 @@ public final class SkillHud {
     }
 
     private static void updateMeters(StyleState style, SantoryuSkills.Status status, double now) {
+        if (StyleAccess.admin(MC.player)) {
+            energyFill = awakeningFill = 1;
+            meterTick = now;
+            return;
+        }
         float energy = status.energy() / (float)SantoryuSkills.MAX_ENERGY;
         float awakening = awakeningFill(style, status, now);
         float easing = (float)-Math.expm1(-Math.max(0, now - meterTick) / 2.5);

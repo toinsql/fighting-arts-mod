@@ -20,6 +20,7 @@ public final class StyleClient {
  private static double entryImpactTick = Long.MIN_VALUE;
  public static void install(IEventBus bus){
   installAnimationIntent();
+  MasteryScreen.install(bus);
   CombatFeedbackClient.install();
   CombatDashClient.install(bus);
   bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(

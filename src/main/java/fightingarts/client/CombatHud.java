@@ -40,7 +40,7 @@ final class CombatHud {
         }
     }
 
-    private enum Skin {
+    enum Skin {
         SANTORYU(0xffe4ffdc, 0xff6be59a, 0xffc79bf2, 0xff08130f),
         ENXADA(0xfff6d59a, 0xffe0a864, 0xffe0484a, 0xff140a08),
         MATERIA(0xffffffff, 0xffdfe5f2, 0xffbcd2ff, 0xff0d0d14),
@@ -172,6 +172,16 @@ final class CombatHud {
     }
 
     private static void slot(GuiGraphics g, Skin skin, Skill skill, int index, int x, int y, int size, double now, boolean awakened) {
+        var state = StyleClient.local();
+        int technique = state != null && state.style() == fightingarts.StyleId.MATERIA
+                ? fightingarts.MatterSkillSpec.skillForSlot(skill.key, state.mode(), MatterClient.isMatter(state, MatterClient.local()))
+                : skill.key;
+        if (MasteryScreen.locked(technique)) {
+            skill.art.draw(g, x, y, size);
+            g.fill(x, y, x+size, y+size, 0xb5101017);
+            plate(g, "M" + technique, x + size / 2f, y + size / 2f - 4, skin.glare, skin.dark);
+            return;
+        }
         boolean cooling = skill.left > 0;
         var memory = MEMORY[index];
         if (memory == null) {
@@ -247,7 +257,7 @@ final class CombatHud {
         int wide = barWidth(g, rowWidth), right = x + 4;
         if (skills) {
             energyBar(g, skin, shared, now, right - wide, y + 7, wide, energy);
-            boolean full = !awakened && shared.awakening() >= 100;
+            boolean full = !awakened && shared.awakening() >= 100 && MasteryScreen.canAwaken(style.style());
             if (!full) fullSince = -1;
             else if (fullSince < 0) fullSince = now;
             int thin = wide - 9;
@@ -264,7 +274,7 @@ final class CombatHud {
                 pip(g, x - 8 - i * 8, y + 14, wait <= 0, wait <= 0 ? skin.light : 0xff6b6b78);
             }
         }
-        boolean call = skills && !awakened && shared.awakening() >= 100;
+        boolean call = skills && !awakened && shared.awakening() >= 100 && MasteryScreen.canAwaken(style.style());
         g.blit(COMMON, x, y, 0, 0, 30, 30, 512, 512);
         if (call) flash(g, x, y, 30, 0, skin.accent, (float) (.22 + .20 * Math.sin(now * .28)));
         if (MatterClient.hotbarEye(style)) MatterClient.eye(g, x + 15, y + 15, style, now);

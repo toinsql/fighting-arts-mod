@@ -8,5 +8,5 @@
     "highwood": ["HighwoodBowCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
-  "extended": ["AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
+  "extended": ["MasteryCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
 }

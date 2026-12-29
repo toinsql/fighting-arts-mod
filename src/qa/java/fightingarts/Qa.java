@@ -59,6 +59,19 @@ final class Qa {
 
     private Qa() {}
 
+    // Combat fixtures exercise complete kits in disposable worlds.
+    @SubscribeEvent
+    static void prepareKits(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!ON || "MasteryCheck".equals(QaFixture.NAME) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        var root = player.getPersistentData();
+        var saved = root.getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        var ranks = new net.minecraft.nbt.CompoundTag();
+        for (var style : StyleId.values()) ranks.putInt(style.id(), Mastery.max(style));
+        saved.put("fightingarts_mastery", ranks);
+        root.put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, saved);
+        Mastery.sync(player);
+    }
+
     private record Step(String name, Runnable start, BooleanSupplier done, int seconds) {}
     private record Shot(String name, double tick) {}
 

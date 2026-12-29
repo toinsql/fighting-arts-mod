@@ -163,7 +163,7 @@ public final class HighwoodClient {
         var slots=MC.options.keyHotbarSlots;
         for(int i=0;i<9;i++) while(slots[i].consumeClick()) {
             int key=i+1;
-            if(!StyleClient.local().mode().allowsSkill(key) || menu!=0) continue;
+            if(!StyleClient.local().mode().allowsSkill(key) || menu!=0 || MasteryScreen.locked(key)) continue;
             if(key==2) open(2);
             else if(key==4) hold=1;
             else input(key);

@@ -205,6 +205,7 @@ public final class EnxadaSkills {
         if (!available(player, style) || !allows(style.mode(), input) || current != null
                 || StyleDefense.guarding(player) || StyleDefense.disarmed(player)
                 || StyleService.isAttackLocked(style.phase(), style.combo(), now - style.comboStart())) return;
+        if (!Mastery.check(player, StyleId.ENXADA, input)) return;
         if (now < c.ready[input - 1]) return;
         if (input == 8) {
             summonCrow(player, c, now);

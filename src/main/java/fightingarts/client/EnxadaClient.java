@@ -30,7 +30,7 @@ public final class EnxadaClient {
     private static final ResourceLocation CREST = texture("crest");
     private static final ResourceLocation AWAKENED_CREST = texture("crest_awakened");
     private static final ResourceLocation SOUL = texture("soul");
-    private static final ResourceLocation[] ICONS = {
+    static final ResourceLocation[] ICONS = {
             texture("charge"), texture("slash_icon"), texture("chop"), texture("slide"), texture("vines"),
             texture("burial"), texture("ambush"), texture("souls")
     };
@@ -111,7 +111,7 @@ public final class EnxadaClient {
         for (int i = 0; i < MC.options.keyHotbarSlots.length; i++) {
             while (MC.options.keyHotbarSlots[i].consumeClick()) {
                 int id = i + 1;
-                if (!EnxadaSkills.allows(state.mode(), id) || !state.phase().equals("ACTIVE")
+                if (MasteryScreen.locked(id) || !EnxadaSkills.allows(state.mode(), id) || !state.phase().equals("ACTIVE")
                         || DefenseClient.localGuarding() || EnxadaEffects.restrained()) continue;
                 if (id == 1 || id == 4 || id == 6 || id == 7) {
                     if (held[i]) continue;

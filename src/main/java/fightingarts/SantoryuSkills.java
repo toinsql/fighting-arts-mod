@@ -190,7 +190,9 @@ public final class SantoryuSkills {
     }
     static boolean visionActive(ServerPlayer p){return combat(p).visionStart>=0;}
     public static boolean busy(ServerPlayer p){return combat(p).skill!=0 || stunned(p);}
-    static int energy(ServerPlayer player) { return combat(player).energy; }
+    static int energy(ServerPlayer player) { return StyleAccess.admin(player) ? MAX_ENERGY : combat(player).energy; }
+
+    static void refreshMeters(ServerPlayer player) { sync(player, combat(player)); }
 
     static void debugReset(ServerPlayer player) {
         Combat state = combat(player);
@@ -209,6 +211,7 @@ public final class SantoryuSkills {
 
     static boolean spendEnergy(ServerPlayer player, int amount) {
         Combat state = combat(player);
+        if (StyleAccess.admin(player)) return true;
         if (state.energy < amount) return false;
         if (amount > 0) {
             state.energy -= amount;
@@ -234,6 +237,7 @@ public final class SantoryuSkills {
         if (mode == StyleMode.SIMPLE) {
             if (!spendSimpleCharge(player, state, player.level().getGameTime())) return false;
         } else {
+            if (StyleAccess.admin(player)) return true;
             if (state.energy < StyleDefense.ENERGY_COST) return false;
             state.energy -= StyleDefense.ENERGY_COST;
         }
@@ -273,8 +277,10 @@ public final class SantoryuSkills {
     }
     public static boolean consumeAwakening(ServerPlayer player) {
         Combat state = combat(player);
-        if (state.awakeningHits < AWAKENING_REQUIRED_HITS) return false;
-        state.awakeningHits = 0;
+        if (!StyleAccess.admin(player)) {
+            if (state.awakeningHits < AWAKENING_REQUIRED_HITS) return false;
+            state.awakeningHits = 0;
+        }
         state.swing = -1;
         sync(player, state);
         return true;
@@ -310,7 +316,7 @@ public final class SantoryuSkills {
     }
 
     private static Status status(ServerPlayer player, Combat state) {
-        return new Status(player.getUUID(), state.energy, awakeningPercent(state), state.skill, state.start,
+        return new Status(player.getUUID(), energy(player), StyleAccess.admin(player) ? 100 : awakeningPercent(state), state.skill, state.start,
                 state.ready[0], state.ready[1], state.ready[2], state.ready[3], state.ready[4], state.ready[5], state.ready[6], state.visionStart,state.visionEnd,state.visionExitTicks,leapFlight(state),state.preparationTicks,
                 state.guardReady[0], state.guardReady[1], state.guardReady[2], state.guardReady[3], state.guardReady[4]);
     }
@@ -334,12 +340,13 @@ public final class SantoryuSkills {
         if(!StyleService.canAct(p, StyleId.SANTORYU) || !style.mode().allowsSkill(id) || StyleDefense.disarmed(p)
                 || StyleDefense.guarding(p) || (c.skill!=0 && c.skill!=4)
                 || StyleService.isAttackLocked(style.phase(),style.combo(),now-style.comboStart()))return;
+        if (!Mastery.check(p, StyleId.SANTORYU, id)) return;
         if (now < c.ready[id-1]) {
             p.displayClientMessage(Component.literal("Habilidade em recarga (" + ((c.ready[id-1]-now+19)/20) + " s)."),true);
             return;
         }
         boolean simple = style.mode() == StyleMode.SIMPLE;
-        if (!simple && c.energy < COST[id-1]) {
+        if (!simple && energy(p) < COST[id-1]) {
             p.displayClientMessage(Component.literal("Energia insuficiente ("+c.energy+"/"+COST[id-1]+")."),true);
             return;
         }
@@ -353,7 +360,7 @@ public final class SantoryuSkills {
         boolean quickDash = id == 1 && c.leapStart >= 0 && c.leapLanded < 0
                 && now - c.leapStart >= 10;
         boolean leapDragon=id==7 && c.skill==4 && leapFlight(c);
-        if (!simple) c.energy-=COST[id-1];
+        if (!simple && !StyleAccess.admin(p)) c.energy-=COST[id-1];
         if(id!=5 && id!=6)c.ready[id-1]=now+COOLDOWN[id-1]-(leapDragon?300:0);
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(NAMES[id-1]),true);
         c.preparationTicks = id == 7 && !leapDragon ? 40 : id == 1 && !quickDash ? DASH_PREPARATION_TICKS : 0;
@@ -606,9 +613,9 @@ public final class SantoryuSkills {
             if(c.skill==5)tickRush(p,c,now,age);
             if(c.visionStart>=0){
                 long elapsed=now-c.visionStart;
-                boolean drain = elapsed > 0 && elapsed % 2 == 0;
+                boolean drain = !StyleAccess.admin(p) && elapsed > 0 && elapsed % 2 == 0;
                 if(drain)c.energy=Math.max(0,c.energy-1);
-                if(stunned(p) || c.energy==0)endVision(p,c,now);
+                if(stunned(p) || energy(p)==0)endVision(p,c,now);
                 else {
                     if(drain)sync(p,c);
                     if(elapsed%5==0)scanTargets(p,c);
@@ -1036,10 +1043,10 @@ public final class SantoryuSkills {
     }
 
     private static void tickRush(ServerPlayer p,Combat c,long now,int age){
-        if(age>=200 || stunned(p) || StyleDefense.disarmed(p) || age>0 && age%2==0 && c.energy==0){
+        if(age>=200 || stunned(p) || StyleDefense.disarmed(p) || age>0 && age%2==0 && energy(p)==0){
             endRush(p,c,now);return;
         }
-        if(age>0 && age%2==0){c.energy--;sync(p,c);}
+        if(!StyleAccess.admin(p) && age>0 && age%2==0){c.energy--;sync(p,c);}
         Vec3 look=Vec3.directionFromRotation(0,p.getYRot());
         Vec3 previous=c.anchor;
         c.anchor=p.position();

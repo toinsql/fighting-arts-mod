@@ -62,6 +62,16 @@ final class HighwoodSkills {
         return StyleService.canActIgnoringDash(p,StyleId.HIGHWOOD) && !StyleDefense.guarding(p)
                 && !StyleDefense.disarmed(p) && !CombatConsumables.using(p) && !SantoryuSkills.stunned(p);
     }
+    static void beginAwakening(ServerPlayer p) {
+        cancel(p);
+        if (p.isCreative()) return;
+        // A modifier selected in common mode must also be learned in awakened mode.
+        int unlocked=Mastery.awakened(p,StyleId.HIGHWOOD);
+        var s=state(p);
+        if (unlocked<1) s.fan=false;
+        if (unlocked<2) s.order=0;
+        if (unlocked<3) s.bounce=false;
+    }
     static void cancel(ServerPlayer p) {
         var s=players.get(p);
         if(s==null || busy(p)) return;
@@ -109,10 +119,11 @@ final class HighwoodSkills {
             s.length=key-LENGTH;
             p.getPersistentData().putInt("fa_highwood_rope",s.length);
         } else if(key>=ELEMENT && key<=CLEAR && mode.hasSkills()) {
+            if (key!=CLEAR && !Mastery.check(p, StyleId.HIGHWOOD, 2)) return;
             if(key==CLEAR) s.order=0;
             else if(s.ready[key-ELEMENT+8]<=now) s.order=toggle(s.order,key-ELEMENT+1);
         } else {
-            if(!mode.allowsSkill(key) || s.ready[key]>now || CombatDash.moving(p)) return;
+            if(!mode.allowsSkill(key) || !Mastery.check(p, StyleId.HIGHWOOD, key) || s.ready[key]>now || CombatDash.moving(p)) return;
             switch(key) {
                 case 1 -> s.fan=!s.fan;
                 case 3 -> s.bounce=!s.bounce;
