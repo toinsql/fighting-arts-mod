@@ -58,9 +58,9 @@ final class Form10 extends AtlasSkills {
             fasting=0;
             float gain=Math.min(8,savedHeal);
             if(gain>0) for(var ally:p.level().players()) {
-                if((ally==p || p.isAlliedTo(ally)) && ally.distanceTo(p)<5) {
+                if((ally==p || p.isAlliedTo(ally)) && ally.distanceTo(p)<5 && ally.getAbsorptionAmount()<gain) {
                     buff(ally,MobEffects.ABSORPTION,100,(int)Math.ceil(gain/4)-1);
-                    ally.setAbsorptionAmount(Math.min(ally.getAbsorptionAmount(),gain));
+                    ally.setAbsorptionAmount(gain);
                 }
             }
             zone(p,chest(p),5,18);

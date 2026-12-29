@@ -186,6 +186,16 @@ final class AtlasCheck {
             if(card.number()==21 || card.number()==15) AtlasSkills.input(p,1);
         });
         then(5,"confirmar 7",p->{
+            var kit=AtlasSkills.of(p);
+            if(kit instanceof Form9 bamboo) require(bamboo.launchTick>=0,"anéis não lançados");
+            if(kit instanceof Form15 sai) require(sai.gate==1,"guarda incorreta");
+            if(kit instanceof Form21 general) require(general.orders.equals(List.of(1)),"ordem perdida");
+            if(kit instanceof Form22 gate) require(gate.turned,"portão não girou");
+            if(kit instanceof Form24 sea) require(sea.breach>0,"mergulho perdido");
+            if(kit instanceof Form34 smith) require(smith.part==1,"máquina incorreta");
+            if(kit instanceof Form38 twin) require(twin.spin==-1,"sentido do giro");
+            if(kit instanceof Form40 ring) require(ring.aligned,"soltura na janela dourada");
+            if(kit instanceof Form45 base) require(Integer.bitCount(base.orders)==1 && base.taps==1,"disparo de torre");
             long before=AtlasSkills.peek(p).start();
             int energy=SantoryuSkills.energy(p);
             AtlasSkills.input(p,7);
