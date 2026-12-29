@@ -187,7 +187,18 @@ final class CombatHud {
             mirrored(g, skin.sheet, left + width + 6, y, 0, 44, 48, 20);
         }
         switch (style.style()) {
-            case SONDA, QUILHA, FAROL, SEDA, NEVE, ATLAS, VIELA -> {
+            case ATLAS -> {
+                var book = fightingarts.Atlas.school(style);
+                var k = AtlasClient.state(MC.player);
+                if (k != null) {
+                    String code = "fightingarts.atlas" + book.number();
+                    String label = k.action()>=1 && k.action()<=7
+                            ? Component.translatable(code+".skill."+k.action()).getString()
+                            : book.name()+"  ·  "+Component.translatable(code+".meter").getString()+" "+k.ready()[0];
+                    text(g,label,g.guiWidth()/2f,top-15,awakened?skin.accent:skin.glare,skin.dark);
+                }
+            }
+            case SONDA, QUILHA, FAROL, SEDA, NEVE, VIELA -> {
                 for (var move : row) if (move.active()) {
                     var title = Component.translatable("fightingarts." + style.style().id() + ".skill." + move.key());
                     text(g, title.getString(), g.guiWidth() / 2f, top - 15, awakened ? skin.accent : skin.glare, skin.dark);

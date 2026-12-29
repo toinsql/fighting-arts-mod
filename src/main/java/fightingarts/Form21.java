@@ -56,4 +56,5 @@ final class Form21 extends AtlasSkills {
         }
         for(var e:cut(p,a,b,note.width(),d)) if(action==3) shove(e,side(p).scale(pos(e).subtract(a).dot(side(p))>0?.82:-.82));
     }
+    @Override int gauge() { return lastOrder; }
 }

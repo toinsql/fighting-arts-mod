@@ -34,6 +34,7 @@ final class Form19 extends AtlasSkills {
         darts.removeIf(v->v.distanceTo(chest(p))>19);
         if(now%8==0) for(var v:darts) sign(p,51,9,v,forward(p));
     }
+    @Override void special(ServerPlayer p) { if(!darts.isEmpty()) { darts.add(darts.removeFirst()); zone(p,darts.getLast(),1.3,12); } }
     @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(1.02).add(0,darts.stream().anyMatch(v->v.distanceTo(chest(p))<4)?1.05:.52,0)); }
     @Override void command(ServerPlayer p,int t) { if(taps++<3) { pin(point(p,11)); trace(p,chest(p),darts.getLast()); } }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
@@ -53,8 +54,9 @@ final class Form19 extends AtlasSkills {
             return;
         }
         if((action==2 || action==6) && !darts.isEmpty()) a=darts.removeLast();
-        if(action==10 && held) b=point(p,13);
+        if(action==10 && charge>=5) b=point(p,13);
         for(var e:cut(p,a,b,note.width(),d)) if(action==1 && !p.level().noCollision(e,e.getBoundingBox().move(forward(p)))) stun(p,e,10,false);
-        if(action!=10 || held) pin(b.lerp(a,.015));
+        if(action!=10 || charge>=5) pin(b.lerp(a,.015));
     }
+    @Override int gauge() { return darts.size(); }
 }

@@ -67,4 +67,5 @@ final class Form27 extends AtlasSkills {
             if(action==2) toll=e;
         }
     }
+    @Override int gauge() { return echoes.size(); }
 }

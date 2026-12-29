@@ -31,7 +31,7 @@ final class Form45 extends AtlasSkills {
     final List<Vec3> pins=new ArrayList<>();
     Vec3 stand;
     int tower;
-    long expires,armed;
+    long expires;
     boolean trap;
     String item(ServerPlayer p) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(StyleWeapons.of(p).getItem(0).getItem()).getPath(); }
     boolean spend(ServerPlayer p,int count) {
@@ -90,13 +90,10 @@ final class Form45 extends AtlasSkills {
         bolt(p,mount(p,tower%3),point(p,18),power(p)*1.65);
         taps++; tower++;
     }
-    @Override void beginMove(ServerPlayer p,long now) {
-        super.beginMove(p,now); if(action==10) armed=now;
-    }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         switch(action) {
             case 10 -> {
-                meter=held?Math.min(3,meter+1):1;
+                meter=Math.min(3,1+charge/(item(p).equals("heavy_crossbow")?9:6));
                 bolt(p,stand!=null && p.isShiftKeyDown()?stand:a,b,d*(1+.16*meter));
             }
             case 1 -> {
@@ -114,4 +111,5 @@ final class Form45 extends AtlasSkills {
             }
         }
     }
+    @Override int gauge() { return meter; }
 }

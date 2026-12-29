@@ -75,7 +75,13 @@ final class Form40 extends AtlasSkills {
         if(action==1 && disc!=null) { b=a; a=disc; radius=2; }
         if(action==2) satellite=first(p,9);
         if(action==3 && disc!=null) { a=disc; b=clip(p,a,a.add(side(p).scale(10))).getLocation(); }
+        if(action==10) {
+            radius=Math.clamp(2+charge*.29,2,8);
+            b=point(p,radius);
+            if(visible(p,disc,10)) a=disc;
+        }
         orbitUntil=p.level().getGameTime()+60;
         cut(p,a,b,note.width(),d);
     }
+    @Override int gauge() { return plane+1; }
 }

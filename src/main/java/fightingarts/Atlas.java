@@ -55,12 +55,17 @@ public final class Atlas {
         add(40, "simplyswords:diamond_chakram", "Anel de Saturno", "O Pequeno Sistema Solar", new Move(20,120), new Move(25,180), new Move(30,220), new Move(15,100), new Move(45,360), new Move(50,440), new Move(145,1900));
         add(45, "minecraft:crossbow", "Oficina do Cais", "A Última Guarnição", new Move(20,120), new Move(25,180), new Move(30,240), new Move(15,100), new Move(40,360), new Move(45,420), new Move(130,1760));
     }
+    private static final Map<net.minecraft.world.item.Item,java.util.Optional<School>> CACHE=new java.util.concurrent.ConcurrentHashMap<>();
     public static School find(ItemStack stack) {
+        if(stack.isEmpty()) return null;
+        return CACHE.computeIfAbsent(stack.getItem(),item->java.util.Optional.ofNullable(resolve(stack))).orElse(null);
+    }
+    private static School resolve(ItemStack stack) {
         if (stack.isEmpty()) return null;
         String id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         if (id.matches("arsenal:(heavy|dual|scatter)_crossbow")) return BOOK.get(45);
         for (var s:BOOK.values()) {
-            if (id.equals(s.item) || s.item.contains(":diamond_") && id.matches(s.item.replace(":diamond_",":[a-z0-9]+_"))) return s;
+            if (id.equals(s.item) || s.item.contains(":diamond_") && id.matches(s.item.replace(":diamond_",":[a-z0-9_]+_"))) return s;
         }
         return null;
     }

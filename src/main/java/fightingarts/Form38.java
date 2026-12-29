@@ -30,6 +30,7 @@ final class Form38 extends AtlasSkills {
     Form38(School s) { super(s); }
     int spin=1;
     Vec3 wind;
+    @Override void special(ServerPlayer p) { spin=-spin; }
     @Override void jump(ServerPlayer p) { buff(p,MobEffects.SLOW_FALLING,48,0); propel(p,forward(p).scale(.88).add(0,.64,0)); }
     @Override void command(ServerPlayer p,int t) { spin=-spin; }
     @Override void passive(ServerPlayer p,long now) {
@@ -52,7 +53,7 @@ final class Form38 extends AtlasSkills {
         }
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
-        if(action==10) { meter=Math.min(3,meter+1); if(p.isShiftKeyDown()) spin=-1; else spin=1; }
+        if(action==10) { meter=Math.min(3,meter+1+charge/8); if(p.isShiftKeyDown()) spin=-1; else spin=1; }
         if(action==5) { wind=forward(p); place(p,b,100); return; }
         if(action==6) { p.clearFire(); for(var e:burst(p,a,4+meter,d)) gather(e,a); meter=0; return; }
         if(action==7) {
@@ -67,4 +68,5 @@ final class Form38 extends AtlasSkills {
         }
         if(action==3) meter=0;
     }
+    @Override int gauge() { return meter; }
 }

@@ -22,6 +22,10 @@ abstract class MinecraftAttackMixin {
             callback.setReturnValue(false);
             return;
         }
+        if (fightingarts.client.AtlasClient.waitForRelease()) {
+            callback.setReturnValue(false);
+            return;
+        }
         if (fightingarts.client.KungFuClient.equipped() || fightingarts.client.SondaClient.equipped() || fightingarts.client.QuilhaClient.equipped() || fightingarts.client.FarolClient.equipped() || fightingarts.client.SedaClient.equipped() || fightingarts.client.NeveClient.equipped() || fightingarts.client.AtlasClient.equipped() || fightingarts.client.VielaClient.equipped() || fightingarts.client.EsgrimaClient.equipped()) {
             StyleNetwork.requestAttack(false);
             callback.setReturnValue(false);

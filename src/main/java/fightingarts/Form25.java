@@ -52,4 +52,5 @@ final class Form25 extends AtlasSkills {
             if(action==2) shove(e,side(p).scale(.65));
         }
     }
+    @Override int gauge() { return length; }
 }

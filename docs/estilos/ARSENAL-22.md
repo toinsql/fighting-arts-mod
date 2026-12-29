@@ -1,6 +1,6 @@
 # Fighting Arts • As 22 escolas do Floodborn
 
-Proposta de design • Numeração original preservada • 22 escolas e quatro variantes de besta. Nenhuma destas fichas está implementada nesta entrega.
+Catálogo de design das 22 escolas e quatro configurações de besta. Para os controles e as diferenças da versão jogável, consulte ATLAS-JOGAVEL.md.
 
 ## Regras de leitura
 

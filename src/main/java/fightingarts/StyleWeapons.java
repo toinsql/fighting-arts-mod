@@ -121,7 +121,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : sonda() || quilha() || hasHoe() || kungFu() ? 1 : farol() || archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : atlas() || sonda() || quilha() || hasHoe() || kungFu() ? 1 : farol() || archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

@@ -40,7 +40,33 @@ abstract class AtlasSkills extends SchoolCombat {
         fx(p,Effect.SIGN,duration,shape,a,b);
     }
     @Override SchoolScore score() { return kit.score(); }
-    @Override SoundEvent accent() { return SoundEvents.TRIDENT_RETURN; }
+    @Override SoundEvent accent() {
+        return switch(kit.number()) {
+            case 9 -> SoundEvents.WOOD_HIT;
+            case 10 -> SoundEvents.BELL_BLOCK;
+            case 12 -> SoundEvents.CHAIN_HIT;
+            case 13 -> SoundEvents.PLAYER_ATTACK_SWEEP;
+            case 14 -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case 15 -> SoundEvents.SHIELD_BLOCK;
+            case 17 -> SoundEvents.TRIDENT_HIT;
+            case 19 -> SoundEvents.ARROW_SHOOT;
+            case 21 -> SoundEvents.CHAIN_PLACE;
+            case 22 -> SoundEvents.TRIDENT_HIT_GROUND;
+            case 24 -> SoundEvents.TRIDENT_RIPTIDE_1.value();
+            case 25 -> SoundEvents.WOOD_HIT;
+            case 27 -> SoundEvents.SOUL_ESCAPE.value();
+            case 29 -> SoundEvents.WARDEN_HEARTBEAT;
+            case 31 -> SoundEvents.BELL_RESONATE;
+            case 34 -> SoundEvents.GRINDSTONE_USE;
+            case 35 -> SoundEvents.MACE_SMASH_GROUND;
+            case 37 -> SoundEvents.MACE_SMASH_AIR;
+            case 38 -> SoundEvents.BREEZE_SHOOT;
+            case 39 -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+            case 40 -> SoundEvents.AMETHYST_BLOCK_HIT;
+            case 45 -> SoundEvents.CROSSBOW_LOADING_START.value();
+            default -> SoundEvents.TRIDENT_RETURN;
+        };
+    }
 
     // TECHNIQUES
     static AtlasSkills create(School s) {
@@ -76,10 +102,16 @@ abstract class AtlasSkills extends SchoolCombat {
     int meter, taps;
     long expiry, lastTap, nextSpecial;
     boolean held;
-    LivingEntity mark;
+    int charge;
+    long pressedAt,releasedAt;
+    private final Map<UUID,Double> spent=new HashMap<>();
+
     void control(ServerPlayer p,int key,int age) {
-        if(key==9) { held=false; return; }
-        if(key==8) held=true;
+        if(key==9) {
+            if(held) { releasedAt=p.level().getGameTime(); charge=(int)Math.clamp(releasedAt-pressedAt,0,80); }
+            held=false; return;
+        }
+        if(key==8 && !held) { held=true; pressedAt=p.level().getGameTime(); }
         if(action==7 && age>=3 && age<kit.impact() && age-lastTap>=5) {
             lastTap=age;
             command(p,age);
@@ -91,7 +123,7 @@ abstract class AtlasSkills extends SchoolCombat {
     @Override void stage(ServerPlayer p,int ticks) {
         origin=chest(p);
         center=point(p,Math.min(5,score().beats(7,0,true).getFirst().reach()));
-        mark=first(p,12);
+
         taps=0;
         lastTap=-5;
         sign(p,70,ticks,center,locked);
@@ -162,8 +194,17 @@ abstract class AtlasSkills extends SchoolCombat {
         sync(p);
     }
 
+    @Override boolean plantFeet() {
+        return switch(kit.number()) {
+            case 10,17,21,31,35,45 -> true;
+            default -> false;
+        };
+    }
+    abstract int gauge();
+    private int displayed;
     private Status snapshot(ServerPlayer p) {
         long[] ready = new long[8];
+        ready[0]=displayed=gauge();
         for (int i = 1; i <= 7; i++) ready[i] = ready(p, i);
         return new Status(p.getUUID(), action, combo, start, ready);
     }
@@ -211,8 +252,8 @@ abstract class AtlasSkills extends SchoolCombat {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.ATLAS) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
-        if(key==10 && k.action==0 && now>=k.nextSpecial) { k.nextSpecial=now+6; k.special(p); return; }
-        if(k.action==7 && key>=1 && key<=3) { k.order(p,key); return; }
+        if(key==10 && (k.action==0 || k.action==7) && now>=k.nextSpecial) { k.nextSpecial=now+6; k.special(p); return; }
+        if(k.action==7 && key>=1 && key<=3) { if(now>=k.nextSpecial) { k.nextSpecial=now+5; k.order(p,key); } return; }
         if(key==8 || key==9 || key==7 && k.action==7) { k.control(p,key,(int)(now-k.start)); return; }
         if(!enabled(s.mode(),key)) return;
         if (k.action != 0 && k.action != DIVE_LAND && !k.open(p)) {
@@ -230,7 +271,7 @@ abstract class AtlasSkills extends SchoolCombat {
         if (key == LEAP) {
             if (p.isFallFlying()) p.stopFallFlying();
             k.launch(p);
-            sound(p,p.position(),SoundEvents.FIREWORK_ROCKET_BLAST,.75f,1.1f);
+            sound(p,p.position(),k.accent(),.65f,1.25f);
         }
         sync(p);
         k.advance(p, now);
@@ -238,6 +279,8 @@ abstract class AtlasSkills extends SchoolCombat {
 
     private void begin(ServerPlayer p, StyleState s, int key, long now) {
         resetGuard();
+        spent.clear();
+        if(key!=BASIC || now-releasedAt>3) charge=0;
         action = key;
         start = now;
         last = -1;
@@ -271,6 +314,8 @@ abstract class AtlasSkills extends SchoolCombat {
     static void tick(ServerPlayer p, long now) {
         var k = of(p);
         if (k.action != 0 && (CombatRestrictions.blocksCombatActions(p) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p))) k.end(p);
+        if(k.held && now-k.pressedAt==6 && k.kit.number()==9) sound(p,chest(p),SoundEvents.TRIDENT_RETURN,.8f,1);
+        if(k.held && now-k.pressedAt==13 && k.kit.number()==9) sound(p,chest(p),SoundEvents.TRIDENT_RETURN,.8f,1.75f);
         k.advance(p, now);
         if (k.queued != 0) {
             int key = k.queued;
@@ -281,7 +326,8 @@ abstract class AtlasSkills extends SchoolCombat {
             }
         }
         k.chains.entrySet().removeIf(c -> c.getValue().until < now || !valid(p, c.getKey()));
-        k.passive(p, now);
+        if(!CombatRestrictions.blocksCombatActions(p) && !StyleDefense.disarmed(p)) k.passive(p, now);
+        if(k.displayed!=k.gauge()) sync(p);
     }
 
     static double power(ServerPlayer p) { double base=SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); return of(p).kit.number()==45?Math.max(base,6):base; }
@@ -329,8 +375,13 @@ abstract class AtlasSkills extends SchoolCombat {
         boolean skill = !id.equals("basic");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
         if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
+        if(action==7) {
+            double cap=e instanceof ServerPlayer ? .45*e.getMaxHealth() : 9*power(p);
+            damage=Math.min(damage,cap-spent.getOrDefault(e.getUUID(),0.0));
+            if(damage<=.001) return false;
+        }
         ItemStack weapon = StyleWeapons.of(p).getItem(0);
-        var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(weapon)), "atlas_" + id);
+        var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(weapon)), "atlas" + kit.number() + "_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
         e.invulnerableTime = 0;
         if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, skill, List.of(weapon))) {
@@ -339,6 +390,7 @@ abstract class AtlasSkills extends SchoolCombat {
         }
         // Um grupo de inimigos nao paga a skill inteira de volta.
         if (skill && ++repaid > REPAID_BLOWS) SantoryuSkills.spendEnergy(p, Math.max(0, SantoryuSkills.energy(p) - energy));
+        if(action==7) spent.merge(e.getUUID(),damage,Double::sum);
         landed = true;
         if (chain != null) {
             if (skill) chain.moves.add(id);

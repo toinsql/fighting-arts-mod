@@ -278,7 +278,8 @@ public final class MatterClient {
 
     static void globalKeys() {
         while (FORM.consumeClick()) {
-            if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
+            if (AtlasClient.equipped()) fightingarts.Atlas.input(10);
+            else if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
             else if (KungFuClient.equipped()) fightingarts.KungFu.input(fightingarts.KungFu.SWITCH);
         }
     }

@@ -67,4 +67,5 @@ final class Form12 extends AtlasSkills {
             if(action==10 && e.getLookAngle().dot(forward(p))>.4) { hit(p,e,d*.54,"basic"); slow(e,13,1); }
         }
     }
+    @Override int gauge() { return Integer.bitCount(taps); }
 }

@@ -30,6 +30,7 @@ final class Form24 extends AtlasSkills {
     Form24(School s) { super(s); }
     Vec3 pool,whale;
     int breach;
+    @Override void special(ServerPlayer p) { if(pool!=null && anchor!=null) { Vec3 old=pool; pool=anchor; anchor=old; } }
     @Override void jump(ServerPlayer p) {
         Vec3 target=visible(p,pool,12)?pool:point(p,5);
         propel(p,target.subtract(chest(p)).normalize().scale(pool==null?.8:1.6).add(0,.29,0));
@@ -67,4 +68,5 @@ final class Form24 extends AtlasSkills {
             if(action==3) shove(e,forward(p).scale(.9).add(0,.35,0));
         }
     }
+    @Override int gauge() { return meter; }
 }

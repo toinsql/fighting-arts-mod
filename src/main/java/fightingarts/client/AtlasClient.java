@@ -103,18 +103,32 @@ public final class AtlasClient {
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
-            if(n==8) { input(10); continue; }
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
             input(n);
         }
     }
 
-    private static boolean down;
+    private static boolean down, charging;
+    public static boolean waitForRelease() {
+        if (!equipped() || MC.screen!=null || !MC.options.keyAttack.isDown()) return false;
+        var k=state(MC.player);
+        if(k==null || k.action()!=0 && k.action()!=BASIC) return false;
+        charging=switch(school(StyleClient.local()).number()) {
+            case 9,19,38,40,45 -> true;
+            default -> false;
+        };
+        return charging;
+    }
     static void tick() {
         world();
-        if (level == null || MC.player == null || !equipped() || MC.screen!=null) { down=false; return; }
+        if (level == null || MC.player == null || !equipped() || MC.screen!=null) { if(down && equipped() && level!=null) input(9); down=charging=false; return; }
         boolean held=MC.options.keyAttack.isDown();
         if(held!=down) { input(held?8:9); down=held; }
+        if(!held && charging) {
+            charging=false;
+            var k=state(MC.player);
+            if(k!=null && (k.action()==0 || k.action()==BASIC)) fightingarts.StyleNetwork.requestAttack(false);
+        }
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */

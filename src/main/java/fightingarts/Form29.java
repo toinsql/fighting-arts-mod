@@ -62,4 +62,5 @@ final class Form29 extends AtlasSkills {
         if(p.level().getGameTime()%20<6) { d*=1.22; meter=Math.min(3,meter+1); }
         for(var e:cut(p,a,b,note.width(),d)) if(action==1 && meter>0) gather(e,a);
     }
+    @Override int gauge() { return meter; }
 }

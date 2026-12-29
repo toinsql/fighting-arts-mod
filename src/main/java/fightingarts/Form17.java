@@ -30,6 +30,7 @@ final class Form17 extends AtlasSkills {
     Form17(School s) { super(s); }
     final List<Vec3> nodes=new ArrayList<>();
     final Map<LivingEntity,Boolean> poles=new WeakHashMap<>();
+    @Override void special(ServerPlayer p) { poles.replaceAll((e,v)->!v); zone(p,chest(p),3,10); }
     @Override void jump(ServerPlayer p) {
         Vec3 to=anchor!=null && visible(p,anchor,12)?anchor:point(p,4);
         propel(p,to.subtract(chest(p)).normalize().scale(anchor==null?.71:1.75).add(0,.36,0));
@@ -71,4 +72,5 @@ final class Form17 extends AtlasSkills {
             if(action==3 && poles.containsKey(e)) stun(p,e,9,false);
         }
     }
+    @Override int gauge() { return poles.size(); }
 }

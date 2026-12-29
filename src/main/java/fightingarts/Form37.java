@@ -29,6 +29,7 @@ import static fightingarts.Atlas.*;
 final class Form37 extends AtlasSkills {
     Form37(School s) { super(s); }
     double drop;
+    @Override void special(ServerPlayer p) { if(meter>0) { meter--; propel(p,p.getLookAngle().scale(.86)); } }
     @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(.55).add(0,1.15,0)); meter=Math.min(3,meter+1); }
     @Override void counter(ServerPlayer p,LivingEntity e) { meter=Math.min(3,meter+1); }
     @Override void command(ServerPlayer p,int t) {
@@ -56,4 +57,5 @@ final class Form37 extends AtlasSkills {
         if(action==1 || action==10) d*=1+Math.min(24,p.fallDistance)/32;
         for(var e:cut(p,a,b,note.width(),d)) if(action==1) shove(e,new Vec3(0,-.84,0));
     }
+    @Override int gauge() { return meter; }
 }

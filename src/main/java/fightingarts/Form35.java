@@ -31,6 +31,7 @@ final class Form35 extends AtlasSkills {
     final List<Vec3> sensors=new ArrayList<>();
     final List<Integer> arrivals=new ArrayList<>();
     long echo;
+    @Override void special(ServerPlayer p) { if(!sensors.isEmpty()) { sensors.add(sensors.removeFirst()); zone(p,sensors.getFirst(),1.3,12); } }
     @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(p.level().getGameTime()-echo<20?1.6:.93).add(0,.28,0)); }
     @Override void command(ServerPlayer p,int t) {
         if(arrivals.size()>=3) return;
@@ -72,4 +73,5 @@ final class Form35 extends AtlasSkills {
         } else cut(p,a,b,note.width(),d);
     }
     static final Vec3 UPWARD=new Vec3(0,1,0);
+    @Override int gauge() { return sensors.size(); }
 }

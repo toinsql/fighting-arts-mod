@@ -60,4 +60,5 @@ final class Form39 extends AtlasSkills {
         if(action==6 && visible(p,reflection,12)) a=reflection;
         for(var e:cut(p,a,b,note.width(),d)) if(action==3 && e.getDeltaMovement().horizontalDistance()>.05) stun(p,e,11,false);
     }
+    @Override int gauge() { return echoes.size(); }
 }

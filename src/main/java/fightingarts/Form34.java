@@ -59,4 +59,5 @@ final class Form34 extends AtlasSkills {
         if(meter==1) { d*=1.35; meter=0; }
         cut(p,a,b,note.width(),d);
     }
+    @Override int gauge() { return part+1; }
 }

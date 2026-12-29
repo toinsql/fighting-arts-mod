@@ -69,4 +69,5 @@ final class Form22 extends AtlasSkills {
             if(action==1 && zone==3 && awake) stun(p,e,9,false);
         }
     }
+    @Override int gauge() { return meter; }
 }

@@ -57,4 +57,5 @@ final class Form15 extends AtlasSkills {
         }
         if(action==1 || action==5) grip=0;
     }
+    @Override int gauge() { return taps; }
 }

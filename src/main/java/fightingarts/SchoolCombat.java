@@ -73,6 +73,8 @@ abstract class SchoolCombat {
     Vec3 locked;
     SchoolScore.Beat beat;
 
+    boolean plantFeet() { return true; }
+
     void technique(ServerPlayer p, int age, double power) {
         var notes = score().beats(action,combo,awake);
         if (age == 0 && action == 7) {
@@ -82,7 +84,7 @@ abstract class SchoolCombat {
             stage(p, notes.getFirst().tick());
             sound(p,p.position(),accent(),1,.55f);
         }
-        if (action == 7) still(p);
+        if (action == 7 && plantFeet()) still(p);
         prepare(p,age);
         for (var note : notes) if (age == note.tick()) {
             beat = note;

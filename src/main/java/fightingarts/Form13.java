@@ -59,4 +59,5 @@ final class Form13 extends AtlasSkills {
             if(action==5) shove(e,new Vec3(0,.75,0));
         }
     }
+    @Override int gauge() { return feathers.size(); }
 }

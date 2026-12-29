@@ -71,4 +71,5 @@ final class Form31 extends AtlasSkills {
         if(action==7) { burst(p,origin,5,d*.72); return; }
         for(var e:cut(p,a,b,note.width(),d)) if(action==3 && e.getHealth()<e.getMaxHealth()*.35) slow(e,40,2);
     }
+    @Override int gauge() { return hours.size(); }
 }

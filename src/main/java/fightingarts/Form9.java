@@ -62,6 +62,11 @@ final class Form9 extends AtlasSkills {
     }
     @Override void command(ServerPlayer p,int t) { super.command(p,t); locked=p.getLookAngle(); propel(p,locked.scale(1.45)); }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
+        if(action==10) {
+            if(charge>=6 && charge<13) { propel(p,forward(p).scale(.56)); d*=1.16; meter=1; }
+            if(charge>=13 && charge<20) { meter=2; b=point(p,6.8); d*=1.28; }
+            if(charge>=20) meter=0;
+        }
         switch(action) {
             case 2 -> { zone(p,a,1,8); return; }
             case 5 -> { place(p,b,120); return; }
@@ -75,4 +80,5 @@ final class Form9 extends AtlasSkills {
         }
         if(action==3) meter=0;
     }
+    @Override int gauge() { return meter; }
 }

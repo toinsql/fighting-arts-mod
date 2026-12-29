@@ -153,6 +153,15 @@ final class AtlasCheck {
         then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
         then(18,"básico isolado",p->{ if(card.number()==45) require(p.getInventory().getItem(8).getCount()==(sample==453?61:63),"munição"); require(target.getHealth()<500,"sem dano básico"); require(other.getHealth()==500,"colateral"); });
         for(int key:new int[]{1,2,3,4}) check(key);
+        then(28,"parede",p->{
+            fresh(p,3);
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,1)),Blocks.STONE.defaultBlockState());
+            StyleService.attack(p,false);
+        });
+        then(18,"bloqueio",p->{
+            require(target.getHealth()==500,"atravessou parede");
+            p.level().setBlockAndUpdate(BlockPos.containing(BASE.add(0,1,1)),Blocks.AIR.defaultBlockState());
+        });
         then(25, "prioridade", p -> {
             fresh(p,3);
             var inv = p.getInventory();
@@ -172,7 +181,12 @@ final class AtlasCheck {
         });
         then(Atlas.duration(StyleService.AWAKENING,StyleMode.AWAKENED)+6,"ativo",p -> active(p,StyleMode.AWAKENED));
         for(int key=1;key<=7;key++) check(key);
-        then(card.impact()+24,"encerrar",p->{
+        then(9,"ordem",p->{
+            AtlasSkills.input(p,9);
+            if(card.number()==21 || card.number()==15) AtlasSkills.input(p,1);
+        });
+        then(card.impact()-31,"desfecho",p->{ shot="impacto"; require(other.getHealth()==500,"colateral final"); });
+        then(24,"encerrar",p->{
             require(!AtlasSkills.busy(p),"técnica travada");
             StyleWeapons.of(p).setItem(0,ItemStack.EMPTY);
         });
@@ -183,11 +197,16 @@ final class AtlasCheck {
             fresh(p,2.1);
             press(p,key);
             require(AtlasSkills.peek(p).action()==key,"ação "+key);
-            if(key==7) MC.execute(()->MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            if(key>=4) MC.execute(()->MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         });
         then(key==7?24:10,"contato",p->{
             if(key==7) AtlasSkills.input(p,8);
-            if(key==7 || key==1 && StyleService.current(p).mode()==StyleMode.AWAKENED) shot="skill"+key;
+            if(StyleService.current(p).mode()==StyleMode.AWAKENED) shot="skill"+key;
+            if(key==1) {
+                int before=SantoryuSkills.energy(p);
+                AtlasSkills.input(p,1);
+                require(before==SantoryuSkills.energy(p),"recarga");
+            }
             require(other.getHealth()==500,"alvo lateral");
         });
     }

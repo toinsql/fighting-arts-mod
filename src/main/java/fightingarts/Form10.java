@@ -63,4 +63,5 @@ final class Form10 extends AtlasSkills {
             if((action==1 && e.distanceTo(p)>1.8 || action==7 && pos(e).distanceTo(center)<2) && debt>0) { p.heal((float)debt); debt=0; }
         }
     }
+    @Override int gauge() { return (int)Math.ceil(debt/2); }
 }

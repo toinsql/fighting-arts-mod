@@ -175,7 +175,7 @@ final class AtlasVfx {
                     }
                 }
                 case 29 -> {
-                    Vec3 trunk=a.subtract(b.scale(5));
+                    Vec3 trunk=a.subtract(b.scale(4)).add(r.scale(2.55));
                     p.root(u->trunk.add(0,u*h*2,0),u->.56*(1-u)+.1,9);
                     for(int i=0;i<10;i++) {
                         Vec3 v=trunk.add(polar(i*2.4,h,h*1.7+Math.sin(i)*2));
@@ -198,7 +198,7 @@ final class AtlasVfx {
                 }
                 case 17 -> {
                     for(int i=0;i<3;i++) {
-                        Vec3 v=a.add(polar(i*2.094+t*.037,h,8));
+                        Vec3 v=a.add(polar(i*2.094+t*.037,h,4.5));
                         p.ring(v,x,z,1.7,.16);
                         if((int)t%12<5) p.bolt(a,v,.08,f.start()+i,.86,3);
                     }
@@ -234,5 +234,40 @@ final class AtlasVfx {
             if(n==51 || n==9) p.ring(a,side(b),UP,radius,.065);
         }
     }
-    static void paint(Pen p,float partial) {}
+    static void paint(Pen p,float partial) {
+        var mc=Minecraft.getInstance();
+        if(mc.level==null || mc.player==null) return;
+        for(var actor:mc.level.players()) {
+            var style=AnimationRenderer.STATES.get(actor.getUUID());
+            if(style==null || style.style()!=StyleId.ATLAS || style.mode()!=StyleMode.AWAKENED ||
+                    !style.phase().equals("ACTIVE") || actor.isInvisibleTo(mc.player) ||
+                    actor==mc.player && SkillEffects.firstPerson() || actor.distanceToSqr(p.eye)>1600) continue;
+            int id=Atlas.school(style).number();
+            var at=actor.getPosition(partial);
+            Vec3 dir=Vec3.directionFromRotation(0,actor.getYRot());
+            Vec3 side=side(dir);
+            var back=at.subtract(dir.scale(.42)).add(0,1.25,0);
+            p.ink(tint(id),.68);
+            switch(id) {
+                case 10,14,15,21,31 -> {
+                    p.ring(back,side,UP,.54,.029);
+                    for(int j=-2;j<=2;j++) {
+                        Vec3 ray=turn(side,UP,1.57+j*.57);
+                        p.spike(back.add(ray.scale(.49)),back.add(ray.scale(.8)),.054);
+                    }
+                }
+                case 13,38,39 -> {
+                    for(int i:new int[]{-1,1}) for(int j=0;j<3;j++)
+                        p.spike(back,back.add(side.scale(i*(.98-.16*j))).add(0,.37-j*.33+.11*Math.sin(p.now*.23),0),.091);
+                }
+                case 17,19,24,37,40 -> {
+                    for(int j=0;j<3;j++) {
+                        Vec3 v=at.add(polar(p.now*.088+j*2.094,.89,1+.28*Math.sin(j+p.now*.12)));
+                        p.crystal(v,UP,.28,.078);
+                    }
+                }
+                default -> p.sparks(back,UP,1.2,5,.55,p.now%15,15,.038,id);
+            }
+        }
+    }
 }

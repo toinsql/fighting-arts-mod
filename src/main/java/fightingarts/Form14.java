@@ -31,6 +31,7 @@ final class Form14 extends AtlasSkills {
     int sand,plume;
     boolean inside=true;
     @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(1.2).add(0,plume>sand?.42:.13,0)); }
+    @Override void special(ServerPlayer p) { if(p.isShiftKeyDown()) sand=0; else plume=0; zone(p,chest(p),1.8,9); }
     @Override void command(ServerPlayer p,int t) { if(p.isShiftKeyDown()) sand=0; else plume=0; }
     @Override void prepare(ServerPlayer p,int t) {
         super.prepare(p,t);
@@ -60,4 +61,5 @@ final class Form14 extends AtlasSkills {
             else shove(e,action==1 && sand<plume?side(p).scale(.69):forward(p).scale((action==1?sand>=plume:inside)?-.48:.48));
         }
     }
+    @Override int gauge() { return sand-plume; }
 }
