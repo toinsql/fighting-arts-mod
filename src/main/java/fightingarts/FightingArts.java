@@ -23,6 +23,7 @@ public final class FightingArts {
         Esgrima.register(modBus);
         Viela.register(modBus);
         Atlas.register(modBus);
+        NeoForge.EVENT_BUS.register(AtlasSkills.class);
         Neve.register(modBus);
         Seda.register(modBus);
         Farol.register(modBus);

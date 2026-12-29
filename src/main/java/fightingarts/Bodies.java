@@ -133,7 +133,7 @@ public final class Bodies {
 
     /** A blow that also breaks what is not alive. @return whether it met something */
     static boolean smash(ServerPlayer player, AABB area, Predicate<AABB> touches, float damage, Set<UUID> done) {
-        boolean met = false;
+        boolean met = damage>0 && AtlasSkills.smash(player,area,touches);
         for (Entity thing : player.level().getEntities(player, area, entity -> strikable(entity) && entity.isPickable()
                 && !entity.hasPassenger(player) && (done == null || !done.contains(entity.getUUID())))) {
             if (!touches.test(thing.getBoundingBox()) || !clear(player, player.getEyePosition(), thing.getBoundingBox().getCenter())) continue;

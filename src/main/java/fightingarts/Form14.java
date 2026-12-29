@@ -45,7 +45,13 @@ final class Form14 extends AtlasSkills {
             else for(var at:List.of(l,r)) for(var e:burst(p,at,2.8,d)) shove(e,new Vec3(0,(at==l)==(balance>0)?-.8:1,0));
             sand=plume=0; return;
         }
-        if(action==5) { place(p,b,140); return; }
+        if(action==5) {
+            stored=sand>=plume?sand:-plume;
+            if(stored>=0) sand=0; else plume=0;
+            place(p,b.lerp(a,.04),140); return;
+        }
+        if(action==2) { ramp=b.lerp(a,.05); slope=forward(p); crumble=p.level().getGameTime()+64; }
+        if(action==10 && ramp!=null && ramp.distanceTo(b)<2) { burst(p,ramp,2,d); ramp=null; return; }
         if(action==6 || action==2) {
             Vec3 c=action==6 && anchor!=null?anchor:b;
             for(var e:burst(p,c,action==6?5:2,d)) shove(e,pos(e).subtract(c).normalize().scale(.65).add(0,.49,0));
@@ -60,6 +66,31 @@ final class Form14 extends AtlasSkills {
             if(action==1 && sand==plume && awake) stun(p,e,12,false);
             else shove(e,action==1 && sand<plume?side(p).scale(.69):forward(p).scale((action==1?sand>=plume:inside)?-.48:.48));
         }
+    }
+    Vec3 ramp,slope;
+    long crumble;
+    int stored;
+    @Override void passive(ServerPlayer p,long now) {
+        super.passive(p,now);
+        if(ramp!=null && now<crumble && visible(p,ramp,12)) {
+            if(now%4==0) sign(p,76,5,ramp,slope);
+            Vec3 delta=chest(p).subtract(ramp);
+            if(delta.horizontalDistance()<1.8 && delta.y<1.1 && delta.y>-.6)
+                propel(p,slope.scale(.43).add(0,.39,0));
+            if(awake && plume>sand && !around(p,ramp,1.3).isEmpty()) {
+                for(var e:around(p,ramp,1.5)) slow(e,35,2);
+                ramp=null;
+            }
+        } else ramp=null;
+        if(anchor!=null && !around(p,anchor,1.4).isEmpty()) {
+            for(var e:around(p,anchor,2)) slow(e,40,3);
+            zone(p,anchor,2,16); anchor=null; stored=0;
+        }
+    }
+    @Override boolean repeat(ServerPlayer p,int key,long now) {
+        if(key!=5 || anchor==null || !visible(p,anchor,12)) return false;
+        if(stored>0) sand=Math.min(4,sand+stored); else plume=Math.min(4,plume-stored);
+        anchor=null; stored=0; return true;
     }
     @Override int gauge() { return sand-plume; }
 }

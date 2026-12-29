@@ -185,7 +185,14 @@ final class AtlasCheck {
             AtlasSkills.input(p,9);
             if(card.number()==21 || card.number()==15) AtlasSkills.input(p,1);
         });
-        then(card.impact()-31,"desfecho",p->{ shot="impacto"; require(other.getHealth()==500,"colateral final"); });
+        then(5,"confirmar 7",p->{
+            long before=AtlasSkills.peek(p).start();
+            int energy=SantoryuSkills.energy(p);
+            AtlasSkills.input(p,7);
+            require(AtlasSkills.peek(p).start()<before,"confirmação não adiantou o relógio");
+            require(energy==SantoryuSkills.energy(p),"segunda cobrança");
+        });
+        then(10,"desfecho",p->{ shot="impacto"; require(other.getHealth()==500,"colateral final"); });
         then(24,"encerrar",p->{
             require(!AtlasSkills.busy(p),"técnica travada");
             StyleWeapons.of(p).setItem(0,ItemStack.EMPTY);
@@ -202,6 +209,7 @@ final class AtlasCheck {
         then(key==7?24:10,"contato",p->{
             if(key==7) AtlasSkills.input(p,8);
             if(StyleService.current(p).mode()==StyleMode.AWAKENED) shot="skill"+key;
+            if(key==7) require(AtlasSkills.of(p).kit.number()==card.number(),"forma incorreta");
             if(key==1) {
                 int before=SantoryuSkills.energy(p);
                 AtlasSkills.input(p,1);

@@ -29,6 +29,7 @@ import static fightingarts.Atlas.*;
 final class Form13 extends AtlasSkills {
     Form13(School s) { super(s); }
     final List<Vec3> feathers=new ArrayList<>();
+    int axes;
     long decay;
     @Override void jump(ServerPlayer p) { brace(p,6); propel(p,side(p).scale(1.13).add(0,.19,0)); }
     @Override void counter(ServerPlayer p,LivingEntity e) {
@@ -37,9 +38,22 @@ final class Form13 extends AtlasSkills {
         propel(p,side(p).scale(.87));
     }
     @Override void passive(ServerPlayer p,long now) { if(now>=decay) feathers.clear(); }
-    @Override void command(ServerPlayer p,int t) { super.command(p,t); propel(p,p.getLookAngle().scale(.85).add(0,.49,0)); }
+    @Override void command(ServerPlayer p,int t) { int axis=Math.floorMod(Math.round(p.getYRot()/30),6);
+        if((axes&1<<axis)!=0) { release(p); return; }
+        axes|=1<<axis;
+        super.command(p,t);
+        propel(p,p.getLookAngle().scale(.85).add(0,.49,0));
+        sign(p,71,10,chest(p),forward(p)); }
     @Override void prepare(ServerPlayer p,int t) {
         super.prepare(p,t);
+        if(action==7 && t==0) axes=0;
+        if(action==3 && t<11) for(var arrow:arrows(p,chest(p),2.8)) {
+            if(arrow.getDeltaMovement().dot(forward(p))<0) {
+                redirect(p,arrow,awake?side(p):forward(p).scale(-1));
+                arrow.setOwner(p);
+                counter(p,p);
+            }
+        }
         if(action==2 && t==1) { brace(p,6); propel(p,forward(p).scale(.43).add(0,.52,0)); }
         if(action==3 && t==1) brace(p,10);
         if(action==5 && t<11 && t%2==0) propel(p,forward(p).scale(.47).add(0,.055,0));

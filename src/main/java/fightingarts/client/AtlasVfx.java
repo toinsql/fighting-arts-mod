@@ -39,13 +39,49 @@ final class AtlasVfx {
         var actor=mc.level.getEntity(f.actor());
         if(actor==null) return;
         int id=Atlas.school(AnimationRenderer.STATES.get(actor.getUUID())).number();
-        FxStage.play(f.from(),f.duration(),(p,t)->render(p,id,f,t));
+        FxStage.play(f.from(),f.duration(),(p,t)-> {
+            if(f.n()==70) {
+                var state=AtlasClient.state(actor);
+                if(state==null || state.action()!=7 || p.now-state.start()>f.duration()) return;
+                t=Math.max(t,p.now-state.start());
+            }
+            render(p,id,f,t);
+        });
     }
     static void render(Pen p,int id,Atlas.Fx f,double t) {
         Vec3 a=f.from(), b=f.to(), x=new Vec3(1,0,0),z=new Vec3(0,0,1);
         int n=f.n();
         double k=t/f.duration(),fade=ease((k-.62)/.38);
         p.ink(tint(id),.95,fade).seed(f.start());
+        if(n==69) { p.sparks(a,UP,2.4,20,2.7,t,f.duration(),.08,f.start()); return; }
+        if(n==71) {
+            Vec3 right=side(b);
+            p.ring(a,right,UP,2.2,.1);
+            for(int j=0;j<9;j++) p.ink(Ramp.GOLD,.84,fade).crystal(a.add(turn(right,UP,j*.698+t*.06).scale(2.2)),b,.42,.09);
+            return;
+        }
+        if(n==72) {
+            Vec3 right=side(b);
+            p.box(a,right.scale(.58),UP.scale(.66),b.scale(.19));
+            p.ink(Ramp.GOLD).ring(a.add(0,.89,0),right,UP,.41,.04);
+            p.ink(Ramp.PEARL).beam(a.add(0,-1,0),a.add(0,1.05,0),.065);
+            return;
+        }
+        if(n==73) {
+            for(int i=0;i<10;i++) p.ink(Ramp.INK,.73,fade).smoke(a.lerp(b,i/9.),.79,1.5,3,1.25,k,f.start()+i);
+            return;
+        }
+        if(n==74) {
+            p.ink(Ramp.INK,.92,fade).streak(a.add(0,-.91,0),b.add(0,-.91,0),.26);
+            p.ink(Ramp.PEARL).beam(a.add(0,-.89,0),b.add(0,-.89,0),.031);
+            p.ink(Ramp.GOLD).box(b,x.scale(.19),UP.scale(.27),z.scale(.19));
+            p.ink(Ramp.RUST).ring(b.add(0,.24,0),x,z,.3,.055);
+            return;
+        }
+        if(n==76) {
+            for(int j=0;j<7;j++) p.box(a.add(b.scale(j*.43-1.3)).add(0,-1+j*.22,0),side(b).scale(1.14),UP.scale(.11),b.scale(.22));
+            return;
+        }
         if(n==60) {
             Vec3 dir=flat(b),r=side(dir);
             for(int j=-4;j<=4;j++) {
@@ -105,7 +141,7 @@ final class AtlasVfx {
                         p.beam(foot.add(0,h,0),a.add(b.scale(i*2)).add(0,h*1.5,0),.12);
                     }
                 }
-                case 12 -> { for(int i=0;i<4;i++) p.ring(a.add(polar(t*.025+i*1.57,4,.8)),r,UP,.46,.08); }
+                case 12 -> p.ring(a.add(0,-.92,0),x,z,4,.045);
                 case 13 -> { for(int i=0;i<6;i++) p.ring(a,polar(i*.52,1,0),UP,h,.053); }
                 case 14 -> {
                     p.shaft(a,a.add(0,h,0),.15);

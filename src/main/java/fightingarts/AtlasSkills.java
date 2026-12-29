@@ -30,7 +30,7 @@ import static fightingarts.Atlas.*;
  * As skills no servidor. So este arquivo decide quem apanha e quanto. Caminho de uma tecla: input (pode?) -> begin (comeca)
  * -> advance (roda uma vez por tick e chama a skill com age = ticks desde o comeco) -> end.
  */
-abstract class AtlasSkills extends SchoolCombat {
+public abstract class AtlasSkills extends SchoolCombat {
     private static final Map<ServerPlayer, AtlasSkills> ACTIVE = new WeakHashMap<>();
     private static final String PREFIX = "fightingarts_atlas_";
 
@@ -106,6 +106,70 @@ abstract class AtlasSkills extends SchoolCombat {
     long pressedAt,releasedAt;
     private final Map<UUID,Double> spent=new HashMap<>();
 
+    // Advance the authoritative timeline, including the two animation tracks.
+    // Leave eight ticks of warning and never resolve a second contact.
+    void release(ServerPlayer p) {
+        long now=p.level().getGameTime(), age=now-start;
+        if(action!=7 || age<12 || age>=kit.impact()-8) return;
+        start=now-kit.impact()+9;
+        sync(p);
+    }
+    boolean repeat(ServerPlayer p,int key,long now) { return false; }
+    boolean intercept(ServerPlayer owner, LivingEntity victim) { return false; }
+    boolean breakAt(ServerPlayer owner,java.util.function.Predicate<Vec3> touches) {
+        if(anchor==null || !touches.test(anchor)) return false;
+        anchor=null;
+        return true;
+    }
+    @net.neoforged.bus.api.SubscribeEvent
+    static void cover(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if(event.getEntity().level().isClientSide || event.getAmount()<=0 || event.isCanceled() ||
+                !(event.getSource().getEntity() instanceof LivingEntity)) return;
+        for(var entry:ACTIVE.entrySet()) {
+            ServerPlayer owner=entry.getKey();
+            LivingEntity victim=event.getEntity();
+            if(owner.level()==victim.level() && owner.isAlive() && !owner.isRemoved() &&
+                    (owner==victim || owner.isAlliedTo(victim)) && entry.getValue().intercept(owner,victim)) {
+                event.setCanceled(true);
+                sound(owner,pos(victim),SoundEvents.SHIELD_BLOCK,1,.74f);
+                return;
+            }
+        }
+    }
+    @net.neoforged.bus.api.SubscribeEvent
+    static void heal(net.neoforged.neoforge.event.entity.living.LivingHealEvent event) {
+        if(event.getEntity() instanceof ServerPlayer p && ACTIVE.get(p) instanceof Form10 f &&
+                !event.isCanceled() && p.level().getGameTime()<f.fasting) {
+            f.savedHeal=Math.min(8,f.savedHeal+Math.max(0,event.getAmount()));
+            event.setCanceled(true);
+        }
+    }
+    static boolean smash(ServerPlayer attacker,AABB area,java.util.function.Predicate<AABB> test) {
+        boolean broken=false;
+        for(var entry:ACTIVE.entrySet()) {
+            var owner=entry.getKey();
+            if(owner==attacker || owner.level()!=attacker.level() || !valid(attacker,owner) || !attacker.canHarmPlayer(owner)) continue;
+            var form=entry.getValue();
+            broken |= form.breakAt(owner,at->{
+                AABB box=new AABB(at,at).inflate(.48);
+                if(!area.intersects(box) || !test.test(box) || !form.visible(attacker,at,32)) return false;
+                form.sign(owner,69,10,at,forward(owner));
+                return true;
+            });
+        }
+        return broken;
+    }
+    List<net.minecraft.world.entity.projectile.AbstractArrow> arrows(ServerPlayer p,Vec3 spot,double r) {
+        return p.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,
+                new AABB(spot,spot).inflate(r),e->e.getOwner()!=p && e.getDeltaMovement().lengthSqr()>.01 &&
+                e.position().distanceTo(spot)<r && visible(p,e.position(),18));
+    }
+    void redirect(ServerPlayer p,net.minecraft.world.entity.projectile.AbstractArrow arrow,Vec3 direction) {
+        Vec3 speed=direction.normalize().scale(Math.clamp(arrow.getDeltaMovement().length(),.65,2.4));
+        arrow.setDeltaMovement(speed);
+        arrow.hurtMarked=true;
+        trace(p,arrow.position(),arrow.position().add(speed));
+    }
     void control(ServerPlayer p,int key,int age) {
         if(key==9) {
             if(held) { releasedAt=p.level().getGameTime(); charge=(int)Math.clamp(releasedAt-pressedAt,0,80); }
@@ -254,7 +318,10 @@ abstract class AtlasSkills extends SchoolCombat {
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
         if(key==10 && (k.action==0 || k.action==7) && now>=k.nextSpecial) { k.nextSpecial=now+6; k.special(p); return; }
         if(k.action==7 && key>=1 && key<=3) { if(now>=k.nextSpecial) { k.nextSpecial=now+5; k.order(p,key); } return; }
-        if(key==8 || key==9 || key==7 && k.action==7) { k.control(p,key,(int)(now-k.start)); return; }
+        if(key==7 && k.action==7) { k.release(p); return; }
+        if(key>=1 && key<=6 && enabled(s.mode(),key) && now<ready(p,key) && now>=k.nextSpecial &&
+                k.repeat(p,key,now)) { k.nextSpecial=now+6; return; }
+        if(key==8 || key==9) { k.control(p,key,(int)(now-k.start)); return; }
         if(!enabled(s.mode(),key)) return;
         if (k.action != 0 && k.action != DIVE_LAND && !k.open(p)) {
             // Tecla apertada um pouco antes espera a vez.
