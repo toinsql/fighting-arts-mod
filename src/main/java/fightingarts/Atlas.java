@@ -47,6 +47,11 @@ public final class Atlas {
         add(27, "simplyswords:diamond_scythe", "Último Barqueiro", "O Rio dos Esquecidos", new Move(20,120), new Move(25,180), new Move(35,240), new Move(15,100), new Move(45,360), new Move(55,440), new Move(145,1920));
         add(29, "minecraft:diamond_axe", "Coração de Carvalho", "A Árvore que Sangra", new Move(20,120), new Move(25,200), new Move(35,260), new Move(15,100), new Move(40,360), new Move(50,440), new Move(130,1720));
         add(31, "simplyswords:diamond_greataxe", "Verdugo das Horas", "Hora sem Perdão", new Move(25,140), new Move(30,200), new Move(35,280), new Move(15,100), new Move(45,380), new Move(55,500), new Move(150,2100));
+        add(34, "arsenal:diamond_hammer", "Forja Ambulante", "Oficina do Sol", new Move(20,100), new Move(25,140), new Move(30,220), new Move(15,100), new Move(35,300), new Move(50,440), new Move(140,1920));
+        add(35, "simplyswords:diamond_greathammer", "Ouvido da Montanha", "As Costelas do Mundo", new Move(15,100), new Move(30,200), new Move(35,260), new Move(15,100), new Move(40,340), new Move(55,440), new Move(145,1900));
+        add(37, "minecraft:mace", "Fundo do Céu", "Atlas Desperto", new Move(20,120), new Move(30,200), new Move(35,240), new Move(15,100), new Move(45,340), new Move(55,460), new Move(145,1960));
+        add(38, "simplyswords:diamond_twinblade", "Rosa dos Ventos", "Olho Azul", new Move(20,120), new Move(25,160), new Move(30,220), new Move(15,100), new Move(40,320), new Move(50,420), new Move(140,1840));
+        add(39, "simplyswords:diamond_warglaive", "Coro de Morcegos", "A Caverna Acorda", new Move(15,100), new Move(25,180), new Move(35,240), new Move(15,100), new Move(40,320), new Move(55,400), new Move(135,1800));
     }
     public static School find(ItemStack stack) {
         if (stack.isEmpty()) return null;

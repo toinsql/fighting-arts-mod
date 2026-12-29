@@ -838,5 +838,285 @@
     105
    ]
   ]
+ },
+ "34": {
+  "name": "Forja Ambulante",
+  "wake": "Oficina do Sol",
+  "id": "arsenal:diamond_hammer",
+  "stance": "mkfhal",
+  "grip": 0.0,
+  "lean": 8,
+  "color": "#ffb45e",
+  "icons": [
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L12 57 M40 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L18 57 M40 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L24 57 M40 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M40 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L36 57 M40 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L42 57 M40 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M40 5 l5 0",
+   "M6 20 H56 V28 L40 36 V45 L48 51 H16 L24 45 V35 Q11 35 6 20 Z M28 13 V6 M39 14 L44 8 M18 14 L13 8"
+  ],
+  "moves": [
+   [
+    "Rebater",
+    20,
+    5
+   ],
+   [
+    "Montagem",
+    25,
+    7
+   ],
+   [
+    "Têmpera",
+    30,
+    11
+   ],
+   [
+    "Trilho de oficina",
+    15,
+    5
+   ],
+   [
+    "Desmanche",
+    35,
+    15
+   ],
+   [
+    "Bigorna portátil",
+    50,
+    22
+   ],
+   [
+    "Obra-Prima de Uma Só Batalha",
+    140,
+    96
+   ]
+  ]
+ },
+ "35": {
+  "name": "Ouvido da Montanha",
+  "wake": "As Costelas do Mundo",
+  "id": "simplyswords:diamond_greathammer",
+  "stance": "knaloe",
+  "grip": 1.0,
+  "lean": 16,
+  "color": "#b4ee8b",
+  "icons": [
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L12 57 M41 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L18 57 M41 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L24 57 M41 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M41 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L36 57 M41 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L42 57 M41 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L48 57 M41 5 l5 0",
+   "M5 34 L17 34 L24 16 L32 51 L39 22 L46 34 H59 M10 23 Q32 0 54 23 M12 44 Q32 63 52 44"
+  ],
+  "moves": [
+   [
+    "Sondagem",
+    15,
+    5
+   ],
+   [
+    "Contrafase",
+    30,
+    10
+   ],
+   [
+    "Piso falso",
+    35,
+    13
+   ],
+   [
+    "Surfe sísmico",
+    15,
+    5
+   ],
+   [
+    "Estaca de escuta",
+    40,
+    17
+   ],
+   [
+    "Falha de fase",
+    55,
+    22
+   ],
+   [
+    "O Mundo Bate de Volta",
+    145,
+    95
+   ]
+  ]
+ },
+ "37": {
+  "name": "Fundo do Céu",
+  "wake": "Atlas Desperto",
+  "id": "minecraft:mace",
+  "stance": "bkglme",
+  "grip": 0.0,
+  "lean": 11,
+  "color": "#c8acfe",
+  "icons": [
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L12 57 M43 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L18 57 M43 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L24 57 M43 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M43 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L36 57 M43 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L42 57 M43 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L48 57 M43 5 l5 0",
+   "M32 6 V39 M23 30 L32 39 L41 30 M7 40 C7 27 57 27 57 40 C57 55 7 55 7 40 M15 49 Q32 62 49 49"
+  ],
+  "moves": [
+   [
+    "Prumo",
+    20,
+    6
+   ],
+   [
+    "Peso morto",
+    30,
+    10
+   ],
+   [
+    "Queda livre",
+    35,
+    12
+   ],
+   [
+    "Estilingue orbital",
+    15,
+    5
+   ],
+   [
+    "Órbita baixa",
+    45,
+    17
+   ],
+   [
+    "Poço raso",
+    55,
+    23
+   ],
+   [
+    "A Queda de Atlas",
+    145,
+    98
+   ]
+  ]
+ },
+ "38": {
+  "name": "Rosa dos Ventos",
+  "wake": "Olho Azul",
+  "id": "simplyswords:diamond_twinblade",
+  "stance": "dcloah",
+  "grip": 1.0,
+  "lean": -13,
+  "color": "#90e1c7",
+  "icons": [
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L12 57 M44 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L18 57 M44 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L24 57 M44 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M44 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L36 57 M44 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M44 5 l5 0",
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L48 57 M44 5 l5 0",
+   "M32 32 Q18 14 35 5 Q49 19 32 32 Q50 18 59 35 Q45 49 32 32 Q46 50 29 59 Q15 45 32 32 Q14 46 5 29 Q19 15 32 32"
+  ],
+  "moves": [
+   [
+    "Ventilador",
+    20,
+    6
+   ],
+   [
+    "Tesoura de ar",
+    25,
+    8
+   ],
+   [
+    "Freio de emergência",
+    30,
+    11
+   ],
+   [
+    "Autorrotação",
+    15,
+    5
+   ],
+   [
+    "Biruta",
+    40,
+    16
+   ],
+   [
+    "Vácuo",
+    50,
+    21
+   ],
+   [
+    "O Furacão Tem Uma Porta",
+    140,
+    92
+   ]
+  ]
+ },
+ "39": {
+  "name": "Coro de Morcegos",
+  "wake": "A Caverna Acorda",
+  "id": "simplyswords:diamond_warglaive",
+  "stance": "iecmbl",
+  "grip": 0.0,
+  "lean": -9,
+  "color": "#ca9aff",
+  "icons": [
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L12 57 M45 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L18 57 M45 5 l5 0",
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L24 57 M45 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M45 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L36 57 M45 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M45 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L48 57 M45 5 l5 0",
+   "M4 15 Q20 17 26 30 L32 22 L38 30 Q44 17 60 15 L53 40 Q41 34 32 53 Q23 34 11 40 Z"
+  ],
+  "moves": [
+   [
+    "Pio",
+    15,
+    5
+   ],
+   [
+    "Garra de teto",
+    25,
+    9
+   ],
+   [
+    "Nota partida",
+    35,
+    12
+   ],
+   [
+    "Voo cego",
+    15,
+    5
+   ],
+   [
+    "Berçário",
+    40,
+    16
+   ],
+   [
+    "Silvo",
+    55,
+    20
+   ],
+   [
+    "Catedral Sem Luz",
+    135,
+    90
+   ]
+  ]
  }
 }

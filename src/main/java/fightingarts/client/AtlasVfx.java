@@ -60,6 +60,12 @@ final class AtlasVfx {
             }
             return;
         }
+        if(n==61) { p.ring(a.add(0,-.91,0),x,z,Math.max(.2,k*a.distanceTo(b)),.17); return; }
+        if(n==62) { p.crystal(a,UP,6*Math.sin(k*Math.PI),1.48); return; }
+        if(n==63) {
+            for(int i=0;i<4;i++) p.slash(a.add(0,i-.9,0),b,side(b),4+i*.2,.58,5.7,.27,.58);
+            return;
+        }
         if(n>=100) {
             SchoolFx.paint(p,StyleId.ATLAS,n,a,b,f.awake(),t,f.duration(),f.start(),tint(id));
         } else if(n==40 || n==52) {
@@ -98,6 +104,38 @@ final class AtlasVfx {
                     }
                 }
                 // next
+                case 34 -> {
+                    for(int i:new int[]{-1,1}) {
+                        Vec3 base=a.add(r.scale(3*i)),joint=base.add(0,h,0);
+                        p.box(base,r.scale(.72),UP.scale(.66),b.scale(.64));
+                        p.shaft(base,joint,.27);
+                        p.ring(joint,r,UP,.64,.135);
+                        p.shaft(joint,a.add(0,h*.7,0),.21);
+                    }
+                    p.box(a.add(0,h*.7,0),r.scale(1.2),UP.scale(.52),b.scale(.54));
+                }
+                case 35 -> {
+                    for(int i=0;i<6;i++) {
+                        double radius=.25+(i+t*.09)%6;
+                        p.ring(a.add(0,-.9+.26*Math.sin(radius*3),0),x,z,radius,.1);
+                    }
+                }
+                case 37 -> {
+                    for(int i=0;i<3;i++) {
+                        Vec3 orbit=turn(r,UP,i*.74);
+                        p.ring(a.add(0,4,0),orbit,b,h,.053);
+                        Vec3 moon=a.add(0,4,0).add(turn(orbit,b,i*2.1+t*.09).scale(h));
+                        p.ink(Ramp.INK).crystal(moon,UP,1.22,.62);
+                        p.ink(Ramp.FOAM).ring(moon,orbit,b,.79,.05);
+                    }
+                }
+                case 38 -> { for(int i=0;i<5;i++) p.slash(a.add(0,i*1.1,0),x,z,3+i*.64,t*.1,t*.1+4.8,.19,.66); }
+                case 39 -> {
+                    for(int i=0;i<14;i++) {
+                        Vec3 v=a.add(polar(i*2.4+t*.09,h,2+Math.sin(i+t*.12)));
+                        for(int j:new int[]{-1,1}) p.spike(v,v.add(r.scale(j*.58)).add(0,Math.cos(i+t*.73)*.44,0),.13);
+                    }
+                }
                 case 24 -> {
                     for(int i=0;i<5;i++) p.ink(i%2==0?Ramp.FOAM:Ramp.WATER,.67,fade).ring(a.add(0,3+Math.sin(t*.1+i),0),x,z,h+i,.08);
                 }

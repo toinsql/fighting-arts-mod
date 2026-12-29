@@ -1,0 +1,75 @@
+package fightingarts;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import static fightingarts.Atlas.*;
+
+final class Form35 extends AtlasSkills {
+    Form35(School s) { super(s); }
+    final List<Vec3> sensors=new ArrayList<>();
+    final List<Integer> arrivals=new ArrayList<>();
+    long echo;
+    @Override void jump(ServerPlayer p) { propel(p,forward(p).scale(p.level().getGameTime()-echo<20?1.6:.93).add(0,.28,0)); }
+    @Override void command(ServerPlayer p,int t) {
+        if(arrivals.size()>=3) return;
+        Vec3 v=arrivals.size()<sensors.size()?sensors.get(arrivals.size()):chest(p);
+        int travel=5+(int)(v.distanceTo(center)*2);
+        arrivals.add(t+travel);
+        sign(p,61,travel,v,center);
+    }
+    @Override void passive(ServerPlayer p,long now) {
+        super.passive(p,now);
+        sensors.removeIf(v->v.distanceTo(chest(p))>16);
+        if(now%8==0) for(var v:sensors) sign(p,51,9,v,forward(p));
+        if(anchor!=null && now>=echo && around(p,anchor,2).stream().anyMatch(LivingEntity::onGround)) {
+            done.clear();
+            for(var e:burst(p,anchor,2.6,power(p)*2.35)) shove(e,new Vec3(0,.67,0));
+            anchor=null;
+        }
+    }
+    @Override void prepare(ServerPlayer p,int t) {
+        super.prepare(p,t);
+        if(action==7 && t==0) arrivals.clear();
+        if(action==2 && t==1 && Math.abs(p.level().getGameTime()-echo)<12) brace(p,12);
+    }
+    @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
+        if(action==7) {
+            int count=0;
+            for(int i:arrivals) if(i<kit.impact()) count=Math.max(count,(int)arrivals.stream().filter(v->v>=i && v-i<=6 && v<kit.impact()).count());
+            if(count==3) sign(p,62,19,center,UPWARD);
+            for(var e:burst(p,center,3+count,d*(.46+.18*count))) shove(e,new Vec3(0,.32*count,0));
+            return;
+        }
+        if(action==5) { if(sensors.size()==3) sensors.removeFirst(); sensors.add(b); return; }
+        if(action==3 || action==6) { place(p,b,75); echo=p.level().getGameTime()+(action==6?38:5); return; }
+        if(action==1) {
+            echo=p.level().getGameTime()+26;
+            sign(p,61,26,a,b);
+            for(var v:sensors) if(visible(p,v,15)) burst(p,v,3,d);
+            for(var e:cut(p,a,b,1.1,d)) buff(e,MobEffects.GLOWING,55,0);
+        } else cut(p,a,b,note.width(),d);
+    }
+    static final Vec3 UPWARD=new Vec3(0,1,0);
+}

@@ -61,6 +61,11 @@ abstract class AtlasSkills extends SchoolCombat {
             case 27 -> new Form27(s);
             case 29 -> new Form29(s);
             case 31 -> new Form31(s);
+            case 34 -> new Form34(s);
+            case 35 -> new Form35(s);
+            case 37 -> new Form37(s);
+            case 38 -> new Form38(s);
+            case 39 -> new Form39(s);
             default -> throw new IllegalArgumentException(s.name());
         };
     }
