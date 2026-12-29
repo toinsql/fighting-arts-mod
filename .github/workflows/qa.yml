@@ -84,12 +84,21 @@ jobs:
           fi
           timeout $limit xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runQa $args --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
           if [ "$what" = MobDuelCheck ] && [ "${FA_RECORD:-}" = 1 ]; then
-            sudo apt-get install -y -qq ffmpeg >/dev/null
+            sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+            python3 tools/testing/duel_hud.py
             ffmpeg -v error -framerate 20 -pattern_type glob -i 'run/qa/screenshots/duel-*.png' \
-              -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -movflags +faststart out/duel.mp4
+              -vf "ass=duel.ass" -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -movflags +faststart out/duel.mp4
+          fi
+          if [ -f out/duel.mp4 ]; then
+            ffmpeg -v error -ss 3 -i out/duel.mp4 -frames:v 1 out/duel-preview.png
+            ffprobe -v error -show_entries format=duration:stream=width,height,codec_name -of json out/duel.mp4 > out/video.json
           fi
           cp -r run/qa/crash-reports out/ 2>/dev/null || true
           mkdir -p out/screenshots && cp run/qa/screenshots/*.png out/screenshots/ 2>/dev/null || true
+          if [ -f out/duel.mp4 ]; then
+            # Keep the full film and one source PNG per second.
+            find out/screenshots -name 'duel-*.png' ! -name '*[02468]0.png' -delete
+          fi
           find out/screenshots -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 70-95 --speed 6 || true
           grep -E 'QA\]|FA-|FAIL|PASS|Exception|Caused by|^\s+at fightingarts' out/run.log | tail -120 || true
       - name: Hand the results over

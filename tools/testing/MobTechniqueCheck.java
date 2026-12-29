@@ -10,8 +10,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Exercise each legal choice through FighterGoal and the real packet handlers. */
 final class MobTechniqueCheck {
-    record Trial(StyleId style, MobTechnique move, boolean awake) {
-        String key() { return style + "/" + move.id() + "/" + awake; }
+    record Trial(StyleId style, MobTechnique move, boolean awake, boolean fist) {
+        String key() { return style + "/" + move.id() + "/" + awake + "/" + fist; }
     }
     private static final Queue<Trial> queue = new ArrayDeque<>();
     private static final Set<String> seen = ConcurrentHashMap.newKeySet();
@@ -24,13 +24,16 @@ final class MobTechniqueCheck {
 
     static void install() {
         for (var style : StyleId.values()) for (var move : MobTechnique.kit(style)) {
-            if (move.allowed(style,false)) queue.add(new Trial(style,move,false));
-            queue.add(new Trial(style,move,true));
+            for (boolean awake : new boolean[]{false,true}) {
+                if (!move.allowed(style,awake)) continue;
+                queue.add(new Trial(style,move,awake,style==StyleId.KUNGFU && move.fist()));
+                if (style==StyleId.KUNGFU && move.slot()<=1) queue.add(new Trial(style,move,awake,true));
+            }
         }
         var receiver = StyleNetwork.clientMobFrame;
         StyleNetwork.clientMobFrame = f -> {
             receiver.accept(f);
-            clientAction = f.style()+"/"+f.action()+"/"+f.empowered();
+            clientAction = f.style()+"/"+f.action()+"/"+f.empowered()+"/"+f.fist();
             if (f.end() > f.start()) {
                 fightingarts.client.MobClipCheck.verify(f);
                 seen.add(clientAction);
@@ -75,13 +78,24 @@ final class MobTechniqueCheck {
                 actor.setTarget(victim);
                 goal.start();
                 goal.awakeUntil = trial.awake ? now + 400 : 0;
-                goal.fist = trial.style == StyleId.KUNGFU && trial.move.fist();
+                goal.fist = trial.fist;
             }
             var move = trial.move;
             actor.setNoAi(false);
             if (age == 0 || goal.cast != null) goal.tick();
             actor.setNoAi(true);
             if (age == 0) {
+                int reference = switch (move.id()) {
+                    case "vendaval" -> 43;
+                    case "tres_mares" -> 40;
+                    case "suprema" -> 60;
+                    case "dragoes" -> 24;
+                    case "chave" -> 22;
+                    case "pauta" -> 11;
+                    case "dominio" -> 120;
+                    default -> -1;
+                };
+                if (reference>0) require(goal.hitAt-now==reference,"original contact");
                 require(goal.cast == move, "selection");
                 require(goal.hitAt-now == move.contactTick(trial.style,0),"preparation");
                 require(goal.energy == 200 - move.debit(trial.style,0), "initial cost");
@@ -91,6 +105,8 @@ final class MobTechniqueCheck {
             if (age < move.contactTick(trial.style,0)) require(goal.cast==move && goal.pulses==0,"early impact");
             if (++age > 200) throw new AssertionError("FA-KIT timeout " + trial.key() + " " + seen.contains(trial.key()));
             if (goal.cast != null || age < move.windup()+9 || !hit.contains(trial.key())) return;
+            if (trial.style==StyleId.HIGHWOOD && move.slot()==0)
+                require(victim.getHealth()<victim.getMaxHealth(),"physical arrow hit");
             require(seen.contains(trial.key()), "client animation");
             System.out.println("FA-KIT PASS " + trial.key() + " energy=" + goal.energy);
             tested++;

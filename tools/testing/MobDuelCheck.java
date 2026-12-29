@@ -49,7 +49,11 @@ final class MobDuelCheck {
                 for (Mob m : List.of(left, right)) {
                     var g = MobStyles.opponent(m);
                     if (g == null || g.energy < 0 || g.energy > 200) throw new AssertionError("FA-DUEL state");
-                    if (film) System.out.println("FA-FRAME " + tick + " " + g.style + " " + g.action + " " + m.getHealth() + " " + (g.awakeUntil > m.level().getGameTime()) + " " + g.energy);
+                    if (film) System.out.println("FA-FRAME " + tick + " " + g.style + " " + g.action + " " + m.getHealth() + " " + (g.awakeUntil > m.level().getGameTime()) + " " + g.energy
+                            + " " + g.fist + " " + (g.cast!=null && g.pulses==0 && g.hitAt>m.level().getGameTime())
+                            + " " + (g.waking || g.cast!=null || g.recover>m.level().getGameTime()
+                                || g.guardUntil>m.level().getGameTime() || g.dashUntil>m.level().getGameTime()
+                                || StyleDefense.disarmed(m)));
                     if (actions.add(g.style + ":" + g.action)) System.out.println("FA-DUEL " + tick + " " + g.style
                             + " " + g.action + " " + g.energy + " HP " + left.getHealth() + " " + right.getHealth());
                 }

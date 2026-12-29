@@ -78,6 +78,10 @@ public final class Bodies {
 
     /** Everybody whose body touches the area and passes the test. The part in the aim is tried first, then the nearest. */
     static List<LivingEntity> near(Player player, AABB area, Predicate<LivingEntity> test) {
+        return near((LivingEntity)player,area,test);
+    }
+
+    static List<LivingEntity> near(LivingEntity player, AABB area, Predicate<LivingEntity> test) {
         List<LivingEntity> found = player.level().getEntitiesOfClass(LivingEntity.class, area, body -> !parted(body) && test.test(body));
         List<PartEntity<?>> parts = null;
         for (PartEntity<?> part : player.level().getPartEntities()) {

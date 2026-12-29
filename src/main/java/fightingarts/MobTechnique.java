@@ -149,7 +149,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case "ceifa" -> 0;
             default -> switch (effect) {
                 case FLURRY, SPIN, RAIN, POOL, FIELD, RAVEN -> pulse < 2 ? 11 : 0;
-                case FAN, BOUNCE, MIST, DOMAIN -> pulse == 0 ? 11 : 0;
+                case MIST, DOMAIN -> pulse == 0 ? 11 : 0;
                 default -> 0;
             };
         };

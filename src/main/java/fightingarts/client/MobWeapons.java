@@ -17,7 +17,7 @@ final class MobWeapons {
     static void draw(LivingEntity actor, MobFrame f, AnimationRenderer.Pose pose, ModelPart[] parts,
                      PoseStack stack, MultiBufferSource buffers, int light, float partial, double now) {
         var main = actor.getMainHandItem();
-        var sword = main.getItem() instanceof SwordItem ? main : BLADE;
+        var sword = main.is(net.minecraft.tags.ItemTags.SWORDS) || main.getItem() instanceof SwordItem ? main : BLADE;
         switch (f.style()) {
             case KUNGFU -> { }
             case SANTORYU -> {

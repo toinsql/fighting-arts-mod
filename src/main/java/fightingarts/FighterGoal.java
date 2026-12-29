@@ -31,7 +31,9 @@ final class FighterGoal extends Goal {
     private String intent = "";
     private boolean retreat;
     private Vec3 anchor;
-    private long switched;
+    private long switched, noteEnd, clickAt, bleedEnd;
+    private int notes;
+    private LivingEntity noteTarget, bleeding;
     String action = "idle";
 
     private String clip = "idle";
@@ -61,6 +63,7 @@ final class FighterGoal extends Goal {
     void meters(long now) {
         if (lastRegen == now) return;
         lastRegen = now;
+        aftermath(now);
         if (dashUntil == now && now > 0)
             CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_END,mob.position(),mob.getDeltaMovement().normalize());
         if (now >= guardUntil && now >= focus && cast == null && !waking) {
@@ -106,6 +109,7 @@ final class FighterGoal extends Goal {
 
     @Override public void stop() {
         mob.setAggressive(false);
+        clickAt=0;
         if (enemy != null) animate("rest",0,0,0);
         cast = null;
         enemy = null;
@@ -127,7 +131,10 @@ final class FighterGoal extends Goal {
         mob.setYBodyRot(mob.getYRot());
         meters(now);
         if (StyleDefense.disarmed(mob)) {
-            if (!action.equals("disarmed")) animate("idle",now,now,now);
+            if (!action.equals("disarmed")) {
+                clickAt=0;
+                animate("idle",now,now,now);
+            }
             guardUntil = 0;
             cast = null;
             waking = false;
@@ -206,6 +213,8 @@ final class FighterGoal extends Goal {
                     || energy < move.debit(style,0) || d > move.range() || ready.getOrDefault(move.slot(), 0L) > now) continue;
             double score = move.slot() == 0 ? 28 : 40 + mob.getRandom().nextInt(22);
             if (move.ultimate()) score += 26;
+            if (style == StyleId.ESGRIMA && notes > 0 && enemy == noteTarget && combo == 2 && move.slot()==0)
+                score += 24 + notes*9;
             if (move.id().equals(last)) score -= 12;
             if (energy - move.debit(style,0) < 35 && !punish && !move.ultimate()) score -= 29;
             if (shield || blocks >= 2) score -= 22;
@@ -447,7 +456,10 @@ final class FighterGoal extends Goal {
         }
         if (effect == MobTechnique.Effect.LEAP && retreat) connects = false;
         if (move.id().equals("chave") && anchor == null && !Bodies.unshaken(enemy)) connects = false;
-        if (connects && move.damage() > 0 && (effect != MobTechnique.Effect.SLEEP || pulses == 2)) {
+        if (visible && style == StyleId.HIGHWOOD && move.slot()!=4 && move.slot()!=6 && move.slot()!=7) {
+            MobFlight.fire(this,move,aim,empowered,move.damage()*DAMAGE.get()*(empowered?1.2:1)*(marked>now?1.3:1));
+            connects = move.slot()==5;
+        } else if (connects && move.damage() > 0 && (effect != MobTechnique.Effect.SLEEP || pulses == 2)) {
             if (effect == MobTechnique.Effect.BREAK && enemy instanceof Mob target) {
                 var defender = opponent(target);
                 if (defender != null && defender.parryUntil <= now) defender.guardUntil = 0;
@@ -457,18 +469,28 @@ final class FighterGoal extends Goal {
             float amount = (float)(move.damage() * power * DAMAGE.get());
             if (move.slot() == 0 && combo == 2 && now - lastHit <= 35) amount *= 1.5f;
             if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
+            int previous = enemy.invulnerableTime;
+            if (style==StyleId.KUNGFU && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
-                blocks = 0;
-                combo = now - lastHit > 35 ? 1 : (combo + 1) % 3;
-                lastHit = now;
-                opening = 0;
-                gainCharge(1,now);
-                energy = Math.min(SantoryuSkills.MAX_ENERGY, energy + (move.slot() == 0 ? SantoryuSkills.NORMAL_HIT_ENERGY : SantoryuSkills.SKILL_HIT_ENERGY));
-                sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.1f);
-
-
+                reward(move.slot(),now);
+                if (style==StyleId.ESGRIMA) {
+                    if (enemy!=noteTarget || now>noteEnd) notes=0;
+                    noteTarget=enemy;
+                    notes=Math.min(5,notes+(effect==MobTechnique.Effect.SLEEP ? 2 : 1));
+                    noteEnd=now+240;
+                    PacketDistributor.sendToPlayersTrackingEntity(mob,new Esgrima.Fx(Esgrima.Effect.NOTE,
+                            mob.getId(),enemy.getId(),now,240,empowered,new Vec3(notes,0,0),Vec3.ZERO));
+                    if (move.slot()==0 && strike==2) clickAt=began+Esgrima.CLICK;
+                }
+                if (effect==MobTechnique.Effect.BLEED) {
+                    bleeding=enemy;
+                    bleedEnd=now+200;
+                }
                 if (!Bodies.unshaken(enemy)) applyEffect(effect, now);
-            } else blocks++;
+            } else {
+                enemy.invulnerableTime=previous;
+                blocks++;
+            }
         }
         int interval = move.interval(pulses,empowered);
         if (connects && interval > 0 && !StyleDefense.disarmed(mob)) {
@@ -485,6 +507,44 @@ final class FighterGoal extends Goal {
         sync();
     }
 
+    void reward(int slot,long now) {
+        blocks=0;
+        combo=now-lastHit>35 ? 1 : (combo+1)%3;
+        lastHit=now;
+        opening=0;
+        gainCharge(1,now);
+        energy=Math.min(SantoryuSkills.MAX_ENERGY,energy+(slot==0
+                ? SantoryuSkills.NORMAL_HIT_ENERGY : SantoryuSkills.SKILL_HIT_ENERGY));
+        sound(SoundEvents.PLAYER_ATTACK_STRONG,1.1f);
+    }
+
+    private boolean invalid(LivingEntity target,long expires,long now) {
+        return !target.isAlive() || target.level()!=level || now>expires || mob.isAlliedTo(target);
+    }
+
+    private void aftermath(long now) {
+        if (bleeding!=null) {
+            if (invalid(bleeding,bleedEnd,now)) bleeding=null;
+            else if ((bleedEnd-now)%20==0) {
+                Bodies.hurt(bleeding,mob.damageSources().mobAttack(mob),2*DAMAGE.get().floatValue());
+                PacketDistributor.sendToPlayersTrackingEntity(mob,new EnxadaNetwork.Effect(EnxadaNetwork.Visual.BLOOD,
+                        mob.getId(),bleeding.getId(),now,8,bleeding.getBoundingBox().getCenter(),mob.getLookAngle(),2));
+            }
+        }
+        if (noteTarget==null) return;
+        if (invalid(noteTarget,noteEnd,now)) { noteTarget=null; notes=0; clickAt=0; return; }
+        if (clickAt>0 && now>=clickAt) {
+            clickAt=0;
+            if (mob.distanceToSqr(noteTarget)>1024 || StyleDefense.disarmed(mob)) return;
+            PacketDistributor.sendToPlayersTrackingEntity(mob,new Esgrima.Fx(Esgrima.Effect.SLIT,mob.getId(),
+                    noteTarget.getId(),now,12,awakeUntil>now,noteTarget.getBoundingBox().getCenter(),new Vec3(notes,0,0)));
+            Bodies.hurt(noteTarget,mob.damageSources().mobAttack(mob),
+                    (float)(4*Esgrima.NOTE_POWER*notes*DAMAGE.get()));
+            notes=0;
+            noteTarget=null;
+        }
+    }
+
     private void applyEffect(MobTechnique.Effect effect, long now) {
         switch (effect) {
             case THROW -> SantoryuSkills.stunWithMomentum(enemy,empowered ? 40 : 30);
@@ -497,7 +557,7 @@ final class FighterGoal extends Goal {
             }
             case SILENCE -> StyleDefense.disarm(enemy, now);
             case ELEMENT, SPARK -> enemy.igniteForSeconds(3);
-            case POOL, FIELD, MIST, BLEED -> enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40,1),mob);
+            case POOL, FIELD, MIST -> enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40,1),mob);
             default -> {}
         }
     }

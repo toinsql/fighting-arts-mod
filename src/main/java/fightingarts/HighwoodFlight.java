@@ -80,7 +80,7 @@ public final class HighwoodFlight {
                 .scale(speed);
         return new Path(origin(p,partial),velocity,rebounds,lock);
     }
-    static BlockHitResult clip(Player p,Vec3 from,Vec3 to) {
+    static BlockHitResult clip(LivingEntity p,Vec3 from,Vec3 to) {
         return p.level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
     }
     public record Leg(Vec3 from, Vec3 to, BlockHitResult wall, LivingEntity enemy, boolean rebound) {}
@@ -95,7 +95,12 @@ public final class HighwoodFlight {
         public Path(Vec3 pos,Vec3 velocity,int rebounds,LivingEntity target) {
             this.pos=pos; this.velocity=velocity; this.remaining=rebounds; this.target=target; pierce=rebounds>0;
         }
-        private LivingEntity replacement(Player p,boolean phase) {
+        private static boolean valid(LivingEntity p,LivingEntity e) {
+            if (p instanceof Player player) return Highwood.valid(player,e);
+            return p instanceof Mob mob && p != e && e.isAlive() && e.level()==p.level()
+                    && mob.canAttack(e) && !mob.isAlliedTo(e) && !(e instanceof TamableAnimal pet && pet.isTame());
+        }
+        private LivingEntity replacement(LivingEntity p,boolean phase) {
             Vec3 forward=velocity.normalize();
             return Bodies.near(p, new AABB(pos,pos).inflate(MARK_RANGE),
                     e->e!=target && valid(p,e) && Bodies.box(e).getCenter().distanceToSqr(pos)<=MARK_RANGE*MARK_RANGE
@@ -105,7 +110,7 @@ public final class HighwoodFlight {
                         return d.length()+16*(1-forward.dot(d.normalize()));
                     }).thenComparingInt(Entity::getId)).orElse(null);
         }
-        Vec3 steer(Player p,boolean phase) {
+        Vec3 steer(LivingEntity p,boolean phase) {
             if(target==null || straight-->0) return velocity;
             if(target.level()!=p.level() || Bodies.box(target).getCenter().distanceToSqr(pos)>MARK_RANGE*MARK_RANGE)
                 target=replacement(p,phase);
@@ -134,7 +139,8 @@ public final class HighwoodFlight {
             }
             return velocity.normalize().lerp(dir,phase?.33:.48).normalize().scale(velocity.length());
         }
-        public List<Leg> step(Player p) {
+        public List<Leg> step(Player p) { return step((LivingEntity)p); }
+        List<Leg> step(LivingEntity p) {
             List<Leg> legs=new ArrayList<>();
             if(done) return legs;
             velocity=steer(p,false);
@@ -189,10 +195,15 @@ public final class HighwoodFlight {
     }
     void abort() { active.remove(arrow); arrow.discard(); }
     @SubscribeEvent static void unload(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
-        if(event.getEntity() instanceof AbstractArrow a && !event.getLevel().isClientSide()) active.remove(a);
+        if(event.getEntity() instanceof AbstractArrow a && !event.getLevel().isClientSide()) { active.remove(a); MobFlight.remove(a); }
     }
     @SubscribeEvent static void tick(EntityTickEvent.Pre event) {
         if(!(event.getEntity() instanceof AbstractArrow a) || a.level().isClientSide()) return;
+        if (a.getTags().contains(MobFlight.TAG)) {
+            event.setCanceled(true);
+            MobFlight.advance(a);
+            return;
+        }
         if(a.getTags().contains("highwood_rain_ground") && a.tickCount>=40) {
             a.discard(); event.setCanceled(true); return;
         }

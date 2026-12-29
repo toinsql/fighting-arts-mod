@@ -140,6 +140,9 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         load();
         if(!ADJUSTMENTS.containsKey(key)||t==null||t.length<9||Math.abs(t[6]*t[7]*t[8])<1.0e-5f||item.isEmpty())return;
         stack.pushPose();anchor.translateAndRotate(stack);
+        // Illager noses extend below the player face and two pixels past it.
+        if (key.equals("mouth") && p instanceof net.minecraft.world.entity.monster.AbstractIllager)
+            stack.translate(0,1.5/16.,-1.25/16.);
         String bone=switch(key){case "left_main"->"left_item";case "left_extra"->"left_item2";case "right_main"->"right_item";default->"right_item2";};
         Group attachment=GROUPS.get(bone); Group parent=attachment==null?null:GROUPS.get(attachment.parent);
         if(attachment!=null&&parent!=null){float[] offset=sub(attachment.origin,parent.origin);float[] rotation=attachment.rotation;

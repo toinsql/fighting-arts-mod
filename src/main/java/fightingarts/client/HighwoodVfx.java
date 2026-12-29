@@ -65,7 +65,9 @@ final class HighwoodVfx {
         PREVIEWS.clear();
         for (var entity : MC.level.entitiesForRendering())
             if (entity instanceof AbstractArrow arrow && arrow.getDeltaMovement().lengthSqr() > .05 && entity.distanceToSqr(p.eye) < 64 * 64
-                    && arrow.getOwner() instanceof Player owner && style(owner)) {
+                    && (arrow.getOwner() instanceof Player owner && style(owner)
+                        || arrow.getOwner() instanceof net.minecraft.world.entity.Mob mob
+                        && MobPresentation.current(mob) != null && MobPresentation.current(mob).style()==StyleId.HIGHWOOD)) {
                 Vec3 at = arrow.getPosition(partial), back = arrow.getDeltaMovement();
                 double far = Math.min(1.9, back.length());
                 p.ink(Ramp.GOLD, .9, .12).seed(arrow.getId());

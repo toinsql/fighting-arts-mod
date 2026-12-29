@@ -156,7 +156,7 @@ public final class AwakeningEffects {
             double now = MC.level.getGameTime()+partial;
             var base = actor.getPosition(partial);
             if (frame.action().equals("awaken") && now < frame.contact())
-                motes(pose,buffers,base,Math.max(0,now-frame.start())*1.46/12,
+                motes(pose,buffers,base,Math.max(0,now-frame.start())*1.46/Math.max(1,frame.contact()-frame.start()),
                         frame.uuid().getLeastSignificantBits(),right,up);
             if (frame.awakeUntil() <= now) return;
             double elapsed = (now-frame.awakeUntil()+frame.duration())/20;
