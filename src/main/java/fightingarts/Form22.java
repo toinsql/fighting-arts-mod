@@ -45,6 +45,7 @@ final class Form22 extends AtlasSkills {
     }
     @Override void passive(ServerPlayer p,long now) {
         super.passive(p,now);
+        if(now<sequenceUntil && sequence<3 && now%5==0) zone(p,chest(p),2+sequence*2,6);
         if(anchor!=null && !around(p,anchor,1.45).isEmpty()) {
             done.clear();
             for(var e:burst(p,anchor,2,power(p)*2.4)) shove(e,side(p).scale(.85));
@@ -56,17 +57,38 @@ final class Form22 extends AtlasSkills {
             for(var e:cut(p,center.subtract(locked.scale(4)),center.add(locked.scale(4)),gap,d)) gather(e,center);
             return;
         }
+        if(action==6) { sequence=0; sequenceUntil=p.level().getGameTime()+65; zone(p,a,2,10); return; }
         if(action==3 || action==5) { place(p,b,action==3?60:80); return; }
         for(var e:cut(p,a,b,note.width(),d)) {
             double dist=e.distanceTo(p);
             int zone=dist<2?1:dist<4?2:3;
-            if(action==10 || action==6) {
+            if(action==10) {
                 if(zone!=meter) { meter=zone; slow(e,20,1); }
                 else meter=0;
             }
             if(action==2) shove(e,side(p).scale(.74));
             if(action==1 && zone==1) shove(e,forward(p).scale(1));
             if(action==1 && zone==3 && awake) stun(p,e,9,false);
+        }
+    }
+    int sequence;
+    long sequenceUntil;
+    @Override void control(ServerPlayer p,int key,int age) {
+        super.control(p,key,age);
+        if(key!=8 || action==7 || p.level().getGameTime()>=sequenceUntil || sequence>=3 ||
+                p.level().getGameTime()<nextSpecial) return;
+        nextSpecial=p.level().getGameTime()+6;
+        double reach=2+sequence*2;
+        Vec3 a=chest(p),b=point(p,reach);
+        trace(p,a,b);
+        for(var e:line(p,a,b,.63)) {
+            double dist=e.distanceTo(p);
+            if(dist>reach+.4 || dist<reach-2 || !Bodies.sees(p,e)) continue;
+            if(hit(p,e,power(p)*(.85+.47*sequence),"6")) {
+                if(++sequence<3) shove(e,forward(p).scale(.54));
+                else stun(p,e,10,false);
+                break;
+            }
         }
     }
     @Override int gauge() { return meter; }

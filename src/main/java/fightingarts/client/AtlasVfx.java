@@ -82,6 +82,45 @@ final class AtlasVfx {
             for(int j=0;j<7;j++) p.box(a.add(b.scale(j*.43-1.3)).add(0,-1+j*.22,0),side(b).scale(1.14),UP.scale(.11),b.scale(.22));
             return;
         }
+        if(n==77) {
+            for(int i=0;i<8;i++) {
+                Vec3 v=a.add(polar(i*.7854,4,-1));
+                p.bolt(v,v.add(0,3,0),.032,i,.3,1);
+            }
+            p.ring(a.add(0,2,0),x,z,4,.045); return;
+        }
+        if(n==78) {
+            Vec3 d=flat(b),r=side(d);
+            p.box(a,d.scale(.46),r.scale(.2),UP.scale(.21));
+            p.box(a.add(d.scale(.48)).add(0,.22,0),d.scale(.21),r.scale(.18),UP.scale(.19));
+            for(int i:new int[]{-1,1}) {
+                for(int j:new int[]{-1,1}) {
+                    Vec3 hip=a.add(r.scale(i*.16)).add(d.scale(j*.31));
+                    p.shaft(hip,hip.add(0,-.36,0).add(d.scale(i*j*.18*Math.sin(p.now))),.065);
+                }
+                p.spike(a.add(d.scale(.47)).add(r.scale(i*.14)).add(0,.34,0),a.add(d.scale(.37)).add(r.scale(i*.14)).add(0,.61,0),.085);
+            }
+            return;
+        }
+        if(n==79) {
+            Vec3 d=Vec3.directionFromRotation(0,(float)b.z),r=side(d);
+            for(int j=-2;j<=2;j++) {
+                Vec3 v=a.add(r.scale(j*1.3));
+                if(b.x==1) p.box(v,r.scale(.52),UP.scale(.73),d.scale(.1));
+                else if(b.x==2) p.shaft(v.subtract(d.scale(3)),v.add(d.scale(2)),.095);
+                else p.streak(v.add(0,6,0),v,.075);
+            }
+            return;
+        }
+        if(n==80) {
+            p.shaft(a.add(0,-1,0),a.add(0,2.6,0),.062);
+            for(int i=0;i<10;i++) {
+                Vec3 v=a.add(b.scale(i*.15)).add(0,2.5+.12*Math.sin(p.now*.25-i*.56),0);
+                p.ink(Ramp.DRAGON).shaft(v,v.add(0,-.9,0),.084);
+                p.ink(Ramp.GOLD).shaft(v,v.add(0,.08,0),.085);
+            }
+            return;
+        }
         if(n==60) {
             Vec3 dir=flat(b),r=side(dir);
             for(int j=-4;j<=4;j++) {

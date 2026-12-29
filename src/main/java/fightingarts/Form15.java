@@ -39,12 +39,27 @@ final class Form15 extends AtlasSkills {
         }
     }
     @Override void order(ServerPlayer p,int key) { gate=key; brace(p,12); }
-    @Override void prepare(ServerPlayer p,int t) { super.prepare(p,t); if(action==2 && t==1) brace(p,15); }
+    @Override void prepare(ServerPlayer p,int t) { super.prepare(p,t);
+        if(action==2 && t<14 && !caughtArrow) for(var arrow:arrows(p,chest(p),2.1)) {
+            if(arrow.getDeltaMovement().dot(forward(p))>=0) continue;
+            trace(p,arrow.position(),chest(p));
+            arrow.discard(); caughtArrow=true; grip=p.level().getGameTime()+50; break;
+        }
+        if(action==7 && t==0) gate=0;
+         if(action==2 && t==1) brace(p,15); }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
+        if(action==10 && caughtArrow) {
+            caughtArrow=false;
+            cut(p,a,point(p,16),.32,d*1.45);
+            trace(p,a,point(p,16));
+        }
         if(action==2) return;
         if(action==6) {
             zone(p,a,5,55);
-            p.level().players().stream().filter(e->e==p || p.isAlliedTo(e) && e.distanceTo(p)<5).limit(3).forEach(e->buff(e,MobEffects.DAMAGE_RESISTANCE,60,1));
+            guarded.clear(); ward=p.level().getGameTime()+60;
+            p.level().players().stream().filter(e->e!=p && p.isAlliedTo(e) && e.distanceTo(p)<5 && Bodies.sees(p,e))
+                    .limit(2).forEach(e->{guarded.add(e.getUUID());trace(p,a,pos(e));});
+            if(guarded.isEmpty()) guarded.add(p.getUUID());
             return;
         }
         if(action==7) { for(var e:burst(p,a,5,d*(.48+.17*taps))) gather(e,a); return; }
@@ -56,6 +71,15 @@ final class Form15 extends AtlasSkills {
             if(action==5) gather(e,a);
         }
         if(action==1 || action==5) grip=0;
+    }
+    final Set<UUID> guarded=new HashSet<>();
+    long ward;
+    boolean caughtArrow;
+    @Override boolean intercept(ServerPlayer owner,LivingEntity victim) {
+        if(owner.level().getGameTime()>=ward || victim.distanceTo(owner)>6 || owner!=victim && !Bodies.sees(owner,victim) || !guarded.remove(victim.getUUID())) return false;
+        trace(owner,chest(owner),pos(victim));
+        grip=owner.level().getGameTime()+50;
+        return true;
     }
     @Override int gauge() { return taps; }
 }

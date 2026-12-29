@@ -32,6 +32,18 @@ final class Form19 extends AtlasSkills {
     void pin(Vec3 v) { if(darts.size()==3) darts.removeFirst(); darts.add(v); }
     @Override void passive(ServerPlayer p,long now) {
         darts.removeIf(v->v.distanceTo(chest(p))>19);
+        if(dog!=null) {
+            if(!visible(p,fetch,19)) { dog=null; return; }
+            Vec3 dest=now<returnAt?fetch:chest(p);
+            dog=dog.lerp(dest,.26);
+            if(now%2==0) sign(p,78,3,dog,dest.subtract(dog).normalize());
+            if(now==returnAt) {
+                darts.remove(fetch);
+                for(var e:around(p,fetch,3)) if(Bodies.sees(p,e)) buff(e,MobEffects.GLOWING,70,0);
+                sound(p,fetch,SoundEvents.TRIDENT_RETURN,.7f,1.24f);
+            }
+            if(now>returnAt+13) dog=null;
+        }
         if(now%8==0) for(var v:darts) sign(p,51,9,v,forward(p));
     }
     @Override void special(ServerPlayer p) { if(!darts.isEmpty()) { darts.add(darts.removeFirst()); zone(p,darts.getLast(),1.3,12); } }
@@ -49,14 +61,28 @@ final class Form19 extends AtlasSkills {
             darts.clear(); return;
         }
         if(action==5 && !darts.isEmpty()) {
-            Vec3 v=darts.removeFirst(); trace(p,v,a);
-            for(var e:burst(p,v,3,d)) buff(e,MobEffects.GLOWING,70,0);
+            Vec3 v=darts.getFirst();
+            dog=a; fetch=v; returnAt=p.level().getGameTime()+13; trace(p,v,a);
+            burst(p,v,3,d);
             return;
         }
         if((action==2 || action==6) && !darts.isEmpty()) a=darts.removeLast();
         if(action==10 && charge>=5) b=point(p,13);
         for(var e:cut(p,a,b,note.width(),d)) if(action==1 && !p.level().noCollision(e,e.getBoundingBox().move(forward(p)))) stun(p,e,10,false);
         if(action!=10 || charge>=5) pin(b.lerp(a,.015));
+    }
+    @Override boolean breakAt(ServerPlayer p,java.util.function.Predicate<Vec3> test) {
+        return darts.removeIf(test);
+    }
+    Vec3 dog,fetch;
+    long returnAt;
+    @Override void travel(ServerPlayer p,int age,double power) {
+        if(action==4 && age>=4 && age<14 && !darts.isEmpty() && held) {
+            Vec3 v=darts.getLast();
+            if(visible(p,v,13) && age%4==0) propel(p,v.subtract(chest(p)).normalize().scale(.85).add(0,.4,0));
+            p.fallDistance=0; return;
+        }
+        super.travel(p,age,power);
     }
     @Override int gauge() { return darts.size(); }
 }

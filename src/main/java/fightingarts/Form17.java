@@ -58,19 +58,53 @@ final class Form17 extends AtlasSkills {
             return;
         }
         if(action==1) { burst(p,a,3,d); if(awake) place(p,a,120); return; }
-        if(action==5) { zone(p,a,4,60); brace(p,18); return; }
+        if(action==5) { cage=a; cageEnd=p.level().getGameTime()+60; zone(p,a,4,12); return; }
+        if(action==3 && stored>0) { d*=1.38; stored=0; }
         if(action==6) {
             for(var e:burst(p,a,6,d)) {
                 boolean plus=poles.getOrDefault(e,false);
+                var nearest=poles.keySet().stream().filter(other->other!=e && valid(p,other) && pos(e).distanceTo(pos(other))<7)
+                        .min(java.util.Comparator.comparingDouble(other->pos(other).distanceTo(pos(e)))).orElse(null);
+                if(nearest!=null && clip(p,pos(e),pos(nearest)).getType()==HitResult.Type.MISS) {
+                    trace(p,pos(e),pos(nearest));
+                    shove(e,pos(nearest).subtract(pos(e)).normalize().scale(plus==poles.get(nearest)?-.9:.9));
+                    continue;
+                }
                 shove(e,pos(e).subtract(a).normalize().scale(plus?.88:-.88)); poles.put(e,!plus);
             }
             return;
         }
-        if(action==3 && visible(p,anchor,12)) a=anchor;
+        if(action==3 && visible(p,anchor,12)) {
+            a=anchor;
+            var other=first(p,12);
+            if(other!=null && poles.containsKey(other) && pos(other).distanceTo(a)>1) b=pos(other);
+            if(clip(p,a,b).getType()!=HitResult.Type.MISS) return;
+            trace(p,a,b);
+        }
         for(var e:cut(p,a,b,note.width(),d)) {
             if(action==2 || action==10) { poles.put(e,held); place(p,pos(e),100); buff(e,MobEffects.GLOWING,55,0); }
             if(action==3 && poles.containsKey(e)) stun(p,e,9,false);
         }
+    }
+    Vec3 cage;
+    long cageEnd;
+    int stored;
+    @Override void passive(ServerPlayer p,long now) {
+        super.passive(p,now);
+        poles.keySet().removeIf(e->!valid(p,e) || e.distanceTo(p)>16);
+        if(cage==null) return;
+        if(now>=cageEnd || chest(p).distanceTo(cage)>4) { cage=null; return; }
+        if(now%4==0) sign(p,77,5,cage,forward(p));
+        for(var arrow:arrows(p,cage,4)) {
+            trace(p,arrow.position(),cage);
+            arrow.discard(); stored=1; cage=null; break;
+        }
+    }
+    @Override boolean repeat(ServerPlayer p,int key,long now) {
+        if(key!=2 || !awake || action==7) return false;
+        var e=first(p,11);
+        if(e==null || !poles.containsKey(e)) return false;
+        poles.put(e,!poles.get(e)); trace(p,chest(p),pos(e)); return true;
     }
     @Override int gauge() { return poles.size(); }
 }

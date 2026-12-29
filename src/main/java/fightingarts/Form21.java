@@ -42,11 +42,16 @@ final class Form21 extends AtlasSkills {
     }
     @Override void command(ServerPlayer p,int t) { center=point(p,8); zone(p,center,3,12); }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
-        if(action==10) lastOrder=p.getDeltaMovement().dot(forward(p))<-.04?3:p.getDeltaMovement().horizontalDistance()>.05?2:1;
-        if(action==1) place(p,b,180);
+        if(action==10 && !frozen) lastOrder=p.getDeltaMovement().dot(forward(p))<-.04?3:p.getDeltaMovement().horizontalDistance()>.05?2:1;
+        if(action==10 && !frozen) {
+            if(history.size()==2) history.removeFirst();
+            history.add(lastOrder);
+        }
+        if(action==1) place(p,b.lerp(a,.01),180);
         if(action==2 || action==7 || action==5 || action==6) {
             Vec3 spot=action==7?center:visible(p,anchor,12)?anchor:b;
-            var ranks=action==7 && !orders.isEmpty()?orders:List.of(action==5?3:action==6?1:lastOrder);
+            var ranks=action==7 && !orders.isEmpty()?orders:action==2 && awake && !history.isEmpty()?history:List.of(action==5?3:action==6?1:lastOrder);
+            for(int rank:ranks) sign(p,79,14,spot,new Vec3(rank,0,p.getYRot()));
             for(int rank:ranks) for(int i=-1;i<=1;i++) {
                 Vec3 loc=spot.add(side(p).scale(i*1.6));
                 if(rank==3) { trace(p,loc.add(0,8,0),loc); burst(p,loc,1.8,d); }
@@ -55,6 +60,20 @@ final class Form21 extends AtlasSkills {
             return;
         }
         for(var e:cut(p,a,b,note.width(),d)) if(action==3) shove(e,side(p).scale(pos(e).subtract(a).dot(side(p))>0?.82:-.82));
+    }
+    final List<Integer> history=new ArrayList<>();
+    boolean frozen;
+    @Override void special(ServerPlayer p) { frozen=!frozen; zone(p,chest(p),frozen?1:2,9); }
+    @Override void prepare(ServerPlayer p,int age) {
+        super.prepare(p,age);
+        if(action==7 && age%5==0) for(int i=0;i<orders.size();i++) {
+            Vec3 foot=center.add(locked.scale(i*2-2));
+            sign(p,79,6,foot,new Vec3(orders.get(i),0,p.getYRot()));
+        }
+    }
+    @Override void passive(ServerPlayer p,long now) {
+        super.passive(p,now);
+        if(anchor!=null && now%6==0) sign(p,80,7,anchor,side(p));
     }
     @Override int gauge() { return lastOrder; }
 }
