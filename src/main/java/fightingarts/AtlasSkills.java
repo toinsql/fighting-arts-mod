@@ -319,7 +319,7 @@ public abstract class AtlasSkills extends SchoolCombat {
         if(key==10 && (k.action==0 || k.action==7) && now>=k.nextSpecial) { k.nextSpecial=now+6; k.special(p); return; }
         if(k.action==7 && key>=1 && key<=3) { if(now>=k.nextSpecial) { k.nextSpecial=now+5; k.order(p,key); } return; }
         if(key==7 && k.action==7) { k.release(p); return; }
-        if(key>=1 && key<=6 && enabled(s.mode(),key) && now<ready(p,key) && now>=k.nextSpecial &&
+        if(key>=1 && key<=6 && enabled(s.mode(),key) && (now<ready(p,key) || k.action==7) && now>=k.nextSpecial &&
                 k.repeat(p,key,now)) { k.nextSpecial=now+6; return; }
         if(key==8 || key==9) { k.control(p,key,(int)(now-k.start)); return; }
         if(!enabled(s.mode(),key)) return;

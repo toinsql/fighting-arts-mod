@@ -30,6 +30,7 @@ final class Form38 extends AtlasSkills {
     Form38(School s) { super(s); }
     int spin=1;
     Vec3 wind;
+    int heat;
     @Override void special(ServerPlayer p) { spin=-spin; }
     @Override void jump(ServerPlayer p) { buff(p,MobEffects.SLOW_FALLING,48,0); propel(p,forward(p).scale(.88).add(0,.64,0)); }
     @Override void command(ServerPlayer p,int t) { spin=-spin; }
@@ -37,12 +38,15 @@ final class Form38 extends AtlasSkills {
         super.passive(p,now);
         if(anchor!=null && now%4==0) {
             trace(p,anchor,anchor.add(wind.scale(5)));
+            for(var arrow:arrows(p,anchor,4)) redirect(p,arrow,arrow.getDeltaMovement().normalize().add(wind.scale(.48)));
             for(var e:around(p,anchor,3)) shove(e,wind.scale(.15));
         }
     }
     @Override void prepare(ServerPlayer p,int t) {
         super.prepare(p,t);
+        if(action==7 && t==0) heat=0;
         if(action==7 && t%4==0) {
+            if(held && ++heat>=14) { release(p); return; }
             center=chest(p);
             Vec3 gate=forward(p).yRot(t*.081f*spin);
             sign(p,63,5,center,gate);
@@ -55,8 +59,14 @@ final class Form38 extends AtlasSkills {
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==10) { meter=Math.min(3,meter+1+charge/8); if(p.isShiftKeyDown()) spin=-1; else spin=1; }
         if(action==5) { wind=forward(p); place(p,b,100); return; }
-        if(action==6) { p.clearFire(); for(var e:burst(p,a,4+meter,d)) gather(e,a); meter=0; return; }
+        if(action==6) {
+            for(var arrow:arrows(p,a,4+meter)) {
+                Vec3 orbit=a.subtract(arrow.position()).normalize().yRot(spin*.65f);
+                redirect(p,arrow,orbit);
+            }
+            p.clearFire(); for(var e:burst(p,a,4+meter,d)) gather(e,a); meter=0; return; }
         if(action==7) {
+            if(heat>=14) { zone(p,a,5,12); return; }
             Vec3 gate=forward(p).yRot(kit.impact()*.081f*spin);
             Vec3 start=a.add(gate.scale(2.35));
             cut(p,start,clip(p,start,start.add(gate.scale(10))).getLocation(),1.6,d);

@@ -30,24 +30,47 @@ final class Form39 extends AtlasSkills {
     Form39(School s) { super(s); }
     final List<Vec3> echoes=new ArrayList<>();
     Vec3 reflection;
+    boolean flown;
+    @Override boolean repeat(ServerPlayer p,int key,long now) {
+        if(action!=7 || key!=4 || flown || reflection==null || !visible(p,reflection,14)) return false;
+        flown=true; jump(p); return true;
+    }
     @Override void jump(ServerPlayer p) {
         Vec3 v=visible(p,reflection,12)?reflection.subtract(chest(p)).normalize():forward(p);
         propel(p,v.scale(1.17).add(0,.43,0)); buff(p,MobEffects.SLOW_FALLING,35,0);
     }
     @Override void command(ServerPlayer p,int t) {
-        if(echoes.size()==3) return;
-        Vec3 v=point(p,14).lerp(chest(p),.01);
-        sign(p,52,kit.impact()-t,echoes.isEmpty()?chest(p):echoes.getLast(),v); echoes.add(v);
+        if(taps>=3) return;
+        Vec3 a=chest(p),dir=p.getLookAngle();
+        var block=clip(p,a,a.add(dir.scale(13)));
+        if(block.getType()==HitResult.Type.MISS && taps>0) return;
+        taps++;
+        Vec3 v=block.getLocation().lerp(a,.01);
+        echoes.add(a); echoes.add(v); reflection=v;
+        if(block.getType()==HitResult.Type.BLOCK) {
+            Vec3 n=Vec3.atLowerCornerOf(block.getDirection().getNormal());
+            Vec3 reflected=dir.subtract(n.scale(2*dir.dot(n)));
+            Vec3 end=clip(p,v,v.add(reflected.scale(8))).getLocation();
+            echoes.add(v); echoes.add(end);
+        }
     }
-    @Override void prepare(ServerPlayer p,int t) { super.prepare(p,t); if(action==7 && t==0) echoes.clear(); }
+    @Override void prepare(ServerPlayer p,int t) { super.prepare(p,t); if(action==7) {
+            if(t==0) { echoes.clear(); flown=false; }
+            if(t%5==0) for(int i=0;i<echoes.size();i+=2) sign(p,52,6,echoes.get(i),echoes.get(i+1));
+        } }
     void ping(ServerPlayer p,Vec3 origin) {
         zone(p,origin,6,16);
         for(var e:around(p,origin,6)) if(Bodies.sees(p,e)) buff(e,MobEffects.GLOWING,45,0);
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==7) {
-            if(echoes.isEmpty()) echoes.add(b);
-            for(var v:echoes.reversed()) { cut(p,v,a,1.33,d); a=v; }
+            if(echoes.isEmpty()) { echoes.add(a); echoes.add(b); }
+            for(int i=echoes.size()-1;i>0;i-=2) {
+                Vec3 from=echoes.get(i).lerp(echoes.get(i-1),.02);
+                Vec3 end=clip(p,from,echoes.get(i-1)).getLocation();
+                cut(p,from,end,1.33,d);
+                sign(p,89,12,from,end);
+            }
             return;
         }
         if(action==1 || action==10 && combo==1) {

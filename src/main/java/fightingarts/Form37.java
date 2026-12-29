@@ -34,7 +34,7 @@ final class Form37 extends AtlasSkills {
     @Override void counter(ServerPlayer p,LivingEntity e) { meter=Math.min(3,meter+1); }
     @Override void command(ServerPlayer p,int t) {
         if(taps>=3 || meter==0) return;
-        meter--; taps++; locked=p.getLookAngle(); center=point(p,9);
+        meter--; taps++; locked=p.getLookAngle(); surface(p);
         propel(p,locked.scale(1.27)); zone(p,center,3.5,20);
     }
     @Override void prepare(ServerPlayer p,int t) {
@@ -42,20 +42,47 @@ final class Form37 extends AtlasSkills {
         if(action==2 && t==1) brace(p,13);
         if(action==3 && t==1) { drop=Math.min(24,p.fallDistance); propel(p,new Vec3(0,-1.4,0)); }
         if(action==3 || action==7) p.fallDistance=0;
-        if(action==7 && t==0) meter=3;
+        if(action==7) {
+            if(t==0) { meter=3; distance=0; lastPosition=p.position(); surface(p); }
+            distance=Math.min(24,distance+lastPosition.distanceTo(p.position()));
+            lastPosition=p.position();
+            if(t%3==0) sign(p,88,4,center,normal);
+        }
         if(action==5 && t<12) for(var e:p.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,p.getBoundingBox().inflate(4))) {
             if(e.getOwner()!=p && visible(p,e.position(),5)) { e.setDeltaMovement(side(p).scale(.89)); e.hurtMarked=true; }
         }
     }
     @Override void strike(ServerPlayer p, SchoolScore.Beat note, Vec3 a, Vec3 b, double d) {
         if(action==7) {
-            for(var e:burst(p,center,4.1,d)) shove(e,pos(e).subtract(center).normalize().scale(1.06));
+            sign(p,88,17,center,normal);
+            if(!visible(p,center,16)) return;
+            double radius=3.2+distance*.065;
+            for(var e:Bodies.near(p,new AABB(center,center).inflate(5),v->valid(p,v) && !BasicArea.spared(p,v))) {
+                Vec3 offset=pos(e).subtract(center);
+                Vec3 planar=offset.subtract(normal.scale(offset.dot(normal)));
+                if(planar.length()>radius || Math.abs(offset.dot(normal))>2.1 || !Bodies.sees(p,e)) continue;
+                if(hit(p,e,d*(.8+distance/80),"7")) shove(e,planar.normalize().scale(.88).add(normal.scale(.45)));
+            }
+            if(chest(p).distanceTo(center)<2) meter=Math.min(3,meter+1);
             return;
         }
         if(action==6) { for(var e:burst(p,b,5,d)) gather(e,b); return; }
         if(action==3) { if(!burst(p,a,3,d*(1+drop/28)).isEmpty()) propel(p,new Vec3(0,.52,0)); return; }
         if(action==1 || action==10) d*=1+Math.min(24,p.fallDistance)/32;
         for(var e:cut(p,a,b,note.width(),d)) if(action==1) shove(e,new Vec3(0,-.84,0));
+    }
+    Vec3 normal=new Vec3(0,1,0);
+    double distance;
+    Vec3 lastPosition;
+    void surface(ServerPlayer p) {
+        Vec3 a=chest(p),dir=p.getLookAngle();
+        var block=clip(p,a,a.add(dir.scale(10)));
+        if(block.getType()==HitResult.Type.BLOCK) {
+            normal=Vec3.atLowerCornerOf(block.getDirection().getNormal());
+            center=block.getLocation().add(normal.scale(.13));
+        } else {
+            normal=new Vec3(0,1,0); center=point(p,6);
+        }
     }
     @Override int gauge() { return meter; }
 }

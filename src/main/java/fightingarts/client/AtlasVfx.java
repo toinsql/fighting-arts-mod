@@ -149,6 +149,37 @@ final class AtlasVfx {
             p.slash(v,UP.scale(-1),side(b),1.12,-1.1,1.1,.38,.6);
             p.ring(a.add(0,-.9,0),x,z,2,.05); return;
         }
+        if(n==86) {
+            Vec3 d=Vec3.directionFromRotation(0,(float)b.z),r=side(d);
+            if(b.x==0) {
+                for(int i=0;i<6;i++) p.ink(Ramp.GOLD).ring(a.add(0,i*.23,0),r,d,.83,.084);
+                p.box(a.add(0,1.44,0),r.scale(.92),d.scale(.92),UP.scale(.14));
+            } else if(b.x==1) {
+                p.shaft(a.subtract(d.scale(2)),a.add(d.scale(2)),.42);
+                for(int j:new int[]{-1,1}) p.ink(Ramp.GOLD).ring(a.add(d.scale(j*1.72)),r,UP,.51,.11);
+            } else {
+                p.ring(a,UP,d,1.24,.14);
+                for(int i=0;i<14;i++) {
+                    Vec3 v=turn(UP,d,i*.449+p.now*.22);
+                    p.spike(a.add(v.scale(1.18)),a.add(v.scale(1.7)),.185);
+                }
+            }
+            return;
+        }
+        if(n==87) { p.ring(a,x,z,.35,.07); return; }
+        if(n==88) {
+            Vec3 r=side(b),u=b.cross(r).normalize();
+            p.ring(a,r,u,3.25,.088);
+            p.ink(Ramp.WHITE,.82,fade).ring(a,r,u,.25+3*(1-k),.054); return;
+        }
+        if(n==89) {
+            Vec3 r=side(b.subtract(a).normalize());
+            for(int i=0;i<7;i++) {
+                Vec3 v=a.lerp(b,k).add(r.scale(Math.sin(i*2.6)*1.35)).add(0,Math.sin(t*.66+i),0);
+                for(int j:new int[]{-1,1}) p.spike(v,v.add(r.scale(j*.56)).add(0,.45*Math.cos(i+t),0),.116);
+            }
+            return;
+        }
         if(n==60) {
             Vec3 dir=flat(b),r=side(dir);
             for(int j=-4;j<=4;j++) {
