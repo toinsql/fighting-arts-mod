@@ -174,7 +174,7 @@ public final class AtlasClient {
     }
 
     /** Folha de icones: 4 colunas e 2 linhas de 32 pixels. 0 a 6 sao as teclas 1 a 7 e 7 e o emblema. */
-    private static void icon(GuiGraphics g, int cell, int x, int y, int size) {
+    static void icon(GuiGraphics g, int cell, int x, int y, int size) {
         RenderSystem.enableBlend();
         g.blit(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/atlas"+school(StyleClient.local()).number()+"_seals.png"), x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
     }

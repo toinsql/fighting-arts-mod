@@ -63,7 +63,20 @@ final class AtlasVfx {
         if(n==61) { p.ring(a.add(0,-.91,0),x,z,Math.max(.2,k*a.distanceTo(b)),.17); return; }
         if(n==62) { p.crystal(a,UP,6*Math.sin(k*Math.PI),1.48); return; }
         if(n==63) {
-            for(int i=0;i<4;i++) p.slash(a.add(0,i-.9,0),b,side(b),4+i*.2,.58,5.7,.27,.58);
+            Vec3 lateral=side(b);
+            for(int j=0;j<18;j++) {
+                double angle=.58+j*.302;
+                Vec3 lo=turn(b,lateral,angle),hi=turn(b,lateral,angle+.29);
+                for(int i=0;i<4;i++) {
+                    Vec3 row=a.add(0,i-.82+.23*Math.sin(angle*3+p.now*.11),0);
+                    double rad=3.8+i*.21;
+                    p.ink(i%2==0?Ramp.JADE:Ramp.BREEZE,.82,fade).streak(row.add(lo.scale(rad)),row.add(hi.scale(rad)),.086);
+                }
+                if(j==0 || j==17) {
+                    Vec3 column=a.add(lo.scale(4));
+                    p.ink(Ramp.GOLD,1,fade).beam(column.add(0,-1,0),column.add(0,3,0),.085);
+                }
+            }
             return;
         }
         if(n>=100) {

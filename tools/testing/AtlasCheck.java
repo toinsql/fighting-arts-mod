@@ -197,7 +197,7 @@ final class AtlasCheck {
             fresh(p,2.1);
             press(p,key);
             require(AtlasSkills.peek(p).action()==key,"ação "+key);
-            if(key>=4) MC.execute(()->MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            MC.execute(()->MC.options.setCameraType(key>=4?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON));
         });
         then(key==7?24:10,"contato",p->{
             if(key==7) AtlasSkills.input(p,8);

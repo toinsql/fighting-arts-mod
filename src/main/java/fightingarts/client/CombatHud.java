@@ -195,7 +195,10 @@ final class CombatHud {
                     String label = k.action()>=1 && k.action()<=7
                             ? Component.translatable(code+".skill."+k.action()).getString()
                             : book.name()+"  ·  "+Component.translatable(code+".meter").getString()+" "+k.ready()[0];
-                    text(g,label,g.guiWidth()/2f,top-15,awakened?skin.accent:skin.glare,skin.dark);
+                    int baseline = top - 40;
+                    int x = g.guiWidth()/2, half = MC.font.width(label)/2;
+                    g.fill(x-half-5,baseline-2,x+half+6,baseline+10,0x99101319);
+                    text(g,label,x,baseline,0xff000000 | AtlasVfx.tint(book.number()).light,skin.dark);
                 }
             }
             case SONDA, QUILHA, FAROL, SEDA, NEVE, VIELA -> {
@@ -315,6 +318,7 @@ final class CombatHud {
         g.blit(COMMON, x, y, 0, 0, 30, 30, 512, 512);
         if (call) flash(g, x, y, 30, 0, skin.accent, (float) (.22 + .20 * Math.sin(now * .28)));
         if (MatterClient.hotbarEye(style)) MatterClient.eye(g, x + 15, y + 15, style, now);
+        else if (style.style()==StyleId.ATLAS) AtlasClient.icon(g,7,x+4,y+4,22);
         else g.blit(skin.sheet, x + 5, y + 5, 50, 44, 20, 20, 128, 160);
         g.blit(skin.sheet, x - 7, y - 7, 0, awakened || call ? 104 : 0, 44, 44, 128, 160);
         if (awakened) {
