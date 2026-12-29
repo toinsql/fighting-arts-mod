@@ -130,7 +130,7 @@ public final class AtlasAnimation {
         if (move == null) return null;
         double t = (now - move.start) / 20;
         boolean held = move.clip.equals("leap") || move.clip.equals("dive");
-        return t < -.1 || !held && t >= bank(p).get(move.clip).length() || t > 9 ? null : move;
+        return t < -.1 || !held && t >= bank(p).get(move.clip).length() || t > 15 ? null : move;
     }
 
     private static Pose frame(AbstractClientPlayer p, StyleState s, float partial, boolean fp) {

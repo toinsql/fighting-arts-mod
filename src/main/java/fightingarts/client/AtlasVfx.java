@@ -83,6 +83,43 @@ final class AtlasVfx {
                         p.ring(tip,x,z,2.8,.12);
                     }
                 }
+                // next
+                case 15 -> {
+                    for(int i=-4;i<=4;i++) {
+                        Vec3 end=a.add(turn(r,UP,1.57+i*.35).scale(h));
+                        p.shaft(a,end,.095);
+                        for(int j=-2;j<=2;j++) p.shaft(end.add(r.scale(j*.1)),end.add(r.scale(j*.17)).add(0,.8-Math.abs(j)*.13,0),.062);
+                    }
+                }
+                case 17 -> {
+                    for(int i=0;i<3;i++) {
+                        Vec3 v=a.add(polar(i*2.094+t*.037,h,8));
+                        p.ring(v,x,z,1.7,.16);
+                        if((int)t%12<5) p.bolt(a,v,.08,f.start()+i,.86,3);
+                    }
+                }
+                case 19 -> {
+                    for(int i=0;i<7;i++) {
+                        Vec3 v=a.add(polar(i*2.693,h,3+Math.cos(i*2)));
+                        p.ring(v,r,UP,.19,.072);
+                        p.streak(v,a.add(polar((i+1)*2.693,h,3+Math.cos((i+1)*2))),.024);
+                    }
+                }
+                case 21 -> {
+                    for(int i=-4;i<=4;i++) {
+                        Vec3 foot=a.add(r.scale(i*1.4)).add(b.scale(-4+4*k));
+                        p.shaft(foot.add(0,-1,0),foot.add(0,1,0),.23);
+                        p.ring(foot.add(0,1.3,0),r,UP,.28,.09);
+                        p.shaft(foot.add(r.scale(.46)),foot.add(r.scale(.46)).add(b.scale(2)),.052);
+                    }
+                }
+                case 22 -> {
+                    for(int j:new int[]{-1,1}) for(int i=0;i<6;i++) {
+                        Vec3 foot=a.add(r.scale(j*(i+5-4.9*k)));
+                        p.shaft(foot.add(0,-1,0),foot.add(0,h+.3*Math.sin(i),0),.24);
+                        p.beam(foot,foot.add(r.scale(j)),.08);
+                    }
+                }
                 default -> p.ring(a,r,UP,h,.12);
             }
             if(n==75) p.ink(Ramp.WHITE,1,fade).sparks(a,UP,2.8,36,4,t,16,.1,f.start());

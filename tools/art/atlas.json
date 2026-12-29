@@ -278,5 +278,285 @@
     95
    ]
   ]
+ },
+ "15": {
+  "name": "Mãos de Ferro",
+  "wake": "O Mestre das Cem Guardas",
+  "id": "simplyswords:diamond_sai",
+  "stance": "efcimh",
+  "grip": 0.0,
+  "lean": -5,
+  "color": "#8ed7fd",
+  "icons": [
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L12 57 M21 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L18 57 M21 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L24 57 M21 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M21 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L36 57 M21 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L42 57 M21 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L48 57 M21 5 l5 0",
+   "M32 6 V56 M14 18 Q12 35 32 35 Q52 35 50 18 L42 26 M14 18 L22 26 M26 56 H38"
+  ],
+  "moves": [
+   [
+    "Torção",
+    20,
+    6
+   ],
+   [
+    "Trinco",
+    25,
+    9
+   ],
+   [
+    "Chave de braço",
+    30,
+    12
+   ],
+   [
+    "Passo de dentro",
+    15,
+    4
+   ],
+   [
+    "Espelho de aço",
+    40,
+    16
+   ],
+   [
+    "Guarda coletiva",
+    55,
+    24
+   ],
+   [
+    "A Escola Fechou os Portões",
+    120,
+    80
+   ]
+  ]
+ },
+ "17": {
+  "name": "Coroa de Franklin",
+  "wake": "Rei das Tempestades",
+  "id": "simplymore:diamond_great_spear",
+  "stance": "obhcln",
+  "grip": 1.0,
+  "lean": 4,
+  "color": "#c7a8ff",
+  "icons": [
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L12 57 M23 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L18 57 M23 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L24 57 M23 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M23 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L36 57 M23 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L42 57 M23 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L48 57 M23 5 l5 0",
+   "M37 5 L13 35 H28 L22 59 L51 24 H35 Z M9 11 V21 M4 16 H14 M46 48 H58"
+  ],
+  "moves": [
+   [
+    "Aterramento",
+    20,
+    7
+   ],
+   [
+    "Faísca piloto",
+    25,
+    8
+   ],
+   [
+    "Trovão seco",
+    35,
+    13
+   ],
+   [
+    "Salto de potencial",
+    15,
+    5
+   ],
+   [
+    "Gaiola de Faraday",
+    45,
+    18
+   ],
+   [
+    "Inversão de campo",
+    50,
+    21
+   ],
+   [
+    "O Raio que Subiu",
+    140,
+    90
+   ]
+  ]
+ },
+ "19": {
+  "name": "Constelação de Caça",
+  "wake": "Órion",
+  "id": "arsenal:diamond_javelin",
+  "stance": "olhmbc",
+  "grip": 0.0,
+  "lean": 10,
+  "color": "#fcd579",
+  "icons": [
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L12 57 M25 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L18 57 M25 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L24 57 M25 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M25 5 l5 0",
+   "M8 30 Q32 8 56 30 L32 50 Z M6 57 L36 57 M25 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L42 57 M25 5 l5 0",
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L48 57 M25 5 l5 0",
+   "M8 50 L25 14 L53 35 Z M8 44 V56 M2 50 H14 M25 8 V20 M19 14 H31 M53 29 V41 M47 35 H59"
+  ],
+  "moves": [
+   [
+    "Prego",
+    20,
+    5
+   ],
+   [
+    "Segundo fôlego",
+    25,
+    8
+   ],
+   [
+    "Recolha",
+    30,
+    11
+   ],
+   [
+    "Escada do caçador",
+    15,
+    4
+   ],
+   [
+    "Cão de busca",
+    40,
+    16
+   ],
+   [
+    "Queda de braço",
+    45,
+    19
+   ],
+   [
+    "Uma Estrela para Cada Erro",
+    130,
+    84
+   ]
+  ]
+ },
+ "21": {
+  "name": "Estandarte dos Ausentes",
+  "wake": "O General que Voltou Sozinho",
+  "id": "arsenal:diamond_gaundao",
+  "stance": "lbkind",
+  "grip": 1.0,
+  "lean": 17,
+  "color": "#75ddc5",
+  "icons": [
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L12 57 M27 5 l5 0",
+   "M8 39 L22 39 L32 9 L43 39 L56 39 M18 50 L47 50 M6 57 L18 57 M27 5 l5 0",
+   "M10 14 Q50 10 55 47 Q40 21 10 14 M6 57 L24 57 M27 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M27 5 l5 0",
+   "M16 15 L32 50 L48 15 M32 8 L32 50 M6 57 L36 57 M27 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L42 57 M27 5 l5 0",
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L48 57 M27 5 l5 0",
+   "M16 57 V7 M16 13 Q29 5 40 14 L55 15 L47 25 L55 36 Q36 39 31 31 L16 31 M26 19 L37 24 L26 27"
+  ],
+  "moves": [
+   [
+    "Linha de frente",
+    25,
+    7
+   ],
+   [
+    "Rufar",
+    30,
+    10
+   ],
+   [
+    "Quebra-formação",
+    35,
+    12
+   ],
+   [
+    "Cavalo de tinta",
+    15,
+    6
+   ],
+   [
+    "Arqueiros do poente",
+    50,
+    19
+   ],
+   [
+    "Retirada fingida",
+    40,
+    20
+   ],
+   [
+    "A Batalha dos Mil Nomes",
+    150,
+    100
+   ]
+  ]
+ },
+ "22": {
+  "name": "Ofício do Porteiro",
+  "wake": "A Porta de Cem Toneladas",
+  "id": "simplyswords:diamond_halberd",
+  "stance": "hoafbl",
+  "grip": 1.0,
+  "lean": -11,
+  "color": "#c1d1da",
+  "icons": [
+   "M8 32 L55 32 L40 19 M55 32 L40 45 M6 57 L12 57 M28 5 l5 0",
+   "M15 10 L15 39 Q21 60 45 43 L51 21 L35 30 M6 57 L18 57 M28 5 l5 0",
+   "M8 42 Q17 8 56 14 Q31 19 8 42 M6 57 L24 57 M28 5 l5 0",
+   "M14 42 L32 10 L50 42 M32 10 L32 54 M6 57 L30 57 M28 5 l5 0",
+   "M12 15 L32 9 L52 15 L48 39 L32 54 L16 39 Z M6 57 L36 57 M28 5 l5 0",
+   "M9 53 L53 10 L43 31 L34 23 L53 10 M6 57 L42 57 M28 5 l5 0",
+   "M11 11 L53 53 M11 53 L53 11 M6 57 L48 57 M28 5 l5 0",
+   "M10 56 V25 L32 7 L54 25 V56 M19 56 V29 L32 19 L45 29 V56 M32 19 V56 M14 42 H50"
+  ],
+  "moves": [
+   [
+    "Ferrolho",
+    20,
+    6
+   ],
+   [
+    "Dobradiça",
+    25,
+    8
+   ],
+   [
+    "Porteira",
+    35,
+    13
+   ],
+   [
+    "Compasso",
+    15,
+    4
+   ],
+   [
+    "Direito de passagem",
+    40,
+    16
+   ],
+   [
+    "Tranca tripla",
+    55,
+    21
+   ],
+   [
+    "A Cidade Fecha ao Anoitecer",
+    135,
+    90
+   ]
+  ]
  }
 }

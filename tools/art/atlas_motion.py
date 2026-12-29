@@ -34,7 +34,7 @@ for name,seq in notes.items():
     frames.extend([(t+.2,close,'s'),(length,rest,'s')])
     assert all(x[0]<y[0] for x,y in zip(frames,frames[1:])),name
     play(name,length,frames)
-play('idle',3.2,[(0,rest),(1.6,breathe(rest)),(3.2,rest)],True)
+play('idle',3.2,[(0,rest),(1.6,after(rest,.23,1)),(3.2,rest)],True)
 play('leap',1,[(0,rest),(.14,run.but(**legs(45,-35,10))),(.41,crest.but(**legs(-32,41,12))),(1,run)])
 play('dive',.55,[(0,run),(.15,land,'i'),(.55,close)])
 play('dive_land',.5,[(0,land),(.5,rest)])

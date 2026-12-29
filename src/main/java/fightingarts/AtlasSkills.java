@@ -51,6 +51,11 @@ abstract class AtlasSkills extends SchoolCombat {
             case 12 -> new Form12(s);
             case 13 -> new Form13(s);
             case 14 -> new Form14(s);
+            case 15 -> new Form15(s);
+            case 17 -> new Form17(s);
+            case 19 -> new Form19(s);
+            case 21 -> new Form21(s);
+            case 22 -> new Form22(s);
             default -> throw new IllegalArgumentException(s.name());
         };
     }
@@ -68,6 +73,7 @@ abstract class AtlasSkills extends SchoolCombat {
             command(p,age);
         }
     }
+    void order(ServerPlayer p,int key) {}
     void command(ServerPlayer p,int age) { taps=Math.min(3,taps+1); }
     @Override void stage(ServerPlayer p,int ticks) {
         origin=chest(p);
@@ -192,6 +198,7 @@ abstract class AtlasSkills extends SchoolCombat {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.ATLAS) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
+        if(k.action==7 && key>=1 && key<=3) { k.order(p,key); return; }
         if(key==8 || key==9 || key==7 && k.action==7) { k.control(p,key,(int)(now-k.start)); return; }
         if(!enabled(s.mode(),key)) return;
         if (k.action != 0 && k.action != DIVE_LAND && !k.open(p)) {

@@ -37,6 +37,11 @@ public final class Atlas {
         add(12, "arsenal:diamond_dagger", "Rua sem Nome", "Toda Luz Mente", new Move(15,100), new Move(25,160), new Move(30,220), new Move(15,80), new Move(45,360), new Move(50,440), new Move(125,1700));
         add(13, "simplymore:diamond_backhand_blade", "Andorinha Inversa", "Migratória", new Move(20,120), new Move(25,160), new Move(35,240), new Move(15,80), new Move(45,300), new Move(40,400), new Move(130,1640));
         add(14, "simplymore:diamond_khopesh", "Balança de Anúbis", "Senhor das Duas Terras", new Move(20,140), new Move(30,220), new Move(25,200), new Move(15,100), new Move(45,360), new Move(55,420), new Move(145,1900));
+        add(15, "simplyswords:diamond_sai", "Mãos de Ferro", "O Mestre das Cem Guardas", new Move(20,120), new Move(25,180), new Move(30,240), new Move(15,80), new Move(40,320), new Move(55,480), new Move(120,1600));
+        add(17, "simplymore:diamond_great_spear", "Coroa de Franklin", "Rei das Tempestades", new Move(20,140), new Move(25,160), new Move(35,260), new Move(15,100), new Move(45,360), new Move(50,420), new Move(140,1800));
+        add(19, "arsenal:diamond_javelin", "Constelação de Caça", "Órion", new Move(20,100), new Move(25,160), new Move(30,220), new Move(15,80), new Move(40,320), new Move(45,380), new Move(130,1680));
+        add(21, "arsenal:diamond_gaundao", "Estandarte dos Ausentes", "O General que Voltou Sozinho", new Move(25,140), new Move(30,200), new Move(35,240), new Move(15,120), new Move(50,380), new Move(40,400), new Move(150,2000));
+        add(22, "simplyswords:diamond_halberd", "Ofício do Porteiro", "A Porta de Cem Toneladas", new Move(20,120), new Move(25,160), new Move(35,260), new Move(15,80), new Move(40,320), new Move(55,420), new Move(135,1800));
     }
     public static School find(ItemStack stack) {
         if (stack.isEmpty()) return null;
