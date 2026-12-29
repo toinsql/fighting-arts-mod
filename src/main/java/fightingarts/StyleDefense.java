@@ -108,6 +108,7 @@ public final class StyleDefense {
         var contact = defender.getEyePosition().add(0, -.32, 0).add(towardAttack.scale(.60));
         boolean parry = now < guard.parryUntil && event.getSource().getEntity() instanceof LivingEntity hitter
                 && hitter != defender && hitter.isAlive();
+        System.out.println("FA-GUARD tick=" + now + " until=" + guard.parryUntil + " parry=" + parry + " source=" + event.getSource().getEntity());
         // Only who struck with the own body feels the clash.
         CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
                 ? hitter : null, towardAttack, event.getAmount(), parry);
