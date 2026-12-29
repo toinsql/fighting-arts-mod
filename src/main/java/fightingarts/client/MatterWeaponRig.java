@@ -175,6 +175,21 @@ final class MatterWeaponRig {
         return anchors == null ? null : anchors.pommels()[hand];
     }
 
+    static void mob(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity actor,
+                    ModelPart[] parts, AnimationRenderer.Pose frame, ItemStack sword) {
+        for (int i=0;i<2;i++) {
+            String side = i==0 ? "right" : "left";
+            var held = heldPose(frame,side);
+            var local = MatterAnimation.bone(held,side+"_arm").invert()
+                    .mul(MatterAnimation.bone(held,"espada_"+side+"_item_AJUSTE"));
+            pose.pushPose();
+            parts[2+i].translateAndRotate(pose);
+            applyBone(pose,new Matrix4f().rotateZ((float)Math.PI).mul(local));
+            MC.gameRenderer.itemInHandRenderer.renderItem(actor,sword,ItemDisplayContext.NONE,false,pose,buffers,light);
+            pose.popPose();
+        }
+    }
+
     static void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        PlayerModel<AbstractClientPlayer> model, StyleState style, MatterNetwork.Status status,
                        double now, float partial) {

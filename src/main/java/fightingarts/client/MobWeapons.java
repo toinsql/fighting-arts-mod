@@ -1,0 +1,46 @@
+package fightingarts.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import fightingarts.*;
+import java.util.List;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.phys.Vec3;
+
+/** Display-only weapons, never written to the mob's equipment or loot table. */
+final class MobWeapons {
+    private static final ItemStack BLADE = new ItemStack(Items.IRON_SWORD);
+    private static final ItemStack HOE = new ItemStack(Items.IRON_HOE);
+
+    static void draw(LivingEntity actor, MobFrame f, AnimationRenderer.Pose pose, ModelPart[] parts,
+                     PoseStack stack, MultiBufferSource buffers, int light, float partial, double now) {
+        var main = actor.getMainHandItem();
+        var sword = main.getItem() instanceof SwordItem ? main : BLADE;
+        switch (f.style()) {
+            case KUNGFU -> { }
+            case SANTORYU -> {
+                double age = (now-f.start()) / 20.;
+                if (f.action().equals("vendaval") && now < f.end()
+                        && age >= SantoryuSkills.SPIN_START && age < SantoryuSkills.SPIN_END) {
+                    SwordModel.renderSpin(stack,buffers,light,actor,List.of(sword,sword,sword),false,
+                            age-SantoryuSkills.SPIN_START);
+                } else {
+                    SwordLayer.drawSword(stack,buffers,light,actor,partial,"right_main",parts[2],pose.transform("right_item"),sword,0);
+                    SwordLayer.drawSword(stack,buffers,light,actor,partial,"left_main",parts[3],pose.transform("left_item"),sword,1);
+                }
+                SwordLayer.drawSword(stack,buffers,light,actor,partial,"mouth",parts[1],pose.transform("right_item2"),sword,2);
+            }
+            case HIGHWOOD -> HighwoodModel.mob(stack,buffers,light,parts,now<f.contact() && !f.action().equals("awaken"));
+            case ESGRIMA -> EsgrimaModel.mob(stack,buffers,light,actor,parts,pose,sword);
+            case MATERIA -> MatterWeaponRig.mob(stack,buffers,light,actor,parts,pose,sword);
+            case ENXADA -> {
+                stack.pushPose();
+                parts[2].translateAndRotate(stack);
+                EnxadaAnimation.item(stack,buffers,light,actor,main.getItem() instanceof HoeItem ? main : HOE,pose,false,Vec3.ZERO);
+                stack.popPose();
+            }
+        }
+    }
+}

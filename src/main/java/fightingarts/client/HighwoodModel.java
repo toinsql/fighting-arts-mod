@@ -134,6 +134,9 @@ final class HighwoodModel {
                 arrow(left,tip,k.order()==0?0xd9e2d4:COLORS[(k.order()&7)-1]);
             }
         }
+        string(grip,up,forward,left,count);
+    }
+    private void string(Vec3 grip,Vec3 up,Vec3 forward,Vec3 left,int count) {
         Vec3 tail=grip.subtract(forward.scale(.24));
         if(count>0) {
             // The string follows the fingers only as far as they stand behind it.
@@ -144,6 +147,21 @@ final class HighwoodModel {
         }
         bow(grip,up,forward,tail,count);
     }
+    static void mob(PoseStack pose,MultiBufferSource buffers,int light,
+                    net.minecraft.client.model.geom.ModelPart[] parts,boolean drawing) {
+        var model = new HighwoodModel(pose,buffers,light);
+        pose.pushPose();
+        parts[0].translateAndRotate(pose);
+        model.quiver(12);
+        pose.popPose();
+        var arm = new PoseStack();
+        parts[2].translateAndRotate(arm);
+        var turn = arm.last().normal();
+        Vec3 grip = wrist(parts[2],-1).add(new Vec3(turn.transform(new Vector3f(.094f,0,0))));
+        model.string(grip,new Vec3(turn.transform(new Vector3f(0,0,-1))).normalize(),
+                new Vec3(turn.transform(new Vector3f(0,1,0))).normalize(),wrist(parts[3],1),drawing?1:0);
+    }
+
     static void player(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,PlayerModel<?> m,StyleState s,float partial) {
         if(s.swords().size()!=2) return;
         var model=new HighwoodModel(pose,buffers,light);

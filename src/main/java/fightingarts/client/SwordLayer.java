@@ -136,7 +136,8 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         return true;
     }
 
-    private void drawSword(PoseStack stack,MultiBufferSource buffers,int light,AbstractClientPlayer p,float partial,String key,net.minecraft.client.model.geom.ModelPart anchor,float[] t,ItemStack item,int swordIndex){
+    static void drawSword(PoseStack stack,MultiBufferSource buffers,int light,net.minecraft.world.entity.LivingEntity p,float partial,String key,net.minecraft.client.model.geom.ModelPart anchor,float[] t,ItemStack item,int swordIndex){
+        load();
         if(!ADJUSTMENTS.containsKey(key)||t==null||t.length<9||Math.abs(t[6]*t[7]*t[8])<1.0e-5f||item.isEmpty())return;
         stack.pushPose();anchor.translateAndRotate(stack);
         String bone=switch(key){case "left_main"->"left_item";case "left_extra"->"left_item2";case "right_main"->"right_item";default->"right_item2";};
@@ -146,7 +147,7 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             translate(stack,offset);rotate(stack,rotation);stack.scale(t[6],t[7],t[8]);}
         Group attach=GROUPS.get(bone),adjust=GROUPS.get(ADJUSTMENTS.get(key));
         if(attach!=null&&adjust!=null){translate(stack,sub(adjust.origin,attach.origin));rotate(stack,adjust.rotation);}
-        recordTrail(stack,p,partial,swordIndex);
+        if (p instanceof AbstractClientPlayer client) recordTrail(stack,client,partial,swordIndex);
         SwordModel.render(stack,buffers,light,p,item,false);
         stack.popPose();
     }

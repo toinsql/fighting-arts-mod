@@ -60,7 +60,7 @@ final class EsgrimaModel {
     }
 
     /** Draws sword and sheath in the frame of a bone whose blade runs along -z. */
-    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin, float ahead) {
+    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin, float ahead) {
         var fit = ScabbardModel.of(stack);
         float size = size(stack);
         pose.pushPose();
@@ -104,11 +104,26 @@ final class EsgrimaModel {
         return new Matrix4f(pose.last().pose()).mul(EsgrimaAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
     }
 
-    private static void part(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
+    private static void part(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
         pose.pushPose();
         pose.mulPose(at);
         draw(pose, buffers, light, p, stack, sword, sheath, sheath ? ScabbardModel.of(stack).mouth() : ScabbardModel.of(stack).grip(), 0);
         pose.popPose();
+    }
+
+    static void mob(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity actor,
+                    net.minecraft.client.model.geom.ModelPart[] parts, Pose frame, ItemStack stack) {
+        var hip = new PoseStack();
+        parts[0].translateAndRotate(hip);
+        hip.mulPose(Axis.ZP.rotationDegrees(180));
+        hip.translate(0,-12/16f,0);
+        var sheath = new Matrix4f(hip.last().pose()).mul(EsgrimaAnimation.inside(frame,"waist","torso"));
+        part(pose,buffers,light,actor,stack,sheath,false,true);
+        var grip = new PoseStack();
+        parts[2].translateAndRotate(grip);
+        grip.mulPose(Axis.ZP.rotationDegrees(180));
+        var hand = new Matrix4f(grip.last().pose()).mul(EsgrimaAnimation.inside(frame,"right_item","right_arm"));
+        part(pose,buffers,light,actor,stack,hand,true,false);
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {

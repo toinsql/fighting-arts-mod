@@ -106,7 +106,11 @@ public final class MobPresentation {
         return f;
     }
 
-    public static void apply(LivingEntity actor, EntityModel<?> model, float partial) {
+    public static boolean armed(LivingEntity actor) { return restores.containsKey(actor); }
+
+    public static void apply(LivingEntity actor, EntityModel<?> model, float partial,
+                             com.mojang.blaze3d.vertex.PoseStack stack,
+                             net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
         if (!(actor instanceof Mob)) return;
         var f = current(actor);
         if (f == null) return;
@@ -157,6 +161,7 @@ public final class MobPresentation {
         }
         if (f.action().equals("dash")) CombatContactWorld.stridePose(actor,partial,parts[0],parts[5],parts[4]);
         if (model instanceof HumanoidModel<?> h) h.hat.copyFrom(h.head);
+        if (!actor.isInvisible()) MobWeapons.draw(actor,f,pose,parts,stack,buffers,light,partial,now);
     }
 
     private static void save(ModelPart part,List<Runnable> undo) {

@@ -597,7 +597,7 @@ final class EnxadaAnimation {
         pose.popPose();
     }
 
-    private static void item(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    static void item(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity player,
                              ItemStack item, AnimationRenderer.Pose animation, boolean fp, Vec3 toss) {
         float[] a = animation.transform(ITEM), b = animation.transform(ADJUST);
         float[] angles = property(ADJUST, "rotation");

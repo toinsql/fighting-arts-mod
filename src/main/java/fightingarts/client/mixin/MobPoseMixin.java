@@ -16,6 +16,6 @@ abstract class MobPoseMixin {
             at=@At(value="INVOKE", target="Lnet/minecraft/client/model/EntityModel;setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V", shift=At.Shift.AFTER))
     private void fightingarts$animate(LivingEntity actor, float yaw, float partial, PoseStack stack,
                                       MultiBufferSource buffers, int light, CallbackInfo ci) {
-        MobPresentation.apply(actor, ((LivingEntityRenderer<?,?>)(Object)this).getModel(), partial);
+        MobPresentation.apply(actor, ((LivingEntityRenderer<?,?>)(Object)this).getModel(), partial,stack,buffers,light);
     }
 }

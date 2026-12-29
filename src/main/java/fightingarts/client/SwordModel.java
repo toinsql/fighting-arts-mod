@@ -24,12 +24,12 @@ final class SwordModel {
     static final double GUARD_TO_TIP = Math.sqrt(2) * (TIP_COORDINATE - GUARD_COORDINATE) * ITEM_SCALE;
     private SwordModel() {}
 
-    static float slimHandOffset(AbstractClientPlayer player, boolean left) {
-        return player.getSkin().model() == PlayerSkin.Model.SLIM ? (left ? 0.5f : -0.5f) : 0;
+    static float slimHandOffset(net.minecraft.world.entity.LivingEntity player, boolean left) {
+        return player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM ? (left ? 0.5f : -0.5f) : 0;
     }
 
     static void render(PoseStack pose, MultiBufferSource buffers, int light,
-                       AbstractClientPlayer player, ItemStack item, boolean blockbenchAxes) {
+                       net.minecraft.world.entity.LivingEntity player, ItemStack item, boolean blockbenchAxes) {
         if (item.isEmpty()) return;
         pose.pushPose();
         if (!blockbenchAxes) pose.mulPose(Axis.ZP.rotationDegrees(180));
@@ -55,7 +55,7 @@ final class SwordModel {
     }
 
     /** Draws both blades and their wakes in one frame centered ahead of the player. */
-    static void renderSpin(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    static void renderSpin(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity player,
                            List<ItemStack> swords, boolean firstPerson, double age) {
         float duration = (float) (SantoryuSkills.SPIN_END - SantoryuSkills.SPIN_START);
         float progress = Math.clamp((float) age / duration, 0, 1);
