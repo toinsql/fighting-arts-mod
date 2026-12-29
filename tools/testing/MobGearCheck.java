@@ -12,7 +12,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class MobGearCheck {
     static final Minecraft MC = Minecraft.getInstance();
     static volatile String shot;
-    static int ticks = -60, count;
+    static int ticks = -60, wakeIndex, age;
+    static volatile int count;
     static Mob actor, target;
     static String select;
     static FighterGoal goal;
@@ -53,8 +54,48 @@ final class MobGearCheck {
                 return;
             }
             int time = ticks - StyleId.values().length*36;
+            if (wakeIndex < StyleId.values().length) {
+                var style = StyleId.values()[wakeIndex];
+                int duration = MobTechnique.awakening(style);
+                if (age == 0) {
+                    if (wakeIndex == 0) {
+                        check(count==6,"captures");
+                        p.connection.teleport(.5,81,-9,0,5);
+                        target.setHealth(2);
+                    }
+                    MobStyles.assign(actor, style);
+                    actor.setTarget(target);
+                    goal = MobStyles.opponent(actor);
+                    actor.setOnGround(true);
+                    goal.start();
+                    goal.charge = MobStyles.CHARGE.get();
+                    select = "awaken";
+                }
+                actor.setNoAi(false);
+                goal.tick();
+                actor.setNoAi(true);
+                if (age == 0) check(goal.waking,"entry "+style);
+                int sample = switch (style) {
+                    case SANTORYU -> 62;
+                    case KUNGFU -> 32;
+                    case ENXADA -> 108;
+                    case ESGRIMA -> duration / 2;
+                    case HIGHWOOD -> 114;
+                    case MATERIA -> 152;
+                };
+                if (age == Math.min(sample,duration-4)) shot = "gear-awaken-"+style.id();
+                if (++age > duration) {
+                    check(!goal.waking && goal.awakeUntil > p.level().getGameTime(),"complete "+style);
+                    System.out.println("FA-GEAR awakened "+style+" duration="+duration);
+                    wakeIndex++;
+                    age = 0;
+                }
+                return;
+            }
+            time = age++;
             if (time == 0) {
-                check(count==6,"captures");
+                check(count==12,"captures");
+                target.setHealth(target.getMaxHealth());
                 var close = FighterFootwork.route(actor,target,2,4,1,false);
                 check(actor.position().add(close).distanceTo(target.position())<5,"approach");
                 target.moveTo(2.5,80,.5,90,0);
@@ -90,7 +131,7 @@ final class MobGearCheck {
             }
             if (time==27) {
                 check(goal.cast==null && !actor.isAggressive(),"cancel before contact");
-                System.out.println("FA-REVIEW PASS gear=6 approach retreat fists kicks cooldown cancel");
+                System.out.println("FA-REVIEW PASS gear=6 awaken=6 approach retreat fists kicks cooldown cancel");
                 actor=null;
                 MC.execute(MC::stop);
             }

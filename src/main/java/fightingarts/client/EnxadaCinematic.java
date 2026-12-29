@@ -109,10 +109,17 @@ public final class EnxadaCinematic {
 
     static void render(PoseStack pose, MultiBufferSource buffers, Vec3 eye, Vec3 right, Vec3 up, float partial) {
         double now = MC.level.getGameTime() + (double)partial;
+        MobPresentation.awakened(fightingarts.StyleId.ENXADA, (mob, state) -> {
+            if (!state.phase().equals(StyleService.AWAKENING) || mob.distanceToSqr(eye) > 5600) return;
+            var scene = SCENES.get(mob.getId());
+            if (scene != null && scene.effect.start() == state.phaseStart()) return;
+            start(new Effect(fightingarts.EnxadaNetwork.Visual.AWAKENING, mob.getId(), mob.getId(), state.phaseStart(),
+                    (int)(EnxadaAwakening.EFFECT_END * 20), mob.position(), Vec3.directionFromRotation(0, mob.getYRot()), 0));
+        });
         for (Scene scene : SCENES.values()) {
             double age = EnxadaAwakening.seconds(now - scene.effect.start());
             if (now < scene.effect.start() || scene.effect.position().distanceToSqr(eye) > 5600) continue;
-            Vec3 player = MC.level.getEntity(scene.effect.owner()) instanceof net.minecraft.client.player.AbstractClientPlayer actor
+            Vec3 player = MC.level.getEntity(scene.effect.owner()) instanceof net.minecraft.world.entity.LivingEntity actor
                     ? actor.getPosition(partial) : scene.effect.position().add(0, EnxadaAwakening.height(age), 0);
             ground(pose, buffers, scene, age);
             Vec3 skull = player.subtract(scene.effect.direction().scale(2)).add(0, 3.0, 0);
@@ -292,6 +299,11 @@ public final class EnxadaCinematic {
         }
 
         boolean tick() {
+            if (MC.level.getEntity(effect.owner()) instanceof net.minecraft.world.entity.Mob mob) {
+                var state = MobPresentation.awakening(mob);
+                return state != null && state.style() == fightingarts.StyleId.ENXADA
+                        && (!state.phase().equals(StyleService.AWAKENING) || state.phaseStart() == effect.start());
+            }
             if (!(MC.level.getEntity(effect.owner()) instanceof net.minecraft.client.player.AbstractClientPlayer actor)) return true;
             var state = AnimationRenderer.STATES.get(actor.getUUID());
             return state == null || state.phase().equals(StyleService.AWAKENING) || state.mode() == fightingarts.StyleMode.AWAKENED;

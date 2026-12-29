@@ -105,6 +105,12 @@ final class EsgrimaVfx {
     }
 
     static void paint(Pen p, float partial) {
+        MobPresentation.awakened(StyleId.ESGRIMA, (mob, style) -> {
+            if (mob.distanceToSqr(p.eye) > 72 * 72) return;
+            Vec3 feet = mob.getPosition(partial);
+            if (style.phase().equals(StyleService.AWAKENING)) awakening(p, mob, feet, style);
+            else EsgrimaFx.aura(p, feet, FxStage.light(feet), mob.getId());
+        });
         for (var player : MC.level.players()) {
             var style = AnimationRenderer.STATES.get(player.getUUID());
             if (style == null || style.style() != StyleId.ESGRIMA || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;
@@ -128,14 +134,18 @@ final class EsgrimaVfx {
         if (EsgrimaClient.aiming()) aim(p, partial);
     }
 
+    private static void awakening(Pen p, Entity actor, Vec3 feet, StyleState style) {
+        double t = (p.now - style.phaseStart()) / 20;
+        EsgrimaFx.soul(p, feet, t, timing("enter_mode_full").draw(), actor.getId());
+        if (t > timing("enter_mode_full").impact()) EsgrimaFx.aura(p, feet, FxStage.light(feet), actor.getId());
+    }
+
     private static void actor(Pen p, Player player, StyleState style, Status s, float partial) {
         Vec3 feet = player.getPosition(partial);
         boolean inside = player == MC.player && SkillEffects.firstPerson(), cold = style.mode() == StyleMode.AWAKENED;
         if (player.isInvisibleTo(MC.player)) return;
         if (style.phase().equals(StyleService.AWAKENING)) {
-            double t = (p.now - style.phaseStart()) / 20;
-            EsgrimaFx.soul(p, feet, t, timing("enter_mode_full").draw(), player.getId());
-            if (t > timing("enter_mode_full").impact()) EsgrimaFx.aura(p, feet, FxStage.light(feet), player.getId());
+            awakening(p, player, feet, style);
             return;
         }
         if (s == null || !style.phase().equals("ACTIVE")) return;

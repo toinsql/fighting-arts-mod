@@ -73,6 +73,11 @@ final class HighwoodVfx {
                 p.ink(Ramp.GOLD, .9, .12).seed(arrow.getId());
                 p.streak(at.subtract(back.normalize().scale(far + .7)), at, .05);
             }
+        MobPresentation.awakened(StyleId.HIGHWOOD, (mob, style) -> {
+            if (!style.phase().equals(StyleService.AWAKENING) || mob.distanceToSqr(p.eye) > 72 * 72) return;
+            Vec3 feet = mob.getPosition(partial);
+            awakening(p, mob, feet, (p.now - style.phaseStart()) / 20, FxStage.light(feet));
+        });
         for (var player : MC.level.players()) {
             var s = AnimationRenderer.STATES.get(player.getUUID());
             if (s == null || s.style() != StyleId.HIGHWOOD || p.eye.distanceToSqr(player.position()) > 72 * 72) continue;
@@ -105,7 +110,7 @@ final class HighwoodVfx {
         return s != null && s.style() == StyleId.HIGHWOOD && !s.phase().equals("OFF");
     }
 
-    private static void awakening(Pen p, Player player, Vec3 feet, double t, double light) {
+    private static void awakening(Pen p, net.minecraft.world.entity.LivingEntity player, Vec3 feet, double t, double light) {
         Vec3 front = Vec3.directionFromRotation(0, player.yBodyRot), side = front.cross(Pen.UP);
         if (t < 5.7) HighwoodFx.bloom(p, feet, t * 20, Math.min(1, t * 2) * (1 - ease((t - 5.4) / .3)), light);
         if (t < 5.02 || t >= 7.9) return;

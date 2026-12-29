@@ -18,6 +18,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
@@ -273,13 +274,20 @@ final class MatterCinematic {
 
     static void render(PoseStack pose, MultiBufferSource buffers, Vec3 eye, Vec3 right, Vec3 up, float partial) {
         double now = MC.level.getGameTime() + (double)partial;
+        MobPresentation.awakened(StyleId.MATERIA, (mob, state) -> {
+            if (!state.phase().equals(StyleService.AWAKENING) || mob.distanceToSqr(eye) > 64 * 64) return;
+            var scene = SCENES.get(mob.getId());
+            if (scene == null || scene.start != state.phaseStart())
+                SCENES.put(mob.getId(), new Scene(mob.getId(), state.phaseStart(), mob.position(),
+                        Vec3.directionFromRotation(0, mob.getYRot()), true));
+        });
         SCENES.values().removeIf(scene -> (now - scene.start) / 20 > scene.end()
-                || !(MC.level.getEntity(scene.owner) instanceof AbstractClientPlayer actor)
+                || !(MC.level.getEntity(scene.owner) instanceof LivingEntity actor)
                 || cancelled(scene, actor, now));
         for (Scene scene : SCENES.values()) {
             double age = (now - scene.start) / 20;
             if (age < 0 || scene.anchor.distanceToSqr(eye) > 64 * 64
-                    || !(MC.level.getEntity(scene.owner) instanceof AbstractClientPlayer actor)) continue;
+                    || !(MC.level.getEntity(scene.owner) instanceof LivingEntity actor)) continue;
             if (scene.matter) renderMatter(pose, buffers, eye, right, up, actor, scene, age, partial);
             else renderCuts(pose, buffers, eye, scene, age);
             double wave = age - MatterAnimationTiming.awakeningWaveTick(scene.matter) / 20.0;
@@ -289,7 +297,12 @@ final class MatterCinematic {
         }
     }
 
-    private static boolean cancelled(Scene scene, AbstractClientPlayer actor, double now) {
+    private static boolean cancelled(Scene scene, LivingEntity actor, double now) {
+        if (actor instanceof net.minecraft.world.entity.Mob) {
+            var state = MobPresentation.awakening(actor);
+            return state == null || state.style() != StyleId.MATERIA
+                    || state.phase().equals(StyleService.AWAKENING) && state.phaseStart() != scene.start;
+        }
         StyleState style = AnimationRenderer.STATES.get(actor.getUUID());
         if (style == null || style.style() != StyleId.MATERIA) return true;
         double cameraEnd = scene.cameraEnd();
@@ -313,7 +326,7 @@ final class MatterCinematic {
                 progress += length;
             }
             Vec3 end = path.nodes.getLast();
-            if (distance >= progress && MC.level.getEntity(scene.owner) instanceof AbstractClientPlayer actor) {
+            if (distance >= progress && MC.level.getEntity(scene.owner) instanceof LivingEntity actor) {
                 double spread = Math.min(.47, .16 + (distance - progress) * .2);
                 for (int j = 0; j < 12; j++) {
                     double a = Math.TAU * j / 12, b = Math.TAU * (j + 1) / 12;
@@ -329,7 +342,7 @@ final class MatterCinematic {
     }
 
     private static void renderMatter(PoseStack pose, MultiBufferSource buffers, Vec3 eye, Vec3 right, Vec3 up,
-                                     AbstractClientPlayer actor, Scene scene, double age, float partial) {
+                                     LivingEntity actor, Scene scene, double age, float partial) {
         double bladeLightning = MatterAnimationTiming.MATTER_BLADE_LIGHTNING;
         Vec3 feet = actor.getPosition(partial);
         if (age >= bladeLightning && age < 10) {
@@ -337,9 +350,9 @@ final class MatterCinematic {
                 double offset = blade * .071;
                 double period = age < 7.375 ? .14 : .10;
                 double flash = (age - bladeLightning + offset) % period;
-                Vec3 point = MatterWeaponRig.cinematicPoint(actor, blade, partial);
+                Vec3 point = actor instanceof AbstractClientPlayer player ? MatterWeaponRig.cinematicPoint(player, blade, partial) : null;
                 if (point == null) {
-                    if (age < 7.375) continue;
+                    if (age < 7.375 && actor instanceof AbstractClientPlayer) continue;
                     point = feet.add(Vec3.directionFromRotation(0, actor.getYRot() + (blade == 0 ? 85 : -85)).scale(.56)).add(0, 1.05, 0);
                 }
                 long beat = (long)Math.floor((age - bladeLightning + offset) / period);
@@ -409,7 +422,7 @@ final class MatterCinematic {
         return MatterAnimationTiming.ease((age - from) / (to - from));
     }
 
-    private static Vec3 surface(Vec3 point, AbstractClientPlayer actor, double rise, double drop) {
+    private static Vec3 surface(Vec3 point, LivingEntity actor, double rise, double drop) {
         var hit = MC.level.clip(new ClipContext(point.add(0, rise, 0), point.subtract(0, drop, 0),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor));
         return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().add(0, .039, 0) : null;
@@ -438,7 +451,7 @@ final class MatterCinematic {
 
         List<Path> paths() {
             if (paths != null) return paths;
-            if (!(MC.level.getEntity(owner) instanceof AbstractClientPlayer actor)) return List.of();
+            if (!(MC.level.getEntity(owner) instanceof LivingEntity actor)) return List.of();
             var seeded = new Random(start ^ actor.getUUID().getLeastSignificantBits());
             var result = new ArrayList<Path>(26);
             double front = Math.atan2(forward.z, forward.x);
@@ -470,7 +483,7 @@ final class MatterCinematic {
             return paths;
         }
 
-        private Path path(AbstractClientPlayer actor, double angle, double radius, double curl, int seed) {
+        private Path path(LivingEntity actor, double angle, double radius, double curl, int seed) {
             Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
             Vec3 side = new Vec3(-direction.z, 0, direction.x);
             Vec3 point = surface(anchor, actor, .75, 1.25);

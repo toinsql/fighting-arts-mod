@@ -78,6 +78,9 @@ final class KungFuWater {
     }
 
     static void paint(Pen p, float partial) {
+        MobPresentation.awakened(StyleId.KUNGFU, (mob, style) -> {
+            if (mob.distanceToSqr(p.eye) < 64 * 64) actor(p, mob, style, null, partial);
+        });
         for (var player : MC.level.players()) {
             var style = AnimationRenderer.STATES.get(player.getUUID());
             if (style == null || style.style() != StyleId.KUNGFU || player.distanceToSqr(p.eye) > 64 * 64 || player.isInvisibleTo(MC.player)) continue;
@@ -86,7 +89,7 @@ final class KungFuWater {
         for (Fx f : KungFuClient.effects) lasting(p, f, partial);
     }
 
-    private static void actor(Pen p, net.minecraft.world.entity.player.Player player, StyleState style, Status k, float partial) {
+    private static void actor(Pen p, net.minecraft.world.entity.LivingEntity player, StyleState style, Status k, float partial) {
         Vec3 feet = player.getPosition(partial);
         boolean inside = player == MC.player && SkillEffects.firstPerson();
         follow(p, player, feet, style.mode() == StyleMode.AWAKENED);
@@ -94,7 +97,7 @@ final class KungFuWater {
         double t = (p.now - style.phaseStart()) / 20;
         boolean flying = k != null && k.action() == 6 && !k.fist();
         if (scene && t > .29) {
-            Vec3 floor = feet.add(0, -height(t), 0);
+            Vec3 floor = player instanceof net.minecraft.world.entity.Mob ? feet : feet.add(0, -height(t), 0);
             KungFuFx.aura(p, feet, 1 + 1.3 * ease((t - .29) / .45) * (1 - ease((t - 2.25) / .45)), ease((t - .29) / 1.15),
                     ease((t - 1.05) / .58), p.now, true);
             if (t < 2.65) KungFuFx.spring(p, floor, ease((t - .29) * 5), ease((t - 2.25) / .4), p.now);

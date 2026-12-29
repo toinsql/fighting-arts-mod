@@ -100,6 +100,26 @@ public final class MobPresentation {
         });
     }
 
+    // Share world effects without registering mobs as players or taking over the viewer's camera.
+    static StyleState awakening(LivingEntity actor) {
+        MobFrame f = current(actor);
+        if (f == null || !actor.isAlive() || actor.isInvisible()) return null;
+        long now = actor.level().getGameTime();
+        boolean entering = "awaken".equals(f.action()) && now >= f.start() && now < f.contact();
+        if (!entering && now >= f.awakeUntil()) return null;
+        return new StyleState(f.uuid(), entering ? StyleService.AWAKENING : "ACTIVE",
+                entering ? f.start() : f.awakeUntil() - f.duration(), 0, 0, List.of(),
+                -1, -1, false, StyleMode.AWAKENED, f.awakeUntil(), f.style());
+    }
+
+    static void awakened(StyleId style, java.util.function.BiConsumer<LivingEntity,StyleState> draw) {
+        each((actor, f) -> {
+            if (f.style() != style) return;
+            var state = awakening(actor);
+            if (state != null) draw.accept(actor, state);
+        });
+    }
+
     static MobFrame current(LivingEntity entity) {
         MobFrame f = frames.get(entity);
         if (f != null && entity.level().getGameTime()-f.sent() > 30) {

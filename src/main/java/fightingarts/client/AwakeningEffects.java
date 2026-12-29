@@ -133,15 +133,27 @@ public final class AwakeningEffects {
     private static void render(RenderLevelStageEvent event) {
         if (event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level==null) return;
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        FIELDS.keySet().removeIf(id -> !awakened(AnimationRenderer.STATES.get(id)));
+        Map<UUID,StyleState> states = new HashMap<>();
+        Map<UUID,net.minecraft.world.entity.LivingEntity> actors = new HashMap<>();
+        for (var state : AnimationRenderer.STATES.values()) {
+            if (!awakened(state)) continue;
+            states.put(state.playerId(), state);
+            actors.put(state.playerId(), MC.level.getPlayerByUUID(state.playerId()));
+        }
+        MobPresentation.awakened(fightingarts.StyleId.SANTORYU, (actor,state) -> {
+            if (actor.position().distanceToSqr(event.getCamera().getPosition()) > 10000) return;
+            states.put(state.playerId(), state);
+            actors.put(state.playerId(), actor);
+        });
+        FIELDS.keySet().removeIf(id -> !awakened(states.get(id)));
         var pose=event.getPoseStack();var buffers=MC.renderBuffers().bufferSource();
         var camera=event.getCamera();Vec3 eye=camera.getPosition();
         pose.pushPose();pose.translate(-eye.x,-eye.y,-eye.z);
         Vec3 right=new Vec3(camera.rotation().transform(new Vector3f(1,0,0)));
         Vec3 up=new Vec3(camera.rotation().transform(new Vector3f(0,1,0)));
-        for(StyleState state:AnimationRenderer.STATES.values()) {
+        for(StyleState state:states.values()) {
             if(!awakened(state) || !state.phase().equals(StyleService.AWAKENING))continue;
-            var player=MC.level.getPlayerByUUID(state.playerId());
+            var player=actors.get(state.playerId());
             if(player==null || !player.isAlive())continue;
             Field field=FIELDS.get(state.playerId());
             if(field==null || field.start!=state.phaseStart()) {
@@ -150,23 +162,10 @@ public final class AwakeningEffects {
             }
             AwakeningStorm.observe(state,field,player.getYRot());
         }
-        AwakeningStorm.render(pose,buffers,camera,partial);
-        MobPresentation.each((actor,frame) -> {
-            if (actor.position().distanceToSqr(eye)>4096 || actor.isInvisible()) return;
-            double now = MC.level.getGameTime()+partial;
-            var base = actor.getPosition(partial);
-            if (frame.action().equals("awaken") && now < frame.contact())
-                motes(pose,buffers,base,Math.max(0,now-frame.start())*1.46/Math.max(1,frame.contact()-frame.start()),
-                        frame.uuid().getLeastSignificantBits(),right,up);
-            if (frame.awakeUntil() <= now) return;
-            double elapsed = (now-frame.awakeUntil()+frame.duration())/20;
-            if (elapsed >= 0 && elapsed < .85) shockwave(pose,buffers,base,elapsed);
-            if (frame.style() == fightingarts.StyleId.SANTORYU)
-                bodyLightning(pose,buffers,base,elapsed+4,frame.uuid().hashCode(),right);
-        });
-        for (StyleState state : AnimationRenderer.STATES.values()) {
+        AwakeningStorm.render(pose,buffers,camera,partial,states);
+        for (StyleState state : states.values()) {
             if(!awakened(state))continue;
-            var player=MC.level.getPlayerByUUID(state.playerId());
+            var player=actors.get(state.playerId());
             if(player==null || !player.isAlive() || player.position().distanceToSqr(eye)>10000)continue;
             Vec3 base=player.getPosition(partial);
             double time=state.phase().equals(StyleService.AWAKENING) ? age(state,partial) : 10+age(state,partial);

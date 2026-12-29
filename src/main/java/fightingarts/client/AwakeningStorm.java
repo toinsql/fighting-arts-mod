@@ -54,13 +54,13 @@ final class AwakeningStorm {
         SCENES.add(new Scene(state.playerId(),state.phaseStart(),field,heading));
     }
 
-    static void render(PoseStack pose,MultiBufferSource.BufferSource buffers,Camera camera,float partial) {
+    static void render(PoseStack pose,MultiBufferSource.BufferSource buffers,Camera camera,float partial,Map<UUID,StyleState> states) {
         if(world!=MC.level){clear();return;}
         double now=MC.level.getGameTime()+partial;
         SCENES.removeIf(s->(now-s.start)/20>21);
         for(Scene scene:SCENES) {
             double age=(now-scene.start)/20;
-            StyleState state=AnimationRenderer.STATES.get(scene.player);
+            StyleState state=states.get(scene.player);
             if((state==null || !state.phase().equals(StyleService.AWAKENING) || state.phaseStart()!=scene.start)
                     && age<6.5 && !Double.isFinite(scene.cancel))scene.cancel=age;
             if(scene.base.distanceToSqr(camera.getPosition())>150*150)continue;
