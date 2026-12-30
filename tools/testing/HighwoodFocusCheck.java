@@ -73,7 +73,7 @@ final class HighwoodFocusCheck {
                     p.serverLevel().addFreshEntity(target);
                 }
                 case 14 -> { p.setDeltaMovement(0,.42,.45); p.hurtMarked=true; }
-                case 20 -> HighwoodSkills.input(p,DRAW);
+                case 17 -> HighwoodSkills.input(p,DRAW);
                 case 25 -> {
                     height=p.getY();
                     check(s.focusEnd>p.level().getGameTime(),"focus active");

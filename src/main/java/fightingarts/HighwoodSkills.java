@@ -158,6 +158,8 @@ final class HighwoodSkills {
     }
     private static void draw(ServerPlayer p,State s,long now) {
         s.pose(DRAW,now);
+        // The caller sends the draw and its movement window together.
+        updateFocus(p,s,now);
         sound(p,SoundEvents.CROSSBOW_LOADING_START.value(),1.32f);
     }
     private static boolean shoot(ServerPlayer p,State s,long now,long age,boolean full) {
@@ -199,20 +201,24 @@ final class HighwoodSkills {
         sound(p,SoundEvents.ARROW_SHOOT,1);
         return true;
     }
-    static void tick(ServerPlayer p,long now) {
-        var s=state(p);
-        if(now>=s.grabStart+s.grabTicks) s.grabTicks=0;
-        if(!allowed(p)) cancel(p);
+    private static boolean updateFocus(ServerPlayer p,State s,long now) {
         if(p.onGround()) s.focusSpent=false;
         boolean freeFall=s.action==DRAW && airborne(p) && !CombatDash.moving(p) && !HighwoodRopes.riders.containsKey(p);
         if(freeFall && !s.focusSpent) {
             s.focusSpent=true;
             s.focusEnd=now+FOCUS_TICKS;
-            sync(p);
+            return true;
         } else if(!freeFall && s.focusEnd!=0) {
             s.focusEnd=0;
-            sync(p);
+            return true;
         }
+        return false;
+    }
+    static void tick(ServerPlayer p,long now) {
+        var s=state(p);
+        if(now>=s.grabStart+s.grabTicks) s.grabTicks=0;
+        if(!allowed(p)) cancel(p);
+        if(updateFocus(p,s,now)) sync(p);
         long age=now-s.start;
         switch(s.action) {
             case FETCH -> {
