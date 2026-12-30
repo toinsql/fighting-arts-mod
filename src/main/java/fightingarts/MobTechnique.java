@@ -108,10 +108,28 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
 
     // Time until the body is available again, including the follow-through.
     int duration(StyleId style, boolean awake, int combo) {
+        // Reserve the full sequence even on a miss. A hit cannot shorten the recovery.
+        int end = contactTick(style,combo);
+        for (int pulse=0; ; pulse++) {
+            int step = interval(pulse,awake);
+            if (step <= 0) break;
+            end += step;
+        }
+        return Math.max(end+1, recovery(style,awake,combo));
+    }
+
+    boolean airborne() { return effect == Effect.LEAP || id.equals("acrobacia"); }
+
+    double reach(StyleId style) {
+        return style==StyleId.MATERIA && slot==0 ? 5 : range;
+    }
+
+    private int recovery(StyleId style, boolean awake, int combo) {
         if (slot == 0) return switch (style) {
             case KUNGFU -> KungFu.RECOVERY;
             case ESGRIMA -> Esgrima.RECOVERY[1+combo%3];
-            case MATERIA -> MatterAnimationTiming.ticks(MatterAnimationTiming.HIT_CATCH);
+            case MATERIA -> MatterAnimationTiming.HIT_RELEASE_TICK + MatterAnimationTiming.HIT_FLIGHT_TICKS
+                    + MatterAnimationTiming.ticks(MatterAnimationTiming.seconds(MatterAnimationTiming.hitClip(1+combo%3,false)+"_final"));
             case HIGHWOOD -> windup + Highwood.ticks("hit_final");
             default -> windup+6;
         };
@@ -133,7 +151,9 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case "silencio" -> 17;
             case "chuva_flechas" -> Highwood.ticks("skill5");
             case "suprema","leque","elemental","ricochete" -> windup + Highwood.ticks("hit_final");
-            case "faisca","corrente","gancho" -> 24;
+            case "corrente" -> 26;
+            case "faisca","gancho" -> 24;
+            case "barragem","chuva_punhos","giro","tempestade" -> 32;
             default -> windup + (windup >= 10 ? 13 : 8);
         };
     }

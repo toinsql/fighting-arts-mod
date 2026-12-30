@@ -8,7 +8,8 @@ import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class MatterItems {
+public final class MatterItems {
+    public static net.minecraft.world.item.ItemStack blade() { return BLADE.get().getDefaultInstance(); }
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
     private static final SimpleTier MATTER = new SimpleTier(Tiers.IRON.getIncorrectBlocksForDrops(), 1000,
             Tiers.IRON.getSpeed(), Tiers.IRON.getAttackDamageBonus(), Tiers.IRON.getEnchantmentValue(),

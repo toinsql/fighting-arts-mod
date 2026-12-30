@@ -44,6 +44,10 @@ final class EsgrimaModel {
             clip = move == null ? null : move.clip();
             if (move != null) t = (now - move.start()) / 20;
         }
+        return placement(clip,t,drawn,worn);
+    }
+
+    private static Place placement(String clip, double t, boolean drawn, boolean worn) {
         var time = clip == null ? null : Esgrima.timing(clip);
         if (time == null) return new Place(drawn, 0, false, 0, worn);
         if (time.sheath() >= 0) drawn = t < time.sheath() || time.draw() >= 0 && t >= time.draw();
@@ -112,18 +116,30 @@ final class EsgrimaModel {
     }
 
     static void mob(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity actor,
-                    net.minecraft.client.model.geom.ModelPart[] parts, Pose frame, ItemStack stack) {
+                    net.minecraft.client.model.geom.ModelPart[] parts, Pose frame, ItemStack stack, fightingarts.MobFrame f, double now) {
+        String clip = now < f.end() ? MobPresentation.clip(f,now>=f.contact()) : null;
+        var place = placement(clip,(now-f.start())/20,true,f.left()==null);
         var hip = new PoseStack();
         parts[0].translateAndRotate(hip);
         hip.mulPose(Axis.ZP.rotationDegrees(180));
         hip.translate(0,-12/16f,0);
         var sheath = new Matrix4f(hip.last().pose()).mul(EsgrimaAnimation.inside(frame,"waist","torso"));
-        part(pose,buffers,light,actor,stack,sheath,false,true);
+        if (place.worn) {
+            if (place.held > 0) {
+                var off = new PoseStack();
+                parts[3].translateAndRotate(off);
+                off.mulPose(Axis.ZP.rotationDegrees(180));
+                var left = new Matrix4f(off.last().pose()).mul(EsgrimaAnimation.inside(frame,"left_item","left_arm"));
+                sheath = between(sheath,left.translate(0,0,MOUTH),place.held);
+            }
+            part(pose,buffers,light,actor,stack,sheath,!place.drawn,true);
+        }
+        if (!place.drawn) return;
         var grip = new PoseStack();
         parts[2].translateAndRotate(grip);
         grip.mulPose(Axis.ZP.rotationDegrees(180));
         var hand = new Matrix4f(grip.last().pose()).mul(EsgrimaAnimation.inside(frame,"right_item","right_arm"));
-        part(pose,buffers,light,actor,stack,hand,true,false);
+        part(pose,buffers,light,actor,stack,place.worn ? lead(hand,sheath,stack,place.led) : hand,true,false);
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {

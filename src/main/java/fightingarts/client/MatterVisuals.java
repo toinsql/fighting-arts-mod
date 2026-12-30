@@ -219,6 +219,26 @@ final class MatterVisuals {
                         eye, player.getId(), age, MatterAnimationTiming.ANGEL_FORM_TICKS);
             }
         }
+        MobPresentation.each((mob,frame) -> {
+            if (mob.isInvisible() || mob.distanceToSqr(eye)>64*64 || !MatterClient.visibleInDomain(mob.getId())) return;
+            Vec3 ahead=Vec3.directionFromRotation(0,mob.yBodyRot);
+            Vec3 across=ahead.cross(new Vec3(0,1,0));
+            for(int i=0;i<2;i++) {
+                Vec3 at=i==0 ? frame.right() : frame.left();
+                if (at==null) continue;
+                Vec3 old=MobPresentation.prior(mob,frame,i);
+                Vec3 velocity=old==null ? ahead : at.subtract(old);
+                if (velocity.lengthSqr()<1e-6) velocity=ahead;
+                if (old!=null) at=old.lerp(at,partial);
+                if (frame.style()==StyleId.ESGRIMA) {
+                    EsgrimaModel.away(pose,buffers,MobWeapons.fencing(mob),at,velocity.normalize(),0,(now-frame.start())*.34);
+                } else if (frame.style()==StyleId.MATERIA) {
+                    Vec3 end=flyingBlade(pose,buffers,mob,at,velocity,i,now,eye,false,frame.action().equals("giro"),partial);
+                    Vec3 wrist=mob.getPosition(partial).add(0,mob.getBbHeight()*.56,0).add(across.scale(i==0?.34:-.34));
+                    heldChain(pose,buffers,wrist,end,ahead,.13);
+                }
+            }
+        });
         MatterCinematic.render(pose, buffers, eye, right, up, partial);
         MatterDissolve.render(pose, buffers, now, eye);
         MatterRebuildEffects.render(pose, buffers, eye, event.getFrustum(), event.getLevelRenderer().getParticlesTarget(), now);
@@ -514,9 +534,10 @@ final class MatterVisuals {
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00d000b0).setNormal(pose.last(), 0, 1, 0);
     }
 
-    private static Vec3 flyingBlade(PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player, Vec3 position,
+    private static Vec3 flyingBlade(PoseStack pose, MultiBufferSource buffers, net.minecraft.world.entity.LivingEntity player, Vec3 position,
                                     Vec3 fallback, int index, double now, Vec3 camera, boolean pinned, boolean spinning, float partial) {
-        Vec3 travel = MatterClient.bladeHeading(player.getUUID(), index, fallback).normalize();
+        boolean mob = player instanceof net.minecraft.world.entity.Mob;
+        Vec3 travel = (mob ? fallback : MatterClient.bladeHeading(player.getUUID(), index, fallback)).normalize();
         Vec3 n = travel;
         double returning = 0;
         if (!pinned && !spinning) {
@@ -540,10 +561,12 @@ final class MatterVisuals {
         pose.mulPose(new org.joml.Quaternionf().rotationTo(new Vector3f(1, 1, 0).normalize(), normal));
         pose.scale((float)modelScale, (float)modelScale, (float)modelScale);
         pose.translate(-pivot, -pivot, 0);
-        var item = AnimationRenderer.STATES.get(player.getUUID()).swords().get(index);
+        var item = mob ? MobWeapons.MATTER : AnimationRenderer.STATES.get(player.getUUID()).swords().get(index);
         int light = net.minecraft.client.renderer.LevelRenderer.getLightColor(player.level(),
                 net.minecraft.core.BlockPos.containing(position));
-        MatterWeaponRig.draw(pose, buffers, light, player, item, ItemDisplayContext.NONE, false, partial);
+        if (player instanceof AbstractClientPlayer owner)
+            MatterWeaponRig.draw(pose, buffers, light, owner, item, ItemDisplayContext.NONE, false, partial);
+        else MC.gameRenderer.itemInHandRenderer.renderItem(player,item,ItemDisplayContext.NONE,false,pose,buffers,light);
         pose.popPose();
         if (!pinned) {
             THROWN.add(new Thrown(position, travel, index));

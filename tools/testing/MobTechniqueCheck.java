@@ -82,7 +82,7 @@ final class MobTechniqueCheck {
             }
             var move = trial.move;
             actor.setNoAi(false);
-            if (age == 0 || goal.cast != null) goal.tick();
+            if (age == 0 || goal.cast != null || now < goal.recover) goal.tick();
             actor.setNoAi(true);
             if (age == 0) {
                 int reference = switch (move.id()) {
@@ -101,10 +101,12 @@ final class MobTechniqueCheck {
                 require(goal.energy == 200 - move.debit(trial.style,0), "initial cost");
                 require(goal.ready.get(move.slot()) == now + move.lockTicks(trial.style), "cooldown");
             }
+            if (now < goal.recover)
+                require(goal.action.equals(move.id()),"overlapping action");
             require(goal.energy >= 0 && goal.energy <= 200, "energy");
             if (age < move.contactTick(trial.style,0)) require(goal.cast==move && goal.pulses==0,"early impact");
             if (++age > 200) throw new AssertionError("FA-KIT timeout " + trial.key() + " " + seen.contains(trial.key()));
-            if (goal.cast != null || age < move.windup()+9 || !hit.contains(trial.key())) return;
+            if (goal.cast != null || now+1 < goal.recover || age < move.windup()+9 || !hit.contains(trial.key())) return;
             if (trial.style==StyleId.HIGHWOOD && move.slot()==0)
                 require(victim.getHealth()<victim.getMaxHealth(),"physical arrow hit");
             require(seen.contains(trial.key()), "client animation");
