@@ -43,6 +43,10 @@ public final class HighwoodClient {
     private static float zoomAmount, previousZoomAmount;
     private static float focus, previousFocus;
     private static int focusLimit;
+    private static float cant, previousCant;
+    static double bowCant(float partial) {
+        return ease(net.minecraft.util.Mth.lerp(partial,previousCant,cant));
+    }
     private static boolean drawing() {
         var s=state(MC.player);
         return equipped() && MC.player!=null && MC.player.isAlive() && MC.screen==null
@@ -117,7 +121,7 @@ public final class HighwoodClient {
     static void world() {
         if(level==MC.level) return;
         level=MC.level; cords.clear(); passableWebs.clear(); states.clear(); ropes.clear(); riders.clear(); pulses.clear();
-        close(); focusLimit=0; focus=previousFocus=0; zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
+        close(); focusLimit=0; cant=previousCant=0; focus=previousFocus=0; zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
     }
     static Status state(Entity p) { return p==null?null:states.get(p.getUUID()); }
     public static boolean equipped() {
@@ -149,7 +153,10 @@ public final class HighwoodClient {
     static void tick() {
         world();
         previousFocus=focus;
-        float goal=level!=null && drawing() ? (suspended()?1f:.52f) : 0;
+        boolean pulling=level!=null && drawing();
+        previousCant=cant;
+        cant=Math.clamp(cant+(pulling?.125f:-.16f),0f,1f);
+        float goal=pulling ? (suspended()?1f:.52f) : 0;
         focus+=Math.clamp(goal-focus,-.25f,.20f);
         previousZoomAmount=zoomAmount;
         float target=zoom && equipped() && !StyleClient.isCinematic()?1:0;
