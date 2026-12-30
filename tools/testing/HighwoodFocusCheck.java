@@ -22,6 +22,7 @@ final class HighwoodFocusCheck {
     private static volatile int tick=-1;
     private static int last=-1;
     private static double height;
+    private static net.minecraft.world.entity.animal.IronGolem target;
 
     static void install() {
         FixtureCommands.prepareAfterClearingKit(p->{
@@ -60,7 +61,8 @@ final class HighwoodFocusCheck {
             switch(age) {
                 case 0 -> {
                     home(p);
-                    var target=EntityType.IRON_GOLEM.create(p.serverLevel());
+                    if(target!=null) target.discard();
+                    target=EntityType.IRON_GOLEM.create(p.serverLevel());
                     target.setNoAi(true);
                     target.moveTo(.5,100,13.5,180,0);
                     p.serverLevel().addFreshEntity(target);
@@ -77,7 +79,10 @@ final class HighwoodFocusCheck {
                     HighwoodSkills.input(p,RELEASE);
                     check(s.action==RELEASE && s.focusEnd==0,"shot");
                 }
-                case 58 -> check(p.onGround(),"landed");
+                case 58 -> {
+                    check(p.onGround(),"landed");
+                    HighwoodSkills.input(p,AIM);
+                }
                 case 68 -> {
                     if(t>200) {
                         System.out.println("FA-REVIEW PASS HighwoodFocusCheck");

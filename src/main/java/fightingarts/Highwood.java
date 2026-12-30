@@ -179,7 +179,7 @@ public final class Highwood {
             r.playToServer(Input.TYPE,Input.CODEC,(v,ctx)->ctx.enqueueWork(()->{
                 if (ctx.player() instanceof ServerPlayer p) HighwoodSkills.input(p,v.key);
             }));
-            r.playToClient(Status.TYPE,Status.CODEC,(v,ctx)->ctx.enqueueWork(()->status.accept(v)));
+            r.versioned("2").playToClient(Status.TYPE,Status.CODEC,(v,ctx)->ctx.enqueueWork(()->status.accept(v)));
             r.playToClient(RainTrails.TYPE,RainTrails.CODEC,(v,ctx)->ctx.enqueueWork(()->v.streaks.forEach(effects)));
             r.playToClient(Line.TYPE,Line.CODEC,(v,ctx)->ctx.enqueueWork(()->lines.accept(v)));
             r.playToClient(Fx.TYPE,Fx.CODEC,(v,ctx)->ctx.enqueueWork(()->effects.accept(v)));
