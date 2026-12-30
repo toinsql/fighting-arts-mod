@@ -8,7 +8,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -106,7 +108,11 @@ final class FighterGoal extends Goal {
             if (now % 10 == 0) mob.getNavigation().moveTo(enemy, 1.05);
             return;
         }
-        if (now < recover || now < nextThink) return;
+        if (now < recover) {
+            if (d < 4 && mob.onGround()) walk(style == StyleId.HIGHWOOD ? -.85f : -.32f, .68f);
+            return;
+        }
+        if (now < nextThink) return;
         nextThink = now + 2;
         var other = opponent(enemy);
         boolean attacking = other != null && other.enemy == mob && other.cast != null
@@ -167,7 +173,7 @@ final class FighterGoal extends Goal {
             case "guard" -> {
                 boolean precise = attacking && mob.getRandom().nextDouble() < PARRY.get();
                 long start = precise ? other.hitAt - 1 : now;
-                if (start > now) { guardStart = start; } else guardStart = now;
+                guardStart = Math.max(start, now);
                 guardUntil = guardStart + 9;
                 parryUntil = guardStart + 2;
                 guardReady = now + 22;
@@ -275,22 +281,17 @@ final class FighterGoal extends Goal {
                 default -> {}
             }
         }
-        if (connects && move.damage() > 0) {
+        boolean arrow = style == StyleId.HIGHWOOD && move.damage() > 0;
+        if (arrow && visible) shoot(move, now);
+        if (!arrow && connects && move.damage() > 0) {
             if (effect == MobTechnique.Effect.BREAK && enemy instanceof Mob target) {
                 var defender = opponent(target);
                 if (defender != null && defender.parryUntil <= now) defender.guardUntil = 0;
             }
-            double power = (awakeUntil > now ? 1.2 : 1) * (giant > now ? 1.45 : 1)
-                    * (marked > now ? 1.3 : 1) * (opening > now ? 1.25 : 1);
-            float amount = (float)(move.damage() * power * DAMAGE.get());
+            float amount = damage(move, now);
             if (move.slot() == 0 && combo == 2 && now - lastHit <= 35) amount *= 1.5f;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
-                blocks = 0;
-                combo = now - lastHit > 35 ? 1 : (combo + 1) % 3;
-                lastHit = now;
-                opening = 0;
-                charge++;
-                energy = Math.min(200, energy + (move.slot() == 0 ? 6 : 3));
+                confirm(now, move.slot() == 0);
                 sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.1f);
                 Vec3 center = enemy.getBoundingBox().getCenter();
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK,center.x,center.y,center.z,1,0,0,0,0);
@@ -299,7 +300,7 @@ final class FighterGoal extends Goal {
         }
         int repeats = switch (effect) {
             case FLURRY, SPIN, RAIN, DRAGON, POOL, FIELD, RAVEN -> 2;
-            case FAN, BOUNCE, BLEED, MIST, DOMAIN -> 1;
+            case BOUNCE, BLEED, MIST, DOMAIN -> 1;
             default -> 0;
         };
         if (connects && pulses++ < repeats && !StyleDefense.disarmed(mob)) {
@@ -309,6 +310,38 @@ final class FighterGoal extends Goal {
         }
         recover = now + (move.slot() == 0 ? 6 : move.windup() >= 10 ? 13 : 8);
         cast = null;
+    }
+
+    private float damage(MobTechnique move, long now) {
+        double power = (awakeUntil > now ? 1.2 : 1) * (giant > now ? 1.45 : 1)
+                * (marked > now ? 1.3 : 1) * (opening > now ? 1.25 : 1);
+        return (float)(move.damage() * power * DAMAGE.get());
+    }
+
+    void confirm(long now, boolean basic) {
+        blocks = 0;
+        combo = now - lastHit > 35 ? 1 : (combo + 1) % 3;
+        lastHit = now;
+        opening = 0;
+        charge++;
+        energy = Math.min(200, energy + (basic ? 6 : 3));
+    }
+
+    private void shoot(MobTechnique move, long now) {
+        int spread = move.effect() == MobTechnique.Effect.FAN ? awakeUntil > now ? 3 : 1 : 0;
+        for (int i = -spread; i <= spread; i++) {
+            Arrow arrow = new Arrow(level, mob, new ItemStack(Items.ARROW), null);
+            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+            Vec3 v = aim.subtract(arrow.position()).yRot(i * .12f);
+            float speed = move.effect() == MobTechnique.Effect.PIERCE ? 3.6f : 2.2f;
+            double time = v.length() / speed;
+            arrow.shoot(v.x, v.y + .025 * time * time, v.z, speed, .3f);
+            arrow.setBaseDamage(damage(move,now) / speed);
+            if (move.effect() == MobTechnique.Effect.ELEMENT) arrow.igniteForSeconds(5);
+            arrow.getPersistentData().putBoolean("fightingarts_shot", true);
+            level.addFreshEntity(arrow);
+        }
+        sound(SoundEvents.ARROW_SHOOT, 1.2f);
     }
 
     private void applyEffect(MobTechnique.Effect effect, long now) {

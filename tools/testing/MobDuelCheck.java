@@ -20,7 +20,7 @@ final class MobDuelCheck {
     static final Minecraft MC = Minecraft.getInstance();
     static final Set<String> actions = new HashSet<>();
     static volatile int tick = -100;
-    static int frame = -1;
+    static int frame = -100, finish;
     static final boolean film = System.getenv("FA_RECORD") != null;
     static final int HP = 120;
 
@@ -36,6 +36,13 @@ final class MobDuelCheck {
                 System.out.println("FA-DUEL START");
             }
             if (tick < 0) return;
+            if (film && tick > 0 && tick % 2 == 0 && finish == 0) {
+                double x = (left.getX() + right.getX()) / 2;
+                double z = (left.getZ() + right.getZ()) / 2;
+                double back = Math.max(5.2, left.distanceTo(right) * .85);
+                player.teleportTo(player.serverLevel(), player.getX() + (x-player.getX())*.22,
+                        81.7, player.getZ() + (z-back-player.getZ())*.22, 0, 20);
+            }
             if (left.isAlive() && right.isAlive()) {
                 if (left.getTarget() == null) left.setTarget(right);
                 if (right.getTarget() == null) right.setTarget(left);
@@ -48,6 +55,7 @@ final class MobDuelCheck {
                 }
                 if (tick < 1800) return;
             }
+            if (film && finish++ < 20) return;
             if (left.getHealth() >= HP || right.getHealth() >= HP || actions.size() < 8
                     || actions.stream().noneMatch(s -> s.endsWith(":awaken"))
                     || actions.stream().noneMatch(s -> s.endsWith(":dash") || s.endsWith(":block") || s.endsWith(":parry")))
@@ -99,6 +107,6 @@ final class MobDuelCheck {
             MobStyles.assign(m,m==left ? StyleId.KUNGFU : StyleId.SANTORYU);
             level.addFreshEntity(m);
         }
-        if (film) level.getServer().tickRateManager().setTickRate(6);
+        if (film) level.getServer().tickRateManager().setTickRate(10);
     }
 }

@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -42,7 +41,6 @@ public final class MobStyles {
         SPEC = CONFIG.build();
     }
 
-    public interface Host { GoalSelector fightingarts$goals(); }
 
     public static StyleId style(Mob mob) {
         var goal = ACTIVE.get(mob);
@@ -60,12 +58,12 @@ public final class MobStyles {
         if (style == null) return;
         FighterGoal goal = new FighterGoal(mob, style);
         ACTIVE.put(mob, goal);
-        ((Host)mob).fightingarts$goals().addGoal(-10, goal);
+        mob.goalSelector.addGoal(-10, goal);
     }
 
     private static void detach(Mob mob) {
         FighterGoal old = ACTIVE.remove(mob);
-        if (old != null) ((Host)mob).fightingarts$goals().removeGoal(old);
+        if (old != null) mob.goalSelector.removeGoal(old);
     }
 
     @SubscribeEvent
@@ -95,6 +93,16 @@ public final class MobStyles {
     public static void defend(LivingIncomingDamageEvent event) {
         var goal = ACTIVE.get(event.getEntity());
         if (goal != null && goal.canUse()) goal.defend(event);
+    }
+
+    @SubscribeEvent
+    public static void arrowHit(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getNewDamage() <= 0 || !(event.getSource().getDirectEntity() instanceof
+                net.minecraft.world.entity.projectile.Arrow arrow)
+                || !arrow.getPersistentData().getBoolean("fightingarts_shot")) return;
+        var goal = ACTIVE.get(arrow.getOwner());
+        if (goal != null && goal.style == StyleId.HIGHWOOD && goal.enemy == event.getEntity())
+            goal.confirm(goal.level.getGameTime(), false);
     }
 
     /** Modify scores in-place. Nonpositive scores veto a candidate. Only legal actions are offered. */

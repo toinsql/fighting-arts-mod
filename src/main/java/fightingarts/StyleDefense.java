@@ -112,9 +112,10 @@ public final class StyleDefense {
         CombatSlide.clash(defender, event.getSource().getDirectEntity() instanceof LivingEntity hitter && hitter != defender
                 ? hitter : null, towardAttack, event.getAmount(), parry);
         if (parry && event.getSource().getEntity() instanceof LivingEntity attacker) {
-            disarm(attacker, now);
+            if (!Bodies.unshaken(attacker)) DISARMED.merge(attacker, now + DISARM_TICKS, Math::max);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
+            attacker.stopUsingItem();
             defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .9f, 1.65f);
             CombatFeedback.emit(defender, attacker, CombatFeedback.Kind.PARRY, contact, towardAttack, DISARM_TICKS);
             if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
