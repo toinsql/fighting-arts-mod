@@ -72,7 +72,7 @@ jobs:
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=1550; [ "$what" = BossCheck ] && limit=1200
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
@@ -85,9 +85,10 @@ jobs:
           timeout $limit xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runQa $args --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
           if [ "$what" = MobDuelCheck ] && [ "${FA_RECORD:-}" = 1 ]; then
             sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
-            python3 tools/testing/duel_hud.py
-            ffmpeg -v error -framerate 20 -pattern_type glob -i 'run/qa/screenshots/duel-*.png' \
-              -vf "ass=duel.ass" -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -movflags +faststart out/duel.mp4
+            for i in {0..4}; do
+              ls run/qa/screenshots/cup$i-*.png > out/frames$i.txt
+              ffmpeg -v error -framerate 20 -pattern_type glob -i "run/qa/screenshots/cup$i-*.png" -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p out/fight$i.mp4
+            done
           fi
           if [ -f out/duel.mp4 ]; then
             ffmpeg -v error -ss 3 -i out/duel.mp4 -frames:v 1 out/duel-preview.png

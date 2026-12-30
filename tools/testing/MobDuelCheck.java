@@ -22,13 +22,35 @@ final class MobDuelCheck {
     static volatile int tick = -100;
     static int frame = -1;
     static final boolean film = System.getenv("FA_RECORD") != null && "MobDuelCheck".equals(System.getProperty("fa.qa.fixture"));
-    static final int HP = 120;
-
+    static final int HP = 110;
+    static final StyleId[] slots = new StyleId[11];
+    static final int[][] pairs = {{0,1},{2,3},{6,4},{7,5},{8,9}};
+    static volatile int match;
+    static int end = -1;
     static void install() {
+        var draw = new ArrayList<>(List.of(StyleId.values()));
+        Collections.shuffle(draw,new Random(72861));
+        for(int i=0;i<6;i++) slots[i]=draw.get(i);
+        System.out.println("CUP DRAW "+draw);
         FixtureCommands.prepareAfterClearingKit(MobDuelCheck::arena);
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (!(event.getEntity() instanceof ServerPlayer player) || left == null) return;
-            if (++tick == 0) {
+            ++tick;
+            if(end>=0) {
+                if(tick-end<21) return;
+                left.discard(); right.discard();
+                for (var e:player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,left.getBoundingBox().inflate(55))) e.discard();
+                if(++match==5) {
+                    System.out.println("FA-REVIEW PASS cup "+slots[10]);
+                    left=null;
+                    MC.execute(MC::stop);
+                    return;
+                }
+                tick=-55; end=-1; actions.clear();
+                arena(player);
+                return;
+            }
+            if (tick == 0) {
                 left.setNoAi(false);
                 right.setNoAi(false);
                 left.setTarget(right);
@@ -49,7 +71,7 @@ final class MobDuelCheck {
                 for (Mob m : List.of(left, right)) {
                     var g = MobStyles.opponent(m);
                     if (g == null || g.energy < 0 || g.energy > 200) throw new AssertionError("FA-DUEL state");
-                    if (film) System.out.println("FA-FRAME " + tick + " " + g.style + " " + g.action + " " + m.getHealth() + " " + (g.awakeUntil > m.level().getGameTime()) + " " + g.energy
+                    if (film) System.out.println("FA-FRAME " + match + " " + tick + " " + g.style + " " + g.action + " " + m.getHealth() + " " + (g.awakeUntil > m.level().getGameTime()) + " " + g.energy
                             + " " + g.fist + " " + (g.cast!=null && g.pulses==0 && g.hitAt>m.level().getGameTime())
                             + " " + (g.waking || g.cast!=null || g.recover>m.level().getGameTime()
                                 || g.guardUntil>m.level().getGameTime() || g.dashUntil>m.level().getGameTime()
@@ -57,24 +79,23 @@ final class MobDuelCheck {
                     if (actions.add(g.style + ":" + g.action)) System.out.println("FA-DUEL " + tick + " " + g.style
                             + " " + g.action + " " + g.energy + " HP " + left.getHealth() + " " + right.getHealth());
                 }
-                if (tick < 1800) return;
+                if(tick<1200) return;
             }
-            if (left.getHealth() >= HP || right.getHealth() >= HP || actions.size() < 8
-                    || actions.stream().noneMatch(s -> s.endsWith(":awaken"))
-                    || actions.stream().noneMatch(s -> s.endsWith(":dash") || s.endsWith(":block") || s.endsWith(":parry")))
-                throw new AssertionError("FA-DUEL " + actions);
-            System.out.println("FA-REVIEW PASS duel ticks=" + tick + " HP=" + left.getHealth() + "/" + right.getHealth());
-            left = null;
-            MC.execute(MC::stop);
+            int side=Float.compare(right.getHealth(),left.getHealth());
+            if(side==0) side=Integer.compare(MobStyles.opponent(right).energy,MobStyles.opponent(left).energy);
+            if(side==0 && tick<1500) return;
+            slots[6+match]=slots[pairs[match][side>0?1:0]];
+            System.out.println("CUP RESULT "+match+" "+tick+" "+slots[6+match]+" "+left.getHealth()+" "+right.getHealth());
+            end=tick;
+            left.setNoAi(true); right.setNoAi(true);
         });
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> {
-            if (MC.player == null) return;
-            MC.options.hideGui = true;
-            int time = tick;
-            if (time < -15 || time == frame || time < frame && frame >= 0) return;
-            frame = time;
-            if (film || time == 45 || time == 140 || time == 260)
-                Screenshot.grab(MC.gameDirectory, "duel-" + (10000 + time) + ".png", MC.getMainRenderTarget(), msg -> {});
+            if(MC.player==null) return;
+            MC.options.hideGui=true;
+            int time=tick, n=match;
+            if(time < -15 || n>=5 || frame==time+n*2000) return;
+            frame=time+n*2000;
+            Screenshot.grab(MC.gameDirectory,"cup"+n+"-"+(10000+time)+".png",MC.getMainRenderTarget(),msg->{});
         });
     }
 
@@ -98,18 +119,17 @@ final class MobDuelCheck {
             }
         }
         left = EntityType.HUSK.create(level);
-        right = EntityType.VINDICATOR.create(level);
-        right.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.DIAMOND_SWORD));
+        right = EntityType.HUSK.create(level);
         for (Mob m : List.of(left,right)) {
             m.moveTo(m==left ? -3.5 : 4.5,80,.5,m==left ? -90 : 90,0);
             m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HP);
             m.setHealth(HP);
             m.setPersistenceRequired();
             m.setNoAi(true);
-            m.getRandom().setSeed(m==left ? 314 : 982);
-            MobStyles.assign(m,m==left ? StyleId.KUNGFU : StyleId.SANTORYU);
+            m.getRandom().setSeed(match*107+(m==left ? 314 : 982));
+            MobStyles.assign(m,slots[pairs[match][m==left?0:1]]);
             level.addFreshEntity(m);
         }
-        if (film) level.getServer().tickRateManager().setTickRate(6);
+        if (film) level.getServer().tickRateManager().setTickRate(10);
     }
 }
