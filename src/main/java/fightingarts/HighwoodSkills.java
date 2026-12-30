@@ -18,7 +18,8 @@ final class HighwoodSkills {
         long[] ready;
         int action, order, length;
         boolean fan, bounce, held, nocked=true;
-        long start, mark, grabStart;
+        long start, mark, grabStart, focusEnd;
+        boolean focusSpent;
         int grabTicks;
         void retrieve(long now,int duration) { grabStart=now; grabTicks=duration; }
         Rain rain;
@@ -27,10 +28,10 @@ final class HighwoodSkills {
             ready=Arrays.copyOf(p.getPersistentData().getLongArray(CLOCK),14);
             length=Math.clamp(p.getPersistentData().getInt("fa_highwood_rope"),0,50);
         }
-        void pose(int id,long now) { action=id; start=now; }
+        void pose(int id,long now) { action=id; start=now; focusEnd=0; }
         Status view(ServerPlayer p) {
             return new Status(p.getUUID(),action,start,HighwoodQuiver.count(StyleWeapons.of(p).getItem(1)),
-                    nocked,fan,bounce,order,mark,length,ready.clone(),grabStart,grabTicks);
+                    nocked,fan,bounce,order,mark,length,ready.clone(),grabStart,grabTicks,focusEnd);
         }
     }
     static State state(ServerPlayer p) { return players.computeIfAbsent(p,State::new); }
@@ -202,6 +203,16 @@ final class HighwoodSkills {
         var s=state(p);
         if(now>=s.grabStart+s.grabTicks) s.grabTicks=0;
         if(!allowed(p)) cancel(p);
+        if(p.onGround()) s.focusSpent=false;
+        boolean freeFall=s.action==DRAW && airborne(p) && !CombatDash.moving(p) && !HighwoodRopes.riders.containsKey(p);
+        if(freeFall && !s.focusSpent) {
+            s.focusSpent=true;
+            s.focusEnd=now+FOCUS_TICKS;
+            sync(p);
+        } else if(!freeFall && s.focusEnd!=0) {
+            s.focusEnd=0;
+            sync(p);
+        }
         long age=now-s.start;
         switch(s.action) {
             case FETCH -> {

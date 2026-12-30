@@ -3,6 +3,7 @@
 // Slow: the cold blue of a place where the time crawls. Blur: dizzy eyes. Drag: how much of the last picture stays.
 uniform sampler2D DiffuseSampler;
 uniform sampler2D TrailSampler;
+uniform float Focus;
 uniform float Slow;
 uniform float Blur;
 uniform float Drag;
@@ -22,6 +23,17 @@ void main() {
     // The whole picture breathes a little, more towards the border.
     vec2 uv = texCoord + p * (.010 * Slow * sin(Time * 1.1) * smoothstep(.1, .9, r));
     vec3 c = take(uv);
+    if (Focus > .003) {
+        float edge = smoothstep(.14, .68, r) * Focus;
+        vec3 sum = c;
+        for (int i = 1; i <= 12; i++) {
+            float n = float(i);
+            vec2 disk = vec2(cos(n * 2.39996) / Aspect, sin(n * 2.39996)) * sqrt(n / 12.);
+            sum += take(uv + edge * (.009 * disk + p * (n - 6.5) * .005));
+        }
+        c = mix(c, sum / 13., smoothstep(.0, .35, edge));
+        c = mix(c, vec3(.015, .105, .085), .32 * edge * edge);
+    }
     if (Blur > .003) {
         vec2 sway = vec2(sin(Time * 1.7), cos(Time * 1.3) * .6) * .012 * Blur;
         vec2 wide = vec2(.0085 / Aspect, .0085) * Blur;

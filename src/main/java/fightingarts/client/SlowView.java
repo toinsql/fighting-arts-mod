@@ -85,7 +85,9 @@ public final class SlowView {
     /** After the world and before the impact frame and the interface. */
     public static void renderScreen() {
         follow();
-        if (slow < .004f && blur < .004f) {
+        float focus = MC.level == null || CombatPresentationConfig.PROFILE.get() != CombatPresentationConfig.Profile.STANDARD
+                ? 0 : HighwoodClient.focus(timer());
+        if (slow < .004f && blur < .004f && focus < .004f) {
             warm = false;
             return;
         }
@@ -105,6 +107,7 @@ public final class SlowView {
             scene.bindWrite(true);
             shader.setSampler("DiffuseSampler", copy::getColorTextureId);
             shader.setSampler("TrailSampler", trail::getColorTextureId);
+            shader.safeGetUniform("Focus").set(focus);
             shader.safeGetUniform("Slow").set(slow);
             shader.safeGetUniform("Blur").set(blur);
             shader.safeGetUniform("Drag").set(warm ? Math.max(.62f * slow, .55f * blur) : 0f);

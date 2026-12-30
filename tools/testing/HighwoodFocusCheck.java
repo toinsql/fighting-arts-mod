@@ -1,0 +1,113 @@
+package fightingarts;
+
+import java.nio.file.*;
+import java.util.List;
+import net.minecraft.client.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import static fightingarts.Highwood.*;
+
+final class HighwoodFocusCheck {
+    private static final Minecraft mc=Minecraft.getInstance();
+    private static volatile int tick=-1;
+    private static int last=-1;
+    private static double height;
+
+    static void install() {
+        FixtureCommands.prepareAfterClearingKit(p->{
+            var w=p.serverLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            w.setDayTime(2000);
+            w.setWeatherParameters(10000,0,false,false);
+            for(var b:BlockPos.betweenClosed(-12,99,-8,12,99,25))
+                w.setBlockAndUpdate(b,Blocks.GRASS_BLOCK.defaultBlockState());
+            for(int x=-12;x<=12;x+=4) {
+                for(int y=100;y<105;y++) w.setBlockAndUpdate(new BlockPos(x,y,21),Blocks.SPRUCE_LOG.defaultBlockState());
+                for(var b:BlockPos.betweenClosed(x-2,104,19,x+2,106,23))
+                    w.setBlockAndUpdate(b,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true));
+            }
+            for(int x:new int[]{-6,6}) for(int z=1;z<=17;z+=4)
+                for(int y=100;y<105;y++) w.setBlockAndUpdate(new BlockPos(x,y,z),
+                        (y==104?Blocks.LANTERN:Blocks.STONE_BRICKS).defaultBlockState());
+            for(var b:BlockPos.betweenClosed(-3,100,-6,3,102,-1))
+                w.setBlockAndUpdate(b,Blocks.STONE_BRICKS.defaultBlockState());
+            var kit=StyleWeapons.of(p);
+            kit.setItem(0,new ItemStack(Items.BOW));
+            var bag=new ItemStack(QUIVER.get());
+            bag.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(List.of(new ItemStack(Items.ARROW,32))));
+            kit.setItem(1,bag);
+            kit.setChanged();
+            home(p);
+            tick=0;
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,(PlayerTickEvent.Post e)->{
+            if(tick<0 || !(e.getEntity() instanceof ServerPlayer p)) return;
+            int t=++tick;
+            if(t==60) StyleService.toggle(p,StyleMode.SIMPLE);
+            if(t<85) return;
+            int age=(t-85)%72;
+            var s=HighwoodSkills.state(p);
+            switch(age) {
+                case 0 -> {
+                    home(p);
+                    var target=EntityType.IRON_GOLEM.create(p.serverLevel());
+                    target.setNoAi(true);
+                    target.moveTo(.5,100,13.5,180,0);
+                    p.serverLevel().addFreshEntity(target);
+                }
+                case 14 -> { p.setDeltaMovement(0,.42,.45); p.hurtMarked=true; }
+                case 20 -> HighwoodSkills.input(p,DRAW);
+                case 25 -> {
+                    height=p.getY();
+                    check(s.focusEnd>p.level().getGameTime(),"focus active");
+                }
+                case 37 -> {
+                    System.out.println("[QA] Highwood drop over 12 ticks: "+(height-p.getY()));
+                    check(Math.abs(height-p.getY())<.65 && !p.onGround(),"slow descent");
+                    HighwoodSkills.input(p,RELEASE);
+                    check(s.action==RELEASE && s.focusEnd==0,"shot");
+                }
+                case 58 -> check(p.onGround(),"landed");
+                case 68 -> {
+                    if(t>200) {
+                        System.out.println("FA-REVIEW PASS HighwoodFocusCheck");
+                        mc.execute(mc::stop);
+                    }
+                }
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->{
+            if(tick<0 || mc.player==null) return;
+            if(mc.screen!=null) mc.setScreen(null);
+            mc.options.setCameraType(tick<157?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK);
+            mc.player.setXRot((float)Math.toDegrees(Math.atan2(mc.player.getEyeY()-101.6,13.5-mc.player.getZ())));
+        });
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e)->{
+            int t=tick;
+            if(t<85 || t==last || t>225) return;
+            last=t;
+            try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                Files.createDirectories(Path.of("screenshots"));
+                image.writeToFile(Path.of("screenshots","focus-"+t+".png"));
+            } catch(java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+        });
+    }
+    private static void home(ServerPlayer p) {
+        p.connection.teleport(.5,103,-.6,0,12);
+        p.setDeltaMovement(0,0,0);
+        p.fallDistance=0;
+    }
+    private static void check(boolean ok,String message) {
+        if(!ok) throw new AssertionError("FA-HIGHWOOD "+tick+" "+message);
+    }
+}
