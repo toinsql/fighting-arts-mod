@@ -24,6 +24,10 @@ public final class Highwood {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
     public static final net.neoforged.neoforge.registries.DeferredItem<HighwoodQuiver> QUIVER = ITEMS.register("highwood_quiver", HighwoodQuiver::new);
     public static final int FOCUS_TICKS=20;
+    public static void slowDescent(Player p) {
+        var v=p.getDeltaMovement();
+        p.setDeltaMovement(v.x*.76, Math.clamp(v.y*.35,-.018,.055), v.z*.76);
+    }
     public static boolean airborne(Player p) {
         return !p.onGround() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying()
                 && !p.isInWaterOrBubble() && !p.isInLava() && !p.onClimbable();

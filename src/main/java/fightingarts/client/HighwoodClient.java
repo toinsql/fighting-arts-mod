@@ -131,8 +131,7 @@ public final class HighwoodClient {
     static void movement(MovementInputUpdateEvent event) {
         var i=event.getInput();
         if(suspended()) {
-            var v=MC.player.getDeltaMovement();
-            MC.player.setDeltaMovement(v.x*.76, Math.clamp(v.y*.35,-.018,.055), v.z*.76);
+            slowDescent(MC.player);
             i.forwardImpulse*=.25f;
             i.leftImpulse*=.25f;
         }

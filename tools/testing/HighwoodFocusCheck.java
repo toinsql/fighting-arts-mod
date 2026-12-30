@@ -63,8 +63,8 @@ final class HighwoodFocusCheck {
             if(t<85) return;
             int age=(t-85)%72;
             var s=HighwoodSkills.state(p);
-            if(age>=17 && age<=37)
-                System.out.println("[QA] tick="+t+" height="+p.getY()+" remaining="+(s.focusEnd-p.level().getGameTime()));
+            // doTick simulates gravity before the connection restores the accepted position.
+            // yo is the height saved by the connection immediately before doTick.
             switch(age) {
                 case 0 -> {
                     home(p);
@@ -77,12 +77,12 @@ final class HighwoodFocusCheck {
                 case 14 -> { p.setDeltaMovement(0,.42,.45); p.hurtMarked=true; }
                 case 17 -> HighwoodSkills.input(p,DRAW);
                 case 22 -> {
-                    height=p.getY();
+                    height=p.yo;
                     check(s.focusEnd>p.level().getGameTime(),"focus active");
                 }
                 case 34 -> {
-                    System.out.println("[QA] Highwood drop over 12 ticks: "+(height-p.getY()));
-                    check(Math.abs(height-p.getY())<.65 && !p.onGround(),"slow descent");
+                    System.out.println("[QA] Highwood drop over 12 ticks: "+(height-p.yo));
+                    check(Math.abs(height-p.yo)<.65 && !p.onGround(),"slow descent");
                     HighwoodSkills.input(p,RELEASE);
                     check(s.action==RELEASE && s.focusEnd==0,"shot");
                 }

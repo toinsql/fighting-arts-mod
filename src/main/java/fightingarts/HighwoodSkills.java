@@ -219,6 +219,7 @@ final class HighwoodSkills {
         if(now>=s.grabStart+s.grabTicks) s.grabTicks=0;
         if(!allowed(p)) cancel(p);
         if(updateFocus(p,s,now)) sync(p);
+        if(s.focusEnd>now) slowDescent(p);
         long age=now-s.start;
         switch(s.action) {
             case FETCH -> {
