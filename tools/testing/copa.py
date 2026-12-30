@@ -234,7 +234,7 @@ def film(n):
     ticks=[int(Path(path).stem.split('-')[-1])-10000 for path in (data/f'frames{n}.txt').read_text().splitlines()]
     proc=sp.Popen(['ffmpeg','-v','error','-i',str(data/f'fight{n}.mp4'),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=sp.PIPE)
     end,w,l,r=results[n]
-    assert ticks[-1]>=end-3 and ticks[0]<10,(ticks[0],ticks[-1],end)
+    assert max(ticks)>=end-3 and min(ticks)<10,(min(ticks),max(ticks),end)
     a,b=pairs[n]
     chapter(phase[n]+'  •  '+names[slots[a]]+' x '+names[slots[b]])
     cue('bell')
@@ -243,7 +243,8 @@ def film(n):
     for j,tick in enumerate(ticks):
         raw=proc.stdout.read(1280*720*3)
         img=Image.frombytes('RGB',(1280,720),raw)
-        if tick>end+12:continue
+        if tick<0 or tick>end+12:continue
+        assert tick>prev
         for side,h in enumerate((a,b)):
             old=cur[side]
             for k in range(prev+1,tick+1):
