@@ -87,6 +87,7 @@ jobs:
         run: |
           command -v ffmpeg || sudo apt-get install -y -qq ffmpeg
           bash ci/highwood-focus.sh
+          if grep -q 'AssertionError: FA-HIGHWOOD' out/run.log; then exit 1; fi
           grep -q 'FA-REVIEW PASS HighwoodFocusCheck' out/run.log
       - name: Hand the results over
         if: ${{ !cancelled() }}

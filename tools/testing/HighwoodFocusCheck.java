@@ -60,7 +60,7 @@ final class HighwoodFocusCheck {
             // Compile the post effect before the measured jump on software OpenGL.
             if(t==-30) HighwoodSkills.input(p,DRAW);
             if(t==40) HighwoodSkills.input(p,CANCEL);
-            if(t<85) return;
+            if(t<85 || t>225) return;
             int age=(t-85)%72;
             var s=HighwoodSkills.state(p);
             // doTick simulates gravity before the connection restores the accepted position.
@@ -79,6 +79,11 @@ final class HighwoodFocusCheck {
                 case 22 -> {
                     height=p.yo;
                     check(s.focusEnd>p.level().getGameTime(),"focus active");
+                }
+                case 28 -> {
+                    // Leave room for the chase camera as the archer lands.
+                    if(t>157) for(var b:BlockPos.betweenClosed(-3,100,-6,3,102,-1))
+                        p.serverLevel().setBlockAndUpdate(b,Blocks.AIR.defaultBlockState());
                 }
                 case 34 -> {
                     System.out.println("[QA] Highwood drop over 12 ticks: "+(height-p.yo));
@@ -106,6 +111,7 @@ final class HighwoodFocusCheck {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->{
             if(tick==Integer.MIN_VALUE || mc.player==null) return;
             if(mc.screen!=null) mc.setScreen(null);
+            mc.getToasts().clear();
             mc.options.setCameraType(tick<157 && (tick<-35 || tick>5)?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK);
             mc.player.setXRot((float)Math.toDegrees(Math.atan2(mc.player.getEyeY()-101.6,13.5-mc.player.getZ())));
         });
