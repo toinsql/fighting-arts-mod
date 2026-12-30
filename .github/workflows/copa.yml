@@ -1,0 +1,42 @@
+name: Copa
+on:
+  push:
+    branches: ['cup-show-six']
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar ilha de edição
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pil python3-numpy fonts-dejavu-core >/dev/null
+          /usr/bin/python3 -m py_compile tools/testing/copa.py
+      - name: Carregar as cinco lutas
+        run: |
+          for i in {1..135}; do
+            if git ls-remote --exit-code --heads origin ci/compat-cup-six-fixture-MobDuelCheck; then break; fi
+            sleep 10
+          done
+          git fetch --depth=1 origin ci/compat-cup-six-fixture-MobDuelCheck
+          git worktree add --detach reels FETCH_HEAD
+          grep 'CUP ' reels/run.log | tail -8
+          grep -q 'FA-REVIEW PASS cup' reels/run.log
+      - name: Montar a copa e verificar o vídeo inteiro
+        run: |
+          mkdir out
+          /usr/bin/python3 tools/testing/copa.py
+          ffprobe -v error -show_entries format=duration:stream=width,height,codec_name -of json out/copa.mp4 > out/video.json
+          cat out/stats.txt
+      - name: Salvar o filme
+        run: |
+          cd out
+          git init -q
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add -A
+          git commit -qm "Copa dos Seis ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/ci/cup-show-six"
