@@ -1,5 +1,7 @@
 # Fighting Arts
 
+[IA de combate dos mobs e integração com outros mods](docs/estilos/MOBS.md)
+
 Mod de estilos de luta para Minecraft Java 1.21.1, NeoForge 21.1.265 e Java 21. Os estilos jogáveis são Três Espadas (Santoryu), Akker e Lâminas de Matéria. [Santoryu](docs/estilos/SANTORYU.md) · [Akker](docs/estilos/ENXADA.md) · [Lâminas de Matéria](docs/estilos/MATERIA.md)
 
 ## Compilar e executar

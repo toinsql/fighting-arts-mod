@@ -104,6 +104,7 @@ final class FighterGoal extends Goal {
             return;
         }
         if (now < dashUntil || now < guardUntil) return;
+        if (cast == null && mob.isAggressive()) mob.setAggressive(false);
         if (!mob.hasLineOfSight(enemy)) {
             if (now % 10 == 0) mob.getNavigation().moveTo(enemy, 1.05);
             return;
@@ -120,6 +121,8 @@ final class FighterGoal extends Goal {
         boolean shield = enemy.isBlocking() || other != null && other.guardUntil > now
                 || enemy instanceof ServerPlayer p && StyleDefense.guarding(p);
         boolean threat = attacking || (enemy.swinging && d < 4)
+                || enemy instanceof ServerPlayer player && d < 12 && telegraph(player)
+                && player.getLookAngle().dot(direction().reverse()) > .6
                 || enemy.isUsingItem() && d > 4 && enemy.getLookAngle().dot(direction().reverse()) > .8;
         if (!threat && now % 4 < 2) threat = !level.getEntitiesOfClass(Projectile.class,
                 mob.getBoundingBox().inflate(4), p -> p.getOwner() != mob
@@ -137,8 +140,8 @@ final class FighterGoal extends Goal {
             double chance = DEFENSE.get() * (threat ? 1 : .17);
             if (mob.getRandom().nextDouble() < chance) scores.put("guard", threat ? 120. : 58.);
         }
-        if (now >= dashReady && energy >= 15 && mob.onGround() && (threat || shield || d < 3 || d > 6))
-            scores.put("dash", threat ? 99. : shield ? 82. : energy < 45 ? 65. : 19.);
+        if (now >= dashReady && energy >= 15 && mob.onGround() && (threat || shield || blocks >= 2 || d < 3 || d > 6))
+            scores.put("dash", threat ? 99. : shield || blocks >= 2 ? 82. : energy < 45 ? 65. : 19.);
         int mask = MASK.get(style).get();
         for (var move : MobTechnique.kit(style)) {
             if (move.ultimate() && !awake || move.slot() > 0 && (mask & (1 << (move.slot()-1))) == 0
@@ -148,8 +151,9 @@ final class FighterGoal extends Goal {
             if (move.id().equals(last)) score -= 12;
             if (energy - move.cost() < 35 && !punish && !move.ultimate()) score -= 29;
             if (shield || blocks >= 2) score -= 22;
+            if (move.slot() == 0 && combo == 2 && now - lastHit < 30) score += 30;
             if (punish) score += move.windup() <= 6 ? 32 : 5;
-            if (move.damage() >= enemy.getHealth()) score += 25 - move.windup();
+            if (damage(move,now) >= enemy.getHealth()) score += 25 - move.windup();
             score += switch (move.effect()) {
                 case RUSH, LEAP, PULL -> d > 3.5 ? 26 : -27;
                 case RECALL -> d < 4 && !punish ? 35 : -95;
@@ -213,6 +217,18 @@ final class FighterGoal extends Goal {
         }
     }
 
+    private static boolean telegraph(ServerPlayer player) {
+        if (!StyleService.inAttackMode(player)) return false;
+        return switch (StyleService.current(player).style()) {
+            case KUNGFU -> KungFuSkills.busy(player);
+            case SANTORYU -> SantoryuSkills.busy(player);
+            case HIGHWOOD -> HighwoodSkills.busy(player);
+            case ESGRIMA -> EsgrimaSkills.busy(player);
+            case MATERIA -> MatterSkills.busy(player);
+            case ENXADA -> EnxadaSkills.busy(player);
+        };
+    }
+
     private Vec3 direction() { return enemy.position().subtract(mob.position()).multiply(1,0,1).normalize(); }
 
     private void walk(float forward, float sideways) {
@@ -264,6 +280,7 @@ final class FighterGoal extends Goal {
             case FIELD, POOL, DOMAIN, RAIN, MIST, BURROW -> true;
             default -> false;
         };
+        if (effect == MobTechnique.Effect.SWEEP || effect == MobTechnique.Effect.SPIN) ring(mob.position().add(0,.65,0), Math.min(3, d));
         boolean connects = visible && d <= move.range() + .45 && (d <= 3 && !area
                 || enemy.getBoundingBox().inflate(area ? 3 : focus > now ? 2 : 1.15).contains(aim));
         if (visible) {

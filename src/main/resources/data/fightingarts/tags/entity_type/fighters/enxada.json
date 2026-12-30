@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:drowned"
+    "minecraft:drowned",
+    {
+      "id": "illagerinvasion:basher",
+      "required": false
+    }
   ]
 }

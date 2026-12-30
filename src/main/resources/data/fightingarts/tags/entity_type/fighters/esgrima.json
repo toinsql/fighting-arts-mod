@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:vindicator"
+    "minecraft:vindicator",
+    {
+      "id": "illagerinvasion:marauder",
+      "required": false
+    }
   ]
 }

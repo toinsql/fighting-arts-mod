@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** Sends real use-key changes and verifies the defense on the integrated server. */
 final class DefenseCheck {
     private static final Minecraft MC = Minecraft.getInstance();
-    private static final Vec3 ARENA = new Vec3(220.5, 100, -290.5);
+    private static final Vec3 ARENA = new Vec3(0.5, 100, 0.5);
     private static volatile int stage;
     private static int timeout, releaseFrame, parryFrame;
     private static String capture;
@@ -254,7 +254,7 @@ final class DefenseCheck {
         p.setGameMode(GameType.SURVIVAL);
         var level = p.serverLevel();
         level.setDayTime(6000);
-        for (int x = 204; x <= 239; x++) for (int z = -307; z <= -271; z++) {
+        for (int x = -18; x <= 18; x++) for (int z = -18; z <= 18; z++) {
             level.setBlock(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState(), 3);
             for (int y = 100; y <= 110; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
         }
@@ -279,6 +279,7 @@ final class DefenseCheck {
     private static Zombie spawn(ServerPlayer p, double offset) {
         Zombie zombie = EntityType.ZOMBIE.create(p.level());
         zombie.setNoAi(true);
+        zombie.setPersistenceRequired();
         zombie.setPos(ARENA.add(0, 0, offset));
         zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         p.serverLevel().addFreshEntity(zombie);

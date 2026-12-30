@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.entity.*;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Server thread only. Assignment persists in ForgeData. Combat state belongs to the loaded entity. */
+/** Server thread only. Assignment persists in NeoForgeData. Combat state belongs to the loaded entity. */
 public final class MobStyles {
     private MobStyles() {}
     private static final String KEY = "fightingarts_style";
