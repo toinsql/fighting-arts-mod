@@ -30,6 +30,8 @@ public final class MobStyles {
     static final ModConfigSpec.IntValue DASH = CONFIG.defineInRange("dashCooldown", 38, 5, 600);
     static final ModConfigSpec.IntValue REGEN = CONFIG.defineInRange("energyPerSecond", -1, -1, 200);
     static final Map<StyleId, ModConfigSpec.IntValue> MASK = new EnumMap<>(StyleId.class);
+    static final ModConfigSpec.IntValue REACTION = CONFIG.comment("Minimum ticks before reacting to a newly visible opponent (adds 0-3 ticks).")
+            .defineInRange("reactionTicks",4,0,40);
     static final ModConfigSpec SPEC;
     static {
         CONFIG.push("skillMasks");

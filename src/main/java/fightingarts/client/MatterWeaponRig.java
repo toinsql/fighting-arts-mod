@@ -176,9 +176,20 @@ final class MatterWeaponRig {
     }
 
     static void mob(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity actor,
-                    ModelPart[] parts, AnimationRenderer.Pose frame, ItemStack sword) {
+                    ModelPart[] parts, AnimationRenderer.Pose frame, ItemStack sword, fightingarts.MobFrame f, double now) {
         for (int i=0;i<2;i++) {
+            if ((i==0 ? f.right() : f.left())!=null) continue;
             String side = i==0 ? "right" : "left";
+            double age=(now-f.start())/20;
+            if ("awaken".equals(f.action()) && now<f.end() &&
+                    MatterAnimationTiming.cinematicBlade(fightingarts.StyleService.AWAKENING,true,i==1,age)) {
+                var matrix=cinematicTransform(fightingarts.StyleService.AWAKENING,StyleMode.AWAKENED,side,i==1,true,age);
+                pose.pushPose();
+                applyBone(pose,new Matrix4f().translation(0,24,0).rotateZ((float)Math.PI).mul(matrix));
+                MC.gameRenderer.itemInHandRenderer.renderItem(actor,sword,ItemDisplayContext.NONE,false,pose,buffers,light);
+                pose.popPose();
+                continue;
+            }
             var held = heldPose(frame,side);
             var local = MatterAnimation.bone(held,side+"_arm").invert()
                     .mul(MatterAnimation.bone(held,"espada_"+side+"_item_AJUSTE"));
@@ -226,7 +237,7 @@ final class MatterWeaponRig {
             boolean cinematic = MatterAnimationTiming.cinematicBlade(style.phase(), matter, left, age);
             String side = left ? "left" : "right";
             if (cinematic && animated != null) {
-                var matrix = cinematicTransform(style, side, left, matter, age);
+                var matrix = cinematicTransform(style.phase(), style.mode(), side, left, matter, age);
                 applyBone(pose, new Matrix4f().translation(0, 24, 0).rotateZ((float)Math.PI).mul(matrix));
             } else if (held && animated != null) {
                 arm.translateAndRotate(pose);
@@ -262,16 +273,16 @@ final class MatterWeaponRig {
         if (ANCHORS.size() > 128) ANCHORS.values().removeIf(anchors -> now - anchors.tick > 10);
     }
 
-    private static Matrix4f cinematicTransform(StyleState style, String side, boolean left, boolean matter, double age) {
-        String clip = "fa_" + MatterAnimationTiming.clip(style.phase(), style.mode(), matter);
+    private static Matrix4f cinematicTransform(String phase, StyleMode mode, String side, boolean left, boolean matter, double age) {
+        String clip = "fa_" + MatterAnimationTiming.clip(phase, mode, matter);
         var authored = MatterAnimation.sample(clip, age, true);
         var detached = authored.copy();
         detached.scale().put(side + "_item_copia", new float[]{1, 1, 1});
         // Both locators are under the character's root. The renderer already places that
         // root at the lifted player, so the authored catch inherits the ascent as well.
         var flight = MatterAnimation.bone(detached, "espada_" + side + "_item_AJUSTE2");
-        double release = MatterAnimationTiming.cinematicRelease(style.phase(), left);
-        double catchAt = MatterAnimationTiming.cinematicCatch(style.phase(), matter);
+        double release = MatterAnimationTiming.cinematicRelease(phase, left);
+        double catchAt = MatterAnimationTiming.cinematicCatch(phase, matter);
         double contact = 1 - MatterAnimationTiming.ease((age - release) / .12)
                 + MatterAnimationTiming.ease((age - catchAt + .34) / .34);
         double returnTurn = MatterAnimationTiming.ease((age - catchAt + .59) / .31);

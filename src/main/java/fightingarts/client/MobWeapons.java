@@ -14,6 +14,14 @@ final class MobWeapons {
     private static final ItemStack BLADE = new ItemStack(Items.IRON_SWORD);
     private static final ItemStack HOE = new ItemStack(Items.IRON_HOE);
 
+    private static final ItemStack CANE = Esgrima.CANE_SWORD.get().getDefaultInstance();
+    static final ItemStack MATTER = MatterItems.blade();
+
+    static ItemStack fencing(LivingEntity actor) {
+        var item = actor.getMainHandItem();
+        return item.is(Esgrima.CANE_SWORD.get()) || item.is(Esgrima.BLADES) && Esgrima.blade(item) ? item : CANE;
+    }
+
     static void draw(LivingEntity actor, MobFrame f, AnimationRenderer.Pose pose, ModelPart[] parts,
                      PoseStack stack, MultiBufferSource buffers, int light, float partial, double now) {
         var main = actor.getMainHandItem();
@@ -33,8 +41,8 @@ final class MobWeapons {
                 SwordLayer.drawSword(stack,buffers,light,actor,partial,"mouth",parts[1],pose.transform("right_item2"),sword,2);
             }
             case HIGHWOOD -> HighwoodModel.mob(stack,buffers,light,parts,now<f.contact() && !f.action().equals("awaken"));
-            case ESGRIMA -> EsgrimaModel.mob(stack,buffers,light,actor,parts,pose,sword);
-            case MATERIA -> MatterWeaponRig.mob(stack,buffers,light,actor,parts,pose,sword);
+            case ESGRIMA -> EsgrimaModel.mob(stack,buffers,light,actor,parts,pose,fencing(actor),f,now);
+            case MATERIA -> MatterWeaponRig.mob(stack,buffers,light,actor,parts,pose,MATTER,f,now);
             case ENXADA -> {
                 stack.pushPose();
                 parts[2].translateAndRotate(stack);

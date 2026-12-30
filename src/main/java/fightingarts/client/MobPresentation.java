@@ -20,11 +20,21 @@ public final class MobPresentation {
     private static final Map<LivingEntity,List<Runnable>> restores = new IdentityHashMap<>();
     private static final String[] bones = {"torso","head","right_arm","left_arm","right_leg","left_leg"};
 
+    private static final Map<LivingEntity,MobFrame> previous = new WeakHashMap<>();
+
+    static net.minecraft.world.phys.Vec3 prior(LivingEntity mob, MobFrame f, int hand) {
+        var old=previous.get(mob);
+        if (old==null || old.start()!=f.start() || old.style()!=f.style() || f.sent()-old.sent()>2) return null;
+        return hand==0 ? old.right() : old.left();
+    }
+
     static void receive(MobFrame frame) {
         var level = Minecraft.getInstance().level;
         if (level == null || !(level.getEntity(frame.id()) instanceof Mob mob)
                 || !mob.getUUID().equals(frame.uuid())) return;
-        if ("stop".equals(frame.action())) frames.remove(mob);
+        var last = frames.get(mob);
+        if (last!=null && last.sent()<frame.sent()) previous.put(mob,last);
+        if ("stop".equals(frame.action())) { frames.remove(mob); previous.remove(mob); }
         else frames.put(mob,frame);
     }
 
@@ -176,8 +186,9 @@ public final class MobPresentation {
             }
             if (f.style()==StyleId.MATERIA && (name.endsWith("_inicio") || name.endsWith("_final"))) {
                 String prefix = name.substring(0,name.lastIndexOf('_'));
-                if (time >= MatterAnimationTiming.HIT_CATCH) {
-                    name = prefix+"_final"; time -= MatterAnimationTiming.HIT_CATCH;
+                double caught = f.action().equals("basic") ? (MatterAnimationTiming.HIT_RELEASE_TICK + MatterAnimationTiming.HIT_FLIGHT_TICKS)/20. : MatterAnimationTiming.HIT_CATCH;
+                if (time >= caught) {
+                    name = prefix+"_final"; time -= caught;
                 } else if (time >= MatterAnimationTiming.HIT_THROW) {
                     name = prefix+"_meioloop"; time -= MatterAnimationTiming.HIT_THROW; loop = true;
                 } else name = prefix+"_inicio";
@@ -247,7 +258,7 @@ public final class MobPresentation {
         var matrix = stack.last().pose();
         var out = e.getMultiBufferSource().getBuffer(RenderType.textBackground());
         long left = f.awakeUntil() - actor.level().getGameTime();
-        float power = left > 0 ? (float)left/f.duration() : (float)f.charge()/f.required();
+        float power = "awaken".equals(f.action()) ? 1 : left > 0 ? (float)left/f.duration() : (float)f.charge()/f.required();
         rect(out,matrix,-24,-5,24,5,0xe6121522);
         stack.translate(0,0,.35);
         rect(out,matrix,-23,-4,-23+46f*f.energy()/SantoryuSkills.MAX_ENERGY,-1,0xff43dcde);
