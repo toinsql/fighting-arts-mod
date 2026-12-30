@@ -19,7 +19,7 @@ final class MobDuelCheck {
     static Mob left, right;
     static final Minecraft MC = Minecraft.getInstance();
     static final Set<String> actions = new HashSet<>();
-    static volatile int tick = -100;
+    static volatile int tick = -180;
     static int frame = -100, finish;
     static final boolean film = System.getenv("FA_RECORD") != null;
     static final int HP = 120;
@@ -39,7 +39,7 @@ final class MobDuelCheck {
             if (film && tick > 0 && tick % 2 == 0 && finish == 0) {
                 double x = (left.getX() + right.getX()) / 2;
                 double z = (left.getZ() + right.getZ()) / 2;
-                double back = Math.max(5.2, left.distanceTo(right) * .85);
+                double back = Math.max(6.0, left.distanceTo(right) * .96);
                 player.teleportTo(player.serverLevel(), player.getX() + (x-player.getX())*.22,
                         81.7, player.getZ() + (z-back-player.getZ())*.22, 0, 20);
             }
@@ -107,6 +107,6 @@ final class MobDuelCheck {
             MobStyles.assign(m,m==left ? StyleId.KUNGFU : StyleId.SANTORYU);
             level.addFreshEntity(m);
         }
-        if (film) level.getServer().tickRateManager().setTickRate(10);
+        if (film) level.getServer().tickRateManager().setTickRate(6);
     }
 }
