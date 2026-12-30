@@ -219,6 +219,15 @@ public final class HighwoodAnimation {
         var model=renderer.getModel();
         var frame=frame(p,StyleClient.local(),event.getPartialTick(),true);
         var use=ConsumableClient.frame(p,event.getPartialTick());
+        // Roll both hands and the trajectory anchor together around the drawn grip.
+        var stack=event.getPoseStack();
+        stack.pushPose();
+        double cant=HighwoodClient.bowCant(event.getPartialTick());
+        if(cant>0 && use==null) {
+            stack.translate(.04-.10*cant,-.26-.025*cant,0);
+            stack.mulPose(new Quaternionf().rotationZ((float)Math.toRadians(-66*cant)));
+            stack.translate(-.04,.26,0);
+        }
         for(boolean right:new boolean[]{true,false}) {
             if(!right && use!=null && use.draw()>.4f) {
                 FirstPersonStyleRenderer.renderConsumable(MC,p,model,event,use);
@@ -237,6 +246,7 @@ public final class HighwoodAnimation {
             pose.popPose();
         }
         HighwoodModel.hands(event,p,frame,rig);
+        stack.popPose();
         return true;
     }
 }

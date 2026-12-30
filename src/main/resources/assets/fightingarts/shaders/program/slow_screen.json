@@ -13,6 +13,7 @@
     }
   ],
   "uniforms": [
+    { "name": "Focus", "type": "float", "count": 1, "values": [0] },
     {
       "name": "Slow",
       "type": "float",

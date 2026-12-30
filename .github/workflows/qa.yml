@@ -101,6 +101,13 @@ jobs:
           fi
           find out/screenshots -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 70-95 --speed 6 || true
           grep -E 'QA\]|FA-|FAIL|PASS|Exception|Caused by|^\s+at fightingarts' out/run.log | tail -120 || true
+      - name: Record Highwood focus
+        if: matrix.job == 'fixture:HighwoodFocusCheck'
+        run: |
+          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg
+          bash ci/highwood-focus.sh
+          if grep -q 'AssertionError: FA-HIGHWOOD' out/run.log; then exit 1; fi
+          grep -q 'FA-REVIEW PASS HighwoodFocusCheck' out/run.log
       - name: Hand the results over
         if: ${{ !cancelled() }}
         env:

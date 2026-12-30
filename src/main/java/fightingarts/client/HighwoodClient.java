@@ -41,6 +41,24 @@ public final class HighwoodClient {
     private static boolean draw,use,attached,grabbed;
     static boolean zoom;
     private static float zoomAmount, previousZoomAmount;
+    private static float focus, previousFocus;
+    private static int focusLimit;
+    private static float cant, previousCant;
+    static double bowCant(float partial) {
+        return ease(net.minecraft.util.Mth.lerp(partial,previousCant,cant));
+    }
+    private static boolean drawing() {
+        var s=state(MC.player);
+        return equipped() && MC.player!=null && MC.player.isAlive() && MC.screen==null
+                && StyleClient.local().phase().equals("ACTIVE") && s!=null && s.action()==DRAW;
+    }
+    private static boolean suspended() {
+        return drawing() && airborne(MC.player) && !riders.containsKey(MC.player.getId())
+                && state(MC.player).focusEnd()!=0 && MC.player.tickCount<focusLimit;
+    }
+    static float focus(float partial) {
+        return net.minecraft.util.Mth.lerp(partial,previousFocus,focus);
+    }
     private static int menu,hold,choice=-1;
     private static final ResourceLocation FLOW=ResourceLocation.fromNamespaceAndPath("fightingarts","textures/gui/highwood_flow.png");
     public static boolean shouldAim() {
@@ -51,7 +69,14 @@ public final class HighwoodClient {
     static void install(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent e)->e.register(guard));
         Highwood.clientWebPass=(e,b)->e==MC.player && level==e.level() && passableWebs.getOrDefault(b,0L)>level.getGameTime();
-        Highwood.status=s->{ world(); states.put(s.actor(),s); };
+        Highwood.status=s->{
+            world();
+            var old=states.put(s.actor(),s);
+            // Client world time can jump on clock sync. Bound each grant in local movement ticks.
+            if(MC.player!=null && MC.player.getUUID().equals(s.actor()) && s.focusEnd()!=0
+                    && (old==null || old.focusEnd()!=s.focusEnd()))
+                focusLimit=MC.player.tickCount+FOCUS_TICKS;
+        };
         Highwood.lines=line->{
             world();
             var previous=cords.get(line.id());
@@ -75,7 +100,7 @@ public final class HighwoodClient {
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov e)->{
             if(e.usedConfiguredFov()) {
                 float progress=net.minecraft.util.Mth.lerp((float)e.getPartialTick(),previousZoomAmount,zoomAmount);
-                e.setFOV(e.getFOV()*(1-.42*progress));
+                e.setFOV(e.getFOV()*(1-Math.max(.42*progress,.19*focus((float)e.getPartialTick()))));
             }
         });
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post e)->{
@@ -96,7 +121,7 @@ public final class HighwoodClient {
     static void world() {
         if(level==MC.level) return;
         level=MC.level; cords.clear(); passableWebs.clear(); states.clear(); ropes.clear(); riders.clear(); pulses.clear();
-        close(); zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
+        close(); focusLimit=0; cant=previousCant=0; focus=previousFocus=0; zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
     }
     static Status state(Entity p) { return p==null?null:states.get(p.getUUID()); }
     public static boolean equipped() {
@@ -109,6 +134,11 @@ public final class HighwoodClient {
     }
     static void movement(MovementInputUpdateEvent event) {
         var i=event.getInput();
+        if(suspended()) {
+            slowDescent(MC.player);
+            i.forwardImpulse*=.25f;
+            i.leftImpulse*=.25f;
+        }
         if(preparing()) { i.forwardImpulse*=.42f; i.leftImpulse*=.42f; }
         if(MC.player!=null && riders.containsKey(MC.player.getId())) {
             i.jumping=false;
@@ -122,6 +152,12 @@ public final class HighwoodClient {
     }
     static void tick() {
         world();
+        previousFocus=focus;
+        boolean pulling=level!=null && drawing();
+        previousCant=cant;
+        cant=Math.clamp(cant+(pulling?.125f:-.16f),0f,1f);
+        float goal=pulling ? (suspended()?1f:.52f) : 0;
+        focus+=Math.clamp(goal-focus,-.25f,.20f);
         previousZoomAmount=zoomAmount;
         float target=zoom && equipped() && !StyleClient.isCinematic()?1:0;
         zoomAmount=net.minecraft.util.Mth.clamp(zoomAmount+Math.signum(target-zoomAmount)*.16f,0,1);

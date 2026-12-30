@@ -23,6 +23,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Highwood {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
     public static final net.neoforged.neoforge.registries.DeferredItem<HighwoodQuiver> QUIVER = ITEMS.register("highwood_quiver", HighwoodQuiver::new);
+    public static final int FOCUS_TICKS=20;
+    public static void slowDescent(Player p) {
+        var v=p.getDeltaMovement();
+        p.setDeltaMovement(v.x*.76, Math.clamp(v.y*.35,-.018,.055), v.z*.76);
+    }
+    public static boolean airborne(Player p) {
+        return !p.onGround() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying()
+                && !p.isInWaterOrBubble() && !p.isInLava() && !p.onClimbable();
+    }
     public static final int DRAW=8, RELEASE=9, FETCH=10, AIM=11, CANCEL=12, ATTACH=13, DETACH=14,
             UP=15, DOWN=16, STILL=17, JUMP_OFF=18, ELEMENT=20, CLEAR=26, LENGTH=50;
     public static final int FIRE=1, ICE=2, WIND=4, LIGHTNING=8, BLAST=16, WEB=32;
@@ -90,7 +99,7 @@ public final class Highwood {
         public Type<Input> type(){ return TYPE; }
     }
     public record Status(UUID actor, int action, long start, int ammo, boolean nocked, boolean fan,
-                         boolean bounce, int order, long mark, int length, long[] ready, long grabStart, int grabTicks) implements CustomPacketPayload {
+                         boolean bounce, int order, long mark, int length, long[] ready, long grabStart, int grabTicks, long focusEnd) implements CustomPacketPayload {
         /** A short arm overlay can coexist with a draw, cast or traversal. */
         public double retrieval(double now) {
             double t=action==FETCH?(now-start)/ticks("flecha"):grabTicks>0?(now-grabStart)/grabTicks:-1;
@@ -100,9 +109,9 @@ public final class Highwood {
         static final StreamCodec<RegistryFriendlyByteBuf,Status> CODEC = StreamCodec.of((b,s)->{
             b.writeUUID(s.actor); b.writeByte(s.action); b.writeLong(s.start); b.writeInt(s.ammo);
             b.writeBoolean(s.nocked); b.writeBoolean(s.fan); b.writeBoolean(s.bounce); b.writeInt(s.order);
-            b.writeLong(s.mark); b.writeByte(s.length); b.writeLongArray(s.ready); b.writeLong(s.grabStart); b.writeByte(s.grabTicks);
+            b.writeLong(s.mark); b.writeByte(s.length); b.writeLongArray(s.ready); b.writeLong(s.grabStart); b.writeByte(s.grabTicks); b.writeLong(s.focusEnd);
         }, b->new Status(b.readUUID(),b.readByte(),b.readLong(),b.readInt(),b.readBoolean(),b.readBoolean(),
-                b.readBoolean(),b.readInt(),b.readLong(),b.readByte(),b.readLongArray(null,14),b.readLong(),b.readByte()));
+                b.readBoolean(),b.readInt(),b.readLong(),b.readByte(),b.readLongArray(null,14),b.readLong(),b.readByte(),b.readLong()));
         public Type<Status> type(){ return TYPE; }
     }
     public static final int RAIN_CLUSTER=12;
@@ -174,7 +183,7 @@ public final class Highwood {
             r.playToServer(Input.TYPE,Input.CODEC,(v,ctx)->ctx.enqueueWork(()->{
                 if (ctx.player() instanceof ServerPlayer p) HighwoodSkills.input(p,v.key);
             }));
-            r.playToClient(Status.TYPE,Status.CODEC,(v,ctx)->ctx.enqueueWork(()->status.accept(v)));
+            r.versioned("2").playToClient(Status.TYPE,Status.CODEC,(v,ctx)->ctx.enqueueWork(()->status.accept(v)));
             r.playToClient(RainTrails.TYPE,RainTrails.CODEC,(v,ctx)->ctx.enqueueWork(()->v.streaks.forEach(effects)));
             r.playToClient(Line.TYPE,Line.CODEC,(v,ctx)->ctx.enqueueWork(()->lines.accept(v)));
             r.playToClient(Fx.TYPE,Fx.CODEC,(v,ctx)->ctx.enqueueWork(()->effects.accept(v)));
