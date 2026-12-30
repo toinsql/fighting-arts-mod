@@ -95,7 +95,7 @@ jobs:
             ffprobe -v error -show_entries format=duration:stream=width,height,codec_name -of json out/duel.mp4 > out/video.json
           fi
           cp -r run/qa/crash-reports out/ 2>/dev/null || true
-          mkdir -p out/screenshots && cp run/qa/screenshots/*.png out/screenshots/ 2>/dev/null || true
+          mkdir -p out/screenshots
           if [ -f out/duel.mp4 ]; then
             # Keep the full film and one source PNG per second.
             find out/screenshots -name 'duel-*.png' ! -name '*[02468]0.png' -delete
