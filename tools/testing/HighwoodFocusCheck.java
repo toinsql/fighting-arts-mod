@@ -63,6 +63,8 @@ final class HighwoodFocusCheck {
             if(t<85) return;
             int age=(t-85)%72;
             var s=HighwoodSkills.state(p);
+            if(age>=17 && age<=37)
+                System.out.println("[QA] tick="+t+" height="+p.getY()+" remaining="+(s.focusEnd-p.level().getGameTime()));
             switch(age) {
                 case 0 -> {
                     home(p);
@@ -74,11 +76,11 @@ final class HighwoodFocusCheck {
                 }
                 case 14 -> { p.setDeltaMovement(0,.42,.45); p.hurtMarked=true; }
                 case 17 -> HighwoodSkills.input(p,DRAW);
-                case 25 -> {
+                case 22 -> {
                     height=p.getY();
                     check(s.focusEnd>p.level().getGameTime(),"focus active");
                 }
-                case 37 -> {
+                case 34 -> {
                     System.out.println("[QA] Highwood drop over 12 ticks: "+(height-p.getY()));
                     check(Math.abs(height-p.getY())<.65 && !p.onGround(),"slow descent");
                     HighwoodSkills.input(p,RELEASE);
@@ -104,7 +106,7 @@ final class HighwoodFocusCheck {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->{
             if(tick==Integer.MIN_VALUE || mc.player==null) return;
             if(mc.screen!=null) mc.setScreen(null);
-            mc.options.setCameraType(tick<157?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK);
+            mc.options.setCameraType(tick<157 && (tick<-35 || tick>5)?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK);
             mc.player.setXRot((float)Math.toDegrees(Math.atan2(mc.player.getEyeY()-101.6,13.5-mc.player.getZ())));
         });
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e)->{

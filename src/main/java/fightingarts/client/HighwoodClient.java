@@ -42,6 +42,7 @@ public final class HighwoodClient {
     static boolean zoom;
     private static float zoomAmount, previousZoomAmount;
     private static float focus, previousFocus;
+    private static int focusLimit;
     private static boolean drawing() {
         var s=state(MC.player);
         return equipped() && MC.player!=null && MC.player.isAlive() && MC.screen==null
@@ -49,7 +50,7 @@ public final class HighwoodClient {
     }
     private static boolean suspended() {
         return drawing() && airborne(MC.player) && !riders.containsKey(MC.player.getId())
-                && state(MC.player).focusEnd()>level.getGameTime();
+                && state(MC.player).focusEnd()!=0 && MC.player.tickCount<focusLimit;
     }
     static float focus(float partial) {
         return net.minecraft.util.Mth.lerp(partial,previousFocus,focus);
@@ -64,7 +65,14 @@ public final class HighwoodClient {
     static void install(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent e)->e.register(guard));
         Highwood.clientWebPass=(e,b)->e==MC.player && level==e.level() && passableWebs.getOrDefault(b,0L)>level.getGameTime();
-        Highwood.status=s->{ world(); states.put(s.actor(),s); };
+        Highwood.status=s->{
+            world();
+            var old=states.put(s.actor(),s);
+            // Client world time can jump on clock sync. Bound each grant in local movement ticks.
+            if(MC.player!=null && MC.player.getUUID().equals(s.actor()) && s.focusEnd()!=0
+                    && (old==null || old.focusEnd()!=s.focusEnd()))
+                focusLimit=MC.player.tickCount+FOCUS_TICKS;
+        };
         Highwood.lines=line->{
             world();
             var previous=cords.get(line.id());
@@ -109,7 +117,7 @@ public final class HighwoodClient {
     static void world() {
         if(level==MC.level) return;
         level=MC.level; cords.clear(); passableWebs.clear(); states.clear(); ropes.clear(); riders.clear(); pulses.clear();
-        close(); focus=previousFocus=0; zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
+        close(); focusLimit=0; focus=previousFocus=0; zoomAmount=previousZoomAmount=0; use=draw=zoom=attached=false; hold=0;
     }
     static Status state(Entity p) { return p==null?null:states.get(p.getUUID()); }
     public static boolean equipped() {

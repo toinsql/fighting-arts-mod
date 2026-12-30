@@ -208,7 +208,7 @@ final class HighwoodSkills {
             s.focusSpent=true;
             s.focusEnd=now+FOCUS_TICKS;
             return true;
-        } else if(!freeFall && s.focusEnd!=0) {
+        } else if(s.focusEnd!=0 && (!freeFall || now>=s.focusEnd)) {
             s.focusEnd=0;
             return true;
         }
