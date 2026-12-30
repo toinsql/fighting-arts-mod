@@ -19,8 +19,10 @@ import static fightingarts.Highwood.*;
 
 final class HighwoodFocusCheck {
     private static final Minecraft mc=Minecraft.getInstance();
-    private static volatile int tick=-1;
+    private static volatile int tick=Integer.MIN_VALUE;
     private static int last=-1;
+    private static final java.util.concurrent.ExecutorService writer=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final java.util.List<java.util.concurrent.Future<?>> writes=new java.util.ArrayList<>();
     private static double height;
     private static net.minecraft.world.entity.animal.IronGolem target;
 
@@ -49,12 +51,15 @@ final class HighwoodFocusCheck {
             kit.setItem(1,bag);
             kit.setChanged();
             home(p);
-            tick=0;
+            tick=-180;
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,(PlayerTickEvent.Post e)->{
-            if(tick<0 || !(e.getEntity() instanceof ServerPlayer p)) return;
+            if(tick==Integer.MIN_VALUE || !(e.getEntity() instanceof ServerPlayer p)) return;
             int t=++tick;
-            if(t==60) StyleService.toggle(p,StyleMode.SIMPLE);
+            if(t==-100) StyleService.toggle(p,StyleMode.SIMPLE);
+            // Compile the post effect before the measured jump on software OpenGL.
+            if(t==-30) HighwoodSkills.input(p,DRAW);
+            if(t==40) HighwoodSkills.input(p,CANCEL);
             if(t<85) return;
             int age=(t-85)%72;
             var s=HighwoodSkills.state(p);
@@ -85,26 +90,35 @@ final class HighwoodFocusCheck {
                 }
                 case 68 -> {
                     if(t>200) {
-                        System.out.println("FA-REVIEW PASS HighwoodFocusCheck");
-                        mc.execute(mc::stop);
+                        mc.execute(()->{
+                            writer.shutdown();
+                            try { for(var write:writes) write.get(); }
+                            catch(Exception ex) { throw new IllegalStateException(ex); }
+                            System.out.println("FA-REVIEW PASS HighwoodFocusCheck frames="+writes.size());
+                            mc.stop();
+                        });
                     }
                 }
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e)->{
-            if(tick<0 || mc.player==null) return;
+            if(tick==Integer.MIN_VALUE || mc.player==null) return;
             if(mc.screen!=null) mc.setScreen(null);
             mc.options.setCameraType(tick<157?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK);
             mc.player.setXRot((float)Math.toDegrees(Math.atan2(mc.player.getEyeY()-101.6,13.5-mc.player.getZ())));
         });
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e)->{
             int t=tick;
-            if(t<85 || t==last || t>225) return;
+            if(t<85 || t==last || t>=225 || writer.isShutdown()) return;
             last=t;
-            try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-                Files.createDirectories(Path.of("screenshots"));
-                image.writeToFile(Path.of("screenshots","focus-"+t+".png"));
-            } catch(java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+            var image=Screenshot.takeScreenshot(mc.getMainRenderTarget());
+            writes.add(writer.submit(()->{
+                try(image) {
+                    Files.createDirectories(Path.of("screenshots"));
+                    image.writeToFile(Path.of("screenshots","focus-"+t+".png"));
+                }
+                return null;
+            }));
         });
     }
     private static void home(ServerPlayer p) {
