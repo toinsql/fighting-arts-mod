@@ -117,8 +117,8 @@ final class ImpactFrames {
             case VENDAVAL -> cue.style() == StyleId.HIGHWOOD;
             default -> false;
         } ? Size.HEAVY : Size.MEDIUM;
-        if (sinceLast < .30) size = Size.LIGHT;
-        else if (sinceLast < 1.2 && size == Size.HEAVY) size = Size.MEDIUM;
+        if (sinceLast >= 0 && sinceLast < .30) size = Size.LIGHT;
+        else if (sinceLast >= 0 && sinceLast < 1.2 && size == Size.HEAVY) size = Size.MEDIUM;
         if (size == Size.HEAVY && cue.style() == StyleId.SAQUE) return CUT;
         Series[] all = size == Size.HEAVY ? HEAVY : size == Size.MEDIUM ? MEDIUM : LIGHT;
         return all[(int) Math.floorMod(cue.sequence(), all.length)];
