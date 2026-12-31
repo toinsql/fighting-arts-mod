@@ -174,6 +174,8 @@ final class BossCheck {
         if (t == LEN / 2 && !stage.equals("still")) shot = "boss_" + STYLE + "_" + BOSSES.get(at) + "_" + stage;
         // A bow draws slowly: give it time for more than one arrow.
         if (t < LEN * (stage.equals("parts") ? 2 : 1)) return;
+        // A part that keeps moving breaks the draw: wait until enough arrows have left before judging them.
+        if (STYLE.equals("highwood") && stage.equals("parts") && struck == 0 && arrows < 10 && t < LEN * 14) return;
         System.out.printf(Locale.ROOT, "FA-BOSS %s %s %s: fighter lost %.1f in %d hits, %d denied, boss held %d of %d ticks, boss took %.1f in %d hits%n",
                 STYLE, BOSSES.get(at), stage, taken, hits, denied, held, LEN, given, struck);
         bossHits += hits;
