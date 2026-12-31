@@ -45,6 +45,15 @@ final class AttackHotbar {
         sheathOffset = 0;
     }
 
+    /** What other mods draw around the food goes wherever the food goes: saturation, the stamina of ParCool and the mana of Iron's Spells. */
+    private static boolean ofFood(net.minecraft.resources.ResourceLocation layer) {
+        return switch (layer.getNamespace()) {
+            case "appleskin", "parcool" -> true;
+            case "irons_spellbooks" -> layer.getPath().equals("mana_overlay");
+            default -> false;
+        };
+    }
+
     static void render(RenderGuiLayerEvent.Pre event) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.player.isSpectator()) return;
@@ -52,9 +61,7 @@ final class AttackHotbar {
         if (MatterClient.domainBlack(now) >= 1 || MatterClient.domainTargetView()) return;
         boolean hotbar = event.getName().equals(VanillaGuiLayers.HOTBAR);
         boolean itemName = event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME);
-        // The saturation of AppleSkin and the stamina of ParCool belong with the food, wherever that goes.
-        String mod = event.getName().getNamespace();
-        boolean statusLayer = STATUS_LAYERS.contains(event.getName()) || mod.equals("appleskin") || mod.equals("parcool");
+        boolean statusLayer = STATUS_LAYERS.contains(event.getName()) || ofFood(event.getName());
         if (!hotbar && !itemName && !statusLayer) return;
 
         StyleState state = StyleClient.local();
