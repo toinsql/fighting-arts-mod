@@ -63,7 +63,7 @@ jobs:
           case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
           if [ "$what" = BossCheck ]; then
             mkdir -p run/qa/mods
-            url=https://raw.githubusercontent.com/toinsql/zenith-bosses/4b11a94/floodborn/extra/zenith-bosses-2.1.4.jar
+            url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
@@ -125,4 +125,3 @@ jobs:
         run: |
           grep -F "FA-REVIEW PASS" out/run.log
           ! grep -E "AssertionError: FA-|IllegalStateException: FA-" out/run.log
-# rodada 2
