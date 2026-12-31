@@ -1,5 +1,5 @@
 {
-  "vertex": "fightingarts:matter_screen",
+  "vertex": "fightingarts:impact_frame",
   "fragment": "fightingarts:impact_frame",
   "attributes": [
     "Position"

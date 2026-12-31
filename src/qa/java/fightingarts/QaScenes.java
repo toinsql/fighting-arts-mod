@@ -255,6 +255,7 @@ final class QaScenes {
             if (!Qa.want("impact_" + style.id())) continue;
             kit(style);
             run("day", () -> Qa.cmd("time set 3000"));
+            enter(style, StyleMode.COMMON);
             enter(style, StyleMode.AWAKENED);
             for (int n = 1; n <= 7; n++) skill("impact_" + style.id(), n, n % 2 == 0 ? "f5" : "fp", 3, 3.2, 3, 60, 80);
         }
@@ -265,6 +266,16 @@ final class QaScenes {
         kit(StyleId.SAQUE);
         run("day", () -> Qa.cmd("time set 3000"));
         enter(StyleId.SAQUE, StyleMode.COMMON);
+        // The software renderer needs a second for the first drawing in each view. That second stays out of the films.
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(SaqueSkills::reset);
+                tap(slot(1));
+            });
+            Qa.pause(60);
+        }
         voyage("voyage", "f5");
         for (String v : new String[]{"fp", "f5"}) for (int n : new int[]{1, 3}) Qa.film("impact_" + n, v, n == 3 ? 14 : 3, () -> {
             husk(new Vec3(0, 0, 5));

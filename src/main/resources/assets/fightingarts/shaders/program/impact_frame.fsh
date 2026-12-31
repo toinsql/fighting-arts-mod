@@ -17,6 +17,7 @@ uniform float Gain;
 uniform float Zoom;
 
 in vec2 texCoord;
+flat in float level;
 out vec4 fragColor;
 
 const float TAU = 6.2831853;
@@ -33,13 +34,6 @@ vec2 inside(vec2 p) { return clamp(p, vec2(0.001), vec2(0.999)); }
 vec2 screen(vec2 a) { return inside(Center + vec2(a.x / Aspect, a.y) / Zoom); }
 
 float luma(vec2 uv) { return dot(texture(DiffuseSampler, inside(uv)).rgb, vec3(0.2126, 0.7152, 0.0722)); }
-
-// How bright the whole still is, so that night and day give the same drawing.
-float level() {
-    float sum = 0.0;
-    for (int i = 0; i < 16; i++) sum += luma(vec2(float(i % 4) + 0.5, float(i / 4) + 0.5) / 4.0);
-    return clamp(sum / 16.0, 0.04, 0.72);
-}
 
 // 1 on a fighter, 2 on whoever stands near the contact, 1 on the hands of the first person view.
 float body(vec2 uv) {
@@ -109,7 +103,7 @@ float silence(vec2 uv, bool glass) {
     // Every pane shows the scene a little out of its place.
     float pane = hash(i * 3.0 + (r > two ? 2.0 : r > hoop ? 1.0 : 0.0), 5.0);
     vec2 moved = uv + along * sign(local.y) * 0.03 + (pane - 0.5) * vec2(0.07, 0.06);
-    bool light = luma(moved) > level() * (0.75 + pane * 0.9);
+    bool light = luma(moved) > level * (0.75 + pane * 0.9);
     return (body(moved) > 0.5) != light ? 1.0 : 0.0;
 }
 
@@ -127,12 +121,12 @@ float ink(int plate, vec2 a, vec2 way) {
     if (plate == 3) {                       // The bodies alone on the paper
         if (spark) return 1.0;
         if (torn(a, out_, turn, r, 0.24) < 0.5) return 1.0;
-        return body(uv) > 0.5 && luma(uv) > 0.06 + level() * 1.25 ? 1.0 : 0.0;
+        return body(uv) > 0.5 && luma(uv) > 0.06 + level * 1.25 ? 1.0 : 0.0;
     }
     if (plate == 4) {                       // Bodies combed by the rays, and teeth from the border
         float ring = 0.47 + 0.14 * ahead + 0.46 * hair(turn, Seed + 31.0);
         if (spark) return 1.0;
-        bool comb = ray(turn, r, 150.0, 0.62, 0.0052, Seed);
+        bool comb = ray(turn, r, 150.0, 0.5, 0.0048 * min(1.0, r * 5.0), Seed);
         if (torn(a, out_, turn, r, 0.10) > 0.5) return comb ? 1.0 : 0.0;
         return r > ring && !ray(turn, r, 230.0, 0.55, 0.0045, Seed + 4.0) ? 0.0 : 1.0;
     }
@@ -141,7 +135,7 @@ float ink(int plate, vec2 a, vec2 way) {
         if (torn(a, out_, turn, r, 0.34) > 0.5) return ray(turn, r, 170.0, 0.18, 0.004, Seed) ? 1.0 : 0.0;
         float drag = 0.0;
         for (int i = 0; i < 8; i++) drag += luma(screen(a * (1.0 - 0.055 * float(i) * (0.4 + hash(floor(turn * 180.0), Seed)))));
-        float light = drag / 8.0 / level();
+        float light = drag / 8.0 / level;
         light += 0.9 * (hash(floor(turn * 130.0), Seed + 1.0) - 0.5) + 0.7 * (cloud(vec2(turn * 60.0, r * 2.0)) - 0.5);
         light -= smoothstep(0.10, 0.85, r) * (0.95 + 0.35 * ahead) - 0.75 * (1.0 - smoothstep(0.05, 0.42, r));
         return light > 0.72 ? 1.0 : 0.0;
@@ -160,7 +154,7 @@ float ink(int plate, vec2 a, vec2 way) {
         float who = body(uv);
         if (who > 0.5) {
             float line = contour(uv, 1.6);
-            return line > 0.055 + level() * 0.22 && line < 0.99 ? 0.12 : who > 1.5 ? 1.0 : 0.93;
+            return line > 0.055 + level * 0.22 && line < 0.99 ? 0.12 : who > 1.5 ? 1.0 : 0.93;
         }
         vec2 stain = a - way * 0.10 + side * 0.05;
         float grow = cloud(stain * 7.0 + 40.0) * 0.52 + 0.20 * hair(turn, Seed + 51.0);
@@ -174,17 +168,17 @@ float ink(int plate, vec2 a, vec2 way) {
         if (torn(a, out_, turn, r, 0.05) > 0.5) return spark ? 1.0 : 0.0;
         float crown = 0.40 + 0.06 * ahead + 0.62 * hair(turn, Seed + 71.0);
         if (r < crown) return 1.0;
-        return contour(screen(a * (1.0 - 0.02 * hash(floor(turn * 200.0), Seed))), 1.3) > 0.10 + level() * 0.35 ? 1.0 : 0.0;
+        return contour(screen(a * (1.0 - 0.02 * hash(floor(turn * 200.0), Seed))), 1.3) > 0.10 + level * 0.35 ? 1.0 : 0.0;
     }
     if (plate == 9) {                       // The whole scene in two tones, the bodies the other way round
-        float who = body(uv), l = luma(uv), mid = level();
+        float who = body(uv), l = luma(uv), mid = level;
         bool line = contour(uv, 1.3) > 0.09 + mid * 0.3;
         if (who > 0.5) return line || l > mid * 1.5 + 0.05 ? 0.0 : 1.0;
         return (l > mid) != line ? 1.0 : 0.0;
     }
     if (plate == 10) {                      // Pen on paper
         float line = contour(uv, 1.2);
-        return 1.0 - 0.92 * smoothstep(0.03 + level() * 0.08, 0.10 + level() * 0.35, line) * (body(uv) > 0.5 ? 1.0 : 0.45);
+        return 1.0 - 0.92 * smoothstep(0.03 + level * 0.08, 0.10 + level * 0.35, line) * (body(uv) > 0.5 ? 1.0 : 0.45);
     }
     if (plate == 13 || plate == 14) {       // The end of a silence: the cut, and the scene in panes
         float cut = silence(texCoord, plate == 14);
@@ -215,6 +209,6 @@ void main() {
     else if (Gain < 0.999) {
         // The calm version: one still, no flash, the brightness of the scene stays.
         float grey = dot(scene, vec3(0.2126, 0.7152, 0.0722));
-        fragColor = vec4(mix(vec3(grey), vec3(ink(plate, a, way)) * clamp(level() * 2.2, 0.25, 0.8), Gain), 1.0);
+        fragColor = vec4(mix(vec3(grey), vec3(ink(plate, a, way)) * clamp(level * 2.2, 0.25, 0.8), Gain), 1.0);
     } else fragColor = vec4(vec3(ink(plate, a, way)), 1.0);
 }

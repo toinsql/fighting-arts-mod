@@ -334,14 +334,21 @@ final class ImpactFrames {
 
     static void reload() {
         release();
+        if (shader != null) shader.close();
+        shader = null;
         unavailable = false;
+        // Ready before the first blow, so that it does not stutter.
+        try {
+            shader = new EffectInstance(MC.getResourceManager(), "fightingarts:impact_frame");
+        } catch (IOException | RuntimeException error) {
+            unavailable = true;
+            LogUtils.getLogger().warn("Impact frames unavailable", error);
+        }
     }
 
     static void release() {
         for (var target : new TextureTarget[]{still, shapes, shown}) if (target != null) target.destroyBuffers();
-        if (shader != null) shader.close();
         still = shapes = shown = null;
-        shader = null;
         sequence = bodiesOf = Long.MIN_VALUE;
         step = -1;
         HELD.clear();
