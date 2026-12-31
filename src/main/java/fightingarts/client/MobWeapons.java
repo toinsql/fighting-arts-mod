@@ -15,6 +15,7 @@ final class MobWeapons {
     private static final ItemStack HOE = new ItemStack(Items.IRON_HOE);
 
     private static final ItemStack CANE = Esgrima.CANE_SWORD.get().getDefaultInstance();
+    private static final ItemStack KATANA = Saque.sample();
     static final ItemStack MATTER = MatterItems.blade();
 
     static ItemStack fencing(LivingEntity actor) {
@@ -41,6 +42,7 @@ final class MobWeapons {
                 SwordLayer.drawSword(stack,buffers,light,actor,partial,"mouth",parts[1],pose.transform("right_item2"),sword,2);
             }
             case HIGHWOOD -> HighwoodModel.mob(stack,buffers,light,parts,now<f.contact() && !f.action().equals("awaken"));
+            case SAQUE -> SaqueModel.mob(stack,buffers,light,actor,parts,pose,Saque.weapon(main) ? main : KATANA,f,now);
             case ESGRIMA -> EsgrimaModel.mob(stack,buffers,light,actor,parts,pose,fencing(actor),f,now);
             case MATERIA -> MatterWeaponRig.mob(stack,buffers,light,actor,parts,pose,MATTER,f,now);
             case ENXADA -> {

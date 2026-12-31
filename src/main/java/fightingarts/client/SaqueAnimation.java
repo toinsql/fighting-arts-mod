@@ -73,6 +73,11 @@ public final class SaqueAnimation {
         }
     }
 
+    static MobPresentation.Track mobTrack(String name) {
+        load();
+        return new MobPresentation.Track(CLIPS.get(name), RIG);
+    }
+
     static void jump(AbstractClientPlayer actor, boolean right) {
         CYCLES.computeIfAbsent(actor, p -> new LegCycle()).leadJump(right);
     }

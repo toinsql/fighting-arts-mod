@@ -21,6 +21,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
@@ -270,7 +271,7 @@ public final class SaqueClient {
 
     // ---------------------------------------------------------------- onde o corpo aparece
     private static void arrive(Fx f) {
-        if (!(level.getEntity(f.actor()) instanceof AbstractClientPlayer p)) return;
+        if (!(level.getEntity(f.actor()) instanceof LivingEntity p)) return;
         if (f.kind() == Effect.BLINK) {
             glide(p, f.from(), f.to(), f.n());
         } else if (f.kind() == Effect.ZIGZAG) {
@@ -281,7 +282,7 @@ public final class SaqueClient {
         }
     }
 
-    private static void glide(AbstractClientPlayer p, Vec3 from, Vec3 to, int ticks) {
+    private static void glide(LivingEntity p, Vec3 from, Vec3 to, int ticks) {
         if (p == MC.player) {
             debt = from.subtract(to);
             debtStart = level.getGameTime() + (double) SkillEffects.partial();

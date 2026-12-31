@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import static fightingarts.Saque.*;
 
@@ -33,17 +34,17 @@ final class SaqueVfx {
             Vec3 look = actor.getViewVector(partial), right = Pen.side(look);
             return actor.getEyePosition(partial).add(look.scale(.75)).add(right.scale(-.10)).add(right.cross(look).scale(-.34));
         }
-        Vec3 ahead = Vec3.directionFromRotation(0, actor instanceof net.minecraft.world.entity.LivingEntity e ? e.yBodyRot : actor.getYRot());
+        Vec3 ahead = Vec3.directionFromRotation(0, actor instanceof LivingEntity e ? e.yBodyRot : actor.getYRot());
         return feet(actor, partial).add(0, .98, 0).add(ahead.scale(.24)).add(Pen.side(ahead).scale(-.20));
     }
 
     private static Vec3 tip(Entity actor, float partial) {
-        Vec3 look = own(actor) ? actor.getViewVector(partial) : Vec3.directionFromRotation(0, actor instanceof net.minecraft.world.entity.LivingEntity e ? e.yBodyRot : actor.getYRot());
+        Vec3 look = own(actor) ? actor.getViewVector(partial) : Vec3.directionFromRotation(0, actor instanceof LivingEntity e ? e.yBodyRot : actor.getYRot());
         return own(actor) ? mouth(actor, partial).add(Pen.side(look).scale(-.55)).add(0, -.2, 0) : mouth(actor, partial).subtract(look.scale(.85)).add(Pen.side(look).scale(-.16)).add(0, -.22, 0);
     }
 
     /** O corpo sumiu daqui e deixou o vulto. */
-    static void vanish(AbstractClientPlayer p, Vec3 feet, double life, long n) {
+    static void vanish(LivingEntity p, Vec3 feet, double life, long n) {
         if (own(p) || p.isInvisibleTo(MC.player)) return;
         var ghost = SaqueGhost.of(p, feet, p.yBodyRot);
         if (ghost == null) return;
@@ -69,7 +70,7 @@ final class SaqueVfx {
             }
             case COIL -> FxStage.play(here, life, (p, t) -> SaqueFx.coil(p, feet(actor, p.partial()), mouth(actor, p.partial()), light, t, life, seed));
             case BLINK -> {
-                if (actor instanceof AbstractClientPlayer body) vanish(body, from, 13, seed);
+                if (actor instanceof LivingEntity body) vanish(body, from, 13, seed);
                 FxStage.play(from.lerp(to, .5), life, (p, t) -> SaqueFx.blink(p, from, to, awake, light, t, life, seed));
             }
             case RIFT -> FxStage.play(from.lerp(to, .5), life + 12, (p, t) -> SaqueFx.rift(p, from, to, awake || f.n() == 2, own, light, t, life, seed));
@@ -77,7 +78,7 @@ final class SaqueVfx {
             case DECOY -> {
                 double[] at = new double[SHAPE_AT.length];
                 for (int i = 0; i < at.length; i++) at[i] = SHAPE_AT[i] - BACK_AT;
-                var ghost = actor instanceof AbstractClientPlayer body ? SaqueGhost.of(body, from, (float) Math.toDegrees(Math.atan2(-to.x, to.z))) : null;
+                var ghost = actor instanceof LivingEntity body ? SaqueGhost.of(body, from, (float) Math.toDegrees(Math.atan2(-to.x, to.z))) : null;
                 FxStage.play(from, life + 6, (p, t) -> {
                     SaqueFx.shapes(p, from, to, SHAPE_WIDE, at, light, t, life, seed);
                     if (ghost != null) ghost.draw(p, 1, Pen.ease((t - at[3]) / 7), seed);
@@ -89,7 +90,7 @@ final class SaqueVfx {
                 if (actor == null) return;
                 Vec3[] at = new Vec3[ZIGS + 2];
                 for (int i = 0; i < at.length; i++) at[i] = zig(MC.level, actor, from, to, i);
-                if (actor instanceof AbstractClientPlayer body) for (int i = 0; i <= ZIGS; i++) {
+                if (actor instanceof LivingEntity body) for (int i = 0; i <= ZIGS; i++) {
                     Vec3 spot = at[i];
                     var ghost = own ? null : SaqueGhost.of(body, spot, body.yBodyRot);
                     int n = i;
@@ -104,7 +105,7 @@ final class SaqueVfx {
             case CLICK -> FxStage.play(here, life, (p, t) -> SaqueFx.click(p, mouth(actor, p.partial()), f.n() > 0, t, life, seed));
             case GLINT -> FxStage.play(here, life, (p, t) -> SaqueFx.glint(p, mouth(actor, p.partial()), tip(actor, p.partial()), t, life, seed));
             case DODGE -> {
-                if (actor instanceof AbstractClientPlayer body) vanish(body, feet(actor, 1), 14, seed);
+                if (actor instanceof LivingEntity body) vanish(body, feet(actor, 1), 14, seed);
                 FxStage.play(from, life, (p, t) -> SaqueFx.dodge(p, from, light, t, life, seed));
             }
             case GATHER -> FxStage.play(from, life, (p, t) -> SaqueFx.gather(p, from, to.x, t, life, seed));
@@ -125,6 +126,15 @@ final class SaqueVfx {
     }
 
     static void paint(Pen p, float partial) {
+        MobPresentation.awakened(StyleId.SAQUE, (mob, style) -> {
+            if (mob.distanceToSqr(p.eye) > 72 * 72 || mob.isInvisibleTo(MC.player)) return;
+            double t = (p.now - style.phaseStart()) / 20, impact = timing("enter_mode_full").impact();
+            boolean rising = style.phase().equals(StyleService.AWAKENING);
+            if (rising && t < impact) return;
+            Vec3 feet = mob.getPosition(partial);
+            SaqueFx.aura(p, feet, FxStage.light(feet), mob.getId());
+            SaqueFx.lord(p, feet.add(0, mob.getEyeHeight() + .02, 0), Vec3.directionFromRotation(0, mob.getViewYRot(partial)), rising ? ease((t - impact) / .5) : 1, false, mob.getId());
+        });
         for (var player : MC.level.players()) {
             var style = AnimationRenderer.STATES.get(player.getUUID());
             if (style == null || style.style() != StyleId.SAQUE || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;

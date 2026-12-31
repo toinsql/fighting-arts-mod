@@ -86,7 +86,7 @@ final class SaquePieces {
         if (PIECES.size() >= 32) PIECES.removeFirst();
         var piece = new Piece(packet.fall(), cubes, sum.scale(1.0 / Math.max(1, n)), Math.min(12, wide));
         PIECES.add(piece);
-        trail(piece, packet.id());
+        trail(piece, packet.number());
     }
 
     /** Poeira e brasa que escorrem do pedaco enquanto ele cai. */

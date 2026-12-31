@@ -80,6 +80,7 @@ final class FighterGoal extends Goal {
         }
         // An entry belongs to its caster. It must finish even if AI loses its target.
         if (waking) {
+            if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;
@@ -280,6 +281,16 @@ final class FighterGoal extends Goal {
                 case MARK, FOCUS, GIANT -> hp > .25 && d > 3 ? 18 : -18;
                 default -> 0;
             };
+            if (style == StyleId.SAQUE) score += switch (move.id()) {
+                // Every opening is a place to appear in.
+                case "iai" -> d > 3.4 ? 34 : -16;
+                case "recuo" -> makeSpace ? 58 : d < 3 ? 12 : -20;
+                case "pisada" -> d < 7 ? 16 : 0;
+                case "viagem" -> threat || shield ? 40 : d > 6 ? 26 : -8;
+                case "ziguezague" -> d > 3 ? 28 : 6;
+                case "corte_rubro" -> d > 5 ? 30 : -30;
+                default -> 0;
+            };
             if (move.effect() == MobTechnique.Effect.LEAP) {
                 if (makeSpace) score += 64;
                 else if (Math.abs(d-ideal)<1.2) score -= 38;
@@ -404,6 +415,7 @@ final class FighterGoal extends Goal {
 
     private void prepare(long now) {
         long age = now-began;
+        if (style == StyleId.SAQUE) SaqueMob.prepare(mob,enemy,cast,aim,hitAt-now,pulses);
         boolean seen = mob.hasLineOfSight(enemy);
         if (seen && pulses == 0 && (cast.id().equals("tres_mares") ? age <= SantoryuSkills.DRAGON_AIM_TICKS
                 : now <= hitAt-3 && cast.windup() >= 10))
@@ -501,12 +513,13 @@ final class FighterGoal extends Goal {
     private void impact(long now) {
         var move = cast;
         var effect = move.effect();
+        if (style == StyleId.SAQUE) SaqueMob.arrive(mob,enemy,move,aim,pulses,now);
         double d = mob.distanceTo(enemy);
 
         mob.setAggressive(false);
         boolean visible = mob.hasLineOfSight(enemy);
         boolean area = switch (effect) {
-            case FIELD, POOL, DOMAIN, RAIN, MIST, BURROW -> true;
+            case FIELD, POOL, DOMAIN, RAIN, MIST, BURROW, JAWS -> true;
             default -> false;
         };
         boolean connects = visible && d <= move.range() + .45 && (d <= 3 && !area
@@ -541,8 +554,10 @@ final class FighterGoal extends Goal {
             float amount = (float)(move.damage() * power * DAMAGE.get());
             if (move.slot() == 0 && combo == 2 && now - lastHit <= 35) amount *= 1.5f;
             if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
+            // The cuts open when the blade is back in its sheath.
+            if (move.id().equals("ziguezague") && pulses==4 || move.id().equals("boca") && pulses==1) amount *= 2.6f;
             int previous = enemy.invulnerableTime;
-            if (style==StyleId.KUNGFU && pulses>0) enemy.invulnerableTime=0;
+            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 reward(move.slot(),now);
                 if (style==StyleId.ESGRIMA) {
@@ -565,7 +580,7 @@ final class FighterGoal extends Goal {
             }
         }
         int interval = move.interval(pulses,empowered);
-        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma")) && interval > 0 && !StyleDefense.disarmed(mob)) {
+        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || style==StyleId.SAQUE) && interval > 0 && !StyleDefense.disarmed(mob)) {
             pulses++;
             hitAt = now + interval;
             ends = Math.max(ends,hitAt+2);
@@ -574,6 +589,7 @@ final class FighterGoal extends Goal {
             if (!area && effect != MobTechnique.Effect.BOUNCE) aim = enemy.getBoundingBox().getCenter();
             return;
         }
+        if (style == StyleId.SAQUE) SaqueMob.leave(mob,enemy,move,now);
         recover = Math.max(ends,now+1);
         ends = recover;
         // Break sustained pressure after a short combo and make room for a response.
@@ -626,7 +642,7 @@ final class FighterGoal extends Goal {
     private void applyEffect(MobTechnique.Effect effect, long now) {
         switch (effect) {
             case THROW -> SantoryuSkills.stunWithMomentum(enemy,empowered ? 40 : 30);
-            case STUN, SLEEP, ROOT, DOMAIN, BURROW -> SantoryuSkills.stun(enemy,
+            case STUN, SLEEP, ROOT, DOMAIN, BURROW, JAWS, CLEAVE -> SantoryuSkills.stun(enemy,
                     cast.id().equals("calcanhar") ? 60 : effect == MobTechnique.Effect.SLEEP ? 30 : 13);
             case PULL, PUSH, BREAK -> {
                 Vec3 v = direction().scale(effect == MobTechnique.Effect.PULL ? -.85 : 1.05);

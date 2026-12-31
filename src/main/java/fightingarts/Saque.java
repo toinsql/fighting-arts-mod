@@ -149,6 +149,8 @@ public final class Saque {
     static final int[] BLOW_AT = {0, 2, 2, 4};
     static final int CROSS_AT = 7;
     /** Quanto dura cada skill em ticks: {normal, desperta}. A viagem e o desenho do corte acabam quando a tecla ou a energia acabam. */
+    /** Tempo para riscar o corte da 7. */
+    public static final int LIMIT = 120;
     static final int[][] TICKS = {{0, 0}, {15, 21}, {19, 28}, {21, 40}, {100000, 100000}, {33, 33}, {27, 27}, {LIMIT, LIMIT}};
     /** Em que ticks cada coisa acontece. O clipe chega la no mesmo tick (tick / 20 = segundos). */
     public static final int RUSH_AT = 4, RUSH_CLICK = 12, FRONT_AT = 3, BACK_AT = 4, BEHIND_AT = 8, RETREAT_CLICK = 16, UP_AT = 4,
@@ -165,8 +167,7 @@ public final class Saque {
             ZIG_POWER = .45, ZIG_OPEN = 4.2, FANGS_POWER = 1.3, BITE_POWER = 3, CUT_POWER = 12;
     /** O golpe de quem deixou a lamina descansar. */
     static final int CALM_TICKS = 30;
-    /** Os mesmos numeros para a HUD: descanso da lamina e tempo para riscar o corte. */
-    public static final int REST = CALM_TICKS, LIMIT = 120;
+    public static final int REST = CALM_TICKS;
     static final double KEEN = 1.3;
 
     /** Alcance em blocos. O desenho usa os mesmos numeros. */
@@ -354,10 +355,10 @@ public final class Saque {
      * @param states o que era cada bloco
      * @param fall   como ele cai, igual no servidor e no cliente
      */
-    public record Piece(int id, BlockPos origin, int[] at, int[] states, SaqueFall fall) implements CustomPacketPayload {
+    public record Piece(int number, BlockPos origin, int[] at, int[] states, SaqueFall fall) implements CustomPacketPayload {
         static final Type<Piece> TYPE = id("piece");
         static final StreamCodec<RegistryFriendlyByteBuf, Piece> CODEC = StreamCodec.of((b, p) -> {
-            b.writeVarInt(p.id);
+            b.writeVarInt(p.number);
             b.writeBlockPos(p.origin);
             b.writeVarIntArray(p.at);
             b.writeVarIntArray(p.states);

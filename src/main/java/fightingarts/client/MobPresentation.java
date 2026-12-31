@@ -22,6 +22,11 @@ public final class MobPresentation {
 
     private static final Map<LivingEntity,MobFrame> previous = new WeakHashMap<>();
 
+    /** The last pose drawn, for the shades that a teleport leaves behind. */
+    private static final Map<LivingEntity,Map<String,Matrix4f>> BONES = new WeakHashMap<>();
+
+    static Map<String,Matrix4f> bones(LivingEntity mob) { return BONES.get(mob); }
+
     static net.minecraft.world.phys.Vec3 prior(LivingEntity mob, MobFrame f, int hand) {
         var old=previous.get(mob);
         if (old==null || old.start()!=f.start() || old.style()!=f.style() || f.sent()-old.sent()>2) return null;
@@ -44,6 +49,7 @@ public final class MobPresentation {
             case SANTORYU -> AnimationRenderer.mobTrack(name);
             case HIGHWOOD -> HighwoodAnimation.mobTrack(name);
             case ESGRIMA -> EsgrimaAnimation.mobTrack(name);
+            case SAQUE -> SaqueAnimation.mobTrack(name);
             case ENXADA -> EnxadaAnimation.mobTrack(name);
             case MATERIA -> MatterAnimation.mobTrack(name);
         };
@@ -57,7 +63,7 @@ public final class MobPresentation {
             case "dash","corrida" -> "run";
             case "awaken" -> f.style() == StyleId.MATERIA ? "enter_mode_full_matter" : "enter_mode_full";
             case "basic" -> switch (f.style()) {
-                case ESGRIMA -> "hit" + (f.combo()+1);
+                case ESGRIMA, SAQUE -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
                 case KUNGFU -> f.fist() ? (f.combo()==1 ? "hit_combopunch2" : "hit_combopunch")
                         : "hit_combo" + (1+f.combo()%2);
@@ -89,6 +95,13 @@ public final class MobPresentation {
             case "alma" -> "requiem";
             case "cantiga" -> "lullaby";
             case "silencio" -> "hush";
+            case "iai" -> "skill1";
+            case "recuo" -> "skill2";
+            case "pisada" -> "skill3";
+            case "viagem" -> "leap";
+            case "ziguezague" -> "skill5";
+            case "boca" -> "skill6";
+            case "corte_rubro" -> hit ? "skill7" : "aim";
             default -> "idle";
         };
     }
@@ -177,6 +190,14 @@ public final class MobPresentation {
                     name = f.fist() ? (second?"hit_combopunch2":"hit_combopunch") : (second?"hit_combo2":"hit_combo1");
                     time = (age%beat)/beat*.18;
                 }
+                // The clip strikes on its own tick, a little after the warning of a mob.
+                case "iai" -> time = Math.max(0,age-2)/20.;
+                case "boca" -> time = Math.max(0,age-12+Saque.FANGS_AT)/20.;
+                case "viagem" -> loop = true;
+                case "corte_rubro" -> {
+                    loop = !hit;
+                    if (hit) time = (now-f.contact()+Saque.CUT_AT)/20.;
+                }
                 case "chave" -> time = Math.max(0,age-2)*3/20.;
                 case "dash","corrida","giro" -> loop = true;
                 case "olho" -> {
@@ -219,6 +240,7 @@ public final class MobPresentation {
             AnimationRenderer.world(bone,pose,world,base.rig);
             AnimationRenderer.world(bone,empty,bind,base.rig);
         }
+        if (f.style() == StyleId.SAQUE) BONES.put(actor,world);
         for (int i=0;i<parts.length;i++) {
             ModelPart part = parts[i];
             save(part,undo);

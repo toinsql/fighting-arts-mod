@@ -140,7 +140,15 @@ final class SaqueModel {
     /** O mesmo para uma criatura. parts: corpo, cabeca, braco direito e braco esquerdo. */
     static void mob(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity actor, net.minecraft.client.model.geom.ModelPart[] parts,
                     Pose frame, ItemStack stack, fightingarts.MobFrame f, double now) {
-        var place = placement(now < f.end() ? MobPresentation.clip(f, now >= f.contact()) : null, (now - f.start()) / 20);
+        boolean hit = now >= f.contact();
+        double age = (now - f.start()) / 20;
+        double t = switch (f.action()) {
+            case "iai" -> Math.max(0, age - .1);
+            case "boca" -> Math.max(0, age - (12 - Saque.FANGS_AT) / 20.0);
+            case "corte_rubro" -> hit ? (now - f.contact() + Saque.CUT_AT) / 20 : 0;
+            default -> age;
+        };
+        var place = placement(now < f.end() ? MobPresentation.clip(f, hit) : null, t);
         var hip = new PoseStack();
         parts[0].translateAndRotate(hip);
         hip.mulPose(Axis.ZP.rotationDegrees(180));

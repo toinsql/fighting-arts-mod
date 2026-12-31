@@ -4,6 +4,7 @@ import fightingarts.client.fx.Pen;
 import fightingarts.client.fx.Ramp;
 import java.util.Map;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -16,8 +17,8 @@ record SaqueGhost(Vec3 feet, Vec3 ahead, Map<String, Matrix4f> bones) {
     private static final String[] NAMES = {"head", "torso", "right_arm", "left_arm", "right_leg", "left_leg"};
 
     /** @return null se o corpo ainda nao foi desenhado */
-    static SaqueGhost of(AbstractClientPlayer p, Vec3 feet, float yaw) {
-        var bones = SaqueAnimation.bones(p);
+    static SaqueGhost of(LivingEntity body, Vec3 feet, float yaw) {
+        var bones = body instanceof AbstractClientPlayer p ? SaqueAnimation.bones(p) : MobPresentation.bones(body);
         return bones == null ? null : new SaqueGhost(feet, Vec3.directionFromRotation(0, yaw), bones);
     }
 
