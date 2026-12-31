@@ -103,7 +103,7 @@ final class MobGearCheck {
                     case SANTORYU -> 62;
                     case KUNGFU -> 32;
                     case ENXADA -> 108;
-                    case ESGRIMA -> duration / 2;
+                    case ESGRIMA, SAQUE -> duration / 2;
                     case HIGHWOOD -> 114;
                     case MATERIA -> 152;
                 };
