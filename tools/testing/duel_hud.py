@@ -65,6 +65,6 @@ with open('duel.ass','w',encoding='utf-8') as out:
             box(16,55,380,6,'534843')
             box(16,55,max(1,round(380*hp/120)),6,color)
             label(16,27,21,color,name)
-            label(153,30,15,'FFFFFF',stance)
+            label(30+len(name)*15.4,30,15,'FFFFFF',stance)
             label(16,68,21,'FFFFFF',desc)
             label(16,92,14,'D6D2CE',f'VIDA  {hp:.1f}     ENERGIA  {energy}/200')

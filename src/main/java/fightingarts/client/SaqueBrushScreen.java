@@ -1,5 +1,6 @@
 package fightingarts.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import fightingarts.Saque;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,8 +11,14 @@ import org.lwjgl.glfw.GLFW;
 /** A folha invisivel da skill 7: solta o cursor do mouse para riscar o corte dentro do circulo. O jogo nao para. */
 final class SaqueBrushScreen extends Screen {
     private long last = Util.getMillis();
+    /** A tecla que abriu o circulo ainda pode estar apertada, e o teclado repete ela. So um novo toque desiste. */
+    private boolean fresh;
 
-    SaqueBrushScreen() { super(Component.translatable("fightingarts.saque.name")); }
+    SaqueBrushScreen() {
+        super(Component.translatable("fightingarts.saque.name"));
+        var key = net.minecraft.client.Minecraft.getInstance().options.keyHotbarSlots[Saque.CUT - 1].getKey();
+        fresh = key.getType() != InputConstants.Type.KEYSYM || !InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key.getValue());
+    }
 
     @Override public boolean isPauseScreen() { return false; }
 
@@ -61,11 +68,16 @@ final class SaqueBrushScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (key == GLFW.GLFW_KEY_ESCAPE || minecraft.options.keyHotbarSlots[Saque.CUT - 1].matches(key, scan)) {
-            Saque.input(Saque.GIVE_UP);
-            return true;
-        }
+        boolean again = minecraft.options.keyHotbarSlots[Saque.CUT - 1].matches(key, scan);
+        if (key == GLFW.GLFW_KEY_ESCAPE || again && fresh) Saque.input(Saque.GIVE_UP);
+        if (key == GLFW.GLFW_KEY_ESCAPE || again) return true;
         return super.keyPressed(key, scan, mods);
+    }
+
+    @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (minecraft.options.keyHotbarSlots[Saque.CUT - 1].matches(key, scan)) fresh = true;
+        return super.keyReleased(key, scan, mods);
     }
 
     @Override public boolean shouldCloseOnEsc() { return false; }
