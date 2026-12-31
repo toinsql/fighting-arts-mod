@@ -332,7 +332,8 @@ final class Qa {
             }
             return wait > 16;
         }, 10);
-        run(full + " slow", () -> rate(9));
+        // O llvmpipe pode pular todo o corte entre dois quadros a 9 TPS.
+        run(full + " slow", () -> rate(full.equals("santoryu_common_1_side") ? 2 : 9));
         pause(2);
         step(full, () -> {
             trigger = mc().level.getGameTime();
