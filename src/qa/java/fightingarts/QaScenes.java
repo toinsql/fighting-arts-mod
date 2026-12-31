@@ -251,6 +251,13 @@ final class QaScenes {
                 for (int i = 0; i < 3; i++) husk(new Vec3(i * 2.4 - 2.4, 0, 9 + i % 2));
             }, () -> cut(-.7, -.42, .7, .42), 2, 60, 80);
         }
+        if (Qa.want("impact_calm")) {
+            kit(StyleId.SAQUE);
+            run("calm", () -> { Qa.cmd("time set 3000"); CombatPresentationConfig.CALM_FRAMES.set(true); });
+            enter(StyleId.SAQUE, StyleMode.COMMON);
+            for (String v : new String[]{"fp", "f5"}) for (int n : new int[]{1, 3}) skill("impact_calm", n, v, n == 3 ? 14 : 3, 5, 2, 20, 28);
+            run("not calm", () -> CombatPresentationConfig.CALM_FRAMES.set(false));
+        }
         for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.HIGHWOOD, StyleId.ESGRIMA}) {
             if (!Qa.want("impact_" + style.id())) continue;
             kit(style);

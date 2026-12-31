@@ -74,7 +74,7 @@ jobs:
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
-          case "$what" in saque*|impact_saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
+          case "$what" in saque*|impact_saque*|impact_calm*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
           if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
