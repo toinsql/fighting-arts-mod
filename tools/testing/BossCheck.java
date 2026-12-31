@@ -214,7 +214,8 @@ final class BossCheck {
         double far = Double.MAX_VALUE;
         if (boss.isMultipartEntity()) for (var part : boss.getParts()) {
             double d = part.getBoundingBox().distanceToSqr(eye);
-            if (!part.isPickable() || d >= far && !(stage.equals("parts") && part.getBoundingBox().getCenter().distanceToSqr(aim == null ? eye : aim) < 9)) continue;
+            // Maravel dives below the bottom of this flat world, where no arrow flies.
+            if (!part.isPickable() || part.getBoundingBox().getCenter().y < boss.level().getMinBuildHeight() + 1 || d >= far && !(stage.equals("parts") && part.getBoundingBox().getCenter().distanceToSqr(aim == null ? eye : aim) < 9)) continue;
             far = d;
             best = part.getBoundingBox().getCenter();
         }
