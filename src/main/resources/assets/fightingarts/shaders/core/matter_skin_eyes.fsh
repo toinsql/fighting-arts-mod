@@ -30,13 +30,12 @@ void main() {
         float emission = smoothstep(0.74, 0.96, min(visible.r, min(visible.g, visible.b)));
         if (emission <= 0.0) discard;
         fragColor = vec4(vec3(EyePower * emission), 1.0);
-        return;
+    } else {
+        vec4 color = skin * vertexColor * ColorModulator;
+        color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);
+        color *= lightMapColor;
+
+        if (eye) color.rgb = mix(color.rgb, vec3(1.0), EyePower);
+        fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor);
     }
-
-    vec4 color = skin * vertexColor * ColorModulator;
-    color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);
-    color *= lightMapColor;
-
-    if (eye) color.rgb = mix(color.rgb, vec3(1.0), EyePower);
-    fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor);
 }
