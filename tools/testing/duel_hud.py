@@ -1,4 +1,5 @@
 """Caption the actual captured ticks. Missing renders don't shift later cues."""
+import os
 from pathlib import Path
 
 events = {}
@@ -14,7 +15,12 @@ labels = dict(idle='Em guarda',move='Reposicionando',guard='Defesa',dash='Esquiv
               block='Bloqueio',basic='Ataque básico',awaken='Despertar',fists='Troca para punhos',
               kicks='Troca para chutes',disarmed='Desarmado',acrobacia='Acrobacia',chave='Chave',
               chuva_punhos='Chuva de punhos',dragoes='Dragões',poca='Poça',tres_mares='Três Mares',
-              garca='Garça',presas='Presas',tempestade='Tempestade')
+              garca='Garça',presas='Presas',tempestade='Tempestade',
+              iai='Saque relâmpago',recuo='Recuo',pisada='Pisada',viagem='Viagem',ziguezague='Zigue-zague',
+              boca='Boca do chão',corte_rubro='Corte rubro')
+RIGHT = os.environ.get('FA_STYLE','santoryu').upper()
+TITLES = dict(SAQUE='SAQUE RUBRO')
+ARMS = dict(SANTORYU='TRÊS ESPADAS',SAQUE='KATANA NA BAINHA',ESGRIMA='BENGALA',ENXADA='ENXADA',MATERIA='LÂMINAS',HIGHWOOD='ARCO')
 
 header = """[Script Info]
 ScriptType: v4.00+
@@ -35,14 +41,14 @@ with open('duel.ass','w',encoding='utf-8') as out:
         tick = int(path.stem.split('-')[1])-10000
         def draw(layer,text):
             print(f'Dialogue: {layer},{stamp(i)},{stamp(i+1)},Main,,0,0,0,,{text}',file=out)
-        for side,style in enumerate(('KUNGFU','SANTORYU')):
+        for side,style in enumerate(('KUNGFU',RIGHT)):
             record=events.get((tick,style))
             if record is None:
                 continue
             action,hp,awake,energy,fist,prep,active=record
             color = '76CBFF' if awake=='true' else ('FFDC5E' if not side else 'FFACD6')
-            name = 'SANTORYU' if side else 'KUNG-FU'
-            stance = ('PUNHOS' if fist=='true' else 'CHUTES') if not side else 'TRÊS ESPADAS'
+            name = TITLES.get(RIGHT,RIGHT) if side else 'KUNG-FU'
+            stance = ('PUNHOS' if fist=='true' else 'CHUTES') if not side else ARMS.get(RIGHT,'')
             if awake=='true':
                 stance+='   •   DESPERTO'
             action = action if active=='true' else 'move'

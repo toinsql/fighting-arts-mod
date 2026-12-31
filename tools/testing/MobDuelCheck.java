@@ -23,6 +23,8 @@ final class MobDuelCheck {
     static int frame = -1;
     static final boolean film = System.getenv("FA_RECORD") != null && "MobDuelCheck".equals(System.getProperty("fa.qa.fixture"));
     static final int HP = 120;
+    /** MobDuelCheck_saque puts that style against Kung Fu. */
+    static final StyleId RIGHT = System.getenv("FA_STYLE") == null ? StyleId.SANTORYU : StyleId.valueOf(System.getenv("FA_STYLE").toUpperCase(java.util.Locale.ROOT));
 
     static void install() {
         FixtureCommands.prepareAfterClearingKit(MobDuelCheck::arena);
@@ -107,7 +109,7 @@ final class MobDuelCheck {
             m.setPersistenceRequired();
             m.setNoAi(true);
             m.getRandom().setSeed(m==left ? 314 : 982);
-            MobStyles.assign(m,m==left ? StyleId.KUNGFU : StyleId.SANTORYU);
+            MobStyles.assign(m,m==left ? StyleId.KUNGFU : RIGHT);
             level.addFreshEntity(m);
         }
         if (film) level.getServer().tickRateManager().setTickRate(6);
