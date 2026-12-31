@@ -513,7 +513,7 @@ final class QaScenes {
                     double far = style == StyleId.SANTORYU && key == 7 || (style == StyleId.ENXADA || style == StyleId.SAQUE) && key == 7 ? 8 : 2.4;
                     Qa.measure(name + " " + key, far, style == StyleId.SANTORYU || style == StyleId.ESGRIMA ? 2 : 60, style == StyleId.ESGRIMA && key == 7 ? 100 : 160, () -> {
                         tap(slot(k));
-                        if (style == StyleId.SAQUE && k == 7) Qa.later(20, () -> me(p -> SaqueSkills.release(p, -.75f, -.6f, .75f, -.6f)));
+                        if (style == StyleId.SAQUE && k == 7) Qa.later(20, () -> me(p -> { float at = heightOf(p, victimOf(p)); SaqueSkills.release(p, -.75f, at, .75f, at); }));
                         if (style == StyleId.ESGRIMA && k == 7) {
                             for (int t = 20; t < 160; t += 4) Qa.later(t, () -> me(p -> StyleService.attack(p, false)));
                         }
@@ -521,6 +521,12 @@ final class QaScenes {
                 }
             }
         }
+    }
+
+    /** Onde riscar no circulo da skill 7 do Saque para o corte passar no meio do alvo. */
+    private static float heightOf(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.entity.Entity target) {
+        var to = target.getBoundingBox().getCenter().subtract(p.getEyePosition().add(0, -.2, 0));
+        return (float) (to.dot(p.getUpVector(1)) / to.dot(p.getLookAngle()) / Math.tan(Saque.CIRCLE));
     }
 
     private static void hitNearest(net.minecraft.server.level.ServerPlayer p, StyleId style) {
