@@ -133,7 +133,7 @@ final class SaqueVfx {
             if (rising && t < impact) return;
             Vec3 feet = mob.getPosition(partial);
             SaqueFx.aura(p, feet, FxStage.light(feet), mob.getId());
-            SaqueFx.lord(p, feet.add(0, mob.getEyeHeight() + .02, 0), Vec3.directionFromRotation(0, mob.getViewYRot(partial)), rising ? ease((t - impact) / .5) : 1, false, mob.getId());
+            lord(p, mob, feet, rising ? ease((t - impact) / .5) : 1, partial);
         });
         for (var player : MC.level.players()) {
             var style = AnimationRenderer.STATES.get(player.getUUID());
@@ -142,16 +142,30 @@ final class SaqueVfx {
         }
     }
 
+    /** O chapeu e o olho vao presos na cabeca que foi desenhada, em qualquer pose. */
+    private static void lord(Pen p, LivingEntity who, Vec3 feet, double show, float partial) {
+        var body = SaqueGhost.of(who, feet, net.minecraft.util.Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot));
+        float pitch = who.getViewXRot(partial), yaw = who.getViewYRot(partial);
+        // O pescoco vem da pose, e a cabeca segue o olhar. De ponta-cabeca ela segue so a pose.
+        Vec3 up = Vec3.directionFromRotation(pitch - 90, yaw), ahead = Vec3.directionFromRotation(pitch, yaw);
+        if (body != null && body.crown().y < .2) {
+            up = body.crown();
+            ahead = ahead.subtract(up.scale(ahead.dot(up)));
+            if (ahead.lengthSqr() < .01) ahead = up.cross(new Vec3(0, 0, 1));
+        }
+        Vec3 head = (body == null ? feet.add(0, who.getEyeHeight() - .25, 0) : body.head(0)).add(up.scale(.25));
+        SaqueFx.lord(p, head, up, ahead.normalize(), show, who.getId());
+    }
+
     private static void actor(Pen p, AbstractClientPlayer player, StyleState style, float partial) {
         Vec3 feet = feet(player, partial);
         boolean inside = own(player), awake = style.mode() == StyleMode.AWAKENED, rising = style.phase().equals(StyleService.AWAKENING);
         double impact = timing("enter_mode_full").impact(), t = (p.now - style.phaseStart()) / 20;
         if (awake && (!rising || t >= impact) && !style.phase().equals("SHEATHING")) {
             double show = rising ? ease((t - impact) / .5) : 1;
-            Vec3 look = Vec3.directionFromRotation(0, player.getViewYRot(partial));
             if (!inside) {
                 SaqueFx.aura(p, feet, FxStage.light(feet), player.getId());
-                SaqueFx.lord(p, feet.add(0, player.isCrouching() ? 1.42 : 1.64, 0), look, show, false, player.getId());
+                lord(p, player, feet, show, partial);
             }
         }
         var s = SaqueClient.state(player);

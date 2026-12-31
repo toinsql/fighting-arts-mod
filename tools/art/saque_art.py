@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desenhos do estilo Saque: folha da HUD, 7 selos das skills, emblema e o item.
+"""Desenhos do estilo Saque: folha da HUD, 7 selos das skills e emblema.
 
     python tools/art/saque_art.py
 
@@ -25,42 +25,6 @@ REALCE = (0x050103, 0x230812, 0x8c0716, 0xee1230, 0xffb0a4)
 METAL = (0x4a3410, 0xa87c34, 0xf0cf86)
 # De qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
 FORMATO = "esgrima"
-
-# ---------------------------------------------------------------- o item, 32 x 32: uma katana curva, desenhada por fora para dentro
-def item():
-    n = 32
-    im = np.zeros((n, n, 4), np.uint8)
-    y, x = np.mgrid[0:n, 0:n] + .5
-    # u corre do pomo para a ponta, v atravessa a lamina. O fio fica do lado de fora da curva, em cima e a esquerda.
-    u = ((x - 2.2) + (29.8 - y)) / math.sqrt(2)
-    v = ((x - 2.2) - (29.8 - y)) / math.sqrt(2)
-    fim = 38.6
-    k = np.clip((u - 11.2) / (fim - 11.2), 0, 1)
-    v = v + 2.5 * 4 * k * (1 - k) * .55 - 1.0 * k ** 2
-
-    def tinta(m, c):
-        im[m] = (*rgb(c), 255)
-
-    lamina = (u > 11) & (u < fim - np.clip(-v + .9, 0, 2) * 1.0) & (np.abs(v) < 1.75 - .5 * k)
-    miolo = (u > 11) & (u < fim - 1.2 - np.clip(-v + .4, 0, 2)) & (np.abs(v) < .92 - .22 * k)
-    tinta(lamina, 0x14060a)
-    tinta(miolo, 0xb9c3d2)
-    tinta(miolo & (v < -.02 + .26 * np.sin(u * 1.25)), 0xffffff)
-    tinta(miolo & (v > .42), 0x4a4552)
-    cabo = (u > -.4) & (u < 10) & (np.abs(v) < 1.75)
-    tinta(cabo, 0x120508)
-    tranca = np.abs(((u / 2.35) % 1) - .5) * 2.35
-    tinta((u > .6) & (u < 9.4) & (np.abs(v) < 1.1), 0x2b1015)
-    tinta((u > .6) & (u < 9.4) & (np.abs(v) + tranca < 1.02), 0xf0162f)
-    tinta((u > -1.2) & (u < .7) & (np.abs(v) < 1.5), 0x8a6424)
-    tinta((u > -.8) & (u < .3) & (np.abs(v) < .8), 0xf0cf86)
-    guarda = (np.abs(u - 10.4) < 1.0) & (np.abs(v) < 3.5)
-    tinta(guarda, 0x3d2509)
-    tinta((np.abs(u - 10.4) < .55) & (np.abs(v) < 2.9), 0xe0a83e)
-    tinta((np.abs(u - 10.4) < .55) & (np.abs(v - 1.9) < .55), 0xffe9ad)
-    Image.fromarray(im).save(ROOT / "textures/item/iai_katana.png")
-    (ROOT / "models/item/iai_katana.json").write_text(json.dumps({"parent": "minecraft:item/handheld", "textures": {"layer0": "fightingarts:item/iai_katana"}}, indent=2) + "\n", encoding="utf-8")
-
 
 # ---------------------------------------------------------------- selos: 8 quadros de 32 x 32. Os numeros abaixo vao de 0 a 32.
 K = 8
@@ -192,6 +156,5 @@ def folha_hud(crista):
 
 
 if __name__ == "__main__":
-    item()
     folha_hud(selos())
     print("arte escrita")

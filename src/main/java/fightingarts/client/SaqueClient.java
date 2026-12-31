@@ -45,6 +45,8 @@ public final class SaqueClient {
     /** O corte sendo riscado: onde comecou e onde a ponta esta, de -1 a 1. */
     private static boolean drawing;
     private static double startX, startY, brushX, brushY;
+    /** O corte que ja foi mandado, pelo tick em que a skill comecou. */
+    private static long sent = Long.MIN_VALUE;
 
     /** Pontos em que o corpo apareceu durante a viagem. */
     static final class Trail {
@@ -86,6 +88,9 @@ public final class SaqueClient {
         };
         SaquePieces.install();
         NeoForge.EVENT_BUS.addListener(SaqueClient::hint);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e) -> {
+            if (e.usedConfiguredFov()) fov = e.getFOV();
+        });
         // O corpo aparece fora do lugar do jogador na viagem, no zigue-zague e nos golpes.
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> shift(e, 1));
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Post e) -> shift(e, -1));
@@ -162,16 +167,17 @@ public final class SaqueClient {
         if (level == null || MC.player == null) {
             if (previous != null) MC.options.setCameraType(previous);
             previous = null;
+            drawing = false;
             return;
         }
         long now = level.getGameTime();
         for (var p : level.players()) follow(p, now);
         var k = state(MC.player);
-        boolean travelling = acting(VOYAGE);
-        if (travelling) {
+        boolean travelling = acting(VOYAGE), aiming = acting(CUT);
+        if (travelling || aiming) {
             if (previous == null) previous = MC.options.getCameraType();
-            MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (released != k.start() && (MC.screen != null || !MC.options.keyHotbarSlots[VOYAGE - 1].isDown())) {
+            MC.options.setCameraType(travelling ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
+            if (travelling && released != k.start() && (MC.screen != null || !MC.options.keyHotbarSlots[VOYAGE - 1].isDown())) {
                 released = k.start();
                 input(LET_GO);
             }
@@ -179,16 +185,11 @@ public final class SaqueClient {
             MC.options.setCameraType(previous);
             previous = null;
         }
-        if (!acting(CUT) || MC.screen != null) drawing = false;
-        else if (MC.options.keyAttack.isDown()) {
-            if (!drawing && now - k.start() >= 5) {
-                drawing = true;
-                startX = startY = brushX = brushY = 0;
-            }
-        } else if (drawing) {
+        // O cursor fica solto enquanto o circulo espera o risco.
+        if (!aiming) {
             drawing = false;
-            if (chord(startX, startY, brushX, brushY) != null) release((float) startX, (float) startY, (float) brushX, (float) brushY);
-        }
+            if (MC.screen instanceof SaqueBrushScreen) MC.setScreen(null);
+        } else if (MC.screen == null && MC.getOverlay() == null) MC.setScreen(new SaqueBrushScreen());
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */
@@ -223,23 +224,43 @@ public final class SaqueClient {
     }
 
     // ---------------------------------------------------------------- mira do corte
-    /** O mouse leva a ponta do risco em vez da camera. */
-    public static boolean drawing() { return drawing; }
+    /** Enquanto o cursor esta solto quem gira a camera e a borda do circulo. Depois do corte ela gira devagar. */
+    public static double turning() { return acting(CUT) ? 0 : acting(RELEASE) ? .25 : 1; }
 
-    /** Antes do risco a camera gira devagar. */
-    public static double turning() { return acting(CUT) ? .55 : acting(RELEASE) ? .25 : 1; }
+    /** Abertura vertical da camera, em graus, no ultimo quadro. */
+    static double fov = 70;
 
-    /** @param dx e @param dy quanto o mouse andou, em pixels */
-    public static void brush(double dx, double dy) {
-        double feel = MC.options.sensitivity().get() * .6 + .2, turn = feel * feel * feel * 8 * .15;
-        double wide = Math.toDegrees(CIRCLE);
-        brushX += dx * turn / wide;
-        brushY -= dy * turn / wide * (MC.options.invertYMouse().get() ? -1 : 1);
-        double far = Math.hypot(brushX, brushY);
-        if (far > 1) {
-            brushX /= far;
-            brushY /= far;
+    /** O cursor esta solto para riscar o corte. */
+    public static boolean brushing() { return MC.screen instanceof SaqueBrushScreen; }
+
+    private static boolean waiting() { return acting(CUT) && sent != state(MC.player).start(); }
+
+    /** O botao desceu num ponto do circulo. */
+    static void start(double x, double y) {
+        if (!waiting()) return;
+        drawing = true;
+        brush(x, y);
+        startX = brushX;
+        startY = brushY;
+    }
+
+    /** O cursor andou. A ponta do risco nao sai do circulo. */
+    static void brush(double x, double y) {
+        if (!drawing || !waiting()) return;
+        double far = Math.max(1, Math.hypot(x, y));
+        brushX = x / far;
+        brushY = y / far;
+    }
+
+    /** O botao subiu: corta, ou apaga um risco curto demais. O risco fica na tela ate o servidor responder. */
+    public static void drop() {
+        if (!drawing || !waiting()) return;
+        if (chord(startX, startY, brushX, brushY) == null) {
+            drawing = false;
+            return;
         }
+        sent = state(MC.player).start();
+        release((float) startX, (float) startY, (float) brushX, (float) brushY);
     }
 
     /** O risco do proprio jogador, ou null. */
@@ -255,13 +276,15 @@ public final class SaqueClient {
     }
 
     private static void hint(RenderGuiEvent.Post e) {
-        if (!acting(CUT) || MC.options.hideGui || MC.screen != null) return;
+        if (!acting(CUT) || MC.options.hideGui || !(MC.screen instanceof SaqueBrushScreen)) return;
         var g = e.getGuiGraphics();
         double t = level.getGameTime() + (double) SkillEffects.partial() - state(MC.player).start();
         int a = (int) (255 * ease(t / 8));
         if (a < 12) return;
-        var text = drawing ? Component.translatable("fightingarts.saque.let_go") : Component.translatable("fightingarts.saque.draw", MC.options.keyAttack.getTranslatedKeyMessage());
-        g.drawCenteredString(MC.font, text, g.guiWidth() / 2, (int) (g.guiHeight() * .72), a << 24 | CombatHud.light(StyleId.SAQUE));
+        var text = drawing ? Component.translatable("fightingarts.saque.let_go") : Component.translatable("fightingarts.saque.draw", MC.options.keyHotbarSlots[CUT - 1].getTranslatedKeyMessage());
+        int wide = MC.font.width(text) / 2 + 6;
+        g.fill(g.guiWidth() / 2 - wide, (int) (g.guiHeight() * .72) - 4, g.guiWidth() / 2 + wide, (int) (g.guiHeight() * .72) + 17, a * 5 / 9 << 24 | 0x10040a);
+        g.drawCenteredString(MC.font, text, g.guiWidth() / 2, (int) (g.guiHeight() * .72), a << 24 | 0xfff1ea);
         // O tempo que ainda resta para riscar.
         int half = 46, y = (int) (g.guiHeight() * .72) + 12;
         double left = Math.clamp(1 - t / LIMIT, 0, 1);

@@ -65,7 +65,7 @@ final class SaqueModel {
         pose.pushPose();
         pose.scale(size, size, size);
         pose.mulPose(fit.toBone(origin));
-        if (sheath) ScabbardModel.render(pose, buffers, light, stack);
+        if (sheath) ScabbardModel.renderLacquered(pose, buffers, light, stack);
         if (sword) MC.getItemRenderer().renderStatic(p, stack, ItemDisplayContext.NONE, false, pose, buffers, p == null ? MC.level : p.level(), light,
                 OverlayTexture.NO_OVERLAY, p == null ? 0 : p.getId());
         pose.popPose();

@@ -559,7 +559,10 @@ final class FighterGoal extends Goal {
             int previous = enemy.invulnerableTime;
             if ((style==StyleId.KUNGFU || style==StyleId.SAQUE) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
+                int before = energy;
                 reward(move.slot(),now);
+                // Many small cuts of one skill do not pay for it, as with the players.
+                if (style==StyleId.SAQUE && pulses>1) energy=before;
                 if (style==StyleId.ESGRIMA) {
                     if (enemy!=noteTarget || now>noteEnd) notes=0;
                     noteTarget=enemy;

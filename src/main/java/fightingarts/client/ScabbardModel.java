@@ -37,7 +37,7 @@ final class ScabbardModel {
     /** Heights in the model of the cane, from tools/art/esgrima_art.py: end of the crook, middle of the grip, end of the guard. */
     private static final float CROOK = -3.3f, HOLD = 1, GUARD = 4.7f;
     private static final Fit NONE = new Fit(new Vector3f(1, 1, 0).normalize(), new Vector3f(-1, 1, 0).normalize(), new Vector3f(0, 0, 1),
-            new Vector3f(-.31f, -.31f, 0), new Vector3f(-.15f, -.15f, 0), .92f, List.of());
+            new Vector3f(-.31f, -.31f, 0), new Vector3f(-.15f, -.15f, 0), .92f, List.of(), List.of());
     private static final Map<BakedModel, Fit> FITS = new WeakHashMap<>();
     private static final Map<BakedModel, Fit> CANES = new WeakHashMap<>();
 
@@ -52,7 +52,7 @@ final class ScabbardModel {
      * @param axis from the grip to the tip, @param edge across it in the drawing, @param flat out of the drawing
      * @param grip the middle of the handle and @param mouth where the blade leaves the guard
      */
-    record Fit(Vector3f axis, Vector3f edge, Vector3f flat, Vector3f grip, Vector3f mouth, float length, List<Face> faces) {
+    record Fit(Vector3f axis, Vector3f edge, Vector3f flat, Vector3f grip, Vector3f mouth, float length, List<Face> faces, List<Face> lacquered) {
         /** Puts the point on the origin, with the blade along -z and its edge along y. */
         Matrix4f toBone(Vector3f origin) {
             // Rows are the axes of the bone seen from the item.
@@ -84,10 +84,18 @@ final class ScabbardModel {
 
     /** Draws the sheath where the sword would stand, in the space of the item. */
     static void render(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack) {
-        var fit = of(stack);
-        if (fit.faces.isEmpty()) return;
+        faces(pose, buffers, light, of(stack).faces);
+    }
+
+    /** The same sheath in crimson lacquer with black fittings, whatever the sword is made of. */
+    static void renderLacquered(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack) {
+        faces(pose, buffers, light, of(stack).lacquered);
+    }
+
+    private static void faces(PoseStack pose, MultiBufferSource buffers, int light, List<Face> faces) {
+        if (faces.isEmpty()) return;
         var out = buffers.getBuffer(LAYER);
-        for (Face f : fit.faces) face(pose, out, light, f);
+        for (Face f : faces) face(pose, out, light, f);
     }
 
     private static void face(PoseStack pose, VertexConsumer out, int light, Face f) {
@@ -202,8 +210,10 @@ final class ScabbardModel {
         var mouth = point(axis, edge, mouthAt, middle[start], deep);
         int metal = average(tint, Math.max(0, guard - 1), guard + 1), leather = average(tint, 0, Math.max(2, guard - 1));
         var faces = new ArrayList<Face>();
-        build(faces, axis, edge, mouthAt, step, start, middle, half, thick, deep, metal, leather, blade, cane);
-        return new Fit(axis, edge, new Vector3f(0, 0, 1), grip, mouth, to - mouthAt, List.copyOf(faces));
+        build(faces, axis, edge, mouthAt, step, start, middle, half, thick, deep, cane ? CANE : -1, cane ? 0xffffff : dark(leather), cane ? 0xf3cf7a : shine(metal), blade, cane);
+        var red = new ArrayList<Face>();
+        build(red, axis, edge, mouthAt, step, start, middle, half, thick, deep, LACQUER, 0xb8142a, 0x51464e, blade, false);
+        return new Fit(axis, edge, new Vector3f(0, 0, 1), grip, mouth, to - mouthAt, List.copyOf(faces), List.copyOf(red));
     }
 
     private static float step(float span) { return span / BINS; }
@@ -261,7 +271,7 @@ final class ScabbardModel {
     private record Ring(float t, float s, float half, float thick) {}
 
     private static void build(List<Face> out, Vector3f axis, Vector3f edge, float mouth, float step, int start, float[] middle, float[] half,
-                              float thick, float deep, int metal, int leather, float blade, boolean cane) {
+                              float thick, float deep, int stuff, int body, int bright, float blade, boolean cane) {
         int n = BINS - start;
         // Curved and slim blades get lacquer, straight ones leather.
         float bend = 0;
@@ -269,8 +279,7 @@ final class ScabbardModel {
             float straight = middle[start] + (middle[BINS - 1] - middle[start]) * i / Math.max(1, n - 1);
             bend = Math.max(bend, Math.abs(middle[start + i] - straight));
         }
-        int stuff = cane ? CANE : bend > .02f && blade < .16f ? LACQUER : HIDE;
-        int body = cane ? 0xffffff : dark(leather), bright = cane ? 0xf3cf7a : shine(metal);
+        if (stuff < 0) stuff = bend > .02f && blade < .16f ? LACQUER : HIDE;
         var rings = new ArrayList<Ring>();
         for (int i = 0; i <= n; i += 2) {
             int k = Math.min(start + i, BINS - 1);

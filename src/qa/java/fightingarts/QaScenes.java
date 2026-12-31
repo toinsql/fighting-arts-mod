@@ -216,26 +216,86 @@ final class QaScenes {
             skill("saque_awakened", 5, v, 3, 5, 2, 4, 7, 9, 11, 13, 16, 20, 23, 25, 27, 31);
             skill("saque_awakened", 6, v, 12, 6, 2, 3, 6, 9, 13, 16, 17, 19, 22, 28, 36);
         }
+        run("saque refill", () -> me(SantoryuSkills::debugFillAwakening));
         for (String v : new String[]{"fp", "near", "wide", "tall"}) scene("saque_awakened_7", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 4, 12, 20, 27, 33, 34, 35, 37, 41, 48, 56, 62, 64, 68, 74, 82, 92, 104, 125);
         scene("saque_level_7", "fp", 0, () -> ruins(true), () -> cut(-.8, .06, .8, .02), 2, 27, 34, 36, 41, 52, 62, 66, 74, 86, 110);
         run("day", () -> Qa.cmd("time set 3000"));
         for (String v : new String[]{"fp", "wide", "far"}) scene("saque_day_7", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 27, 33, 35, 38, 44, 54, 62, 66, 72, 80, 90, 104, 125);
         scene("saque_steep_7", "wide", 0, () -> ruins(true), () -> cut(-.35, -.8, .35, .8), 2, 35, 44, 62, 70, 80, 95, 120);
+        run("saque clean", () -> { ruins(false); me(SantoryuSkills::debugFillAwakening); });
         for (int n : new int[]{1, 2, 3, 5, 6}) skill("saque_day", n, "wide", n == 3 || n == 6 ? 12 : 3, 5, 2, 3, 5, 8, 11, 13, 16, 18, 22, 25, 28);
         scene("saque_day_basic", "close", 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 9, 18), 24, 1, 2, 3, 5, 10, 11, 12, 20, 22, 24, 25, 26);
-        run("saque clean", () -> ruins(false));
         run("dusk", () -> Qa.cmd("time set 12800"));
     }
+
+    /** Videos: [shots:film]. A viagem com a mira dando voltas, vista pelo jogador e de fora, e o corte da 7. */
+    static void film() {
+        kit(StyleId.SAQUE);
+        run("day", () -> Qa.cmd("time set 3000"));
+        enter(StyleId.SAQUE, StyleMode.COMMON);
+        voyage("voyage", "f5");
+        enter(StyleId.SAQUE, StyleMode.AWAKENED);
+        voyage("voyage_awakened", "f5");
+        voyage("voyage_awakened", "side");
+        for (String v : new String[]{"fp", "wide"}) Qa.film("cut", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 150);
+    }
+
+    /** O jogador segura a 4 e vai mirando de um lado para o outro, passa pelos inimigos e solta no meio do ultimo grupo. */
+    private static void voyage(String name, String view) {
+        var path = new java.util.ArrayList<Vec3>();
+        boolean awake = name.endsWith("awakened");
+        Vec3 at = Vec3.ZERO;
+        for (int t = 0; t <= 110; t++) {
+            path.add(at);
+            at = at.add(Vec3.directionFromRotation(tilt(t), turn(t)).scale(awake ? .82 : .68));
+        }
+        Qa.film(name, view, 2, () -> {
+            Qa.server(w -> {
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(-22, -60, 5, 22, -36, 110)) if (!w.getBlockState(p).isAir()) w.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                var stone = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+                for (int i = 12; i < 108; i += 9) {
+                    Vec3 c = path.get(i);
+                    for (int side : new int[]{-1, 1}) for (int y = 0; y < 4 + i % 4; y++)
+                        w.setBlock(net.minecraft.core.BlockPos.containing(c.x + side * 6.5, -60 + y, c.z), stone, 2);
+                }
+            });
+            for (int i : new int[]{16, 34, 52, 70, 88}) {
+                husk(path.get(i).multiply(1, 0, 1));
+                husk(path.get(i).multiply(1, 0, 1).add(1.7, 0, 1.2));
+            }
+            for (int i = 0; i < 4; i++) husk(path.get(108).multiply(1, 0, 1).add(i % 2 * 1.6 - .8, 0, i / 2 * 1.6 + .6));
+        }, () -> {
+            if (view.equals("side")) {
+                Vec3 from = new Vec3(-7.5, 3.2, -3.5);
+                Qa.look(mc().player.position().add(from), mc().player.position().add(0, 1, 2.5));
+                Qa.follow = from.subtract(0, 1.775, 0);
+            }
+            Qa.later(8, () -> {
+                mc().options.keyHotbarSlots[3].setDown(true);
+                me(p -> SaqueSkills.input(p, Saque.VOYAGE));
+            });
+            for (int t = 0; t <= 110; t++) {
+                int k = t;
+                Qa.later(t + 9, () -> {
+                    mc().player.setYRot(turn(k));
+                    mc().player.setXRot(tilt(k));
+                });
+            }
+        }, 116, 150);
+    }
+
+    private static float turn(int t) { return (float) (34 * Math.sin(t / 17.0)); }
+
+    private static float tilt(int t) { return (float) (t < 20 ? -7 : t < 60 ? 4 * Math.sin(t / 9.0) : t < 92 ? 1.5 : 6); }
 
     /** A 7: aperta, espera o circulo, risca devagar e solta no tick 32. */
     private static void cut(double ax, double ay, double bx, double by) {
         me(p -> SaqueSkills.input(p, Saque.CUT));
-        Qa.later(13, () -> mc().options.keyAttack.setDown(true));
         for (int t = 14; t < 32; t++) {
             double k = Math.min(1, (t - 14) / 12.0);
             Qa.later(t, () -> fightingarts.client.SaqueClient.pose(ax, ay, ax + (bx - ax) * k, ay + (by - ay) * k));
         }
-        Qa.later(32, () -> mc().options.keyAttack.setDown(false));
+        Qa.later(32, fightingarts.client.SaqueClient::drop);
     }
 
     /** Uma torre, uma casa e duas arvores no caminho do corte. */
@@ -426,6 +486,7 @@ final class QaScenes {
                     double far = style == StyleId.SANTORYU && key == 7 || style == StyleId.ENXADA && key == 7 ? 8 : 2.4;
                     Qa.measure(name + " " + key, far, style == StyleId.SANTORYU || style == StyleId.ESGRIMA ? 2 : 60, style == StyleId.ESGRIMA && key == 7 ? 100 : 160, () -> {
                         tap(slot(k));
+                        if (style == StyleId.SAQUE && k == 7) Qa.later(20, () -> me(p -> SaqueSkills.release(p, -1, 0, 1, 0)));
                         if (style == StyleId.ESGRIMA && k == 7) {
                             for (int t = 20; t < 160; t += 4) Qa.later(t, () -> me(p -> StyleService.attack(p, false)));
                         }

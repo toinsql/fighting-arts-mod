@@ -612,28 +612,26 @@ public final class SaqueFx {
     // ================================================================ cenas e aura
 
     /** O chapeu de palha da lenda, feito de sombra, e o risco vermelho do olho. */
-    public static void lord(Pen p, Vec3 head, Vec3 ahead, double show, boolean own, long seed) {
+    public static void lord(Pen p, Vec3 head, Vec3 up, Vec3 ahead, double show, long seed) {
         if (show <= .01) return;
-        Vec3 x = side(ahead);
-        if (!own) {
-            Vec3 brim = head.add(0, .20, 0), peak = head.add(0, .62, 0);
-            int n = 16;
-            for (int layer = 0; layer < 2; layer++) {
-                Rib[] ribs = new Rib[n + 1];
-                for (int i = 0; i <= n; i++) {
-                    Vec3 d = turn(x, ahead, Math.TAU * i / n);
-                    double r = .56 + .02 * Math.sin(i * 5 + seed);
-                    ribs[i] = layer == 0 ? new Rib(peak, brim.add(d.scale(r)), 1, 1 - show) : new Rib(brim.add(d.scale(r - .06)), brim.add(d.scale(r)), 1, 1 - show);
-                }
-                p.ink(layer == 0 ? Ramp.VOID : Ramp.CRIMSON, layer == 0 ? .62 : .95).seed(seed + layer);
-                p.wake(ribs);
+        Vec3 x = ahead.cross(up).normalize();
+        Vec3 brim = head.add(up.scale(.16)), peak = head.add(up.scale(.56));
+        int n = 16;
+        for (int layer = 0; layer < 2; layer++) {
+            Rib[] ribs = new Rib[n + 1];
+            for (int i = 0; i <= n; i++) {
+                Vec3 d = turn(x, ahead, Math.TAU * i / n);
+                double r = .56 + .02 * Math.sin(i * 5 + seed);
+                ribs[i] = layer == 0 ? new Rib(peak, brim.add(d.scale(r)), 1, 1 - show) : new Rib(brim.add(d.scale(r - .06)), brim.add(d.scale(r)), 1, 1 - show);
             }
+            p.ink(layer == 0 ? Ramp.VOID : Ramp.CRIMSON, layer == 0 ? .62 : .95).seed(seed + layer);
+            p.wake(ribs);
         }
         // O olho deixa um risco para tras quando ele se mexe.
-        Vec3 eye = head.add(x.scale(.12)).add(ahead.scale(.29)).add(0, -.02, 0);
+        Vec3 eye = head.add(x.scale(.12)).add(ahead.scale(.29));
         double beat = .75 + .25 * Math.sin(p.now * .21);
         p.ink(Ramp.CRIMSON, show * beat).seed(seed);
-        p.streak(eye.add(x.scale(.46)).add(0, .13 + .03 * Math.sin(p.now * .4), 0).subtract(ahead.scale(.22)), eye, .045);
+        p.streak(eye.add(x.scale(.46)).add(up.scale(.13 + .03 * Math.sin(p.now * .4))).subtract(ahead.scale(.22)), eye, .045);
         p.board(Cell.GLOW, 0, eye, .15, 0);
         p.ink(Ramp.WHITE, show * beat);
         p.board(Cell.GLOW, 0, eye.add(ahead.scale(.02)), .05, 0);

@@ -14,8 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MouseHandlerMixin {
     @Shadow @Final private SmoothDouble smoothTurnX;
     @Shadow @Final private SmoothDouble smoothTurnY;
-    @Shadow private double accumulatedDX;
-    @Shadow private double accumulatedDY;
 
     @org.spongepowered.asm.mixin.injection.ModifyArgs(method="turnPlayer",at=@At(value="INVOKE",target="Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"),require=0)
     private void highwood$aim(org.spongepowered.asm.mixin.injection.invoke.arg.Args args) {
@@ -36,13 +34,6 @@ abstract class MouseHandlerMixin {
 
     @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
     private void fightingarts$lockTurn(double frameTime, CallbackInfo ci) {
-        if (fightingarts.client.SaqueClient.drawing()) {
-            fightingarts.client.SaqueClient.brush(accumulatedDX, accumulatedDY);
-            smoothTurnX.reset();
-            smoothTurnY.reset();
-            ci.cancel();
-            return;
-        }
         if (StyleClient.isCinematic() || fightingarts.client.SkillHud.aimLocked()) {
             smoothTurnX.reset();
             smoothTurnY.reset();

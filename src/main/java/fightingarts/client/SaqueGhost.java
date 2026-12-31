@@ -22,6 +22,12 @@ record SaqueGhost(Vec3 feet, Vec3 ahead, Map<String, Matrix4f> bones) {
         return bones == null ? null : new SaqueGhost(feet, Vec3.directionFromRotation(0, yaw), bones);
     }
 
+    /** Um ponto da cabeca, do meio do pescoco para cima, em pixels do modelo. */
+    Vec3 head(double up) { return at(bones.get("head"), 0, up, 0); }
+
+    /** Para onde o alto da cabeca aponta. */
+    Vec3 crown() { return way(bones.get("head"), 0, 1, 0).normalize(); }
+
     private Vec3 at(Matrix4f m, double x, double y, double z) {
         var v = m.transformPosition(new Vector3f((float) x, (float) y, (float) z));
         return feet.add(Pen.side(ahead).scale(v.x * SIZE)).add(0, v.y * SIZE, 0).subtract(ahead.scale(v.z * SIZE));

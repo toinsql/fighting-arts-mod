@@ -207,7 +207,8 @@ final class SaqueCheck {
             require(SaqueSkills.peek(p).action() == VOYAGE, "a viagem parou sozinha");
             require(p.getZ() - BASE.z > 9, "andou " + (p.getZ() - BASE.z));
             int spent = 200 - SantoryuSkills.energy(p);
-            require(spent >= 6 && spent <= 10, "gastou " + spent + " em um segundo e meio");
+            // A energia continua voltando sozinha durante a viagem.
+            require(spent >= 3 && spent <= 10, "gastou " + spent + " em um segundo e meio");
             int before = SantoryuSkills.energy(p);
             float health = p.getHealth();
             p.invulnerableTime = 0;

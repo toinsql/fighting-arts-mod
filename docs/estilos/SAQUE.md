@@ -1,8 +1,8 @@
 # Saque Rubro · Olho Rubro
 
-A arma `fightingarts:iai_katana` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+Nome provisório. A arma é qualquer katana ou sabre do pacote (no Floodborn, as katanas do Simply Swords), sozinha no primeiro encaixe de estilo. O mod não tem katana própria. Uma espada de nome diferente entra pela tag `fightingarts:iai_blades`. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+A espada mora na bainha: mão direita no cabo, mão esquerda na bainha. Todo ataque é um teleporte, um corte e a espada de volta. O que ele corta vira um rasgo preto com a borda em brasa, e o rasgo só se abre no clique da bainha. É bom em entrar, sair e escolher de onde bater. Sofre quando erra (a recuperação só encurta se acertou), quando é cercado parado e quando a energia acaba no meio da viagem.
 
 ## Controles e valores
 
@@ -10,20 +10,41 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Saque.ja
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
+| Clique | Combo de três | 0 | | 0,8, 0,85 e uma cruz de 0,7 + 0,7 |
+| 1 | Saque | 25 | 3,5 | Some e corta no primeiro inimigo em 9 blocos, ou no fim do caminho: 2,6. Desperto: 11 blocos e o rasgo estoura no clique, +1,7 em volta |
+| 2 | Recuo | 30 | 7,5 | Corta na frente (1,7), pula 7 blocos para trás sem tomar dano e corta atrás (1,7). Desperto: deixa um vulto que segura quem estava perto, e triângulo, quadrado, hexágono e círculo fecham nele: +2,3 |
+| 3 | Pisada | 40 | 9 | Aparece 6 blocos acima e cai na mira: 2,7 em volta. Desperto: três pisadas, cada uma maior: 4,2 |
+| 4 | Viagem | 5/s ou 1 carga | 3 | Segura a tecla. Voa para onde olha, em terceira pessoa, e o corpo aparece em pontos sorteados em volta do caminho: 0,35 em quem ele toca. Golpe recebido acha só o vulto e custa 15 de energia. Clique: aparece no inimigo da mira e corta 1,8 |
+| 5 | Zigue-zague | 85 | 21 | Só desperto. Seis cortes em 14 blocos e tudo se abre no clique: 4,2 mais 0,45 por corte |
+| 6 | Boca | 70 | 22 | Só desperto. Dentes saem do chão na mira, até 16 blocos: prendem (1,3) e mordem (3) |
+| 7 | Corte do mundo | 180 | 300 | Só desperto. Ver abaixo |
+
+**Lâmina descansada:** 1,5 s sem atacar faz a bainha brilhar, e o próximo clique ou a skill 1 bate 30% mais forte. A bolinha do canto enche junto.
+
+## Skill 7
+
+1. A tecla abre o círculo. O jogador sobe devagar e fica no ar em câmera lenta. Ele tem 6 segundos.
+2. Segurar o ataque e puxar o mouse risca a linha. A linha sempre vai de uma borda à outra do círculo. A tecla 7 de novo, a demora ou um atordoamento cancelam e devolvem a energia.
+3. Ao soltar, o corte corre 40 blocos no ângulo riscado: 12 vezes o dano da arma em quem estiver no plano.
+4. No clique da bainha as partes soltas escorregam, tombam e viram um monte de blocos no chão. Os blocos ficam cortados.
+
+O que ele não corta: bedrock e o que não quebra, blocos com resistência de obsidiana para cima, a tag `fightingarts:uncuttable`, lugares protegidos (o mesmo aviso de quebrar bloco que os mods de proteção já escutam) e tudo o que passar de 16 blocos sólidos seguidos. Baú cortado derrama o que tinha. Pedaços com mais de 2400 blocos continuam de pé com o corte neles. Nas mãos de uma criatura ele não corta blocos.
+
+**Navios (Sable):** corta tábua, tronco e ferro. O corte deixa os blocos que ainda ligam os dois lados, para o navio não se partir em dois. O Toin's Sable Seas recebe o mesmo aviso de um tiro de canhão: a batalha começa e os blocos entram na lista de conserto.
+
+**Config:** `serverconfig/fightingarts-saque.toml` tem `cutBlocks`, `cutShips`, `reach`, `depth`, `largestPiece` e `cooldown`.
 
 ## Combos
 
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
+1. **Comum:** clique, clique, 1, 3.
+2. **Fuga que volta:** 2, 1.
+3. **Viagem:** 4, clique no ar, 3.
+4. **Desperto:** 6, 1, 5, 3.
+
+## Criaturas
+
+Esqueletos wither e strays podem nascer com o estilo (tag `fightingarts:fighters/saque`). A mira delas trava antes do teleporte, então sair do lugar escapa.
 
 ## Autoria
 
-Poses em `tools/art/saque_poses.py`, desenhos em `tools/art/saque_art.py`, efeitos em `SaqueFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+Poses em `tools/art/saque_poses.py`, desenhos em `tools/art/saque_art.py`, efeitos em `SaqueFx`, corte em `SaqueCut` e `SaqueFall`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).

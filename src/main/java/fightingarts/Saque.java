@@ -20,26 +20,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Saque Rubro: a arma, a tabela de numeros, os tempos e as mensagens de rede. O cliente so manda qual tecla foi apertada. */
 public final class Saque {
     // ---------------------------------------------------------------- a arma
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** Dano na mao 7 e velocidade 1.6, como as outras espadas do mod. */
-    public static final DeferredItem<SwordItem> KATANA = ITEMS.register("iai_katana", () -> new SwordItem(Tiers.DIAMOND,
-            new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
-
     private static TagKey<Item> tag(String name) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, name));
     }
@@ -48,17 +39,26 @@ public final class Saque {
     public static final TagKey<Item> BLADES = tag("iai_blades"), NOT_BLADES = tag("not_iai_blades");
     private static final List<String> CURVED = List.of("katana", "saber", "sabre", "tachi", "wakizashi", "nodachi", "odachi");
 
-    /** Qual item abre o estilo: a katana do mod e qualquer katana ou sabre de outro mod, pelo nome ou pela tag. */
+    /** Qual item abre o estilo: qualquer katana ou sabre do pacote, pelo nome ou pela tag. O estilo nao tem espada propria. */
     public static boolean weapon(ItemStack s) {
         if (s.isEmpty() || s.is(NOT_BLADES) || s.is(MatterItems.BLADE.get())) return false;
-        if (s.is(KATANA.get()) || s.is(BLADES)) return true;
+        if (s.is(BLADES)) return true;
         if (!(s.is(ItemTags.SWORDS) || s.getItem() instanceof SwordItem)) return false;
         String id = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
         return CURVED.stream().anyMatch(id::contains);
     }
 
-    /** O item que os testes e as fotos equipam. Tem que passar em weapon(). */
-    public static ItemStack sample() { return new ItemStack(KATANA.get()); }
+    /** As katanas do Simply Swords, da mais escura para a mais simples. Sem ele sobra a espada de ferro, so para o desenho. */
+    private static final List<String> KATANAS = List.of("simplyswords:netherite_katana", "simplyswords:iron_katana");
+
+    /** A katana que as criaturas mostram e que os testes e as fotos equipam. */
+    public static ItemStack sample() {
+        for (String id : KATANAS) {
+            var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id));
+            if (item.isPresent()) return new ItemStack(item.get());
+        }
+        return new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+    }
 
     // ---------------------------------------------------------------- relogio: vem dos clipes, escrito por tools/estilos/animar.py
     /**
@@ -175,6 +175,8 @@ public final class Saque {
     public static final double RETREAT_FAR = 7, UP_FAR = 6, ZIG_FAR = 14, ZIG_WIDE = 2.7, FANGS_FAR = 16, FANGS_WIDE = 3.4, SHAPE_WIDE = 3.2, BOOM_WIDE = 3.2;
     /** O circulo da 7: metade do angulo que ele cobre, e a que distancia dos olhos ele e desenhado. */
     public static final double CIRCLE = Math.toRadians(26), CIRCLE_AT = 3, LEAST_LINE = .35;
+    /** O corte passa das bordas do circulo: quantas vezes a linha riscada ele tem de largura. */
+    public static final double SPREAD = 1.75;
 
     public static Move move(int key) { return key == CUT ? new Move(MOVES[7].energy, SaqueConfig.cooldown()) : MOVES[key]; }
 
@@ -221,10 +223,12 @@ public final class Saque {
         return ahead.add(right.scale(x * wide)).add(up.scale(y * wide)).normalize();
     }
 
-    /** Os dois lados do corte. A linha riscada vai de uma borda a outra do circulo. @return null se ela e curta demais */
+    /** Os dois lados do corte. A linha riscada vai de uma borda a outra do circulo e continua para fora dele. @return null se ela e curta demais */
     public static Vec3[] fan(float pitch, float yaw, double ax, double ay, double bx, double by) {
         double[] chord = chord(ax, ay, bx, by);
-        return chord == null ? null : new Vec3[]{ray(pitch, yaw, chord[0], chord[1]), ray(pitch, yaw, chord[2], chord[3])};
+        if (chord == null) return null;
+        double x = (chord[0] + chord[2]) / 2, y = (chord[1] + chord[3]) / 2, dx = (chord[2] - chord[0]) / 2 * SPREAD, dy = (chord[3] - chord[1]) / 2 * SPREAD;
+        return new Vec3[]{ray(pitch, yaw, x - dx, y - dy), ray(pitch, yaw, x + dx, y + dy)};
     }
 
     /** A linha entre dois pontos, esticada ate a borda do circulo. */
@@ -380,10 +384,6 @@ public final class Saque {
     public static void release(float ax, float ay, float bx, float by) { PacketDistributor.sendToServer(new Input(RELEASE, ax, ay, bx, by)); }
 
     static void register(IEventBus bus) {
-        ITEMS.register(bus);
-        bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(KATANA);
-        });
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
             var r = e.registrar("1");
             r.playToServer(Input.TYPE, Input.CODEC, (v, ctx) -> ctx.enqueueWork(() -> {

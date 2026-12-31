@@ -319,6 +319,15 @@ final class Qa {
 
     /** One scene: put things in place, act, take pictures at the given ticks after the action, then put the keys back. */
     static void scene(String name, String view, double pitch, Runnable setup, Runnable act, int hold, int... ticks) {
+        play(name, view, pitch, setup, act, hold, 9, 0, ticks);
+    }
+
+    /** A film: 30 drawings for every second of the game. CI joins film-NAME-00000.png and on into NAME.mp4. */
+    static void film(String name, String view, double pitch, Runnable setup, Runnable act, int hold, int length) {
+        play("film_" + name, view, pitch, setup, act, hold, 4, length);
+    }
+
+    private static void play(String name, String view, double pitch, Runnable setup, Runnable act, int hold, int rate, int film, int... ticks) {
         String full = name + "_" + view;
         if (!want(full)) return;
         step(full + " setup", () -> {
@@ -334,11 +343,12 @@ final class Qa {
             }
             return wait > 16;
         }, 10);
-        run(full + " slow", () -> rate(9));
+        run(full + " slow", () -> rate(rate));
         pause(2);
         step(full, () -> {
             trigger = mc().level.getGameTime();
             for (int t : ticks) SHOTS.add(new Shot(String.format("%s_%03d", full, t), trigger + t));
+            for (int i = 0; i * 2 < film * 3; i++) SHOTS.add(new Shot(String.format("%s-%05d", full.replaceFirst("film_", "film-"), i), trigger + i / 1.5));
             act.run();
         }, () -> {
             long age = mc().level.getGameTime() - trigger;
@@ -347,7 +357,7 @@ final class Qa {
                 drive = 0;
             }
             return SHOTS.isEmpty() && age >= hold;
-        }, 90);
+        }, film > 0 ? 170 : 90);
         step(full + " end", () -> {
             rate(100);
             releaseAll();
@@ -437,6 +447,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("saque")) QaScenes.saque();
+        if (want("film")) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
@@ -490,7 +501,7 @@ final class Qa {
             return;
         }
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && !fightingarts.client.SaqueClient.brushing()) mc.setScreen(null);
         if (at < 0) {
             if (++wait < 40) return;
             script();
