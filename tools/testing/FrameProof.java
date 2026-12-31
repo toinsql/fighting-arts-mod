@@ -14,6 +14,7 @@ final class FrameProof {
     private static String last = "";
     private static long hash;
     static int replays;
+    private static long began;
 
     private FrameProof() {}
 
@@ -49,6 +50,9 @@ final class FrameProof {
             last = plate;
             hash = now;
         }
+        long time = System.nanoTime();
+        if (plate.startsWith("00")) began = time;
+        System.out.printf("FA-FRAME-TIME %s at %d ms%n", plate, (time - began) / 1_000_000);
         if (SEEN.add(kind)) System.out.println("FA-FRAME " + plate + " of " + SEEN);
         return plate;
     }

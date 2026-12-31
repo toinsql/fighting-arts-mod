@@ -32,6 +32,7 @@ public final class CombatFeedbackClient {
     private static ImpactFrames.Series series;
     private static long frameEndedAt;
     private static long framePaintedAt;
+    private static boolean frameOffered;
     private static long lastIncomingFrame;
     private static CombatFeedback.Cue replay;
     private static boolean sceneFrozen;
@@ -162,6 +163,7 @@ public final class CombatFeedbackClient {
         series = ImpactFrames.choose(pulse.cue, pulse.own, (pulse.start - frameEndedAt) * 1e-9);
         frame = pulse;
         framePaintedAt = 0;
+        frameOffered = false;
         frameEndedAt = pulse.start + (long)(series.length() * 1e9);
         if (!enabled()) return;
         double now = world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false);
@@ -240,7 +242,10 @@ public final class CombatFeedbackClient {
             sceneFrozen = true;
             return;
         }
-        if (!allowed()) return;
+        if (!allowed()) {
+            frameOffered = true;
+            return;
+        }
         var profile = CombatPresentationConfig.PROFILE.get();
         if (frameVisible() && enabled()) {
             ImpactFrames.render(frame.cue, series, 0);
@@ -248,6 +253,7 @@ public final class CombatFeedbackClient {
             if (framePaintedAt == 0) framePaintedAt = CLOCK.getAsLong();
             return;
         }
+        frameOffered = true;
         Pulse post = optics != null && optics.age() < .24 ? optics : motion;
         if (post != null && post.age() >= 0 && post.age() < .24 && priority(post.cue.kind()) >= 2
                 && CombatPresentationConfig.POST_PROCESSING.get() && profile == CombatPresentationConfig.Profile.STANDARD)
@@ -286,7 +292,8 @@ public final class CombatFeedbackClient {
     }
 
     private static boolean frameVisible() {
-        return frame != null && (framePaintedAt == 0 ? frame.age() < (frame.cue.kind() == Kind.SILENCE ? .30 : .18)
+        // A slow computer may need longer than that for one picture. The first picture after the blow always counts.
+        return frame != null && (framePaintedAt == 0 ? frame.age() < (!frameOffered ? 1.5 : frame.cue.kind() == Kind.SILENCE ? .30 : .18)
                 : CLOCK.getAsLong() - framePaintedAt < series.length() * 1e9);
     }
 

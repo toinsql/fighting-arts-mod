@@ -117,8 +117,8 @@ final class ImpactFrames {
             case VENDAVAL -> cue.style() == StyleId.HIGHWOOD;
             default -> false;
         } ? Size.HEAVY : Size.MEDIUM;
-        if (sinceLast < .30) size = Size.LIGHT;
-        else if (sinceLast < 1.2 && size == Size.HEAVY) size = Size.MEDIUM;
+        if (sinceLast >= 0 && sinceLast < .30) size = Size.LIGHT;
+        else if (sinceLast >= 0 && sinceLast < 1.2 && size == Size.HEAVY) size = Size.MEDIUM;
         if (size == Size.HEAVY && cue.style() == StyleId.SAQUE) return CUT;
         Series[] all = size == Size.HEAVY ? HEAVY : size == Size.MEDIUM ? MEDIUM : LIGHT;
         return all[(int) Math.floorMod(cue.sequence(), all.length)];
@@ -248,26 +248,29 @@ final class ImpactFrames {
     private static void draw(Cue cue, Series series, Plate plate, RenderTarget scene) throws IOException {
         if (shader == null) shader = new EffectInstance(MC.getResourceManager(), "fightingarts:impact_frame");
         shapes = shapes == null ? fit(null, scene, true) : shapes;
-        float aspect = (float) scene.width / scene.height;
-        var seen = CombatScreenPass.place(cue, aspect);
-        shader.setSampler("DiffuseSampler", still::getColorTextureId);
-        shader.setSampler("BodySampler", shapes::getColorTextureId);
-        shader.setSampler("HandSampler", still::getDepthTextureId);
-        shader.safeGetUniform("Center").set((float) seen.x(), (float) seen.y());
-        shader.safeGetUniform("Direction").set((float) seen.dx(), (float) seen.dy());
-        int tint = CombatHud.accent(cue.style());
-        shader.safeGetUniform("Tint").set((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
-        shader.safeGetUniform("Plate").set((float) plate.number);
-        shader.safeGetUniform("Seed").set((float) Math.floorMod(cue.sequence() * 7 + step * 3L, 997));
-        shader.safeGetUniform("Blade").set(switch (cue.style()) {
+        var seen = CombatScreenPass.place(cue, (float) scene.width / scene.height);
+        paint(plate, scene, still, shapes, hand, seen, CombatHud.accent(cue.style()), Math.floorMod(cue.sequence() * 7 + step * 3L, 997), switch (cue.style()) {
             case KUNGFU -> 0f;
             case ENXADA -> .5f;
             case MATERIA, HIGHWOOD -> .75f;
             default -> 1f;
-        });
-        shader.safeGetUniform("Hand").set(hand ? 1f : 0f);
+        }, series.calm);
+    }
+
+    private static void paint(Plate plate, RenderTarget onto, RenderTarget scene, RenderTarget bodies, boolean hands, CombatScreenPass.Place seen,
+                              int tint, long seed, float blade, boolean calm) {
+        shader.setSampler("DiffuseSampler", scene::getColorTextureId);
+        shader.setSampler("BodySampler", bodies::getColorTextureId);
+        shader.setSampler("HandSampler", scene::getDepthTextureId);
+        shader.safeGetUniform("Center").set((float) seen.x(), (float) seen.y());
+        shader.safeGetUniform("Direction").set((float) seen.dx(), (float) seen.dy());
+        shader.safeGetUniform("Tint").set((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
+        shader.safeGetUniform("Plate").set((float) plate.number);
+        shader.safeGetUniform("Seed").set((float) seed);
+        shader.safeGetUniform("Blade").set(blade);
+        shader.safeGetUniform("Hand").set(hands ? 1f : 0f);
         // The camera of the game stands far behind the player, and a drawing of tiny people says nothing.
-        double near = series.calm ? 0 : switch (plate) {
+        double near = calm ? 0 : switch (plate) {
             case BODIES -> .45;
             case RAYS -> .7;
             case CROWN -> .6;
@@ -275,14 +278,36 @@ final class ImpactFrames {
             case NEGATIVE -> .9;
             default -> 0;
         };
-        shader.safeGetUniform("Zoom").set((float) (1 + near * (hand ? .25 : 1)));
-        shader.safeGetUniform("Aspect").set(aspect);
-        shader.safeGetUniform("Gain").set(series.calm ? .45f : 1f);
+        shader.safeGetUniform("Zoom").set((float) (1 + near * (hands ? .25 : 1)));
+        shader.safeGetUniform("Aspect").set((float) onto.width / onto.height);
+        shader.safeGetUniform("Gain").set(calm ? .45f : 1f);
+        onto.bindWrite(true);
         shader.apply();
         try {
             CombatScreenPass.quad();
         } finally {
             shader.clear();
+        }
+    }
+
+    /** Drivers finish a shader when it draws for the first time. Better now than in the middle of the first blow. */
+    private static void rehearse() {
+        var scene = new TextureTarget(32, 18, true, Minecraft.ON_OSX);
+        var onto = new TextureTarget(32, 18, false, Minecraft.ON_OSX);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.disableBlend();
+        try {
+            for (Plate plate : new Plate[]{Plate.NEGATIVE, Plate.FLARE})
+                paint(plate, onto, scene, scene, true, new CombatScreenPass.Place(.5, .5, 1, 0), 0xffffff, 1, 1, false);
+        } finally {
+            scene.destroyBuffers();
+            onto.destroyBuffers();
+            MC.getMainRenderTarget().bindWrite(true);
+            RenderSystem.depthMask(true);
+            RenderSystem.enableDepthTest();
+            RenderSystem.enableCull();
         }
     }
 
@@ -337,9 +362,9 @@ final class ImpactFrames {
         if (shader != null) shader.close();
         shader = null;
         unavailable = false;
-        // Ready before the first blow, so that it does not stutter.
         try {
             shader = new EffectInstance(MC.getResourceManager(), "fightingarts:impact_frame");
+            rehearse();
         } catch (IOException | RuntimeException error) {
             unavailable = true;
             LogUtils.getLogger().warn("Impact frames unavailable", error);
