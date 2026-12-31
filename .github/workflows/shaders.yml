@@ -1,0 +1,44 @@
+name: Efeitos com shaders
+on:
+  push:
+    branches: [qa-shaders-floodborn]
+permissions:
+  contents: read
+jobs:
+  artes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [sdv, kappa, elite, photon, unbound, complementary]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash gradlew build qaClasses --console=plain
+      - env:
+          PACK: ${{ matrix.pack }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          bash tools/install-shader.sh run/qa "$PACK"
+          echo 'earlyWindowControl = false' > run/qa/config/fml.toml
+          scenes=santoryu_common_1_side,santoryu_awaken,enxada_awakened_2_wide,materia_awaken,materia_matter_6_f5,kungfu_entry,highwood_entry,esgrima_entry
+          timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
+          grep -F "Using shaderpack: $PACK.zip" shots.log
+          grep -F '[QA] DONE' shots.log
+          for scene in ${scenes//,/ }; do compgen -G "run/qa/screenshots/$scene*.png"; done
+          ! grep -Ei 'GL_INVALID|shader compilation failed|failed to load shaderpack|\[QA\] FAIL|stopped after an error' shots.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artes-${{ matrix.pack }}
+          retention-days: 5
+          path: |
+            build/libs/*.jar
+            shots.log
+            run/qa/screenshots/
+            run/qa/logs/latest.log

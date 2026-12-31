@@ -231,7 +231,11 @@ final class SkillEffects {
             highwoodProjection.set(RenderSystem.getProjectionMatrix());
         }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && MC.level != null) highwood(event);
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level == null) return;
+        ShaderFrame.draw(event, SkillEffects::drawWorld);
+    }
+
+    private static void drawWorld(RenderLevelStageEvent event) {
+        if (MC.level == null) return;
         if (world != MC.level) clear();
         double now = MC.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Camera camera = event.getCamera();

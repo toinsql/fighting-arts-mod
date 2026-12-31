@@ -394,7 +394,11 @@ public final class EnxadaEffects {
     }
 
     private static void world(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || level == null || level != MC.level) return;
+        ShaderFrame.draw(event, EnxadaEffects::drawWorld);
+    }
+
+    private static void drawWorld(RenderLevelStageEvent event) {
+        if (level == null || level != MC.level) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now = level.getGameTime() + partial;
         Camera camera = event.getCamera();

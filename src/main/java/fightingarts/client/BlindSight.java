@@ -165,7 +165,7 @@ final class BlindSight {
         boolean terrain=e.getStage()==RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
         boolean masks=e.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES;
         if(!terrain && !masks && e.getStage()!=RenderLevelStageEvent.Stage.AFTER_LEVEL)return;
-        if(MC.level==null)return;
+        if(MC.level==null || ShaderFrame.shadow())return;
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now=MC.level.getGameTime()+partial;
         double strength=progress(now,REVEAL_TICKS);
@@ -175,34 +175,25 @@ final class BlindSight {
         }
         if(program==null)return;
         RenderTarget main=MC.getMainRenderTarget();
-        allocate(main);
-
-        if(terrain){
-            // Water writes to the final depth buffer. Take the terrain depth before translucent chunks render.
-            scene.copyDepthFrom(main);
-            main.bindWrite(false);
-            return;
+        // Preserve the two independent Iris bindings across depth and silhouette capture.
+        int read = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int draw = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        try {
+            allocate(main);
+            if (terrain) {
+                scene.copyDepthFrom(main);
+                return;
+            }
+            if (masks) {
+                captureMasks(e, e.getCamera().getPosition(), partial);
+                return;
+            }
+        } finally {
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, read);
+            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, draw);
         }
 
         Vec3 camera=e.getCamera().getPosition();
-        if(masks){
-            visible.clear();
-            for(var entity:MC.level.entitiesForRendering()){
-                if(entity instanceof LivingEntity mob && mob!=MC.player && !mob.isSpectator() && mob.isAlive()
-                        && !EnxadaEffects.occludedByFog(mob,partial)
-                        && e.getFrustum().isVisible(mob.getBoundingBox().inflate(.5))
-                        && SantoryuSkills.sightReveals(MC.player,mob))visible.add(mob);
-            }
-            try {
-                bodies.clear(Minecraft.ON_OSX);bodies.bindWrite(false);
-                drawBodies(e.getPoseStack(),camera,partial);
-                letters.clear(Minecraft.ON_OSX);letters.bindWrite(false);
-                drawLabels(e,camera,partial);
-            }finally{
-                main.bindWrite(false);RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();
-            }
-            return;
-        }
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,main.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER,scene.frameBufferId);
         GL30.glBlitFramebuffer(0,0,main.width,main.height,0,0,main.width,main.height,
@@ -315,6 +306,25 @@ final class BlindSight {
     private static String stat(float value){
         return Math.abs(value-Math.round(value))<.01f?Integer.toString(Math.round(value)):String.format(Locale.forLanguageTag("pt-BR"),"%.1f",value);
     }
+    private static void captureMasks(RenderLevelStageEvent e, Vec3 camera, float partial) {
+            visible.clear();
+            for(var entity:MC.level.entitiesForRendering()){
+                if(entity instanceof LivingEntity mob && mob!=MC.player && !mob.isSpectator() && mob.isAlive()
+                        && !EnxadaEffects.occludedByFog(mob,partial)
+                        && e.getFrustum().isVisible(mob.getBoundingBox().inflate(.5))
+                        && SantoryuSkills.sightReveals(MC.player,mob))visible.add(mob);
+            }
+            try {
+                bodies.clear(Minecraft.ON_OSX);bodies.bindWrite(false);
+                drawBodies(e.getPoseStack(),camera,partial);
+                letters.clear(Minecraft.ON_OSX);letters.bindWrite(false);
+                drawLabels(e,camera,partial);
+            }finally{
+                RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();
+            }
+            return;
+        }
+
     private static void drawLabels(RenderLevelStageEvent e,Vec3 camera,float partial){
         var buffers=MC.renderBuffers().bufferSource();
         var pose=e.getPoseStack();

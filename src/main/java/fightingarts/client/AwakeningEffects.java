@@ -131,7 +131,11 @@ public final class AwakeningEffects {
     }
 
     private static void render(RenderLevelStageEvent event) {
-        if (event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level==null) return;
+        ShaderFrame.draw(event, AwakeningEffects::drawWorld);
+    }
+
+    private static void drawWorld(RenderLevelStageEvent event) {
+        if (MC.level==null) return;
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Map<UUID,StyleState> states = new HashMap<>();
         Map<UUID,net.minecraft.world.entity.LivingEntity> actors = new HashMap<>();

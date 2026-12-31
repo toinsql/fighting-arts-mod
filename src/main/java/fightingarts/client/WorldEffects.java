@@ -38,7 +38,7 @@ final class WorldEffects {
     }
 
     static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || ShaderFrame.shadow()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         StyleState state = AnimationRenderer.STATES.get(mc.player.getUUID());
@@ -89,6 +89,7 @@ final class WorldEffects {
 
     /** Receives the endpoints of the sword geometry after its final render transform. */
     static void recordSwordGeometry(net.minecraft.client.player.AbstractClientPlayer player,int sword,float partial,Vector3f baseWorld,Vector3f tipWorld){
+        if (ShaderFrame.shadow()) return;
         Minecraft mc=Minecraft.getInstance();if(mc.player==null||!player.getUUID().equals(mc.player.getUUID())||sword<0||sword>=swordHistory.length)return;
         StyleState state=AnimationRenderer.STATES.get(player.getUUID());
         if (mc.level == null || !trailWindow(state, sword, mc.level.getGameTime() + (double) partial)) return;
