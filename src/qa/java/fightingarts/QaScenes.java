@@ -258,6 +258,14 @@ final class QaScenes {
             enter(style, StyleMode.COMMON);
             enter(style, StyleMode.AWAKENED);
             for (int n = 1; n <= 7; n++) skill("impact_" + style.id(), n, n % 2 == 0 ? "f5" : "fp", 3, 3.2, 3, 60, 80);
+            if (style == StyleId.ESGRIMA) for (String v : new String[]{"fp", "f5"}) scene("impact_esgrima_silence", v, 3, () -> {
+                for (int i = 0; i < 3; i++) husk(new Vec3(i * 1.8 - 1.8, 0, 3 + i % 2));
+            }, () -> {
+                tap(slot(7));
+                Qa.later(5, Qa::releaseAll);
+                blowsAt(30, 42);
+                Qa.later(60, () -> tap(slot(7)));
+            }, 64, 160, 175);
         }
     }
 
