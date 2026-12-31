@@ -203,7 +203,7 @@ public final class SaqueSkills {
             }
             if (age == STOMP_AT[n] - 1) {
                 from = p.position();
-                to = below(p);
+                to = below(p, marked);
                 floats(p, false);
                 Vec3 down = to.subtract(from);
                 blink(p, to, down.lengthSqr() < .01 ? new Vec3(0, -1, 0) : down.normalize(), 5);
@@ -220,6 +220,7 @@ public final class SaqueSkills {
             if (closing) CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, at.add(0, .6, 0), new Vec3(0, -1, 0));
             for (var e : around(p, at, wide)) {
                 if (!hit(p, e, power * (awake ? STOMP_POWER[n] : STOMP_SINGLE), "3")) continue;
+                if (!marked.contains(e)) marked.add(e);
                 if (closing) shove(e, Bodies.feet(e).subtract(at).multiply(1, 0, 1).normalize().scale(.26).add(0, .52, 0));
                 else gather(e, at);
                 stun(p, e, closing ? 14 : 12, closing);
@@ -535,11 +536,31 @@ public final class SaqueSkills {
         return at;
     }
 
-    /** Onde a pisada cai: ate seis blocos para o lado da mira, no primeiro chao embaixo. */
-    private static Vec3 below(ServerPlayer p) {
+    /**
+     * Onde a pisada cai: em cima do primeiro inimigo para o lado da mira, ou ate seis blocos para la se nao ha ninguem.
+     *
+     * @param held quem a pisada anterior pegou. As seguintes voltam nele
+     */
+    private static Vec3 below(ServerPlayer p, List<LivingEntity> held) {
         Vec3 at = p.position(), look = p.getLookAngle(), side = look.multiply(1, 0, 1);
         double far = look.y > -.05 ? 6 : Math.min(6, side.length() / -look.y * 7);
-        if (side.lengthSqr() > 1e-4) at = reach(p, at, side.normalize(), far, true);
+        side = side.lengthSqr() > 1e-4 ? side.normalize() : flat(p);
+        LivingEntity prey = null;
+        double best = Double.MAX_VALUE;
+        for (var e : held.isEmpty() ? Bodies.near(p, p.getBoundingBox().inflate(8.5, 14, 8.5), e -> valid(p, e) && !BasicArea.spared(p, e)) : held) {
+            if (!e.isAlive()) continue;
+            Vec3 d = Bodies.feet(e).subtract(at).multiply(1, 0, 1);
+            double along = d.dot(side), off = d.subtract(side.scale(along)).length(), size = d.length();
+            if (held.isEmpty() ? along < -.8 || along > 7.5 || off > 1.6 : size > 10) continue;
+            if (size < best) {
+                best = size;
+                prey = e;
+            }
+        }
+        if (prey != null) {
+            Vec3 d = Bodies.feet(prey).subtract(at).multiply(1, 0, 1);
+            if (d.length() > .9) at = reach(p, at, d.normalize(), d.length() - .8, false);
+        } else at = reach(p, at, side, far, true);
         var hit = clip(p, at.add(0, .1, 0), at.add(0, -26, 0));
         Vec3 down = new Vec3(at.x, hit.getLocation().y, at.z);
         // Uma quina ainda pode segurar o corpo.
