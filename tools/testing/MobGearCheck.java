@@ -76,7 +76,7 @@ final class MobGearCheck {
                 int duration = MobTechnique.awakening(style);
                 if (age == 0) {
                     if (wakeIndex == 0) {
-                        check(count==6,"captures");
+                        check(count==StyleId.values().length,"captures");
                         p.connection.teleport(.5,81,-9,0,5);
                         target.setHealth(2);
                     }
@@ -158,7 +158,7 @@ final class MobGearCheck {
             }
             time = age++;
             if (time == 0) {
-                check(count==15,"captures");
+                check(count==StyleId.values().length*2+3,"captures");
                 target.setHealth(target.getMaxHealth());
                 var close = FighterFootwork.route(actor,target,2,4,1,false);
                 check(actor.position().add(close).distanceTo(target.position())<5,"approach");

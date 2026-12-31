@@ -24,7 +24,7 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Saque.ja
 ## Skill 7
 
 1. A tecla abre o círculo. O jogador sobe devagar e fica no ar em câmera lenta. Ele tem 6 segundos.
-2. Segurar o ataque e puxar o mouse risca a linha. A linha sempre vai de uma borda à outra do círculo. A tecla 7 de novo, a demora ou um atordoamento cancelam e devolvem a energia.
+2. O cursor do mouse fica solto na tela. Clicar e arrastar dentro do círculo risca a linha, que sempre vai de uma borda à outra. Com o cursor fora do círculo a câmera gira devagar para aquele lado. A tecla 7 de novo, Esc, a demora ou um atordoamento cancelam e devolvem a energia.
 3. Ao soltar, o corte corre 40 blocos no ângulo riscado: 12 vezes o dano da arma em quem estiver no plano.
 4. No clique da bainha as partes soltas escorregam, tombam e viram um monte de blocos no chão. Os blocos ficam cortados.
 

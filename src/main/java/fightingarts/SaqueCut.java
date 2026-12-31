@@ -89,7 +89,9 @@ public final class SaqueCut {
         for (var ship : SaqueShips.touching(level, new AABB(eye, left).minmax(new AABB(eye, right)).minmax(new AABB(eye, front)))) {
             Vec3 from = ship.in().apply(eye);
             var fan = new Fan(level, from, ship.in().apply(eye.add(a)).subtract(from), ship.in().apply(eye.add(b)).subtract(from), far, true);
+            SaqueShips.log += " fan " + fan.at.size() + " de " + from;
             fan.at.keySet().removeIf((long at) -> !SaqueShips.owns(level, ship, BlockPos.of(at)));
+            SaqueShips.log += " donos " + fan.at.size();
             if (!fan.at.isEmpty()) hulls.add(new Hull(ship, fan));
         }
     }
@@ -241,6 +243,7 @@ public final class SaqueCut {
             });
             for (var hull : hulls) {
                 if (tick == 0) keepWhole(hull);
+                if (tick == 0) SaqueShips.log += " sobrou " + hull.fan.at.size();
                 var due = new ArrayList<BlockPos>();
                 hull.fan.due(tick).forEach((long at) -> due.add(BlockPos.of(at)));
                 for (BlockPos pos : SaqueShips.warn(player, due)) if (SaqueShips.mendable(level.getBlockState(pos))) erase(pos, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);

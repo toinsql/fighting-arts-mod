@@ -266,8 +266,12 @@ final class SaqueCheck {
             blocks = count(p, 105, Blocks.BRICKS);
             press(p, CUT);
         });
-        then(18, "riscou", p -> { SaqueSkills.release(p, -.8f, -.2f, .8f, .2f); require(SaqueSkills.peek(p).action() == RELEASE, "nao cortou"); });
-        then(CUT_AT + 10, "o alvo levou", p -> { lost(p, CUT_POWER, "tecla 7"); require(count(p, 112, Blocks.BRICKS) == 0, "a torre ainda esta de pe la em cima: " + count(p, 112, Blocks.BRICKS)); });
+        then(18, "riscou", p -> {
+            // O corte e quase deitado na altura dos olhos, e o jogador flutua. O alvo sobe junto.
+            target.setNoGravity(true);
+            target.moveTo(target.getX(), p.getY(), target.getZ());
+            SaqueSkills.release(p, -.8f, -.2f, .8f, .2f); require(SaqueSkills.peek(p).action() == RELEASE, "nao cortou"); });
+        then(CUT_AT + 10, "o alvo levou", p -> { lost(p, CUT_POWER, "tecla 7"); target.setNoGravity(false); require(count(p, 112, Blocks.BRICKS) == 0, "a torre ainda esta de pe la em cima: " + count(p, 112, Blocks.BRICKS)); });
         then(CUT_CLICK + 90, "a torre caiu", p -> {
             int left = count(p, 105, Blocks.BRICKS), bed = count(p, 105, Blocks.BEDROCK);
             System.out.println("[QA] saque torre: " + blocks + " tijolos antes, " + left + " depois");
