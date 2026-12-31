@@ -56,7 +56,7 @@ O portador anda normal e não corre. Os golpes dele só escolhem alvos. Ao fim d
 - Dois portadores ativos não ficam lentos um para o outro e podem se escolher. Quem termina primeiro passa a sentir a área que sobrou. Áreas sobrepostas não somam.
 - Morte, saída do estilo, perda da espada, desconexão, troca de dimensão e fechamento do mundo encerram a área.
 - A área é um domo violeta com pautas e notas que giram na parede (material 13 de `fx.fsh`, 704 faces, sem textura própria). O anel no chão marca o limite e o ponteiro mostra o tempo que resta. No clique o domo quebra.
-- No clique, quem usou e quem estava dentro veem três quadros de impacto seguidos (`Kind.SILENCE`).
+- No clique, quem usou e quem estava dentro veem a série longa de fotogramas com o corte e a cena em cacos (`Kind.SILENCE`).
 - Sem pós-processamento a tela usa um véu azul simples. O fotograma de impacto segue a opção geral.
 
 ## Embainhar

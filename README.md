@@ -13,7 +13,7 @@ O mod fica em `build/libs/`. Para equipar o Santoryu, coloque três espadas no p
 
 ## Controles de combate
 
-Com um estilo ativo, **Alt esquerdo** faz um dash na direção de WASD ou da mira horizontal. O dash funciona no chão e uma vez por salto ou queda, com recarga compartilhada. A tecla pode ser remapeada nos controles do Minecraft. Golpes de assinatura como o Vendaval e o raio manual do Anjo congelam a cena durante o fotograma bicolor. O combate continua no servidor. Em **Mods → Fighting Arts → Config**, ajuste o perfil, a câmera, os fotogramas e o pós-processamento de combate.
+Com um estilo ativo, **Alt esquerdo** faz um dash na direção de WASD ou da mira horizontal. O dash funciona no chão e uma vez por salto ou queda, com recarga compartilhada. A tecla pode ser remapeada nos controles do Minecraft. Golpes de assinatura como o Vendaval e o raio manual do Anjo param a cena e passam uma série de desenhos em preto e branco. O combate continua no servidor. Em **Mods → Fighting Arts → Config**, ajuste o perfil, a câmera, os fotogramas e o pós-processamento de combate. A opção **Fotogramas de impacto sem piscar** troca as piscadas por um desenho parado.
 
 ## Desenvolver um novo estilo
 

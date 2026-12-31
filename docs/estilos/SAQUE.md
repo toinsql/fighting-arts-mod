@@ -57,3 +57,7 @@ Poses em `tools/art/saque_poses.py`, desenhos em `tools/art/saque_art.py`, efeit
 - `[shots:film]`: vídeos da viagem, do combo e da 7. `[shots:saque]`: fotos.
 
 Os testes baixam a katana e o que ela precisa da lista do FLOODBORN (`tools/testing/packmods.py`).
+
+## Fotogramas de impacto
+
+As skills 1, 2, 3, 5 e 6 mostram a série média. A 7 e o despertar chamam `CombatFeedback.signature` e mostram a série longa do estilo (`CUT` em `ImpactFrames.java`): cena parada, estrela vermelha, silhuetas, estouro deitado na linha riscada, coroa de raios e negativo. O corte só aparece no cenário depois do último desenho.
