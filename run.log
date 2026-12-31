@@ -1,0 +1,1713 @@
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Configure project :animation-preview
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/fighting-arts-mod/fighting-arts-mod/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.01s
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.02s
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.02s
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.02s
+[1m*** Started working on [4mstripClient[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripClient[23;0m in 0.00s
+[1m*** Started working on [4mmergeMappings[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmergeMappings[23;0m in 0.00s
+[1m*** Started working on [4mextractServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mextractServer[23;0m in 0.00s
+[1m*** Started working on [4mstripServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripServer[23;0m in 0.00s
+[1m*** Started working on [4mmerge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmerge[23;0m in 0.00s
+[1m*** Started working on [4mrename[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mrename[23;0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryPatch[23;0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mcopyUnpatchedClasses[23;0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mapplyDevTransforms[23;0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryWithNeoForge[23;0m in 0.00s
+Total runtime: 0.75s
+
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileQaJava UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/fighting-arts-mod/fighting-arts-mod/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/d58c0e6c86f5a4303bf7b25844021c5c8daf00be/17.json
+
+> Task :writeQaLegacyClasspath
+> Task :prepareQaRun
+> Task :processQaResources NO-SOURCE
+> Task :qaClasses UP-TO-DATE
+
+> Task :runQa
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[19:06:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --username, Toin, --width, 1280, --height, 720]
+[19:06:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[19:06:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/fml.toml is not correct. Correcting
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [maxThreads] was corrected from null to -1
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [versionCheck] was corrected from null to true
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableOptimizedDFU] was corrected from null to true
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowProvider] was corrected from null to fmlearlywindow
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowWidth] was corrected from null to 854
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowHeight] was corrected from null to 480
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowFBScale] was corrected from null to 1
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowMaximized] was corrected from null to false
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[19:06:20] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because splash screen is disabled
+[19:06:20] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[19:06:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/fml.toml is not correct. Correcting
+[19:06:20] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 15 dependencies adding them to mods collection
+[19:06:20] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Architectury 13.0.12 (architectury)
+		Fighting Arts 0.0NONE (fightingarts)
+		Fzzy Config 0.7.7+fix1+1.21+neoforge (fzzy_config)
+		Kotlin For Forge 5.13.0 (kotlinforforge)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Simply Swords 1.70.2-1.21.1 (simplyswords)
+		Simply Tooltips 0.1.5 (simplytooltips)
+[19:06:21] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[19:06:21] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --username, Toin, --width, 1280, --height, 720]
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchymoves/client/PlayerAnimationEngine (java.lang.ClassNotFoundException: punchymoves.client.PlayerAnimationEngine)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchymoves/client/animation/CreativeFlightState (java.lang.ClassNotFoundException: punchymoves.client.animation.CreativeFlightState)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchymoves/client/face/FaceLayer (java.lang.ClassNotFoundException: punchymoves.client.face.FaceLayer)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchymoves/client/face/FaceLayer$Out (java.lang.ClassNotFoundException: punchymoves.client.face.FaceLayer$Out)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchymoves/client/camera/ShoulderCameraController (java.lang.ClassNotFoundException: punchymoves.client.camera.ShoulderCameraController)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: punchy/client/render/PunchyArmRenderer (java.lang.ClassNotFoundException: punchy.client.render.PunchyArmRenderer)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: net/bettercombat/network/ServerNetwork (java.lang.ClassNotFoundException: net.bettercombat.network.ServerNetwork)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: noobanidus/mods/lootr/common/api/data/DefaultLootFiller (java.lang.ClassNotFoundException: noobanidus.mods.lootr.common.api.data.DefaultLootFiller)
+[19:06:21] [main/WARN] [mixin/]: Error loading class: net/spell_engine/client/input/SpellHotbar (java.lang.ClassNotFoundException: net.spell_engine.client.input.SpellHotbar)
+[19:06:22] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 192 milliseconds
+[19:06:22] [pool-6-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[19:06:26] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:06:26] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:06:26] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:06:26] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:06:26] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:06:26] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar%23182!/assets/.mcassetsroot' uses unexpected schema
+[19:06:26] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar%23182!/data/.mcassetsroot' uses unexpected schema
+[19:06:26] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[19:06:26] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Toin
+[19:06:27] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[19:06:28] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[19:06:28] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config fzzy_config:keybinds in 40ms
+[19:06:28] [modloading-worker-0/INFO] [th.ko.ne.te.KotlinForForge/]: Kotlin For Forge Enabled!
+[19:06:28] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplytooltips:config in 2ms
+[19:06:28] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:general in 3ms
+[19:06:29] [modloading-worker-0/INFO] [simplytooltips/]: SimplyTooltips config loaded: simplytooltips:config
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:gui in 1ms
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:gem_powers in 0ms
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:status_effects in 1ms
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:weapon_attributes in 4ms
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:unique_effects in 1ms
+[19:06:29] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:compatibility in 1ms
+/home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config
+[19:06:30] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[19:06:30] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/classes/java/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/resources/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/classes/java/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/resources/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[19:06:30] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/fightingarts, mod/kotlinforforge, mod/fzzy_config, mod/architectury, mod/simplyswords, mod/simplytooltips, mod/neoforge
+[19:06:30] [Worker-Main-1/INFO] [fzzy_config/]: Loaded config simplyswords:loot in 0ms
+[19:06:30] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[19:06:31] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[QA] fixture MobDuelCheck installed
+[19:06:32] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[19:06:32] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[19:06:32] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[19:06:32] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+Simply Swords: Adding axolotl shoulder feature to client
+Simply Swords: Adding axolotl shoulder feature to client
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[19:06:32] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[19:06:32] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[19:06:33] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 41 theme(s) (0 user)
+[19:06:33] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 119 item theme(s), 119 item badge override(s), 0 item border override(s), 0 item eligibility rule(s), 0 namespace eligibility rule(s), 0 tooltip component rule(s), 5 component entries, 27 tag entries
+[19:06:33] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 5 border definition(s)
+[19:06:33] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[19:06:35] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/fightingarts, mod/kotlinforforge, mod/fzzy_config, mod/architectury, mod/simplyswords, mod/simplytooltips, mod/neoforge
+[19:06:35] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[19:06:35] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[QA] 30 frames per second, slowest 298 ms
+[19:06:36] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[19:06:36] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[19:06:36] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[19:06:36] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+Simply Swords: Adding axolotl shoulder feature to client
+Simply Swords: Adding axolotl shoulder feature to client
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[19:06:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[19:06:36] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[19:06:36] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 41 theme(s) (0 user)
+[19:06:36] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 119 item theme(s), 119 item badge override(s), 0 item border override(s), 0 item eligibility rule(s), 0 namespace eligibility rule(s), 0 tooltip component rule(s), 5 component entries, 27 tag entries
+[19:06:36] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 5 border definition(s)
+[19:06:36] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[19:06:39] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe simplyswords:mythicmetals_compat/adamantite/adamantite_twinblade
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: simplyswords:mythicmetals_compat/adamantite/adamantite_twinblade; Map entry 'X' : Failed to parse either. First: Not a json array: {"item":"mythicmetals:adamantite_ingot"}; Second: No key tag in MapLike[{"item":"mythicmetals:adamantite_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: mythicmetals:adamantite_ingot
+	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%23107!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:132) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.loadWorldDataBlocking(WorldOpenFlows.java:201) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.createFreshLevel(WorldOpenFlows.java:90) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.open(Qa.java:563) ~[%23189!/:?] {re:classloading}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.tick(Qa.java:482) ~[%23189!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23138!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23138!/:?] {}
+	at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077) ~[neoforge-21.1.268.jar%23183!/:?] {re:mixin,re:classloading,pl:mixin:APP:fightingarts.mixins.json:FirstPersonHandMixin from mod fightingarts,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1915) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1161) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[19:06:39] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe simplyswords:eldritch_end/dreadtide
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: simplyswords:dreadtide; Map entry '#' : Failed to parse either. First: Not a json array: {"item":"eldritch_end:aberration_heart"}; Second: No key tag in MapLike[{"item":"eldritch_end:aberration_heart"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: eldritch_end:aberration_heart
+	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%23107!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:132) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.loadWorldDataBlocking(WorldOpenFlows.java:201) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.createFreshLevel(WorldOpenFlows.java:90) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.open(Qa.java:563) ~[%23189!/:?] {re:classloading}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.tick(Qa.java:482) ~[%23189!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23138!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23138!/:?] {}
+	at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077) ~[neoforge-21.1.268.jar%23183!/:?] {re:mixin,re:classloading,pl:mixin:APP:fightingarts.mixins.json:FirstPersonHandMixin from mod fightingarts,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1915) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1161) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[19:06:39] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 1392 recipes
+[19:06:39] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1456 advancements
+[QA] 25 frames per second, slowest 1170 ms
+[19:06:40] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[19:06:40] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[19:06:40] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[19:06:40] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de nascimento: 2%
+[19:06:41] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[19:06:41] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 6, from 10
+[19:06:41] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 6, from 0
+[19:06:41] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 423 ms
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config general to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/general.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config status_effects to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/status_effects.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config loot to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/loot.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config config to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplytooltips/config.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config unique_effects to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/unique_effects.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config weapon_attributes to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/weapon_attributes.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config gem_powers to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/gem_powers.toml
+[19:06:42] [Render thread/INFO] [fzzy_config/]: Saved config compatibility to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/compatibility.toml
+[19:06:42] [Server thread/INFO] [minecraft/PlayerList]: Toin[local:E:7f0bca3c] logged in with entity id 1 at (-0.5, -60.0, -9.5)
+[19:06:42] [Server thread/INFO] [minecraft/MinecraftServer]: Toin entrou no jogo
+[19:06:42] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[QA] 4 frames per second, slowest 640 ms
+[QA] 75 frames per second, slowest 405 ms
+[QA] 118 frames per second, slowest 18 ms
+[QA] 130 frames per second, slowest 17 ms
+[QA] 132 frames per second, slowest 12 ms
+[QA] 125 frames per second, slowest 26 ms
+FA-DUEL START
+FA-FRAME 0 KUNGFU idle 120.0 false 200 false false false
+FA-DUEL 0 KUNGFU idle 200 HP 120.0 120.0
+FA-FRAME 0 SAQUE idle 120.0 false 200 false false false
+FA-DUEL 0 SAQUE idle 200 HP 120.0 120.0
+FA-FRAME 1 KUNGFU idle 120.0 false 200 false false false
+FA-FRAME 1 SAQUE idle 120.0 false 200 false false false
+FA-FRAME 2 KUNGFU idle 120.0 false 200 false false false
+FA-FRAME 2 SAQUE idle 120.0 false 200 false false false
+FA-FRAME 3 KUNGFU idle 120.0 false 200 false false false
+FA-FRAME 3 SAQUE idle 120.0 false 200 false false false
+FA-FRAME 4 KUNGFU idle 120.0 false 200 false false false
+FA-FRAME 4 SAQUE idle 120.0 false 200 false false false
+FA-FRAME 5 KUNGFU idle 120.0 false 200 false false false
+FA-FRAME 5 SAQUE idle 120.0 false 200 false false false
+FA-FRAME 6 KUNGFU dash 120.0 false 185 false false true
+FA-DUEL 6 KUNGFU dash 185 HP 120.0 120.0
+FA-FRAME 6 SAQUE iai 120.0 false 175 false true true
+FA-DUEL 6 SAQUE iai 175 HP 120.0 120.0
+FA-FRAME 7 KUNGFU dash 120.0 false 185 false false true
+FA-FRAME 7 SAQUE iai 120.0 false 175 false true true
+FA-FRAME 8 KUNGFU dash 120.0 false 185 false false true
+FA-FRAME 8 SAQUE iai 120.0 false 175 false true true
+FA-FRAME 9 KUNGFU dash 120.0 false 185 false false true
+FA-FRAME 9 SAQUE iai 120.0 false 175 false true true
+FA-FRAME 10 KUNGFU dash 120.0 false 185 false false true
+FA-FRAME 10 SAQUE iai 120.0 false 175 false true true
+FA-FRAME 11 KUNGFU acrobacia 120.0 false 170 false true true
+FA-DUEL 11 KUNGFU acrobacia 170 HP 120.0 120.0
+FA-FRAME 11 SAQUE iai 120.0 false 175 false true true
+FA-FRAME 12 KUNGFU acrobacia 112.128 false 170 false true true
+FA-FRAME 12 SAQUE iai 120.0 false 191 false false true
+FA-FRAME 13 KUNGFU acrobacia 112.128 false 170 false true true
+FA-FRAME 13 SAQUE iai 120.0 false 191 false false true
+FA-FRAME 14 KUNGFU acrobacia 112.128 false 186 false false true
+FA-FRAME 14 SAQUE iai 116.0 false 191 false false true
+FA-FRAME 15 KUNGFU acrobacia 112.128 false 186 false false true
+FA-FRAME 15 SAQUE iai 116.0 false 191 false false true
+[QA] 70 frames per second, slowest 407 ms
+FA-FRAME 16 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 16 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 17 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 17 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 18 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 18 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 19 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 19 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 20 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 20 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 21 KUNGFU acrobacia 112.128 false 187 false false true
+FA-FRAME 21 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 22 KUNGFU move 112.128 false 187 false false false
+FA-DUEL 22 KUNGFU move 187 HP 112.128 116.0
+FA-FRAME 22 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 23 KUNGFU move 112.128 false 187 false false false
+FA-FRAME 23 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 24 KUNGFU move 112.128 false 187 false false false
+FA-FRAME 24 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 25 KUNGFU move 112.128 false 187 false false false
+FA-FRAME 25 SAQUE iai 116.0 false 192 false false true
+FA-FRAME 26 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 26 SAQUE iai 116.0 false 193 false false true
+FA-FRAME 27 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 27 SAQUE pisada 116.0 false 153 false true true
+FA-DUEL 27 SAQUE pisada 153 HP 112.128 116.0
+FA-FRAME 28 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 28 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 29 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 29 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 30 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 30 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 31 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 31 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 32 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 32 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 33 KUNGFU move 112.128 false 188 false false false
+FA-FRAME 33 SAQUE pisada 116.0 false 153 false true true
+[QA] 41 frames per second, slowest 79 ms
+FA-FRAME 34 KUNGFU guard 112.128 false 188 false false true
+FA-DUEL 34 KUNGFU guard 188 HP 112.128 116.0
+FA-FRAME 34 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 35 KUNGFU guard 112.128 false 188 false false true
+FA-FRAME 35 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 36 KUNGFU guard 112.128 false 188 false false true
+FA-FRAME 36 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 37 KUNGFU guard 112.128 false 188 false false true
+FA-FRAME 37 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 38 KUNGFU guard 112.128 false 188 false false true
+FA-FRAME 38 SAQUE pisada 116.0 false 153 false true true
+FA-FRAME 39 KUNGFU block 112.128 false 153 false false true
+FA-DUEL 39 KUNGFU block 153 HP 112.128 116.0
+FA-FRAME 39 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 40 KUNGFU block 112.128 false 153 false false true
+FA-FRAME 40 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 41 KUNGFU block 112.128 false 153 false false true
+FA-FRAME 41 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 42 KUNGFU block 112.128 false 153 false false true
+FA-FRAME 42 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 43 KUNGFU block 112.128 false 153 false false true
+FA-FRAME 43 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 44 KUNGFU block 112.128 false 153 false false true
+FA-FRAME 44 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 45 KUNGFU fists 112.128 false 153 true false true
+FA-DUEL 45 KUNGFU fists 153 HP 112.128 116.0
+FA-FRAME 45 SAQUE pisada 116.0 false 153 false false true
+FA-FRAME 46 KUNGFU fists 112.128 false 154 true false true
+FA-FRAME 46 SAQUE pisada 116.0 false 154 false false true
+FA-FRAME 47 KUNGFU fists 112.128 false 154 true false true
+FA-FRAME 47 SAQUE pisada 116.0 false 154 false false true
+FA-FRAME 48 KUNGFU fists 112.128 false 154 true false true
+FA-FRAME 48 SAQUE pisada 116.0 false 154 false false true
+FA-FRAME 49 KUNGFU palma 112.128 false 99 true true true
+FA-DUEL 49 KUNGFU palma 99 HP 112.128 116.0
+FA-FRAME 49 SAQUE pisada 116.0 false 154 false false true
+FA-FRAME 50 KUNGFU palma 112.128 false 99 true true true
+FA-FRAME 50 SAQUE pisada 116.0 false 154 false false true
+FA-FRAME 51 KUNGFU palma 112.128 false 99 true true true
+FA-FRAME 51 SAQUE recuo 116.0 false 124 false true true
+FA-DUEL 51 SAQUE recuo 124 HP 112.128 116.0
+[QA] 37 frames per second, slowest 51 ms
+FA-FRAME 52 KUNGFU palma 112.128 false 115 true false true
+FA-FRAME 52 SAQUE recuo 106.0 false 124 false true true
+FA-FRAME 53 KUNGFU palma 112.128 false 115 true false true
+FA-FRAME 53 SAQUE recuo 106.0 false 124 false true true
+FA-FRAME 54 KUNGFU palma 112.128 false 115 true false true
+FA-FRAME 54 SAQUE recuo 106.0 false 124 false true true
+FA-FRAME 55 KUNGFU palma 112.128 false 115 true false true
+FA-FRAME 55 SAQUE recuo 106.0 false 124 false false true
+FA-FRAME 56 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 56 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 57 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 57 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 58 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 58 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 59 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 59 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 60 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 60 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 61 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 61 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 62 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 62 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 63 KUNGFU palma 112.128 false 116 true false true
+FA-FRAME 63 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 64 KUNGFU dash 112.128 false 101 true false true
+FA-FRAME 64 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 65 KUNGFU dash 112.128 false 101 true false true
+FA-FRAME 65 SAQUE recuo 106.0 false 125 false false true
+FA-FRAME 66 KUNGFU dash 112.128 false 102 true false true
+FA-FRAME 66 SAQUE recuo 106.0 false 126 false false true
+FA-FRAME 67 KUNGFU dash 112.128 false 102 true false true
+FA-FRAME 67 SAQUE recuo 106.0 false 126 false false true
+FA-FRAME 68 KUNGFU dash 112.128 false 102 true false true
+FA-FRAME 68 SAQUE recuo 106.0 false 126 false false true
+FA-FRAME 69 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 69 SAQUE recuo 106.0 false 126 false false true
+[QA] 40 frames per second, slowest 48 ms
+FA-FRAME 70 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 70 SAQUE recuo 106.0 false 126 false false true
+FA-FRAME 71 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 71 SAQUE recuo 106.0 false 126 false false true
+FA-FRAME 72 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 72 SAQUE recuo 106.0 false 126 false false false
+FA-FRAME 73 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 73 SAQUE recuo 106.0 false 126 false false false
+FA-FRAME 74 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 74 SAQUE recuo 106.0 false 126 false false false
+FA-FRAME 75 KUNGFU move 112.128 false 102 true false false
+FA-FRAME 75 SAQUE recuo 106.0 false 126 false false false
+FA-FRAME 76 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 76 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 77 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 77 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 78 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 78 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 79 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 79 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 80 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 80 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 81 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 81 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 82 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 82 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 83 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 83 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 84 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 84 SAQUE recuo 106.0 false 127 false false false
+FA-FRAME 85 KUNGFU move 112.128 false 103 true false false
+FA-FRAME 85 SAQUE viagem 106.0 false 107 false true true
+FA-DUEL 85 SAQUE viagem 107 HP 112.128 106.0
+FA-FRAME 86 KUNGFU move 112.128 false 104 true false false
+FA-FRAME 86 SAQUE viagem 106.0 false 107 false true true
+FA-FRAME 87 KUNGFU move 112.128 false 104 true false false
+FA-FRAME 87 SAQUE viagem 106.0 false 107 false true true
+[QA] 89 frames per second, slowest 34 ms
+FA-FRAME 88 KUNGFU move 112.128 false 104 true false false
+FA-FRAME 88 SAQUE viagem 106.0 false 107 false true true
+FA-FRAME 89 KUNGFU guard 112.128 false 104 true false true
+FA-FRAME 89 SAQUE viagem 106.0 false 107 false true true
+FA-FRAME 90 KUNGFU block 112.128 false 69 true false true
+FA-FRAME 90 SAQUE viagem 106.0 false 107 false false true
+FA-FRAME 91 KUNGFU block 112.128 false 69 true false true
+FA-FRAME 91 SAQUE viagem 106.0 false 107 false false true
+FA-FRAME 92 KUNGFU block 112.128 false 69 true false true
+FA-FRAME 92 SAQUE viagem 106.0 false 107 false false true
+FA-FRAME 93 KUNGFU block 112.128 false 69 true false true
+FA-FRAME 93 SAQUE viagem 106.0 false 107 false false true
+FA-FRAME 94 KUNGFU block 109.187996 false 69 true false true
+FA-FRAME 94 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 95 KUNGFU block 109.187996 false 69 true false true
+FA-FRAME 95 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 96 KUNGFU block 109.187996 false 69 true false true
+FA-FRAME 96 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 97 KUNGFU block 109.187996 false 69 true false true
+FA-FRAME 97 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 98 KUNGFU move 106.24799 false 69 true false false
+FA-FRAME 98 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 99 KUNGFU move 106.24799 false 69 true false false
+FA-FRAME 99 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 100 KUNGFU move 106.24799 false 69 true false false
+FA-FRAME 100 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 101 KUNGFU move 106.24799 false 69 true false false
+FA-FRAME 101 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 102 KUNGFU barragem 103.30799 false 68 true true true
+FA-DUEL 102 KUNGFU barragem 68 HP 103.30799 106.0
+FA-FRAME 102 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 103 KUNGFU barragem 103.30799 false 67 true true true
+FA-FRAME 103 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 104 KUNGFU barragem 103.30799 false 66 true true true
+FA-FRAME 104 SAQUE viagem 106.0 false 123 false false true
+FA-FRAME 105 KUNGFU barragem 103.30799 false 82 true false true
+FA-FRAME 105 SAQUE viagem 101.0 false 123 false false true
+[QA] 47 frames per second, slowest 40 ms
+FA-FRAME 106 KUNGFU barragem 100.36799 false 81 true false true
+FA-FRAME 106 SAQUE viagem 101.0 false 123 false false true
+FA-FRAME 107 KUNGFU barragem 100.36799 false 80 true false true
+FA-FRAME 107 SAQUE viagem 101.0 false 123 false false true
+FA-FRAME 108 KUNGFU barragem 100.36799 false 79 true false true
+FA-FRAME 108 SAQUE awaken 101.0 false 123 false false true
+FA-DUEL 108 SAQUE awaken 123 HP 100.36799 101.0
+FA-FRAME 109 KUNGFU barragem 100.36799 false 95 true false true
+FA-FRAME 109 SAQUE awaken 96.0 false 123 false false true
+FA-FRAME 110 KUNGFU barragem 100.36799 false 94 true false true
+FA-FRAME 110 SAQUE awaken 96.0 false 123 false false true
+FA-FRAME 111 KUNGFU barragem 100.36799 false 93 true false true
+FA-FRAME 111 SAQUE awaken 96.0 false 123 false false true
+FA-FRAME 112 KUNGFU barragem 100.36799 false 92 true false true
+FA-FRAME 112 SAQUE awaken 96.0 false 123 false false true
+FA-FRAME 113 KUNGFU barragem 100.36799 false 108 true false true
+FA-FRAME 113 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 114 KUNGFU barragem 100.36799 false 107 true false true
+FA-FRAME 114 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 115 KUNGFU barragem 100.36799 false 106 true false true
+FA-FRAME 115 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 116 KUNGFU barragem 100.36799 false 105 true false true
+FA-FRAME 116 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 117 KUNGFU barragem 100.36799 false 105 true false true
+FA-FRAME 117 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 118 KUNGFU barragem 100.36799 false 104 true false true
+FA-FRAME 118 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 119 KUNGFU barragem 100.36799 false 103 true false true
+FA-FRAME 119 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 120 KUNGFU barragem 100.36799 false 102 true false true
+FA-FRAME 120 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 121 KUNGFU barragem 100.36799 false 102 true false true
+FA-FRAME 121 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 122 KUNGFU barragem 100.36799 false 101 true false true
+FA-FRAME 122 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 123 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 123 SAQUE awaken 91.0 false 123 false false true
+[QA] 49 frames per second, slowest 36 ms
+FA-FRAME 124 KUNGFU barragem 100.36799 false 99 true false true
+FA-FRAME 124 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 125 KUNGFU barragem 100.36799 false 99 true false true
+FA-FRAME 125 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 126 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 126 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 127 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 127 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 128 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 128 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 129 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 129 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 130 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 130 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 131 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 131 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 132 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 132 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 133 KUNGFU barragem 100.36799 false 100 true false true
+FA-FRAME 133 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 134 KUNGFU acrobacia 100.36799 false 85 true true true
+FA-FRAME 134 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 135 KUNGFU acrobacia 100.36799 false 85 true true true
+FA-FRAME 135 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 136 KUNGFU acrobacia 100.36799 false 85 true true true
+FA-FRAME 136 SAQUE awaken 91.0 false 123 false false true
+FA-FRAME 137 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 137 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 138 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 138 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 139 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 139 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 140 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 140 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 141 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 141 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 142 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 142 SAQUE awaken 87.0 false 123 false false true
+[QA] 51 frames per second, slowest 35 ms
+FA-FRAME 143 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 143 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 144 KUNGFU acrobacia 100.36799 false 101 true false true
+FA-FRAME 144 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 145 KUNGFU awaken 100.36799 false 101 true false true
+FA-DUEL 145 KUNGFU awaken 101 HP 100.36799 87.0
+FA-FRAME 145 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 146 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 146 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 147 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 147 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 148 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 148 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 149 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 149 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 150 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 150 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 151 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 151 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 152 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 152 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 153 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 153 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 154 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 154 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 155 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 155 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 156 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 156 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 157 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 157 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 158 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 158 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 159 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 159 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 160 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 160 SAQUE awaken 87.0 false 123 false false true
+[QA] 47 frames per second, slowest 35 ms
+FA-FRAME 161 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 161 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 162 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 162 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 163 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 163 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 164 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 164 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 165 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 165 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 166 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 166 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 167 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 167 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 168 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 168 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 169 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 169 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 170 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 170 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 171 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 171 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 172 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 172 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 173 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 173 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 174 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 174 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 175 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 175 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 176 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 176 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 177 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 177 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 178 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 178 SAQUE awaken 87.0 false 123 false false true
+[QA] 31 frames per second, slowest 68 ms
+FA-FRAME 179 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 179 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 180 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 180 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 181 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 181 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 182 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 182 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 183 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 183 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 184 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 184 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 185 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 185 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 186 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 186 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 187 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 187 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 188 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 188 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 189 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 189 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 190 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 190 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 191 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 191 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 192 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 192 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 193 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 193 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 194 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 194 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 195 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 195 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 196 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 196 SAQUE awaken 87.0 false 123 false false true
+[QA] 28 frames per second, slowest 63 ms
+FA-FRAME 197 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 197 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 198 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 198 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 199 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 199 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 200 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 200 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 201 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 201 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 202 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 202 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 203 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 203 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 204 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 204 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 205 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 205 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 206 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 206 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 207 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 207 SAQUE awaken 87.0 false 123 false false true
+FA-FRAME 208 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 208 SAQUE idle 87.0 true 200 false false true
+FA-FRAME 209 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 209 SAQUE ziguezague 87.0 true 115 false true true
+FA-DUEL 209 SAQUE ziguezague 115 HP 100.36799 87.0
+FA-FRAME 210 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 210 SAQUE ziguezague 87.0 true 115 false true true
+FA-FRAME 211 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 211 SAQUE ziguezague 87.0 true 115 false true true
+FA-FRAME 212 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 212 SAQUE ziguezague 87.0 true 115 false true true
+FA-FRAME 213 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 213 SAQUE ziguezague 87.0 true 115 false true true
+FA-FRAME 214 KUNGFU awaken 100.36799 false 101 true false true
+FA-FRAME 214 SAQUE ziguezague 87.0 true 115 false true true
+[QA] 37 frames per second, slowest 42 ms
+FA-FRAME 215 KUNGFU awaken 96.82559 false 101 true false true
+FA-FRAME 215 SAQUE ziguezague 87.0 true 131 false false true
+FA-FRAME 216 KUNGFU awaken 96.82559 false 101 true false true
+FA-FRAME 216 SAQUE ziguezague 87.0 true 131 false false true
+FA-FRAME 217 KUNGFU awaken 96.82559 false 101 true false true
+FA-FRAME 217 SAQUE ziguezague 87.0 true 131 false false true
+FA-FRAME 218 KUNGFU awaken 96.82559 false 101 true false true
+FA-FRAME 218 SAQUE ziguezague 87.0 true 131 false false true
+FA-FRAME 219 KUNGFU awaken 93.283195 false 101 true false true
+FA-FRAME 219 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 220 KUNGFU awaken 93.283195 false 101 true false true
+FA-FRAME 220 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 221 KUNGFU awaken 93.283195 false 101 true false true
+FA-FRAME 221 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 222 KUNGFU awaken 93.283195 false 101 true false true
+FA-FRAME 222 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 223 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 223 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 224 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 224 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 225 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 225 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 226 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 226 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 227 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 227 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 228 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 228 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 229 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 229 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 230 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 230 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 231 KUNGFU awaken 89.7408 false 101 true false true
+FA-FRAME 231 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 232 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 232 SAQUE ziguezague 87.0 true 147 false false true
+[QA] 43 frames per second, slowest 44 ms
+FA-FRAME 233 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 233 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 234 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 234 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 235 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 235 SAQUE ziguezague 87.0 true 147 false false true
+FA-FRAME 236 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 236 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 237 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 237 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 238 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 238 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 239 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 239 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 240 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 240 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 241 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 241 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 242 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 242 SAQUE ziguezague 87.0 true 148 false false true
+FA-FRAME 243 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 243 SAQUE boca 87.0 true 79 false true true
+FA-DUEL 243 SAQUE boca 79 HP 80.530556 87.0
+FA-FRAME 244 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 244 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 245 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 245 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 246 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 246 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 247 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 247 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 248 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 248 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 249 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 249 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 250 KUNGFU awaken 80.530556 false 101 true false true
+FA-FRAME 250 SAQUE boca 87.0 true 79 false true true
+[QA] 46 frames per second, slowest 35 ms
+FA-FRAME 251 KUNGFU idle 80.530556 true 200 true false true
+FA-FRAME 251 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 252 KUNGFU poca 80.530556 true 125 true true true
+FA-DUEL 252 KUNGFU poca 125 HP 80.530556 87.0
+FA-FRAME 252 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 253 KUNGFU poca 80.530556 true 125 true true true
+FA-FRAME 253 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 254 KUNGFU poca 80.530556 true 125 true true true
+FA-FRAME 254 SAQUE boca 87.0 true 79 false true true
+FA-FRAME 255 KUNGFU poca 74.62656 true 125 true true true
+FA-FRAME 255 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 256 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 256 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 257 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 257 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 258 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 258 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 259 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 259 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 260 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 260 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 261 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 261 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 262 KUNGFU idle 74.62656 true 126 true false true
+FA-FRAME 262 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 263 KUNGFU idle 74.62656 true 127 true false true
+FA-FRAME 263 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 264 KUNGFU idle 74.62656 true 127 true false true
+FA-FRAME 264 SAQUE boca 87.0 true 95 false false true
+FA-FRAME 265 KUNGFU idle 59.276157 true 127 true false true
+FA-FRAME 265 SAQUE boca 87.0 true 111 false false true
+FA-FRAME 266 KUNGFU idle 59.276157 true 127 true false true
+FA-FRAME 266 SAQUE boca 87.0 true 111 false false true
+FA-FRAME 267 KUNGFU idle 59.276157 true 127 true false true
+FA-FRAME 267 SAQUE boca 87.0 true 111 false false true
+FA-FRAME 268 KUNGFU idle 59.276157 true 127 true false true
+FA-FRAME 268 SAQUE boca 87.0 true 111 false false true
+[QA] 48 frames per second, slowest 34 ms
+FA-FRAME 269 KUNGFU idle 59.276157 true 127 true false true
+FA-FRAME 269 SAQUE boca 87.0 true 111 false false true
+FA-FRAME 270 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 270 SAQUE boca 87.0 true 112 false false true
+FA-FRAME 271 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 271 SAQUE boca 87.0 true 112 false false true
+FA-FRAME 272 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 272 SAQUE boca 87.0 true 112 false false true
+FA-FRAME 273 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 273 SAQUE boca 87.0 true 112 false false true
+FA-FRAME 274 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 274 SAQUE boca 87.0 true 112 false false true
+FA-FRAME 275 KUNGFU idle 59.276157 true 128 true false true
+FA-FRAME 275 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 276 KUNGFU idle 59.276157 true 129 true false true
+FA-FRAME 276 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 277 KUNGFU idle 59.276157 true 129 true false true
+FA-FRAME 277 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 278 KUNGFU idle 59.276157 true 129 true false true
+FA-FRAME 278 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 279 KUNGFU idle 59.276157 true 129 true false true
+FA-FRAME 279 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 280 KUNGFU idle 59.276157 true 129 true false true
+FA-FRAME 280 SAQUE iai 87.0 true 87 false true true
+FA-FRAME 281 KUNGFU idle 49.829758 true 129 true false true
+FA-FRAME 281 SAQUE iai 87.0 true 103 false false true
+FA-FRAME 282 KUNGFU idle 49.829758 true 129 true false true
+FA-FRAME 282 SAQUE iai 87.0 true 103 false false true
+FA-FRAME 283 KUNGFU idle 49.829758 true 130 true false false
+FA-FRAME 283 SAQUE iai 87.0 true 104 false false true
+FA-FRAME 284 KUNGFU chuva_punhos 49.829758 true 125 true true true
+FA-DUEL 284 KUNGFU chuva_punhos 125 HP 49.829758 87.0
+FA-FRAME 284 SAQUE iai 87.0 true 104 false false true
+FA-FRAME 285 KUNGFU chuva_punhos 49.829758 true 125 true true true
+FA-FRAME 285 SAQUE iai 87.0 true 104 false false true
+FA-FRAME 286 KUNGFU chuva_punhos 49.829758 true 141 true false true
+FA-FRAME 286 SAQUE iai 82.2 true 104 false false true
+[QA] 46 frames per second, slowest 52 ms
+FA-FRAME 287 KUNGFU chuva_punhos 49.829758 true 141 true false true
+FA-FRAME 287 SAQUE iai 82.2 true 104 false false true
+FA-FRAME 288 KUNGFU chuva_punhos 49.829758 true 152 true false true
+FA-FRAME 288 SAQUE iai 77.399994 true 104 false false true
+FA-FRAME 289 KUNGFU chuva_punhos 49.829758 true 152 true false true
+FA-FRAME 289 SAQUE iai 77.399994 true 104 false false true
+FA-FRAME 290 KUNGFU chuva_punhos 49.829758 true 163 true false true
+FA-FRAME 290 SAQUE iai 72.59999 true 105 false false true
+FA-FRAME 291 KUNGFU chuva_punhos 49.829758 true 163 true false true
+FA-FRAME 291 SAQUE iai 72.59999 true 105 false false true
+FA-FRAME 292 KUNGFU chuva_punhos 49.829758 true 174 true false true
+FA-FRAME 292 SAQUE iai 67.79999 true 105 false false true
+FA-FRAME 293 KUNGFU chuva_punhos 49.829758 true 174 true false true
+FA-FRAME 293 SAQUE iai 67.79999 true 105 false false true
+FA-FRAME 294 KUNGFU chuva_punhos 49.829758 true 185 true false true
+FA-FRAME 294 SAQUE iai 62.99999 true 105 false false true
+FA-FRAME 295 KUNGFU chuva_punhos 49.829758 true 185 true false true
+FA-FRAME 295 SAQUE iai 62.99999 true 105 false false true
+FA-FRAME 296 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 296 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 297 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 297 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 298 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 298 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 299 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 299 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 300 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 300 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 301 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 301 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 302 KUNGFU chuva_punhos 49.829758 true 180 true false true
+FA-FRAME 302 SAQUE iai 62.99999 true 106 false false false
+FA-FRAME 303 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 303 SAQUE iai 62.99999 true 107 false false false
+FA-FRAME 304 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 304 SAQUE iai 62.99999 true 107 false false false
+[QA] 49 frames per second, slowest 41 ms
+FA-FRAME 305 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 305 SAQUE viagem 62.99999 true 87 false true true
+FA-FRAME 306 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 306 SAQUE viagem 62.99999 true 87 false true true
+FA-FRAME 307 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 307 SAQUE viagem 62.99999 true 87 false true true
+FA-FRAME 308 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 308 SAQUE viagem 62.99999 true 87 false true true
+FA-FRAME 309 KUNGFU chuva_punhos 49.829758 true 181 true false true
+FA-FRAME 309 SAQUE viagem 62.99999 true 87 false true true
+FA-FRAME 310 KUNGFU chuva_punhos 46.287357 true 182 true false true
+FA-FRAME 310 SAQUE viagem 62.99999 true 103 false false true
+FA-FRAME 311 KUNGFU chuva_punhos 46.287357 true 182 true false true
+FA-FRAME 311 SAQUE viagem 62.99999 true 103 false false true
+FA-FRAME 312 KUNGFU chuva_punhos 46.287357 true 182 true false true
+FA-FRAME 312 SAQUE viagem 62.99999 true 103 false false true
+FA-FRAME 313 KUNGFU chuva_punhos 46.287357 true 182 true false true
+FA-FRAME 313 SAQUE viagem 62.99999 true 103 false false true
+FA-FRAME 314 KUNGFU chuva_punhos 42.744957 true 182 true false true
+FA-FRAME 314 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 315 KUNGFU chuva_punhos 42.744957 true 182 true false true
+FA-FRAME 315 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 316 KUNGFU onda 42.744957 true 148 true true true
+FA-DUEL 316 KUNGFU onda 148 HP 42.744957 62.99999
+FA-FRAME 316 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 317 KUNGFU onda 42.744957 true 148 true true true
+FA-FRAME 317 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 318 KUNGFU onda 39.202557 true 148 true true true
+FA-FRAME 318 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 319 KUNGFU onda 39.202557 true 148 true true true
+FA-FRAME 319 SAQUE viagem 62.99999 true 119 false false true
+FA-FRAME 320 KUNGFU onda 39.202557 true 164 true false true
+FA-FRAME 320 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 321 KUNGFU onda 39.202557 true 164 true false true
+FA-FRAME 321 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 322 KUNGFU onda 35.660156 true 164 true false true
+FA-FRAME 322 SAQUE viagem 49.799988 true 119 false false true
+[QA] 50 frames per second, slowest 32 ms
+FA-FRAME 323 KUNGFU onda 35.660156 true 165 true false true
+FA-FRAME 323 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 324 KUNGFU onda 35.660156 true 165 true false true
+FA-FRAME 324 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 325 KUNGFU onda 35.660156 true 165 true false true
+FA-FRAME 325 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 326 KUNGFU onda 32.117756 true 165 true false true
+FA-FRAME 326 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 327 KUNGFU onda 32.117756 true 165 true false true
+FA-FRAME 327 SAQUE viagem 49.799988 true 119 false false true
+FA-FRAME 328 KUNGFU barragem 32.117756 true 164 true true true
+FA-FRAME 328 SAQUE pisada 49.799988 true 79 false true true
+FA-FRAME 329 KUNGFU barragem 32.117756 true 163 true true true
+FA-FRAME 329 SAQUE pisada 49.799988 true 79 false true true
+FA-FRAME 330 KUNGFU barragem 32.117756 true 162 true true true
+FA-FRAME 330 SAQUE pisada 49.799988 true 79 false true true
+FA-FRAME 331 KUNGFU barragem 32.117756 true 178 true false true
+FA-FRAME 331 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 332 KUNGFU barragem 32.117756 true 177 true false true
+FA-FRAME 332 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 333 KUNGFU barragem 32.117756 true 176 true false true
+FA-FRAME 333 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 334 KUNGFU barragem 32.117756 true 175 true false true
+FA-FRAME 334 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 335 KUNGFU barragem 32.117756 true 175 true false true
+FA-FRAME 335 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 336 KUNGFU barragem 32.117756 true 174 true false true
+FA-FRAME 336 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 337 KUNGFU barragem 32.117756 true 173 true false true
+FA-FRAME 337 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 338 KUNGFU barragem 32.117756 true 172 true false true
+FA-FRAME 338 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 339 KUNGFU barragem 32.117756 true 172 true false true
+FA-FRAME 339 SAQUE pisada 43.799988 true 79 false true true
+FA-FRAME 340 KUNGFU barragem 22.671356 true 171 true false true
+FA-FRAME 340 SAQUE pisada 43.799988 true 95 false false true
+[QA] 46 frames per second, slowest 60 ms
+FA-FRAME 341 KUNGFU barragem 22.671356 true 170 true false true
+FA-FRAME 341 SAQUE pisada 43.799988 true 95 false false true
+FA-FRAME 342 KUNGFU barragem 22.671356 true 169 true false true
+FA-FRAME 342 SAQUE pisada 43.799988 true 95 false false true
+FA-FRAME 343 KUNGFU barragem 22.671356 true 185 true false true
+FA-FRAME 343 SAQUE pisada 37.799988 true 96 false false true
+FA-FRAME 344 KUNGFU barragem 22.671356 true 184 true false true
+FA-FRAME 344 SAQUE pisada 37.799988 true 96 false false true
+FA-FRAME 345 KUNGFU barragem 22.671356 true 183 true false true
+FA-FRAME 345 SAQUE pisada 37.799988 true 96 false false true
+FA-FRAME 346 KUNGFU barragem 22.671356 true 182 true false true
+FA-FRAME 346 SAQUE pisada 37.799988 true 96 false false true
+FA-FRAME 347 KUNGFU barragem 22.671356 true 198 true false true
+FA-FRAME 347 SAQUE pisada 31.799988 true 96 false false true
+FA-FRAME 348 KUNGFU barragem 22.671356 true 197 true false true
+FA-FRAME 348 SAQUE pisada 31.799988 true 96 false false true
+FA-FRAME 349 KUNGFU barragem 22.671356 true 196 true false true
+FA-FRAME 349 SAQUE pisada 31.799988 true 96 false false true
+FA-FRAME 350 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 350 SAQUE pisada 31.799988 true 97 false false true
+FA-FRAME 351 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 351 SAQUE pisada 31.799988 true 97 false false true
+FA-FRAME 352 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 352 SAQUE move 31.799988 true 97 false false false
+FA-DUEL 352 SAQUE move 97 HP 22.671356 31.799988
+FA-FRAME 353 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 353 SAQUE move 31.799988 true 97 false false false
+FA-FRAME 354 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 354 SAQUE move 31.799988 true 97 false false false
+FA-FRAME 355 KUNGFU barragem 22.671356 true 195 true false true
+FA-FRAME 355 SAQUE move 31.799988 true 97 false false false
+FA-FRAME 356 KUNGFU barragem 22.671356 true 196 true false true
+FA-FRAME 356 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 357 KUNGFU barragem 22.671356 true 196 true false true
+FA-FRAME 357 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 358 KUNGFU barragem 22.671356 true 196 true false true
+FA-FRAME 358 SAQUE move 31.799988 true 98 false false false
+[QA] 37 frames per second, slowest 45 ms
+FA-FRAME 359 KUNGFU barragem 22.671356 true 196 true false true
+FA-FRAME 359 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 360 KUNGFU barragem 22.671356 true 196 true false false
+FA-FRAME 360 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 361 KUNGFU barragem 22.671356 true 196 true false false
+FA-FRAME 361 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 362 KUNGFU barragem 22.671356 true 196 true false false
+FA-FRAME 362 SAQUE move 31.799988 true 98 false false false
+FA-FRAME 363 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 363 SAQUE move 31.799988 true 99 false false false
+FA-FRAME 364 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 364 SAQUE move 31.799988 true 99 false false false
+FA-FRAME 365 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 365 SAQUE move 31.799988 true 99 false false false
+FA-FRAME 366 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 366 SAQUE move 31.799988 true 99 false false false
+FA-FRAME 367 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 367 SAQUE move 31.799988 true 99 false false false
+FA-FRAME 368 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 368 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 369 KUNGFU barragem 22.671356 true 197 true false false
+FA-FRAME 369 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 370 KUNGFU barragem 22.671356 true 198 true false false
+FA-FRAME 370 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 371 KUNGFU barragem 22.671356 true 198 true false false
+FA-FRAME 371 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 372 KUNGFU barragem 22.671356 true 198 true false false
+FA-FRAME 372 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 373 KUNGFU barragem 22.671356 true 198 true false false
+FA-FRAME 373 SAQUE iai 31.799988 true 74 false true true
+FA-FRAME 374 KUNGFU barragem 13.224956 true 198 true false false
+FA-FRAME 374 SAQUE iai 31.799988 true 90 false false true
+FA-FRAME 375 KUNGFU palma 13.224956 true 143 true true true
+FA-FRAME 375 SAQUE iai 31.799988 true 90 false false true
+FA-FRAME 376 KUNGFU palma 13.224956 true 143 true true true
+FA-FRAME 376 SAQUE iai 31.799988 true 91 false false true
+[QA] 47 frames per second, slowest 37 ms
+FA-FRAME 377 KUNGFU palma 13.224956 true 143 true true true
+FA-FRAME 377 SAQUE iai 31.799988 true 91 false false true
+FA-FRAME 378 KUNGFU palma 13.224956 true 159 true false true
+FA-FRAME 378 SAQUE iai 19.799988 true 91 false false true
+FA-FRAME 379 KUNGFU palma 13.224956 true 159 true false true
+FA-FRAME 379 SAQUE iai 19.799988 true 91 false false true
+FA-FRAME 380 KUNGFU palma 13.224956 true 159 true false true
+FA-FRAME 380 SAQUE iai 19.799988 true 91 false false true
+FA-FRAME 381 KUNGFU palma 13.224956 true 159 true false true
+FA-FRAME 381 SAQUE iai 19.799988 true 91 false false true
+FA-FRAME 382 KUNGFU palma 13.224956 true 159 true false true
+FA-FRAME 382 SAQUE iai 19.799988 true 91 false false true
+FA-FRAME 383 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 383 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 384 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 384 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 385 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 385 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 386 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 386 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 387 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 387 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 388 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 388 SAQUE iai 19.799988 true 92 false false true
+FA-FRAME 389 KUNGFU palma 13.224956 true 160 true false true
+FA-FRAME 389 SAQUE iai 19.799988 true 92 false false false
+FA-FRAME 390 KUNGFU dash 13.224956 true 146 true false true
+FA-FRAME 390 SAQUE iai 19.799988 true 93 false false false
+FA-FRAME 391 KUNGFU dash 13.224956 true 146 true false true
+FA-FRAME 391 SAQUE iai 19.799988 true 93 false false false
+FA-FRAME 392 KUNGFU dash 13.224956 true 146 true false true
+FA-FRAME 392 SAQUE iai 19.799988 true 93 false false false
+FA-FRAME 393 KUNGFU dash 13.224956 true 146 true false true
+FA-FRAME 393 SAQUE iai 19.799988 true 93 false false false
+FA-FRAME 394 KUNGFU dash 13.224956 true 146 true false true
+FA-FRAME 394 SAQUE iai 19.799988 true 93 false false false
+FA-FRAME 395 KUNGFU move 13.224956 true 146 true false false
+FA-FRAME 395 SAQUE iai 19.799988 true 93 false false false
+[QA] 49 frames per second, slowest 37 ms
+FA-FRAME 396 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 396 SAQUE iai 19.799988 true 94 false false false
+FA-FRAME 397 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 397 SAQUE iai 19.799988 true 94 false false false
+FA-FRAME 398 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 398 SAQUE iai 19.799988 true 94 false false false
+FA-FRAME 399 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 399 SAQUE iai 19.799988 true 94 false false false
+FA-FRAME 400 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 400 SAQUE iai 19.799988 true 94 false false false
+FA-FRAME 401 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 401 SAQUE dash 19.799988 true 79 false false true
+FA-DUEL 401 SAQUE dash 79 HP 13.224956 19.799988
+FA-FRAME 402 KUNGFU move 13.224956 true 147 true false false
+FA-FRAME 402 SAQUE dash 19.799988 true 79 false false true
+FA-FRAME 403 KUNGFU acrobacia 13.224956 true 133 true true true
+FA-FRAME 403 SAQUE dash 19.799988 true 80 false false true
+FA-FRAME 404 KUNGFU acrobacia 13.224956 true 133 true true true
+FA-FRAME 404 SAQUE dash 19.799988 true 80 false false true
+FA-FRAME 405 KUNGFU acrobacia 13.224956 true 133 true true true
+FA-FRAME 405 SAQUE dash 19.799988 true 80 false false true
+FA-FRAME 406 KUNGFU acrobacia 13.224956 true 149 true false true
+FA-FRAME 406 SAQUE move 14.999988 true 80 false false false
+FA-FRAME 407 KUNGFU acrobacia 13.224956 true 149 true false true
+FA-FRAME 407 SAQUE move 14.999988 true 80 false false false
+FA-FRAME 408 KUNGFU acrobacia 13.224956 true 149 true false true
+FA-FRAME 408 SAQUE move 14.999988 true 80 false false false
+FA-FRAME 409 KUNGFU acrobacia 13.224956 true 149 true false true
+FA-FRAME 409 SAQUE move 14.999988 true 80 false false false
+FA-FRAME 410 KUNGFU acrobacia 13.224956 true 150 true false true
+FA-FRAME 410 SAQUE move 14.999988 true 81 false false false
+FA-FRAME 411 KUNGFU acrobacia 13.224956 true 150 true false true
+FA-FRAME 411 SAQUE move 14.999988 true 81 false false false
+FA-FRAME 412 KUNGFU acrobacia 13.224956 true 150 true false true
+FA-FRAME 412 SAQUE move 14.999988 true 81 false false false
+FA-FRAME 413 KUNGFU acrobacia 13.224956 true 150 true false true
+FA-FRAME 413 SAQUE move 14.999988 true 81 false false false
+[QA] 51 frames per second, slowest 36 ms
+FA-FRAME 414 KUNGFU move 13.224956 true 150 true false false
+FA-FRAME 414 SAQUE move 14.999988 true 81 false false false
+FA-FRAME 415 KUNGFU move 13.224956 true 150 true false false
+FA-FRAME 415 SAQUE move 14.999988 true 81 false false false
+FA-FRAME 416 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 416 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 417 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 417 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 418 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 418 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 419 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 419 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 420 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 420 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 421 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 421 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 422 KUNGFU move 13.224956 true 151 true false false
+FA-FRAME 422 SAQUE move 14.999988 true 82 false false false
+FA-FRAME 423 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 423 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 424 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 424 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 425 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 425 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 426 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 426 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 427 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 427 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 428 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 428 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 429 KUNGFU move 13.224956 true 152 true false false
+FA-FRAME 429 SAQUE move 14.999988 true 83 false false false
+FA-FRAME 430 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 430 SAQUE move 14.999988 true 84 false false false
+FA-FRAME 431 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 431 SAQUE move 14.999988 true 84 false false false
+[QA] 50 frames per second, slowest 46 ms
+FA-FRAME 432 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 432 SAQUE move 14.999988 true 84 false false false
+FA-FRAME 433 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 433 SAQUE move 14.999988 true 84 false false false
+FA-FRAME 434 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 434 SAQUE move 14.999988 true 84 false false false
+FA-FRAME 435 KUNGFU move 13.224956 true 153 true false false
+FA-FRAME 435 SAQUE move 14.999988 true 84 false false false
+FA-FRAME 436 KUNGFU move 13.224956 true 154 true false false
+FA-FRAME 436 SAQUE move 14.999988 true 85 false false false
+FA-FRAME 437 KUNGFU move 13.224956 true 154 true false false
+FA-FRAME 437 SAQUE move 14.999988 true 85 false false false
+FA-FRAME 438 KUNGFU onda 13.224956 true 119 true true true
+FA-FRAME 438 SAQUE guard 14.999988 true 85 false false true
+FA-DUEL 438 SAQUE guard 85 HP 13.224956 14.999988
+FA-FRAME 439 KUNGFU onda 13.224956 true 119 true true true
+FA-FRAME 439 SAQUE guard 14.999988 true 85 false false true
+FA-FRAME 440 KUNGFU onda 13.224956 true 119 true true true
+FA-FRAME 440 SAQUE guard 14.999988 true 85 false false true
+FA-FRAME 441 KUNGFU onda 13.224956 true 119 true true true
+FA-FRAME 441 SAQUE guard 14.999988 true 85 false false true
+FA-FRAME 442 KUNGFU onda 13.224956 true 119 true false true
+FA-FRAME 442 SAQUE block 14.999988 true 50 false false true
+FA-DUEL 442 SAQUE block 50 HP 13.224956 14.999988
+FA-FRAME 443 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 443 SAQUE block 14.999988 true 50 false false true
+FA-FRAME 444 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 444 SAQUE block 14.999988 true 50 false false true
+FA-FRAME 445 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 445 SAQUE block 14.999988 true 50 false false true
+FA-FRAME 446 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 446 SAQUE block 14.999988 true 50 false false true
+FA-FRAME 447 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 447 SAQUE move 14.999988 true 50 false false false
+FA-FRAME 448 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 448 SAQUE move 14.999988 true 50 false false false
+FA-FRAME 449 KUNGFU onda 13.224956 true 120 true false true
+FA-FRAME 449 SAQUE move 14.999988 true 50 false false false
+[QA] 46 frames per second, slowest 50 ms
+FA-FRAME 450 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 450 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 451 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 451 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 452 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 452 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 453 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 453 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 454 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 454 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 455 KUNGFU onda 13.224956 true 121 true false false
+FA-FRAME 455 SAQUE move 14.999988 true 51 false false false
+FA-FRAME 456 KUNGFU onda 13.224956 true 122 true false false
+FA-FRAME 456 SAQUE move 14.999988 true 52 false false false
+FA-FRAME 457 KUNGFU onda 13.224956 true 122 true false false
+FA-FRAME 457 SAQUE move 14.999988 true 52 false false false
+FA-FRAME 458 KUNGFU onda 13.224956 true 122 true false false
+FA-FRAME 458 SAQUE move 14.999988 true 52 false false false
+FA-FRAME 459 KUNGFU move 13.224956 true 122 true false false
+FA-FRAME 459 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 460 KUNGFU move 13.224956 true 122 true false false
+FA-FRAME 460 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 461 KUNGFU move 13.224956 true 122 true false false
+FA-FRAME 461 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 462 KUNGFU move 13.224956 true 122 true false false
+FA-FRAME 462 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 463 KUNGFU guard 13.224956 true 123 true false true
+FA-FRAME 463 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 464 KUNGFU guard 13.224956 true 123 true false true
+FA-FRAME 464 SAQUE iai 14.999988 true 27 false true true
+FA-FRAME 465 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 465 SAQUE iai 14.999988 true 27 false false true
+FA-FRAME 466 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 466 SAQUE iai 14.999988 true 27 false false true
+FA-FRAME 467 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 467 SAQUE iai 14.999988 true 27 false false true
+[QA] 54 frames per second, slowest 41 ms
+FA-FRAME 468 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 468 SAQUE iai 14.999988 true 27 false false true
+FA-FRAME 469 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 469 SAQUE iai 14.999988 true 27 false false true
+FA-FRAME 470 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 470 SAQUE iai 14.999988 true 28 false false true
+FA-FRAME 471 KUNGFU block 13.224956 true 88 true false true
+FA-FRAME 471 SAQUE iai 14.999988 true 28 false false true
+FA-FRAME 472 KUNGFU basic 13.224956 true 88 true true true
+FA-DUEL 472 KUNGFU basic 88 HP 13.224956 14.999988
+FA-FRAME 472 SAQUE iai 14.999988 true 28 false false true
+FA-FRAME 473 KUNGFU basic 13.224956 true 88 true true true
+FA-FRAME 473 SAQUE iai 14.999988 true 28 false false true
+FA-FRAME 474 KUNGFU basic 13.224956 true 88 true true true
+FA-FRAME 474 SAQUE iai 14.999988 true 28 false false true
+FA-FRAME 475 KUNGFU basic 13.224956 true 90 true false true
+FA-FRAME 475 SAQUE iai 10.199987 true 28 false false true
+FA-FRAME 476 KUNGFU basic 13.224956 true 91 true false true
+FA-FRAME 476 SAQUE iai 10.199987 true 29 false false true
+FA-FRAME 477 KUNGFU basic 13.224956 true 91 true false true
+FA-FRAME 477 SAQUE iai 10.199987 true 29 false false true
+FA-FRAME 478 KUNGFU basic 13.224956 true 91 true false true
+FA-FRAME 478 SAQUE iai 10.199987 true 29 false false true
+FA-FRAME 479 KUNGFU dash 13.224956 true 76 true false true
+FA-FRAME 479 SAQUE iai 10.199987 true 29 false false true
+FA-FRAME 480 KUNGFU dash 13.224956 true 76 true false true
+FA-FRAME 480 SAQUE basic 10.199987 true 29 false true true
+FA-DUEL 480 SAQUE basic 29 HP 13.224956 10.199987
+FA-FRAME 481 KUNGFU dash 13.224956 true 76 true false true
+FA-FRAME 481 SAQUE basic 10.199987 true 29 false true true
+FA-FRAME 482 KUNGFU dash 13.224956 true 76 true false true
+FA-FRAME 482 SAQUE basic 10.199987 true 29 false true true
+FA-FRAME 483 KUNGFU dash 13.224956 true 77 true false true
+FA-FRAME 483 SAQUE basic 10.199987 true 29 false true true
+FA-FRAME 484 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 484 SAQUE basic 10.199987 true 31 false false true
+FA-FRAME 485 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 485 SAQUE basic 10.199987 true 31 false false true
+[QA] 50 frames per second, slowest 43 ms
+FA-FRAME 486 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 486 SAQUE basic 10.199987 true 31 false false true
+FA-FRAME 487 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 487 SAQUE basic 10.199987 true 31 false false true
+FA-FRAME 488 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 488 SAQUE basic 10.199987 true 31 false false true
+FA-FRAME 489 KUNGFU move 8.501755 true 77 true false false
+FA-FRAME 489 SAQUE basic 10.199987 true 31 false false true
+FA-FRAME 490 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 490 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 491 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 491 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 492 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 492 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 493 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 493 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 494 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 494 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 495 KUNGFU move 8.501755 true 78 true false false
+FA-FRAME 495 SAQUE basic 10.199987 true 32 false false true
+FA-FRAME 496 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 496 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 497 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 497 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 498 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 498 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 499 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 499 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 500 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 500 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 501 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 501 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 502 KUNGFU move 8.501755 true 79 true false false
+FA-FRAME 502 SAQUE move 10.199987 true 33 false false false
+FA-FRAME 503 KUNGFU move 8.501755 true 80 true false false
+FA-FRAME 503 SAQUE move 10.199987 true 34 false false false
+[QA] 54 frames per second, slowest 36 ms
+FA-FRAME 504 KUNGFU acrobacia 8.501755 true 65 true true true
+FA-FRAME 504 SAQUE dash 10.199987 true 19 false false true
+FA-FRAME 505 KUNGFU acrobacia 8.501755 true 65 true true true
+FA-FRAME 505 SAQUE dash 10.199987 true 19 false false true
+FA-FRAME 506 KUNGFU acrobacia 8.501755 true 65 true true true
+FA-FRAME 506 SAQUE dash 10.199987 true 19 false false true
+FA-FRAME 507 KUNGFU acrobacia 8.501755 true 65 true false true
+FA-FRAME 507 SAQUE dash 10.199987 true 19 false false true
+FA-FRAME 508 KUNGFU acrobacia 8.501755 true 65 true false true
+FA-FRAME 508 SAQUE dash 10.199987 true 19 false false true
+FA-FRAME 509 KUNGFU acrobacia 8.501755 true 65 true false true
+FA-FRAME 509 SAQUE move 10.199987 true 19 false false false
+FA-FRAME 510 KUNGFU acrobacia 8.501755 true 66 true false true
+FA-FRAME 510 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 511 KUNGFU acrobacia 8.501755 true 66 true false true
+FA-FRAME 511 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 512 KUNGFU acrobacia 8.501755 true 66 true false true
+FA-FRAME 512 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 513 KUNGFU acrobacia 8.501755 true 66 true false true
+FA-FRAME 513 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 514 KUNGFU acrobacia 8.501755 true 66 true false true
+FA-FRAME 514 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 515 KUNGFU move 8.501755 true 66 true false false
+FA-FRAME 515 SAQUE move 10.199987 true 20 false false false
+FA-FRAME 516 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 516 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 517 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 517 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 518 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 518 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 519 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 519 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 520 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 520 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 521 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 521 SAQUE move 10.199987 true 21 false false false
+[QA] 51 frames per second, slowest 40 ms
+FA-FRAME 522 KUNGFU move 8.501755 true 67 true false false
+FA-FRAME 522 SAQUE move 10.199987 true 21 false false false
+FA-FRAME 523 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 523 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 524 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 524 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 525 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 525 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 526 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 526 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 527 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 527 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 528 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 528 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 529 KUNGFU move 8.501755 true 68 true false false
+FA-FRAME 529 SAQUE move 10.199987 true 22 false false false
+FA-FRAME 530 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 530 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 531 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 531 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 532 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 532 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 533 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 533 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 534 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 534 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 535 KUNGFU move 8.501755 true 69 true false false
+FA-FRAME 535 SAQUE move 10.199987 true 23 false false false
+FA-FRAME 536 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 536 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 537 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 537 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 538 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 538 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 539 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 539 SAQUE move 10.199987 true 24 false false false
+[QA] 53 frames per second, slowest 42 ms
+FA-FRAME 540 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 540 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 541 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 541 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 542 KUNGFU move 8.501755 true 70 true false false
+FA-FRAME 542 SAQUE move 10.199987 true 24 false false false
+FA-FRAME 543 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 543 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 544 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 544 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 545 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 545 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 546 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 546 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 547 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 547 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 548 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 548 SAQUE move 10.199987 true 25 false false false
+FA-FRAME 549 KUNGFU move 8.501755 true 71 true false false
+FA-FRAME 549 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 550 KUNGFU move 8.501755 true 72 true false false
+FA-FRAME 550 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 551 KUNGFU guard 8.501755 true 72 true false true
+FA-FRAME 551 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 552 KUNGFU guard 8.501755 true 72 true false true
+FA-FRAME 552 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 553 KUNGFU guard 8.501755 true 72 true false true
+FA-FRAME 553 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 554 KUNGFU guard 8.501755 true 72 true false true
+FA-FRAME 554 SAQUE iai 10.199987 true 0 false true true
+FA-FRAME 555 KUNGFU block 8.501755 true 37 true false true
+FA-FRAME 555 SAQUE iai 10.199987 true 0 false false true
+FA-FRAME 556 KUNGFU block 8.501755 true 37 true false true
+FA-FRAME 556 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 557 KUNGFU block 8.501755 true 37 true false true
+FA-FRAME 557 SAQUE iai 10.199987 true 1 false false true
+[QA] 52 frames per second, slowest 43 ms
+FA-FRAME 558 KUNGFU block 8.501755 true 37 true false true
+FA-FRAME 558 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 559 KUNGFU block 8.501755 true 37 true false true
+FA-FRAME 559 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 560 KUNGFU basic 8.501755 true 37 true true true
+FA-FRAME 560 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 561 KUNGFU basic 8.501755 true 37 true true true
+FA-FRAME 561 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 562 KUNGFU basic 8.501755 true 37 true true true
+FA-FRAME 562 SAQUE iai 10.199987 true 1 false false true
+FA-FRAME 563 KUNGFU basic 8.501755 true 39 true false true
+FA-FRAME 563 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 564 KUNGFU basic 8.501755 true 39 true false true
+FA-FRAME 564 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 565 KUNGFU basic 8.501755 true 39 true false true
+FA-FRAME 565 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 566 KUNGFU basic 8.501755 true 39 true false true
+FA-FRAME 566 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 567 KUNGFU barragem 8.501755 true 38 true true true
+FA-FRAME 567 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 568 KUNGFU barragem 8.501755 true 37 true true true
+FA-FRAME 568 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 569 KUNGFU barragem 8.501755 true 36 true true true
+FA-FRAME 569 SAQUE iai 5.399987 true 2 false false true
+FA-FRAME 570 KUNGFU barragem 8.501755 true 52 true false true
+FA-FRAME 570 SAQUE move 4.1999874 true 3 false false false
+FA-FRAME 571 KUNGFU barragem 8.501755 true 51 true false true
+FA-FRAME 571 SAQUE move 4.1999874 true 3 false false false
+FA-FRAME 572 KUNGFU barragem 8.501755 true 50 true false true
+FA-FRAME 572 SAQUE move 4.1999874 true 3 false false false
+FA-FRAME 573 KUNGFU barragem 8.501755 true 49 true false true
+FA-FRAME 573 SAQUE move 4.1999874 true 3 false false false
+FA-FRAME 574 KUNGFU barragem 8.501755 true 49 true false true
+FA-FRAME 574 SAQUE move 4.1999874 true 3 false false false
+FA-FRAME 575 KUNGFU barragem 8.501755 true 48 true false true
+FA-FRAME 575 SAQUE move 4.1999874 true 3 false false false
+[QA] 50 frames per second, slowest 36 ms
+FA-FRAME 576 KUNGFU barragem 8.501755 true 47 true false true
+FA-FRAME 576 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 577 KUNGFU barragem 8.501755 true 46 true false true
+FA-FRAME 577 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 578 KUNGFU barragem 8.501755 true 46 true false true
+FA-FRAME 578 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 579 KUNGFU barragem 8.501755 true 45 true false true
+FA-FRAME 579 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 580 KUNGFU barragem 8.501755 true 44 true false true
+FA-FRAME 580 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 581 KUNGFU barragem 8.501755 true 43 true false true
+FA-FRAME 581 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 582 KUNGFU barragem 8.501755 true 43 true false true
+FA-FRAME 582 SAQUE move 4.1999874 true 4 false false false
+FA-FRAME 583 KUNGFU barragem 8.501755 true 42 true false true
+FA-FRAME 583 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 584 KUNGFU barragem 8.501755 true 41 true false true
+FA-FRAME 584 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 585 KUNGFU barragem 8.501755 true 40 true false true
+FA-FRAME 585 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 586 KUNGFU barragem 8.501755 true 40 true false true
+FA-FRAME 586 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 587 KUNGFU barragem 8.501755 true 39 true false true
+FA-FRAME 587 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 588 KUNGFU barragem 8.501755 true 38 true false true
+FA-FRAME 588 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 589 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 589 SAQUE move 4.1999874 true 5 false false false
+FA-FRAME 590 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 590 SAQUE move 4.1999874 true 6 false false false
+FA-FRAME 591 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 591 SAQUE move 4.1999874 true 6 false false false
+FA-FRAME 592 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 592 SAQUE move 4.1999874 true 6 false false false
+FA-FRAME 593 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 593 SAQUE move 4.1999874 true 6 false false false
+[QA] 53 frames per second, slowest 28 ms
+FA-FRAME 594 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 594 SAQUE move 4.1999874 true 6 false false false
+FA-FRAME 595 KUNGFU barragem 8.501755 true 37 true false true
+FA-FRAME 595 SAQUE move 4.1999874 true 6 false false false
+FA-FRAME 596 KUNGFU barragem 8.501755 true 38 true false true
+FA-FRAME 596 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 597 KUNGFU barragem 8.501755 true 38 true false true
+FA-FRAME 597 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 598 KUNGFU barragem 8.501755 true 38 true false true
+FA-FRAME 598 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 599 KUNGFU onda 8.501755 true 3 true true true
+FA-FRAME 599 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 600 KUNGFU onda 8.501755 true 3 true true true
+FA-FRAME 600 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 601 KUNGFU onda 8.501755 true 3 true true true
+FA-FRAME 601 SAQUE move 4.1999874 true 7 false false false
+FA-FRAME 602 KUNGFU onda 8.501755 true 3 true true true
+FA-FRAME 602 SAQUE move 4.1999874 true 7 false false false
+FA-REVIEW PASS duel ticks=603 HP=8.501755/0.0
+[19:08:39] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[19:08:39] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Toin lost connection: Desconectado
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Toin saiu do jogo
+[19:08:39] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:overworld
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/fightingarts:matter_domain
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:the_end
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:the_nether
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (qa1798743998892): All chunks are saved
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (matter_domain): All chunks are saved
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:08:39] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798743975233.json
+
+BUILD SUCCESSFUL in 2m 25s
+8 actionable tasks: 5 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
