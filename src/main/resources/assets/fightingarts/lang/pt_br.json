@@ -45,6 +45,7 @@
   "fightingarts.config.profile": "Perfil de efeitos de combate",
   "fightingarts.config.camera": "Intensidade da câmera",
   "fightingarts.config.impactFrames": "Fotogramas de impacto",
+  "fightingarts.config.calmFrames": "Fotogramas de impacto sem piscar",
   "fightingarts.config.postProcessing": "Pós-processamento de combate",
   "item.fightingarts.kungfu_scroll": "Pergaminho de Kung-Fu",
   "fightingarts.kungfu.name": "Kung-Fu",

@@ -52,6 +52,11 @@ public final class CombatFeedback {
         emit(player, null, kind, point, direction, 0);
     }
 
+    /** The frame of the greatest blow of a style, with the long series of drawings. */
+    static void signature(ServerPlayer player, Kind kind, Vec3 point, Vec3 direction) {
+        emit(player, null, kind, point, direction, 1);
+    }
+
     /** The same frame for everybody it happens to. */
     static void share(ServerPlayer player, java.util.Collection<ServerPlayer> viewers, Kind kind, Vec3 point, Vec3 direction) {
         StyleState style = StyleService.current(player);

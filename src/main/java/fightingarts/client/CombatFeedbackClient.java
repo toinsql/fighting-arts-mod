@@ -24,14 +24,19 @@ public final class CombatFeedbackClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Set<Long> SEEN = new LinkedHashSet<>();
     private static ClientLevel world;
+    /** The time of the pictures. The films of the tests run it at the speed of the slowed game. */
+    public static java.util.function.LongSupplier CLOCK = System::nanoTime;
+    /** Ticks in one second of that clock. */
+    public static java.util.function.DoubleSupplier TICKS = () -> MC.level.tickRateManager().tickrate();
     private static Pulse frame;
+    private static ImpactFrames.Series series;
+    private static long frameEndedAt;
     private static long framePaintedAt;
     private static long lastIncomingFrame;
     private static CombatFeedback.Cue replay;
     private static boolean sceneFrozen;
     private static Pulse motion;
     private static Pulse optics;
-    private static double heldPoseTick;
     private static Pulse marker;
     private static Pulse incoming;
     private static Pulse opening;
@@ -44,6 +49,10 @@ public final class CombatFeedbackClient {
         var events = NeoForge.EVENT_BUS;
         events.addListener(CombatFeedbackClient::tick);
         events.addListener(CombatFeedbackClient::hud);
+        events.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CombatFeedbackClient::hideHud);
+        events.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent event) -> {
+            if (framePaintedAt == 0 && frameVisible() && enabled()) ImpactFrames.bodies(event, frame.cue);
+        });
         events.addListener(ComboHud::behind);
         events.addListener(ComboHud::render);
         events.addListener(CombatFeedbackClient::camera);
@@ -76,6 +85,7 @@ public final class CombatFeedbackClient {
         CombatContactWorld.clear();
         world = MC.level;
         CombatScreenPass.release();
+        ImpactFrames.release();
     }
 
     private static void receive(CombatFeedback.Cue cue) {
@@ -85,7 +95,7 @@ public final class CombatFeedbackClient {
         if (SEEN.size() > 128) SEEN.remove(SEEN.iterator().next());
         boolean own = cue.actor().equals(MC.player.getUUID());
         boolean victim = MC.player.getUUID().equals(cue.target());
-        var pulse = new Pulse(cue, System.nanoTime(), own);
+        var pulse = new Pulse(cue, CLOCK.getAsLong(), own);
         Kind kind = cue.kind();
         if (kind.confirmedFrame()) {
             boolean observer = !own && !victim;
@@ -94,9 +104,7 @@ public final class CombatFeedbackClient {
                     && CombatContactWorld.lookingAtImpact(camera, cue.point())
                     && world.clip(new ClipContext(camera.getPosition(), cue.point(), ClipContext.Block.COLLIDER,
                         ClipContext.Fluid.NONE, MC.player)).getType() == HitResult.Type.MISS;
-            if ((victim || seesAngel) && !frameVisible() && allowed()
-                    && CombatPresentationConfig.IMPACT_FRAMES.get()
-                    && CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.STANDARD
+            if ((victim || seesAngel) && !frameVisible() && enabled()
                     && (lastIncomingFrame == 0 || pulse.start - lastIncomingFrame >= 350_000_000L)) {
                 startFrame(pulse);
                 lastIncomingFrame = pulse.start;
@@ -116,13 +124,14 @@ public final class CombatFeedbackClient {
         }
         if (kind.frame()) {
             // The end of a silence belongs to everybody who was in it.
-            if ((own || kind == Kind.SILENCE) && (frame == null || !frameVisible()
-                    || priority(kind) >= priority(frame.cue.kind()))) {
+            if ((own || kind == Kind.SILENCE) && (frame == null || !frameVisible() || priority(kind) > priority(frame.cue.kind())))
                 startFrame(pulse);
-            }
             if (own) {
-                optics = pulse;
-                if (kind != Kind.VENDAVAL) motion = pulse;
+                // The camera is shaken when the scene goes on.
+                var after = frame != null && frame.cue == cue && enabled()
+                        ? new Pulse(cue, pulse.start + (long)(series.length() * 1e9), true) : pulse;
+                optics = after;
+                if (kind != Kind.VENDAVAL) motion = after;
             }
             return;
         }
@@ -150,9 +159,15 @@ public final class CombatFeedbackClient {
     }
 
     private static void startFrame(Pulse pulse) {
+        series = ImpactFrames.choose(pulse.cue, pulse.own, (pulse.start - frameEndedAt) * 1e-9);
         frame = pulse;
         framePaintedAt = 0;
-        heldPoseTick = world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false);
+        frameEndedAt = pulse.start + (long)(series.length() * 1e9);
+        if (!enabled()) return;
+        double now = world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false);
+        double ticks = series.length() * TICKS.getAsDouble();
+        ImpactFrames.stop(now, ticks);
+        if (series.size() != ImpactFrames.Size.LIGHT) ImpactFrames.pin(pulse.cue, now, ticks);
     }
 
     private static boolean sameContact(CombatFeedback.Cue a, CombatFeedback.Cue b) {
@@ -198,7 +213,7 @@ public final class CombatFeedbackClient {
             return;
         }
         if (lastContactSound != null && lastContactSound.age() < .3 && sameContact(lastContactSound.cue, cue)) return;
-        lastContactSound = new Pulse(cue, System.nanoTime(), false);
+        lastContactSound = new Pulse(cue, CLOCK.getAsLong(), false);
         var sound = switch (cue.style()) {
             case SANTORYU, ESGRIMA -> SoundEvents.CHAIN_HIT;
             case SAQUE -> SoundEvents.CHAIN_HIT;
@@ -220,31 +235,28 @@ public final class CombatFeedbackClient {
         updateWorld();
         if (replay == null) SlowView.renderScreen();
         if (replay != null) {
-            CombatScreenPass.render(replay, 1, true);
+            ImpactFrames.render(replay, series, (CLOCK.getAsLong() - framePaintedAt) * 1e-9);
             replay = null;
             sceneFrozen = true;
             return;
         }
         if (!allowed()) return;
         var profile = CombatPresentationConfig.PROFILE.get();
-        if (frameVisible()
-                && CombatPresentationConfig.IMPACT_FRAMES.get() && profile == CombatPresentationConfig.Profile.STANDARD) {
-            CombatScreenPass.render(frame.cue, 1, true);
-            sceneFrozen = CombatScreenPass.holding(frame.cue.sequence());
-            if (framePaintedAt == 0) framePaintedAt = System.nanoTime();
+        if (frameVisible() && enabled()) {
+            ImpactFrames.render(frame.cue, series, 0);
+            sceneFrozen = ImpactFrames.holding(frame.cue.sequence());
+            if (framePaintedAt == 0) framePaintedAt = CLOCK.getAsLong();
             return;
         }
         Pulse post = optics != null && optics.age() < .24 ? optics : motion;
-        if (post != null && post.age() < .24 && priority(post.cue.kind()) >= 2
+        if (post != null && post.age() >= 0 && post.age() < .24 && priority(post.cue.kind()) >= 2
                 && CombatPresentationConfig.POST_PROCESSING.get() && profile == CombatPresentationConfig.Profile.STANDARD)
-            CombatScreenPass.render(post.cue, (float)(1 - post.age() / .24), false);
+            CombatScreenPass.render(post.cue, (float)(1 - post.age() / .24));
     }
 
     public static boolean beginWorldRender() {
         sceneFrozen = false;
-        replay = frameVisible() && allowed() && CombatPresentationConfig.IMPACT_FRAMES.get()
-                && CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.STANDARD
-                && CombatScreenPass.holding(frame.cue.sequence()) ? frame.cue : null;
+        replay = frameVisible() && enabled() && ImpactFrames.holding(frame.cue.sequence()) ? frame.cue : null;
         return replay != null;
     }
 
@@ -252,9 +264,30 @@ public final class CombatFeedbackClient {
         return sceneFrozen;
     }
 
+    /** The drawing on the screen, for the tests. */
+    public static String plate() {
+        return sceneFrozen ? ImpactFrames.plate(series) : "";
+    }
+
+    public static com.mojang.blaze3d.pipeline.RenderTarget picture() { return ImpactFrames.picture(); }
+
+    private static void hideHud(RenderGuiEvent.Pre event) {
+        if (sceneFrozen && ImpactFrames.covers(series)) event.setCanceled(true);
+    }
+
+    /** How far from its place a struck body is drawn. */
+    public static Vec3 held(net.minecraft.world.entity.Entity body) {
+        return ImpactFrames.shift(body, MC.getTimer().getGameTimeDeltaPartialTick(false));
+    }
+
+    private static boolean enabled() {
+        return allowed() && CombatPresentationConfig.IMPACT_FRAMES.get()
+                && CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.STANDARD;
+    }
+
     private static boolean frameVisible() {
         return frame != null && (framePaintedAt == 0 ? frame.age() < (frame.cue.kind() == Kind.SILENCE ? .30 : .18)
-                : System.nanoTime() - framePaintedAt < frame.duration() * 1e9);
+                : CLOCK.getAsLong() - framePaintedAt < series.length() * 1e9);
     }
 
     private static boolean allowed() {
@@ -294,11 +327,7 @@ public final class CombatFeedbackClient {
     }
 
     private static double framedTick(java.util.UUID actor, double now) {
-        if (frame == null || !frame.own || !actor.equals(frame.cue.actor()) || !allowed()
-                || CombatPresentationConfig.PROFILE.get() != CombatPresentationConfig.Profile.STANDARD) return now;
-        double elapsed = now - heldPoseTick;
-        if (elapsed < 0 || elapsed >= 1.65) return now;
-        return heldPoseTick + Math.max(0, (elapsed - .65) * 1.65);
+        return frame != null && frame.own && actor.equals(frame.cue.actor()) && enabled() ? ImpactFrames.shown(now) : now;
     }
 
     private static double envelope() {
@@ -306,7 +335,7 @@ public final class CombatFeedbackClient {
         double duration = motion == incoming ? .18 + .05 * CombatContactWorld.strength(motion.cue)
                 : priority(motion.cue.kind()) >= 2 ? .25 : .14;
         double age = motion.age();
-        if (age >= duration) return 0;
+        if (age < 0 || age >= duration) return 0;
         return Math.pow(1 - age / duration, 2) * cameraScale() * (motion.own || motion == incoming ? 1 : .65);
     }
 
@@ -397,13 +426,6 @@ public final class CombatFeedbackClient {
     }
 
     private record Pulse(CombatFeedback.Cue cue, long start, boolean own) {
-        double age() { return (System.nanoTime() - start) * 1e-9; }
-        double duration() {
-            if (cue.kind() == Kind.SILENCE) return CombatScreenPass.SILENCE;
-            if (own) return cue.kind() == Kind.VENDAVAL ? .075 : .050;
-            boolean watchingAngel = cue.kind() == Kind.ANGEL_HIT && MC.player != null
-                    && !MC.player.getUUID().equals(cue.target());
-            return watchingAngel ? .052 : .035;
-        }
+        double age() { return (CLOCK.getAsLong() - start) * 1e-9; }
     }
 }

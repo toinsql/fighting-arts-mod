@@ -8,7 +8,7 @@
 name: qa
 on:
   push:
-    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*']
+    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*']
 permissions:
   contents: write
 concurrency:
@@ -74,7 +74,7 @@ jobs:
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
-          case "$what" in saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
+          case "$what" in saque*|impact_saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
           if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
@@ -130,7 +130,7 @@ jobs:
         run: |
           if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
-          case "$GITHUB_REF_NAME" in compat-*) name="$GITHUB_REF_NAME-$name";; esac
+          case "$GITHUB_REF_NAME" in compat-*|impact-*) name="$GITHUB_REF_NAME-$name";; esac
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"

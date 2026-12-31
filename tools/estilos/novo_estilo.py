@@ -220,7 +220,7 @@ def main():
         "__DUAS_MAOS__": str(o.arma != "espada"), "__RAMPA__": o.rampa, "__RAMPA_DESPERTA__": o.rampa_desperta, "__RAMPA_CLARA__": o.rampa_clara, "__FUMACA__": o.fumaca,
         "__SELO__": o.selo, "__PECA__": o.peca, "__TOM__": hexa(tom), "__REALCE__": hexa(realce), "__FORMATO__": o.formato, "__SPRITE__": SPRITES[o.arma].strip("\n"),
         "__CEU__": ", ".join(f"{(ceu >> s & 255) / 255 * .8:.2f}" for s in (16, 8, 0)), "__SKIN__": ", ".join(f"0xff{c:06x}" for c in (tom[4], tom[3], realce[3], tom[0])),
-        "__IMPACTO__": f"0xff{tom[0]:06x}, 0xff{tom[4]:06x}", "__CENAS__": CENAS, "__TAMANHO__": TAMANHO[o.arma], "__DESPERTO__": o.desperto,
+        "__CENAS__": CENAS, "__TAMANHO__": TAMANHO[o.arma], "__DESPERTO__": o.desperto,
     }
 
     def pronto(texto):

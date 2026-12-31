@@ -237,12 +237,40 @@ final class QaScenes {
         run("dusk", () -> Qa.cmd("time set 12800"));
     }
 
+    /** Every drawing of the impact frames, one picture each: [shots:impact_saque], [shots:impact_esgrima] and so on. */
+    static void impact() {
+        if (Qa.want("impact_saque")) {
+            kit(StyleId.SAQUE);
+            run("day", () -> Qa.cmd("time set 3000"));
+            enter(StyleId.SAQUE, StyleMode.COMMON);
+            for (String v : new String[]{"fp", "f5"}) for (int n : new int[]{1, 3}) skill("impact_saque_common", n, v, n == 3 ? 14 : 3, 5, 2, 20, 28);
+            enter(StyleId.SAQUE, StyleMode.AWAKENED);
+            for (String v : new String[]{"fp", "f5"}) for (int n : new int[]{2, 5, 6}) skill("impact_saque_awakened", n, v, n == 6 ? 12 : 3, n == 2 ? 2.6 : 5, 2, 30, 40);
+            for (String v : new String[]{"fp", "f5"}) scene("impact_saque_7", v, 0, () -> {
+                ruins(true);
+                for (int i = 0; i < 3; i++) husk(new Vec3(i * 2.4 - 2.4, 0, 9 + i % 2));
+            }, () -> cut(-.7, -.42, .7, .42), 2, 60, 80);
+        }
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.HIGHWOOD, StyleId.ESGRIMA}) {
+            if (!Qa.want("impact_" + style.id())) continue;
+            kit(style);
+            run("day", () -> Qa.cmd("time set 3000"));
+            enter(style, StyleMode.AWAKENED);
+            for (int n = 1; n <= 7; n++) skill("impact_" + style.id(), n, n % 2 == 0 ? "f5" : "fp", 3, 3.2, 3, 60, 80);
+        }
+    }
+
     /** Videos: [shots:film]. A viagem com a mira dando voltas, vista pelo jogador e de fora, e o corte da 7. */
     static void film() {
         kit(StyleId.SAQUE);
         run("day", () -> Qa.cmd("time set 3000"));
         enter(StyleId.SAQUE, StyleMode.COMMON);
         voyage("voyage", "f5");
+        for (String v : new String[]{"fp", "f5"}) for (int n : new int[]{1, 3}) Qa.film("impact_" + n, v, n == 3 ? 14 : 3, () -> {
+            husk(new Vec3(0, 0, 5));
+            husk(new Vec3(1.5, 0, 6.4));
+            husk(new Vec3(-1.9, 0, 7.3));
+        }, () -> Qa.later(6, () -> tap(slot(n))), 9, 44);
         enter(StyleId.SAQUE, StyleMode.AWAKENED);
         voyage("voyage_awakened", "f5");
         voyage("voyage_awakened", "side");

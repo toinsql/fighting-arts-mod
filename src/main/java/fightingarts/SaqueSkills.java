@@ -410,7 +410,7 @@ public final class SaqueSkills {
             cut = SaqueCut.begin(p, eye, from, to, CUT_CLICK - CUT_AT);
             var slice = new Slice(p.getId(), p.level().getGameTime(), eye, from, to, (float) cut.far, cut.scars());
             PacketDistributor.sendToPlayersNear(p.serverLevel(), null, eye.x, eye.y, eye.z, 160, slice);
-            CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(way.scale(3)), way);
+            CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(way.scale(3)), to.subtract(from).normalize());
             sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 2, .55f);
             sound(p, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.5f, .5f);
             sound(p, p.position().add(way.scale(14)), SoundEvents.WARDEN_SONIC_BOOM, 1.6f, .7f);
@@ -466,7 +466,7 @@ public final class SaqueSkills {
                 k.click(p, 2);
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .6f);
                 sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .7f);
-                CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
+                CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(p.getLookAngle().scale(2)), p.getLookAngle());
             }
             return;
         }

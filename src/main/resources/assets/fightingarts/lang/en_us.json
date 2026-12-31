@@ -45,6 +45,7 @@
   "fightingarts.config.profile": "Combat effects profile",
   "fightingarts.config.camera": "Camera intensity",
   "fightingarts.config.impactFrames": "Impact frames",
+  "fightingarts.config.calmFrames": "Impact frames without flashing",
   "fightingarts.config.postProcessing": "Combat post-processing",
   "item.fightingarts.kungfu_scroll": "Kung-Fu Scroll",
   "fightingarts.kungfu.name": "Kung-Fu",

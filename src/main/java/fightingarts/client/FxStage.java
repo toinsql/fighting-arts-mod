@@ -142,7 +142,10 @@ public final class FxStage {
         Vec3 eye = camera.getPosition();
         var pen = new Pen(FxStage::vertex, eye, new Vec3(camera.getLeftVector()).scale(-1), new Vec3(camera.getUpVector()),
                 new Vec3(camera.getLookVector()), now);
-        SHOWS.removeIf(show -> now - show.start >= show.life || show.start - now > 200);
+        // Effects with a beginning and an end rest during an impact frame, so nobody misses them.
+        double shown = ImpactFrames.shown(now);
+        var late = shown == now ? pen : new Pen(FxStage::vertex, eye, pen.right, pen.up, pen.look, shown);
+        SHOWS.removeIf(show -> shown - show.start >= show.life || show.start - now > 200);
         try {
             // One drawing that fails leaves the stage alone, the others go on.
             for (Painter painter : List.copyOf(PAINTERS)) {
@@ -154,9 +157,9 @@ public final class FxStage {
                 }
             }
             for (Show show : List.copyOf(SHOWS)) {
-                if (now < show.start || show.at.distanceToSqr(eye) >= REACH * REACH) continue;
+                if (shown < show.start || show.at.distanceToSqr(eye) >= REACH * REACH) continue;
                 try {
-                    show.act.draw(pen, now - show.start);
+                    show.act.draw(late, shown - show.start);
                 } catch (RuntimeException error) {
                     SHOWS.remove(show);
                     LogUtils.getLogger().error("A combat effect stopped after an error", error);

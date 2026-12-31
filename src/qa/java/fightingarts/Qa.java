@@ -327,6 +327,10 @@ final class Qa {
         play("film_" + name, view, pitch, setup, act, hold, 4, length);
     }
 
+    private static long gameClock() {
+        return (long) ((mc().level.getGameTime() + (double) mc().getTimer().getGameTimeDeltaPartialTick(false)) * 50_000_000);
+    }
+
     private static void play(String name, String view, double pitch, Runnable setup, Runnable act, int hold, int rate, int film, int... ticks) {
         String full = name + "_" + view;
         if (!want(full)) return;
@@ -343,7 +347,13 @@ final class Qa {
             }
             return wait > 16;
         }, 10);
-        run(full + " slow", () -> rate(rate));
+        run(full + " slow", () -> {
+            rate(rate);
+            platesOf = film == 0 && name.startsWith("impact") ? full : null;
+            // In a film the drawings take the time of the game, which runs five times slower than the clock.
+            fightingarts.client.CombatFeedbackClient.CLOCK = film == 0 ? System::nanoTime : Qa::gameClock;
+            fightingarts.client.CombatFeedbackClient.TICKS = film == 0 ? () -> mc().level.tickRateManager().tickrate() : () -> 20;
+        });
         pause(2);
         step(full, () -> {
             trigger = mc().level.getGameTime();
@@ -447,6 +457,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("saque")) QaScenes.saque();
+        if (want("impact")) QaScenes.impact();
         if (want("film")) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
@@ -461,8 +472,21 @@ final class Qa {
         if (ON && mc().getCameraEntity() != mc().player) e.setCanceled(true);
     }
 
+    /** Set while a scene wants a picture of every drawing of its impact frames. */
+    static String platesOf;
+    private static String plate = "";
+
+    private static void plates() {
+        if (platesOf == null) return;
+        String now = fightingarts.client.CombatFeedbackClient.plate();
+        if (!now.isEmpty() && !now.equals(plate))
+            Screenshot.grab(mc().gameDirectory, platesOf + "_plate" + now + ".png", mc().getMainRenderTarget(), c -> {});
+        plate = now;
+    }
+
     @SubscribeEvent
     static void frame(RenderFrameEvent.Post e) {
+        plates();
         if (SHOTS.isEmpty() || mc().level == null) return;
         double now = mc().level.getGameTime() + (double)e.getPartialTick().getGameTimeDeltaPartialTick(false);
         Shot due = null;

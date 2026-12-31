@@ -9,6 +9,7 @@ public final class CombatPresentationConfig {
     public static final ModConfigSpec.EnumValue<Profile> PROFILE;
     public static final ModConfigSpec.DoubleValue CAMERA;
     public static final ModConfigSpec.BooleanValue IMPACT_FRAMES;
+    public static final ModConfigSpec.BooleanValue CALM_FRAMES;
     public static final ModConfigSpec.BooleanValue POST_PROCESSING;
 
     static {
@@ -16,6 +17,9 @@ public final class CombatPresentationConfig {
         PROFILE = builder.translation("fightingarts.config.profile").defineEnum("profile", Profile.STANDARD);
         CAMERA = builder.translation("fightingarts.config.camera").defineInRange("camera", 1.0, 0.0, 1.0);
         IMPACT_FRAMES = builder.translation("fightingarts.config.impactFrames").define("impactFrames", true);
+        CALM_FRAMES = builder.translation("fightingarts.config.calmFrames")
+                .comment("One still picture instead of the black and white flashes. Also on when the game hides lightning flashes.")
+                .define("calmFrames", false);
         POST_PROCESSING = builder.translation("fightingarts.config.postProcessing").define("postProcessing", true);
         SPEC = builder.build();
     }

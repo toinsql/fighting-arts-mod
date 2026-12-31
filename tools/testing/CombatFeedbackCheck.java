@@ -29,8 +29,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 final class CombatFeedbackCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Vec3 FLOOR = new Vec3(220.5, 100, -292.5);
-    private static final Set<Integer> ANGEL = Set.of(0x000000, 0xffffff);
-    private static final Set<Integer> VENDAVAL = Set.of(0x091308, 0xadff77);
+    private static final Set<Integer> PAPER = Set.of(0x000000, 0xffffff);
     private static volatile int stage;
     private static volatile CameraType perspective = CameraType.FIRST_PERSON;
     private static volatile String before;
@@ -45,8 +44,6 @@ final class CombatFeedbackCheck {
     private static Vec3 origin;
     private static long impactAt;
     private static int captureTries;
-    private static long heldImageHash;
-    private static int frozenReplays;
     private static final boolean DASH_ONLY = "1".equals(System.getenv("FA_DASH_ONLY"));
     private static final boolean HIT_FLAME = "1".equals(System.getenv("FA_HIT_FLAME"));
     private static final boolean PVP_FEEDBACK = "1".equals(System.getenv("FA_PVP_FEEDBACK"));
@@ -250,21 +247,17 @@ final class CombatFeedbackCheck {
             before = null;
         }
         if (impact != null) {
-            Set<Integer> expected = impact.startsWith("anjo") ? ANGEL : VENDAVAL;
-            if (snapshot(impact + "-impacto", expected)) {
+            if (snapshot(impact + "-impacto", PAPER)) {
                 if (impact.equals("anjo-observador")) observedAngel = true;
                 after = impact;
                 impact = null;
-            } else if (++captureTries >= 4) {
+            } else if (++captureTries >= 4 && System.nanoTime() - impactAt > 1_500_000_000L) {
                 throw new AssertionError("FA-COMBAT-FEEDBACK FAIL could not read bicolor frame " + impact);
             }
         } else if (after != null && fightingarts.client.CombatFeedbackClient.isSceneFrozen()) {
-            try (NativeImage held = heldPicture()) {
-                require(pixelHash(held) == heldImageHash, "the frozen scene pixels stay unchanged");
-                frozenReplays++;
-            }
+            FrameProof.read();
         }
-        if (after != null && System.nanoTime() - impactAt >= 300_000_000L) {
+        if (after != null && System.nanoTime() - impactAt >= 900_000_000L) {
             snapshot(after + "-depois", null);
             after = null;
             preparing = null;
@@ -356,7 +349,7 @@ final class CombatFeedbackCheck {
     }
 
     private static boolean snapshot(String name, Set<Integer> expected) {
-        if (expected != null && !verifyPalette(name, expected)) return false;
+        if (expected != null && !verifyPalette(name)) return false;
         try (NativeImage image = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             if (expected != null) {
                 int points = 0, matches = 0;
@@ -377,44 +370,11 @@ final class CombatFeedbackCheck {
         }
     }
 
-    private static boolean verifyPalette(String name, Set<Integer> expected) {
-        if (!fightingarts.client.CombatFeedbackClient.isSceneFrozen()) return false;
-        var colors = expected.iterator();
-        int dark = colors.next(), light = colors.next();
-        try (NativeImage snapshot = heldPicture()) {
-            boolean sawDark = false, sawLight = false;
-            for (int y = 0; y < snapshot.getHeight(); y++) {
-                for (int x = 0; x < snapshot.getWidth(); x++) {
-                    int rgb = rgb(snapshot, x, y);
-                    if (rgb == dark) sawDark = true;
-                    else if (rgb == light) sawLight = true;
-                    else throw new AssertionError("FA-COMBAT-FEEDBACK FAIL " + name + " unexpected scene color #" + Integer.toHexString(rgb));
-                }
-            }
-            require(sawDark && sawLight, name + " shows both palette colors");
-            heldImageHash = pixelHash(snapshot);
-            System.out.println("FA-BICOLOR " + name + " " + expected);
-            return true;
-        }
-    }
-
-    private static NativeImage heldPicture() {
-        try {
-            var renderer = Class.forName("fightingarts.client.CombatScreenPass");
-            var buffer = renderer.getDeclaredField("frozen");
-            buffer.setAccessible(true);
-            return Screenshot.takeScreenshot((com.mojang.blaze3d.pipeline.RenderTarget)buffer.get(null));
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Cannot read held framebuffer", error);
-        }
-    }
-
-    private static long pixelHash(NativeImage image) {
-        long hash = 1;
-        for (int y = 0; y < image.getHeight(); y += 4) {
-            for (int x = 0; x < image.getWidth(); x += 4) hash = hash * 31 + image.getPixelRGBA(x, y);
-        }
-        return hash;
+    private static boolean verifyPalette(String name) {
+        FrameProof.read();
+        if (!FrameProof.drawn()) return false;
+        System.out.println("FA-BICOLOR " + name + " " + FrameProof.kind());
+        return true;
     }
 
     private static int rgb(NativeImage image, int x, int y) {
@@ -911,7 +871,7 @@ final class CombatFeedbackCheck {
         java.util.Arrays.sort(activeTimes);
         System.out.printf(java.util.Locale.ROOT, "FA-COMBAT P95 %dx%d sem passe %.2f ms com passe %.2f ms%n",
                 MC.getMainRenderTarget().width, MC.getMainRenderTarget().height, baseTimes[45] / 1e6, activeTimes[45] / 1e6);
-        System.out.println("FA-COMBAT frozen framebuffer reads " + frozenReplays);
+        System.out.println("FA-COMBAT frozen framebuffer reads " + FrameProof.replays + " drawings " + FrameProof.SEEN);
         CombatPresentationConfig.IMPACT_FRAMES.set(true);
         CombatPresentationConfig.POST_PROCESSING.set(true);
         benchmark = false;

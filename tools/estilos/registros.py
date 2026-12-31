@@ -97,7 +97,6 @@ if (Modelo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) &
     if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
     return;
 }""", 1, "arma em terceira pessoa"),
-    (C + "CombatScreenPass.java", "junto", "cue.style()==fightingarts.StyleId.ESGRIMA ?", "cue.style()==fightingarts.StyleId.MODELO ? new Palette(__IMPACTO__) : ", 1, "duas cores do quadro de impacto"),
     (C + "CombatContactWorld.java", "depois", "case ESGRIMA -> Ramp.THUNDER;", "case MODELO -> Ramp.__RAMPA__;", 1, "cor da faisca do acerto"),
     (C + "CombatFeedbackClient.java", "depois", "ESGRIMA -> ParticleTypes.CRIT;", "case MODELO -> ParticleTypes.CRIT;", 1, "particula do dano continuo"),
     (C + "CombatFeedbackClient.java", "depois", "ESGRIMA -> SoundEvents.CHAIN_HIT;", "case MODELO -> SoundEvents.CHAIN_HIT;", 1, "som do acerto"),

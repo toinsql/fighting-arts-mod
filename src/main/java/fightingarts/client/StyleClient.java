@@ -25,6 +25,7 @@ public final class StyleClient {
   bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
           (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
               CombatScreenPass.reload();
+              ImpactFrames.reload();
               SlowView.reload();
               ScabbardModel.clear();
           }));

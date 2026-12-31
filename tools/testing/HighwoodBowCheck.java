@@ -974,18 +974,9 @@ final class HighwoodBowCheck {
     }
     private static void render() {
         if(MC.player==null || tick<1 || MC.screen!=null) return;
-        if(CombatFeedbackClient.isSceneFrozen() && !captured.contains("signature")) {
-            try {
-                var field=Class.forName("fightingarts.client.CombatScreenPass").getDeclaredField("frozen");
-                field.setAccessible(true);
-                try(var image=Screenshot.takeScreenshot((com.mojang.blaze3d.pipeline.RenderTarget)field.get(null))) {
-                    var palette=new HashSet<Integer>();
-                    for(int y=0;y<image.getHeight();y++) for(int x=0;x<image.getWidth();x++)
-                        palette.add(image.getPixelRGBA(x,y)&0xffffff);
-                    require(palette.equals(Set.of(0x191e06,0x8ad6ff)),"signature palette "+palette.size());
-                }
-                capture("signature");
-            } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
+        if(CombatFeedbackClient.isSceneFrozen()) {
+            FrameProof.read();
+            if(FrameProof.drawn()) capture("signature");
         }
         for(int t:new int[]{8,15,17,20,23,26,52,55,71,108,117,131,137,141,150,174,181,191,199,208,214,216,228,250,252,254,288,293,310,315,321,327,340,357,391,398,410,436,475,479,481,485,489,492,495,499,507,509,541,557,574,610,647,657,663,721,800,805,810,815,880,923,934,955,970,977,1007,1023,1033,1051,1056,1061,1079,1140,1147,1156,1163,1176,1188,1191,1196,1212,1219,1241,1244,1247,1252,1323})
             if(tick>=t && tick<t+(t==23?7:4)) capture("t"+t);

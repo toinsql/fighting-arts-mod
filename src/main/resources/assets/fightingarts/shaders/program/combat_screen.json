@@ -11,26 +11,6 @@
   ],
   "uniforms": [
     {
-      "name": "DarkColor",
-      "type": "float",
-      "count": 3,
-      "values": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "LightColor",
-      "type": "float",
-      "count": 3,
-      "values": [
-        1,
-        1,
-        1
-      ]
-    },
-    {
       "name": "Center",
       "type": "float",
       "count": 2,
@@ -45,14 +25,6 @@
       "count": 2,
       "values": [
         1,
-        0
-      ]
-    },
-    {
-      "name": "Style",
-      "type": "float",
-      "count": 1,
-      "values": [
         0
       ]
     },

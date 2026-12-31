@@ -31,10 +31,8 @@ final class KungFuCheck {
     private static volatile boolean done, ready;
     private static volatile KungFu.Status client;
     private static final Set<String> captured=new HashSet<>();
-    private static int frozen, frames, replays, originalScale=-1;
+    private static int frozen, frames, originalScale=-1;
     private static boolean reported, heldTarget, releasedTarget, sawOrbit, cameraReturned;
-    private static final Map<String,Long> hashes=new HashMap<>();
-    private static String lastContact;
     private static Cow target;
     private static float hp;
     private static int energy;
@@ -104,8 +102,8 @@ final class KungFuCheck {
                 reported=true;
                 require(heldTarget && releasedTarget,"outline follows held key");
                 require(sawOrbit && cameraReturned,"orbit and previous perspective "+sawOrbit+" "+cameraReturned);
-                require(frozen>=2 && hashes.size()==2 && lastContact==null,"signature camera coverage "+captured);
-                System.out.println("FA-REVIEW PASS Kung-Fu "+frames+" frames, "+frozen+" frozen, "+replays+" replays, "+captured);
+                require(frozen>=2 && captured.contains("fp-contact") && captured.contains("f5-contact"),"signature camera coverage "+captured);
+                System.out.println("FA-REVIEW PASS Kung-Fu "+frames+" frames, "+frozen+" frozen, "+FrameProof.replays+" replays, "+captured);
                 MC.stop();
             }
         });
@@ -340,15 +338,8 @@ final class KungFuCheck {
         int t=tick;
         if(CombatFeedbackClient.isSceneFrozen() && t>=341 && t<390) {
             String name=MC.options.getCameraType().isFirstPerson()?"fp-contact":"f5-contact";
-            verify(name,true);
-            lastContact=name;
+            verify(name);
             return;
-        }
-        if(lastContact!=null) {
-            // The render target must still contain the same frame on the first live frame,
-            // even if a slow GPU only showed one frame during the 50 ms freeze.
-            verify(lastContact,false);
-            lastContact=null;
         }
         require(t<876 || t>=889 || !CombatFeedbackClient.isSceneFrozen(),"no signature freeze on miss");
         if(t>=56 && t<59) capture("leap-start");
@@ -410,31 +401,11 @@ final class KungFuCheck {
             capture("restored");
         }
     }
-    private static void verify(String name,boolean held) {
-        try {
-            var field=Class.forName("fightingarts.client.CombatScreenPass").getDeclaredField("frozen");
-            field.setAccessible(true);
-            var buffer=(com.mojang.blaze3d.pipeline.RenderTarget)field.get(null);
-            try(NativeImage image=Screenshot.takeScreenshot(buffer)) {
-                boolean dark=false, light=false;
-                long h=1;
-                for(int y=0;y<image.getHeight();y++) for(int x=0;x<image.getWidth();x++) {
-                    int rgb=image.getPixelRGBA(x,y)&0xffffff;
-                    if(rgb==0x331706) dark=true;
-                    else if(rgb==0xffffad) light=true;
-                    else throw new AssertionError("FA-KUNGFU unexpected ABGR "+Integer.toHexString(rgb));
-                    h=h*31+rgb;
-                }
-                require(dark && light,"both palette colors");
-                if(captured.add(name)) {
-                    save(image,name); hashes.put(name,h);
-                } else {
-                    require(hashes.get(name)==h,"stable held pixels");
-                    if(held) replays++;
-                }
-                if(held) frozen++;
-            }
-        } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
+    private static void verify(String name) {
+        FrameProof.read();
+        frozen++;
+        if(!FrameProof.drawn() || !captured.add(name)) return;
+        try(var image=Screenshot.takeScreenshot(CombatFeedbackClient.picture())) {save(image,name);}
     }
     private static void capture(String name) {
         if(!captured.add(name)) return;
