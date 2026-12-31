@@ -10,6 +10,16 @@ import net.minecraft.world.phys.Vec3;
 
 /** Unshaded material that writes depth before the clouds and distant weather. */
 final class MatterLightMesh {
+    // In the entity pass, full block light turns pale feathers into a single white surface.
+    // Particle effects drawn after composition still use their original emissive values.
+    private static int modelLight = LightTexture.FULL_BRIGHT;
+
+    static void beginModel() {
+        modelLight = ShaderFrame.active() ? LightTexture.pack(10, 15) : LightTexture.FULL_BRIGHT;
+    }
+
+    static void endModel() { modelLight = LightTexture.FULL_BRIGHT; }
+
     private MatterLightMesh() {}
 
     static VertexConsumer layer(MultiBufferSource buffers, ResourceLocation texture) {
@@ -21,7 +31,7 @@ final class MatterLightMesh {
         MatterCloudPass.vertex(pose, v, u, t, rgb, alpha);
         out.addVertex(pose.last(), (float)v.x, (float)v.y, (float)v.z)
                 .setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, alpha)
-                .setUv(u, t).setLight(LightTexture.FULL_BRIGHT);
+                .setUv(u, t).setLight(modelLight);
     }
 
     static void quad(PoseStack pose, VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float opacity, int rgb) {

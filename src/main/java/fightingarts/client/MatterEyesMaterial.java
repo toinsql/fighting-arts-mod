@@ -42,14 +42,14 @@ public final class MatterEyesMaterial extends RenderType {
     }
 
     public static RenderType skin(AbstractClientPlayer player, RenderType existing) {
-        if (shader == null || existing == null) return existing;
+        if (shader == null || existing == null || ShaderFrame.active()) return existing;
         float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         int power = power(player, partial);
         return power > 0 ? layerFor(new Skin(player.getSkin().texture(), power, false)) : existing;
     }
 
     public static void capture(AbstractClientPlayer player, PlayerModel<?> model, PoseStack pose, float partial) {
-        if (!capturing || shader == null || player.isInvisible() || !model.head.visible || model.head.skipDraw
+        if (!capturing || ShaderFrame.shadow() || shader == null || player.isInvisible() || !model.head.visible || model.head.skipDraw
                 || EMITTERS.size() >= 96) return;
         int power = power(player, partial);
         if (power <= 0 || player.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 32 * 32)

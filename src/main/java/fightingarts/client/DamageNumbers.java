@@ -49,7 +49,11 @@ final class DamageNumbers {
     }
 
     static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || NUMBERS.isEmpty()) return;
+        ShaderFrame.draw(event, DamageNumbers::drawWorld);
+    }
+
+    private static void drawWorld(RenderLevelStageEvent event) {
+        if (NUMBERS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != level) {
             clear();

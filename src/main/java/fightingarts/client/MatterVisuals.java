@@ -186,7 +186,11 @@ final class MatterVisuals {
             MatterEyesMaterial.beginEmitters();
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || MC.level == null || MC.player == null) return;
+        ShaderFrame.draw(event, MatterVisuals::drawWorld);
+    }
+
+    private static void drawWorld(RenderLevelStageEvent event) {
+        if (MC.level == null || MC.player == null) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now = MC.level.getGameTime() + partial;
         var camera = event.getCamera();
@@ -241,7 +245,7 @@ final class MatterVisuals {
         });
         MatterCinematic.render(pose, buffers, eye, right, up, partial);
         MatterDissolve.render(pose, buffers, now, eye);
-        MatterRebuildEffects.render(pose, buffers, eye, event.getFrustum(), event.getLevelRenderer().getParticlesTarget(), now);
+        MatterRebuildEffects.render(pose, buffers, eye, event.getFrustum(), (ShaderFrame.active() ? null : event.getLevelRenderer().getParticlesTarget()), now);
         domain(event, pose, buffers, now, partial, eye, right, up);
         buffers.endBatch();
         try {
@@ -256,7 +260,7 @@ final class MatterVisuals {
                                   Vec3 eye, Vec3 right, Vec3 up) {
         if (EYES.isEmpty()) return;
         var main = MC.getMainRenderTarget();
-        var particles = event.getLevelRenderer().getParticlesTarget();
+        var particles = (ShaderFrame.active() ? null : event.getLevelRenderer().getParticlesTarget());
         var output = particles == null ? main : particles;
         try {
             if (!MatterBloom.bindMask(main)) return;
@@ -275,7 +279,7 @@ final class MatterVisuals {
     }
 
     static void emitEye(PoseStack pose, Vec3 local, float power) {
-        if (EYES.size() >= 48) return;
+        if (ShaderFrame.shadow() || EYES.size() >= 48) return;
         var matrix = pose.last().pose();
         Vec3 center = new Vec3(matrix.transformPosition(local.toVector3f()));
         if (center.lengthSqr() > 28 * 28) return;
@@ -391,6 +395,7 @@ final class MatterVisuals {
                 : MatterPunchy.usesFlight(player) ? 1 : 0;
         boolean detail = player.distanceToSqr(MC.gameRenderer.getMainCamera().getPosition()) < 20 * 20;
         MatterCloudPass.begin(player);
+        MatterLightMesh.beginModel();
         try {
             pose.pushPose();
             model.body.translateAndRotate(pose);
@@ -415,6 +420,7 @@ final class MatterVisuals {
                 return;
             }
         } finally {
+            MatterLightMesh.endModel();
             MatterCloudPass.end();
         }
     }

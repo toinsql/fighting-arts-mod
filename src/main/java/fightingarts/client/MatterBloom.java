@@ -33,7 +33,7 @@ final class MatterBloom {
         // Expressions flushes its eyelids after LevelRenderer returns.
         if (!BLOOM.resumeMask(scene)) return;
         var view = RenderSystem.getModelViewStack();
-        view.pushMatrix().mul(event.getModelViewMatrix());
+        view.pushMatrix().set(event.getModelViewMatrix());
         RenderSystem.applyModelViewMatrix();
         try {
             MatterEyesMaterial.drawEmitters(buffers);

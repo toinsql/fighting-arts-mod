@@ -16,7 +16,7 @@ final class QaScenes {
         hud("santoryu_common");
         basics("santoryu_common");
         for (String v : new String[]{"fp", "side"}) {
-            skill("santoryu_common", 1, v, 3, 4, 2, 8, 16, 18, 22, 28);
+            skill("santoryu_common", 1, v, 3, 4, 2, 8, 16, 18, 20, 22, 24, 26, 28);
             skill("santoryu_common", 2, v, 3, 2.6, 2, 3, 5, 9, 16);
             skill("santoryu_common", 3, v, 3, 5, 2, 20, 34, 42, 45, 50, 60);
         }

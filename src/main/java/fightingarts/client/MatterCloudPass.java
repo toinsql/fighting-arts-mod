@@ -28,7 +28,7 @@ final class MatterCloudPass {
     private MatterCloudPass() {}
 
     static void begin(AbstractClientPlayer player) {
-        recording = MC.level != null && MC.options.getCloudsType() != CloudStatus.OFF
+        recording = !ShaderFrame.active() && MC.level != null && MC.options.getCloudsType() != CloudStatus.OFF
                 && Math.abs(player.getY() + 1.3 - MC.level.effects().getCloudHeight()) < 6;
         if (recording) WORLD_VIEW.set(RenderSystem.getModelViewMatrix());
     }
@@ -48,6 +48,8 @@ final class MatterCloudPass {
     }
 
     static void render(RenderLevelStageEvent event) {
+        if (used == 0) return;
+        if (ShaderFrame.active()) { used = 0; prepared = recording = false; return; }
         var main = MC.getMainRenderTarget();
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && used > 0) {
             if (depth == null || depth.width != main.width || depth.height != main.height) {

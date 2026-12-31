@@ -348,7 +348,8 @@ final class Qa {
             return wait > 16;
         }, 10);
         run(full + " slow", () -> {
-            rate(rate);
+            // O llvmpipe pode pular todo o corte entre dois quadros a 9 TPS.
+            rate(film == 0 && full.equals("santoryu_common_1_side") ? 2 : rate);
             platesOf = film == 0 && name.startsWith("impact") ? full : null;
             // In a film the drawings take the time of the game, which runs five times slower than the clock.
             fightingarts.client.CombatFeedbackClient.CLOCK = film == 0 ? System::nanoTime : Qa::gameClock;
