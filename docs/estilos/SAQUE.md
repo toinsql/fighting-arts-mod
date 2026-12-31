@@ -11,9 +11,9 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Saque.ja
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
 | Clique | Combo de três | 0 | | 0,8, 0,85 e uma cruz de 0,7 + 0,7 |
-| 1 | Saque | 25 | 3,5 | Some e corta no primeiro inimigo em 9 blocos, ou no fim do caminho: 2,6. Desperto: 11 blocos e o rasgo estoura no clique, +1,7 em volta |
+| 1 | Saque | 25 | 4,5 | Some e corta no primeiro inimigo em 9 blocos, ou no fim do caminho: 2,3. Desperto: 11 blocos e o rasgo estoura no clique, +1,5 em volta |
 | 2 | Recuo | 30 | 7,5 | Corta na frente (1,7), pula 7 blocos para trás sem tomar dano e corta atrás (1,7). Desperto: deixa um vulto que segura quem estava perto, e triângulo, quadrado, hexágono e círculo fecham nele: +2,3 |
-| 3 | Pisada | 40 | 9 | Aparece 6 blocos acima e cai na mira: 2,7 em volta. Desperto: três pisadas, cada uma maior: 4,2 |
+| 3 | Pisada | 40 | 9 | Aparece 6 blocos acima e cai em cima do primeiro inimigo da mira, ou 6 blocos à frente: 2,7 em volta. Desperto: três pisadas, cada uma maior, que voltam em quem a primeira pegou: 4,2 |
 | 4 | Viagem | 5/s ou 1 carga | 3 | Segura a tecla. Voa para onde olha, em terceira pessoa, e o corpo aparece em pontos sorteados em volta do caminho: 0,35 em quem ele toca. Golpe recebido acha só o vulto e custa 15 de energia. Clique: aparece no inimigo da mira e corta 1,8 |
 | 5 | Zigue-zague | 85 | 21 | Só desperto. Seis cortes em 14 blocos e tudo se abre no clique: 4,2 mais 0,45 por corte |
 | 6 | Boca | 70 | 22 | Só desperto. Dentes saem do chão na mira, até 16 blocos: prendem (1,3) e mordem (3) |
@@ -48,3 +48,12 @@ Esqueletos wither e strays podem nascer com o estilo (tag `fightingarts:fighters
 ## Autoria
 
 Poses em `tools/art/saque_poses.py`, desenhos em `tools/art/saque_art.py`, efeitos em `SaqueFx`, corte em `SaqueCut` e `SaqueFall`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Testes
+
+- `[fixtures:SaqueCheck]`: todas as skills, custos, combos, proteção e o servidor atrasado. `SaqueCheck_floodborn` roda o mesmo dentro do pacote inteiro.
+- `[fixtures:SaqueShipCheck]`: corta um navio do Sable com o Toin's Sable Seas e confere a batalha e a lista de conserto.
+- `[fixtures:MobDuelCheck_saque] [env:FA_RECORD]`: criatura com o estilo contra uma de Kung Fu, em vídeo.
+- `[shots:film]`: vídeos da viagem, do combo e da 7. `[shots:saque]`: fotos.
+
+Os testes baixam a katana e o que ela precisa da lista do FLOODBORN (`tools/testing/packmods.py`).

@@ -73,7 +73,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
 
     /** Every one of them ends in another place than it began. The marks of SaqueMob say where. */
     static final List<MobTechnique> SHEATHED = List.of(BASIC,
-            move("iai",1,25,70,6,10,8,Effect.BLINK),
+            move("iai",1,25,90,6,10,8,Effect.BLINK),
             move("recuo",2,30,150,4,3.4,7,Effect.RETREAT),
             move("pisada",3,40,180,Saque.STOMP_AT[0],8,8,Effect.PUSH),
             move("viagem",4,20,160,5,14,3,Effect.BLINK),

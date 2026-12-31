@@ -140,7 +140,7 @@ public final class Saque {
     /** Pedidos que a tecla solta manda. */
     public static final int LET_GO = 20, GIVE_UP = 21;
     /** A viagem gasta por segundo e nao por uso: o numero dela e o que sai por segundo. */
-    private static final Move[] MOVES = {null, new Move(25, 70), new Move(30, 150), new Move(40, 180), new Move(5, 60),
+    private static final Move[] MOVES = {null, new Move(25, 90), new Move(30, 150), new Move(40, 180), new Move(5, 60),
             new Move(85, 420), new Move(70, 440), new Move(180, 6000)};
 
     /** Quantos ticks cada golpe do combo trava o proximo. Posicao 0 nao existe. */
@@ -163,7 +163,7 @@ public final class Saque {
 
     /** Dano em vezes o dano da arma: {normal, desperto}. */
     static final double[] BLOW_POWER = {0, .8, .85, .7}, STOMP_POWER = {1.1, 1.1, 2}, SHAPE_POWER = {.4, .4, .5, 1};
-    static final double RUSH_POWER = 2.6, BOOM_POWER = 1.7, FRONT_POWER = 1.7, BEHIND_POWER = 1.7, STOMP_SINGLE = 2.7, PASS_POWER = .35, EXIT_POWER = 1.8,
+    static final double RUSH_POWER = 2.3, BOOM_POWER = 1.5, FRONT_POWER = 1.7, BEHIND_POWER = 1.7, STOMP_SINGLE = 2.7, PASS_POWER = .35, EXIT_POWER = 1.8,
             ZIG_POWER = .45, ZIG_OPEN = 4.2, FANGS_POWER = 1.3, BITE_POWER = 3, CUT_POWER = 12;
     /** O golpe de quem deixou a lamina descansar. */
     static final int CALM_TICKS = 30;
