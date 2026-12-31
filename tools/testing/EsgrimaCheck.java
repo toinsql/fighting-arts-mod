@@ -67,6 +67,7 @@ final class EsgrimaCheck {
         foe.setPos(BASE.add(0, 0, z));
         foe.setYRot(180);
         foe.setTarget(p);
+        MobStyles.assign(foe, null); // one husk in eight is born with a style and would fight back
         p.serverLevel().addFreshEntity(foe);
         target = foe;
         health = 500;
