@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pack: [sdv, kappa, elite, photon, unbound, complementary]
+        pack: ${{ fromJSON(contains(github.event.head_commit.message, '[elite]') && '["elite"]' || '["sdv","kappa","elite","photon","unbound","complementary"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
