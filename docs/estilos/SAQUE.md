@@ -1,6 +1,6 @@
 # Saque Rubro · Olho Rubro
 
-A arma `fightingarts:saque_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+A arma `fightingarts:iai_katana` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
 
 TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
 

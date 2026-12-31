@@ -12,6 +12,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
@@ -22,50 +23,46 @@ import org.joml.Vector3f;
 final class SaqueModel {
     private static final Minecraft MC = Minecraft.getInstance();
 
-    /** true: a arma tem bainha, que fica na cintura e recebe a lamina. Serve para espadas. O mesmo valor tem que estar em BAINHA no arquivo de poses. */
-    static final boolean SHEATH = true;
-    /** TROCAR se preciso: tamanho da arma na mao (1 = espada do jogo). */
-    private static final float BIG = 1;
-    /** TROCAR se preciso: onde a mao segura. 0 = no cabo medido no desenho, .2 = um pouco mais perto da ponta, -.1 = mais perto do pomo. */
-    private static final float GRIP = 0;
-
-    /** Quanto a boca da bainha sai do punho que a segura, igual a MOUTH em tools/art/esgrima_anim.py. */
+    /** Quanto a boca da bainha sai do punho que a segura, igual a MOUTH em tools/art/saque_poses.py. */
     private static final float MOUTH = 2.6f / 16;
 
     private SaqueModel() {}
 
-    /** @param drawn a arma esta na mao, @param held quanto a bainha esta na outra mao, @param seen aparece em primeira pessoa, @param led quanto a bainha guia a lamina, @param worn existe bainha */
-    private record Place(boolean drawn, double held, boolean seen, double led, boolean worn) {}
+    /** @param drawn a arma esta na mao, @param held quanto a bainha esta na outra mao, @param seen aparece em primeira pessoa, @param led quanto a bainha guia a lamina */
+    private record Place(boolean drawn, double held, boolean seen, double led) {}
 
-    private static Place place(AbstractClientPlayer p, StyleState s, double now) {
-        boolean worn = SHEATH;
+    private static Place place(AbstractClientPlayer p, StyleState s, float partial) {
+        double now = p.level().getGameTime() + (double) partial, t = (now - s.phaseStart()) / 20;
+        if (s.phase().equals("OFF")) return new Place(false, 0, false, 0);
         String clip = EnxadaAnimationTiming.transition(s.phase(), s.mode());
-        double t = (now - s.phaseStart()) / 20;
-        boolean drawn = !s.phase().equals("OFF");
         if (s.phase().equals("ACTIVE")) {
             var move = SaqueAnimation.current(p, now);
             clip = move == null ? null : move.clip();
             if (move != null) t = (now - move.start()) / 20;
         }
+        var place = placement(clip, t);
+        // Comendo, a mao esquerda solta a bainha.
+        var use = ConsumableClient.frame(p, partial);
+        return use == null ? place : new Place(place.drawn, place.held * (1 - use.draw()), place.seen && use.draw() < .4f, place.led);
+    }
+
+    /** Sem golpe nenhum a espada esta na bainha, e a bainha na mao esquerda. */
+    private static Place placement(String clip, double t) {
         var time = clip == null ? null : Saque.timing(clip);
-        if (time == null) return new Place(drawn, 0, false, 0, worn);
-        if (time.sheath() >= 0) drawn = t < time.sheath() || time.draw() >= 0 && t >= time.draw();
-        else if (time.draw() >= 0) drawn = t >= time.draw();
-        return new Place(drawn, worn ? time.held(t) : 0, worn && time.seen(t), worn ? time.led(t) : 0, worn);
+        return time == null ? new Place(false, 1, true, 0) : new Place(time.drawn(t), time.held(t), time.seen(t), time.led(t));
     }
 
     static float size(ItemStack stack) {
         // Laminas compridas de outros mods sao maiores na mao. O normal de uma espada ali e .85.
         var scale = MC.getItemRenderer().getModel(stack, MC.level, null, 0).getTransforms().getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale;
-        return BIG * SwordModel.ITEM_SCALE * Mth.clamp(scale.x() / .85f, 1, 1.65f);
+        return SwordModel.ITEM_SCALE * Mth.clamp(scale.x() / .85f, 1, 1.65f);
     }
 
     /** Desenha arma e bainha no espaco de um osso, com a ponta para -z. */
-    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin, float ahead) {
+    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin) {
         var fit = ScabbardModel.of(stack);
         float size = size(stack);
         pose.pushPose();
-        pose.translate(0, 0, -ahead);
         pose.scale(size, size, size);
         pose.mulPose(fit.toBone(origin));
         if (sheath) ScabbardModel.render(pose, buffers, light, stack);
@@ -102,44 +99,34 @@ final class SaqueModel {
         return new Matrix4f(pose.last().pose()).mul(SaqueAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
     }
 
-    private static Vector3f grip(ItemStack stack) {
-        var fit = ScabbardModel.of(stack);
-        return new Vector3f(fit.axis()).mul(GRIP).add(fit.grip());
-    }
-
-    private static void part(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
+    private static void part(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
         pose.pushPose();
         pose.mulPose(at);
-        draw(pose, buffers, light, p, stack, sword, sheath, sheath ? ScabbardModel.of(stack).mouth() : grip(stack), 0);
+        draw(pose, buffers, light, p, stack, sword, sheath, sheath ? ScabbardModel.of(stack).mouth() : ScabbardModel.of(stack).grip());
         pose.popPose();
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
         if (s.swords().size() != 1) return;
         ItemStack stack = s.swords().getFirst();
-        var place = place(p, s, p.level().getGameTime() + (double) partial);
+        var place = place(p, s, partial);
         Pose frame = s.phase().equals("OFF") ? SaqueAnimation.rest() : SaqueAnimation.drawn(p);
         if (frame == null) return;
-        Matrix4f mouth = null;
-        if (place.worn || !place.drawn) {
-            var hip = new PoseStack();
-            m.body.translateAndRotate(hip);
-            hip.mulPose(Axis.ZP.rotationDegrees(180));
-            hip.translate(0, -12 / 16f, 0);
-            mouth = new Matrix4f(hip.last().pose()).mul(SaqueAnimation.inside(frame, "waist", "torso"));
-            if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, MOUTH), place.held);
-            part(pose, buffers, light, p, stack, mouth, !place.drawn, place.worn);
-        }
-        if (!place.drawn) return;
-        var hand = bone(m, p, frame, false);
-        part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
+        var hip = new PoseStack();
+        m.body.translateAndRotate(hip);
+        hip.mulPose(Axis.ZP.rotationDegrees(180));
+        hip.translate(0, -12 / 16f, 0);
+        var mouth = new Matrix4f(hip.last().pose()).mul(SaqueAnimation.inside(frame, "waist", "torso"));
+        if (place.held > 0) mouth = between(mouth, bone(m, p, frame, true).translate(0, 0, MOUTH), place.held);
+        part(pose, buffers, light, p, stack, mouth, !place.drawn, true);
+        if (place.drawn) part(pose, buffers, light, p, stack, lead(bone(m, p, frame, false), mouth, stack, place.led), true, false);
     }
 
     /** Arma e bainha em primeira pessoa. As matrizes dizem onde estao os bracos. */
     static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
         if (s.swords().size() != 1) return;
         ItemStack stack = s.swords().getFirst();
-        var place = place(p, s, p.level().getGameTime() + (double) partial);
+        var place = place(p, s, partial);
         Matrix4f mouth = null;
         if (place.seen && left != null) {
             mouth = left.translate(SwordModel.slimHandOffset(p, true) / 16, 0, 0).mul(SaqueAnimation.inside(frame, "left_item", "left_arm")).translate(0, 0, MOUTH);
@@ -147,6 +134,27 @@ final class SaqueModel {
         }
         if (!place.drawn) return;
         var hand = right.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(SaqueAnimation.inside(frame, "right_item", "right_arm"));
-        part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
+        part(pose, buffers, light, p, stack, mouth == null ? hand : lead(hand, mouth, stack, place.led), true, false);
+    }
+
+    /** O mesmo para uma criatura. parts: corpo, cabeca, braco direito e braco esquerdo. */
+    static void mob(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity actor, net.minecraft.client.model.geom.ModelPart[] parts,
+                    Pose frame, ItemStack stack, fightingarts.MobFrame f, double now) {
+        var place = placement(now < f.end() ? MobPresentation.clip(f, now >= f.contact()) : null, (now - f.start()) / 20);
+        var hip = new PoseStack();
+        parts[0].translateAndRotate(hip);
+        hip.mulPose(Axis.ZP.rotationDegrees(180));
+        hip.translate(0, -12 / 16f, 0);
+        var mouth = new Matrix4f(hip.last().pose()).mul(SaqueAnimation.inside(frame, "waist", "torso"));
+        if (place.held > 0) mouth = between(mouth, mobHand(parts[3], frame, true).translate(0, 0, MOUTH), place.held);
+        part(pose, buffers, light, actor, stack, mouth, !place.drawn, true);
+        if (place.drawn) part(pose, buffers, light, actor, stack, lead(mobHand(parts[2], frame, false), mouth, stack, place.led), true, false);
+    }
+
+    private static Matrix4f mobHand(net.minecraft.client.model.geom.ModelPart arm, Pose frame, boolean left) {
+        var at = new PoseStack();
+        arm.translateAndRotate(at);
+        at.mulPose(Axis.ZP.rotationDegrees(180));
+        return new Matrix4f(at.last().pose()).mul(SaqueAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
     }
 }

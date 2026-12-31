@@ -31,3 +31,8 @@ net.minecraft.client.player.AbstractClientPlayer
 net.minecraft.client.player.RemotePlayer
 net.minecraft.client.multiplayer.ClientLevel
 net.minecraft.sounds.SoundEvents
+net.minecraft.client.MouseHandler
+net.minecraft.server.network.ServerGamePacketListenerImpl
+net.minecraft.world.level.Explosion
+net.neoforged.neoforge.event.level.ExplosionEvent$Detonate
+net.minecraft.client.renderer.LevelRenderer

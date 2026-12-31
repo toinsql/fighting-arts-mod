@@ -60,8 +60,8 @@ public final class Esgrima {
 
     /** Packs may add or remove swords here. */
     public static final TagKey<Item> BLADES = tag("fencing_blades"), NOT_BLADES = tag("not_fencing_blades");
-    private static final List<String> SLIM = List.of("rapier", "longsword", "long_sword", "katana", "saber", "sabre", "estoc", "foil", "cutlass", "tachi", "uchigatana",
-            "scimitar", "epee", "florete", "cane_sword", "smallsword", "jian", "wakizashi", "nodachi", "odachi");
+    private static final List<String> SLIM = List.of("rapier", "longsword", "long_sword", "estoc", "foil", "cutlass",
+            "scimitar", "epee", "florete", "cane_sword", "smallsword", "jian");
     private static final List<String> HEAVY = List.of("great", "claymore", "zweihander", "buster", "cleaver", "warglaive", "glaive", "halberd", "hammer", "axe", "scythe", "spear", "lance",
             "dagger", "knife", "chakram", "twinblade", "sai", "gaundao", "machete", "colossal", "giant", "wooden_", "ultra", "flamberge", "greataxe", "_staff");
 
@@ -69,6 +69,8 @@ public final class Esgrima {
     public static boolean blade(ItemStack stack) {
         if (stack.isEmpty() || stack.is(NOT_BLADES) || stack.is(MatterItems.BLADE.get())) return false;
         if (stack.is(BLADES)) return true;
+        // Katanas and sabres have a style of their own.
+        if (Saque.weapon(stack)) return false;
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
         boolean sword = stack.is(ItemTags.SWORDS) || stack.getItem() instanceof SwordItem;
         if (SLIM.stream().anyMatch(id::contains)) return sword || attack(stack) > 1;

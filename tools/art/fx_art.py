@@ -462,6 +462,30 @@ def seal(kind, n=128):
             u, v = rot(x, y, i * TAU / 12)
             c, l, w = (.36, .06, .016) if i % 3 else (.36, .11, .024)
             a = np.maximum(a, np.abs(v) < w * np.clip(1 - ((u - c) / l) ** 2, 0, 1))
+    elif kind == 'draw':          # the shapes that cut: a triangle, a square and a hexagon around a blade, with strokes of ink
+        a = circle(a, .965, p, x, y)
+        a = circle(a, .925, p * 2.6, x, y)
+        a = circle(a, .735, p * 1.2, x, y)
+        a = ring_marks(a, .895, .925, 72, 0, .005, x, y)
+        r = np.random.default_rng(21)
+        for i in range(16):           # letters nobody can read, four strokes to each
+            u, v = rot(x, y, i * TAU / 16)
+            u = u - .815
+            for _ in range(4):
+                h = r.random() < .5
+                c0, c1, half = r.uniform(-.045, .045), r.uniform(-.055, .055), r.uniform(.03, .062)
+                bar = (np.abs(u - c0) < .0085) & (np.abs(v - c1 * .4) < half) if h else (np.abs(v - c1) < .0085) & (np.abs(u - c0 * .4) < half * .8)
+                a = np.maximum(a, bar)
+        for sides, big, turn_ in ((3, .72, .5), (4, .72, .25), (6, .60, 0)):
+            for i in range(sides):
+                q = (i + turn_) * TAU / sides
+                u, v = rot(x, y, q)
+                ap = big * math.cos(math.pi / sides)
+                a = np.maximum(a, (np.abs(u - ap) < p * 1.25) & (np.abs(v) < big * math.sin(math.pi / sides)))
+        a = circle(a, .30, p * 2, x, y)
+        u, v = rot(x, y, -math.pi / 4)
+        a = np.maximum(a, np.abs(v) < .026 * np.clip(1 - (u / .72) ** 4, 0, 1))
+        a = np.maximum(a, np.abs(u) < .016 * np.clip(1 - np.abs(v) / .24, 0, 1))
     a = (a > .3).astype(float)
     order = (ang + math.pi) / TAU * .8 + .2 * noise(n, 3, 12, 2)
     return cell(.80 + .2 * (rad < .3), a, 1, order, 1)
@@ -593,6 +617,7 @@ def build():
         put('SEAL_' + k.upper(), [seal(k)])
     put('SEAL_STAVE', [seal('stave')])
     put('NOTE', [note(i) for i in range(4)])
+    put('SEAL_DRAW', [seal('draw', 256)])
 
 
 def noises(n=256):
@@ -656,6 +681,8 @@ RAMPS = dict(
     PARRY='5a2a04 d98a18 ffd65a fff7cc ffffff',
     FLESH='2c0508 86101c e03038 ff9a72 fff2e0',
     WHITE='9a9aa6 cfcfd8 f2f2f6 ffffff ffffff',
+    CRIMSON='1c0207 8c0716 ee1230 ff5a4c fff1e8',
+    VOID='010002 0a0308 230812 d3142c ff9a86',
 )
 
 

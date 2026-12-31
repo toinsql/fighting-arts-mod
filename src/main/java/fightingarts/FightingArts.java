@@ -34,6 +34,9 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(EnxadaSoil.class);
         NeoForge.EVENT_BUS.register(StyleService.class);
         NeoForge.EVENT_BUS.register(EsgrimaSkills.class);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, SaqueConfig.SPEC, "fightingarts-saque.toml");
+        NeoForge.EVENT_BUS.register(SaqueSkills.class);
+        NeoForge.EVENT_BUS.register(SaqueCut.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);
         NeoForge.EVENT_BUS.register(CombatSlide.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);

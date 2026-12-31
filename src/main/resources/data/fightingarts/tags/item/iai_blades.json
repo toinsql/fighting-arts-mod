@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "fightingarts:iai_katana",
+    {
+      "id": "aquamirae:remnant_saber",
+      "required": false
+    }
+  ]
+}

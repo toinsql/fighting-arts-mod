@@ -30,9 +30,10 @@ final class BasicArea {
         KICK(3, 62, 20, From.FRONT),
         RAPIER(4.1, 17, 12, From.FRONT),
         SABRE(3.5, 82, 18, From.LEFT),
-        SAQUE_1(3.2, 70, 18, From.RIGHT),
-        SAQUE_2(3.2, 70, 18, From.LEFT),
-        SAQUE_3(3.6, 60, 26, From.FRONT);
+        SAQUE_1(3.4, 78, 18, From.LEFT),
+        SAQUE_2(3.4, 62, 30, From.LEFT),
+        SAQUE_3(3.7, 34, 42, From.FRONT),
+        SAQUE_4(3.7, 88, 18, From.LEFT);
 
         final double reach, half, rise;
         private final From from;

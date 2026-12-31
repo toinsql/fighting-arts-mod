@@ -47,7 +47,7 @@ final class CombatHud {
         KUNGFU(0xffe6fffb, 0xff5fd4f0, 0xfff7cf62, 0xff06121f),
         HIGHWOOD(0xfff7e6ac, 0xffe0b160, 0xff9bd866, 0xff100b06),
         ESGRIMA(0xfff4eeff, 0xffb3a4e0, 0xff9be4ff, 0xff0d0a18),
-        SAQUE(0xffffd2c8, 0xfff25849, 0xffce333e, 0xff1e070d);
+        SAQUE(0xffffe0d8, 0xffff4a45, 0xffee1230, 0xff120308);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;

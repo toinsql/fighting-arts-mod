@@ -217,6 +217,13 @@ public final class SantoryuSkills {
         return true;
     }
 
+    /** Gives back what an interrupted skill took. */
+    static void refundEnergy(ServerPlayer player, int amount) {
+        Combat state = combat(player);
+        state.energy = Math.min(MAX_ENERGY, state.energy + amount);
+        sync(player, state);
+    }
+
     static boolean hitWithWeapon(ServerPlayer player, LivingEntity target, net.minecraft.world.damagesource.DamageSource source,
                              float amount, boolean skill, List<ItemStack> weapons) {
         Combat state = combat(player);

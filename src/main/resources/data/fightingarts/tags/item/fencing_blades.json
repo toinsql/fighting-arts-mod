@@ -3,10 +3,6 @@
   "values": [
     "fightingarts:cane_sword",
     {
-      "id": "aquamirae:remnant_saber",
-      "required": false
-    },
-    {
       "id": "aquamirae:terrible_blade",
       "required": false
     },

@@ -18,7 +18,7 @@ public final class Pen {
     }
 
     static final int SPRITE = 0, WAKE = 1, RING = 2, STREAK = 3, BOLT = 4, BEAM = 5, WATER = 6, BUBBLE = 7, FRONT = 8,
-            SOLID = 9, CRYSTAL = 10, SHAFT = 11, FLOOR = 12, WALL = 13;
+            SOLID = 9, CRYSTAL = 10, SHAFT = 11, FLOOR = 12, WALL = 13, RIFT = 14;
     public static final Vec3 UP = new Vec3(0, 1, 0);
 
     private final Sink sink;
@@ -281,6 +281,26 @@ public final class Pen {
     public Vec3 facing(Vec3 direction, Vec3 at) {
         Vec3 s = direction.cross(eye.subtract(at));
         return s.lengthSqr() < 1e-8 ? right : s.normalize();
+    }
+
+    /**
+     * A wound in the air between two points: black inside, burning at the edge. across spans its plane together with the
+     * way from a to b, half is half of its width in the middle and teeth goes from a smooth lens (0) to a jaw (1).
+     */
+    public void rift(Vec3 a, Vec3 b, Vec3 across, double half, double teeth) {
+        double l = a.distanceTo(b);
+        if (l < .05 || half < .004 || alpha <= .004 || gone >= 1) return;
+        Vec3 s = across.normalize().scale(half), form = new Vec3(Math.sqrt(Math.min(1, half / l)), teeth, 0);
+        v(Sink.LIGHT, RIFT, a.subtract(s), 0, 0, 1, 0, l, form);
+        v(Sink.LIGHT, RIFT, b.subtract(s), 1, 0, 1, 0, l, form);
+        v(Sink.LIGHT, RIFT, b.add(s), 1, 1, 1, 0, l, form);
+        v(Sink.LIGHT, RIFT, a.add(s), 0, 1, 1, 0, l, form);
+    }
+
+    /** The same, turned to whoever looks. */
+    public void rift(Vec3 a, Vec3 b, double half, double teeth) {
+        Vec3 d = b.subtract(a);
+        if (d.lengthSqr() > 1e-6) rift(a, b, facing(d.normalize(), a.lerp(b, .5)), half, teeth);
     }
 
     /** Lightning between two points, redrawn every other tick. */

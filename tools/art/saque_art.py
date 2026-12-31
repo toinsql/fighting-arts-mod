@@ -20,46 +20,46 @@ rgb = hud.rgb
 
 # ---------------------------------------------------------------- cores
 # Do mais escuro para o mais claro: contorno, escuro, meio, claro, brilho. TOM = cor normal, REALCE = cor do despertar.
-TOM = (0x1e070d, 0x660e14, 0xcd2526, 0xf25849, 0xffd2c8)
-REALCE = (0x14060c, 0x400811, 0x921324, 0xce333e, 0xf9c0c1)
+TOM = (0x14040a, 0x5c0711, 0xd3142c, 0xff4a45, 0xffdcd2)
+REALCE = (0x050103, 0x230812, 0x8c0716, 0xee1230, 0xffb0a4)
 METAL = (0x4a3410, 0xa87c34, 0xf0cf86)
-# TROCAR se quiser: de qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
+# De qual estilo vem o formato do aro (santoryu, enxada, materia, kungfu, highwood ou esgrima). As cores sao sempre as suas.
 FORMATO = "esgrima"
 
-# ---------------------------------------------------------------- o item, 16 x 16. Uma letra por pixel, ponto = vazio.
-# TROCAR: desenhe a sua arma. Regras: cabo embaixo na ESQUERDA, ponta em cima na DIREITA, na diagonal. A mao segura perto do canto de baixo.
-CORES = {"o": 0x14131f, "b": 0xf4fbff, "B": 0xc3d5e8, "d": 0x5d7394, "g": 0xf0cf86, "G": 0xa87c34, "h": 0x7a5230, "H": 0x4b3018,
-         "t": TOM[2], "T": TOM[3], "r": REALCE[2], "R": REALCE[3]}
-ARMA = """
-.............ooo
-............obbo
-...........obBbo
-..........obBbo.
-.........obBbo..
-........obBbo...
-.......obBbo....
-......obBbo.....
-.oo..obBbo......
-.ogooBBbo.......
-..ogGBbo........
-...ogGo.........
-..ohogGo........
-.oHho.ogo.......
-otho...oo.......
-oto.............
-"""
-
-
+# ---------------------------------------------------------------- o item, 32 x 32: uma katana curva, desenhada por fora para dentro
 def item():
-    im = Image.new("RGBA", (16, 16))
-    linhas = ARMA.strip("\n").split("\n")
-    assert len(linhas) == 16 and all(len(l) == 16 for l in linhas), "ARMA precisa ter 16 linhas de 16 letras"
-    for y, linha in enumerate(linhas):
-        for x, c in enumerate(linha):
-            if c != ".":
-                im.putpixel((x, y), (*rgb(CORES[c]), 255))
-    im.save(ROOT / "textures/item/saque_arma.png")
-    (ROOT / "models/item/saque_arma.json").write_text(json.dumps({"parent": "minecraft:item/handheld", "textures": {"layer0": "fightingarts:item/saque_arma"}}, indent=2) + "\n", encoding="utf-8")
+    n = 32
+    im = np.zeros((n, n, 4), np.uint8)
+    y, x = np.mgrid[0:n, 0:n] + .5
+    # u corre do pomo para a ponta, v atravessa a lamina. O fio fica do lado de fora da curva, em cima e a esquerda.
+    u = ((x - 2.2) + (29.8 - y)) / math.sqrt(2)
+    v = ((x - 2.2) - (29.8 - y)) / math.sqrt(2)
+    fim = 38.6
+    k = np.clip((u - 11.2) / (fim - 11.2), 0, 1)
+    v = v + 2.5 * 4 * k * (1 - k) * .55 - 1.0 * k ** 2
+
+    def tinta(m, c):
+        im[m] = (*rgb(c), 255)
+
+    lamina = (u > 11) & (u < fim - np.clip(-v + .9, 0, 2) * 1.0) & (np.abs(v) < 1.75 - .5 * k)
+    miolo = (u > 11) & (u < fim - 1.2 - np.clip(-v + .4, 0, 2)) & (np.abs(v) < .92 - .22 * k)
+    tinta(lamina, 0x14060a)
+    tinta(miolo, 0xb9c3d2)
+    tinta(miolo & (v < -.02 + .26 * np.sin(u * 1.25)), 0xffffff)
+    tinta(miolo & (v > .42), 0x4a4552)
+    cabo = (u > -.4) & (u < 10) & (np.abs(v) < 1.75)
+    tinta(cabo, 0x120508)
+    tranca = np.abs(((u / 2.35) % 1) - .5) * 2.35
+    tinta((u > .6) & (u < 9.4) & (np.abs(v) < 1.1), 0x2b1015)
+    tinta((u > .6) & (u < 9.4) & (np.abs(v) + tranca < 1.02), 0xf0162f)
+    tinta((u > -1.2) & (u < .7) & (np.abs(v) < 1.5), 0x8a6424)
+    tinta((u > -.8) & (u < .3) & (np.abs(v) < .8), 0xf0cf86)
+    guarda = (np.abs(u - 10.4) < 1.0) & (np.abs(v) < 3.5)
+    tinta(guarda, 0x3d2509)
+    tinta((np.abs(u - 10.4) < .55) & (np.abs(v) < 2.9), 0xe0a83e)
+    tinta((np.abs(u - 10.4) < .55) & (np.abs(v - 1.9) < .55), 0xffe9ad)
+    Image.fromarray(im).save(ROOT / "textures/item/iai_katana.png")
+    (ROOT / "models/item/iai_katana.json").write_text(json.dumps({"parent": "minecraft:item/handheld", "textures": {"layer0": "fightingarts:item/iai_katana"}}, indent=2) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- selos: 8 quadros de 32 x 32. Os numeros abaixo vao de 0 a 32.
@@ -84,54 +84,79 @@ def lamina(d, a, b, largura=3):
         d.polygon(m(a[0] + px * s, a[1] + py * s, b[0] - ux * 3 + px * s, b[1] - uy * 3 + py * s, *b, b[0] - ux * 3, b[1] - uy * 3, *a), fill=(*cor, 255))
 
 
-# TROCAR: um desenho simples por skill, que se entenda com 20 pixels: no maximo tres formas grandes.
-def selo1(d):    # onda
-    d.pieslice(m(3, 3, 29, 29), -60, 60, fill=(*CLARO, 255))
-    d.ellipse(m(-2, 5, 20, 27), fill=(0, 0, 0, 0))
-    for y in (10, 16, 22):
-        risco(d, (4, y), (13, y), 1.8, VIVO)
+def lente(d, a, b, largura, cor):
+    """Um rasgo: fino nas pontas e gordo no meio."""
+    n = math.hypot(b[0] - a[0], b[1] - a[1])
+    px, py = -(b[1] - a[1]) / n * largura / 2, (b[0] - a[0]) / n * largura / 2
+    cima, baixo = [], []
+    for i in range(17):
+        k = i / 16
+        w = math.sin(math.pi * k) ** .8
+        x, y = a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
+        cima.append((x + px * w, y + py * w))
+        baixo.append((x - px * w, y - py * w))
+    d.polygon(m(*[c for q in cima + baixo[::-1] for c in q]), fill=(*cor, 255))
 
 
-def selo2(d):    # estocada
-    d.ellipse(m(13, 6, 29, 26), outline=(*VIVO, 255), width=int(2.2 * K))
-    lamina(d, (3, 20), (29, 12), 4)
+def seta(d, x, y, para, cor):
+    d.polygon(m(x, y - 4.5, x, y + 4.5, x + 6 * para, y), fill=(*cor, 255))
 
 
-def selo3(d):    # estouro no chao
-    for x, alto in ((7, 14), (16, 25), (25, 14)):
-        d.polygon(m(x - 3.4, 27, x + 3.4, 27, x, 27 - alto), fill=(*(BRILHO if x == 16 else CLARO), 255))
-    risco(d, (3, 27), (29, 27), 2.4, VIVO)
+def selo1(d):    # dash para a frente com corte
+    for y, x in ((9, 8), (16, 4), (23, 8)):
+        risco(d, (x, y), (18, y), 2.2, MEIO)
+    lente(d, (14, 29), (29, 3), 7, CLARO)
+    lente(d, (15.5, 26.5), (27.5, 5.5), 2.6, BRILHO)
 
 
-def selo4(d):    # salto
-    d.arc(m(4, 6, 28, 34), 180, 345, fill=(*CLARO, 255), width=int(3 * K))
-    d.polygon(m(22, 17, 31, 17, 27, 25), fill=(*BRILHO, 255))
-    risco(d, (3, 27), (11, 27), 2.4, VIVO)
+def selo2(d):    # recuo com dois cortes
+    lente(d, (2, 25), (13, 5), 6, CLARO)
+    lente(d, (19, 27), (30, 7), 6, CLARO)
+    seta(d, 20, 16, -1, BRILHO)
+    risco(d, (19, 16), (25, 16), 3, BRILHO)
 
 
-def selo5(d):    # rajada
-    for i, cor in enumerate((MEIO, CLARO, BRILHO)):
-        d.arc(m(2 + i * 4, 4 + i * 2, 24 + i * 4, 28 + i * 2), -80, 40, fill=(*cor, 255), width=int(3 * K))
-    risco(d, (5, 27), (13, 19), 2.4, VIVO)
+def selo3(d):    # pisao
+    risco(d, (16, 2), (16, 13), 4.4, BRILHO)
+    d.polygon(m(8, 11, 24, 11, 16, 21), fill=(*BRILHO, 255))
+    d.arc(m(2, 18, 30, 32), 180, 360, fill=(*CLARO, 255), width=int(2.8 * K))
+    risco(d, (3, 27), (29, 27), 2.6, MEIO)
 
 
-def selo6(d):    # ondas calmas
-    for r, cor in ((13, MEIO), (8.5, CLARO)):
-        d.ellipse(m(16 - r, 16 - r, 16 + r, 16 + r), outline=(*cor, 255), width=int(2.4 * K))
-    d.ellipse(m(12, 12, 20, 20), fill=(*BRILHO, 255))
+def selo4(d):    # viagem por varios pontos
+    p = [(3, 24), (10, 9), (16, 22), (22, 7), (29, 14)]
+    for a, b in zip(p, p[1:]):
+        risco(d, a, b, 2, MEIO)
+    for i, (x, y) in enumerate(p):
+        r = 2.2 + i * .45
+        d.ellipse(m(x - r, y - r, x + r, y + r), fill=(*(BRILHO if i == 4 else CLARO), 255))
 
 
-def selo7(d):    # golpe final
-    for i in range(8):
-        w = i * math.tau / 8 + .2
-        risco(d, (16 + 7 * math.cos(w), 16 + 7 * math.sin(w)), (16 + 14 * math.cos(w), 16 + 14 * math.sin(w)), 2.6, VIVO if i % 2 else CLARO)
-    d.ellipse(m(10, 10, 22, 22), fill=(*BRILHO, 255))
+def selo5(d):    # zigue-zague
+    p = [(4, 28), (22, 23), (7, 15), (26, 11), (16, 3)]
+    for a, b in zip(p, p[1:]):
+        lente(d, a, b, 6.4, CLARO)
+    for a, b in zip(p, p[1:]):
+        lente(d, a, b, 2.2, BRILHO)
 
 
-def emblema(d):  # aparece no canto da HUD e no titulo
-    d.ellipse(m(3, 3, 29, 29), outline=(*CLARO, 255), width=int(2.6 * K))
-    lamina(d, (8, 25), (25, 6), 4)
-    risco(d, (8, 17), (16, 25), 2.6, rgb(METAL[2]))
+def selo6(d):    # dentes
+    for x, alto, torto in ((6, 13, 3), (12.5, 21, 2), (19.5, 21, -2), (26, 13, -3)):
+        d.polygon(m(x - 3.4, 26, x + 3.4, 26, x + torto, 26 - alto), fill=(*(BRILHO if 10 < x < 22 else CLARO), 255))
+    risco(d, (2, 27.5), (30, 27.5), 3.2, MEIO)
+
+
+def selo7(d):    # o circulo e o corte
+    d.ellipse(m(3, 3, 29, 29), outline=(*MEIO, 255), width=int(2.6 * K))
+    lente(d, (1, 24), (31, 8), 6.6, CLARO)
+    lente(d, (3, 23), (29, 9), 2.4, BRILHO)
+
+
+def emblema(d):  # canto da HUD e titulo: um olho que tambem e um corte
+    d.ellipse(m(4, 4, 28, 28), outline=(*MEIO, 255), width=int(2.4 * K))
+    lente(d, (2, 16), (30, 16), 13, CLARO)
+    d.ellipse(m(12, 11, 20, 21), fill=(*ESCURO, 255))
+    lente(d, (16, 8), (16, 24), 3.4, BRILHO)
 
 
 def selos():

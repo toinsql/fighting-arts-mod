@@ -180,31 +180,90 @@ final class QaScenes {
     /** Fotos do estilo. [shots:saque] tira todas, [shots:saque_common] so as que comecam assim. */
     static void saque() {
         kit(StyleId.SAQUE);
+        for (String v : new String[]{"left", "close"}) scene("saque_worn", v, 3, () -> {}, () -> {}, 0, 4);
         enter(StyleId.SAQUE, StyleMode.SIMPLE);
         hud("saque_simple");
-        ceremony(StyleId.SAQUE, StyleMode.COMMON, "saque_entry", 12, 24, 30, 36, 42, 50);
+        for (String v : new String[]{"fp", "near", "left"}) scene("saque_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);
+        ceremony(StyleId.SAQUE, StyleMode.COMMON, "saque_entry", 8, 14, 20, 24, 28, 34, 42);
         hud("saque_common");
-        for (String v : new String[]{"fp", "side"})
-            scene("saque_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
-        for (String v : new String[]{"fp", "side"}) {
-            skill("saque_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
-            skill("saque_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
-            skill("saque_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
-        }
-        scene("saque_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
-            me(p -> SaqueSkills.input(p, Saque.LEAP));
-            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
-        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
-        ceremony(StyleId.SAQUE, StyleMode.AWAKENED, "saque_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
-        hud("saque_awakened");
+        for (double speed : new double[]{.11, .26}) scene("saque_" + (speed > .2 ? "run" : "walk"), "side", 3, () -> {}, () -> {
+            Qa.drive = speed;
+            if (speed > .2) mc().player.setSprinting(true);
+            Vec3 from = new Vec3(-3, 1.6, .4);
+            Qa.look(mc().player.position().add(from), mc().player.position().add(0, 1, 0));
+            Qa.follow = from.subtract(0, 1.775, 0);
+        }, 30, 14, 17, 20, 23);
+        for (String v : new String[]{"fp", "near", "close"})
+            scene("saque_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 9, 18), 24, 1, 2, 3, 4, 5, 7, 10, 11, 12, 14, 19, 21, 22, 24, 25, 26, 28, 32);
+        for (String v : new String[]{"fp", "near"}) scene("saque_guard", v, 3, () -> {}, () -> mc().options.keyUse.setDown(true), 16, 4, 12);
         for (String v : new String[]{"fp", "wide"}) {
-            skill("saque_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
-            skill("saque_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
-            skill("saque_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
-            skill("saque_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
-            skill("saque_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
-            skill("saque_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+            skill("saque_common", 1, v, 3, 6, 2, 1, 3, 5, 6, 8, 11, 13, 15);
+            skill("saque_common", 2, v, 3, 2.6, 2, 1, 3, 4, 5, 7, 9, 11, 15, 18);
+            skill("saque_common", 3, v, 14, 4, 2, 2, 5, 9, 12, 13, 15, 18, 24);
         }
+        for (String v : new String[]{"fp", "side", "far"}) scene("saque_common_4", v, -3, () -> husk(new Vec3(0, 0, 8)), () -> {
+            mc().options.keyHotbarSlots[3].setDown(true);
+            me(p -> SaqueSkills.input(p, Saque.VOYAGE));
+            if (!v.equals("side")) Qa.later(22, () -> me(p -> StyleService.attack(p, false)));
+        }, 26, 2, 5, 8, 10, 13, 16, 19, 23, 26, 29);
+        ceremony(StyleId.SAQUE, StyleMode.AWAKENED, "saque_awaken", 10, 22, 34, 46, 56, 60, 62, 65, 70, 80);
+        hud("saque_awakened");
+        for (String v : new String[]{"near", "left"}) scene("saque_awakened_idle", v, 3, () -> {}, () -> {}, 0, 0);
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("saque_awakened", 1, v, 3, 6, 2, 3, 5, 7, 11, 13, 15, 18, 24);
+            skill("saque_awakened", 2, v, 3, 2.6, 2, 3, 5, 8, 10, 13, 16, 18, 20, 24);
+            skill("saque_awakened", 3, v, 14, 4, 2, 5, 12, 14, 18, 21, 23, 27, 31, 33, 36, 42);
+            skill("saque_awakened", 5, v, 3, 5, 2, 4, 7, 9, 11, 13, 16, 20, 23, 25, 27, 31);
+            skill("saque_awakened", 6, v, 12, 6, 2, 3, 6, 9, 13, 16, 17, 19, 22, 28, 36);
+        }
+        for (String v : new String[]{"fp", "near", "wide", "tall"}) scene("saque_awakened_7", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 4, 12, 20, 27, 33, 34, 35, 37, 41, 48, 56, 62, 64, 68, 74, 82, 92, 104, 125);
+        scene("saque_level_7", "fp", 0, () -> ruins(true), () -> cut(-.8, .06, .8, .02), 2, 27, 34, 36, 41, 52, 62, 66, 74, 86, 110);
+        run("day", () -> Qa.cmd("time set 3000"));
+        for (String v : new String[]{"fp", "wide", "far"}) scene("saque_day_7", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 27, 33, 35, 38, 44, 54, 62, 66, 72, 80, 90, 104, 125);
+        scene("saque_steep_7", "wide", 0, () -> ruins(true), () -> cut(-.35, -.8, .35, .8), 2, 35, 44, 62, 70, 80, 95, 120);
+        for (int n : new int[]{1, 2, 3, 5, 6}) skill("saque_day", n, "wide", n == 3 || n == 6 ? 12 : 3, 5, 2, 3, 5, 8, 11, 13, 16, 18, 22, 25, 28);
+        scene("saque_day_basic", "close", 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 9, 18), 24, 1, 2, 3, 5, 10, 11, 12, 20, 22, 24, 25, 26);
+        run("saque clean", () -> ruins(false));
+        run("dusk", () -> Qa.cmd("time set 12800"));
+    }
+
+    /** A 7: aperta, espera o circulo, risca devagar e solta no tick 32. */
+    private static void cut(double ax, double ay, double bx, double by) {
+        me(p -> SaqueSkills.input(p, Saque.CUT));
+        Qa.later(13, () -> mc().options.keyAttack.setDown(true));
+        for (int t = 14; t < 32; t++) {
+            double k = Math.min(1, (t - 14) / 12.0);
+            Qa.later(t, () -> fightingarts.client.SaqueClient.pose(ax, ay, ax + (bx - ax) * k, ay + (by - ay) * k));
+        }
+        Qa.later(32, () -> mc().options.keyAttack.setDown(false));
+    }
+
+    /** Uma torre, uma casa e duas arvores no caminho do corte. */
+    private static void ruins(boolean build) {
+        Qa.server(w -> {
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(-22, -60, 5, 22, -36, 46)) if (!w.getBlockState(p).isAir()) w.setBlock(p, air, 2 | 16 | 32);
+            if (!build) return;
+            var brick = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+            var plank = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState();
+            var log = net.minecraft.world.level.block.Blocks.DARK_OAK_LOG.defaultBlockState();
+            var leaf = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+            for (int y = 0; y < 13; y++) for (int x = -9; x <= -4; x++) for (int z = 10; z <= 15; z++) {
+                boolean edge = x == -9 || x == -4 || z == 10 || z == 15;
+                if (y == 12 ? edge && (x + z) % 2 == 0 : edge && !(y % 4 == 2 && x == -6) || y == 6) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, z), brick, 2);
+            }
+            for (int y = 0; y < 9; y++) for (int x = 2; x <= 10; x++) for (int z = 13; z <= 20; z++) {
+                int roof = y - 5;
+                boolean edge = x == 2 || x == 10 || z == 13 || z == 20, corner = (x == 2 || x == 10) && (z == 13 || z == 20);
+                if (y < 5 && edge && !(y > 0 && y < 3 && (x == 5 || x == 6) && z == 13)) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, z), corner ? log : y == 2 && x % 3 == 1 ? net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState() : plank, 2);
+                if (y >= 5 && Math.min(x - 2, 10 - x) >= roof && (Math.min(x - 2, 10 - x) == roof || y == 8)) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, z), net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState(), 2);
+            }
+            for (int[] t : new int[][]{{-1, 24}, {-13, 22}}) {
+                for (int x = -3; x <= 3; x++) for (int y = 5; y <= 10; y++) for (int z = -3; z <= 3; z++)
+                    if (x * x + (y - 8) * (y - 8) * 1.6 + z * z < 10) w.setBlock(new net.minecraft.core.BlockPos(t[0] + x, -60 + y, t[1] + z), leaf, 2);
+                for (int y = 0; y < 9; y++) w.setBlock(new net.minecraft.core.BlockPos(t[0], -60 + y, t[1]), log, 2);
+            }
+        });
     }
 
     static void esgrima() {

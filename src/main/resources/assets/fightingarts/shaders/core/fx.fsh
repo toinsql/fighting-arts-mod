@@ -203,6 +203,28 @@ void main() {
         v = clamp(film + vein * .18 + line * .42 + note * .62 + foot * .55, 0.0, 1.0);
         light = max(max(note, line * .7), max(foot, smoothstep(.80, 1.0, rim))) * .85;
         a = clamp(.30 + .34 * smoothstep(.35, 1.0, rim) + .10 * vein + .34 * line + .65 * note + .5 * foot, 0.0, .95);
+    } else if (m == 14) {                           // rift: a wound in the air. uv from 0 to 1, par.y its length in blocks, nor.x the root of half its width over that, nor.y teeth
+        float long_ = max(par.y, .02), wide = max(nor.x * nor.x * long_, .004);
+        float cellsz = clamp(long_ / 160.0, 1.0 / TEXELS, .16);
+        vec2 g = (floor(vec2((uv.x - .5) * long_, (uv.y - .5) * 2.0 * wide) / cellsz) + .5) * cellsz;
+        float x = g.x / long_ * 2.0;
+        float body = pow(max(0.0, 1.0 - x * x), .72);
+        vec4 n = noise(vec2(g.x / max(long_, 3.0) * .9 + seed, .37 + seed * 3.0));
+        float tooth = abs(fract(g.x / clamp(long_ * .055, .35, 2.2) + seed * 7.0 + step(0.0, g.y) * .5) * 2.0 - 1.0);
+        float edge = wide * body * (.80 + .28 * n.r) * (1.0 - nor.y * .42 * tooth) * (1.0 - gone);
+        float d = edge - abs(g.y);
+        if (d < 0.0) discard;
+        float rim = clamp(wide * .16, 1.2 * cellsz, .34);
+        vec2 swirl = vec2(g.x * .10 / max(wide, .3) - Time * .22, g.y * .20 / max(wide, .3) + seed) + (n.gr - .5) * .12;
+        vec4 c1 = noise(swirl);
+        vec4 c2 = noise(swirl * 2.3 + vec2(Time * .13, -Time * .07));
+        float deep = .05 + .22 * c1.r + .20 * step(.70, c2.g) + .34 * step(.885, c1.b * .5 + c2.r * .5);
+        float glow = 1.0 - smoothstep(0.0, rim * 3.4, d);
+        v = max(deep, .30 + .52 * glow * glow);
+        if (glow < .25) v = deep;
+        if (d < rim) v = d < rim * .45 ? 1.0 : .86;
+        light = max(step(d, rim), glow * glow * .8);
+        a = .97;
     } else {                                        // hard edged light, v across: pillars and thin lines
         float y = abs(uv.y * 2.0 - 1.0);
         vec4 n = noise(vec2(floor(uv.x * TEXELS) / TEXELS * .09 - Time * .9, floor(uv.y * 24.0) / 24.0 * .4 + seed));

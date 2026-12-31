@@ -12,5 +12,5 @@
     "I": {"item": "minecraft:iron_sword"},
     "S": {"item": "minecraft:stick"}
   },
-  "result": {"id": "fightingarts:saque_arma", "count": 1}
+  "result": {"id": "fightingarts:iai_katana", "count": 1}
 }

@@ -34,8 +34,6 @@ public final class StyleWeaponSlot extends Slot {
         if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()
                 && (weapons.getItem(0).isEmpty() || weapons.getItem(0).is(net.minecraft.world.item.Items.BOW));
         if (weapons.archery()) return false;
-        if (weapons.saque() && position != 0) return false;
-        if (Saque.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.kungFu() && position != 0) return false;
         if (stack.is(KungFu.SCROLL.get()))
             return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
@@ -49,7 +47,7 @@ public final class StyleWeaponSlot extends Slot {
         if (StyleWeapons.isHoe(stack))
             return (position == 0 || extra) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty()
                     && (!extra || weapons.isEmpty());
-        boolean sword = stack.is(ItemTags.SWORDS) || (position == 0 || extra) && Esgrima.blade(stack)
+        boolean sword = stack.is(ItemTags.SWORDS) || (position == 0 || extra) && (Esgrima.blade(stack) || Saque.weapon(stack))
                 && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         return sword && (position == 0 || !weapons.hasHoe())
                 && (!extra || weapons.isEmpty());

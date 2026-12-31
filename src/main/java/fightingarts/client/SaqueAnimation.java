@@ -82,22 +82,30 @@ public final class SaqueAnimation {
         return switch (action) {
             case 0 -> null;
             case BASIC -> "hit" + combo;
-            case LEAP -> "leap";
-            case DIVE -> "dive";
-            case DIVE_LAND -> "dive_land";
+            case VOYAGE -> "leap";
+            case EXIT -> "dive";
+            case CUT -> "aim";
+            case RELEASE -> "skill7";
+            case LAND -> "dive_land";
             // As teclas 1 a 3 tem um clipe desperto. As outras so existem no Despertado.
             default -> "skill" + action + (awake && action <= 3 ? "_awake" : "");
         };
     }
+
+    /** Clipes que se repetem enquanto a acao durar. */
+    private static boolean loops(String clip) { return clip.equals("leap") || clip.equals("aim"); }
+
+    /** Clipes em que as pernas fazem parte do golpe mesmo com o jogador se mexendo. */
+    private static boolean whole(String clip) { return loops(clip) || clip.equals("dive") || clip.equals("skill7") || clip.startsWith("skill3"); }
 
     /** Guarda qual clipe o aviso do servidor comeca. */
     static void observe(AbstractClientPlayer p, Status s) {
         String clip = clip(s.action(), s.combo(), awake(p));
         if (clip != null) MOVES.put(p, new Move(clip, s.start()));
         else {
-            // O salto que pousa larga a pose na hora.
+            // Quem parou de voar larga a pose na hora.
             var last = MOVES.get(p);
-            if (last != null && (last.clip.equals("leap") || last.clip.equals("dive"))) MOVES.remove(p);
+            if (last != null && loops(last.clip)) MOVES.remove(p);
         }
     }
 
@@ -116,8 +124,7 @@ public final class SaqueAnimation {
         var move = MOVES.get(p);
         if (move == null) return null;
         double t = (now - move.start) / 20;
-        boolean held = move.clip.equals("leap") || move.clip.equals("dive");
-        return t < -.1 || !held && t >= CLIPS.get(move.clip).length() || t > 9 ? null : move;
+        return t < -.1 || !loops(move.clip) && t >= CLIPS.get(move.clip).length() || t > 120 ? null : move;
     }
 
     private static Pose frame(AbstractClientPlayer p, StyleState s, float partial, boolean fp) {
@@ -169,13 +176,15 @@ public final class SaqueAnimation {
         Move move = acting ? current(p, now) : null;
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
-            // Golpe e tronco e bracos. As pernas ficam paradas ou andando por conta propria.
-            boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
+            // Golpe e tronco e bracos: as pernas andam por conta propria. Parado no chao, elas entram na pose.
+            boolean whole = whole(move.clip) || !moving && !air && !p.isCrouching(), loop = loops(move.clip);
             if (fp) {
-                pose = CLIPS.get("fp_" + move.clip).sampleOnce(t);
+                Clip hands = CLIPS.get("fp_" + move.clip);
+                pose = loop ? hands.sample(t) : hands.sampleOnce(t);
                 name = "fp_" + move.clip + "@" + move.start;
             } else {
-                over(pose, CLIPS.get(whole ? move.clip : move.clip + "_upper").sampleOnce(t), !whole, p.isCrouching() && !air, moving);
+                Clip body = CLIPS.get(whole ? move.clip : move.clip + "_upper");
+                over(pose, loop ? body.sample(t) : body.sampleOnce(t), !whole, p.isCrouching() && !air, moving);
                 name = move.clip + "@" + move.start + (whole ? "" : "|" + gait);
             }
         }
@@ -194,7 +203,7 @@ public final class SaqueAnimation {
         Playback previous = history.get(p);
         PoseTransition blend = null;
         // Um golpe acaba em tres ticks, entao o comeco dele nao pode derreter na pose anterior.
-        double duration = move != null ? now - move.start < 4 ? 1.2 : 2.4 : 3;
+        double duration = move != null ? now - move.start < 4 ? .8 : 2 : 3;
         if (previous != null && now >= previous.tick && now - previous.tick < 15)
             blend = PoseTransition.between(name, now, previous.source, previous.pose, previous.transition, duration);
         if (blend != null) pose = blend.sample(pose, now, duration);
@@ -247,19 +256,30 @@ public final class SaqueAnimation {
         var move = current(p, now);
         if (move == null) return 0;
         double t = (now - move.start) / 20;
-        return switch (move.clip) {
-            case "hit1", "hit2", "hit3" -> StyleService.strikeAimWeight(t, .5);
-            case "skill1" -> StyleService.strikeAimWeight(t - .15, .8);
-            case "skill1_awake" -> StyleService.strikeAimWeight(t - .15, 1.1);
-            case "skill2", "skill2_awake" -> StyleService.strikeAimWeight(t - .05, 1.1);
-            default -> 0;
-        };
+        // O braco so segue a mira enquanto a lamina esta fora. Na bainha ele fica com o cabo.
+        var time = timing(move.clip);
+        if (time == null || time.out().length == 0 || loops(move.clip) || move.clip.startsWith("skill3")) return 0;
+        float most = 0;
+        for (int i = 0; i + 1 < time.out().length; i += 2) most = Math.max(most, StyleService.strikeAimWeight(t - time.out()[i], time.out()[i + 1] - time.out()[i] - .06));
+        return most;
     }
 
     /** A ultima pose desenhada, para a arma. */
     static Pose drawn(AbstractClientPlayer p) {
         var last = BODY.get(p);
         return last == null ? null : last.pose;
+    }
+
+    static float[] origin(String bone) { return Clip.vec(RIG.get(bone).get("origin")); }
+
+    /** Os ossos da ultima pose desenhada, ou null. */
+    static Map<String, Matrix4f> bones(AbstractClientPlayer p) {
+        load();
+        var pose = drawn(p);
+        if (pose == null) return null;
+        var worlds = new HashMap<String, Matrix4f>();
+        for (String bone : RIG.keySet()) AnimationRenderer.world(bone, pose, worlds, RIG);
+        return worlds;
     }
 
     /** Lugar de um osso visto do osso que o carrega, em blocos. */

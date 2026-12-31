@@ -124,64 +124,175 @@ final class SaqueCheck {
         require(s != null && s.style() == StyleId.SAQUE && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
     }
 
+    /** Como press, mas uma tecla a mais nao conta. */
+    private static void voyage(ServerPlayer p, boolean held) {
+        MC.execute(() -> MC.options.keyHotbarSlots[VOYAGE - 1].setDown(held));
+        if (held) press(p, VOYAGE);
+    }
+
+    private static final int TX = 411, TZ = -276;
+    private static int blocks;
+
+    private static int count(ServerPlayer p, int low, net.minecraft.world.level.block.Block what) {
+        int n = 0;
+        for (var b : BlockPos.betweenClosed(396, low, -300, 428, 130, -262)) if (p.level().getBlockState(b).is(what)) n++;
+        return n;
+    }
+
+    private static void clear(ServerPlayer p) {
+        for (var b : BlockPos.betweenClosed(396, 105, -306, 428, 130, -256)) if (!p.level().getBlockState(b).isAir()) p.level().setBlock(b, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+    }
+
     private static void script() {
         then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
-        then(40, "simples so tem o salto", p -> {
+        then(40, "simples so tem a viagem", p -> {
             active(p, StyleMode.SIMPLE);
             fresh(p, 2.2);
-            SaqueSkills.input(p, THRUST);
+            SaqueSkills.input(p, RUSH);
             require(!SaqueSkills.busy(p), "skill comum aberta no simples");
+            MC.execute(() -> MC.options.keyHotbarSlots[VOYAGE - 1].setDown(true));
+            SaqueSkills.input(p, VOYAGE);
+            require(SaqueSkills.peek(p).action() == VOYAGE, "viagem no simples");
         });
-        then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
+        then(SIMPLE_VOYAGE + 3, "viagem simples acabou", p -> {
+            require(!SaqueSkills.busy(p), "a viagem simples nao acaba");
+            require(p.position().distanceTo(BASE) > 8, "andou " + p.position().distanceTo(BASE));
+            voyage(p, false);
+        });
+        then(5, "comum", p -> { fresh(p, 3); StyleService.toggle(p, StyleMode.COMMON); });
         then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
-        then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
+        then(14, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + 2 * BLOW_POWER[3], "combo"));
+        then(10, "lamina descansada", p -> fresh(p, 2.2));
+        then(CALM_TICKS + 4, "golpe descansado", p -> { StyleService.attack(p, false); require(SaqueSkills.peek(p).keen(), "a lamina nao descansou"); });
+        then(6, "vale mais", p -> lost(p, BLOW_POWER[1] * KEEN, "golpe descansado"));
 
-        then(30, "tecla 1", p -> { fresh(p, 9); press(p, WAVE); });
-        then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
-        then(6, "tecla 2 acertou", p -> { lost(p, THRUST_POWER[0], "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
-        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
-        then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
-        then(12, "no alto", p -> { require(p.getY() > BASE.y + 3, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
-        then(30, "pousou", p -> {
-            require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
-            require(!SaqueSkills.busy(p), "o salto acabou");
+        then(20, "tecla 1", p -> { fresh(p, 6); other.setPos(BASE.add(0, 0, 14)); press(p, RUSH); });
+        then(RUSH_AT + 4, "tecla 1 parou no primeiro", p -> {
+            lost(p, RUSH_POWER, "tecla 1");
+            require(other.getHealth() == 500, "o de tras nao apanha");
+            double z = p.getZ() - BASE.z;
+            require(z > 3.4 && z < 5.6, "parou em " + z);
         });
+        then(20, "tecla 1 sem alvo", p -> { fresh(p, 6); target.setPos(BASE.add(9, 0, 0)); press(p, RUSH); });
+        then(RUSH_AT + 3, "tecla 1 anda tudo", p -> require(Math.abs(p.getZ() - BASE.z - RUSH_FAR[0]) < .9, "andou " + (p.getZ() - BASE.z)));
+        then(20, "parede", p -> {
+            fresh(p, 6);
+            target.setPos(BASE.add(9, 0, 0));
+            for (var b : BlockPos.betweenClosed(405, 105, -286, 417, 109, -286)) p.level().setBlockAndUpdate(b, Blocks.STONE.defaultBlockState());
+            press(p, RUSH);
+        });
+        then(RUSH_AT + 3, "tecla 1 nao atravessa", p -> { require(p.getZ() < -286.2 && p.getZ() > -287.6, "parou em " + p.getZ()); clear(p); });
+        then(20, "tecla 2", p -> { fresh(p, 2.4); other.setPos(BASE.add(0, 0, -9)); press(p, RETREAT); });
+        then(5, "sem dano", p -> {
+            float before = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(target), 6);
+            require(p.getHealth() == before, "levou dano no meio da skill 2");
+        });
+        then(7, "tecla 2 cortou os dois lados", p -> {
+            lost(p, FRONT_POWER, "tecla 2 na frente");
+            require(Math.abs((500 - other.getHealth()) / power(p) - BEHIND_POWER) < .02, "atras deu " + (500 - other.getHealth()) / power(p));
+            require(p.getZ() < BASE.z - 5.5, "recuou " + (BASE.z - p.getZ()));
+        });
+        then(20, "tecla 3", p -> { fresh(p, 3); p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 60); press(p, STOMP); });
+        then(UP_AT + 3, "la em cima", p -> require(p.getY() > BASE.y + UP_FAR - 1, "altura " + (p.getY() - BASE.y)));
+        then(STOMP_AT[0] - UP_AT, "tecla 3 acertou", p -> {
+            lost(p, STOMP_SINGLE, "tecla 3");
+            require(Math.abs(p.getY() - BASE.y) < .3 && p.getHealth() == p.getMaxHealth(), "pousou em " + p.getY() + " com " + p.getHealth());
+        });
+        then(20, "viagem", p -> { fresh(p, 3); target.setPos(BASE.add(9, 0, 0)); p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, -6); voyage(p, true); });
+        then(30, "a viagem voa e gasta", p -> {
+            require(SaqueSkills.peek(p).action() == VOYAGE, "a viagem parou sozinha");
+            require(p.getZ() - BASE.z > 9, "andou " + (p.getZ() - BASE.z));
+            int spent = 200 - SantoryuSkills.energy(p);
+            require(spent >= 6 && spent <= 10, "gastou " + spent + " em um segundo e meio");
+            int before = SantoryuSkills.energy(p);
+            float health = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(target), 6);
+            require(p.getHealth() == health && before - SantoryuSkills.energy(p) == 15, "o golpe devia achar o vulto");
+            voyage(p, false);
+        });
+        then(6, "soltou a tecla", p -> require(!SaqueSkills.busy(p), "a viagem continua"));
+        then(30, "saida da viagem", p -> { fresh(p, 9); p.connection.teleport(BASE.x, BASE.y + .5, BASE.z, 0, 0); voyage(p, true); });
+        then(8, "clique na viagem", p -> StyleService.attack(p, false));
+        then(EXIT_AT + 4, "corte de saida", p -> { require(500 - target.getHealth() >= power(p) * EXIT_POWER - 1, "a saida nao acertou: " + (500 - target.getHealth())); voyage(p, false); });
         // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
-        then(20, "emendar 3 com 2", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 5, "3 virou 2", p -> press(p, THRUST));
-        then(THRUST_AT + 4, "3 e 2", p -> lost(p, BLAST_POWER[0] + THRUST_POWER[0] * chainShare(1), "tecla 3 e tecla 2"));
-        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
-        then(THRUST_AT + 4, "quem erra espera", p -> { SaqueSkills.input(p, BLAST); require(SaqueSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
+        then(30, "emendar 1 com 3", p -> { fresh(p, 5); press(p, RUSH); });
+        then(leaveAt(RUSH, 0, false) + 1, "1 virou 3", p -> press(p, STOMP));
+        then(STOMP_AT[0] + 3, "1 e 3", p -> lost(p, RUSH_POWER + STOMP_SINGLE * chainShare(1), "tecla 1 e tecla 3"));
 
         then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Saque.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 12); press(p, WAVE); });
-        then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, THRUST_POWER[1], "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
-        then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(FLURRY_AT[3] + 4, "tecla 5 acertou", p -> lost(p, java.util.Arrays.stream(FLURRY_POWER).sum(), "tecla 5"));
-        then(20, "tecla 6", p -> {
-            fresh(p, 4);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150);
-            target.setHealth(150);
-            press(p, CHANT);
+        then(Saque.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 6); press(p, RUSH); });
+        then(RUSH_CLICK + 3, "tecla 1 desperta estourou", p -> lost(p, RUSH_POWER + BOOM_POWER, "tecla 1 desperta"));
+        then(20, "tecla 2 desperta", p -> { fresh(p, 2.2); press(p, RETREAT); });
+        then(SHAPE_AT[3] + 3, "tecla 2 desperta acertou", p -> lost(p, FRONT_POWER + java.util.Arrays.stream(SHAPE_POWER).sum(), "tecla 2 desperta"));
+        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 70); press(p, STOMP); });
+        then(STOMP_AT[2] + 3, "tecla 3 desperta acertou", p -> lost(p, java.util.Arrays.stream(STOMP_POWER).sum(), "tecla 3 desperta"));
+        then(20, "tecla 5", p -> { fresh(p, 6); press(p, ZIGZAG); });
+        then(ZIG_CLICK + 3, "tecla 5 acertou", p -> {
+            double took = (500 - target.getHealth()) / power(p);
+            System.out.println("[QA] saque tecla 5: " + took + " armas");
+            require(took >= ZIG_OPEN + ZIG_POWER - .02 && took <= ZIG_OPEN + 3 * ZIG_POWER + .02, "tecla 5 deu " + took);
+            require(p.getZ() - BASE.z > ZIG_FAR - 1.5, "andou " + (p.getZ() - BASE.z));
         });
-        then(CHANT_AT[2] + 3, "tecla 6 atordoou", p -> { require(SantoryuSkills.stunned(target), "atordoado"); require(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "cura"); });
-        then(30, "tecla 7", p -> { fresh(p, 3); press(p, FINISH); });
-        then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(6, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
+        then(20, "tecla 6", p -> { fresh(p, 7); p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 8); press(p, FANGS); });
+        then(FANGS_AT + 4, "tecla 6 prendeu", p -> { lost(p, FANGS_POWER, "tecla 6 subindo"); require(SantoryuSkills.stunned(target), "nao prendeu"); });
+        then(BITE_AT - FANGS_AT, "tecla 6 mordeu", p -> lost(p, FANGS_POWER + BITE_POWER, "tecla 6"));
 
-        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
+        then(30, "desistir da 7", p -> { fresh(p, 5); press(p, CUT); });
+        then(12, "a energia volta", p -> {
+            require(SaqueSkills.peek(p).action() == CUT && p.getY() > BASE.y + .8, "devia estar no ar: " + (p.getY() - BASE.y));
+            SaqueSkills.input(p, GIVE_UP);
+            require(SantoryuSkills.energy(p) == 200, "a energia ficou em " + SantoryuSkills.energy(p));
+        });
+        then(30, "linha curta nao corta", p -> { fresh(p, 5); press(p, CUT); });
+        then(10, "linha curta", p -> {
+            SaqueSkills.release(p, 0, 0, .1f, 0);
+            SaqueSkills.release(p, Float.NaN, 0, 1, 0);
+            require(SaqueSkills.peek(p).action() == CUT, "cortou com uma linha curta");
+            SaqueSkills.input(p, GIVE_UP);
+        });
+        then(40, "tecla 7", p -> {
+            fresh(p, 8);
+            p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
+            // Torre oca de 5 por 5, com um bau la em cima e uma coluna de bedrock ao lado.
+            for (int y = 0; y < 16; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
+                if (Math.abs(x) == 2 || Math.abs(z) == 2 || y == 15) p.level().setBlock(new BlockPos(TX + x, 105 + y, TZ + z), Blocks.BRICKS.defaultBlockState(), 2);
+            for (int y = 0; y < 12; y++) p.level().setBlock(new BlockPos(TX - 6, 105 + y, TZ), Blocks.BEDROCK.defaultBlockState(), 2);
+            blocks = count(p, 105, Blocks.BRICKS);
+            press(p, CUT);
+        });
+        then(18, "riscou", p -> { SaqueSkills.release(p, -.8f, -.2f, .8f, .2f); require(SaqueSkills.peek(p).action() == RELEASE, "nao cortou"); });
+        then(CUT_AT + 10, "o alvo levou", p -> { lost(p, CUT_POWER, "tecla 7"); require(count(p, 112, Blocks.BRICKS) == 0, "a torre ainda esta de pe la em cima: " + count(p, 112, Blocks.BRICKS)); });
+        then(CUT_CLICK + 90, "a torre caiu", p -> {
+            int left = count(p, 105, Blocks.BRICKS), bed = count(p, 105, Blocks.BEDROCK);
+            System.out.println("[QA] saque torre: " + blocks + " tijolos antes, " + left + " depois");
+            require(!SaqueCut.busy(), "o corte nao terminou");
+            require(left < blocks - 8 && left > blocks * .5, "sobraram " + left + " de " + blocks);
+            require(bed == 12, "o corte passou pela bedrock");
+            require(p.getPersistentData().getLong("fightingarts_saque_7") - p.level().getGameTime() > 4000, "a espera da 7 e curta");
+            clear(p);
+        });
+        then(5, "sem permissao", p -> {
+            fresh(p, 5);
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> { if (guarded) e.setCanceled(true); });
+            guarded = true;
+            for (int y = 0; y < 9; y++) for (int x = -3; x <= 3; x++) p.level().setBlock(new BlockPos(TX + x, 105 + y, TZ), Blocks.BRICKS.defaultBlockState(), 2);
+            press(p, CUT);
+        });
+        then(18, "riscou no protegido", p -> SaqueSkills.release(p, -1, 0, 1, 0));
+        then(70, "nada mudou", p -> { require(count(p, 105, Blocks.BRICKS) == 63, "cortou lugar protegido: " + count(p, 105, Blocks.BRICKS)); guarded = false; clear(p); });
+
+        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, FANGS); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!SaqueSkills.busy(p), "a skill continua sem a arma");
             require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.SAQUE || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));
+            require(p.getAttributeValue(Attributes.GRAVITY) > .05, "ficou sem peso");
         });
     }
+
+    private static boolean guarded;
 }

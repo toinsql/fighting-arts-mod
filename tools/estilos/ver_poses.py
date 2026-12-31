@@ -37,7 +37,16 @@ def valor(faixa, t):
     return np.array(ks[-1][1], float)
 
 
-def caixas(nome, clipe, t, rig, tempo):
+def dentro(trechos, t):
+    return any(a <= t < b for a, b in zip(trechos[::2], trechos[1::2]))
+
+
+def espada(r, o, boca=0):
+    return [((r, o), np.array((0, 0, -boca), float), (-.55, -.55, -3), (.55, .55, 3), (120, 84, 54)), ((r, o), np.array((0, 0, -boca), float), (-.3, -.9, -LINHA + 3), (.3, .9, -3), (196, 204, 216)),
+            ((r, o), np.array((0, 0, -boca), float), (-.35, -.8, -LINHA), (.35, .8, -LINHA + 3), (226, 70, 60))]
+
+
+def caixas(nome, clipe, t, rig, tempo, sempre=False):
     for g in rig["groups"]:
         M["BIND"][g["name"]] = (g["parent"], np.array(g["origin"], float), np.array(g["rotation"], float))
     ossos = clipe["bones"]
@@ -48,6 +57,19 @@ def caixas(nome, clipe, t, rig, tempo):
         if fp and not osso.endswith("arm"):
             continue
         saida.append((mundo[osso], M["BIND"][osso][1], a, b, cor))
+    if sempre:                  # a espada mora na bainha, que fica na mao esquerda
+        tempo = tempo or {}
+        fora = dentro(tempo.get("out", []), t)
+        na_mao = dentro(tempo.get("see" if fp else "hand", [-9, 99]), t) and "left_item" in mundo
+        r, o = mundo["left_item" if na_mao else "waist"]
+        boca = 2.6 if na_mao else 0
+        if na_mao or not fp:
+            saida.append(((r, o), np.array((0, 0, -boca)), (-.7, -1.2, -LINHA + 3), (.7, 1.2, 0), (92, 16, 24)))
+            if not fora:
+                saida.append(((r, o), np.array((0, 0, -boca)), (-.55, -.55, 0), (.55, .55, 6), (120, 84, 54)))
+        if fora:
+            saida += espada(*mundo["right_item"])
+        return saida
     na_mao = True
     if tempo:
         na_mao = not ("draw" in tempo and t < tempo["draw"]) if "sheath" not in tempo else t <= tempo["sheath"] or "draw" in tempo and t >= tempo["draw"]
@@ -110,7 +132,7 @@ def folha(nome, clipes, rig, tempos, passo):
     im = Image.new("RGB", (len(instantes) * W, len(linhas) * H), "white")
     for j, (vista, qual) in enumerate(linhas):
         for i, t in enumerate(instantes):
-            q = quadro(caixas(qual, clipes["fa_" + qual], t, rig, tempos.get(base)), vista)
+            q = quadro(caixas(qual, clipes["fa_" + qual], t, rig, tempos.get(base), any("out" in v for v in tempos.values())), vista)
             ImageDraw.Draw(q).text((4, 3), f"{vista} {t:.2f}s tick {t * 20:.0f}", fill=(40, 44, 60))
             im.paste(q, (i * W, j * H))
     return im

@@ -49,7 +49,8 @@ abstract class CameraMixin {
    }
    double offset = AnimationRenderer.landingCameraOffset(Minecraft.getInstance().player, partialTick);
    var position = ((Camera)(Object)this).getPosition();
-   setPosition(position.x, position.y + offset, position.z);
+   var glide = fightingarts.client.SaqueClient.cameraShift(partialTick);
+   setPosition(position.x + glide.x, position.y + offset + glide.y, position.z + glide.z);
    float recoil = (float)fightingarts.client.CombatFeedbackClient.cameraRecoil();
    if (detached && recoil > 0) move(-getMaxZoom(recoil), 0, 0);
   }

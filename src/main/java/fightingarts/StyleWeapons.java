@@ -75,7 +75,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return Esgrima.blade(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
 
-    /** A arma do estilo sozinha no primeiro encaixe. */
+    /** One katana or sabre alone never leaves its sheath for long. Three of them stay Santoryu. */
     public boolean saque() {
         return Saque.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
@@ -89,7 +89,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : saque() || hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

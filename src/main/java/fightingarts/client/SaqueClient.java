@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,6 +22,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import static fightingarts.Saque.*;
 
 /** Teclas, camera das cenas, titulo e bolas da HUD. Nada aqui decide dano. */
@@ -28,8 +32,33 @@ public final class SaqueClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/saque_seals.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
+    private static final Map<UUID, Trail> TRAILS = new HashMap<>();
+    private static final Map<UUID, Stitch> STITCHES = new HashMap<>();
     private static ClientLevel level;
-    private static boolean leaping;
+    /** Viagem que ja recebeu o aviso de tecla solta. */
+    private static long released = Long.MIN_VALUE;
+    private static CameraType previous;
+    /** O caminho que a camera do proprio jogador ainda deve depois de um teleporte. */
+    private static Vec3 debt = Vec3.ZERO;
+    private static double debtStart, debtTicks = 1;
+    /** O corte sendo riscado: onde comecou e onde a ponta esta, de -1 a 1. */
+    private static boolean drawing;
+    private static double startX, startY, brushX, brushY;
+
+    /** Pontos em que o corpo apareceu durante a viagem. */
+    static final class Trail {
+        final long start;
+        final List<Vec3> points = new ArrayList<>();
+        final List<Long> times = new ArrayList<>();
+        Vec3 before = Vec3.ZERO, offset = Vec3.ZERO;
+        long at;
+        int hop;
+
+        Trail(long start) { this.start = start; }
+    }
+
+    /** O caminho da skill 5. */
+    record Stitch(long start, Vec3[] at) {}
 
     private SaqueClient() {}
 
@@ -43,8 +72,33 @@ public final class SaqueClient {
         };
         Saque.effects = f -> {
             world();
+            if (level != null) arrive(f);
             SaqueVfx.start(f);
         };
+        Saque.slices = s -> {
+            world();
+            SaqueVfx.slice(s);
+        };
+        Saque.pieces = p -> {
+            world();
+            SaquePieces.add(p);
+        };
+        SaquePieces.install();
+        NeoForge.EVENT_BUS.addListener(SaqueClient::hint);
+        // O corpo aparece fora do lugar do jogador na viagem, no zigue-zague e nos golpes.
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> shift(e, 1));
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Post e) -> shift(e, -1));
+        AwakeningAtmosphere.register((viewer, partial) -> {
+            double amount = 0;
+            if (MC.level != null) for (var p : MC.level.players()) {
+                var k = state(p);
+                if (k == null || k.action() != CUT && k.action() != RELEASE) continue;
+                double t = MC.level.getGameTime() + partial - k.start();
+                double dark = k.action() == CUT ? ease(t / 14) : ease((CUT_CLICK + 14 - t) / 12);
+                amount = Math.max(amount, NIGHT.influence(p.position().distanceTo(viewer)) * dark);
+            }
+            return NIGHT.sample(amount * .62, .5);
+        });
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
@@ -58,20 +112,26 @@ public final class SaqueClient {
         });
     }
 
-    /** Cor do ceu no despertar (vermelho, verde, azul de 0 a 1), raio e borda em blocos. */
+    /** Cor do ceu no despertar e no corte (vermelho, verde, azul de 0 a 1), raio e borda em blocos. */
     private static final AwakeningAtmosphere.Profile NIGHT = new AwakeningAtmosphere.Profile(new Vec3(0.28, 0.03, 0.06), 36, 9);
 
     private static void world() {
         if (level == MC.level) return;
         level = MC.level;
         STATES.clear();
-        leaping = false;
+        TRAILS.clear();
+        STITCHES.clear();
+        SaquePieces.clear();
+        debt = Vec3.ZERO;
+        drawing = false;
     }
 
     static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
 
     static void changed(StyleState s) {
         if (s.style() == StyleId.SAQUE && !s.phase().equals("OFF") && !s.phase().equals("SHEATHING")) return;
+        TRAILS.remove(s.playerId());
+        STITCHES.remove(s.playerId());
         if (MC.level != null && MC.level.getPlayerByUUID(s.playerId()) instanceof AbstractClientPlayer p) SaqueAnimation.forget(p);
     }
 
@@ -80,31 +140,54 @@ public final class SaqueClient {
         return s != null && s.style() == StyleId.SAQUE && !s.phase().equals("OFF");
     }
 
-    /** Teclas 1 a 9. O salto espera soltar, para dar tempo de mirar. */
+    /** Teclas 1 a 9. A viagem dura enquanto a 4 estiver apertada, e a 7 de novo desiste do corte. */
     static void keys() {
         var s = StyleClient.local();
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
-            if (n == LEAP) leaping = true;
-            else input(n);
-        }
-        if (leaping && !slots[LEAP - 1].isDown()) {
-            leaping = false;
-            if (s.phase().equals("ACTIVE") && !DefenseClient.localGuarding()) input(LEAP);
+            input(n == CUT && acting(CUT) ? GIVE_UP : n);
         }
     }
 
-    static boolean aiming() {
+    static boolean acting(int action) {
         var k = state(MC.player);
-        return leaping && equipped() && k != null && k.action() == 0 && k.ready()[LEAP] <= level.getGameTime();
+        return k != null && k.action() == action && equipped();
     }
 
     static void tick() {
         world();
-        if (level == null || MC.player == null) return;
-        if (leaping && (!equipped() || MC.screen != null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE"))) leaping = false;
+        if (level == null || MC.player == null) {
+            if (previous != null) MC.options.setCameraType(previous);
+            previous = null;
+            return;
+        }
+        long now = level.getGameTime();
+        for (var p : level.players()) follow(p, now);
+        var k = state(MC.player);
+        boolean travelling = acting(VOYAGE);
+        if (travelling) {
+            if (previous == null) previous = MC.options.getCameraType();
+            MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            if (released != k.start() && (MC.screen != null || !MC.options.keyHotbarSlots[VOYAGE - 1].isDown())) {
+                released = k.start();
+                input(LET_GO);
+            }
+        } else if (previous != null) {
+            MC.options.setCameraType(previous);
+            previous = null;
+        }
+        if (!acting(CUT) || MC.screen != null) drawing = false;
+        else if (MC.options.keyAttack.isDown()) {
+            if (!drawing && now - k.start() >= 5) {
+                drawing = true;
+                startX = startY = brushX = brushY = 0;
+            }
+        } else if (drawing) {
+            drawing = false;
+            if (chord(startX, startY, brushX, brushY) != null) release((float) startX, (float) startY, (float) brushX, (float) brushY);
+        }
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */
@@ -113,11 +196,178 @@ public final class SaqueClient {
         if (k == null || !equipped() || level == null) return false;
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
-            case THRUST -> age < 13;
-            case CHANT -> age < 40;
-            case FINISH -> age < 36;
+            case RUSH -> age < RUSH_AT + 2;
+            case RETREAT -> age < BACK_AT + 5;
+            case STOMP -> true;
+            case VOYAGE, CUT, RELEASE -> true;
+            case ZIGZAG -> age < ZIG_FROM + ZIGS * ZIG_EVERY + 2;
+            case FANGS -> age < BITE_AT + 2;
             default -> false;
         };
+    }
+
+    /** O proprio jogador voa na viagem e flutua devagar enquanto risca o corte. Roda antes do passo de cada tick. */
+    static void movement() {
+        var k = state(MC.player);
+        if (k == null || !equipped() || level == null) return;
+        long age = level.getGameTime() - k.start();
+        if (k.action() == VOYAGE) {
+            double speed = switch (StyleClient.local().mode()) { case SIMPLE -> .60; case COMMON -> .68; default -> .82; };
+            Vec3 want = MC.player.getLookAngle().scale(speed * Math.min(1, .4 + age * .15));
+            MC.player.setDeltaMovement(MC.player.getDeltaMovement().lerp(want, .7));
+        } else if (k.action() == CUT || k.action() == RELEASE && age < CUT_CLICK) {
+            double rise = k.action() == CUT && age < 18 ? .16 * (1 - age / 18.0) : .010 * Math.cos(age * .13);
+            MC.player.setDeltaMovement(MC.player.getDeltaMovement().multiply(.6, 0, .6).add(0, rise, 0));
+        }
+    }
+
+    // ---------------------------------------------------------------- mira do corte
+    /** O mouse leva a ponta do risco em vez da camera. */
+    public static boolean drawing() { return drawing; }
+
+    /** Antes do risco a camera gira devagar. */
+    public static double turning() { return acting(CUT) ? .55 : acting(RELEASE) ? .25 : 1; }
+
+    /** @param dx e @param dy quanto o mouse andou, em pixels */
+    public static void brush(double dx, double dy) {
+        double feel = MC.options.sensitivity().get() * .6 + .2, turn = feel * feel * feel * 8 * .15;
+        double wide = Math.toDegrees(CIRCLE);
+        brushX += dx * turn / wide;
+        brushY -= dy * turn / wide * (MC.options.invertYMouse().get() ? -1 : 1);
+        double far = Math.hypot(brushX, brushY);
+        if (far > 1) {
+            brushX /= far;
+            brushY /= far;
+        }
+    }
+
+    /** O risco do proprio jogador, ou null. */
+    static double[] line() { return drawing ? new double[]{startX, startY, brushX, brushY} : null; }
+
+    /** Para os testes e as fotos riscarem sem mouse. */
+    public static void pose(double ax, double ay, double bx, double by) {
+        drawing = true;
+        startX = ax;
+        startY = ay;
+        brushX = bx;
+        brushY = by;
+    }
+
+    private static void hint(RenderGuiEvent.Post e) {
+        if (!acting(CUT) || MC.options.hideGui || MC.screen != null) return;
+        var g = e.getGuiGraphics();
+        double t = level.getGameTime() + (double) SkillEffects.partial() - state(MC.player).start();
+        int a = (int) (255 * ease(t / 8));
+        if (a < 12) return;
+        var text = drawing ? Component.translatable("fightingarts.saque.let_go") : Component.translatable("fightingarts.saque.draw", MC.options.keyAttack.getTranslatedKeyMessage());
+        g.drawCenteredString(MC.font, text, g.guiWidth() / 2, (int) (g.guiHeight() * .72), a << 24 | CombatHud.light(StyleId.SAQUE));
+        // O tempo que ainda resta para riscar.
+        int half = 46, y = (int) (g.guiHeight() * .72) + 12;
+        double left = Math.clamp(1 - t / LIMIT, 0, 1);
+        g.fill(g.guiWidth() / 2 - half, y, g.guiWidth() / 2 + half, y + 2, a / 2 << 24);
+        g.fill(g.guiWidth() / 2 - (int) (half * left), y, g.guiWidth() / 2 + (int) (half * left), y + 2, a << 24 | CombatHud.accent(StyleId.SAQUE));
+    }
+
+    // ---------------------------------------------------------------- onde o corpo aparece
+    private static void arrive(Fx f) {
+        if (!(level.getEntity(f.actor()) instanceof AbstractClientPlayer p)) return;
+        if (f.kind() == Effect.BLINK) {
+            glide(p, f.from(), f.to(), f.n());
+        } else if (f.kind() == Effect.ZIGZAG) {
+            Vec3[] at = new Vec3[ZIGS + 2];
+            for (int i = 0; i < at.length; i++) at[i] = zig(level, p, f.from(), f.to(), i);
+            STITCHES.put(p.getUUID(), new Stitch(f.start(), at));
+            glide(p, f.from(), f.to(), ZIGS * ZIG_EVERY);
+        }
+    }
+
+    private static void glide(AbstractClientPlayer p, Vec3 from, Vec3 to, int ticks) {
+        if (p == MC.player) {
+            debt = from.subtract(to);
+            debtStart = level.getGameTime() + (double) SkillEffects.partial();
+            debtTicks = Math.max(1, ticks);
+        } else {
+            // Os outros veem o salto na hora, sem o corpo correndo entre os dois lugares.
+            p.setPos(to);
+            p.xo = p.xOld = to.x;
+            p.yo = p.yOld = to.y;
+            p.zo = p.zOld = to.z;
+            p.lerpTo(to.x, to.y, to.z, p.getYRot(), p.getXRot(), 1);
+        }
+    }
+
+    /** Quanto a camera do proprio jogador ainda esta atras do corpo. */
+    public static Vec3 cameraShift(float partial) {
+        if (level == null || debt == Vec3.ZERO) return Vec3.ZERO;
+        double k = (level.getGameTime() + (double) partial - debtStart) / debtTicks;
+        if (k >= 1 || k < 0) {
+            debt = Vec3.ZERO;
+            return Vec3.ZERO;
+        }
+        return debt.scale(Math.pow(1 - k, 3));
+    }
+
+    static Trail trail(Entity p) { return TRAILS.get(p.getUUID()); }
+
+    private static void follow(AbstractClientPlayer p, long now) {
+        var k = state(p);
+        if (k == null || k.action() != VOYAGE) {
+            TRAILS.remove(p.getUUID());
+            return;
+        }
+        var trail = TRAILS.get(p.getUUID());
+        if (trail == null || trail.start != k.start()) {
+            TRAILS.put(p.getUUID(), trail = new Trail(k.start()));
+            trail.points.add(p.position());
+            trail.times.add(now);
+            trail.hop = -1;
+        }
+        int i = (int) (now - k.start()) / HOP;
+        if (i == trail.hop || i < 0) return;
+        trail.hop = i;
+        Vec3 from = p.position().add(trail.offset);
+        Vec3 look = p.getLookAngle(), at = beside(level, p, p.position().add(look.scale(1.4)), fightingarts.SaqueSkills.turned(p.getYRot(), hop(k.start() * 31 + p.getId(), i)));
+        SaqueVfx.vanish(p, from, 11, i);
+        trail.before = trail.offset;
+        trail.offset = at.subtract(p.position());
+        trail.at = now;
+        trail.points.add(at);
+        trail.times.add(now);
+        if (trail.points.size() > 6) {
+            trail.points.removeFirst();
+            trail.times.removeFirst();
+        }
+    }
+
+    /** Onde o corpo e desenhado, visto do lugar em que o jogador esta. */
+    static Vec3 body(AbstractClientPlayer p, float partial) {
+        var k = state(p);
+        if (k == null || k.action() == 0 || level == null) return Vec3.ZERO;
+        double now = level.getGameTime() + (double) partial, t = now - k.start();
+        if (k.action() == VOYAGE) {
+            var trail = TRAILS.get(p.getUUID());
+            return trail == null ? Vec3.ZERO : trail.before.lerp(trail.offset, ease((now - trail.at) / .7));
+        }
+        if (k.action() == ZIGZAG) {
+            var stitch = STITCHES.get(p.getUUID());
+            double s = stitch == null ? -1 : now - stitch.start;
+            if (s < 0 || s >= (ZIGS + 1) * ZIG_EVERY) return Vec3.ZERO;
+            int i = (int) (s / ZIG_EVERY);
+            return stitch.at[i].lerp(stitch.at[i + 1], ease((s - i * ZIG_EVERY) / .8)).subtract(p.getPosition(partial));
+        }
+        if (k.action() == BASIC) {
+            // O golpe simples tambem pisca: o corpo some, aparece um passo a frente e volta.
+            int combo = Math.clamp(k.combo(), 1, 3);
+            double at = new double[]{0, 1, 1, 3}[combo], back = new double[]{0, 4.5, 4.5, 9}[combo];
+            return Vec3.directionFromRotation(0, p.getViewYRot(partial)).scale(.75 * ease((t - at + .5) / .7) * (1 - ease((t - back) / 2)));
+        }
+        return Vec3.ZERO;
+    }
+
+    private static void shift(RenderPlayerEvent e, int way) {
+        if (!(e.getEntity() instanceof AbstractClientPlayer p) || STATES.isEmpty()) return;
+        Vec3 by = body(p, e.getPartialTick());
+        if (by != Vec3.ZERO) e.getPoseStack().translate(by.x * way, by.y * way, by.z * way);
     }
 
     // ---------------------------------------------------------------- cenas
@@ -138,7 +388,7 @@ public final class SaqueClient {
             focus = 1.05;
             rise = .45;
         } else {
-            double draw = timing("enter_mode_common").draw(), turn = ease(t / 1.4), flash = ease((t - draw + .05) / .14);
+            double draw = timing("enter_mode_common").out()[0], turn = ease(t / 1.4), flash = ease((t - draw + .05) / .14);
             angle += 40 - 78 * turn + 30 * flash;
             distance = 2.7 + .5 * turn - .75 * flash + .5 * ease((t - draw - .2) / .8);
             focus = 1.12;
@@ -184,13 +434,21 @@ public final class SaqueClient {
         for (int key = 1; key <= 7; key++) {
             if (!enabled(style.mode(), key)) continue;
             int cell = key - 1;
+            // A viagem gasta por segundo.
+            String cost = simple ? "" : move(key).energy() + (key == VOYAGE ? "/s" : "");
+            boolean running = k.action() == key || key == VOYAGE && k.action() == EXIT || key == CUT && k.action() == RELEASE;
             row.add(new CombatHud.Skill(key, (g, x, y, size) -> icon(g, cell, x - 2, y - 2, size + 4), Math.max(0, k.ready()[key] - now), move(key).cooldown(),
-                    simple ? "" : Integer.toString(move(key).energy()), simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy(),
-                    k.action() == key || key == LEAP && k.action() == DIVE));
+                    cost, simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy(),
+                    running));
         }
         return row;
     }
 
-    /** Bolinhas extras do canto, para um recurso proprio do estilo. Vazio = nenhuma. Exemplo pronto em EsgrimaClient.tools. */
-    static void tools(List<CombatHud.Tool> tools, double now) {}
+    /** A bolinha enche enquanto a lamina descansa. Cheia, o proximo golpe sai mais forte. */
+    static void tools(List<CombatHud.Tool> tools, double now) {
+        var k = state(MC.player);
+        if (k == null) return;
+        double rest = k.calm() == 0 ? 0 : Math.clamp(1 - (k.calm() - now) / REST, 0, 1);
+        tools.add(new CombatHud.Tool((g, x, y, size) -> icon(g, 7, x - 1, y - 1, size + 2), "", rest, rest >= 1 || k.keen(), -1));
+    }
 }
