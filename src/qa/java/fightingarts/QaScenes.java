@@ -222,7 +222,16 @@ final class QaScenes {
         run("day", () -> Qa.cmd("time set 3000"));
         for (String v : new String[]{"fp", "wide", "far"}) scene("saque_day_7", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 27, 33, 35, 38, 44, 54, 62, 66, 72, 80, 90, 104, 125);
         scene("saque_steep_7", "wide", 0, () -> ruins(true), () -> cut(-.35, -.8, .35, .8), 2, 35, 44, 62, 70, 80, 95, 120);
-        run("saque clean", () -> { ruins(false); me(SantoryuSkills::debugFillAwakening); });
+        run("saque clean", () -> {
+            ruins(false);
+            me(p -> {
+                var s = StyleService.current(p);
+                if (s != null && s.mode() == StyleMode.AWAKENED) return;
+                SantoryuSkills.debugFillAwakening(p);
+                StyleService.toggle(p, StyleMode.AWAKENED);
+            });
+        });
+        pause(140);
         for (int n : new int[]{1, 2, 3, 5, 6}) skill("saque_day", n, "wide", n == 3 || n == 6 ? 12 : 3, 5, 2, 3, 5, 8, 11, 13, 16, 18, 22, 25, 28);
         scene("saque_day_basic", "close", 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 9, 18), 24, 1, 2, 3, 5, 10, 11, 12, 20, 22, 24, 25, 26);
         run("dusk", () -> Qa.cmd("time set 12800"));
@@ -237,7 +246,23 @@ final class QaScenes {
         enter(StyleId.SAQUE, StyleMode.AWAKENED);
         voyage("voyage_awakened", "f5");
         voyage("voyage_awakened", "side");
+        for (String v : new String[]{"fp", "f5"}) combo(v);
         for (String v : new String[]{"fp", "wide"}) Qa.film("cut", v, 0, () -> ruins(true), () -> cut(-.7, -.42, .7, .42), 2, 150);
+    }
+
+    /** Um combo desperto: 1, tres golpes, 6, 3, 2 e 5, na mesma turma de inimigos. */
+    private static void combo(String view) {
+        run("refill", () -> me(SantoryuSkills::debugFillAwakening));
+        Qa.film("combo", view, 5, () -> {
+            for (int i = 0; i < 5; i++) husk(new Vec3((i % 3 - 1) * 1.7, 0, 7 + i / 3 * 1.8));
+        }, () -> {
+            int[] at = {4, 58, 84, 124, 152}, key = {1, 6, 3, 2, 5};
+            for (int i = 0; i < at.length; i++) {
+                int n = key[i];
+                Qa.later(at[i], () -> tap(slot(n)));
+            }
+            blowsAt(22, 31, 40);
+        }, 4, 200);
     }
 
     /** O jogador segura a 4 e vai mirando de um lado para o outro, passa pelos inimigos e solta no meio do ultimo grupo. */
@@ -281,6 +306,8 @@ final class QaScenes {
                     mc().player.setXRot(tilt(k));
                 });
             }
+            // O corte de saida no ultimo grupo.
+            Qa.later(112, () -> me(p -> StyleService.attack(p, false)));
         }, 116, 150);
     }
 

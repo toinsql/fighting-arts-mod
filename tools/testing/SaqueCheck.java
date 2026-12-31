@@ -52,7 +52,11 @@ final class SaqueCheck {
     }
 
     /** Jogador no lugar, energia cheia, recargas zeradas, um alvo na frente e outro 11 blocos para o lado. */
+    /** Por onde o jogador passou, tick a tick, desde o ultimo recomeco. */
+    private static final StringBuilder WAY = new StringBuilder();
+
     private static void fresh(ServerPlayer p, double distance) {
+        WAY.setLength(0);
         p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
@@ -99,6 +103,7 @@ final class SaqueCheck {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (actor == null || !ready || done) return;
             actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
+            if (actor != null) WAY.append(String.format(java.util.Locale.ROOT, " %.1f/%.1f/%.0f", actor.getZ() - BASE.z, actor.getY() - BASE.y, actor.getXRot()));
             if (actor == null || --left > 0) return;
             Step step = STEPS.get(at);
             System.out.println("[QA] saque " + step.name);
@@ -237,7 +242,7 @@ final class SaqueCheck {
             double took = (500 - target.getHealth()) / power(p);
             System.out.println("[QA] saque tecla 5: " + took + " armas");
             require(took >= ZIG_OPEN + ZIG_POWER - .02 && took <= ZIG_OPEN + 3 * ZIG_POWER + .02, "tecla 5 deu " + took);
-            require(p.getZ() - BASE.z > ZIG_FAR - 1.5, "andou " + (p.getZ() - BASE.z));
+            require(p.getZ() - BASE.z > ZIG_FAR - 1.5, "andou " + (p.getZ() - BASE.z) + " por" + WAY);
         });
         then(20, "tecla 6", p -> { fresh(p, 7); p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 8); press(p, FANGS); });
         then(FANGS_AT + 4, "tecla 6 prendeu", p -> { lost(p, FANGS_POWER, "tecla 6 subindo"); require(SantoryuSkills.stunned(target), "nao prendeu"); });

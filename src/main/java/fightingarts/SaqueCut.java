@@ -89,9 +89,7 @@ public final class SaqueCut {
         for (var ship : SaqueShips.touching(level, new AABB(eye, left).minmax(new AABB(eye, right)).minmax(new AABB(eye, front)))) {
             Vec3 from = ship.in().apply(eye);
             var fan = new Fan(level, from, ship.in().apply(eye.add(a)).subtract(from), ship.in().apply(eye.add(b)).subtract(from), far, true);
-            SaqueShips.log += " fan " + fan.at.size() + " de " + from;
             fan.at.keySet().removeIf((long at) -> !SaqueShips.owns(level, ship, BlockPos.of(at)));
-            SaqueShips.log += " donos " + fan.at.size();
             if (!fan.at.isEmpty()) hulls.add(new Hull(ship, fan));
         }
     }
@@ -154,7 +152,12 @@ public final class SaqueCut {
                 for (double s = NEAR; s <= far; s += .42) {
                     Vec3 p = eye.add(d.scale(s));
                     pos.set(p.x, p.y, p.z);
-                    if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)) break;
+                    if (level.isOutsideBuildHeight(pos)) break;
+                    if (!level.hasChunkAt(pos)) {
+                        // O terreno de um navio so existe em volta dele, e o corte comeca de fora.
+                        if (ship) continue;
+                        break;
+                    }
                     if (pos.asLong() != last) {
                         last = pos.asLong();
                         BlockState state = level.getBlockState(pos);
@@ -172,7 +175,7 @@ public final class SaqueCut {
                         long key = pos.asLong();
                         if (at.containsKey(key)) continue;
                         double off = n.x * (pos.getX() + .5 - eye.x) + n.y * (pos.getY() + .5 - eye.y) + n.z * (pos.getZ() + .5 - eye.z);
-                        if (Math.abs(off) > half + 1e-6) continue;
+                        if (Math.abs(off) > half + 1e-6 || !level.hasChunkAt(pos)) continue;
                         BlockState state = level.getBlockState(pos);
                         if (state.isAir() || state.getBlock() instanceof LiquidBlock || stops(level, pos, state) || ship && !SaqueShips.mendable(state)) continue;
                         if (at.size() < MOST) at.put(key, tick);
@@ -243,7 +246,6 @@ public final class SaqueCut {
             });
             for (var hull : hulls) {
                 if (tick == 0) keepWhole(hull);
-                if (tick == 0) SaqueShips.log += " sobrou " + hull.fan.at.size();
                 var due = new ArrayList<BlockPos>();
                 hull.fan.due(tick).forEach((long at) -> due.add(BlockPos.of(at)));
                 for (BlockPos pos : SaqueShips.warn(player, due)) if (SaqueShips.mendable(level.getBlockState(pos))) erase(pos, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -532,7 +534,7 @@ public final class SaqueCut {
         var seeds = new LongOpenHashSet();
         cut.keySet().forEach((long at) -> { for (Direction side : Direction.values()) seeds.add(BlockPos.offset(at, side)); });
         for (long seed : seeds) {
-            if (cut.containsKey(seed) || group.containsKey(seed) || loose(level.getBlockState(pos.set(seed)))) continue;
+            if (cut.containsKey(seed) || group.containsKey(seed) || !level.hasChunkAt(pos.set(seed)) || loose(level.getBlockState(pos))) continue;
             int id = roots.size();
             roots.add(id);
             var open = new LongArrayFIFOQueue();
@@ -542,7 +544,7 @@ public final class SaqueCut {
                 long at = open.dequeueLong();
                 for (Direction side : Direction.values()) {
                     long next = BlockPos.offset(at, side);
-                    if (cut.containsKey(next) || group.containsKey(next) || loose(level.getBlockState(pos.set(next)))) continue;
+                    if (cut.containsKey(next) || group.containsKey(next) || !level.hasChunkAt(pos.set(next)) || loose(level.getBlockState(pos))) continue;
                     group.put(next, id);
                     open.enqueue(next);
                 }

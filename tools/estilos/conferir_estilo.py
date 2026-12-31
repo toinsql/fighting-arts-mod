@@ -37,12 +37,19 @@ def main():
         if "__CENAS__" in texto:
             texto = "static void modelo() {"
         linha = next(l for l in texto.split("\n") if "odelo" in l or "MODELO" in l or "__TITULO__" in l)
+        if arquivo.endswith("BasicArea.java"):      # os numeros sao de cada estilo
+            linha = linha[:linha.index("(") + 1]
+            modo = "contem"
         acha = len(re.findall(padrao(trocar(linha, n).rstrip().rstrip(";,") if modo == "regex" else trocar(linha, n)), ler(arquivo)[0], re.S))
         if acha < (vezes if modo in ("regex", "depois") else 1):
             (avisos if arquivo.endswith(LIVRES) else erros).append(f"{arquivo}: falta o registro \"{trocar(linha, n).strip()[:110]}\" ({motivo})")
     for caminho in [trocar(d, n) for d in MOLDES.values()] + [trocar(g, n) for g in GERADOS]:
         if not (RAIZ / caminho).exists():
             erros.append(f"falta o arquivo {caminho}")
+    # um estilo pode usar so as armas do pacote: sem item proprio nao ha receita, desenho nem encantamento para conferir
+    item = f"{i}_arma" in ler(f"{J}{n}.java")[0]
+    if not item:
+        erros = [e for e in erros if f"{i}_arma" not in e]
     if erros:
         return fim(erros, avisos)
     # clipes e tempos
@@ -80,6 +87,8 @@ def main():
         erros += [f"lang/{idioma}.json sem {k}" for k in sorted(chaves - set(mapa))]
     # imagens
     for arquivo, tamanho in ((f"textures/gui/hud/{i}.png", (128, 160)), (f"textures/gui/{i}_seals.png", (128, 64)), (f"textures/item/{i}_arma.png", (16, 16))):
+        if not item and "_arma" in arquivo:
+            continue
         com = Image.open(RAIZ / A / arquivo).size
         if com != tamanho:
             erros.append(f"{arquivo} tem {com} e precisa ter {tamanho}")
@@ -90,6 +99,8 @@ def main():
         if not re.search(rf"case [^>]*\b{e}\b", vfx):
             erros.append(f"{n}Vfx.start nao desenha {e}")
     for caminho in [trocar(d, n) for d in MOLDES.values()]:
+        if not item and "_arma" in caminho:
+            continue
         t = ler(caminho)[0]
         for k, linha in enumerate(t.split("\n"), 1):
             if re.search(r"\b[Mm]odelo\b|MODELO", linha):

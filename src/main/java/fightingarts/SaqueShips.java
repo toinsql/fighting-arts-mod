@@ -30,8 +30,6 @@ final class SaqueShips {
     private static Method intersecting, containing, pose, inward, outward;
     private static java.lang.reflect.Constructor<?> box;
 
-    static String log = "";
-
     private SaqueShips() {}
 
     /** @param in leva um ponto do mundo para o terreno do navio e @param out traz de volta */

@@ -273,7 +273,7 @@ def fp(name, length, keys, loop=False):
 
 # Em primeira pessoa a mao direita pega o cabo mais perto do pomo, para a guarda e o cabo aparecerem entre os dois punhos.
 PEGADA = .78
-VIX, VIY, VIZ = -7.6, -5.4, 12.0
+VIX, VIY, VIZ = -8.2, -6.6, 12.2
 PARADA = (-.84, -.46, -.16)
 VI = V(PEGADA, (VIX, VIY, VIZ), PARADA)
 fp("idle", 3.2, [(0, VI), (1.6, V(PEGADA, (VIX, VIY - .3, VIZ), PARADA)), (3.2, VI)], True)

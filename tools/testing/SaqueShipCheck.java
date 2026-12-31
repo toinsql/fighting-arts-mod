@@ -115,20 +115,10 @@ final class SaqueShipCheck {
             require(SaqueSkills.peek(p).action() == Saque.CUT, "a 7 nao abriu");
         }));
         STEPS.add(new Step(16, "riscou", p -> {
-            var level = p.serverLevel();
-            Vec3 eye = p.getEyePosition();
-            for (var s : SaqueShips.touching(level, new net.minecraft.world.phys.AABB(KEEL).inflate(60))) {
-                System.out.println("[QA] navio olho " + eye + " no navio " + s.in().apply(eye) + " quilha " + s.in().apply(KEEL.getCenter()));
-                for (int y = 0; y < 6; y++) {
-                    BlockPos at = BlockPos.containing(s.in().apply(KEEL.offset(0, y, 0).getCenter()));
-                    System.out.println("[QA] navio frente " + at + " " + level.getBlockState(at) + " dono " + SaqueShips.owns(level, s, at) + " chunk " + level.hasChunkAt(at));
-                }
-            }
             SaqueSkills.release(p, -.9f, -.35f, .9f, .1f);
             require(SaqueSkills.peek(p).action() == Saque.RELEASE, "nao cortou");
         }));
         STEPS.add(new Step(70, "navio cortado", p -> {
-            System.out.println("[QA] navio cicatrizes " + SaqueShips.log);
             var level = p.serverLevel();
             int now = solid(level), missing = wreck(level);
             System.out.println("[QA] navio: " + before + " blocos antes, " + now + " depois, " + missing + " para reconstruir");
