@@ -23,6 +23,7 @@ public final class FightingArts {
         KungFu.register(modBus);
         Highwood.register(modBus);
         Esgrima.register(modBus);
+        Saque.register(modBus);
         MatterNetwork.register(modBus);
         NeoForge.EVENT_BUS.register(MatterSkills.class);
         NeoForge.EVENT_BUS.register(MatterChainRide.class);

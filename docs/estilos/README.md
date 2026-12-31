@@ -12,6 +12,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Jogar desarmado e alternar Chute e Soco | [Kung-Fu](KUNG-FU.md) |
 | Jogar com arco e aljava | [Arco da Mata Alta](HIGHWOOD.md) |
 | Jogar com uma espada longa e leve e sua bainha | [Esgrima](ESGRIMA.md) |
+| Jogar com o estilo Saque Rubro | [Saque Rubro](SAQUE.md) |
 | Adicionar uma habilidade | [Receitas de combate](COMBATE-E-MOVIMENTO.md) → [Ficha do Santoryu](SANTORYU.md) → [Modelo e exemplos](NOVO-ESTILO.md#modelo-preenchível) |
 | Exportar uma animação | [Animação e assets](ANIMACAO-E-ASSETS.md) → [Rig](../RIG.md) → [Testes visuais](TESTES-E-REGRESSOES.md) |
 | Evitar erros recorrentes | [Prevenção de erros](PREVENCAO-DE-ERROS.md) → [Matriz de testes](TESTES-E-REGRESSOES.md#matriz-de-reprodução) |

@@ -117,5 +117,16 @@
   "death.attack.fightingarts.esgrima_requiem": "%1$s was reaped by the giant soul of %2$s",
   "death.attack.fightingarts.esgrima_hush": "%1$s felt every cut of %2$s at once",
   "death.attack.fightingarts.esgrima_bleed": "%1$s bled out after the duel with %2$s",
-  "death.attack.fightingarts.esgrima_awakening": "%1$s froze before the soul of %2$s"
+  "death.attack.fightingarts.esgrima_awakening": "%1$s froze before the soul of %2$s",
+  "item.fightingarts.saque_arma": "Crimson Draw",
+  "fightingarts.saque.name": "Crimson Draw",
+  "fightingarts.saque.awake": "Crimson Draw • Crimson Eye",
+  "death.attack.fightingarts.saque_basic": "%1$s lost the fight against %2$s",
+  "death.attack.fightingarts.saque_1": "%1$s did not dodge the wave of %2$s",
+  "death.attack.fightingarts.saque_2": "%1$s was run through by %2$s",
+  "death.attack.fightingarts.saque_3": "%2$s broke the ground under %1$s",
+  "death.attack.fightingarts.saque_5": "%1$s could not stand the flurry of %2$s",
+  "death.attack.fightingarts.saque_7": "%1$s vanished in the last blow of %2$s",
+  "death.attack.fightingarts.saque_dive": "%2$s landed on %1$s",
+  "death.attack.fightingarts.saque_awakening": "%1$s stood too close to the awakening of %2$s"
 }

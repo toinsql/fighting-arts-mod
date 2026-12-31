@@ -51,6 +51,11 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
             return;
         }
+        if (s.style() == fightingarts.StyleId.SAQUE) {
+            SaqueModel.player(pose,buffers,light,p,getParentModel(),s,partial);
+            if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
+            return;
+        }
         if (s.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaModel.player(pose,buffers,light,p,getParentModel(),s,partial);
             if (s.phase().equals("ACTIVE")) drawLeftConsumable(pose,buffers,light,p,partial);
