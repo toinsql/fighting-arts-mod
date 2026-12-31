@@ -292,19 +292,21 @@ final class ImpactFrames {
 
     /** Drivers finish a shader when it draws for the first time. Better now than in the middle of the first blow. */
     private static void rehearse() {
-        var scene = new TextureTarget(50, 30, true, Minecraft.ON_OSX);
-        var onto = new TextureTarget(50, 30, false, Minecraft.ON_OSX);
+        var main = MC.getMainRenderTarget();
+        TextureTarget scene = fit(null, main, true), bodies = fit(null, main, true), onto = fit(null, main, true);
+        boolean dither = GL11.glIsEnabled(GL11.GL_DITHER);
+        if (dither) GL11.glDisable(GL11.GL_DITHER);
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.disableBlend();
         try {
-            for (Plate plate : new Plate[]{Plate.NEGATIVE, Plate.FLARE})
-                paint(plate, onto, scene, scene, true, new CombatScreenPass.Place(.5, .5, 1, 0), 0xffffff, 1, 1, false);
+            for (Plate plate : new Plate[]{Plate.SCENE, Plate.WHITE, Plate.NEGATIVE})
+                paint(plate, onto, scene, bodies, true, new CombatScreenPass.Place(.5, .5, 1, 0), 0xffffff, 1, 1, false);
         } finally {
-            scene.destroyBuffers();
-            onto.destroyBuffers();
-            MC.getMainRenderTarget().bindWrite(true);
+            for (var target : new TextureTarget[]{scene, bodies, onto}) target.destroyBuffers();
+            if (dither) GL11.glEnable(GL11.GL_DITHER);
+            main.bindWrite(true);
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
             RenderSystem.enableCull();
