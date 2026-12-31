@@ -253,7 +253,7 @@ final class QaScenes {
     /** Um combo desperto: 1, tres golpes, 6, 3, 2 e 5, na mesma turma de inimigos. */
     private static void combo(String view) {
         run("refill", () -> me(SantoryuSkills::debugFillAwakening));
-        Qa.film("combo", view, 5, () -> {
+        Qa.film("combo", view, 18, () -> {
             for (int i = 0; i < 5; i++) husk(new Vec3((i % 3 - 1) * 1.7, 0, 7 + i / 3 * 1.8));
         }, () -> {
             int[] at = {4, 58, 84, 124, 152}, key = {1, 6, 3, 2, 5};

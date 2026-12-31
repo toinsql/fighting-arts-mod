@@ -1,6 +1,7 @@
 # Builds the mod and, when the commit message asks for it, plays it on a virtual screen and takes pictures.
 #   [shots:santoryu,combat]   one job per name, scenes that start with that name
 #   [fixtures:KungFuCheck]    the fixtures of tools/testing
+#   [fixtures:SaqueCheck_floodborn]   the same fixture inside the whole FLOODBORN pack
 #   [env:FA_HIT_FLAME]        switches of those fixtures, set to 1
 #   [api]                     signatures of the classes in ci/api-classes.txt
 # The results go to branches named ci/<job>.
@@ -67,19 +68,19 @@ jobs:
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
-          if [ "$what" = FloodbornMobCheck ]; then
+          if [ "$what" = FloodbornMobCheck ] || [ "${FA_STYLE:-}" = floodborn ]; then
             python3 tools/testing/floodborn.py
             args="$args -Pneo_version=21.1.268"
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
           case "$what" in saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
-          if [ -n "$sets" ]; then
+          if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; [ "${FA_STYLE:-}" = floodborn ] && limit=1200
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
