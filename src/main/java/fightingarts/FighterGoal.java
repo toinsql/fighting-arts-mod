@@ -48,7 +48,7 @@ final class FighterGoal extends Goal {
     private long landingDeadline;
     MobBladeFlight flight;
     private boolean empowered;
-    private int strike;
+    int strike;
 
     private void animate(String name, long start, long impact, long end) {
         clip = name;
