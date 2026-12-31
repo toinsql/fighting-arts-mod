@@ -52,8 +52,9 @@ final class AttackHotbar {
         if (MatterClient.domainBlack(now) >= 1 || MatterClient.domainTargetView()) return;
         boolean hotbar = event.getName().equals(VanillaGuiLayers.HOTBAR);
         boolean itemName = event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME);
-        // The saturation that AppleSkin draws belongs on top of the food, wherever that goes.
-        boolean statusLayer = STATUS_LAYERS.contains(event.getName()) || event.getName().getNamespace().equals("appleskin");
+        // The saturation of AppleSkin and the stamina of ParCool belong with the food, wherever that goes.
+        String mod = event.getName().getNamespace();
+        boolean statusLayer = STATUS_LAYERS.contains(event.getName()) || mod.equals("appleskin") || mod.equals("parcool");
         if (!hotbar && !itemName && !statusLayer) return;
 
         StyleState state = StyleClient.local();
