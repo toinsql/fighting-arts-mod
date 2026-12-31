@@ -55,6 +55,7 @@ final class BossCheck {
         bus.addListener(BossCheck::client);
         bus.addListener(EventPriority.LOWEST, true, LivingIncomingDamageEvent.class, BossCheck::incoming);
         bus.addListener(BossCheck::landed);
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> { if (!e.getLevel().isClientSide() && e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow) arrows++; });
     }
 
     private static boolean ofFight(Entity e) {
@@ -178,6 +179,8 @@ final class BossCheck {
         bossHits += hits;
         stylesHits += struck;
         if (held > 0) failures.add(BOSSES.get(at) + " held in " + stage);
+        if (stage.equals("parts") && STYLE.equals("highwood")) System.out.println("FA-BOSS highwood arrows " + arrows + " aim " + aim + " eye " + p.getEyePosition() + " part " + parts());
+        arrows = 0;
         if (stage.equals("parts") && struck == 0) failures.add(BOSSES.get(at) + " has no part that can be struck");
         if (step + 1 < (boss.isMultipartEntity() ? STAGES.length : STAGES.length - 1)) begin(p, step + 1);
         else next(p);
@@ -197,6 +200,13 @@ final class BossCheck {
     }
 
     /** At the nearest box that can be struck. */
+    private static int arrows;
+    private static String parts() {
+        var out = new StringBuilder();
+        if (boss.isMultipartEntity()) for (var part : boss.getParts()) if (part.isPickable() && part.getBoundingBox().distanceToSqr(aim) < 4) out.append(part.getBoundingBox()).append(' ');
+        return out.toString();
+    }
+
     private static void aim(ServerPlayer p) {
         Vec3 eye = p.getEyePosition(), best = boss.getBoundingBox().getCenter();
         double far = Double.MAX_VALUE;

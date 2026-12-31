@@ -150,7 +150,7 @@ public final class HighwoodFlight {
             boolean wall=hit.getType()!=HitResult.Type.MISS;
             if(wall) end=hit.getLocation();
             Vec3 a=pos,b=end;
-            var mobs=Bodies.near(p, new AABB(a,b).inflate(.4),e->valid(p,e));
+            var mobs=Bodies.along(p,a,b,.22,e->valid(p,e));
             mobs.sort(Comparator.comparingDouble(e->Bodies.box(e).inflate(.22).clip(a,b).orElse(a).distanceToSqr(a)));
             for(var e:mobs) {
                 var box=Bodies.box(e).inflate(.22);

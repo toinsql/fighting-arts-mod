@@ -82,6 +82,19 @@ public final class Bodies {
     }
 
     static List<LivingEntity> near(LivingEntity player, AABB area, Predicate<LivingEntity> test) {
+        return near(player, area, null, null, 0, test);
+    }
+
+    /** What an arrow meets on this stretch of its way: of a many-part body, the first box that the arrow itself crosses. */
+    static List<LivingEntity> along(LivingEntity player, Vec3 from, Vec3 to, double radius, Predicate<LivingEntity> test) {
+        return near(player, new AABB(from, to).inflate(radius), from, to, radius, test);
+    }
+
+    private static double reach(AABB box, Vec3 from, Vec3 to) {
+        return box.contains(from) ? 0 : box.clip(from, to).map(from::distanceToSqr).orElse(Double.MAX_VALUE);
+    }
+
+    private static List<LivingEntity> near(LivingEntity player, AABB area, Vec3 from, Vec3 to, double radius, Predicate<LivingEntity> test) {
         List<LivingEntity> found = player.level().getEntitiesOfClass(LivingEntity.class, area, body -> !parted(body) && test.test(body));
         List<PartEntity<?>> parts = null;
         for (PartEntity<?> part : player.level().getPartEntities()) {
@@ -92,7 +105,9 @@ public final class Bodies {
         }
         if (parts == null) return found;
         Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(64)), center = area.getCenter();
-        parts.sort(Comparator.comparing((PartEntity<?> part) -> part.getBoundingBox().inflate(.1).clip(eye, end).isEmpty())
+        if (from != null) parts.sort(Comparator.comparingDouble((PartEntity<?> part) -> reach(part.getBoundingBox().inflate(radius), from, to))
+                .thenComparingDouble(part -> part.getBoundingBox().distanceToSqr(center)));
+        else parts.sort(Comparator.comparing((PartEntity<?> part) -> part.getBoundingBox().inflate(.1).clip(eye, end).isEmpty())
                 .thenComparingDouble(part -> part.getBoundingBox().distanceToSqr(center)));
         for (PartEntity<?> part : parts) {
             LivingEntity body = (LivingEntity) part.getParent();
