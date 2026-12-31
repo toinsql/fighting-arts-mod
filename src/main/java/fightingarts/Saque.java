@@ -104,7 +104,7 @@ public final class Saque {
         try (var stream = Saque.class.getResourceAsStream("/assets/fightingarts/styles/saque_timing.json")) {
             JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(stream), StandardCharsets.UTF_8)).getAsJsonObject().entrySet().forEach(e -> {
                 JsonObject o = e.getValue().getAsJsonObject();
-                TIMINGS.put(e.getKey(), new Timing(o.get("length").getAsDouble(), Timing.list(o, "out"), Timing.list(o, "lead"),
+                TIMINGS.put(e.getKey(), new Timing(o.has("length") ? o.get("length").getAsDouble() : 1, Timing.list(o, "out"), Timing.list(o, "lead"),
                         Timing.list(o, "hand"), Timing.list(o, "see"), o.has("impact") ? o.get("impact").getAsDouble() : -1));
             });
         } catch (java.io.IOException e) {
