@@ -57,7 +57,7 @@ Para trocar o que uma tecla faz, mude o **corpo** do método ou troque qual mét
 | `propel(p, vetor)` | joga o próprio jogador |
 | `fx(p, Effect.X, duração, n, de, ate)` | manda desenhar. `Vec3.ZERO` em `de` = segue o jogador |
 | `sound(p, lugar, SoundEvents.X, volume, tom)` | som. Tom menor = mais grave |
-| `CombatFeedback.frame(p, Kind.X, ponto, direção)` | quadro de impacto |
+| `CombatFeedback.frame(p, Kind.X, ponto, direção)` | fotogramas de impacto. `signature` no lugar de `frame` só no maior golpe |
 | `done.clear()` | permite acertar o mesmo alvo de novo no golpe seguinte |
 
 ## 5.5 Escrever uma skill nova, passo a passo

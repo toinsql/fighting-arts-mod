@@ -52,14 +52,15 @@ O raio do desenho vem do servidor (`to.x`) ou da mesma constante do dano. Nunca 
 
 ## 7.5 Quadro de impacto
 
-A tela vira duas cores por um instante. Use **pouco**: skill 2, último golpe da 5, a 7 e o despertar.
+A cena para e uma série de desenhos em preto e branco passa na tela (silhueta, raios, estouro, negativo). Use **pouco**: skill 2, último golpe da 5, a 7 e o despertar.
 
 ```java
 CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, ponto, direção);   // golpe reto
 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, ponto, direção);    // estouro grande
+CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, ponto, direção); // só a skill 7 e o despertar: série longa
 ```
 
-Chame no mesmo tick do golpe e mesmo que não acerte ninguém: quem usa também precisa sentir. As duas cores são a linha `StyleId.<ID> ? new Palette(escuro, claro)` em `src/main/java/fightingarts/client/CombatScreenPass.java`.
+Chame no mesmo tick do golpe e mesmo que não acerte ninguém: quem usa também precisa sentir. O estouro de tinta se deita na `direção`. A faísca do fim usa a cor de destaque do estilo no HUD, então não há cor para escolher aqui.
 
 ## 7.6 Som
 

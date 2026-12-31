@@ -37,6 +37,8 @@ O fluxo [qa.yml](../../.github/workflows/qa.yml) compila, abre o jogo num servid
 | Pedido | Resultado |
 | --- | --- |
 | `[shots:combat,santoryu]` | Fotos das cenas de [QaScenes](../../src/qa/java/fightingarts/QaScenes.java) com esse começo de nome |
+| `[shots:impact_saque,impact_kungfu]` | Uma foto de cada desenho dos fotogramas de impacto daquele estilo |
+| `[shots:film_impact]` | Vídeo das skills 1 e 3 do Saque na velocidade do jogo |
 | `[fixtures:SlideCheck,KungFuCheck]` | Log de cada fixture |
 | `[env:FA_HIT_FLAME]` | Liga a opção nas fixtures desse envio |
 
@@ -109,7 +111,7 @@ Para um estilo novo, use também [Prevenção de erros](PREVENCAO-DE-ERROS.md) p
 
 ### Fotogramas e resposta de combate
 
-Execute `CombatFeedbackCheck` em uma cópia do mundo com `run-client-check.ps1`. A fixture aciona o Vendaval e o raio manual do Anjo em primeira pessoa e F5, grava antes, impacto e recuperação e verifica os pixels das duas paletas com HUD oculto e confirma que o cliente reteve a imagem do impacto. O log também registra p95 do quadro com o passe desligado e ligado na mesma tomada. A fixture mede os quatro passos decrescentes do dash no chão, o deslocamento no ar, o limite de uso aéreo e a fila do básico no primeiro tick de recuperação. A captura `dash-vento-hud-f5.png` registra a passada, os riscos de vento e o HUD durante a ação.
+Execute `CombatFeedbackCheck` em uma cópia do mundo com `run-client-check.ps1`. A fixture aciona o Vendaval e o raio manual do Anjo em primeira pessoa e F5, grava antes, impacto e recuperação e verifica pela [FrameProof](../../tools/testing/FrameProof.java) que cada desenho só tem preto e branco (cinza no traço e no negativo) e fica parado enquanto dura. O log também registra p95 do quadro com o passe desligado e ligado na mesma tomada. A fixture mede os quatro passos decrescentes do dash no chão, o deslocamento no ar, o limite de uso aéreo e a fila do básico no primeiro tick de recuperação. A captura `dash-vento-hud-f5.png` registra a passada, os riscos de vento e o HUD durante a ação.
 
 Para conferir o efeito de contato, rode a mesma fixture com `FA_HIT_FLAME=1`. Ela registra pico e dissipação de dano leve e pesado com uma câmera lateral fixa, repete o pesado em um Ravager e captura o efeito em primeira pessoa. A prova confere a largura recebida pelo cliente, o aumento da área clara com a força do golpe e que o corpo largo não esconde o contato. As capturas contato-pesado-sem-bloom e contato-pesado-com-bloom comparam a mesma batida antes e depois do passe e verificam o brilho localizado.
 
