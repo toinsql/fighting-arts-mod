@@ -37,7 +37,7 @@ final class CombatScreenPass {
     /** Which of the three pictures of the silence is due. They change in the rhythm of drawn frames, not of the machine. */
     private static int still(Cue cue) {
         if (cue.kind() != Kind.SILENCE || frozenSequence != cue.sequence()) return 0;
-        return Math.min(2, (int) ((System.nanoTime() - opened) * 1e-9 / (SILENCE / 3)));
+        return Math.min(2, (int) ((CombatFeedbackClient.CLOCK.getAsLong() - opened) * 1e-9 / (SILENCE / 3)));
     }
 
     static boolean holding(long sequence) {
@@ -138,7 +138,7 @@ final class CombatScreenPass {
             frozen = new TextureTarget(scene.width, scene.height, false, Minecraft.ON_OSX);
         }
         blit(scene, frozen);
-        if (frozenSequence != cue.sequence()) opened = System.nanoTime();
+        if (frozenSequence != cue.sequence()) opened = CombatFeedbackClient.CLOCK.getAsLong();
         still = 0;
         frozenSequence = cue.sequence();
         still = still(cue);
