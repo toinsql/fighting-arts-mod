@@ -25,7 +25,7 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           pick() { printf '%s' "$MSG" | tr '\n' ' ' | sed -n "s/.*\[$1:\([A-Za-z0-9_,;]*\)\].*/\1/p" | tr ',' '\n'; echo; }
-          { echo build; pick shots | sed 's/^/shots:/'; pick fixtures | sed 's/^/fixture:/'; } | grep -v ':$' \
+          { echo build; pick shots | sed 's/^/shots:/'; pick fixtures | sed 's/^/fixture:/'; pick packs | sed 's/^/iris:/'; } | grep -v ':$' \
             | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   qa:
     needs: plan
@@ -67,14 +67,18 @@ jobs:
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
-          if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
+          if [ "$kind" = iris ]; then
+            mkdir -p run/qa
+            bash tools/install-shader.sh run/qa "$what"
+            args="-Pscenes=impact_saque_common,impact_saque_7,impact_saque_awakened_6"
+          elif [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
           if [ "$what" = FloodbornMobCheck ] || [ "${FA_STYLE:-}" = floodborn ]; then
             python3 tools/testing/floodborn.py
             args="$args -Pneo_version=21.1.268"
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
-          case "$what" in saque*|impact_saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
+          case "$what" in elite|complementary|off|saque*|impact_saque*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
           if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
