@@ -395,6 +395,7 @@ final class MatterVisuals {
                 : MatterPunchy.usesFlight(player) ? 1 : 0;
         boolean detail = player.distanceToSqr(MC.gameRenderer.getMainCamera().getPosition()) < 20 * 20;
         MatterCloudPass.begin(player);
+        MatterLightMesh.beginModel();
         try {
             pose.pushPose();
             model.body.translateAndRotate(pose);
@@ -419,6 +420,7 @@ final class MatterVisuals {
                 return;
             }
         } finally {
+            MatterLightMesh.endModel();
             MatterCloudPass.end();
         }
     }

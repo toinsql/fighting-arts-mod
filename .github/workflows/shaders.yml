@@ -31,7 +31,7 @@ jobs:
           grep -F "Using shaderpack: $PACK.zip" shots.log
           grep -F '[QA] DONE' shots.log
           for scene in ${scenes//,/ }; do compgen -G "run/qa/screenshots/$scene*.png"; done
-          ! grep -Ei 'GL_INVALID|shader compilation failed|failed to load shaderpack|\[QA\] FAIL|stopped after an error' shots.log
+          ! grep -Ei 'GL_INVALID|disabling shaders|ShaderCompileException|shader compilation failed|failed to load shaderpack|\[QA\] FAIL|stopped after an error' shots.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

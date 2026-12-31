@@ -12,3 +12,4 @@ test -s "$game/shaderpacks/$pack.zip"
 printf 'enableShaders=true\nshaderPack=%s.zip\ndisableUpdateMessage=true\n' "$pack" > "$game/config/iris.properties"
 # Limite de memória compartilhada do llvmpipe.
 if [ "$pack" = photon ]; then echo SH_SKYLIGHT=false > "$game/shaderpacks/photon.zip.txt"; fi
+if [ "$pack" = kappa ]; then echo ResolutionScale=1.0 > "$game/shaderpacks/kappa.zip.txt"; fi

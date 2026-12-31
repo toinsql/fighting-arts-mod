@@ -307,23 +307,22 @@ final class BlindSight {
         return Math.abs(value-Math.round(value))<.01f?Integer.toString(Math.round(value)):String.format(Locale.forLanguageTag("pt-BR"),"%.1f",value);
     }
     private static void captureMasks(RenderLevelStageEvent e, Vec3 camera, float partial) {
-            visible.clear();
-            for(var entity:MC.level.entitiesForRendering()){
-                if(entity instanceof LivingEntity mob && mob!=MC.player && !mob.isSpectator() && mob.isAlive()
-                        && !EnxadaEffects.occludedByFog(mob,partial)
-                        && e.getFrustum().isVisible(mob.getBoundingBox().inflate(.5))
-                        && SantoryuSkills.sightReveals(MC.player,mob))visible.add(mob);
-            }
-            try {
-                bodies.clear(Minecraft.ON_OSX);bodies.bindWrite(false);
-                drawBodies(e.getPoseStack(),camera,partial);
-                letters.clear(Minecraft.ON_OSX);letters.bindWrite(false);
-                drawLabels(e,camera,partial);
-            }finally{
-                RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();
-            }
-            return;
+        visible.clear();
+        for(var entity:MC.level.entitiesForRendering()){
+            if(entity instanceof LivingEntity mob && mob!=MC.player && !mob.isSpectator() && mob.isAlive()
+                    && !EnxadaEffects.occludedByFog(mob,partial)
+                    && e.getFrustum().isVisible(mob.getBoundingBox().inflate(.5))
+                    && SantoryuSkills.sightReveals(MC.player,mob))visible.add(mob);
         }
+        try {
+            bodies.clear(Minecraft.ON_OSX);bodies.bindWrite(false);
+            drawBodies(e.getPoseStack(),camera,partial);
+            letters.clear(Minecraft.ON_OSX);letters.bindWrite(false);
+            drawLabels(e,camera,partial);
+        }finally{
+            RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();
+        }
+    }
 
     private static void drawLabels(RenderLevelStageEvent e,Vec3 camera,float partial){
         var buffers=MC.renderBuffers().bufferSource();
