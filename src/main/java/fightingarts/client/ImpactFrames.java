@@ -292,8 +292,8 @@ final class ImpactFrames {
 
     /** Drivers finish a shader when it draws for the first time. Better now than in the middle of the first blow. */
     private static void rehearse() {
-        var scene = new TextureTarget(32, 18, true, Minecraft.ON_OSX);
-        var onto = new TextureTarget(32, 18, false, Minecraft.ON_OSX);
+        var scene = new TextureTarget(50, 30, true, Minecraft.ON_OSX);
+        var onto = new TextureTarget(50, 30, false, Minecraft.ON_OSX);
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
