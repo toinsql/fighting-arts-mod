@@ -266,6 +266,16 @@ final class ImpactFrames {
             default -> 1f;
         });
         shader.safeGetUniform("Hand").set(hand ? 1f : 0f);
+        // The camera of the game stands far behind the player, and a drawing of tiny people says nothing.
+        double near = series.calm ? 0 : switch (plate) {
+            case BODIES -> .45;
+            case RAYS -> .7;
+            case CROWN -> .6;
+            case STREAKS -> .25;
+            case NEGATIVE -> .9;
+            default -> 0;
+        };
+        shader.safeGetUniform("Zoom").set((float) (1 + near * (hand ? .25 : 1)));
         shader.safeGetUniform("Aspect").set(aspect);
         shader.safeGetUniform("Gain").set(series.calm ? .45f : 1f);
         shader.apply();

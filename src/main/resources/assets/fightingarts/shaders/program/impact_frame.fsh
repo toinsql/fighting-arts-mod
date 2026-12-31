@@ -14,6 +14,7 @@ uniform float Blade;
 uniform float Hand;
 uniform float Aspect;
 uniform float Gain;
+uniform float Zoom;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -28,7 +29,8 @@ float hash(float n, float s) {
 
 vec2 inside(vec2 p) { return clamp(p, vec2(0.001), vec2(0.999)); }
 
-vec2 screen(vec2 a) { return inside(Center + vec2(a.x / Aspect, a.y)); }
+// The still is seen from closer in most drawings. The rays keep their size.
+vec2 screen(vec2 a) { return inside(Center + vec2(a.x / Aspect, a.y) / Zoom); }
 
 float luma(vec2 uv) { return dot(texture(DiffuseSampler, inside(uv)).rgb, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -112,12 +114,12 @@ float silence(vec2 uv, bool glass) {
 }
 
 float ink(int plate, vec2 a, vec2 way) {
-    vec2 uv = texCoord, side = vec2(-way.y, way.x);
+    vec2 uv = screen(a), side = vec2(-way.y, way.x);
     float r = length(a), turn = atan(a.y, a.x) / TAU + 0.5;
     vec2 out_ = a / max(r, 0.0001);
     float ahead = dot(out_, way);
     // The light at the contact eats into everything.
-    bool spark = r < 0.022 + 0.13 * hair(turn, Seed + 21.0);
+    bool spark = r < 0.012 + 0.10 * hair(turn, Seed + 21.0);
 
     if (plate == 1) return 1.0;
     if (plate == 2) return 0.0;
@@ -185,7 +187,7 @@ float ink(int plate, vec2 a, vec2 way) {
         return 1.0 - 0.92 * smoothstep(0.03 + level() * 0.08, 0.10 + level() * 0.35, line) * (body(uv) > 0.5 ? 1.0 : 0.45);
     }
     if (plate == 13 || plate == 14) {       // The end of a silence: the cut, and the scene in panes
-        float cut = silence(uv, plate == 14);
+        float cut = silence(texCoord, plate == 14);
         if (cut > 0.5) return 1.0;
         return plate == 13 && r > 0.55 + 0.5 * hair(turn, Seed) && ray(turn, r, 200.0, 0.5, 0.005, Seed) ? 1.0 : 0.0;
     }

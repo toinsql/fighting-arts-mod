@@ -91,6 +91,14 @@
       "values": [
         1
       ]
+    },
+    {
+      "name": "Zoom",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1
+      ]
     }
   ]
 }
