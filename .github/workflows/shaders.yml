@@ -3,7 +3,7 @@ on:
   push:
     branches: [qa-shaders-floodborn, 'compat-*-shaders']
 permissions:
-  contents: read
+  contents: write
 jobs:
   artes:
     runs-on: ubuntu-latest
@@ -27,11 +27,20 @@ jobs:
           bash tools/install-shader.sh run/qa "$PACK"
           echo 'earlyWindowControl = false' > run/qa/config/fml.toml
           scenes=santoryu_common_1_side,saque_awaken,saque_awakened_7_wide,impact_saque_common_1_fp,teatro_awaken,flowery_awaken,diable_awaken,diable_awakened_7
-          timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
+          timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pw=854 -Ph=480 -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
           grep -F "Using shaderpack: $PACK.zip" shots.log
           grep -F '[QA] DONE' shots.log
           for scene in ${scenes//,/ }; do compgen -G "run/qa/screenshots/$scene*.png"; done
           ! grep -Ei 'GL_INVALID|disabling shaders|ShaderCompileException|shader compilation failed|failed to load shaderpack|\[QA\] FAIL|stopped after an error' shots.log
+      - name: Entrega num ramo
+        if: always()
+        run: |
+          mkdir -p entrega && cp -r run/qa/screenshots shots.log entrega/ 2>/dev/null || true
+          cp -r out/. entrega/ 2>/dev/null || true
+          (sudo apt-get install -y -qq pngquant >/dev/null; find entrega -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 70-95 --speed 6) || true
+          cd entrega && git init -q && git checkout -q -b out && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "ci output for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/compat-floodborn-0101-artes-${{ matrix.pack }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
