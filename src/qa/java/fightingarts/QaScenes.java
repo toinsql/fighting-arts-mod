@@ -828,11 +828,17 @@ final class QaScenes {
             });
             Qa.later(5, () -> bloom(Flowery.JARONA));
             Qa.later(12, () -> me(p -> MobStyles.assign(victimOf(p), StyleId.KUNGFU)));
-            Qa.later(15, () -> me(p -> {
-                var goal = MobStyles.opponent(victimOf(p));
+            for (int t = 13; t < 24; t++) Qa.later(t, () -> me(p -> {
+                var foe = victimOf(p);
+                foe.setTarget(p);
+                foe.setYRot(180);
+                foe.setYHeadRot(180);
+                foe.setYBodyRot(180);
+                var goal = MobStyles.opponent(foe);
                 if (goal == null) return;
-                goal.guardStart = p.level().getGameTime();
-                goal.guardUntil = goal.guardStart + 14;
+                long now = p.level().getGameTime();
+                if (goal.guardUntil <= now) goal.guardStart = now;
+                goal.guardUntil = now + 6;
                 goal.parryUntil = 0;
             }));
         }, 4, 64);
