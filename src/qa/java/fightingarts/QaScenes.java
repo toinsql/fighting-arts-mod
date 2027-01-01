@@ -261,11 +261,7 @@ final class QaScenes {
         for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.HIGHWOOD, StyleId.ESGRIMA}) {
             if (!Qa.want("impact_" + style.id())) continue;
             kit(style);
-            run("day", () -> {
-                Qa.cmd("time set 3000");
-                // The same clock from the first blow on. A series that begins on the other clock would never end here.
-                Qa.filmClock();
-            });
+            run("day", () -> Qa.cmd("time set 3000"));
             enter(style, StyleMode.COMMON);
             enter(style, StyleMode.AWAKENED);
             for (int n = 1; n <= 7; n++) skill("impact_" + style.id(), n, n % 2 == 0 ? "f5" : "fp", 3, 3.2, 3, 60, 80);
@@ -1101,7 +1097,7 @@ final class QaScenes {
             case ENXADA -> awake ? new int[][]{{2, 2, 4, 44}, {5, 2, 5, 60}} : new int[][]{{2, 2, 3, 40}, {3, 2, 2, 46}};
             case MATERIA -> awake ? new int[][]{{1, 2, 4, 56}, {6, 2, 6, 48}} : new int[][]{{1, 2, 4, 48}, {2, 5, 6, 44}, {3, 40, 3, 64}};
             case KUNGFU -> awake ? new int[][]{{3, 2, 2, 40}, {6, 4, 6, 84}} : new int[][]{{1, 26, 2, 46}, {2, 2, 2, 58}};
-            case HIGHWOOD -> awake ? new int[][]{{7, 2, 9, 96}} : new int[][]{{1, 2, 7, 20}};
+            case HIGHWOOD -> awake ? new int[][]{{7, 2, 9, 96}} : new int[][]{{1, 2, 7, 60}};
             case ESGRIMA -> awake ? new int[][]{{5, 2, 4, 66}} : new int[][]{{2, 2, 4, 40}, {3, 2, 5, 40}};
             case SAQUE -> awake ? new int[][]{{3, 2, 4, 60}, {5, 2, 5, 52}} : new int[][]{{1, 2, 6, 44}, {2, 2, 2, 44}, {3, 2, 4, 44}};
             case TEATRO -> awake ? new int[][]{{3, 2, 3, 60}, {5, 2, 5, 84}} : new int[][]{{1, 2, 6, 46}, {3, 2, 3, 48}};
@@ -1185,14 +1181,21 @@ final class QaScenes {
                             Qa.later(t, () -> tap(mc().options.keyAttack));
                             Qa.later(t + 24, () -> mc().options.keyAttack.setDown(false));
                         }
-                    }, 4, 88);
+                    }, style == StyleId.HIGHWOOD ? 80 : 4, 88);
                     int n = 1;
                     for (int[] s : juiceSkills(style, awake)) {
                         Qa.film(name + n++, v, tilt, () -> {
                             husk(new Vec3(0, 0, s[2]));
                             husk(new Vec3(1.5, 0, s[2] + 1.2));
                             husk(new Vec3(-1.7, 0, s[2] + 1.6));
-                        }, () -> press(5, s[0], s[1]), s[1] + 6, s[3]);
+                        }, () -> {
+                            press(5, s[0], s[1]);
+                            // The first skill of the bow only changes the next arrow.
+                            if (style == StyleId.HIGHWOOD && s[0] == 1) {
+                                Qa.later(9, () -> tap(mc().options.keyAttack));
+                                Qa.later(33, () -> mc().options.keyAttack.setDown(false));
+                            }
+                        }, style == StyleId.HIGHWOOD && s[0] == 1 ? 40 : s[1] + 6, s[3]);
                     }
                 }
             }
