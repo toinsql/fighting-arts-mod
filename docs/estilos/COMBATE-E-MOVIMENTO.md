@@ -91,6 +91,33 @@ Resistência a knockback reduz o valor, e o que o encantamento ou a corrida acre
 
 O golpe básico de Santoryu, Akker e Kung-Fu também dá um passo curto até um alvo que ficou logo fora do alcance, entre 1,7 e 4,4 blocos na mira. Andar para trás cancela esse passo.
 
+## Câmera do golpe
+
+[CombatCamera](../../src/main/java/fightingarts/client/CombatCamera.java) soma empurrões curtos com forma: sobem rápido, passam um pouco do ponto e voltam a zero. A mira nunca muda, só o desenho. [CameraMoves](../../src/main/java/fightingarts/client/CameraMoves.java) é o texto, com uma palavra por tipo de ataque.
+
+| Palavra | Para que serve | O que se vê |
+| --- | --- | --- |
+| `sweep` | corte ou chute lateral | a câmera varre e inclina para o lado do golpe |
+| `chop` | golpe de cima | cai e volta |
+| `upper` | golpe para cima | sobe com ele |
+| `thrust` | estocada, soco reto | avança e fecha o zoom |
+| `slam` | pancada no chão | baque para baixo e um repique pequeno |
+| `shot` | disparo | coice curto |
+| `blast` | estouro, área | recua e abre o zoom |
+| `rush` | investida, teleporte | fica para trás e alcança |
+| `charge`, `wide` | preparo, golpe enorme | fecha devagar ou se afasta enquanto dura |
+| `flurry` | rajada | um empurrãozinho por golpe, alternando o lado |
+
+O primeiro número é o tick do golpe contado do começo da ação, e o último é a força, com 1 para um golpe comum. Golpe que só sai quando o jogador solta ou acerta vai em `frame`, que toca junto com o fotograma de impacto. A câmera descansa durante o fotograma e anda depois dele. Em primeira pessoa os ângulos valem 55%. A opção de tremor da câmera controla tudo, e zero desliga.
+
+## Último inimigo, parede e corpo
+
+- **Último inimigo.** [CombatFinish](../../src/main/java/fightingarts/CombatFinish.java) avisa só quem deu o golpe, e só quando não sobra nenhum inimigo da luta por perto. Depois há 5 s de descanso. No cliente, [FinalBlow](../../src/main/java/fightingarts/client/FinalBlow.java) desacelera o corpo que cai, a pose de quem bateu e os efeitos dele. O jogador continua andando e batendo na velocidade normal.
+- **Parede.** Quem é jogado longe e bate numa parede solta pó, lascas do próprio bloco e rachaduras que somem sozinhas. Não quebra bloco e não dá dano. O servidor confere a parede, então todos por perto veem.
+- **Corpo.** [BodyJuice](../../src/main/java/fightingarts/client/BodyJuice.java) amassa o alvo de 4,5% a 12% na direção do golpe e volta com mola em 8 ticks. Não muda a caixa de colisão.
+
+Cada um tem a sua opção nas preferências de apresentação.
+
 ## Dash e fila de ataques básicos
 
 O dash compartilhado tem as medidas da esquiva do Zenith: impulso de 1,02 bloco por tick no chão, com um salto baixo de 0,16, e de 0,8 no ar ou na água, onde a queda cai pela metade. O servidor autoriza e o cliente do próprio jogador aplica o impulso ao receber o aviso, então parede, degrau e convés valem como em qualquer passo. Sem direção apertada, o dash vai para trás. As outras ações esperam 4 ticks. A camada de pose usa as pernas e o Z do torso. O dash também corta a recuperação de um golpe básico, a partir de 6 ticks do golpe ou de 9 no terceiro. Riscos de vento e poeira acompanham o trecho percorrido e uma marca de freada fecha o movimento. O disco de esquiva no canto da HUD mostra impulso, recarga e disponibilidade. Por 9 ticks, golpes de chefes (tag `fightingarts:unshaken`) não acertam; golpes de jogadores e de outras criaturas acertam. A recarga é de 17 ticks, no chão ou no ar, e cada dash gasta um pouco de fome. Golpes e habilidades conservam seus próprios deslocamentos e tempos de recuperação.

@@ -39,6 +39,7 @@ O fluxo [qa.yml](../../.github/workflows/qa.yml) compila, abre o jogo num servid
 | `[shots:combat,santoryu]` | Fotos das cenas de [QaScenes](../../src/qa/java/fightingarts/QaScenes.java) com esse começo de nome |
 | `[shots:impact_saque,impact_kungfu]` | Uma foto de cada desenho dos fotogramas de impacto daquele estilo |
 | `[shots:film_impact]` | Vídeo das skills 1 e 3 do Saque na velocidade do jogo |
+| `[shots:film_juice_saque]` | Vídeos do combo e de algumas skills do estilo em primeira e terceira pessoa, com som. `film_juice_final_` e `film_juice_wall_` com `santoryu`, `saque`, `diable` ou `esgrima` filmam o último inimigo e a parede |
 | `[fixtures:SlideCheck,KungFuCheck]` | Log de cada fixture |
 | `[env:FA_HIT_FLAME]` | Liga a opção nas fixtures desse envio |
 
@@ -61,6 +62,7 @@ Inspeção de código, assertiva e avaliação visual são evidências distintas
 
 | Fixture | Cobertura |
 | --- | --- |
+| [JuiceCheck](../../tools/testing/JuiceCheck.java) | Sons registrados, câmera que sai e volta a zero sem mexer na mira, uma batida na parede sem dano nem bloco quebrado, câmera lenta só no último inimigo e com descanso. |
 | [EnxadaCheck](../../tools/testing/EnxadaCheck.java) | Equipamento de uma mão, entradas, ataques em paralelo, HUD simples/comum/desperta, consumo na esquerda, céu e luz dentro/fora do raio, movimento e degraus, habilidades, recargas e cancelamento. |
 | [VisualCheck](../../tools/testing/VisualCheck.java) (padrão) | Entrada comum e upgrade, leap e superfícies, proteção de pouso com leitura transitória de chão, clique aéreo, dash, corte e stun medido a partir do impacto, giro em FP, shake e cortes animados, cooldown/energia, mão cheia, bloqueio de descarte/colocação/mineração, restauração e remoção de espada. |
 | [GeometryCheck](../../tools/testing/GeometryCheck.java) | Classe auxiliar, sem opção própria no runner. Visual chama geometria da Fenda, cortes simultâneos e FP. Awakening chama storm/soot, Defense prova pose da boca e Continuity chama FP. |

@@ -64,14 +64,29 @@ Chame no mesmo tick do golpe e mesmo que não acerte ninguém: quem usa também 
 
 ## 7.6 Som
 
-O mod usa só sons do Minecraft, com volume e tom mudados. Receita de um golpe pesado, em camadas:
+Os golpes usam os sons próprios do mod, que estão em `CombatSounds`. Magia, clima e cena usam os do Minecraft, com volume e tom mudados. Receita de um golpe pesado, em camadas:
 
-1. preparo, 3 ticks antes, grave: `ENDER_DRAGON_FLAP` tom .6
-2. corte: `PLAYER_ATTACK_SWEEP` tom .6 a 1.3
-3. corpo: `MACE_SMASH_GROUND` ou `WIND_CHARGE_BURST.value()`
-4. brilho bem baixo: `TRIDENT_THUNDER.value()` volume .3 tom 1.9
+1. preparo, 3 ticks antes, grave: `SoundEvents.ENDER_DRAGON_FLAP` tom .6
+2. passagem da arma: `CombatSounds.SWING_BLADE.get()` (ou `SWING_HEAVY`, `SWING_KICK`, `SWING_LIGHT`, `SWING_PAPER`) tom .6 a 1.3
+3. corpo: `CombatSounds.SLAM.get()` no chão ou `CombatSounds.BLAST.get()` no estouro
+4. brilho bem baixo: `SoundEvents.TRIDENT_THUNDER.value()` volume .3 tom 1.9
 
-Alguns nomes pedem `.value()` e outros não. Se o compilador reclamar de `Holder<SoundEvent>`, ponha `.value()`. O som do acerto do estilo é uma linha em `src/main/java/fightingarts/client/CombatFeedbackClient.java`.
+Alguns nomes pedem `.value()` e outros não. Se o compilador reclamar de `Holder<SoundEvent>`, ponha `.value()`. O som do acerto do estilo é uma linha em `hit`, no fim de `src/main/java/fightingarts/CombatSounds.java`. O esqueleto já vem com o de lâmina: troque se a arma for outra.
+
+### A câmera de cada golpe
+
+Fica em `src/main/java/fightingarts/client/CameraMoves.java` e é só desenho: a mira não sai do lugar. O estilo novo já nasce com um movimento para os três cliques. Para dar um à skill 2, que corta no tick 6, ponha em `plan`, antes do `default`:
+
+```java
+case LANCA -> {
+    switch (a.key()) {
+        case 2 -> b.sweep(6, RIGHT, 1.6);   // tick, lado, força
+        default -> {}
+    }
+}
+```
+
+Escolha a palavra pelo desenho do golpe: `sweep` lateral, `chop` de cima, `upper` para cima, `thrust` reto, `slam` no chão, `blast` estouro, `rush` investida. Força 1 é um clique e 2,5 é a skill 7. A tabela inteira está em [COMBATE-E-MOVIMENTO](../COMBATE-E-MOVIMENTO.md#câmera-do-golpe).
 
 ## 7.7 A HUD e os ícones
 
@@ -88,4 +103,4 @@ Rode o script e abra `src/main/resources/assets/fightingarts/textures/gui/<id>_s
 - [ ] Cada skill se reconhece por uma foto.
 - [ ] Cor e símbolo são os mesmos em efeito, HUD, ícone e cena.
 - [ ] Em primeira pessoa dá para ver o inimigo durante todas as skills.
-- [ ] O corte vai para o mesmo lado da arma.
+- [ ] O corte vai para o mesmo lado da arma, e a câmera também.
