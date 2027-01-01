@@ -262,7 +262,7 @@ public final class PaperProps {
         if (by != null && !caught.contains(by) && by.distanceToSqr(at) < 49 && foe(owner, by)) caught.add(by);
         for (var e : caught) {
             if (!lie(owner, e, BURST_POWER, "2", 2)) continue;
-            shove(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(.34).add(0, .24, 0));
+            shove(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(.34).add(0, .05, 0));
             stun(owner, e, 14);
         }
     }

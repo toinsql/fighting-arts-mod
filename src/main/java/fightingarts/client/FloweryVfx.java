@@ -217,7 +217,7 @@ final class FloweryVfx {
                     if (t < 9) for (int s = -1; s <= 1; s += 2) b.string(at.add(new Vec3(-to.z, 0, to.x).scale(.6 * s)).add(0, .6, 0), at.add(new Vec3(-to.z, 0, to.x).scale(.6 * s)).add(0, 9, 0), lit);
                 });
             }
-            case CAMEO -> cameo(f, skin, seed, light);
+            case CAMEO -> cameo(f, figure(actor), seed, light);
             case SIGN -> {
                 FxStage.play(here, life, (p, t) -> FloweryFx.plate(p, actor.getPosition(p.partial()).add(0, 2.75, 0), f.n(), own, light, t, life, seed));
                 if (f.n() >= 6) {
@@ -251,7 +251,12 @@ final class FloweryVfx {
 
     // ---------------------------------------------------------------- elenco
     /** Uma figura corre para o alvo, bate nele com o golpe do estilo dela e sai do outro lado. */
-    private static void cameo(Fx f, AbstractClientPlayer skin, long seed, double light) {
+    /** As figuras usam a cara do dono. As de uma criatura usam um rosto do proprio jogo. */
+    private static net.minecraft.client.resources.PlayerSkin figure(Entity actor) {
+        return actor instanceof AbstractClientPlayer p ? p.getSkin() : net.minecraft.client.resources.DefaultPlayerSkin.get(actor.getUUID());
+    }
+
+    private static void cameo(Fx f, net.minecraft.client.resources.PlayerSkin skin, long seed, double light) {
         int n = f.n() & 7;
         var role = PaperCast.troupe(f.n() >> 3).get(n);
         // Cada uma vem de um lado diferente, alternando esquerda e direita.
@@ -260,7 +265,6 @@ final class FloweryVfx {
         double life = f.duration();
         naming = Math.max(naming, MC.level.getGameTime() + 7.0);
         FxStage.play(o, life, (p, t) -> FloweryFx.cameo(p, from, o, to, role.ramp(), CAST_RUN, light, t, life, seed));
-        if (skin == null) return;
         PaperStage.play(life, (b, t) -> {
             double x = t < CAST_RUN ? -4.6 + 3.6 * out(t / CAST_RUN) : -1 + 4.6 * ease((t - CAST_RUN) / (life - CAST_RUN));
             double hop = .35 * Math.sin(Math.PI * Math.clamp(t / CAST_RUN, 0, 1)), k = pop(t / 3) * (1 - ease((t - life + 5) / 5));
@@ -281,7 +285,7 @@ final class FloweryVfx {
         var cast = PaperCast.troupe(f.n());
         double life = f.duration();
         Vec3 feet = f.from();
-        var skin = actor instanceof AbstractClientPlayer p ? p : null;
+        var skin = figure(actor);
         FxStage.play(feet, life, (p, t) -> {
             for (int i = 0; i < cast.size(); i++) {
                 var at = orbit(feet, i, cast.size(), t, life);
@@ -289,7 +293,6 @@ final class FloweryVfx {
             }
             FloweryFx.petals(p, feet.add(0, 1, 0), Pen.UP, 20, 1.6, .10, true, t % 20, 20, seed + (long) (t / 20));
         });
-        if (skin == null) return;
         PaperStage.play(life, (b, t) -> {
             int light = PaperStage.light(feet);
             for (int i = 0; i < cast.size(); i++) {

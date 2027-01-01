@@ -36,7 +36,9 @@ final class PaperFigure {
 
     /** O que desenhar. tint multiplica a skin, item vai na mao direita (vazio = nada). */
     record Look(PlayerSkin skin, Pose pose, Map<String, JsonObject> rig, int tint, ItemStack item, Flat flat, float scale, boolean outline) {
-        static Look of(AbstractClientPlayer p, Pose pose, Map<String, JsonObject> rig) { return new Look(p.getSkin(), pose, rig, -1, ItemStack.EMPTY, Flat.FRONT, 1, true); }
+        static Look of(AbstractClientPlayer p, Pose pose, Map<String, JsonObject> rig) { return of(p.getSkin(), pose, rig); }
+
+        static Look of(PlayerSkin skin, Pose pose, Map<String, JsonObject> rig) { return new Look(skin, pose, rig, -1, ItemStack.EMPTY, Flat.FRONT, 1, true); }
 
         Look tint(int color) { return new Look(skin, pose, rig, color, item, flat, scale, outline); }
 
