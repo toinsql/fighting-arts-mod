@@ -59,7 +59,7 @@ final class DiableVfx {
             case STOMP -> FxStage.play(from, life, (p, t) -> DiableFx.stomp(p, from, to.x, tone, light, t, life, seed));
             case HACHIS -> {
                 int a = tone == PLAIN ? 0 : 1;
-                FxStage.play(here, life + 18, (p, t) -> DiableFx.hachis(p, actor.getPosition(p.partial()).add(0, own ? 1.35 : 1.15, 0), actor.getViewVector(p.partial()), to.x, HACHIS_AT, HACHIS_STEP, HACHIS_KICKS[a], tone, own, light, t, seed));
+                FxStage.play(here, life + 18, (p, t) -> DiableFx.hachis(p, actor.getPosition(p.partial()).add(0, own ? 1.35 : 1.15, 0), actor.getViewVector(p.partial()), to.x, DiableModel.kicks(a, t), HACHIS_AT, HACHIS_STEP, HACHIS_KICKS[a], tone, own, light, t, seed));
             }
             case LAUNCH -> FxStage.play(from, life, (p, t) -> DiableFx.launch(p, from, tone, light, t, seed));
             case LANDING -> FxStage.play(from, life, (p, t) -> DiableFx.landing(p, from, n > 0, tone, light, t, life, seed));

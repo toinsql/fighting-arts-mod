@@ -1008,6 +1008,7 @@ final class QaScenes {
         }
         scene("diable_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22, 29), 2, 4, 9, 11, 16, 18, 23, 30, 34, 38, 42, 46);
         scene("diable_common_4", "fp", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22), 2, 4, 9, 16, 23, 30, 34);
+        run("volta", () -> Qa.home(4));
         ceremony(StyleId.DIABLE, StyleMode.AWAKENED, "diable_awaken", 14, 26, 34, 42, 48, 53, 56, 62, 72, 86);
         hud("diable_awakened");
         for (String v : new String[]{"fp", "wide"}) {
@@ -1053,9 +1054,9 @@ final class QaScenes {
             Qa.film(a + "3", v, 4, () -> crowd(2.4), () -> { if (!own) beside(-3.6, 1.8, .2, 1.8); Qa.later(5, () -> kick(Diable.HACHIS)); }, 4, 48);
         }
         Qa.film(a + "4", "side", -14, () -> crowd(20), () -> { along(-6.0, 1.6, 2.6, 1.4); Qa.later(5, () -> sky(8, 15, 22, 29)); }, 4, 64);
-        if (Qa.want("film_" + b) || Qa.want("film_diablemovie_v_f5")) {
-            run("leave", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
-            Qa.pause(60);
+        boolean fire = Qa.want("film_diablemovie_v_f5");
+        for (int i = 0; i < 8; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
+        if (fire) {
             Qa.film("diablemovie_v", "f5", 4, () -> {}, () -> {
                 mc().options.hideGui = true;
                 me(SantoryuSkills::debugFillAwakening);

@@ -315,12 +315,7 @@ public final class DiableAnimation {
             case "skill2", "skill2_awake" -> foot(event, p, model, state, false, in(t, CONCASSE_DOWN[a] - 4, CONCASSE_DOWN[a] - 1, 200, 201), -.14, t > CONCASSE_DOWN[a] ? -.10 : .30, 0, 0);
             case "skill2_land" -> foot(event, p, model, state, false, in(t, -1, 0, 4, 8), -.14, -.24, 0, 0);
             case "skill3", "skill3_awake" -> {
-                double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a];
-                if (t > HACHIS_AT - 1.5 && t < end + 1) for (int i = 0; i < 4; i++) {
-                    double w = t / 2 + i * .5, beat = w - Math.floor(w);
-                    long seed = (long) Math.floor(w) * 31 + i;
-                    foot(event, p, model, state, false, Math.sin(Math.PI * Math.min(1, beat * 1.15)), .55 * (fightingarts.client.fx.Pen.chance(seed, 1) - .6), .42 * (fightingarts.client.fx.Pen.chance(seed, 2) - .35), 22 * (fightingarts.client.fx.Pen.chance(seed, 3) - .5), i * .01);
-                }
+                barrage(event, p, model, state, a, t);
                 foot(event, p, model, state, false, in(t, HACHIS_END[a] - 2, HACHIS_END[a], HACHIS_END[a] + 4, HACHIS_END[a] + 8), -.12, .08, 0, 0);
             }
             case "dive" -> foot(event, p, model, state, false, in(t, 0, 2.5, 200, 201), -.10, -.12, 0, 0);
@@ -328,7 +323,7 @@ public final class DiableAnimation {
                 double end = WHEEL_AT + WHEEL_STEP * WHEEL_KICKS;
                 if (t > WHEEL_UP && t < end + 2) for (int i = 0; i < 2; i++) {
                     double w = (t - WHEEL_AT) / (WHEEL_STEP * 2) + i * .5, turn = (w - Math.floor(w)) * Math.TAU;
-                    foot(event, p, model, state, i == 1, .62 + .38 * Math.cos(turn), i == 0 ? .02 : .06, .10 + .26 * Math.sin(turn), i == 0 ? 4 : -4, 0);
+                    foot(event, p, model, state, i == 1, .80 + .20 * Math.cos(turn), i == 0 ? .02 : .06, .10 + .26 * Math.sin(turn), i == 0 ? 4 : -4, 0);
                 }
                 foot(event, p, model, state, false, in(t, GRILL_AT - 2, GRILL_AT, GRILL_AT + 5, GRILL_AT + 9), -.12, .02, 0, 0);
             }
@@ -346,6 +341,36 @@ public final class DiableAnimation {
         if (k <= 0 || k >= 1) return;
         // O giro dele vai da direita para a esquerda da tela.
         foot(event, p, model, state, left, Math.sin(Math.PI * Math.min(1, k * 1.05)), .75 - 1.5 * ease(k), .10, -58 + 116 * ease(k), 0);
+    }
+
+    /** A rajada vista dos olhos dele: as pernas entram por todos os lados e fecham no alvo. */
+    private static void barrage(RenderHandEvent event, AbstractClientPlayer p, PlayerModel<?> model, StyleState state, int a, double t) {
+        double now = p.level().getGameTime() + (double) event.getPartialTick();
+        double burn = DiableModel.burn(p, state, DiableClient.state(p), true, now);
+        int blue = DiableClient.tone(p, state, now) == AZURE ? 1 : 0;
+        var stack = event.getPoseStack();
+        for (int i = 0; i < DiableModel.LEGS[a]; i++) {
+            var k = DiableModel.kick(i, a, t);
+            if (k == null || k.seen() <= .03) continue;
+            // Elas entram por todas as bordas da tela e apontam para a mira. As pontas param antes, e o meio fica livre.
+            double r = Math.max(.05, Math.hypot(k.across(), k.high())), ex = k.across() / r, ey = k.high() / r;
+            var hip = new org.joml.Vector3f((float) (1.30 * ex), (float) (1.02 * ey - .06), -.40f);
+            var way = new org.joml.Vector3f((float) (.42 * k.across() + .10 * ex), (float) (.34 * k.high() + .08 * ey), -1.75f).sub(hip);
+            float full = way.length(), tall = (float) (.91 * (.9 + 1.15 * k.reach()));
+            way.normalize();
+            float out = (float) (full * (.45 + .55 * k.reach())) - .75f * tall;
+            stack.pushPose();
+            stack.translate(hip.x + way.x * out, hip.y + way.y * out, hip.z + way.z * out);
+            stack.mulPose(new Quaternionf().rotationTo(new org.joml.Vector3f(0, -1, 0), way));
+            stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) k.turn()));
+            stack.scale(.68f, -tall, .68f);
+            int color = (int) (255 * Math.min(1, k.seen() * 1.1)) << 24 | 0xffffff;
+            var skin = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(p.getSkin().texture()));
+            FirstPersonStyleRenderer.renderDetached(model.rightLeg, stack, skin, event.getPackedLight(), color);
+            FirstPersonStyleRenderer.renderDetached(model.rightPants, stack, skin, event.getPackedLight(), color);
+            if (burn > .01) DiableModel.foot(stack, event.getMultiBufferSource(), burn, blue, now + i * 3, k.seen());
+            stack.popPose();
+        }
     }
 
     private static void foot(RenderHandEvent event, AbstractClientPlayer p, PlayerModel<?> model, StyleState state, boolean left, double reach, double across, double high, double turn, double deep) {

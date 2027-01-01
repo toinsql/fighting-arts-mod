@@ -324,23 +324,25 @@ public final class DiableSkills {
         int n = (age - WHEEL_AT) / WHEEL_STEP;
         if (age >= WHEEL_AT && age < end && (age - WHEEL_AT) % WHEEL_STEP == 0) {
             sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8f, 1 + .07f * n);
-            for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.5)), 1.9)) {
+            for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.7)), 2.1)) {
                 if (!strike(p, e, WHEEL_POWER, "6", false)) continue;
                 land(p, e, 0, aim);
                 if (n % 3 == 0) stun(p, e, 12, true);
             }
         }
         // Quem ja levou uma pedalada vai junto, colado na sola.
-        if (age >= WHEEL_AT && age < GRILL_AT) for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.6)), 2.4)) {
+        if (age >= WHEEL_AT && age < GRILL_AT) for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.8)), 2.6)) {
             if (!done.contains(e.getUUID())) continue;
-            Vec3 want = p.position().add(aim.scale(1.9)).add(0, .3, 0);
-            carry(e, want.subtract(e.position()).scale(.35).add(age < end ? aim.scale(.5) : Vec3.ZERO));
+            // Cada um no seu lugar na frente dele, longe o bastante para ele ver o que chuta.
+            Vec3 to = e.position().subtract(p.position()), side = new Vec3(-aim.z, 0, aim.x);
+            Vec3 want = p.position().add(aim.scale(2.5)).add(side.scale(Math.clamp(to.dot(side), -.9, .9))).add(0, .3, 0);
+            carry(e, want.subtract(e.position()).scale(.5).add(age < end ? aim.scale(.58) : Vec3.ZERO));
         }
         if (age != GRILL_AT) return;
         sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .6f);
         sound(p, p.position(), SoundEvents.LAVA_EXTINGUISH, .9f, .9f);
         LivingEntity first = null;
-        for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.8)), 2.3)) {
+        for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(2.0)), 2.5)) {
             if (!strike(p, e, GRILL_POWER, "6", true)) continue;
             first = e;
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(Effect.GRILL, e.getId(), p.level().getGameTime(), 44, tone(p), 0, e.getBoundingBox().getCenter().subtract(aim.scale(e.getBbWidth() * .55)), aim));

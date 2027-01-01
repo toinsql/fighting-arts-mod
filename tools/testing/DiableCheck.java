@@ -197,7 +197,9 @@ final class DiableCheck {
         then(10, "tecla 2 desperta", p -> { fresh(p, 4); press(p, CONCASSE); });
         then(CONCASSE_DOWN[1] + 12 + EMBERS * EMBER_STEP, "tecla 2 desperta acertou", p -> lost(p, CONCASSE_POWER[1] + EMBERS * EMBER_POWER, "tecla 2 desperta"));
         then(20, "tecla 3 desperta", p -> { fresh(p, 4.6); press(p, HACHIS); });
-        then(HACHIS_END[1] + 2, "tecla 3 desperta acertou", p -> lost(p, hachis(1), "tecla 3 desperta"));
+        then(HACHIS_END[1] + 2, "tecla 3 desperta acertou", p -> { lost(p, hachis(1), "tecla 3 desperta"); require(DiableSkills.doneness(p, target) == WELL_DONE, "a barragem cozinha ate o ponto: " + DiableSkills.doneness(p, target)); });
+        then(3, "3 virou 1", p -> press(p, MOUTON));
+        then(36, "3 e 1 serve", p -> { double took = (500 - target.getHealth()) / power(p); System.out.println("[QA] diable 3 e 1: " + took); require(took > hachis(1) + mouton(1) * chainShare(1), "o Flambage Shot serve: " + took); });
         // O tornado deixa o alvo bem passado, e o fim dele serve.
         then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, PARTY); });
         then(PARTY_END + 3, "tecla 5 acertou e serviu", p -> { lost(p, PARTY_KICKS * PARTY_POWER + PARTY_LAST + BIEN_CUIT, "tecla 5"); require(DiableSkills.doneness(p, target) == 0, "servido recomeca do cru"); });

@@ -71,41 +71,87 @@ final class DiableModel {
             double burn = burn(p, s, k, i == 0, now);
             if (burn > .01) glow(pose, buffers, legs[i], more, burn, blue, now, 1);
         }
-        if (k != null && k.action() == HACHIS && s.phase().equals("ACTIVE")) fan(pose, buffers, light, p, m, s.mode() == StyleMode.AWAKENED, blue, now - k.start(), now);
+        if (k != null && k.action() == HACHIS && s.phase().equals("ACTIVE")) fan(pose, buffers, light, p.getSkin().texture(), new ModelPart[]{m.rightLeg, m.rightPants}, s.mode() == StyleMode.AWAKENED ? 1 : 0, blue, now - k.start(), now);
     }
 
-    /** A rajada vista de fora: um leque de pernas, todas ao mesmo tempo. */
-    private static void fan(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, boolean awake, int blue, double t, double now) {
-        int a = awake ? 1 : 0;
-        double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a], show = ease((t - HACHIS_AT + 1) / 2) * (1 - ease((t - end + 1) / 2));
-        if (show <= .02) return;
-        var leg = m.rightLeg;
-        float rx = leg.xRot, ry = leg.yRot, rz = leg.zRot;
-        int beat = (int) Math.floor(t);
-        for (int i = 0; i < 7; i++) {
-            // Cada sombra dura dois ticks e troca de lugar.
-            long seed = (beat + i) / 2 * 31L + i;
-            leg.xRot = (float) Math.toRadians(-90 + 78 * (Pen.chance(seed, 1) - .5));
-            leg.yRot = (float) Math.toRadians(54 * (Pen.chance(seed, 2) - .5));
+    /** Quantas pernas a rajada mostra ao mesmo tempo, sem e com fogo. */
+    static final int[] LEGS = {4, 5};
+    /** Ticks que uma perna dura num lugar antes de pular para outro. */
+    private static final double BEAT = 2.4;
+
+    /** Uma das muitas pernas da rajada neste instante: lado e altura de -1 a 1, quanto ja esticou e quanto ainda se ve. */
+    record Kick(double across, double high, double reach, double seen, double turn) {}
+
+    /** Cada perna estala, some e volta logo em outro lugar. Sao poucas por vez e com espaco entre elas: a troca rapida e o rastro fazem parecer muitas. */
+    static Kick kick(int i, int a, double t) {
+        int count = LEGS[a];
+        double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a], w = (t - HACHIS_AT + 2) / BEAT - (double) i / count, turn = Math.floor(w), u = w - turn;
+        double began = HACHIS_AT - 2 + (turn + (double) i / count) * BEAT;
+        if (w < 0 || began > end) return null;
+        long seed = (long) turn * 131 + i;
+        // Cada perna tem a sua fatia em volta do corpo, e as fatias giram a cada troca. Assim duas nunca se encostam.
+        double way = (i + .5 * (Pen.chance(seed, 1) - .5)) * Math.TAU / count + turn * 2.2, r = .55 + .45 * Pen.chance(seed, 2);
+        return new Kick(r * Math.cos(way), r * Math.sin(way), ease(u / .30), 1 - ease((u - .60) / .40), 30 * (Pen.chance(seed, 3) - .5));
+    }
+
+    /** As mesmas pernas para os riscos de tinta: {lado, altura, quanto esticou, quanto se ve, numero}. */
+    static double[][] kicks(int a, double t) {
+        var all = new java.util.ArrayList<double[]>();
+        for (int i = 0; i < LEGS[a]; i++) {
+            var k = kick(i, a, t);
+            if (k != null && k.seen > .03) all.add(new double[]{k.across, k.high, k.reach, k.seen, i});
+        }
+        return all.toArray(new double[0][]);
+    }
+
+    /** A rajada vista de fora: pernas inteiras que trocam de lugar sem parar, vindas de todos os lados do corpo. */
+    private static void fan(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.resources.ResourceLocation skin, ModelPart[] parts, int a, int blue, double t, double now) {
+        var leg = parts[0];
+        // Um pouco mais claras que o corpo, para o leque se ler ate no escuro.
+        light = net.minecraft.client.renderer.LightTexture.pack(Math.max(13, net.minecraft.client.renderer.LightTexture.block(light)), net.minecraft.client.renderer.LightTexture.sky(light));
+        float rx = leg.xRot, ry = leg.yRot, rz = leg.zRot, x = leg.x, y = leg.y, z = leg.z, tall = leg.yScale;
+        for (int i = 0; i < LEGS[a]; i++) {
+            var k = kick(i, a, t);
+            if (k == null || k.seen <= .03) continue;
+            // Como no anime: cada perna nasce em volta do corpo, as de fora ate atras dele, e todas fecham no mesmo alvo.
+            double far = Math.hypot(k.across, k.high), ax = 10.5 * k.across, ay = 5 - 11 * k.high, az = 1 + 5 * far - 13 * k.reach;
+            var way = new Vector3f((float) (4 * k.across - ax), (float) (4 - 5 * k.high - ay), (float) (-46 - az)).normalize();
+            leg.xRot = (float) -Math.acos(way.y);
+            leg.yRot = (float) Math.atan2(-way.x, -way.z);
             leg.zRot = 0;
-            double fade = show * (.72 - .07 * i);
-            pose.pushPose();
-            float z = (float) (-.10 * Pen.chance(seed, 3));
-            pose.translate(0, 0, z);
-            var out = buffers.getBuffer(RenderType.entityTranslucent(p.getSkin().texture()));
-            leg.render(pose, out, light, OverlayTexture.NO_OVERLAY, (int) (255 * fade) << 24 | 0xffffff);
-            if (awake) glow(pose, buffers, leg, .3f, 1, blue, now + i * 3, fade);
-            pose.popPose();
+            leg.x = (float) ax;
+            leg.y = (float) ay;
+            leg.z = (float) az;
+            leg.yScale = (float) (.55 + 1.05 * k.reach);
+            leg.xScale = leg.zScale = 1.12f;
+            var out = buffers.getBuffer(RenderType.entityTranslucent(skin));
+            int color = (int) (255 * Math.min(1, k.seen * 1.1)) << 24 | 0xffffff;
+            leg.render(pose, out, light, OverlayTexture.NO_OVERLAY, color);
+            if (parts.length > 1) {
+                parts[1].copyFrom(leg);
+                parts[1].render(pose, out, light, OverlayTexture.NO_OVERLAY, color);
+            }
+            if (a == 1) glow(pose, buffers, leg, .32f, 1, blue, now + i * 3, k.seen);
         }
         leg.xRot = rx;
         leg.yRot = ry;
         leg.zRot = rz;
+        leg.x = x;
+        leg.y = y;
+        leg.z = z;
+        leg.yScale = tall;
+        leg.xScale = leg.zScale = tall;
+        if (parts.length > 1) parts[1].copyFrom(leg);
     }
 
     /** O mesmo brilho na perna que entra na tela em primeira pessoa. O espaco ja e o da perna solta, com o quadril no zero. */
     static void foot(PoseStack pose, MultiBufferSource buffers, double burn, int blue, double now, double alpha) { shell(pose, buffers, .32f, burn, blue, now, alpha, false); }
 
-    static void mob(PoseStack pose, MultiBufferSource buffers, ModelPart[] parts, MobFrame f, double now) {
+    static void mob(net.minecraft.world.entity.LivingEntity actor, PoseStack pose, MultiBufferSource buffers, int light, ModelPart[] parts, MobFrame f, double now) {
+        if (f.action().equals("hachis")) {
+            var skin = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(actor).getTextureLocation(actor);
+            fan(pose, buffers, light, skin, new ModelPart[]{parts[4]}, f.empowered() ? 1 : 0, 0, now - f.start(), now);
+        }
         boolean rising = f.action().equals("awaken");
         if (!f.empowered() && !rising) return;
         double burn = rising ? ease((now - f.start() - 20) / 18) : 1;

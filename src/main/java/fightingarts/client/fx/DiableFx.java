@@ -311,24 +311,64 @@ public final class DiableFx {
     }
 
     /** A rajada: cada chute abre um furo no ar na frente dele. Desperta, cada furo e um cone de fogo. */
-    public static void hachis(Pen p, Vec3 o, Vec3 look, double reach, int at, int step, int count, int tone, boolean own, double light, double t, long seed) {
-        Vec3 d = new Vec3(look.x, look.y * .6, look.z).normalize(), x = side(d), y = x.cross(d);
-        for (int n = 0; n < count; n++) for (int copy = 0; copy < 3; copy++) {
-            // Tres sombras por chute, para parecer que sao muitas pernas.
-            double q = (t - at - n * step - copy * .6 + 1) / 6;
-            if (q <= 0 || q >= 1) continue;
-            int i = n * 3 + copy;
-            double w = i * 2.39996 + chance(seed, i), s = (own ? .55 : .30) + .55 * Math.sqrt(chance(seed, i + 40));
-            Vec3 off = turn(x, y, w).scale(s), a = o.add(d.scale(own ? 1.2 : .55)).add(off.scale(.45)), b = o.add(d.scale(reach * (.80 + .2 * chance(seed, i + 70)))).add(off.scale(1.25)), tip = a.lerp(b, out(q * 2.2));
-            double fade = ease((q - .3) / .7);
-            p.ink(copy == 0 ? Ramp.WHITE : main(tone), .95, fade).seed(seed + i);
-            p.shaft(a.lerp(tip, .25 * q), tip, (copy == 0 ? .075 : .13) * (1 - .6 * q));
-            p.ink(copy == 1 ? main(tone) : Ramp.WHITE, .9, ease(q)).seed(seed + i + 3);
-            p.ring(tip, x, y, .12 + .42 * out(q), .10 * (1 - q) + .012, -.7 * (1 - q));
-            if (tone == 0) continue;
-            for (int j = 0; j < 2; j++) {
-                p.ink(j == 0 ? hot(tone) : copy == 2 ? deep(tone) : main(tone), 1, ease((q - .15) / .85)).seed(seed + i * 3 + j);
-                tongue(p, a.lerp(tip, .55 + .45 * j).add(0, .25 * q, 0), (.20 + .16 * j) * (1 + .5 * q), i + j, w);
+    /** Preto de nanquim, que nao brilha. */
+    private static Pen black(Pen p) { return p.ink(Ramp.INK, 1).place(.9).shade(-1); }
+
+    /** Lanca de tinta: larga e rasgada atras, pontuda na frente. */
+    private static void spear(Pen p, Vec3 a, Vec3 b, double half, double gone) {
+        Vec3 d = b.subtract(a);
+        if (d.lengthSqr() < .01) return;
+        Vec3 w = p.facing(d.normalize(), a.lerp(b, .5));
+        Rib[] ribs = new Rib[13];
+        for (int i = 0; i <= 12; i++) {
+            double s = i / 12.0, wide = half * Math.pow(1 - s, .8) * Math.min(1, s * 6 + .5);
+            Vec3 at = a.add(d.scale(s));
+            ribs[i] = new Rib(at.subtract(w.scale(wide)), at.add(w.scale(wide + .004)), 1, Math.min(1, gone + .62 * Math.pow(1 - s, 2.2)));
+        }
+        p.wake(ribs);
+    }
+
+    /**
+     * Extra Hachis. As pernas inteiras sao do DiableModel e cada uma deixa aqui uma lanca de tinta que fecha no alvo, uma estrela
+     * amarela onde bate, lascas pretas e riscos em trio. kicks = {lado, altura, quanto esticou, quanto se ve, numero}.
+     */
+    public static void hachis(Pen p, Vec3 o, Vec3 look, double reach, double[][] kicks, int at, int step, int count, int tone, boolean own, double light, double t, long seed) {
+        Vec3 d = new Vec3(look.x, look.y * .6, look.z).normalize(), x = side(d), y = x.cross(d), goal = o.add(d.scale(reach * .70));
+        for (double[] k : kicks) {
+            int i = (int) k[4];
+            if (own && i % 2 == 0) continue;
+            double r = Math.max(.05, Math.hypot(k[0], k[1])), gone = .9 * (1 - k[3]), wide = (own ? .09 : .20) * (.7 + .5 * chance(seed, i));
+            Vec3 off = x.scale(-k[0]).add(y.scale(k[1])), a = o.add(off.scale(own ? .9 / r : .80)).add(d.scale(own ? 1.1 : .55 - .3 * r));
+            Vec3 tip = a.lerp(goal.add(off.scale(.38)).add(d.scale(.3 * (chance(seed, i + 20) - .5))), .25 + .75 * k[2]);
+            black(p).seed(seed + i * 7L);
+            spear(p, a, tip, wide, gone);
+            if (tone > 0) {
+                p.ink(deep(tone), 1).seed(seed + i * 7L);
+                spear(p, a.lerp(tip, .05), tip, wide * .86, gone);
+                p.ink(main(tone), 1).seed(seed + i * 7L + 1);
+                spear(p, a.lerp(tip, .12), tip, wide * .72, gone);
+                p.ink(hot(tone), 1).seed(seed + i * 7L + 2);
+                spear(p, a.lerp(tip, .35), tip, wide * .34, gone);
+                p.ink(i % 2 == 0 ? main(tone) : hot(tone), 1, gone).seed(seed + i);
+                tongue(p, a.lerp(tip, .7), own ? .14 : .26, i, r * i);
+            }
+            if (k[2] < .8) continue;
+            p.ink(Ramp.SPARK, 1, 1 - k[3]).seed(seed + i);
+            p.board(Cell.BURST_0, frame(Cell.BURST_0, .25 + .7 * (1 - k[3])), tip, (own ? .20 : .34) * (.8 + .5 * chance(seed, i + 40)), i);
+        }
+        double ran = t - at;
+        if (ran > 0 && ran < count * step + 3) {
+            // Riscos em trio em volta do alvo, trocados a cada dois ticks.
+            int beat = (int) (t / 2);
+            for (int i = 0; i < 9; i++) for (int j = -1; j <= 1; j++) {
+                double w = (i + .8 * chance(seed + beat, i)) * Math.TAU / 9, far = .9 + .35 * chance(seed + beat, i + 9);
+                Vec3 e = turn(x, y, w + j * .035);
+                (tone == 0 ? black(p) : p.ink(hot(tone), .8)).seed(seed + i);
+                p.shaft(goal.add(e.scale(far)), goal.add(e.scale(far + .5 + .4 * chance(seed + beat, i + 30 + j))), .007);
+            }
+            for (int n = 0; n < count; n++) {
+                black(p);
+                p.sparks(goal, d, 1.3, 4, 1.1, ran - n * step, 7, .02, seed + n * 11L);
             }
         }
         double end = t - at - count * step;
