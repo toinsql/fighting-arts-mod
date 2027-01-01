@@ -9,6 +9,7 @@
     "saque": ["SaqueCheck"],
     "teatro": ["TeatroCheck"],
     "flowery": ["FloweryCheck"],
+    "diable": ["DiableCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

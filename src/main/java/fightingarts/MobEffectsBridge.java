@@ -23,6 +23,7 @@ final class MobEffectsBridge {
             case "corte_rubro" -> new Saque.Fx(Saque.Effect.GATHER,id,now,move.windup(),true,2,actor.position(),new Vec3(5,0,0));
             case "iai","recuo","pisada","viagem","ziguezague" -> new Saque.Fx(Saque.Effect.COIL,id,now,8,false,move.slot(),actor.position(),actor.getLookAngle());
             case "jarona" -> new Flowery.Fx(Flowery.Effect.DASH,id,now+move.windup()-2,16,false,0,actor.position(),target.getBoundingBox().getCenter().subtract(actor.position().add(0,1,0)).normalize());
+            case "mouton","concasse","hachis","mesa_festa" -> DiableMob.start(actor,move,now);
             case "voadora" -> new Teatro.Fx(Teatro.Effect.KICK,id,now+5,16,false,0,actor.position(),actor.getLookAngle());
             default -> null;
         };
@@ -43,6 +44,11 @@ final class MobEffectsBridge {
         if (style == StyleId.TEATRO) {
             var goal = MobStyles.opponent(actor);
             TeatroMob.impact(actor,target,move,awake,point,goal == null ? 0 : goal.strike,pulse);
+            return;
+        }
+        if (style == StyleId.DIABLE) {
+            var goal = MobStyles.opponent(actor);
+            DiableMob.impact(actor,target,move,awake,point,goal == null ? 0 : goal.strike,pulse);
             return;
         }
         if (style == StyleId.FLOWERY) {
@@ -129,6 +135,7 @@ final class MobEffectsBridge {
                 default -> Highwood.Effect.SHOT;
             },id,slot == 2 ? 1 : 0,tick,9,slot == 5 ? point.add(0,7,0) : eye,point);
             case TEATRO -> throw new IllegalStateException("drawn by TeatroMob");
+            case DIABLE -> throw new IllegalStateException("drawn by DiableMob");
             case FLOWERY -> throw new IllegalStateException("drawn by FloweryMob");
             case SAQUE -> throw new IllegalStateException("drawn by SaqueMob");
             case ESGRIMA -> new Esgrima.Fx(switch (slot) {

@@ -39,7 +39,10 @@ final class BasicArea {
         TEATRO_3(3.6, 60, 26, From.FRONT),
         FLOWERY_1(3.2, 70, 18, From.RIGHT),
         FLOWERY_2(3.2, 70, 18, From.LEFT),
-        FLOWERY_3(3.6, 60, 26, From.FRONT);
+        FLOWERY_3(3.6, 60, 26, From.FRONT),
+        DIABLE_1(3.2, 70, 18, From.RIGHT),
+        DIABLE_2(3.2, 70, 26, From.RIGHT),
+        DIABLE_3(3.5, 110, 24, From.RIGHT);
 
         final double reach, half, rise;
         private final From from;

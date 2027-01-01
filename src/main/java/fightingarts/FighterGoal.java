@@ -47,7 +47,7 @@ final class FighterGoal extends Goal {
     private long lastChoice;
     private long landingDeadline;
     MobBladeFlight flight;
-    private boolean empowered;
+    boolean empowered;
     int strike;
 
     private void animate(String name, long start, long impact, long end) {
@@ -83,6 +83,7 @@ final class FighterGoal extends Goal {
             if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
             if (style == StyleId.TEATRO) TeatroMob.awaken(mob,now-began);
             if (style == StyleId.FLOWERY) FloweryMob.awaken(mob,now-began);
+            if (style == StyleId.DIABLE) DiableMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;

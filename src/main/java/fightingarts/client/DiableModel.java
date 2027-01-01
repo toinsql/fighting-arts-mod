@@ -1,0 +1,152 @@
+package fightingarts.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import fightingarts.MobFrame;
+import fightingarts.StyleId;
+import fightingarts.StyleMode;
+import fightingarts.StyleService;
+import fightingarts.StyleState;
+import fightingarts.client.fx.Pen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import static fightingarts.Diable.*;
+import static fightingarts.client.fx.Pen.ease;
+
+/** A perna em brasa, as pernas a mais da rajada, e o lugar de cada pe no mundo, que os efeitos usam. */
+final class DiableModel {
+    /** Cor da perna em brasa da coxa ao pe: {vermelho escuro, laranja, amarelo quase branco}, e o mesmo em azul. */
+    private static final int[][] HEAT = {{0x8a1405, 0xff5a12, 0xffe27a}, {0x1738c8, 0x3f8cff, 0xe4f8ff}};
+
+    private DiableModel() {}
+
+    /** Quanto a perna queima, de 0 a 1. A direita fica acesa enquanto ele esta desperto; a esquerda so nos golpes das duas. */
+    static double burn(AbstractClientPlayer p, StyleState s, Status k, boolean right, double now) {
+        if (s.phase().equals(StyleService.AWAKENING)) {
+            double t = now - s.phaseStart();
+            return right ? ease((t - 20) / 18) : 0;
+        }
+        if (s.mode() != StyleMode.AWAKENED || !s.phase().equals("ACTIVE") || p.isInWater()) return 0;
+        if (right) return 1;
+        if (k == null) return 0;
+        double t = now - k.start();
+        return switch (k.action()) {
+            case PARTY, WHEEL, BURST -> Math.min(ease(t / 5), 1 - ease((t - TICKS[k.action() == BURST ? IFRIT : k.action()][1] + 10) / 8));
+            case BASIC -> k.combo() == 3 ? 1 - ease((t - 9) / 5) : 0;
+            case MOUTON -> ease((t - 5) / 2) * (1 - ease((t - 12) / 4));
+            case IFRIT -> ease((t - 10) / 5);
+            case LEAP -> k.combo() > 0 && k.combo() % 2 == 0 ? 1 - ease((t - 6) / 8) : 0;
+            default -> 0;
+        };
+    }
+
+    static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
+        if (s.phase().equals("OFF")) return;
+        double now = p.level().getGameTime() + (double) partial;
+        var k = DiableClient.state(p);
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        ModelPart[] legs = {m.rightLeg, m.leftLeg};
+        var spot = new Vec3[2][3];
+        for (int i = 0; i < 2; i++) {
+            pose.pushPose();
+            legs[i].translateAndRotate(pose);
+            for (int j = 0; j < 3; j++) {
+                var at = pose.last().pose().transformPosition(new Vector3f(0, j * 5.6f / 16, 0));
+                spot[i][j] = eye.add(at.x, at.y, at.z);
+            }
+            pose.popPose();
+        }
+        DiableVfx.step(p, now, spot);
+        float more = p.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && p.getItemBySlot(EquipmentSlot.FEET).isEmpty() ? .32f : 1.15f;
+        int blue = DiableClient.tone(p, s, now) == AZURE ? 1 : 0;
+        for (int i = 0; i < 2; i++) {
+            double burn = burn(p, s, k, i == 0, now);
+            if (burn > .01) glow(pose, buffers, legs[i], more, burn, blue, now, 1);
+        }
+        if (k != null && k.action() == HACHIS && s.phase().equals("ACTIVE")) fan(pose, buffers, light, p, m, s.mode() == StyleMode.AWAKENED, blue, now - k.start(), now);
+    }
+
+    /** A rajada vista de fora: um leque de pernas, todas ao mesmo tempo. */
+    private static void fan(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, boolean awake, int blue, double t, double now) {
+        int a = awake ? 1 : 0;
+        double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a], show = ease((t - HACHIS_AT + 1) / 2) * (1 - ease((t - end + 1) / 2));
+        if (show <= .02) return;
+        var leg = m.rightLeg;
+        float rx = leg.xRot, ry = leg.yRot, rz = leg.zRot;
+        int beat = (int) Math.floor(t);
+        for (int i = 0; i < 7; i++) {
+            // Cada sombra dura dois ticks e troca de lugar.
+            long seed = (beat + i) / 2 * 31L + i;
+            leg.xRot = (float) Math.toRadians(-90 + 78 * (Pen.chance(seed, 1) - .5));
+            leg.yRot = (float) Math.toRadians(54 * (Pen.chance(seed, 2) - .5));
+            leg.zRot = 0;
+            double fade = show * (.72 - .07 * i);
+            pose.pushPose();
+            float z = (float) (-.10 * Pen.chance(seed, 3));
+            pose.translate(0, 0, z);
+            var out = buffers.getBuffer(RenderType.entityTranslucent(p.getSkin().texture()));
+            leg.render(pose, out, light, OverlayTexture.NO_OVERLAY, (int) (255 * fade) << 24 | 0xffffff);
+            if (awake) glow(pose, buffers, leg, .3f, 1, blue, now + i * 3, fade);
+            pose.popPose();
+        }
+        leg.xRot = rx;
+        leg.yRot = ry;
+        leg.zRot = rz;
+    }
+
+    /** O mesmo brilho na perna que entra na tela em primeira pessoa. O espaco ja e o da perna solta, com o quadril no zero. */
+    static void foot(PoseStack pose, MultiBufferSource buffers, double burn, int blue, double now, double alpha) { shell(pose, buffers, .32f, burn, blue, now, alpha, false); }
+
+    static void mob(PoseStack pose, MultiBufferSource buffers, ModelPart[] parts, MobFrame f, double now) {
+        boolean rising = f.action().equals("awaken");
+        if (!f.empowered() && !rising) return;
+        double burn = rising ? ease((now - f.start() - 20) / 18) : 1;
+        if (burn > .01) glow(pose, buffers, parts[4], .7f, burn, 0, now, 1);
+    }
+
+    private static void glow(PoseStack pose, MultiBufferSource buffers, ModelPart leg, float more, double burn, int blue, double now, double alpha) {
+        pose.pushPose();
+        leg.translateAndRotate(pose);
+        shell(pose, buffers, more, burn, blue, now, alpha, true);
+        pose.popPose();
+    }
+
+    private static final int[][] FACES = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3}, {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
+    private static final float[][] NORMALS = {{0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
+
+    /** Casca fina em volta da perna, em quatro andares, mais clara e mais solida perto do pe. cull = so as faces viradas para a camera. */
+    private static void shell(PoseStack pose, MultiBufferSource buffers, float more, double burn, int blue, double now, double alpha, boolean cull) {
+        var out = buffers.getBuffer(Flora.type());
+        var last = pose.last();
+        float x0 = (-2 - more) / 16, x1 = (2 + more) / 16;
+        double[] cut = {1.5, 4.5, 7.5, 10, 12 + more};
+        for (int i = 0; i < 4; i++) {
+            float y0 = (float) cut[i] / 16, y1 = (float) cut[i + 1] / 16;
+            int c0 = heat(cut[i] / 12, burn, blue, now, alpha), c1 = heat(cut[i + 1] / 12, burn, blue, now, alpha);
+            float[][] c = {{x0, y0, x0}, {x1, y0, x0}, {x1, y1, x0}, {x0, y1, x0}, {x0, y0, x1}, {x1, y0, x1}, {x1, y1, x1}, {x0, y1, x1}};
+            for (int f = 0; f < (i == 3 ? 5 : 4); f++) {
+                if (cull) {
+                    var n = last.pose().transformDirection(new Vector3f(NORMALS[f]));
+                    if (n.dot(last.pose().transformPosition(new Vector3f(c[FACES[f][0]]))) > 0) continue;
+                }
+                for (int q : FACES[f]) out.addVertex(last, c[q][0], c[q][1], c[q][2]).setColor(c[q][1] == y0 ? c0 : c1);
+            }
+        }
+    }
+
+    private static int heat(double u, double burn, int blue, double now, double alpha) {
+        int[] c = HEAT[blue];
+        // O calor sobe pela perna junto com burn e treme de leve.
+        double h = Math.clamp(u * 1.05 - (1 - burn) * .8 + .05 * Math.sin(now * .55 + u * 7), 0, 1);
+        int color = h < .55 ? PaperStage.mix(0xff000000 | c[0], 0xff000000 | c[1], h / .55) : PaperStage.mix(0xff000000 | c[1], 0xff000000 | c[2], (h - .55) / .45);
+        return Flora.alpha(color, Math.clamp(h * 1.25, 0, .90) * burn * alpha);
+    }
+}

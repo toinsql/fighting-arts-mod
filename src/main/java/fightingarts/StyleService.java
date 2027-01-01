@@ -86,7 +86,7 @@ public final class StyleService {
         MutableState state = STATES.get(player.getUUID());
         return state != null && canAct(player, state.style) && (state.style == StyleId.MATERIA
                         ? MatterSkills.canGuard(player) : !locked(state, player.level().getGameTime()) && !MatterSkills.busy(player))
-                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player) && !SaqueSkills.busy(player) && !TeatroSkills.busy(player) && !FlowerySkills.busy(player) && !EsgrimaSkills.busy(player);
+                && !SantoryuSkills.busy(player) && !EnxadaSkills.busy(player) && !KungFuSkills.busy(player) && !HighwoodSkills.busy(player) && !SaqueSkills.busy(player) && !TeatroSkills.busy(player) && !FlowerySkills.busy(player) && !DiableSkills.busy(player) && !EsgrimaSkills.busy(player);
     }
 
     static boolean canAct(ServerPlayer player, StyleId style) {
@@ -114,7 +114,7 @@ public final class StyleService {
         MutableState state = STATES.get(player.getUUID());
         long now = player.serverLevel().getGameTime();
         if (state != null && state.style == StyleId.ENXADA) EnxadaSkills.releaseChannels(player);
-        if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SaqueSkills.busy(player) || TeatroSkills.busy(player) || FlowerySkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;
+        if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SaqueSkills.busy(player) || TeatroSkills.busy(player) || FlowerySkills.busy(player) || DiableSkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;
         if (mode == StyleMode.AWAKENED && state != null && state.style == StyleId.FLOWERY && state.mode == StyleMode.AWAKENED) {
             FlowerySkills.plunge(player);
             return;
@@ -171,6 +171,7 @@ public final class StyleService {
             HighwoodSkills.leave(player);
             if (state.style == StyleId.KUNGFU) KungFuSkills.leave(player);
             if (state.style == StyleId.ESGRIMA) EsgrimaSkills.leave(player);
+            if (state.style == StyleId.DIABLE) DiableSkills.leave(player);
             if (state.style == StyleId.FLOWERY) FlowerySkills.leave(player);
             if (state.style == StyleId.TEATRO) TeatroSkills.leave(player);
             if (state.style == StyleId.SAQUE) SaqueSkills.leave(player);
@@ -196,6 +197,7 @@ public final class StyleService {
         if (state.combo == 0) return now;
         if(id==StyleId.KUNGFU) return state.comboStart+KungFu.RECOVERY;
         if (id == StyleId.ESGRIMA) return state.comboStart + Esgrima.RECOVERY[Math.min(3, state.combo)];
+        if (id == StyleId.DIABLE) return state.comboStart + Diable.RECOVERY[Math.min(3, state.combo)];
         if (id == StyleId.FLOWERY) return state.comboStart + Flowery.RECOVERY[Math.min(3, state.combo)];
         if (id == StyleId.TEATRO) return state.comboStart + Teatro.RECOVERY[Math.min(3, state.combo)];
         if (id == StyleId.SAQUE) return state.comboStart + Saque.RECOVERY[Math.min(3, state.combo)];
@@ -230,6 +232,7 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD) return;
         if (s.style == StyleId.KUNGFU && !KungFuSkills.canBasic(player)) return;
         if (s.style == StyleId.ESGRIMA && (!EsgrimaSkills.canBasic(player) || SlowField.slowed(player) && now - s.comboStart < 40)) return;
+        if (s.style == StyleId.DIABLE && !DiableSkills.canBasic(player)) return;
         if (s.style == StyleId.FLOWERY && !FlowerySkills.canBasic(player)) return;
         if (s.style == StyleId.TEATRO && !TeatroSkills.canBasic(player)) return;
         if (s.style == StyleId.SAQUE && !SaqueSkills.canBasic(player)) return;
@@ -278,6 +281,15 @@ public final class StyleService {
                 s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
                 s.comboStart = now;
                 FlowerySkills.basic(player, snapshot(player.getUUID(), s));
+                sync(player, s);
+            }
+            return;
+        }
+        if (s.style == StyleId.DIABLE) {
+            if (!fallingOnly) {
+                s.combo = s.combo > 0 && now - s.comboStart <= COMBO_WINDOW_TICKS + 6 ? s.combo % 3 + 1 : 1;
+                s.comboStart = now;
+                DiableSkills.basic(player, snapshot(player.getUUID(), s));
                 sync(player, s);
             }
             return;
@@ -570,6 +582,7 @@ public final class StyleService {
 
     private static boolean locked(MutableState s, long now) {
         if (s.style == StyleId.ESGRIMA && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Esgrima.RECOVERY[Math.min(3, s.combo)];
+        if (s.style == StyleId.DIABLE && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Diable.RECOVERY[Math.min(3, s.combo)];
         if (s.style == StyleId.FLOWERY && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Flowery.RECOVERY[Math.min(3, s.combo)];
         if (s.style == StyleId.TEATRO && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Teatro.RECOVERY[Math.min(3, s.combo)];
         if (s.style == StyleId.SAQUE && s.phase.equals("ACTIVE")) return s.combo != 0 && now - s.comboStart < Saque.RECOVERY[Math.min(3, s.combo)];
@@ -615,6 +628,7 @@ public final class StyleService {
         if (equipment.saque()) return StyleId.SAQUE;
         if (equipment.teatro()) return StyleId.TEATRO;
         if (equipment.flowery()) return StyleId.FLOWERY;
+        if (equipment.diable()) return StyleId.DIABLE;
         if (equipment.archery()) return StyleId.HIGHWOOD;
         if (equipment.kungFu()) return StyleId.KUNGFU;
         if (equipment.fencing()) return StyleId.ESGRIMA;
@@ -627,6 +641,7 @@ public final class StyleService {
             case HIGHWOOD -> StyleWeapons.of(player).highwood();
             case KUNGFU -> StyleWeapons.of(player).kungFu();
             case ESGRIMA -> StyleWeapons.of(player).fencing();
+            case DIABLE -> StyleWeapons.of(player).diable();
             case FLOWERY -> StyleWeapons.of(player).flowery();
             case TEATRO -> StyleWeapons.of(player).teatro();
             case SAQUE -> StyleWeapons.of(player).saque();
@@ -642,6 +657,7 @@ public final class StyleService {
             case HIGHWOOD -> StyleWeapons.of(player).highwood() ? List.of(StyleWeapons.of(player).getItem(0).copy(), StyleWeapons.of(player).getItem(1).copy()) : List.of();
             case KUNGFU -> List.of();
             case ESGRIMA -> StyleWeapons.of(player).fencing() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
+            case DIABLE -> StyleWeapons.of(player).diable() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case FLOWERY -> StyleWeapons.of(player).flowery() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case TEATRO -> StyleWeapons.of(player).teatro() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
             case SAQUE -> StyleWeapons.of(player).saque() ? List.of(StyleWeapons.of(player).getItem(0).copy()) : List.of();
@@ -664,6 +680,7 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD) HighwoodSkills.sync(p);
         if (s.style == StyleId.KUNGFU) KungFuSkills.sync(p);
         if (s.style == StyleId.ESGRIMA) EsgrimaSkills.sync(p);
+        if (s.style == StyleId.DIABLE) DiableSkills.sync(p);
         if (s.style == StyleId.FLOWERY) FlowerySkills.sync(p);
         if (s.style == StyleId.TEATRO) TeatroSkills.sync(p);
         if (s.style == StyleId.SAQUE) SaqueSkills.sync(p);
@@ -759,6 +776,7 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         if (state.style == StyleId.KUNGFU) KungFuSkills.leave(player);
             if (state.style == StyleId.ESGRIMA) EsgrimaSkills.leave(player);
+            if (state.style == StyleId.DIABLE) DiableSkills.leave(player);
             if (state.style == StyleId.FLOWERY) FlowerySkills.leave(player);
             if (state.style == StyleId.TEATRO) TeatroSkills.leave(player);
             if (state.style == StyleId.SAQUE) SaqueSkills.leave(player);
@@ -798,6 +816,7 @@ public final class StyleService {
         if (s.style == StyleId.HIGHWOOD && s.phase.equals("SHEATHING")) sheathTicks = Highwood.duration(s.phase,s.mode);
         if (s.style == StyleId.KUNGFU && s.phase.equals("SHEATHING")) sheathTicks = KungFu.duration(s.phase,s.mode);
         if (s.style == StyleId.ESGRIMA && s.phase.equals("SHEATHING")) sheathTicks = Esgrima.duration(s.phase, s.mode);
+        if (s.style == StyleId.DIABLE && s.phase.equals("SHEATHING")) sheathTicks = Diable.duration(s.phase, s.mode);
         if (s.style == StyleId.FLOWERY && s.phase.equals("SHEATHING")) sheathTicks = Flowery.duration(s.phase, s.mode);
         if (s.style == StyleId.TEATRO && s.phase.equals("SHEATHING")) sheathTicks = Teatro.duration(s.phase, s.mode);
         if (s.style == StyleId.SAQUE && s.phase.equals("SHEATHING")) sheathTicks = Saque.duration(s.phase, s.mode);
@@ -914,6 +933,18 @@ public final class StyleService {
                 }
                 FlowerySkills.scene(p, s.phase, s.mode, age);
                 if (age >= Flowery.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
+            }
+            return;
+        }
+        if (s.style == StyleId.DIABLE) {
+            if (s.phase.equals("ACTIVE")) DiableSkills.tick(p, now);
+            else if (!s.phase.equals("SHEATHING")) {
+                if (s.phase.equals(AWAKENING)) {
+                    KungFuSkills.place(p, s.anchor);
+                    if (age >= Diable.IMPACT && age <= Diable.IMPACT + 16) awakeningWave(p, s, age - Diable.IMPACT);
+                }
+                DiableSkills.scene(p, s.phase, s.mode, age);
+                if (age >= Diable.duration(s.phase, s.mode)) activate(p, s, currentSwords, now);
             }
             return;
         }
@@ -1037,7 +1068,7 @@ public final class StyleService {
             e.setCanceled(true);
             return;
         }
-        if (s.style == StyleId.HIGHWOOD || s.style == StyleId.KUNGFU || s.style == StyleId.SAQUE || s.style == StyleId.TEATRO || s.style == StyleId.FLOWERY || s.style == StyleId.ESGRIMA || s.style == StyleId.MATERIA || s.style == StyleId.ENXADA) {
+        if (s.style == StyleId.HIGHWOOD || s.style == StyleId.KUNGFU || s.style == StyleId.SAQUE || s.style == StyleId.TEATRO || s.style == StyleId.FLOWERY || s.style == StyleId.DIABLE || s.style == StyleId.ESGRIMA || s.style == StyleId.MATERIA || s.style == StyleId.ENXADA) {
             e.setCanceled(true);
             attack(p, e.getTarget(), false);
             return;
@@ -1071,6 +1102,7 @@ public final class StyleService {
             if (s!=null && s.style==StyleId.HIGHWOOD) HighwoodSkills.track(tracked,watcher);
             if (s!=null && s.style==StyleId.KUNGFU) KungFuSkills.track(tracked,watcher);
             if (s != null && s.style == StyleId.ESGRIMA) EsgrimaSkills.track(tracked, watcher);
+            if (s != null && s.style == StyleId.DIABLE) DiableSkills.track(tracked, watcher);
             if (s != null && s.style == StyleId.FLOWERY) FlowerySkills.track(tracked, watcher);
             if (s != null && s.style == StyleId.TEATRO) TeatroSkills.track(tracked, watcher);
             if (s != null && s.style == StyleId.SAQUE) SaqueSkills.track(tracked, watcher);
@@ -1082,6 +1114,7 @@ public final class StyleService {
             HighwoodSkills.leave(p);
             KungFuSkills.leave(p);
             EsgrimaSkills.leave(p);
+            DiableSkills.leave(p);
             FlowerySkills.leave(p);
             TeatroSkills.leave(p);
             SaqueSkills.leave(p);
@@ -1116,6 +1149,7 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         KungFuSkills.leave(player);
         EsgrimaSkills.leave(player);
+        DiableSkills.leave(player);
         FlowerySkills.leave(player);
         TeatroSkills.leave(player);
         SaqueSkills.leave(player);
@@ -1145,6 +1179,7 @@ public final class StyleService {
         HighwoodSkills.leave(player);
         KungFuSkills.leave(player);
         EsgrimaSkills.leave(player);
+        DiableSkills.leave(player);
         FlowerySkills.leave(player);
         TeatroSkills.leave(player);
         SaqueSkills.leave(player);
@@ -1165,6 +1200,7 @@ public final class StyleService {
             HighwoodSkills.leave(p);
             KungFuSkills.leave(p);
             EsgrimaSkills.leave(p);
+            DiableSkills.leave(p);
             FlowerySkills.leave(p);
             TeatroSkills.leave(p);
             SaqueSkills.leave(p);
