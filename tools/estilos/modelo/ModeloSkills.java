@@ -11,8 +11,6 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,7 +73,7 @@ public final class ModeloSkills {
 
     /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.MODELO_1 a MODELO_3. */
     private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE.get(), .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
+        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE, 1, combo == 3 ? .92f : 1 + combo * .04f);
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
         if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
         var area = combo == 1 ? BasicArea.Blow.MODELO_1 : combo == 2 ? BasicArea.Blow.MODELO_2 : BasicArea.Blow.MODELO_3;
@@ -96,8 +94,8 @@ public final class ModeloSkills {
             waves.add(wave);
             // O fim do voo ja e conhecido, entao o desenho recebe o caminho inteiro.
             fx(p, Effect.WAVE, wave.life, n, from, clip(p, from, from.add(wave.step.scale(wave.life))).getLocation());
-            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), 1, .7f + n * .08f);
-            sound(p, p.position(), SoundEvents.BREEZE_SHOOT, .7f, 1.2f + n * .1f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .94f + n * .05f);
+            sound(p, p.position(), CombatSounds.BLADE_WAVE, 1, 1 + n * .05f);
         }
     }
 
@@ -105,15 +103,14 @@ public final class ModeloSkills {
     private void thrust(ServerPlayer p, int age, double power) {
         if (age == 0) {
             fx(p, Effect.CHARGE, THRUST_AT + 3, 0, Vec3.ZERO, Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .9f, awake ? .8f : 1.1f);
+            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
         }
         if (age < THRUST_AT) still(p);
         if (age != THRUST_AT) return;
         Vec3 look = p.getLookAngle(), from = p.getEyePosition().add(0, -.25, 0);
         Vec3 to = clip(p, from, from.add(look.scale(THRUST_REACH[awake ? 1 : 0]))).getLocation();
         fx(p, Effect.THRUST, 18, 0, from, to);
-        sound(p, p.position(), SoundEvents.WIND_CHARGE_BURST.value(), 1.1f, awake ? .7f : .95f);
-        sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .28f, 1.9f);
+        sound(p, p.position(), CombatSounds.PIERCE, 1.5f, awake ? .94f : 1);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
         for (var e : line(p, from, to, awake ? 1.35 : 1)) {
             if (!hit(p, e, power * THRUST_POWER[awake ? 1 : 0], "2")) continue;
@@ -129,7 +126,7 @@ public final class ModeloSkills {
         double radius = BLAST_RADIUS * (second ? 1.5 : 1);
         done.clear();
         fx(p, Effect.BLAST, 24, second ? 1 : 0, p.position(), new Vec3(radius, 0, 0));
-        sound(p, p.position(), CombatSounds.SLAM.get(), .9f, second ? .8f : 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM, 1.5f, second ? .94f : 1);
         for (var e : around(p, p.position(), radius)) {
             if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0] * (awake ? .5 : 1), "3")) continue;
             // Vem outro estouro: quem apanhou do primeiro fica no lugar.
@@ -147,7 +144,7 @@ public final class ModeloSkills {
             Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
             done.clear();
             fx(p, Effect.FLURRY, 12, n, p.position(), way);
-            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), 1, .9f + n * .12f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .96f + n * .05f);
             if (end) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(way.scale(2)), way);
             for (var e : around(p, p.position().add(way.scale(2)), end ? 3.4 : 2.8)) {
                 if (!hit(p, e, power * FLURRY_POWER[n], "5")) continue;
@@ -165,7 +162,7 @@ public final class ModeloSkills {
         for (int n = 0; n < CHANT_AT.length; n++) {
             if (age != CHANT_AT[n]) continue;
             fx(p, Effect.CHANT, 24, n, p.position(), new Vec3(CHANT_RADIUS, 0, 0));
-            sound(p, p.position(), SoundEvents.BELL_RESONATE, .7f, .9f + n * .2f);
+            sound(p, p.position(), CombatSounds.GLINT, 1, .94f + n * .06f);
             for (var e : around(p, p.position(), CHANT_RADIUS)) {
                 if (n < 2 || e.getMaxHealth() > 200) slow(e, 40, 1 + n);
                 else stun(p, e, e instanceof ServerPlayer ? 30 : 60, false);
@@ -180,13 +177,13 @@ public final class ModeloSkills {
         still(p);
         if (age == 0) {
             fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
-            sound(p, p.position(), SoundEvents.BEACON_ACTIVATE, 1, 1.2f);
+            sound(p, p.position(), CombatSounds.GLINT, 1, .9f);
         }
         if (age != FINISH_AT) return;
         fx(p, Effect.FINISH, 34, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
         CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-        sound(p, p.position(), CombatSounds.SLAM.get(), 1.4f, .7f);
-        sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .8f, .9f);
+        sound(p, p.position(), CombatSounds.SLAM, 3, .9f);
+        sound(p, p.position(), CombatSounds.BLAST, 3, .9f);
         for (var e : around(p, p.position(), FINISH_RADIUS)) {
             if (!hit(p, e, power * FINISH_POWER, "7")) continue;
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.9).add(0, .55, 0));
@@ -201,12 +198,12 @@ public final class ModeloSkills {
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
                 k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
-                sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .7f);
+                sound(p, p.position(), CombatSounds.GLINT, 2, .8f);
             }
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
-                sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
-                sound(p, p.position(), CombatSounds.SLAM.get(), 1, .8f);
+                sound(p, p.position(), CombatSounds.BLAST, 3, .9f);
+                sound(p, p.position(), CombatSounds.SLAM, 3, 1);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
@@ -214,7 +211,7 @@ public final class ModeloSkills {
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
         if (age == Math.round(Math.max(.5, draw) * 20)) {
             k.fx(p, Effect.READY, 16, 0, p.position(), Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .7f, 1.6f);
+            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
         }
     }
 
@@ -249,8 +246,8 @@ public final class ModeloSkills {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(kind, p.getId(), p.level().getGameTime(), ticks, awake, n, from, to));
     }
 
-    private static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        p.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+    private static void sound(ServerPlayer p, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(p, at, sound, volume, pitch);
     }
 
     static boolean busy(ServerPlayer p) {
@@ -310,7 +307,7 @@ public final class ModeloSkills {
             propel(p, leap.velocity());
             p.fallDistance = 0;
             k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            sound(p, p.position(), CombatSounds.LEAP, 1, 1);
         }
         sync(p);
         k.advance(p, now);
@@ -336,7 +333,7 @@ public final class ModeloSkills {
             k.begin(p, s, DIVE, now);
             k.limit = 60;
             k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.5f);
+            sound(p, p.position(), CombatSounds.DIVE, 1, 1);
             sync(p);
             return;
         }
@@ -398,7 +395,7 @@ public final class ModeloSkills {
 
     private void crash(ServerPlayer p, double power) {
         fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
-        sound(p, p.position(), CombatSounds.SLAM.get(), .8f, 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM, 1, 1.1f);
         for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
             stun(p, e, 14, true);

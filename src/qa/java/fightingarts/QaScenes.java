@@ -1315,6 +1315,37 @@ final class QaScenes {
         }
     }
 
+    /** [shots:film_sons_briga] dois inimigos com estilo batendo ao mesmo tempo que o jogador, para ouvir a mistura cheia. */
+    static void brawl() {
+        kit(StyleId.SANTORYU);
+        run("day", () -> {
+            Qa.cmd("time set 3000");
+            Qa.filmClock();
+        });
+        enter(StyleId.SANTORYU, StyleMode.COMMON);
+        for (String v : new String[]{"f5", "fp"}) Qa.film("sons_briga", v, 6, () -> {
+            rival(new Vec3(-1.6, 0, 4), StyleId.KUNGFU);
+            rival(new Vec3(1.8, 0, 4.5), StyleId.DIABLE);
+        }, () -> {
+            for (int t = 6; t < 230; t += 9) if (t % 54 > 12) blowsAt(t);
+            for (int i = 0; i < 5; i++) press(4 + i * 54, i % 2 + 1, 2);
+            for (int t = 0; t < 230; t += 10) Qa.later(t, () -> me(p -> p.setHealth(p.getMaxHealth())));
+        }, 220, 230);
+    }
+
+    private static void rival(Vec3 at, StyleId style) {
+        Qa.server(w -> {
+            var mob = net.minecraft.world.entity.EntityType.HUSK.create(w);
+            mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(600);
+            mob.setHealth(600);
+            mob.setSilent(true);
+            mob.moveTo(at.x, Qa.Y, at.z, 180, 0);
+            MobStyles.assign(mob, style);
+            w.addFreshEntity(mob);
+            mob.setTarget(w.getServer().getPlayerList().getPlayers().getFirst());
+        });
+    }
+
     private static void line(double z) {
         husk(new Vec3(0, 0, z));
         husk(new Vec3(1.5, 0, z + 1.2));

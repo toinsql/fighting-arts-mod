@@ -99,7 +99,7 @@ if (Modelo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) &
 }""", 1, "arma em terceira pessoa"),
     (C + "CombatContactWorld.java", "depois", "case ESGRIMA -> Ramp.THUNDER;", "case MODELO -> Ramp.__RAMPA__;", 1, "cor da faisca do acerto"),
     (C + "CombatFeedbackClient.java", "depois", "ESGRIMA -> ParticleTypes.CRIT;", "case MODELO -> ParticleTypes.CRIT;", 1, "particula do dano continuo"),
-    (J + "CombatSounds.java", "depois", "ESGRIMA, SAQUE -> HIT_BLADE.get();", "case MODELO -> HIT_BLADE.get();", 1, "som do acerto"),
+    (J + "CombatSounds.java", "depois", "ESGRIMA, SAQUE -> HIT_BLADE;", "case MODELO -> HIT_BLADE;", 1, "som do acerto"),
     (C + "CameraMoves.java", "antes", "case ESGRIMA -> {\n                var k = EsgrimaClient.state(me);", """case MODELO -> {
     var k = ModeloClient.state(me);
     yield k == null || k.action() == 0 || k.action() == fightingarts.Modelo.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);

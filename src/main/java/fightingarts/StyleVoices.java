@@ -210,7 +210,7 @@ final class StyleVoices {
                 default -> CombatSounds.SWING_LIGHT;
             };
             // Their own classes say it.
-            case SAQUE, TEATRO, FLOWERY, DIABLE -> null;
+            default -> null;
         };
         if (sound != null) CombatSounds.play(mob, at, sound, slot == 7 ? 2 : 1, 1);
     }
@@ -223,7 +223,7 @@ final class StyleVoices {
             case KUNGFU -> CombatSounds.KUNGFU_AWAKEN;
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
-            case SAQUE, TEATRO, FLOWERY, DIABLE -> null;
+            default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 2, 1);
     }

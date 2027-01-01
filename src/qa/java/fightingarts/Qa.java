@@ -476,6 +476,7 @@ final class Qa {
         if (want("film_diablemovie")) QaScenes.diablemovie();
         if (want("film_juice")) QaScenes.juice();
         if (want("film_sons")) QaScenes.sons();
+        if (want("film_sons_briga")) QaScenes.brawl();
         if (want("flowery")) QaScenes.flowery();
         if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("teatro")) QaScenes.teatro();

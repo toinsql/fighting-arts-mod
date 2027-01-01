@@ -40,6 +40,7 @@ O fluxo [qa.yml](../../.github/workflows/qa.yml) compila, abre o jogo num servid
 | `[shots:impact_saque,impact_kungfu]` | Uma foto de cada desenho dos fotogramas de impacto daquele estilo |
 | `[shots:film_impact]` | Vídeo das skills 1 e 3 do Saque na velocidade do jogo |
 | `[shots:film_juice_saque]` | Vídeos do combo e de algumas skills do estilo em primeira e terceira pessoa, com som. `film_juice_final_` e `film_juice_wall_` com `santoryu`, `saque`, `diable` ou `esgrima` filmam o último inimigo e a parede |
+| `[shots:film_sons_santoryu]` | O estilo inteiro em vídeo com som: golpes, skills, despertar e skills despertas. `film_sons_santoryu_b7` filma só a skill 7. O log lista cada som tocado e quando |
 | `[fixtures:SlideCheck,KungFuCheck]` | Log de cada fixture |
 | `[env:FA_HIT_FLAME]` | Liga a opção nas fixtures desse envio |
 

@@ -56,7 +56,7 @@ Para trocar o que uma tecla faz, mude o **corpo** do método ou troque qual mét
 | `still(p)` | o jogador não anda neste tick |
 | `propel(p, vetor)` | joga o próprio jogador |
 | `fx(p, Effect.X, duração, n, de, ate)` | manda desenhar. `Vec3.ZERO` em `de` = segue o jogador |
-| `sound(p, lugar, SoundEvents.X, volume, tom)` | som. Tom menor = mais grave |
+| `sound(p, lugar, CombatSounds.X, 1, 1)` | som. Tom menor = mais grave |
 | `CombatFeedback.frame(p, Kind.X, ponto, direção)` | fotogramas de impacto. `signature` no lugar de `frame` só no maior golpe |
 | `done.clear()` | permite acertar o mesmo alvo de novo no golpe seguinte |
 
@@ -69,7 +69,7 @@ private void blast(ServerPlayer p, int age, double power) {
     if (age != BLAST_AT) return;                                  // 1. só no tick do golpe
     Vec3 way = Vec3.directionFromRotation(0, p.getYRot());        // 2. direção
     fx(p, Effect.BLAST, 24, 0, p.position(), new Vec3(BLAST_RADIUS, 0, 0));   // 3. desenho
-    sound(p, p.position(), SoundEvents.TRIDENT_RETURN, 1, .7f);   // 4. som
+    sound(p, p.position(), CombatSounds.GLINT, 1, 1);   // 4. som
     for (var e : line(p, p.getEyePosition(), clip(p, p.getEyePosition(), p.getEyePosition().add(way.scale(8))).getLocation(), 1.6)) {
         if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0], "3")) continue;    // 5. dano, sempre com o if
         shove(e, p.position().subtract(e.position()).multiply(1, 0, 1).scale(.22).add(0, .2, 0));   // 6. o que faz com o alvo

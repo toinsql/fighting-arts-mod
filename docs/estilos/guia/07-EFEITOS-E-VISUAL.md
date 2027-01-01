@@ -64,14 +64,31 @@ Chame no mesmo tick do golpe e mesmo que não acerte ninguém: quem usa também 
 
 ## 7.6 Som
 
-Os golpes usam os sons próprios do mod, que estão em `CombatSounds`. Magia, clima e cena usam os do Minecraft, com volume e tom mudados. Receita de um golpe pesado, em camadas:
+Todo som de luta vem de `CombatSounds`. Não use `SoundEvents` do Minecraft em golpe nem em skill.
 
-1. preparo, 3 ticks antes, grave: `SoundEvents.ENDER_DRAGON_FLAP` tom .6
-2. passagem da arma: `CombatSounds.SWING_BLADE.get()` (ou `SWING_HEAVY`, `SWING_KICK`, `SWING_LIGHT`, `SWING_PAPER`) tom .6 a 1.3
-3. corpo: `CombatSounds.SLAM.get()` no chão ou `CombatSounds.BLAST.get()` no estouro
-4. brilho bem baixo: `SoundEvents.TRIDENT_THUNDER.value()` volume .3 tom 1.9
+**A regra:** antes de escolher o som, responda "o que é esta skill?". Dragão ruge. Raiz range e solta terra. Corrente corre elo por elo. Sino toca. Depois some o que a skill é com a pancada. Skill que só tem som de batida está errada.
 
-Alguns nomes pedem `.value()` e outros não. Se o compilador reclamar de `Holder<SoundEvent>`, ponha `.value()`. O som do acerto do estilo é uma linha em `hit`, no fim de `src/main/java/fightingarts/CombatSounds.java`. O esqueleto já vem com o de lâmina: troque se a arma for outra.
+Três momentos, três sons:
+
+1. **preparo**: o que cresce, puxa ar ou range antes. Termina no tick do golpe.
+2. **saída**: a arma ou a coisa passando (`SWING_BLADE`, `SWING_HEAVY`, `SWING_KICK`, `SWING_LIGHT`, `SWING_PAPER` nos cliques).
+3. **chegada**: `SLAM` no chão, `BLAST` no estouro, ou o som próprio da skill. O acerto no inimigo (`hit`) e o peso já tocam sozinhos. Não toque de novo.
+
+Toque assim: `sound(p, lugar, CombatSounds.NOME, 1, 1)`. Os arquivos já têm o volume certo. Volume 2 ou 3 não fica mais alto: só faz o som ir mais longe. Use tom entre .9 e 1.1 para variar golpes seguidos.
+
+**O fotograma de impacto toca sozinho.** `CombatFeedback.frame` toca o som médio e `CombatFeedback.signature` o forte, do tamanho dos desenhos, e os outros sons baixam enquanto dura. Não ponha outro som para "reforçar" o fotograma.
+
+### Fazer um som novo
+
+1. Crie `tools/art/sons/<id>.py` copiando o formato de `tools/art/sons/saque.py`. Cada som é uma função que soma camadas com `mix((som, dB, atraso), ...)`. `src('nome')` pega uma gravação de `tools/art/sons/fontes/`. A lista com a origem de cada uma está em `ORIGENS.md`.
+2. Em `SOUNDS`, no fim do arquivo: `'nome': (funcao, quantas versões, volume em LUFS)`. Golpe leve perto de -20, skill de -18 a -14, assinatura -10.
+3. Ponha a constante em `CombatSounds.java`, entre `// <sons>` e `// </sons>`, igual às outras. O arquivo da pasta entra sozinho.
+4. Rode `python3 tools/art/sons.py <nome>`. Ele grava o `.ogg` e mostra as medidas. `caixinha` é quanto o som perde numa caixa de notebook: se passar de -6, falta médio, só tem grave. Sem argumento ele refaz tudo e avisa nome que existe só de um lado.
+5. Filme com `[shots:film_sons_<id>]` e ouça.
+
+Gravação nova só entra em domínio público (CC0), com a linha dela em `ORIGENS.md`. Som de anime, de jogo ou "achado na internet" não entra.
+
+O som do acerto do estilo é uma linha em `hit`, no fim de `src/main/java/fightingarts/CombatSounds.java`. O esqueleto já vem com o de lâmina: troque se a arma for outra.
 
 ### A câmera de cada golpe
 

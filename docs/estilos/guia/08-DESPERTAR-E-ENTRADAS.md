@@ -22,7 +22,7 @@ O código, a câmera e a proteção do jogador durante a cena já existem. Você
 
 1. Poses em `tools/art/<id>_poses.py`, na parte "entradas e saidas".
 2. `TIMING` no mesmo arquivo: `length` igual ao clipe, `draw` quando a mão pega a arma, `impact` no estouro do despertar.
-3. Sons e efeitos em `<Nome>Skills.scene`. `IMPACT` já é calculado do `TIMING`.
+3. Efeitos em `<Nome>Skills.scene`. Os sons do despertar (o que cresce antes e o estouro) ficam em `StyleVoices.scene`, com um `case` do seu estilo. `IMPACT` já é calculado do `TIMING`.
 4. Câmera em `<Nome>Client.camera`: ângulo, distância e altura. Mude só se a pose final sair do quadro.
 5. Cor do céu no despertar: `NIGHT` em `<Nome>Client.java`.
 
