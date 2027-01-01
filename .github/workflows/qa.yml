@@ -1,13 +1,14 @@
 # Builds the mod and, when the commit message asks for it, plays it on a virtual screen and takes pictures.
 #   [shots:santoryu,combat]   one job per name, scenes that start with that name
 #   [fixtures:KungFuCheck]    the fixtures of tools/testing
+#   [fixtures:SaqueCheck_floodborn]   the same fixture inside the whole FLOODBORN pack
 #   [env:FA_HIT_FLAME]        switches of those fixtures, set to 1
 #   [api]                     signatures of the classes in ci/api-classes.txt
 # The results go to branches named ci/<job>.
 name: qa
 on:
   push:
-    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*']
+    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*', 'juice-*']
 permissions:
   contents: write
 concurrency:
@@ -60,19 +61,31 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.
-          case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
-          if [ "$what" = BossCheck ]; then
+          # BossCheck_saque_floodborn: that style, inside the whole pack. hud_floodborn: pictures inside the whole pack.
+          pack=""
+          case "$what" in *_floodborn) pack=1; what=${what%_floodborn}; [ "$kind" = fixture ] && export FA_STYLE=floodborn;; esac
+          case "$JOB" in fixture:*) case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac;; esac
+          if [ "$what" = BossCheck ] && [ -n "$pack" ]; then export FA_BOSSES="${FA_BOSSES:-vesper,heliarch,ismare}"; fi
+          if [ "$what" = BossCheck ] && [ -z "$pack" ]; then
             mkdir -p run/qa/mods
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
-          if [ "$what" = FloodbornMobCheck ]; then
+          if [ "$what" = FloodbornMobCheck ] || [ -n "$pack" ]; then
             python3 tools/testing/floodborn.py
+            args="$args -Pneo_version=21.1.268 -Pw=640 -Ph=360"
+          fi
+          # O estilo da katana usa a katana do pacote.
+          sets=""
+          case "$what" in saque*|impact_saque*|impact_calm*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
+          [ "$what:${FA_STYLE:-}" = BossCheck:saque ] && sets=katana
+          if [ -n "$sets" ] && [ -z "$pack" ]; then
+            python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; [ -n "$pack" ] && limit=2100
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
@@ -92,6 +105,18 @@ jobs:
           if [ -f out/duel.mp4 ]; then
             ffmpeg -v error -ss 3 -i out/duel.mp4 -frames:v 1 out/duel-preview.png
             ffprobe -v error -show_entries format=duration:stream=width,height,codec_name -of json out/duel.mp4 > out/video.json
+          fi
+          if compgen -G 'run/qa/screenshots/film-*.png' >/dev/null; then
+            command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+            for name in $(ls run/qa/screenshots | sed -n 's/^film-\(.*\)-[0-9]*\.png$/\1/p' | sort -u); do
+              ffmpeg -v error -framerate 30 -pattern_type glob -i "run/qa/screenshots/film-$name-*.png" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart "out/$name.mp4"
+            done
+            if [ -f run/qa/film-sounds.tsv ]; then
+              python3 -c 'import numpy' 2>/dev/null || sudo apt-get install -y -qq python3-numpy >/dev/null
+              /usr/bin/python3 tools/testing/film_sound.py run/qa/film-sounds.tsv run/qa/film-sounds out || true
+              cp run/qa/film-sounds.tsv out/ || true
+            fi
+            rm -f run/qa/screenshots/film-*.png
           fi
           cp -r run/qa/crash-reports out/ 2>/dev/null || true
           mkdir -p out/screenshots && cp run/qa/screenshots/*.png out/screenshots/ 2>/dev/null || true
@@ -115,7 +140,7 @@ jobs:
         run: |
           if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
-          case "$GITHUB_REF_NAME" in compat-*) name="$GITHUB_REF_NAME-$name";; esac
+          case "$GITHUB_REF_NAME" in compat-*|impact-*|juice-*) name="$GITHUB_REF_NAME-$name";; esac
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"

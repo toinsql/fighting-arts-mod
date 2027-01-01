@@ -39,7 +39,9 @@ final class QaFixture {
         frames++;
         if (since == 0) since = now;
         if (now - since < 3_000_000_000L) return;
-        System.out.printf("[QA] %d frames per second, slowest %d ms%n", frames * 1_000_000_000L / (now - since), slowest / 1_000_000);
+        var host = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+        System.out.printf(java.util.Locale.ROOT, "[QA] %.1f frames per second, slowest %d ms, server tick %.1f ms%n", frames * 1e9 / (now - since), slowest / 1_000_000,
+                host == null ? 0 : host.getCurrentSmoothedTickTime());
         since = now;
         frames = 0;
         slowest = 0;
