@@ -169,6 +169,11 @@ final class FloweryCheck {
         then(30, "voadora no vazio", p -> { fresh(p, 8); target.setPos(BASE.add(-9, 0, -5)); press(p, KICK); });
         then(KICK_FROM[0] + 11, "quem erra espera", p -> { FlowerySkills.input(p, DOUBLE); require(FlowerySkills.peek(p).action() != DOUBLE, "errou e ja trocou de skill"); });
 
+        // Um PC que trava: o corpo nao sai do lugar no servidor, mas o voo continua valendo.
+        then(30, "voadora travada", p -> { fresh(p, 8); press(p, KICK); });
+        for (int i = 0; i < KICK_FROM[0] + 8; i++) then(1, "corpo parado", p -> { if (FlowerySkills.peek(p).action() == KICK) p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0); });
+        then(4, "voadora travada acertou", p -> { lost(p, KICK_POWER[0], "voadora com o corpo travado"); require(other.getHealth() == 500, "so o alvo"); });
+
         then(30, "duble", p -> { fresh(p, 2.2); press(p, DOUBLE); });
         then(2, "ele sumiu", p -> {
             require(FlowerySkills.gone(p), "devia estar sumido");

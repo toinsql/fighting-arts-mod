@@ -38,7 +38,7 @@ public final class FlowerySkills {
     private boolean awake, landed;
     private int repaid, queued;
     private long queuedUntil;
-    private Vec3 aim = Vec3.ZERO;
+    private Vec3 aim = Vec3.ZERO, takeoff = Vec3.ZERO;
     /** Quem este golpe ja acertou. Limpe com done.clear() quando a skill tem mais de um golpe. */
     private final Set<UUID> done = new HashSet<>();
     private final Map<LivingEntity, Chain> chains = new HashMap<>();
@@ -136,16 +136,18 @@ public final class FlowerySkills {
             Vec3 way = chest().subtract(p.position().add(0, 1, 0));
             aim = way.lengthSqr() < .2 ? p.getLookAngle() : way.normalize();
             aim = new Vec3(aim.x, Math.clamp(aim.y, -.55, .45), aim.z).normalize();
+            takeoff = p.position();
             fx(p, Effect.KICK, KICK_RUN + 12, 0, p.position(), aim);
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, 1, .8f);
             sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .7f);
         }
         if (age >= from + KICK_RUN) { land(p, false); return; }
         p.fallDistance = 0;
-        PaperProps.pierce(p, p.position(), aim);
+        var path = flight(p, age - from);
+        for (var at : path) if (PaperProps.pierce(p, at, aim)) break;
         propel(p, aim.scale(KICK_SPEED).add(0, age == from ? .10 : .03, 0));
-        // O corpo do servidor anda um pouco atras do que o jogador ve, entao o pe alcanca mais longe.
-        var hit = new java.util.ArrayList<>(near(p, p.position().add(0, 1, 0).add(aim.scale(1.3)), 1.75));
+        List<LivingEntity> hit = new java.util.ArrayList<>();
+        for (var at : path) if (hit.isEmpty()) hit.addAll(near(p, at.add(0, 1, 0).add(aim.scale(1.3)), 1.75));
         if (hit.isEmpty()) return;
         // O fim do Elenco cobra de todo mundo que o elenco juntou, e nao so de quem o pe encostou primeiro.
         if (id.equals("5")) for (var e : near(p, hit.getFirst().getBoundingBox().getCenter(), CAST_RADIUS)) if (!hit.contains(e)) hit.add(e);
@@ -157,6 +159,22 @@ public final class FlowerySkills {
         fx(p, Effect.KICK, 24, 1, hit.getFirst().getBoundingBox().getCenter(), aim);
         sound(p, p.position(), SoundEvents.MACE_SMASH_AIR, 1, 1.1f);
         land(p, true);
+    }
+
+    /**
+     * Por onde o pe passa neste tick. Quem anda e o jogo do jogador, e num PC fraco o corpo chega atrasado ao servidor. O caminho
+     * vai do corpo ate onde o voo ja devia estar, sem passar por bloco.
+     */
+    private List<Vec3> flight(ServerPlayer p, int flown) {
+        Vec3 body = p.position(), due = takeoff.add(aim.scale(KICK_SPEED * flown)), late = due.subtract(body), up = new Vec3(0, 1, 0);
+        double far = late.dot(aim);
+        if (far <= 0) return List.of(body);
+        var stop = p.level().clip(new net.minecraft.world.level.ClipContext(body.add(up), due.add(up), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        if (stop.getType() != net.minecraft.world.phys.HitResult.Type.MISS) late = stop.getLocation().subtract(up).subtract(body);
+        int steps = (int) Math.ceil(late.length() / 1.2);
+        var path = new java.util.ArrayList<Vec3>();
+        for (int i = 0; i <= steps; i++) path.add(steps == 0 ? body : body.add(late.scale((double) i / steps)));
+        return path;
     }
 
     /** Quem o pe encosta. */
