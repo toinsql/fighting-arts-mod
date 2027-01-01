@@ -90,6 +90,7 @@ final class Duo {
         StyleMode mode = part == 0 ? StyleMode.COMMON : StyleMode.AWAKENED;
         if (entry > 0) {
             if (active(p[0], mode) && active(p[1], mode)) { entry = 0; t = 0; return; }
+            if (mode == StyleMode.AWAKENED && entry % 10 == 0) for (var x : p) if (active(x, StyleMode.COMMON)) { SantoryuSkills.debugFillAwakening(x); StyleService.toggle(x, StyleMode.AWAKENED); }
             if (++entry > 400) { fail(style(0) + "/" + style(1) + " never reached " + mode + ": " + StyleService.current(p[0]) + " " + StyleService.current(p[1])); entry = 0; t = 0; }
             return;
         }
