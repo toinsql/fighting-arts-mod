@@ -127,6 +127,7 @@ if (Modelo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) &
     ("src/qa/java/fightingarts/QaScenes.java", "junto", "StyleId.ESGRIMA}) {\n            if (!Qa.want(\"balance_\"", "StyleId.MODELO, ", 1, "medicao de dano"),
     ("tools/testing/AwakenedSkillsCheck.java", "depois", 'case ESGRIMA -> "EsgrimaAnimation";', 'case MODELO -> "ModeloAnimation";', 1, "teste antigo que percorre todos os estilos"),
     ("tools/testing/AwakenedSkillsCheck.java", "depois", 'case ESGRIMA -> "CYCLES";', 'case MODELO -> "CYCLES";', 1, "teste antigo que percorre todos os estilos"),
+    ("tools/testing/MobTechniqueCheck.java", "depois", "Saque.effects = Saque.effects.andThen(", "Modelo.effects = Modelo.effects.andThen(f -> hit.add(String.valueOf(clientAction)));", 1, "teste antigo que percorre os golpes das criaturas"),
     ("tools/testing/style-suites.json", "regex", r'("esgrima": \["EsgrimaCheck"\])', r'"modelo": ["ModeloCheck"],' + "\n    " + r'\1', 1, "lista de testes"),
     ("src/main/resources/data/minecraft/tags/item/swords.json", "regex", r'("fightingarts:cane_sword")', r'\1, "fightingarts:modelo_arma"', 1, "a arma aceita encantamento de espada"),
     ("docs/estilos/README.md", "depois", "| Jogar com uma espada longa e leve e sua bainha |", "| Jogar com o estilo __TITULO__ | [__TITULO__](MODELO.md) |", 1, "indice"),

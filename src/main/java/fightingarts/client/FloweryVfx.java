@@ -435,7 +435,8 @@ final class FloweryVfx {
             double left = s.sign() - b.now(), t = SIGN_LIFE - left, shake = s.hits() * 1.6 * Math.sin(b.now() * .8);
             Vec3 at = player.getPosition(b.partial()).add(0, 2.25 + .05 * Math.sin(b.now() * .14), 0);
             double k = pop(t / 6);
-            b.stand(Paper.sign(s.hits()), at, player.getViewYRot(b.partial()) , 6 * Math.sin(b.now() * .1) + shake, 1.55 * k, 1.0 * k, BRIGHT, left < 30 && (int) (b.now() / 4) % 2 == 0 ? 0xffffb0a0 : -1);
+            // Pintada dos dois lados: quem bate e quem segura veem quantas rachaduras ela tem.
+            for (int side = 0; side < 2; side++) b.stand(Paper.sign(s.hits()), at.add(flat(player.getViewYRot(b.partial()) + side * 180).scale(.03)), player.getViewYRot(b.partial()) + side * 180, (6 * Math.sin(b.now() * .1) + shake) * (1 - 2 * side), 1.55 * k, 1.0 * k, BRIGHT, left < 30 && (int) (b.now() / 4) % 2 == 0 ? 0xffffb0a0 : -1);
             for (int i = -1; i <= 1; i += 2) b.string(at.add(flat(player.getViewYRot(b.partial()) + 90).scale(i * .55)).add(0, .95, 0), at.add(flat(player.getViewYRot(b.partial()) + 90).scale(i * .35)).add(0, 8, 0), BRIGHT);
         }
     }

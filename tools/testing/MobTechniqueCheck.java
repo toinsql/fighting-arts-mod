@@ -42,6 +42,7 @@ final class MobTechniqueCheck {
         KungFu.effects = KungFu.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Esgrima.effects = Esgrima.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Saque.effects = Saque.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
+        Flowery.effects = Flowery.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Highwood.effects = Highwood.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         MatterNetwork.clientEffect = MatterNetwork.clientEffect.andThen(f -> hit.add(String.valueOf(clientAction)));
         EnxadaNetwork.clientEffect = EnxadaNetwork.clientEffect.andThen(f -> hit.add(String.valueOf(clientAction)));

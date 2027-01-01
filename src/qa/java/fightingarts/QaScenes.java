@@ -449,8 +449,15 @@ final class QaScenes {
         for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_duble", v, 4, () -> {
             husk(new Vec3(0, 0, 5));
         }, () -> {
-            if (v.equals("side")) beside(-4.4, 2.1, .4, 2);
-            me(p -> victimOf(p).setNoAi(false));
+            if (v.equals("side")) beside(-4.0, 2.1, 4.8, .8);
+            me(p -> {
+                var mob = victimOf(p);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(.28);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(32);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(1);
+                mob.setNoAi(false);
+                mob.setTarget(p);
+            });
             Qa.later(8, () -> flower(Flowery.DOUBLE));
             Qa.later(78, () -> flower(Flowery.KICK));
         }, 4, 116);
@@ -460,6 +467,33 @@ final class QaScenes {
             Qa.later(17, () -> flower(Flowery.LEAP));
             blowsAt(36);
         }, 4, 74);
+        // Uma criatura com o estilo contra um golem.
+        Qa.film("flowerymovie_mob", "side", 4, () -> {
+            husk(new Vec3(-1.2, 0, 3.4));
+            Qa.server(w -> {
+                var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(w);
+                golem.setNoAi(true);
+                golem.setPos(w.players().getFirst().position().add(-1.0, 0, 7.6));
+                golem.setYRot(180);
+                w.addFreshEntity(golem);
+            });
+        }, () -> {
+            beside(-5.6, 2.6, 3.2, 5.4);
+            me(p -> {
+                var mob = victimOf(p);
+                var golem = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24)).getFirst();
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(.3);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(32);
+                MobStyles.assign(mob, StyleId.FLOWERY);
+                MobStyles.opponent(mob).awakeUntil = p.level().getGameTime() + 400;
+                mob.setNoAi(false);
+                mob.setTarget(golem);
+            });
+            for (int t = 5; t < 190; t += 5) Qa.later(t, () -> me(p -> {
+                for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(24)))
+                    for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
+            }));
+        }, 4, 190);
         Qa.film("flowerymovie_despertar", "f5", 4, () -> {}, () -> {
             me(SantoryuSkills::debugFillAwakening);
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
