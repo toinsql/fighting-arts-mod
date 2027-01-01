@@ -57,7 +57,8 @@ final class ImpactFrames {
 
     enum Size { LIGHT, MEDIUM, HEAVY }
 
-    record Series(Size size, List<Step> steps, boolean calm) {
+    /** The sound has the same times as the drawings: tools/art/sons/quadros.py cuts it where they turn black. */
+    record Series(Size size, String sound, List<Step> steps, boolean calm) {
         double length() {
             double sum = 0;
             for (Step step : steps) sum += step.seconds;
@@ -70,34 +71,34 @@ final class ImpactFrames {
         }
     }
 
-    private static Series series(Size size, Object... plan) {
+    private static Series series(Size size, String sound, Object... plan) {
         var steps = new java.util.ArrayList<Step>();
         for (int i = 0; i < plan.length; i += 2) steps.add(new Step((Plate) plan[i], (Integer) plan[i + 1] / 1000.0));
-        return new Series(size, List.copyOf(steps), false);
+        return new Series(size, sound, List.copyOf(steps), false);
     }
 
     private static final Series[] HEAVY = {
-            series(Size.HEAVY, Plate.SCENE, 45, Plate.WHITE, 35, Plate.BODIES, 45, Plate.BLACK, 45, Plate.RAYS, 60, Plate.BLACK, 45,
+            series(Size.HEAVY, "heavy_a", Plate.SCENE, 45, Plate.WHITE, 35, Plate.BODIES, 45, Plate.BLACK, 45, Plate.RAYS, 60, Plate.BLACK, 45,
                     Plate.BURST, 65, Plate.SKETCH, 35, Plate.NEGATIVE, 65, Plate.FLARE, 45),
-            series(Size.HEAVY, Plate.SCENE, 45, Plate.BODIES, 60, Plate.BLACK, 50, Plate.CROWN, 60, Plate.BLACK, 50, Plate.STREAKS, 55,
+            series(Size.HEAVY, "heavy_b", Plate.SCENE, 45, Plate.BODIES, 60, Plate.BLACK, 50, Plate.CROWN, 60, Plate.BLACK, 50, Plate.STREAKS, 55,
                     Plate.WHITE, 40, Plate.NEGATIVE, 70, Plate.FLARE, 45)};
     private static final Series[] MEDIUM = {
-            series(Size.MEDIUM, Plate.BODIES, 40, Plate.BLACK, 25, Plate.BURST, 50, Plate.NEGATIVE, 55, Plate.FLARE, 35),
-            series(Size.MEDIUM, Plate.RAYS, 50, Plate.BLACK, 25, Plate.STREAKS, 45, Plate.CROWN, 50, Plate.FLARE, 35),
-            series(Size.MEDIUM, Plate.TONES, 40, Plate.BLACK, 25, Plate.RAYS, 50, Plate.BURST, 50, Plate.FLARE, 35)};
+            series(Size.MEDIUM, "medium_a", Plate.BODIES, 40, Plate.BLACK, 25, Plate.BURST, 50, Plate.NEGATIVE, 55, Plate.FLARE, 35),
+            series(Size.MEDIUM, "medium_b", Plate.RAYS, 50, Plate.BLACK, 25, Plate.STREAKS, 45, Plate.CROWN, 50, Plate.FLARE, 35),
+            series(Size.MEDIUM, "medium_c", Plate.TONES, 40, Plate.BLACK, 25, Plate.RAYS, 50, Plate.BURST, 50, Plate.FLARE, 35)};
     private static final Series[] LIGHT = {
-            series(Size.LIGHT, Plate.NEGATIVE, 35, Plate.BLACK, 20, Plate.CROWN, 45),
-            series(Size.LIGHT, Plate.BODIES, 35, Plate.BLACK, 20, Plate.RAYS, 45)};
+            series(Size.LIGHT, "light_a", Plate.NEGATIVE, 35, Plate.BLACK, 20, Plate.CROWN, 45),
+            series(Size.LIGHT, "light_b", Plate.BODIES, 35, Plate.BLACK, 20, Plate.RAYS, 45)};
     /** The cut through the world: a glint on the blade first. */
-    private static final Series CUT = series(Size.HEAVY, Plate.SCENE, 40, Plate.STAR, 50, Plate.BODIES, 45, Plate.BLACK, 45, Plate.BURST, 65,
+    private static final Series CUT = series(Size.HEAVY, "cut", Plate.SCENE, 40, Plate.STAR, 50, Plate.BODIES, 45, Plate.BLACK, 45, Plate.BURST, 65,
             Plate.WHITE, 35, Plate.CROWN, 60, Plate.BLACK, 35, Plate.NEGATIVE, 65, Plate.FLARE, 45);
     /** The end of a silence, for everybody who was in it. */
-    private static final Series SILENCE = series(Size.HEAVY, Plate.SCENE, 35, Plate.WHITE, 30, Plate.CUT, 60, Plate.BLACK, 40, Plate.BODIES, 50,
+    private static final Series SILENCE = series(Size.HEAVY, "silence", Plate.SCENE, 35, Plate.WHITE, 30, Plate.CUT, 60, Plate.BLACK, 40, Plate.BODIES, 50,
             Plate.BLACK, 40, Plate.GLASS, 65, Plate.WHITE, 30, Plate.NEGATIVE, 65, Plate.FLARE, 40);
     /** One still picture for eyes that cannot take the flashes. */
-    private static final Series CALM = new Series(Size.LIGHT, List.of(new Step(Plate.RAYS, .12)), true);
+    private static final Series CALM = new Series(Size.LIGHT, "", List.of(new Step(Plate.RAYS, .12)), true);
     /** Without shaders there is only one drawing. */
-    private static final Series PLAIN = new Series(Size.LIGHT, List.of(new Step(Plate.BURST, .05)), false);
+    private static final Series PLAIN = new Series(Size.LIGHT, "", List.of(new Step(Plate.BURST, .05)), false);
 
     private static TextureTarget still, shapes, shown;
     private static EffectInstance shader;
@@ -107,18 +108,28 @@ final class ImpactFrames {
 
     private ImpactFrames() {}
 
-    /** Which drawings a blow gets. Right after another series it is shorter. */
-    static Series choose(Cue cue, boolean own, double sinceLast) {
-        if (unavailable) return PLAIN;
-        if (fightingarts.CombatPresentationConfig.CALM_FRAMES.get() || MC.options.hideLightningFlash().get()) return CALM;
-        if (cue.kind() == Kind.SILENCE) return SILENCE;
+    /** How strong a blow is. Right after another series it is weaker. */
+    static Size size(Cue cue, boolean own, double sinceLast) {
+        if (cue.kind() == Kind.SILENCE) return Size.HEAVY;
         Size size = cue.kind().confirmedFrame() || !own ? Size.LIGHT : cue.value() >= 1 || switch (cue.kind()) {
             case ANGEL, CHOP_FINISH, DRAGON -> true;
             case VENDAVAL -> cue.style() == StyleId.HIGHWOOD;
             default -> false;
         } ? Size.HEAVY : Size.MEDIUM;
-        if (sinceLast >= 0 && sinceLast < .30) size = Size.LIGHT;
-        else if (sinceLast >= 0 && sinceLast < 1.2 && size == Size.HEAVY) size = Size.MEDIUM;
+        if (sinceLast >= 0 && sinceLast < .30) return Size.LIGHT;
+        return sinceLast >= 0 && sinceLast < 1.2 && size == Size.HEAVY ? Size.MEDIUM : size;
+    }
+
+    /** Which drawings a blow gets. */
+    static Series choose(Cue cue, Size size) {
+        if (unavailable) return PLAIN;
+        if (fightingarts.CombatPresentationConfig.CALM_FRAMES.get() || MC.options.hideLightningFlash().get()) return CALM;
+        return drawn(cue, size);
+    }
+
+    /** The series of a blow when nothing holds the flashes back. Its sound also belongs to the still picture. */
+    static Series drawn(Cue cue, Size size) {
+        if (cue.kind() == Kind.SILENCE) return SILENCE;
         if (size == Size.HEAVY && cue.style() == StyleId.SAQUE) return CUT;
         Series[] all = size == Size.HEAVY ? HEAVY : size == Size.MEDIUM ? MEDIUM : LIGHT;
         return all[(int) Math.floorMod(cue.sequence(), all.length)];

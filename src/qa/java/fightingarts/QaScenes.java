@@ -1203,6 +1203,130 @@ final class QaScenes {
         }
     }
 
+    /** Tecla, ticks que ela fica apertada, distancia do inimigo e duracao, de cada skill. O grupo c e a outra forma do estilo. */
+    private static double[][] every(StyleId style, char group) {
+        return switch (style) {
+            case SANTORYU -> group == 'a' ? new double[][]{{1, 2, 5, 62}, {2, 2, 2.8, 42}, {3, 2, 5, 84}, {4, 2, 9, 46}}
+                    : new double[][]{{1, 2, 5, 62}, {2, 2, 2.8, 62}, {3, 2, 5, 92}, {5, 26, 8, 62}, {6, 2, 6, 80}, {7, 2, 11, 100}};
+            case ENXADA -> group == 'a' ? new double[][]{{1, 24, 6, 56}, {2, 2, 2.6, 46}, {3, 2, 2.4, 52}, {4, 26, 10, 60}}
+                    : new double[][]{{1, 24, 6, 72}, {2, 2, 5, 52}, {3, 2, 2.4, 74}, {4, 26, 10, 64}, {5, 2, 5, 70}, {6, 10, 6, 90}, {7, 12, 7, 110}, {8, 2, 6, 64}};
+            case MATERIA -> group == 'a' ? new double[][]{{1, 2, 4, 50}, {2, 5, 5, 46}, {3, 40, 3.2, 66}, {4, 2, 8, 46}}
+                    : group == 'b' ? new double[][]{{1, 2, 4, 58}, {2, 5, 6, 48}, {3, 40, 4, 70}, {5, 8, 3, 60}, {6, 2, 5, 52}, {7, 2, 5, 70}}
+                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {5, 8, 3, 60}, {7, 2, 5, 70}, {6, 2, 8, 200}};
+            case KUNGFU -> group == 'a' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 62}, {4, 2, 6, 62}}
+                    : group == 'b' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 74}, {3, 2, 2.2, 46}, {5, 2, 2.4, 70}, {6, 4, 5.5, 88}}
+                    : new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 50}, {3, 2, 3, 44}, {5, 2, 4, 90}, {6, 30, 6, 60}};
+            case HIGHWOOD -> group == 'a' ? new double[][]{{1, 2, 7, 64}, {2, 2, 7, 64}, {3, 2, 7, 64}, {4, 2, 8, 50}} : new double[][]{{5, 2, 8, 70}, {6, 2, 9, 100}, {7, 2, 9, 116}};
+            case ESGRIMA -> group == 'a' ? new double[][]{{1, 2, 6, 50}, {2, 2, 4, 46}, {3, 2, 6, 48}, {4, 12, 8, 50}}
+                    : new double[][]{{1, 2, 6, 54}, {2, 2, 4, 48}, {3, 2, 6, 50}, {5, 2, 5, 76}, {6, 2, 4, 70}, {7, 2, 3, 136}};
+            case SAQUE -> group == 'a' ? new double[][]{{1, 2, 6, 44}, {2, 2, 2.6, 46}, {3, 2, 4, 48}, {4, 24, 8, 56}}
+                    : new double[][]{{1, 2, 6, 50}, {2, 2, 2.6, 56}, {3, 2, 4, 66}, {5, 2, 5, 60}, {6, 2, 6, 64}, {7, 2, 6, 150}};
+            case TEATRO -> group == 'a' ? new double[][]{{1, 2, 6, 50}, {2, 2, 3, 54}, {3, 2, 3.4, 56}, {4, 2, 9, 56}}
+                    : new double[][]{{1, 2, 6, 54}, {2, 2, 5, 70}, {3, 2, 5, 66}, {5, 2, 6, 92}, {6, 2, 4, 56}, {7, 2, 5, 120}};
+            case FLOWERY -> group == 'a' ? new double[][]{{1, 2, 6, 84}, {2, 2, 5, 80}, {3, 2, 5, 64}, {4, 2, 9, 60}}
+                    : new double[][]{{1, 2, 6, 130}, {2, 2, 5, 84}, {3, 2, 5, 64}, {5, 2, 5, 104}, {6, 2, 5, 84}, {7, 2, 4, 158}};
+            case DIABLE -> group == 'a' ? new double[][]{{1, 2, 5, 48}, {2, 2, 4, 54}, {3, 2, 2.6, 50}, {4, 2, 9, 60}}
+                    : new double[][]{{1, 2, 5, 58}, {2, 2, 4, 82}, {3, 2, 3.2, 56}, {5, 2, 3, 84}, {6, 2, 4, 64}, {7, 2, 5, 106}};
+        };
+    }
+
+    /**
+     * [shots:film_sons_santoryu] filma o estilo inteiro para ouvir os sons: a0 os golpes, a1 a a4 as skills, w o despertar, b0 a b8 as despertas.
+     * [shots:film_sons_santoryu_b7] so a skill 7.
+     */
+    static void sons() {
+        for (StyleId style : StyleId.values()) {
+            String id = "sons_" + style.id();
+            if (!Qa.want("film_" + id)) continue;
+            kit(style);
+            run("day", () -> {
+                Qa.cmd("time set 3000");
+                Qa.filmClock();
+            });
+            enter(style, StyleMode.COMMON);
+            run("warm", () -> {
+                Qa.rate(20);
+                Qa.own(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                husk(new Vec3(0, 0, 2.2));
+                click(4, 14, 24);
+                press(40, 1, 2);
+            });
+            Qa.pause(90);
+            for (char group : new char[]{'a', 'b', 'c'}) {
+                if (group == 'c' && style != StyleId.MATERIA && style != StyleId.KUNGFU) continue;
+                String name = id + "_" + group;
+                if (group == 'b') {
+                    if (style == StyleId.MATERIA && !Qa.want("film_" + name) && Qa.want("film_" + id + "_c")) continue;
+                    run("refill", () -> me(SantoryuSkills::debugFillAwakening));
+                    Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.MATERIA || style == StyleId.HIGHWOOD ? 170 : 112);
+                    Qa.step(name + " awake", () -> {
+                        Qa.rate(100);
+                        if (!Qa.active(StyleMode.AWAKENED)) me(p -> {
+                            SantoryuSkills.debugFillAwakening(p);
+                            if (StyleService.current(p).mode() != StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.AWAKENED);
+                        });
+                    }, () -> Qa.active(StyleMode.AWAKENED), 60);
+                    Qa.pause(30);
+                } else if (group == 'c' && style == StyleId.KUNGFU) {
+                    run("fists", () -> me(p -> KungFuSkills.input(p, KungFu.SWITCH)));
+                    Qa.pause(20);
+                } else if (group == 'c') {
+                    if (!Qa.want("film_" + name)) continue;
+                    kit(style);
+                    run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
+                    enter(style, StyleMode.COMMON);
+                    run("pearl", () -> tap(key("key.fightingarts.matter.form")));
+                    Qa.pause(20);
+                    enter(style, StyleMode.AWAKENED);
+                    Qa.pause(200);
+                }
+                Qa.film(name + "0", "f5", 9, () -> line(style == StyleId.HIGHWOOD ? 8 : 2.3), () -> {
+                    if (style != StyleId.HIGHWOOD) click(5, 15, 25, 46, 56, 66);
+                    else arrow(4, 42);
+                }, style == StyleId.HIGHWOOD ? 80 : 4, 88);
+                for (double[] s : every(style, group)) {
+                    int key = (int) s[0], length = (int) s[3];
+                    Qa.film(name + key, "f5", style == StyleId.HIGHWOOD ? 2 : 7, () -> {
+                        line(s[2]);
+                        if (style == StyleId.ENXADA && key == 8) me(p -> p.getPersistentData().putInt("fightingarts_enxada_souls", 9));
+                    }, () -> {
+                        if (style == StyleId.SAQUE && key == 7) Qa.later(5, () -> cut(-.7, -.42, .7, .42));
+                        else if (style == StyleId.SAQUE && key == 4) Qa.later(5, () -> {
+                            slot(4).setDown(true);
+                            me(p -> SaqueSkills.input(p, Saque.VOYAGE));
+                        });
+                        else press(5, key, (int) s[1]);
+                        if (key == 4 && style != StyleId.ENXADA && style != StyleId.HIGHWOOD && style != StyleId.KUNGFU) Qa.later(27, () -> me(p -> StyleService.attack(p, false)));
+                        if (style == StyleId.HIGHWOOD && key <= 3) arrow(12);
+                        if (style == StyleId.FLOWERY && key == 1) rhythm(6, 120, Flowery.JARONA);
+                        if (style == StyleId.FLOWERY && key == 7) rhythm(6, 120, Flowery.LAST);
+                        if (style == StyleId.ESGRIMA && key == 7) {
+                            blowsAt(28, 38, 50);
+                            Qa.later(74, () -> me(p -> EsgrimaSkills.input(p, Esgrima.HUSH)));
+                        }
+                        if (style == StyleId.MATERIA && key == 5) Qa.later(20, () -> me(p -> {
+                            p.invulnerableTime = 0;
+                            p.hurt(p.damageSources().mobAttack(victimOf(p)), 6);
+                        }));
+                    }, style == StyleId.HIGHWOOD && key <= 3 ? 44 : (int) s[1] + 6, length);
+                }
+            }
+        }
+    }
+
+    private static void line(double z) {
+        husk(new Vec3(0, 0, z));
+        husk(new Vec3(1.5, 0, z + 1.2));
+        husk(new Vec3(-1.7, 0, z + 1.6));
+    }
+
+    private static void arrow(int... ticks) {
+        for (int t : ticks) {
+            Qa.later(t, () -> tap(mc().options.keyAttack));
+            Qa.later(t + 24, () -> mc().options.keyAttack.setDown(false));
+        }
+    }
+
     static void diablemovie() {
         kit(StyleId.DIABLE);
         run("day", () -> Qa.cmd("time set 12800"));

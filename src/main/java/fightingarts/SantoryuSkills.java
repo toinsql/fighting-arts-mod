@@ -401,13 +401,21 @@ public final class SantoryuSkills {
             p.setOnGround(false);p.setDeltaMovement(leap.velocity());p.hurtMarked=false;p.hasImpulse=true;
             effect(p,7,p.position(),leap.velocity(),p.getId());
         }
-        sound(p, CombatSounds.SWING_BLADE.get(), .5f, id==3 ? .65f : 1.2f);
+        switch (id) {
+            case 1 -> { if (!quickDash) sound(p, CombatSounds.FANG, 1, 1); }
+            case 3 -> sound(p, CombatSounds.THREE_SWORDS, 1, .8f);
+            case 4 -> sound(p, CombatSounds.CRANE, 1, 1);
+            case 5 -> sound(p, CombatSounds.STORM_RUN, 1.5f, 1);
+            case 6 -> sound(p, CombatSounds.EYE_OPEN, 1, 1);
+            case 7 -> { if (!leapDragon) sound(p, CombatSounds.DRAGON_WAKE, 2, 1); }
+            default -> {}
+        }
         if (quickDash) dash(p,c,6,1);
         sync(p,c);
     }
 
-    private static void sound(ServerPlayer player, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
-        player.level().playSound(null,player.blockPosition(),sound,net.minecraft.sounds.SoundSource.PLAYERS,volume,pitch);
+    private static void sound(ServerPlayer player, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(player, player.position(), sound, volume, pitch);
     }
     private static Vec3 safeMove(ServerPlayer p,Vec3 desired) {
         return safeMove(p, desired, Set.of());
@@ -507,6 +515,7 @@ public final class SantoryuSkills {
         double radius = Math.sqrt(2) * reach;
         var weapons = StyleService.findSwords(player);
         if (weapons.size() != 3) return;
+        sound(player, CombatSounds.MOON_CUT, 1.5f, combat.awakened ? .9f : 1);
         float damage = (float)(damage(player, 2) * (combat.awakened ? 1.25 : 1));
         List<UUID> marked = new ArrayList<>();
         Vec3 aimEnd=eye.add(player.getLookAngle().scale(radius));
@@ -629,7 +638,7 @@ public final class SantoryuSkills {
             if(c.skill==1 && age>=c.preparationTicks && !c.dashed)dash(p,c,6,1);
             if(c.skill==2 && age==3)moonSlash(p,c);
             if(c.skill==3) {
-                if(age>=13 && age<43 && (age-13)%10==0) sound(p,CombatSounds.SWING_BLADE.get(),.28f, .8f+(age-13)/30f);
+                if(age==11) sound(p, CombatSounds.DEMON_WIND, 1.5f, 1);
                 if (c.awakened && age >= 13 && age < 43) pullWind(p, age);
                 if(age<43){c.direction=Vec3.directionFromRotation(0,p.getYRot());safeMove(p,c.anchor);}
                 if(age==43){dash(p,c,10,3);c.anchor=p.position();}
@@ -640,7 +649,7 @@ public final class SantoryuSkills {
                 if(now-c.leapStart>=2 && p.onGround() && c.leapLanded<0) {
                     c.leapLanded=now;
                     c.leapLandingY=p.getY();
-                    sound(p,net.minecraft.sounds.SoundEvents.PLAYER_SMALL_FALL,.6f,1.1f);
+                    sound(p, CombatSounds.LAND, 1, 1);
                     effect(p,8,p.position(),p.position(),p.getId());
                     if(c.skill==4)c.skill=0;
                     sync(p,c);
@@ -692,8 +701,8 @@ public final class SantoryuSkills {
     }
     private static void dash(ServerPlayer p,Combat c,double distance,int kind) {
         c.dashed=true;
-        sound(p,net.minecraft.sounds.SoundEvents.TRIDENT_THROW.value(),kind==3 ? .9f : .6f,kind==3 ? .65f : 1.1f);
-        if(kind==3) sound(p,CombatSounds.KNOCK.get(),.9f,.7f);
+        sound(p, kind == 3 ? CombatSounds.DEMON_CUT : CombatSounds.FANG_GO, 1.5f, 1);
+        if (kind == 1 && c.awakened) sound(p, CombatSounds.BLADE_WAVE, 1.5f, 1);
         Vec3 from=p.position();
         c.direction=Vec3.directionFromRotation(0,p.getYRot());
         Vec3 requested=c.direction.scale(distance + (c.awakened && kind == 1 ? 5 : 0));
@@ -1031,6 +1040,7 @@ public final class SantoryuSkills {
         c.deepUntil=now+200;
         c.sightTargets.clear();
         c.ready[5]=now+COOLDOWN[5];sync(p,c);
+        sound(p, CombatSounds.EYE_CLOSE, 1, 1);
     }
 
     private static void endRush(ServerPlayer p,Combat c,long now){
@@ -1051,6 +1061,7 @@ public final class SantoryuSkills {
         Vec3 previous=c.anchor;
         c.anchor=p.position();
         if(age%3==0)effect(p,RUSH,p.position(),look,p.getId());
+        if (age % 5 == 0) sound(p, CombatSounds.STORM_STEP, 1, 1);
         var swords=StyleService.findSwords(p);
         if(swords.size()!=3){endRush(p,c,now);return;}
         for(var target:Bodies.near(p, new AABB(previous,c.anchor).inflate(1.15,1.5,1.15),
@@ -1059,6 +1070,7 @@ public final class SantoryuSkills {
             c.rushHitReady.put(target.getUUID(),now+RUSH_REPEAT_TICKS);
             int hand=c.rushCombo++%2;
             StyleService.rushSwing(p,hand+1);
+            sound(p, CombatSounds.STORM_CUT, 1, hand == 0 ? 1 : 1.08f);
             if(hurtWithSkill(p,c,target,(float)(swordDamage(p,swords.get(hand))*1.5),false,List.of(swords.get(hand)),5) && !Bodies.unshaken(target)){
                 // Distribute seven horizontal blocks over a short ease-out. Gravity and block collision stay vanilla.
                 c.rushPushes.put(target.getUUID(),new RushPush(target.position(),look,now));
@@ -1106,6 +1118,7 @@ public final class SantoryuSkills {
         combat.dragonFramePlayed = false;
         combat.dragonMinimumDamage=combat.dragonDamage*.4f;
         effect(player,DRAGON,combat.dragonOrigin,combat.dragonAim,player.getId());
+        CombatSounds.play(player, player.getEyePosition(), CombatSounds.DRAGON_ROAR, 3.5f, 1);
     }
 
     private record DragonContact(LivingEntity target,Vec3 head,Vec3 surface) {}
@@ -1123,6 +1136,8 @@ public final class SantoryuSkills {
             combat.dragonHeading = steered;
             to = previous.add(steered.scale(authored.length()));
         }
+        // The body goes by, and whoever it passes hears it there.
+        if (tick % 12 == 0) CombatSounds.play(player, to, CombatSounds.DRAGON_PASS, 2, .92f + tick % 36 * .004f);
         double emergence=combat.dragonOrigin.y+.90;
         if(tick<=10 && to.y<=emergence) {
             combat.dragonHead = to;
@@ -1164,14 +1179,14 @@ public final class SantoryuSkills {
             if(hurtWithSkill(player,combat,hit.target,damage,false,combat.dragonWeapons,7)){
                 combat.dragonDamage=dragonDamageAfterHit(combat.dragonDamage,combat.dragonMinimumDamage,health);
                 effect(player,DRAGON_HIT,hit.surface,Vec3.ZERO,player.getId());
+                CombatSounds.play(player, hit.surface, CombatSounds.DRAGON_BITE, 2, 1);
             }
         }
         boolean struckWall=wall.getType()==HitResult.Type.BLOCK;
         if(!struckWall && tick<DragonFlight.duration(combat.dragonOrigin,combat.dragonAim))return;
         effect(player,DRAGON_IMPACT,end,to.subtract(from).normalize(),player.getId());
+        CombatSounds.play(player, end, CombatSounds.DRAGON_CRASH, 3, struckWall ? 1 : 1.12f);
         if(struckWall){
-            level.playSound(null,end.x,end.y,end.z,net.minecraft.sounds.SoundEvents.DRAGON_FIREBALL_EXPLODE,
-                    net.minecraft.sounds.SoundSource.PLAYERS,1f,.72f);
             var debris=new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
                     level.getBlockState(wall.getBlockPos()));
             level.sendParticles(debris,end.x,end.y,end.z,28,.55,.38,.55,.13);
@@ -1220,6 +1235,7 @@ public final class SantoryuSkills {
             if (age == 8 || age == 18 || age == 28) {
                 Vec3 hit = Bodies.box(target).getCenter();
                 effect(p, BOLT, hit.add(0,target.getBbHeight()*.5+3,0), hit, target.getId());
+                CombatSounds.play(p, hit, CombatSounds.DEMON_THUNDER, 1, .95f + .05f * (age / 10));
                 hurtWithSkill(p,c,target,5,true,List.of(),3);
             }
             return age >= 28;
@@ -1275,6 +1291,7 @@ public final class SantoryuSkills {
         long time = now - echo.due;
         if (time < 0) return;
         if (time == 0) {
+            sound(player, CombatSounds.MOON_ECHO, 1.5f, 1);
             for (var id : echo.targets)
                 if (level.getEntity(id) instanceof LivingEntity target && CombatTargets.valid(player,target))
                     hurtWithSkill(player,combat,target,echo.damage,true,echo.weapons,2);

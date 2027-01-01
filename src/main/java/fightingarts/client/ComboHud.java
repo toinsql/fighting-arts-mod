@@ -4,13 +4,11 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fightingarts.CombatFeedback;
 import fightingarts.CombatPresentationConfig;
-import fightingarts.CombatSounds;
 import fightingarts.StyleId;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 /** Blows in a row beside the crosshair, and the breath of colour at the edges of the screen when a skill leaves. */
@@ -38,9 +36,6 @@ final class ComboHud {
         if (step == 0) return;
         mark = now;
         marked = blows;
-        if (MC.player != null && !hidden())
-            MC.level.playLocalSound(MC.player.getX(), MC.player.getEyeY(), MC.player.getZ(), CombatSounds.COMBO.get(), SoundSource.PLAYERS, .55f,
-                    (float) Math.pow(2, Math.min(step - 1, 6) * 2 / 12.0), false);
     }
 
     /** 1 for the tenth blow, 2 for the twenty-fifth, and one more for every fifty. 0 for all the others. */

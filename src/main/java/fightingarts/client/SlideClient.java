@@ -61,7 +61,7 @@ public final class SlideClient {
             entity.setDeltaMovement(motion.x, start.lift() > 0 ? start.lift() : entity.onGround() ? 0 : Math.min(entity.getDeltaMovement().y, 0), motion.z);
         }
         if (start.speed() >= .24)
-            level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), fightingarts.CombatSounds.KNOCK.get(), SoundSource.PLAYERS, .55f, .82f, false);
+            level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), fightingarts.CombatSounds.KNOCK.get(), SoundSource.PLAYERS, .6f, .9f, false);
     }
 
     /** A sidestep is a way out of the slide. */

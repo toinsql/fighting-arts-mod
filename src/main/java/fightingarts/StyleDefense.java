@@ -4,8 +4,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -129,14 +127,12 @@ public final class StyleDefense {
             disarm(attacker, now);
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
-            defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .9f, 1.65f);
             CombatFeedback.emit(defender, attacker, CombatFeedback.Kind.PARRY, contact, towardAttack, DISARM_TICKS);
             if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
             else SantoryuSkills.parryEffect(defender, contact, towardAttack);
         } else {
             CombatFeedback.emit(defender, event.getSource().getEntity() instanceof LivingEntity living ? living : null,
                     CombatFeedback.Kind.BLOCK, contact, towardAttack, 0);
-            defender.level().playSound(null, defender, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .7f, 1f);
         }
     }
 

@@ -57,6 +57,7 @@ public final class CombatFeedbackClient {
         events.addListener(ComboHud::render);
         events.addListener(CombatCamera::angles);
         events.addListener(CombatCamera::fov);
+        events.addListener(CombatMix::crowd);
         BodyJuice.install();
     }
 
@@ -85,6 +86,7 @@ public final class CombatFeedbackClient {
         SEEN.clear();
         HOLDS.clear();
         ComboHud.clear();
+        CombatMix.clear();
         CombatContactWorld.clear();
         CombatCamera.clear();
         FinalBlow.clear();
@@ -144,8 +146,6 @@ public final class CombatFeedbackClient {
                 startFrame(pulse);
             if (own) {
                 CombatCamera.frame(cue);
-                Vec3 ear = MC.player.getEyePosition();
-                world.playLocalSound(ear.x, ear.y, ear.z, CombatSounds.FRAME.get(), SoundSource.PLAYERS, cue.value() >= 1 ? .85f : .6f, cue.value() >= 1 ? .88f : 1.05f, false);
                 // The picture bends when the scene goes on.
                 var after = frame != null && frame.cue == cue && enabled()
                         ? new Pulse(cue, pulse.start + (long)(series.length() * 1e9), true) : pulse;
@@ -183,11 +183,15 @@ public final class CombatFeedbackClient {
     }
 
     private static void startFrame(Pulse pulse) {
-        series = ImpactFrames.choose(pulse.cue, pulse.own, (pulse.start - frameEndedAt) * 1e-9);
+        var size = ImpactFrames.size(pulse.cue, pulse.own, (pulse.start - frameEndedAt) * 1e-9);
+        series = ImpactFrames.choose(pulse.cue, size);
         frame = pulse;
         framePaintedAt = 0;
         frameOffered = false;
         frameEndedAt = pulse.start + (long)(series.length() * 1e9);
+        // Whoever sees the scene stop also hears it: the striker, the struck one and everybody in a silence.
+        var heard = ImpactFrames.drawn(pulse.cue, size);
+        CombatMix.frame(pulse.cue, heard, size, heard.length(), enabled());
         if (!enabled()) return;
         double now = world.getGameTime() + MC.getTimer().getGameTimeDeltaPartialTick(false);
         double ticks = series.length() * TICKS.getAsDouble();
@@ -229,14 +233,14 @@ public final class CombatFeedbackClient {
         }
         if (dash) {
             world.playLocalSound(point.x, point.y, point.z, CombatSounds.DASH.get(),
-                    SoundSource.PLAYERS, .55f, cue.value() > 0 ? 1.18f : 1, false);
+                    SoundSource.PLAYERS, 1, cue.value() > 0 ? 1.12f : 1, false);
             return;
         }
         if (cue.kind() == Kind.PERIODIC) return;
         if (cue.kind() == Kind.BLOCK || cue.kind() == Kind.PARRY) {
             boolean parry = cue.kind() == Kind.PARRY;
             world.playLocalSound(point.x, point.y, point.z, parry ? CombatSounds.PARRY.get() : CombatSounds.GUARD.get(), SoundSource.PLAYERS,
-                    parry ? .9f : .7f, .97f + (cue.sequence() % 4) * .02f, false);
+                    1, .97f + (cue.sequence() % 4) * .02f, false);
             return;
         }
         if (lastContactSound != null && lastContactSound.age() < .3 && sameContact(lastContactSound.cue, cue)) return;
@@ -247,10 +251,10 @@ public final class CombatFeedbackClient {
         // The blows of a combo climb a little, so that it builds up. A heavy one is deeper and gets its weight below it.
         float climb = own ? Math.min(12, ComboHud.blows()) * .012f : 0, chance = (cue.sequence() % 5 - 2) * .022f;
         world.playLocalSound(point.x, point.y, point.z, CombatSounds.hit(cue.style(), fighter != null && fighter.mode() == fightingarts.StyleMode.AWAKENED),
-                SoundSource.PLAYERS, (participant ? .55f : .42f) + .25f * strength, 1.04f - .14f * strength + climb + chance, false);
+                SoundSource.PLAYERS, (participant ? .72f : .55f) + .28f * strength, 1.03f - .10f * strength + climb + chance, false);
         if (cue.kind() == Kind.HEAVY || cue.kind() == Kind.COUNTER || strength >= .55f)
             world.playLocalSound(point.x, point.y, point.z, CombatSounds.HIT_HEAVY.get(), SoundSource.PLAYERS,
-                    (participant ? .40f : .25f) + .35f * strength, 1.06f - .12f * strength + chance, false);
+                    (participant ? .55f : .38f) + .45f * strength, 1.05f - .12f * strength + chance, false);
     }
 
     public static void renderScreen() {
@@ -281,6 +285,7 @@ public final class CombatFeedbackClient {
     }
 
     public static boolean beginWorldRender() {
+        CombatMix.update();
         sceneFrozen = false;
         replay = frameVisible() && enabled() && ImpactFrames.holding(frame.cue.sequence()) ? frame.cue : null;
         boolean waits = frameVisible() && enabled();

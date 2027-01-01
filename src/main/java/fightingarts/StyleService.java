@@ -344,7 +344,7 @@ public final class StyleService {
         var s = STATES.get(player.getUUID());
         if (s == null) return;
         player.level().playSound(null, player.blockPosition(), CombatSounds.swing(s.style), net.minecraft.sounds.SoundSource.PLAYERS,
-                .45f, s.combo == 3 ? .80f : .98f + .08f * s.combo);
+                1, s.combo == 3 ? .88f : .96f + .05f * s.combo);
     }
 
     static void rushSwing(ServerPlayer player,int combo){
@@ -850,6 +850,7 @@ public final class StyleService {
             }
         }
         long age = now - s.phaseStart;
+        StyleVoices.scene(p, s.style, s.phase, s.mode, age);
         boolean commonEntry = s.phase.equals("DRAWING") || s.phase.equals("UPGRADING");
         if (commonEntry) {
             p.setDeltaMovement(0, p.getDeltaMovement().y, 0);

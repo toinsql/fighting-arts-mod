@@ -76,7 +76,7 @@ public final class FinalBlow {
                 return;
             }
             Vec3 at = MC.player.getEyePosition();
-            MC.level.playLocalSound(at.x, at.y, at.z, CombatSounds.FINAL.get(), SoundSource.PLAYERS, .9f, 1, false);
+            MC.level.playLocalSound(at.x, at.y, at.z, CombatSounds.FINAL.get(), SoundSource.PLAYERS, 1, 1, false);
             // In towards it, a little low, and out again with the time.
             CombatCamera.hold(new CombatCamera.Hold(0, end - now, 2.2, CATCH_UP, new CombatCamera.Push(0, -1.2, 1.6, -11, -.75, .10, -.12)), now);
             ComboHud.finish();

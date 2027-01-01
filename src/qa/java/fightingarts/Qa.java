@@ -475,13 +475,14 @@ final class Qa {
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
         if (want("film_juice")) QaScenes.juice();
+        if (want("film_sons")) QaScenes.sons();
         if (want("flowery")) QaScenes.flowery();
         if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("teatro")) QaScenes.teatro();
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
@@ -495,7 +496,7 @@ final class Qa {
     private static java.io.PrintWriter heard;
 
     /** What the player would hear in a film. tools/testing/film_sound.py lays it under the pictures. */
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
         var sound = e.getSound();
         if (!ON || filming == null || sound == null || mc().level == null) return;
@@ -520,6 +521,8 @@ final class Qa {
             }
             if (heard == null) heard = new java.io.PrintWriter(new java.io.FileWriter(new java.io.File(mc().gameDirectory, "film-sounds.tsv")), true);
             heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, (at - trigger) / 20, file.getName(), gain, Math.clamp(sound.getPitch(), .5f, 2f), pan);
+            // One line for everything the mod asked for, with the name it has in the code.
+            log("heard " + filming + " " + String.format(java.util.Locale.ROOT, "%.2f", (at - trigger) / 20) + " " + sound.getLocation() + " " + String.format(java.util.Locale.ROOT, "%.2f", gain));
         } catch (java.io.IOException | RuntimeException x) {
             log("sound " + x);
         }
@@ -528,6 +531,18 @@ final class Qa {
     @SubscribeEvent
     static void hand(net.neoforged.neoforge.client.event.RenderHandEvent e) {
         if (ON && mc().getCameraEntity() != mc().player) e.setCanceled(true);
+    }
+
+    private static float hushed = 1;
+
+    /** How far the other sounds stepped back, for the mix of the film. */
+    private static void hush() {
+        if (!ON || filming == null || heard == null || mc().level == null) return;
+        float now = fightingarts.client.CombatMix.level();
+        if (Math.abs(now - hushed) < .01f) return;
+        hushed = now;
+        double at = mc().level.getGameTime() + (double) mc().getTimer().getGameTimeDeltaPartialTick(false);
+        if (at <= filmed) heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, (at - trigger) / 20, "@level", now, 1f, 0f);
     }
 
     /** Set while a scene wants a picture of every drawing of its impact frames. */
@@ -545,6 +560,7 @@ final class Qa {
     @SubscribeEvent
     static void frame(RenderFrameEvent.Post e) {
         plates();
+        hush();
         if (SHOTS.isEmpty() || mc().level == null) return;
         double now = mc().level.getGameTime() + (double)e.getPartialTick().getGameTimeDeltaPartialTick(false);
         Shot due = null;

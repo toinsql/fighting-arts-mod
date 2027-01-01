@@ -36,3 +36,8 @@ net.minecraft.server.network.ServerGamePacketListenerImpl
 net.minecraft.world.level.Explosion
 net.neoforged.neoforge.event.level.ExplosionEvent$Detonate
 net.minecraft.client.renderer.LevelRenderer
+net.minecraft.client.sounds.SoundEngine
+net.minecraft.client.sounds.SoundManager
+net.minecraft.client.resources.sounds.SimpleSoundInstance
+net.minecraft.client.resources.sounds.SoundInstance
+net.neoforged.neoforge.client.event.sound.PlaySoundEvent

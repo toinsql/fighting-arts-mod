@@ -120,13 +120,13 @@ final class BodyJuice {
         double force = Math.clamp((cue.value() - .1) / .4, .4, 1), light = FxStage.light(at.add(out.scale(.4)));
         long seed = cue.sequence();
         dent(cue);
-        level.playLocalSound(at.x, at.y, at.z, CombatSounds.WALL.get(), SoundSource.PLAYERS, (float) (.55 + .45 * force), (float) (1.12 - .2 * force), false);
+        level.playLocalSound(at.x, at.y, at.z, CombatSounds.WALL.get(), SoundSource.PLAYERS, (float) (.6 + .4 * force), (float) (1.10 - .16 * force), false);
         FxStage.play(at, 26, (p, t) -> crash(p, at.add(out.scale(.03)), out, force, light, t, seed));
         var face = Direction.getNearest(out.x, out.y, out.z);
         BlockPos middle = BlockPos.containing(at.subtract(out.scale(.1)));
         var block = level.getBlockState(middle);
         if (block.isAir()) return;
-        level.playLocalSound(at.x, at.y, at.z, block.getSoundType(level, middle, null).getBreakSound(), SoundSource.BLOCKS, .8f, .7f, false);
+        level.playLocalSound(at.x, at.y, at.z, block.getSoundType(level, middle, null).getBreakSound(), SoundSource.BLOCKS, .5f, .7f, false);
         if (CombatPresentationConfig.PROFILE.get() == CombatPresentationConfig.Profile.OFF) return;
         var dust = new BlockParticleOption(ParticleTypes.BLOCK, block);
         var random = level.random;
