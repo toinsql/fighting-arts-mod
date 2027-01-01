@@ -350,7 +350,7 @@ public final class DiableAnimation {
         int blue = DiableClient.tone(p, state, now) == AZURE ? 1 : 0;
         var stack = event.getPoseStack();
         for (int i = 0; i < DiableModel.LEGS[a]; i++) {
-            var k = DiableModel.kick(i, a, t);
+            var k = DiableModel.kick(i * 2, a, t);
             if (k == null || k.seen() <= .03) continue;
             // Elas entram por todas as bordas da tela e apontam para a mira. As pontas param antes, e o meio fica livre.
             double r = Math.max(.05, Math.hypot(k.across(), k.high())), ex = k.across() / r, ey = k.high() / r;
@@ -362,7 +362,6 @@ public final class DiableAnimation {
             stack.pushPose();
             stack.translate(hip.x + way.x * out, hip.y + way.y * out, hip.z + way.z * out);
             stack.mulPose(new Quaternionf().rotationTo(new org.joml.Vector3f(0, -1, 0), way));
-            stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) k.turn()));
             stack.scale(.68f, -tall, .68f);
             int color = (int) (255 * Math.min(1, k.seen() * 1.1)) << 24 | 0xffffff;
             var skin = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(p.getSkin().texture()));

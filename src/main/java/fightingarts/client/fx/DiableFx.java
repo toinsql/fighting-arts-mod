@@ -323,7 +323,7 @@ public final class DiableFx {
         for (int i = 0; i <= 12; i++) {
             double s = i / 12.0, wide = half * Math.pow(1 - s, .8) * Math.min(1, s * 6 + .5);
             Vec3 at = a.add(d.scale(s));
-            ribs[i] = new Rib(at.subtract(w.scale(wide)), at.add(w.scale(wide + .004)), 1, Math.min(1, gone + .62 * Math.pow(1 - s, 2.2)));
+            ribs[i] = new Rib(at.subtract(w.scale(wide)), at.add(w.scale(wide + .004)), 1, Math.min(1, gone + .50 * Math.pow(1 - s, 2.6)));
         }
         p.wake(ribs);
     }
@@ -334,12 +334,22 @@ public final class DiableFx {
      */
     public static void hachis(Pen p, Vec3 o, Vec3 look, double reach, double[][] kicks, int at, int step, int count, int tone, boolean own, double light, double t, long seed) {
         Vec3 d = new Vec3(look.x, look.y * .6, look.z).normalize(), x = side(d), y = x.cross(d), goal = o.add(d.scale(reach * .70));
+        if (kicks.length > 0) {
+            // O clarao atras do alvo: e ele que faz o preto aparecer.
+            p.ink(tone == 0 ? Ramp.WHITE : hot(tone), own ? .22 : .16).seed(seed);
+            p.board(Cell.GLOW, 0, goal.add(d.scale(.9)), own ? 1.5 : 1.5, 0);
+            for (int i = 0; i < 7; i++) {
+                double w = i * Math.TAU / 7 + (int) (t / 1.7) * .9;
+                p.ink(Ramp.WHITE, .30).seed(seed + i);
+                spear(p, goal.add(d.scale(.7)).add(turn(x, y, w).scale(1.9)), goal.add(d.scale(.7)), .16, .15);
+            }
+        }
         for (double[] k : kicks) {
             int i = (int) k[4];
             if (own && i % 2 == 0) continue;
-            double r = Math.max(.05, Math.hypot(k[0], k[1])), gone = .9 * (1 - k[3]), wide = (own ? .09 : .20) * (.7 + .5 * chance(seed, i));
-            Vec3 off = x.scale(-k[0]).add(y.scale(k[1])), a = o.add(off.scale(own ? .9 / r : .80)).add(d.scale(own ? 1.1 : .55 - .3 * r));
-            Vec3 tip = a.lerp(goal.add(off.scale(.38)).add(d.scale(.3 * (chance(seed, i + 20) - .5))), .25 + .75 * k[2]);
+            double r = Math.max(.05, Math.hypot(k[0], k[1])), gone = .9 * (1 - k[3]), wide = (own ? .09 : .27) * (.7 + .5 * chance(seed, i));
+            Vec3 off = x.scale(-k[0]).add(y.scale(k[1])), a = o.add(off.scale(own ? .9 / r : .58)).add(d.scale(own ? 1.1 : -.45));
+            Vec3 tip = a.lerp(goal.add(off.scale(own ? .38 : .80)).add(d.scale(.3 * (chance(seed, i + 20) - .5))), .25 + .75 * k[2]);
             black(p).seed(seed + i * 7L);
             spear(p, a, tip, wide, gone);
             if (tone > 0) {
@@ -352,14 +362,17 @@ public final class DiableFx {
                 p.ink(i % 2 == 0 ? main(tone) : hot(tone), 1, gone).seed(seed + i);
                 tongue(p, a.lerp(tip, .7), own ? .14 : .26, i, r * i);
             }
-            if (k[2] < .8) continue;
-            p.ink(Ramp.SPARK, 1, 1 - k[3]).seed(seed + i);
-            p.board(Cell.BURST_0, frame(Cell.BURST_0, .25 + .7 * (1 - k[3])), tip, (own ? .20 : .34) * (.8 + .5 * chance(seed, i + 40)), i);
         }
         double ran = t - at;
         if (ran > 0 && ran < count * step + 3) {
             // Riscos em trio em volta do alvo, trocados a cada dois ticks.
-            int beat = (int) (t / 2);
+            int beat = (int) Math.floor((t - at + 1.5) / 1.7);
+            // As estrelas piscam num desenho sim e noutro nao, espalhadas pelo corpo do alvo.
+            if (beat % 2 == 1) for (int i = 0; i < 5; i++) {
+                double w = i * 2.39996 + beat, far = .18 + .5 * chance(seed + beat, i + 50);
+                p.ink(Ramp.SPARK).seed(seed + beat + i);
+                p.board(Cell.BURST_0, 1, goal.add(x.scale(far * Math.cos(w))).add(y.scale(1.25 * far * Math.sin(w))).subtract(d.scale(.35)), (own ? .30 : .50) * (.7 + .7 * chance(seed + beat, i + 40)), w);
+            }
             for (int i = 0; i < 9; i++) for (int j = -1; j <= 1; j++) {
                 double w = (i + .8 * chance(seed + beat, i)) * Math.TAU / 9, far = .9 + .35 * chance(seed + beat, i + 9);
                 Vec3 e = turn(x, y, w + j * .035);

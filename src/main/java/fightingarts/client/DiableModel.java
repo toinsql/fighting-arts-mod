@@ -74,30 +74,29 @@ final class DiableModel {
         if (k != null && k.action() == HACHIS && s.phase().equals("ACTIVE")) fan(pose, buffers, light, p.getSkin().texture(), new ModelPart[]{m.rightLeg, m.rightPants}, s.mode() == StyleMode.AWAKENED ? 1 : 0, blue, now - k.start(), now);
     }
 
-    /** Quantas pernas a rajada mostra ao mesmo tempo, sem e com fogo. */
-    static final int[] LEGS = {4, 5};
-    /** Ticks que uma perna dura num lugar antes de pular para outro. */
-    private static final double BEAT = 2.4;
+    /** Quantas pernas inteiras cada desenho da barragem mostra, e quantas lancas de tinta no total. Sem e com fogo. */
+    static final int[] LEGS = {3, 4}, SPEARS = {6, 8};
+    /** Ticks que um desenho dura. No anime (episodio 359) o conjunto inteiro troca de lugar umas doze vezes por segundo. */
+    static final double BEAT = 1.7;
 
-    /** Uma das muitas pernas da rajada neste instante: lado e altura de -1 a 1, quanto ja esticou e quanto ainda se ve. */
-    record Kick(double across, double high, double reach, double seen, double turn) {}
+    /** Uma das pernas da rajada neste instante: lado e altura de -1 a 1, quanto ja esticou e quanto ainda se ve. */
+    record Kick(double across, double high, double reach, double seen) {}
 
-    /** Cada perna estala, some e volta logo em outro lugar. Sao poucas por vez e com espaco entre elas: a troca rapida e o rastro fazem parecer muitas. */
+    /** Poucas por vez e com espaco entre elas: todas estalam, somem e reaparecem juntas em outro lugar. A troca rapida faz parecer muitas. */
     static Kick kick(int i, int a, double t) {
-        int count = LEGS[a];
-        double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a], w = (t - HACHIS_AT + 2) / BEAT - (double) i / count, turn = Math.floor(w), u = w - turn;
-        double began = HACHIS_AT - 2 + (turn + (double) i / count) * BEAT;
-        if (w < 0 || began > end) return null;
+        int count = SPEARS[a];
+        double end = HACHIS_AT + HACHIS_STEP * HACHIS_KICKS[a], w = (t - HACHIS_AT + 1.5) / BEAT - .04 * (i % 3), turn = Math.floor(w), u = w - turn;
+        if (w < 0 || HACHIS_AT - 1.5 + turn * BEAT > end) return null;
         long seed = (long) turn * 131 + i;
-        // Cada perna tem a sua fatia em volta do corpo, e as fatias giram a cada troca. Assim duas nunca se encostam.
-        double way = (i + .5 * (Pen.chance(seed, 1) - .5)) * Math.TAU / count + turn * 2.2, r = .55 + .45 * Pen.chance(seed, 2);
-        return new Kick(r * Math.cos(way), r * Math.sin(way), ease(u / .30), 1 - ease((u - .60) / .40), 30 * (Pen.chance(seed, 3) - .5));
+        // Cada uma tem a sua fatia em volta do corpo, e as fatias giram a cada troca. Assim duas nunca se encostam.
+        double way = (i + .5 * (Pen.chance(seed, 1) - .5)) * Math.TAU / count + turn * 2.2, r = .68 + .32 * Pen.chance(seed, 2);
+        return new Kick(r * Math.cos(way), r * Math.sin(way), ease((u + .12) / .36), 1 - ease((u - .72) / .28));
     }
 
-    /** As mesmas pernas para os riscos de tinta: {lado, altura, quanto esticou, quanto se ve, numero}. */
+    /** As lancas de tinta deste instante: {lado, altura, quanto esticou, quanto se ve, numero}. As de numero par menor que 2 x LEGS tem perna. */
     static double[][] kicks(int a, double t) {
         var all = new java.util.ArrayList<double[]>();
-        for (int i = 0; i < LEGS[a]; i++) {
+        for (int i = 0; i < SPEARS[a]; i++) {
             var k = kick(i, a, t);
             if (k != null && k.seen > .03) all.add(new double[]{k.across, k.high, k.reach, k.seen, i});
         }
@@ -111,18 +110,18 @@ final class DiableModel {
         light = net.minecraft.client.renderer.LightTexture.pack(Math.max(13, net.minecraft.client.renderer.LightTexture.block(light)), net.minecraft.client.renderer.LightTexture.sky(light));
         float rx = leg.xRot, ry = leg.yRot, rz = leg.zRot, x = leg.x, y = leg.y, z = leg.z, tall = leg.yScale;
         for (int i = 0; i < LEGS[a]; i++) {
-            var k = kick(i, a, t);
+            var k = kick(i * 2, a, t);
             if (k == null || k.seen <= .03) continue;
             // Como no anime: cada perna nasce em volta do corpo, as de fora ate atras dele, e todas fecham no mesmo alvo.
-            double far = Math.hypot(k.across, k.high), ax = 10.5 * k.across, ay = 5 - 11 * k.high, az = 1 + 5 * far - 13 * k.reach;
-            var way = new Vector3f((float) (4 * k.across - ax), (float) (4 - 5 * k.high - ay), (float) (-46 - az)).normalize();
+            double far = Math.hypot(k.across, k.high), ax = 9 * k.across, ay = 6 - 9 * k.high, az = 3 + 3 * far - 4 * k.reach;
+            var way = new Vector3f((float) (13 * k.across - ax), (float) (5 - 14 * k.high - ay), (float) (-34 - az)).normalize();
             leg.xRot = (float) -Math.acos(way.y);
             leg.yRot = (float) Math.atan2(-way.x, -way.z);
             leg.zRot = 0;
             leg.x = (float) ax;
             leg.y = (float) ay;
             leg.z = (float) az;
-            leg.yScale = (float) (.55 + 1.05 * k.reach);
+            leg.yScale = (float) (.60 + 1.75 * k.reach);
             leg.xScale = leg.zScale = 1.12f;
             var out = buffers.getBuffer(RenderType.entityTranslucent(skin));
             int color = (int) (255 * Math.min(1, k.seen * 1.1)) << 24 | 0xffffff;
