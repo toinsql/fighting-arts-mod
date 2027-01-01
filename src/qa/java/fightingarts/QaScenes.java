@@ -1162,11 +1162,11 @@ final class QaScenes {
                     Qa.later(22, () -> Qa.server(w -> w.getEntities(net.minecraft.world.entity.EntityType.HUSK, h -> h.isAlive()).forEach(h -> h.setHealth(1))));
                 }, 4, 74);
                 if (wall) Qa.film("juice_wall_" + style.id(), v, tilt, () -> {
-                    rampart(5);
+                    rampart(4);
                     husk(new Vec3(0, 0, 2.4));
                 }, () -> click(5, 15, 25), 4, 62);
                 if (wall) run("open", () -> Qa.server(w -> {
-                    for (var p : net.minecraft.core.BlockPos.betweenClosed(-5, -60, 5, 5, -56, 6)) w.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    for (var p : net.minecraft.core.BlockPos.betweenClosed(-5, -60, 4, 5, -56, 6)) w.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 }));
             }
             if (!Qa.want("film_" + id)) continue;

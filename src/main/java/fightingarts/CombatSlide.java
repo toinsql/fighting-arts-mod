@@ -71,6 +71,12 @@ public final class CombatSlide {
             PENDING.put(entity, new Push(direction.multiply(1, 0, 1).normalize(), speed, lift * (1 - hold)));
     }
 
+    /** A blow that only keeps its target in reach. Whoever gets one against a wall has not been thrown at it. */
+    static boolean light(LivingEntity entity) {
+        Slide slide = SLIDES.get(entity);
+        return slide != null && slide.light;
+    }
+
     /** Something else took over, like a wall. */
     static void stop(LivingEntity entity) {
         SLIDES.remove(entity);
@@ -139,6 +145,7 @@ public final class CombatSlide {
 
     private static final class Slide {
         final Vec3 direction;
+        final boolean light;
         double speed;
         int ticks, age, life;
         boolean grounded;
@@ -147,6 +154,7 @@ public final class CombatSlide {
             this.direction = direction;
             this.speed = speed;
             this.ticks = CombatSlide.ticks(speed);
+            this.light = speed < .24;
             this.grounded = lift <= 0;
         }
 

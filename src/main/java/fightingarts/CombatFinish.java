@@ -29,7 +29,7 @@ public final class CombatFinish {
     /** A throw that lasts longer than this has lost its force. */
     private static final int THROW_TICKS = 16;
     /** Blocks in a tick from which on a wall is a crash and not a stumble. */
-    public static final double CRASH = .30;
+    public static final double CRASH = .20;
     /** One after another, lonely enemies do not get a slow motion each. */
     static final int REST_TICKS = 100;
     private static final double NEAR = 16, FAR = 24;
@@ -63,6 +63,7 @@ public final class CombatFinish {
             long age = body.level().getGameTime() - s.tick;
             if (body.isRemoved() || age < 0 || age > FIGHT_TICKS) return true;
             if (age > THROW_TICKS || s.crashed) return false;
+            if (CombatSlide.light(body)) s.step = Vec3.ZERO;
             Vec3 now = body.position(), step = now.subtract(s.at).multiply(1, 0, 1);
             double before = s.step.length(), after = step.length();
             if (before >= CRASH && before < 3 && after < before * .45) crash(body, s, before);

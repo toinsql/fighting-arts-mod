@@ -22,11 +22,15 @@ public final class FinalBlow {
     private static final double SLOW = 7, RATE = .22, CATCH_UP = 6;
     /** A dead body leaves the world after twenty ticks. */
     private static final double GONE = 19;
+    /** A fighter who steps into the blow would stand inside the slow body. It keeps this distance, in blocks. */
+    private static final double ROOM = 2.9, ROOM_TICKS = 3;
 
     private static UUID body;
     private static double zero, slowFrom = Double.NaN, slow, end;
     private static final List<Vec3> PATH = new ArrayList<>();
     private static long first;
+    private static Vec3 way = Vec3.ZERO;
+    private static double near;
 
     private FinalBlow() {}
 
@@ -45,6 +49,8 @@ public final class FinalBlow {
         body = cue.target();
         zero = time();
         first = MC.level.getGameTime();
+        way = cue.direction().multiply(1, 0, 1).normalize();
+        near = -1;
         tick();
     }
 
@@ -119,6 +125,14 @@ public final class FinalBlow {
         double back = Math.clamp(shown(time()) - first, 0, PATH.size() - 1.001);
         int i = (int) back;
         Vec3 seen = PATH.get(i).lerp(PATH.get(Math.min(i + 1, PATH.size() - 1)), back - i);
+        Vec3 eye = MC.player.getPosition(partial);
+        double along = seen.subtract(eye).multiply(1, 0, 1).dot(way);
+        if (near < 0) near = Math.min(ROOM, along);
+        double k = Math.clamp((time() - slowFrom) / ROOM_TICKS, 0, 1);
+        double least = near + (ROOM - near) * k * (2 - k);
+        // Home again together with the time. The true body is usually further away by then.
+        double late = Math.clamp((end - time()) / CATCH_UP, 0, 1);
+        if (along < least) seen = seen.add(way.scale((least - along) * late));
         Vec3 off = seen.subtract(entity.getPosition(partial));
         return off.lengthSqr() > 64 ? Vec3.ZERO : off;
     }

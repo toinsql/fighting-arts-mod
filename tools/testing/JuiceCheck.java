@@ -39,7 +39,7 @@ final class JuiceCheck {
     static void install() {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> client());
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frame());
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> {
             var players = event.getServer().getPlayerList().getPlayers();
             if (!players.isEmpty()) server(players.getFirst());
         });
@@ -108,7 +108,7 @@ final class JuiceCheck {
                 var style = StyleService.current(p);
                 if (style == null || !style.phase().equals("ACTIVE") || tick < 80) return;
                 mob = place(p, EntityType.HUSK, 2.2, 0, 400);
-                for (BlockPos at : BlockPos.betweenClosed(417, 100, -287, 424, 103, -286)) p.serverLevel().setBlockAndUpdate(at, Blocks.STONE_BRICKS.defaultBlockState());
+                for (BlockPos at : BlockPos.betweenClosed(417, 100, -285, 424, 103, -284)) p.serverLevel().setBlockAndUpdate(at, Blocks.STONE_BRICKS.defaultBlockState());
                 go(2);
             }
             // A combo against somebody with a wall behind.
@@ -131,11 +131,11 @@ final class JuiceCheck {
                     require(rest < .05, "and comes home: " + rest);
                     require(aimMoved < .01, "the aim never moves: " + aimMoved);
                     require(wall.size() == 1, "one crash into the wall: " + wall.size());
-                    require(wall.getFirst().direction().z < -.9 && Math.abs(wall.getFirst().point().z + 287) < .05, "on its face: " + wall);
+                    require(wall.getFirst().direction().z < -.9 && Math.abs(wall.getFirst().point().z + 285) < .05, "on its face: " + wall);
                     require(mob.getHealth() == health, "a wall costs no health");
-                    require(p.level().getBlockState(new BlockPos(420, 101, -287)).is(Blocks.STONE_BRICKS), "and breaks nothing");
-                    require(mob.getBoundingBox().maxZ < -287, "the body stays in front of it");
-                    for (BlockPos at : BlockPos.betweenClosed(417, 100, -287, 424, 103, -286)) p.serverLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                    require(p.level().getBlockState(new BlockPos(420, 101, -285)).is(Blocks.STONE_BRICKS), "and breaks nothing");
+                    require(mob.getBoundingBox().maxZ < -285, "the body stays in front of it");
+                    for (BlockPos at : BlockPos.betweenClosed(417, 100, -285, 424, 103, -284)) p.serverLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
                     mob = place(p, EntityType.HUSK, 2.2, 0, 1);
                     other = place(p, EntityType.HUSK, 7, 2, 1);
                     CombatFinish.reset(p);
