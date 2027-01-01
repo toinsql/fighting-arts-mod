@@ -848,7 +848,7 @@ final class QaScenes {
         for (String v : new String[]{"f5", "side"}) {
             boolean f5 = v.equals("f5");
             Qa.film("flowerymovie_fonte_abre", v, 10, () -> horde(5, 400), () -> {
-                if (!f5) beside(-7, 3.6, 7.5, 1);
+                if (!f5) beside(8, 3.6, 7.5, 1.5);
                 Qa.later(4, () -> plunge());
             }, 4, 120);
             if (Qa.want("film_flowerymovie_fonte_abre_" + v)) again.run();
@@ -857,7 +857,7 @@ final class QaScenes {
         for (int key = 1; key <= 7; key++) {
             int k = key;
             Qa.film("flowerymovie_fonte_" + names[key], "side", 20, () -> horde(5, 400), () -> {
-                beside(-8.5, 6.2, 3.5, 9.5);
+                beside(10.5, 6.4, 2.5, 8.5);
                 Qa.later(4, () -> plunge());
                 tricks(box, 24, k);
             }, 4, box + 30 + FloweryTricks.LENGTH[key]);
@@ -865,7 +865,7 @@ final class QaScenes {
         }
         for (String v : new String[]{"f5", "fp", "side"}) {
             Qa.film("flowerymovie_fonte_luta", v, 14, () -> horde(7, 90), () -> {
-                if (v.equals("side")) beside(-10, 7, 1.5, 8.5);
+                if (v.equals("side")) beside(11.5, 7, 1.5, 7.5);
                 Qa.later(4, () -> plunge());
                 tricks(box, 16, 1, 34, 4, 62, 2, 90, 5, 130, 7);
                 // Na vez deles ele luta junto com os recrutas.

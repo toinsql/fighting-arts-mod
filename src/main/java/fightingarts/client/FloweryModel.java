@@ -64,7 +64,7 @@ final class FloweryModel {
         if (bright && (flat & 0xffffff) < 0x101010) hull(pose, buffers, parts, more + .55f, Flora.WHITE, true);
         else if (dark && !bright) {
             // A Forma da Fonte: o corpo e a noite, com a borda trocando de cor como a dela.
-            if (flat == 0) hull(pose, buffers, parts, more, 0xff0a0a16, false);
+            if (flat == 0) hull(pose, buffers, parts, more, 0xff25255a, false);
             hull(pose, buffers, parts, more + .75f, Flora.rainbow(now / 9), true);
         } else if (bright) hull(pose, buffers, parts, more + .5f, Flora.INK, true);
         else if (s.phase().equals("ACTIVE") && s.mode() == StyleMode.AWAKENED) hull(pose, buffers, parts, .7f, Flora.rainbow(now / 14), true);
@@ -89,7 +89,7 @@ final class FloweryModel {
         double speed = Math.min(1, Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 3.2), drop = Math.clamp((p.yo - p.getY()) * 2, -.3, .8);
         for (int row = 0; row < 2; row++) for (int i = 0; i < 5 + row; i++) {
             double x = (i - (4 + row) / 2.0) / 2.5, swing = 9 + 46 * speed + 60 * drop + (4 + 7 * speed) * Math.sin(now * (.13 + .3 * speed) + i * 1.1 + row);
-            f.push().go(x * .25, -.02, -.19 - .03 * row).turn(Axis.XP, swing - row * 7).turn(Axis.ZP, 180 + x * (row == 0 ? 15 : 20)).blade(.135, row == 0 ? 1.02 : .84, row == 0 ? Flora.SEVEN[(i * 2 + 4) % 7] : 0xff14142a).pop();
+            f.push().go(x * .25, -.02, -.19 - .03 * row).turn(Axis.XP, swing - row * 7).turn(Axis.ZP, 180 + x * (row == 0 ? 15 : 20)).blade(.135, row == 0 ? 1.02 : .84, row == 0 ? Flora.SEVEN[(i * 2 + 4) % 7] : 0xff3a3a80).pop();
         }
         f.push().go(0, -.22, .22).turn(Axis.YP, 180).line(.015).flower(.14, 6, now * 1.5, Flora.GOLD, Flora.WHITE).pop();
         pose.popPose();

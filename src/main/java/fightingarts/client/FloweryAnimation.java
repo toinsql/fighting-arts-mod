@@ -323,7 +323,7 @@ public final class FloweryAnimation {
         var pose = event.getPoseStack();
         int flat = FloweryModel.flat(p, p.level().getGameTime() + (double) event.getPartialTick());
         // Na Forma da Fonte as maos tambem sao noite.
-        if (flat == 0 && FloweryDark.open(p) && state.phase().equals("ACTIVE")) flat = 0xff1d1d3a;
+        if (flat == 0 && FloweryDark.open(p) && state.phase().equals("ACTIVE")) flat = 0xff25255a;
         for (boolean right : new boolean[]{true, false}) {
             if (!right && use != null && use.draw() > .4f) {
                 FirstPersonStyleRenderer.renderConsumable(MC, p, model, event, use);

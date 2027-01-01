@@ -117,10 +117,8 @@ public final class FloweryFountain {
     // ---------------------------------------------------------------- abrir e fechar
     static FloweryFountain of(LivingEntity p) { return p == null ? null : OPEN.get(p.getUUID()); }
 
-    static boolean open(ServerPlayer p) {
+    static boolean open(ServerPlayer p, Vec3 spot) {
         if (OPEN.containsKey(p.getUUID())) return false;
-        Vec3 spot = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(spot(p)));
-        spot = new Vec3(spot.x, FloweryTricks.floor(p.serverLevel(), p.position(), spot.x, spot.z), spot.z);
         var f = new FloweryFountain(p, spot);
         OPEN.put(p.getUUID(), f);
         PaperProps.sound(p, spot, SoundEvents.END_PORTAL_SPAWN, .8f, 1.3f);
@@ -130,14 +128,14 @@ public final class FloweryFountain {
         return true;
     }
 
-    /** A quantos blocos na frente dele ela nasce. Negativo = nas costas, para ele ficar entre a fonte e a luta. */
-    static double spot(ServerPlayer p) {
-        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
-        for (double far : new double[]{-3.6, -2.4, 3.6}) {
-            Vec3 at = p.position().add(look.scale(far));
-            if (p.serverLevel().noCollision(new AABB(at, at).inflate(.3, 0, .3).expandTowards(0, 1.5, 0).move(0, .6, 0))) return far;
+    /** Onde ela nasce: na diagonal da frente, para ele ver a fonte e a caixa ao mesmo tempo. Com parede, tenta mais perto. */
+    static Vec3 spot(ServerPlayer p) {
+        for (double[] way : new double[][]{{38, 7}, {-38, 7}, {38, 4}, {-38, 4}, {180, 4}, {0, 3}, {180, 2.4}}) {
+            Vec3 at = p.position().add(Vec3.directionFromRotation(0, p.getYRot() + (float) way[0]).scale(way[1]));
+            at = new Vec3(at.x, FloweryTricks.floor(p.serverLevel(), p.position(), at.x, at.z), at.z);
+            if (Math.abs(at.y - p.getY()) < 2.1 && p.serverLevel().noCollision(new AABB(at, at).inflate(.3, 0, .3).expandTowards(0, 2, 0).move(0, .1, 0))) return at;
         }
-        return 0;
+        return p.position();
     }
 
     /** O estilo saiu, o tempo acabou ou fecharam a fonte. */
@@ -195,13 +193,13 @@ public final class FloweryFountain {
         sum = sum.scale(1.0 / foes.size());
         Ground best = null;
         double least = Double.MAX_VALUE;
-        Vec3 ahead = Vec3.directionFromRotation(0, owner.getYRot());
+        Vec3 ahead = Vec3.directionFromRotation(0, owner.getYRot()), side = new Vec3(-ahead.z, 0, ahead.x);
         for (int x = -12; x <= 12; x += 3) for (int z = -12; z <= 12; z += 3) {
             Vec3 m = new Vec3(Math.floor(sum.x + x) + .5, 0, Math.floor(sum.z + z) + .5);
             m = new Vec3(m.x, FloweryTricks.floor(level, sum, m.x, m.z), m.z);
             var g = new Ground(level, m);
             double near = m.subtract(at).horizontalDistance(), his = m.subtract(owner.position()).horizontalDistance();
-            double score = g.rough() * 8 + Math.hypot(x, z) * .12 + Math.max(0, 8.5 - near) + Math.max(0, 8 - his) * .9 + (m.subtract(owner.position()).dot(ahead) < 2 ? 1.5 : 0) + Math.max(0, near + 5 - RADIUS);
+            double score = g.rough() * 8 + Math.hypot(x, z) * .12 + Math.max(0, 8.5 - near) + Math.max(0, 8 - his) * .9 + (m.subtract(owner.position()).dot(ahead) < 2 ? 1.5 : 0) + Math.abs(m.subtract(owner.position()).dot(side)) * .16 + Math.max(0, near + 5 - RADIUS);
             if (score < least) { least = score; best = g; }
         }
         return best;

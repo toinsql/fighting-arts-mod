@@ -290,7 +290,7 @@ public final class Flowery {
         /** Uma passagem: n = qual, from = meio, to.x = giro. */ PASS,
         /** Despertar: as seis flores entram em orbita. */ ORBIT,
         /** A proxima skill saiu Omega. */ OMEGA,
-        /** Ele crava a faca: from = onde, to.x = para onde olha. */ PLUNGE,
+        /** Ele crava a faca: from = onde ele esta, to = onde a fonte vai nascer. */ PLUNGE,
         /** Um padrao da caixa: n = qual, from = meio da caixa, to.x = semente. */ TRICK,
         /** Alguem encostou num perigo: n = qual padrao, from = onde. */ STUNG,
         /** Um bicho virou recruta: actor = ele, n = qual flor. */ RECRUIT,

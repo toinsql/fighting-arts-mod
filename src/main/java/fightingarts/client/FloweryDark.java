@@ -241,7 +241,9 @@ final class FloweryDark {
         int layers = 15;
         for (int i = 0; i < layers; i++) {
             double u = i / (double) layers, y = u * u * 15 * grow + i * .25 * grow, high = (1.0 + 1.55 * u) * grow + .05;
-            double r = (1.25 - .75 * u + 1.5 * u * u * u + .16 * Math.sin(t * .34 - i * .9)) * (.35 + .65 * Math.min(1, grow)), side = .10 * i * Math.sin(t * .11 - i * .5) * u;
+            double near = Math.hypot(b.eye().x - o.x, b.eye().z - o.z), r = (1.25 - .75 * u + 1.5 * u * u * u + .16 * Math.sin(t * .34 - i * .9)) * (.35 + .65 * Math.min(1, grow)), side = .10 * i * Math.sin(t * .11 - i * .5) * u;
+            // Com a camera dentro do jato, o pedaco em volta dela some em vez de tapar a tela.
+            if (near < r + .55 && b.eye().y > o.y + y - .5 && b.eye().y < o.y + y + high + .5) continue;
             f.edge(Flora.rainbow(t / 9 - i * .45)).line(.05 + .07 * u).push().go(side, y, .1 * i * Math.cos(t * .09 - i * .4) * u).turn(Axis.YP, t * 2.4 + i * 21);
             f.prism(r, r * (1.02 + .05 * Math.sin(t * .3 + i)), 0, high, 7, i % 2 == 0 ? 0xff050509 : 0xff0d0d1c).pop();
         }
@@ -320,8 +322,12 @@ final class FloweryDark {
     }
 
     private static void heart(Flora f, double r, int color) {
-        f.line(.03).push().turn(Axis.ZP, 45).box(-r * .62, -r * .62, -r * .28, r * .62, r * .62, r * .28, color).pop();
-        for (int s = -1; s <= 1; s += 2) f.push().go(s * r * .44, r * .44, 0).turn(Axis.XP, 90).prism(r * .62, r * .62, -r * .28, r * .28, 8, color).pop();
+        // Primeiro o contorno das tres pecas, depois a cor por cima: as emendas somem.
+        for (int pass = 0; pass < 2; pass++) {
+            double z = r * (pass == 0 ? .26 : .34);
+            f.line(pass == 0 ? .035 : 0).push().turn(Axis.ZP, 45).box(-r * .62, -r * .62, -z, r * .62, r * .62, z, color).pop();
+            for (int s = -1; s <= 1; s += 2) f.push().go(s * r * .44, r * .44, 0).turn(Axis.XP, 90).prism(r * .62, r * .62, -z, z, 10, color).pop();
+        }
     }
 
     /** Recruta: a flor dele na cabeca, presa por uma mola. */
@@ -539,7 +545,8 @@ final class FloweryDark {
                     double in = ease((age + PUNCH_WARN) / 7), drop = Math.clamp((age + 3) / 3, 0, 1), up = age < 0 ? 7.2 + 1.2 * ease((age + 8) / 5) - 8.4 * drop * drop : 7 * Pen.in((age - 5) / 8), flat = age < 0 ? 1 + .25 * drop : 1 - .35 * Math.exp(-age * .5) * Math.cos(age * 1.1);
                     double k = 1.75 * in * (1 - ease((age - 8) / 5));
                     if (k < .03) continue;
-                    b.at(g.place(x, Math.max(0, up) + 1.5 * k / 1.75 * flat, z), 0);
+                    Vec3 o = g.place(x, Math.max(0, up) + 1.5 * k / 1.75 * flat, z), see = b.eye().subtract(o);
+                    b.at(o, Math.toDegrees(Math.atan2(-see.x, see.z)));
                     b.pose().scale((float) (k * 1.22 / Math.sqrt(flat)), (float) (k * flat), (float) (k * 1.22 / Math.sqrt(flat)));
                     FloweryVfx.fist(Flora.of(b).line(.05), (w + n) % 2 == 0 ? 0xffff6a2e : 0xff3f6bff);
                     b.pop();
@@ -637,24 +644,24 @@ final class FloweryDark {
 
     /** A faca que ele crava: desce com a mao, entra no chao e racha em sete cores. */
     static void plunge(Fx f, Entity actor) {
-        Vec3 look = Vec3.directionFromRotation(0, (float) f.to().x), o = f.from().add(look.scale(1.3));
-        double behind = f.to().y;
+        double way = actor.getYRot();
+        Vec3 look = Vec3.directionFromRotation(0, (float) way), o = f.from().add(look.scale(1.3)), run = f.to().subtract(o);
         FxStage.play(o, PLUNGE_AT, (p, t) -> FloweryFx.gather(p, actor.getPosition(p.partial()).add(0, 1.3, 0), 9, ease(t / 10), f.start()));
         PaperStage.play(PLUNGE_AT + 14, (b, t) -> {
             Vec3 body = actor.getPosition(b.partial());
             double lift = t < 7 ? 0 : t < PLUNGE_AT - 5 ? 1.5 * out((t - 7) / 7) : 1.5 * (1 - Pen.in((t - PLUNGE_AT + 5) / 5)), stab = Pen.in((t - PLUNGE_AT + 5) / 5), size = 2.1 * pop(t / 7) * (1 - ease((t - PLUNGE_AT - 4) / 8));
             if (size < .03) return;
             Vec3 held = body.add(look.scale(.45)).add(0, 2.25 + lift, 0), at = held.lerp(o.add(0, .75, 0), stab);
-            b.at(at, f.to().x);
+            b.at(at, way);
             FloweryVfx.knife(Flora.of(b).line(.03).edge(Flora.rainbow(b.now() / 3)).turn(Axis.XP, 180 - 14 * (1 - stab)).turn(Axis.YP, t < 8 ? (1 - out(t / 8)) * 720 : 0).scale(size));
             b.pop();
             double crack = t - PLUNGE_AT;
-            // A rachadura corre por baixo dele ate onde a fonte vai nascer.
+            // A rachadura corre pelo chao ate onde a fonte vai nascer.
             if (crack > 0) for (int i = 0; i < 9; i++) {
-                double u = i / 9.0, k = ease(crack / 5 * 1.3 - u), side = .28 * (i % 2 == 0 ? 1 : -1), long0 = (1.3 - behind) / 9;
+                double u = i / 9.0, k = Pen.ease((crack / 5 - u) * 4), side = .30 * (i % 2 == 0 ? 1 : -1), long0 = run.horizontalDistance() / 9;
                 if (k <= 0) continue;
-                b.at(o.add(0, .07, 0), f.to().x);
-                Flora.of(b).line(0).shaded(false).go(side * .5, 0, u * (1.3 - behind)).turn(Axis.YP, side * 110).box(-.10, 0, 0, .10, .012, long0 * 1.25 * k, Flora.rainbow(b.now() / 4 + i));
+                b.at(o.add(run.scale(u)).add(0, .07, 0), Math.toDegrees(Math.atan2(-run.x, run.z)));
+                Flora.of(b).line(0).shaded(false).go(side * .5, 0, 0).turn(Axis.YP, side * 110).box(-.12, 0, -long0 * 1.3 * k, .12, .012, 0, Flora.rainbow(b.now() / 4 + i));
                 b.pop();
             }
             if (crack > 0) for (int i = 0; i < 12; i++) {

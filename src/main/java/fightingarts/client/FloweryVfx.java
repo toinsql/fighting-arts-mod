@@ -442,10 +442,11 @@ final class FloweryVfx {
 
     /** Um punho de luva fechado, visto de cima: raio de quase um bloco. */
     static void fist(Flora f, int color) {
-        f.ball(.86, .80, .90, 9, 6, color);
-        for (int i = 0; i < 4; i++) f.push().go(-.57 + .38 * i, -.34, -.62).ball(.24, .34, .26, 6, 4, Flora.shade(color, 1.12)).pop();
-        f.push().go(.80, -.1, -.2).turn(Axis.ZP, -18).ball(.26, .42, .34, 6, 4, Flora.shade(color, 1.12)).pop();
-        f.push().go(0, .62, 0).prism(.58, .66, 0, .42, 9, Flora.WHITE).pop();
+        // Costas da mao quadradas, quatro dedos dobrados na frente e o polegar cruzado por cima deles.
+        f.box(-.80, -.55, -.48, .80, .52, .66, color);
+        for (int i = 0; i < 4; i++) f.push().go(-.60 + .40 * i, -.38, -.50).box(-.19, -.42, -.30, .19, .40, .34, Flora.shade(color, i % 2 == 0 ? 1.14 : 1.06)).pop();
+        f.push().go(-.36, .14, -.84).turn(Axis.ZP, -76).box(-.19, -.46, -.12, .19, .46, .16, Flora.shade(color, 1.24)).pop();
+        f.push().go(0, .50, .08).box(-.56, 0, -.46, .56, .30, .48, Flora.WHITE).box(-.66, .30, -.56, .66, .52, .58, Flora.WHITE).pop();
     }
 
     private static void butterfly(Flora f, double size, double t, int color) {
