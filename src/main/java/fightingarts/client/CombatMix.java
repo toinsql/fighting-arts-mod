@@ -26,9 +26,9 @@ public final class CombatMix {
     private static final float[] LOW = {.72f, .40f, .18f};
     private static final double[] BACK = {.12, .30, .65};
     private static final int SAME = 3;
-    private static final long CROWD = 90_000_000L;
+    private static final long CROWD = 90_000_000L, BOLT = 450_000_000L;
 
-    private static long from, until, back;
+    private static long from, until, back, bolt = Long.MIN_VALUE / 2;
     private static float low = 1, shown = 1;
     private static final Map<ResourceLocation, ArrayDeque<Long>> CROWDED = new HashMap<>();
 
@@ -94,8 +94,14 @@ public final class CombatMix {
     /** The fourth of the same sound in one breath adds noise and no news. */
     static void crowd(PlaySoundEvent event) {
         var sound = event.getSound();
-        if (sound == null || !sound.getLocation().getNamespace().equals(FightingArts.MOD_ID)) return;
+        if (sound == null) return;
         long now = CombatFeedbackClient.CLOCK.getAsLong();
+        if (!sound.getLocation().getNamespace().equals(FightingArts.MOD_ID)) {
+            // The bolt of a style has its own voice. The thunder of the game is as loud across the whole world.
+            if (now - bolt >= 0 && now - bolt < BOLT && sound.getLocation().getPath().startsWith("entity.lightning_bolt")) event.setSound(null);
+            return;
+        }
+        if (sound.getLocation().getPath().endsWith("_bolt")) bolt = now;
         var times = CROWDED.computeIfAbsent(sound.getLocation(), id -> new ArrayDeque<>());
         while (!times.isEmpty() && (now - times.peekFirst() > CROWD || now < times.peekFirst())) times.removeFirst();
         if (times.size() >= SAME) event.setSound(null);

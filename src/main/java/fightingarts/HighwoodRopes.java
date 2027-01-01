@@ -100,7 +100,7 @@ public final class HighwoodRopes {
             arrow.setPos(hit.getLocation().subtract(path.velocity.scale(.045)));
             arrow.setDeltaMovement(Vec3.ZERO);
             arrow.hasImpulse=true;
-            HighwoodSkills.sound(p,SoundEvents.TRIDENT_HIT_GROUND,1.35f);
+            CombatSounds.play(p,point,CombatSounds.ROPE_PIN,1.5f,1);
             double span=length==0?Math.clamp(p.getEyePosition().distanceTo(point),1,50):length;
             var owned=ropes.stream().filter(r->r.owner.equals(p.getUUID())).toList();
             for(int n=0;n<=owned.size()-(full?12:3);n++) remove(owned.get(n));
@@ -178,7 +178,7 @@ public final class HighwoodRopes {
             p.setNoGravity(old.gravityDisabled);
             if(p.isRemoved()) return;
             p.resetFallDistance(); publish(p,0);
-            HighwoodSkills.sound(p,SoundEvents.FISHING_BOBBER_RETRIEVE,1.32f);
+            HighwoodSkills.sound(p,CombatSounds.ROPE_RIDE,1.1f);
         }
     }
     public static double grab(Player p,List<Vec3> line) {
@@ -242,7 +242,7 @@ public final class HighwoodRopes {
             riders.put(p,seat);
             p.stopUsingItem();
             publish(p,rope.id);
-            HighwoodSkills.sound(p,SoundEvents.LEASH_KNOT_PLACE,1);
+            HighwoodSkills.sound(p,CombatSounds.ROPE_RIDE,.95f);
             break;
         }
     }

@@ -36,46 +36,45 @@ final class DiableMob {
             case 0 -> {
                 fx(mob, Effect.SWING, 10, tone, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
                 fx(mob, Effect.IMPACT, 12, tone, combo % 3 == 2 ? 1 : 0, point, look);
-                sound(mob, CombatSounds.SWING_KICK.get(), .6f, 1.2f);
+                sound(mob, CombatSounds.SWING_KICK, 1, 1);
             }
             case MOUTON -> {
                 fx(mob, Effect.SWING, 12, tone, 4, Vec3.ZERO, Vec3.ZERO);
                 fx(mob, Effect.IMPACT, 18, tone, 2, point, look);
-                sound(mob, CombatSounds.HIT_HEAVY.get(), 1, .8f);
+                sound(mob, CombatSounds.GRILL, 1, 1);
             }
             case CONCASSE -> {
                 fx(mob, Effect.STOMP, 26, tone, 0, mob.position(), new Vec3(CONCASSE_RADIUS[0], 0, 0));
-                sound(mob, CombatSounds.SLAM.get(), 1, 1.1f);
+                sound(mob, CombatSounds.SLAM, 1, 1);
             }
             case HACHIS -> {
                 fx(mob, Effect.IMPACT, pulse == 4 ? 18 : 10, tone, pulse == 4 ? 2 : 0, point, look);
-                sound(mob, CombatSounds.HIT_KICK.get(), .7f, 1.1f + .1f * pulse);
+                sound(mob, CombatSounds.HIT_KICK, 1, .96f + .04f * pulse);
             }
             case LEAP -> {
                 fx(mob, Effect.LANDING, 24, tone, 1, mob.position(), Vec3.ZERO);
-                sound(mob, CombatSounds.SLAM.get(), .7f, 1.2f);
+                sound(mob, CombatSounds.SLAM, 1, 1.1f);
             }
             default -> {
                 fx(mob, Effect.IMPACT, 14, tone, 1, point, look);
-                sound(mob, SoundEvents.BREEZE_WHIRL, 1, .9f + .2f * pulse);
+                sound(mob, CombatSounds.WHIRL, 1, .95f + .06f * pulse);
             }
         }
     }
 
     static void awaken(Mob mob, long age) {
         if (age == 8) fx(mob, Effect.FRICTION, IMPACT - 8, FIRE, 0, mob.position(), Vec3.ZERO);
-        if (age >= 10 && age < IMPACT && age % 4 == 0) sound(mob, SoundEvents.GRINDSTONE_USE, .35f, .8f + age * .02f);
+        if (age >= 10 && age < IMPACT && age % 4 == 0) sound(mob, CombatSounds.FOOT_SCRAPE, 1, .9f + age * .008f);
         if (age != IMPACT) return;
         fx(mob, Effect.AWAKEN, 50, FIRE, 0, mob.position(), new Vec3(8, 0, 0));
-        sound(mob, CombatSounds.BLAST.get(), 1, .8f);
-        sound(mob, SoundEvents.BLAZE_SHOOT, 1.2f, .5f);
+        sound(mob, CombatSounds.DIABLE_AWAKEN, 2, 1);
     }
 
     private static void fx(Mob mob, Effect kind, int ticks, int tone, int n, Vec3 from, Vec3 to) {
         PacketDistributor.sendToPlayersTrackingEntity(mob, new Fx(kind, mob.getId(), mob.level().getGameTime(), ticks, tone, n, from, to));
     }
 
-    private static void sound(Mob mob, SoundEvent sound, float volume, float pitch) {
-        mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, SoundSource.HOSTILE, volume, Math.clamp(pitch, .5f, 2));
+    private static void sound(Mob mob, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(mob, mob.position(), sound, volume, pitch);
     }
 }

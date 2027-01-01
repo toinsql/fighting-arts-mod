@@ -27,6 +27,7 @@ final class MobEffectsBridge {
             case "voadora" -> new Teatro.Fx(Teatro.Effect.KICK,id,now+5,16,false,0,actor.position(),actor.getLookAngle());
             default -> null;
         };
+        StyleVoices.prepares(actor,move);
         if (cue != null) PacketDistributor.sendToPlayersTrackingEntity(actor,cue);
     }
 
@@ -150,6 +151,7 @@ final class MobEffectsBridge {
             },id,victim,tick,slot == 5 ? 160 : 16,awake,slot >= 4 ? feet : eye,
                     slot == 5 ? new Vec3(pulse,actor.getYRot(),0) : slot == 6 ? new Vec3(10,0,0) : slot == 4 ? actor.getDeltaMovement() : point);
         };
+        StyleVoices.lands(actor,style,move,awake,slot >= 5 ? target.position() : point);
         PacketDistributor.sendToPlayersTrackingEntity(actor, packet);
     }
 }

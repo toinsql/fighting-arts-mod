@@ -67,13 +67,13 @@ public final class SaqueSkills {
 
     /** Combo do clique: corta da esquerda para a direita, sobe na diagonal, e fecha em cruz. A espada volta para a bainha em cada um. */
     private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE.get(), .55f, 1.25f + combo * .12f);
+        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .96f + combo * .04f);
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, p.position(), p.getLookAngle());
         boolean cross = combo == 3 && age >= CROSS_AT;
         if (combo == 3 && age == CROSS_AT - 1) {
             done.clear();
             fx(p, Effect.SWING, 9, 4, p.position(), p.getLookAngle());
-            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), .7f, 1.05f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, 1);
         }
         if (age == (combo == 3 ? CROSS_AT + 4 : BLOW_AT[combo] + 3)) click(p, .55f);
         int at = cross ? CROSS_AT : BLOW_AT[combo];
@@ -100,7 +100,7 @@ public final class SaqueSkills {
             propel(p, way.multiply(1, 0, 1).scale(.16));
             Vec3 chest = to.add(0, 1.05, 0).add(way.scale(1.4));
             fx(p, Effect.RIFT, RUSH_CLICK - RUSH_AT, 1, from.add(0, 1.05, 0), chest.add(way.scale(1.6)));
-            sound(p, to, CombatSounds.HIT_BLADE.get(), 1.2f, .75f);
+            sound(p, to, CombatSounds.RIFT, 2, 1);
             for (var e : union(line(p, from.add(0, 1, 0), chest, 1.15), front(p, to, way, 3.3))) {
                 if (!hit(p, e, power * RUSH_POWER, "1")) continue;
                 marked.add(e);
@@ -116,8 +116,7 @@ public final class SaqueSkills {
             if (!awake) return;
             Vec3 at = to.add(0, 1.05, 0).add(way.scale(1.8));
             fx(p, Effect.BOOM, 26, 1, at, new Vec3(BOOM_WIDE, 0, 0));
-            sound(p, at, CombatSounds.BLAST.get(), 1.1f, 1.25f);
-            sound(p, at, SoundEvents.WARDEN_SONIC_BOOM, .35f, 1.8f);
+            sound(p, at, CombatSounds.LATE_BOOM, 2, 1);
             done.clear();
             for (var e : around(p, at.add(0, -1.05, 0), BOOM_WIDE)) {
                 if (!hit(p, e, power * BOOM_POWER, "1")) continue;
@@ -141,7 +140,7 @@ public final class SaqueSkills {
         if (age < BACK_AT) still(p);
         if (age == FRONT_AT) {
             fx(p, Effect.SWING, 10, 5, p.position(), way);
-            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), .9f, 1.3f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, 1.06f);
             for (var e : front(p, p.position(), way, 3.6)) {
                 if (!hit(p, e, power * FRONT_POWER, "2")) continue;
                 if (awake) gather(e, from);
@@ -159,7 +158,7 @@ public final class SaqueSkills {
         if (age == BEHIND_AT) {
             Vec3 back = way.scale(-1);
             fx(p, Effect.SWING, 10, 6, p.position(), back);
-            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), 1, 1.05f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .94f);
             done.clear();
             for (var e : front(p, p.position().add(way.scale(.6)), back, 4)) {
                 if (!hit(p, e, power * BEHIND_POWER, "2")) continue;
@@ -172,7 +171,7 @@ public final class SaqueSkills {
             if (age == SHAPE_AT[n] - 2) for (var e : around(p, from, SHAPE_WIDE + .8)) gather(e, from);
             if (age != SHAPE_AT[n]) continue;
             done.clear();
-            sound(p, from, closing ? SoundEvents.TRIDENT_THUNDER.value() : CombatSounds.SWING_BLADE.get(), closing ? .5f : .9f, closing ? 1.7f : 1.2f + n * .2f);
+            sound(p, from, closing ? CombatSounds.RED_THUNDER : CombatSounds.SWING_BLADE, closing ? 2 : 1, closing ? 1 : .96f + n * .07f);
             for (var e : around(p, from, SHAPE_WIDE)) {
                 if (!hit(p, e, power * SHAPE_POWER[n], "2")) continue;
                 if (closing) shove(e, new Vec3(0, .55, 0));
@@ -215,8 +214,7 @@ public final class SaqueSkills {
             done.clear();
             Vec3 at = p.position();
             fx(p, Effect.SLAM, 30, awake ? n + 1 : 0, at, new Vec3(wide, 0, 0));
-            sound(p, at, CombatSounds.SLAM.get(), 1.1f, 1.05f - n * .15f);
-            sound(p, at, CombatSounds.BLAST.get(), .5f + n * .2f, 1.3f - n * .2f);
+            sound(p, at, CombatSounds.CRATER, 2, 1.04f - n * .07f);
             if (closing) CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, at.add(0, .6, 0), new Vec3(0, -1, 0));
             for (var e : around(p, at, wide)) {
                 if (!hit(p, e, power * (awake ? STOMP_POWER[n] : STOMP_SINGLE), "3")) continue;
@@ -237,7 +235,7 @@ public final class SaqueSkills {
         if (age == 0) {
             floats(p, true);
             coil(p, .9f);
-            sound(p, p.position(), SoundEvents.BREEZE_IDLE_AIR, 1, 1.4f);
+            sound(p, p.position(), CombatSounds.VOYAGE, 1, 1);
             to = p.position();
         }
         p.fallDistance = 0;
@@ -252,7 +250,7 @@ public final class SaqueSkills {
         if (i % 2 == 0) done.clear();
         Vec3 look = p.getLookAngle(), last = to;
         to = beside(p.level(), p, p.position().add(look.scale(1.4)), turned(p.getYRot(), hop(seed(p), i)));
-        sound(p, to, CombatSounds.SWING_BLADE.get(), .45f, 1.5f + (i % 3) * .12f);
+        sound(p, to, CombatSounds.BLINK_IN, 1, 1 + (i % 3) * .08f);
         for (var e : line(p, last.add(0, 1, 0), to.add(0, 1, 0), 1.3)) {
             if (!hit(p, e, power * PASS_POWER, "4")) continue;
             fx(p, Effect.PASS, 8, i, Bodies.box(e).getCenter(), look);
@@ -282,7 +280,7 @@ public final class SaqueSkills {
             blink(p, to, way, 5);
             propel(p, way.scale(.18).add(0, .06, 0));
             fx(p, Effect.RIFT, 7, 2, from.add(0, 1.05, 0), to.add(0, 1.05, 0).add(way.scale(2.4)));
-            sound(p, to, CombatSounds.HIT_BLADE.get(), 1.1f, .85f);
+            sound(p, to, CombatSounds.RIFT, 2, .94f);
             for (var e : union(line(p, from.add(0, 1, 0), to.add(0, 1, 0).add(way.scale(1.5)), 1.2), front(p, to, way, 3.4))) {
                 if (!hit(p, e, power * EXIT_POWER, "4")) continue;
                 shove(e, way.multiply(1, 0, 1).scale(.32).add(0, .24, 0));
@@ -312,7 +310,7 @@ public final class SaqueSkills {
         if (age >= ZIG_FROM && (age - ZIG_FROM) % ZIG_EVERY == 0 && n <= ZIGS) {
             done.clear();
             Vec3 a = zig(p.level(), p, from, to, n), b = zig(p.level(), p, from, to, n + 1);
-            sound(p, b, CombatSounds.SWING_BLADE.get(), .8f, 1.1f + n * .12f);
+            sound(p, b, CombatSounds.SWING_BLADE, 1, .96f + n * .05f);
             for (var e : line(p, a.add(0, 1, 0), b.add(0, 1, 0), 1.25)) {
                 if (!hit(p, e, power * ZIG_POWER, "5")) continue;
                 if (!marked.contains(e)) {
@@ -325,8 +323,7 @@ public final class SaqueSkills {
         if (age != ZIG_CLICK) return;
         click(p, 1.2f);
         CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), way);
-        sound(p, to, SoundEvents.TRIDENT_THUNDER.value(), .6f, 1.5f);
-        sound(p, from.lerp(to, .5), CombatSounds.BLAST.get(), .7f, 1.4f);
+        sound(p, to, CombatSounds.RED_THUNDER, 2, 1);
         for (var e : marked) {
             if (!hit(p, e, power * ZIG_OPEN, "5")) continue;
             fx(p, Effect.STRUCK, 16, 5, Bodies.box(e).getCenter(), way);
@@ -343,10 +340,10 @@ public final class SaqueSkills {
             way = flat(p);
             to = ground(p, FANGS_FAR);
             fx(p, Effect.FANGS, BITE_AT + 30, 0, to, new Vec3(FANGS_WIDE, 0, 0));
-            sound(p, to, SoundEvents.WARDEN_DIG, .8f, 1.6f);
+            sound(p, to, CombatSounds.MAW_OPEN, 2, 1);
         }
         if (age == FANGS_AT) {
-            sound(p, to, SoundEvents.EVOKER_FANGS_ATTACK, 1.2f, .7f);
+            sound(p, to, CombatSounds.WALL, 1, 1);
             for (var e : around(p, to, FANGS_WIDE)) {
                 if (!hit(p, e, power * FANGS_POWER, "6")) continue;
                 marked.add(e);
@@ -357,8 +354,7 @@ public final class SaqueSkills {
         if (age > FANGS_AT && age < BITE_AT && age % 3 == 0) for (var e : around(p, to, FANGS_WIDE + .4)) gather(e, to);
         if (age != BITE_AT) return;
         click(p, 1);
-        sound(p, to, SoundEvents.EVOKER_FANGS_ATTACK, 1.5f, .5f);
-        sound(p, to, CombatSounds.SLAM.get(), 1, .7f);
+        sound(p, to, CombatSounds.MAW_BITE, 3, 1);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, to.add(0, 1.2, 0), way);
         done.clear();
         for (var e : around(p, to, FANGS_WIDE)) {
@@ -375,11 +371,10 @@ public final class SaqueSkills {
             floats(p, true);
             propel(p, p.getDeltaMovement().multiply(.15, 0, .15).add(0, .12, 0));
             fx(p, Effect.OPEN, 120, 0, p.position(), Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, .9f, .55f);
-            sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4f, .8f);
+            sound(p, p.position(), CombatSounds.WORLD_OPEN, 2, 1);
         }
         p.fallDistance = 0;
-        if (age % 20 == 10) sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.2f, .8f + age * .004f);
+        if (age % 20 == 10) sound(p, p.position(), CombatSounds.HEART, 1.5f, .95f + age * .002f);
         if (age >= limit - 1) giveUp(p);
     }
 
@@ -404,16 +399,14 @@ public final class SaqueSkills {
 
     private void slice(ServerPlayer p, int age, double power) {
         p.fallDistance = 0;
-        if (age == 0) sound(p, p.position(), SoundEvents.TRIDENT_RETURN, 1, 1.9f);
+        if (age == 0) sound(p, p.position(), CombatSounds.GLINT, 1.5f, 1);
         if (age == CUT_AT) {
             Vec3 eye = p.getEyePosition().add(0, -.2, 0);
             cut = SaqueCut.begin(p, eye, from, to, CUT_CLICK - CUT_AT);
             var slice = new Slice(p.getId(), p.level().getGameTime(), eye, from, to, (float) cut.far, cut.scars());
             PacketDistributor.sendToPlayersNear(p.serverLevel(), null, eye.x, eye.y, eye.z, 160, slice);
             CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(way.scale(3)), to.subtract(from).normalize());
-            sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 2, .55f);
-            sound(p, p.position(), CombatSounds.HIT_BLADE.get(), 1.5f, .5f);
-            sound(p, p.position().add(way.scale(14)), SoundEvents.WARDEN_SONIC_BOOM, 1.6f, .7f);
+            sound(p, p.position(), CombatSounds.WORLD_CUT, 5, 1);
         }
         if (cut == null) return;
         int run = age - CUT_AT;
@@ -427,7 +420,7 @@ public final class SaqueSkills {
         }
         if (age == CUT_CLICK) {
             click(p, 1.6f);
-            sound(p, p.position().add(way.scale(12)), CombatSounds.BLAST.get(), 2.2f, .5f);
+            sound(p, p.position().add(way.scale(12)), CombatSounds.WORLD_FALL, 5, 1);
             floats(p, false);
         }
     }
@@ -458,14 +451,10 @@ public final class SaqueSkills {
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 8) {
                 k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
-                sound(p, p.position(), SoundEvents.BEACON_POWER_SELECT, 1, .5f);
             }
-            if (age < IMPACT && age % 14 == 4) sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.5f, .7f + age * .008f);
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 44, 0, p.position(), new Vec3(18, 0, 0));
                 k.click(p, 2);
-                sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .6f);
-                sound(p, p.position(), CombatSounds.SLAM.get(), 1, .7f);
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition().add(p.getLookAngle().scale(2)), p.getLookAngle());
             }
             return;
@@ -474,21 +463,20 @@ public final class SaqueSkills {
         if (out.length == 0) return;
         if (age == Math.max(1, Math.round(out[0] * 20))) {
             k.fx(p, Effect.READY, 16, 0, p.position(), Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .7f, 1.7f);
+            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
         }
         if (age == Math.round(out[1] * 20)) k.click(p, .8f);
     }
 
     /** O estalo da espada entrando na bainha. E a assinatura do estilo: o que ele cortou so abre agora. */
     private void click(ServerPlayer p, float weight) {
-        sound(p, p.position(), SoundEvents.IRON_TRAPDOOR_CLOSE, .5f * weight, 1.9f);
-        sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_HIT, .8f * weight, 1.5f);
+        sound(p, p.position(), CombatSounds.SHEATH_SNAP, Math.max(1, weight), 1);
         if (weight >= 1) fx(p, Effect.CLICK, 12, 1, p.position(), Vec3.ZERO);
     }
 
     private void coil(ServerPlayer p, float pitch) {
         fx(p, Effect.COIL, 8, action, p.position(), p.getLookAngle());
-        sound(p, p.position(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), .8f, pitch);
+        sound(p, p.position(), CombatSounds.COIL, 1, pitch);
     }
 
     // ---------------------------------------------------------------- teleportes
@@ -592,8 +580,8 @@ public final class SaqueSkills {
         Vec3 from = p.position();
         place(p, to);
         fx(p, Effect.BLINK, 14, soft, from, to);
-        sound(p, from, SoundEvents.ENDER_EYE_DEATH, .5f, 1.7f);
-        sound(p, to, SoundEvents.BREEZE_SHOOT, .55f, 1.6f);
+        sound(p, from, CombatSounds.BLINK_OUT, 1, 1);
+        sound(p, to, CombatSounds.BLINK_IN, 1, 1);
     }
 
     /** Sem peso: nao cai, e o servidor nao acha que ele esta voando sem poder. */
@@ -623,7 +611,7 @@ public final class SaqueSkills {
             // Uma rajada conta como um golpe so.
             k.safeUntil = now + 6;
             k.fx(p, Effect.DODGE, 14, k.tolls, p.position(), p.getLookAngle());
-            sound(p, p.position(), SoundEvents.ENDER_EYE_DEATH, .9f, 1.3f);
+            sound(p, p.position(), CombatSounds.BLINK_OUT, 1, .9f);
         }
     }
 
@@ -659,8 +647,8 @@ public final class SaqueSkills {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(kind, p.getId(), p.level().getGameTime(), ticks, awake, n, from, to));
     }
 
-    private static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        p.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+    private static void sound(ServerPlayer p, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(p, at, sound, volume, pitch);
     }
 
     static boolean busy(ServerPlayer p) {

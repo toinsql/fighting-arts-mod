@@ -35,7 +35,7 @@ def recipes():
 def write(path, x):
     y = np.atleast_2d(x)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(len(y)), '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
-                    '-c:a', 'libvorbis', '-q:a', '5' if len(y) > 1 else '4', str(path)], input=np.clip(y, -1, 1).T.astype('f4').tobytes(), check=True)
+                    '-c:a', 'libvorbis', '-q:a', '4' if len(y) > 1 else '2', str(path)], input=np.clip(y, -1, 1).T.astype('f4').tobytes(), check=True)
 
 
 def make(job):
@@ -62,7 +62,7 @@ def main():
     index = {name: {'subtitle': f'subtitles.fightingarts.{caption(name)}', 'sounds': [f'fightingarts:{name}{n}' for n in range(1, count + 1)]} for name, (_, _, count, _) in every.items()}
     (ASSETS / 'sounds.json').write_text(json.dumps(index, indent=1) + '\n')
     java = (ROOT / 'java/fightingarts/CombatSounds.java').read_text()
-    known = set(re.findall(r'sound\("(\w+)"\)', java)) | {f'frame_{f}' for f in re.findall(r'frame\("(\w+)"', java)}
+    known = set(re.findall(r'sound\("(\w+)"\)', java)) | {f'frame_{f}' for f in re.findall(r'plates\("(\w+)"', java)}
     for name in sorted(set(every) ^ known): print('!! so de um lado:', name, '(receita)' if name in every else '(CombatSounds.java)')
     files = list((ASSETS / 'sounds').glob('*.ogg'))
     print(len(files), 'arquivos,', sum(f.stat().st_size for f in files) // 1024, 'KB')

@@ -36,6 +36,70 @@ public final class CombatSounds {
             DEMON_CUT = sound("demon_cut"), DEMON_THUNDER = sound("demon_thunder"), CRANE = sound("crane"), STORM_RUN = sound("storm_run"),
             STORM_STEP = sound("storm_step"), STORM_CUT = sound("storm_cut"), EYE_OPEN = sound("eye_open"), EYE_CLOSE = sound("eye_close"),
             THREE_SWORDS = sound("three_swords"), SANTORYU_AWAKEN = sound("santoryu_awaken"), SANTORYU_CHARGE = sound("santoryu_charge");
+    /** Enxada: earth, roots, fog and straw. */
+    public static final Supplier<SoundEvent> HOE_TAKE = sound("hoe_take"), HOE_CUT = sound("hoe_cut"), HARVEST_WAVE = sound("harvest_wave"),
+            HOE_RUSH = sound("hoe_rush"), HOE_HOOK = sound("hoe_hook"), HOE_THROW = sound("hoe_throw"), HOE_CHOP = sound("hoe_chop"), THORNS = sound("thorns"),
+            ROOTS = sound("roots"), ROOT_GRAB = sound("root_grab"), FURROW = sound("furrow"), BURY = sound("bury"), UNEARTH = sound("unearth"),
+            FOG = sound("fog"), CROW_CALL = sound("crow_call"), CROW_FLUTTER = sound("crow_flutter"), FOG_END = sound("fog_end"), SCARECROW = sound("scarecrow"),
+            SCARECROW_GUARD = sound("scarecrow_guard"), BLOOM = sound("bloom"), ENXADA_AWAKEN = sound("enxada_awaken"), ENXADA_CHARGE = sound("enxada_charge");
+    /** Matter: chains, crystal and light. */
+    public static final Supplier<SoundEvent> CHAIN_THROW = sound("chain_throw"), CHAIN_CATCH = sound("chain_catch"), CHAIN_PIN = sound("chain_pin"),
+            CHAIN_REEL = sound("chain_reel"), CHAIN_WHIRL = sound("chain_whirl"), CRYSTAL_CUT = sound("crystal_cut"), BLADE_CLASH = sound("blade_clash"),
+            MATTER_BOLT = sound("matter_bolt"), CROSS_CUT = sound("cross_cut"), DEEP_CUT = sound("deep_cut"), WHITE_FIRE = sound("white_fire"),
+            WARP_OUT = sound("warp_out"), WARP_IN = sound("warp_in"), MARK = sound("mark"), REBUILD = sound("rebuild"), ANGEL_CHARGE = sound("angel_charge"),
+            ANGEL_RISE = sound("angel_rise"), ANGEL_RAY = sound("angel_ray"), ANGEL_HUM = sound("angel_hum"), DOMAIN_OPEN = sound("domain_open"),
+            DOMAIN_CLOSE = sound("domain_close"), IRON_ENTRY = sound("iron_entry"), MATERIA_AWAKEN = sound("materia_awaken"),
+            MATERIA_CHARGE = sound("materia_charge");
+    /** Kung Fu: water and fists. */
+    public static final Supplier<SoundEvent> WATER_BLOW = sound("water_blow"), IRON_PALM = sound("iron_palm"), PALM_DRAG = sound("palm_drag"),
+            HEEL = sound("heel"), WATER_WAVE = sound("water_wave"), WATER_BURST = sound("water_burst"), WATER_BULLET = sound("water_bullet"),
+            GRAB_THROW = sound("grab_throw"), HEAD_SLAM = sound("head_slam"), WATER_PIN = sound("water_pin"), DROWN = sound("drown"), POOL = sound("pool"),
+            POOL_BITE = sound("pool_bite"), WATER_DRAGONS = sound("water_dragons"), DRAGON_LIFT = sound("dragon_lift"), WATER_LEAP = sound("water_leap"),
+            KATA = sound("kata"), KUNGFU_AWAKEN = sound("kungfu_awaken"), KUNGFU_CHARGE = sound("kungfu_charge");
+    /** Highwood: string, wood and the elements. */
+    public static final Supplier<SoundEvent> ARROW_TAKE = sound("arrow_take"), BOW_DRAW = sound("bow_draw"), BOW_SHOT = sound("bow_shot"),
+            BOW_FAN = sound("bow_fan"), ROPE_SHOT = sound("rope_shot"), ROPE_PIN = sound("rope_pin"), ROPE_RIDE = sound("rope_ride"),
+            ARROW_FIRE = sound("arrow_fire"), ARROW_ICE = sound("arrow_ice"), ARROW_GUST = sound("arrow_gust"), ARROW_BOLT = sound("arrow_bolt"),
+            ARROW_WEB = sound("arrow_web"), STEAM = sound("steam"), STORM_CALL = sound("storm_call"), ARROW_RAIN = sound("arrow_rain"),
+            HAWK_MARK = sound("hawk_mark"), GALE_CHARGE = sound("gale_charge"), GALE_SHOT = sound("gale_shot"), AFTERSHOCK = sound("aftershock"),
+            LEAVES = sound("leaves"), BIRD_HIT = sound("bird_hit"), HIGHWOOD_AWAKEN = sound("highwood_awaken"), HIGHWOOD_CHARGE = sound("highwood_charge");
+    /** Esgrima: a thin blade, ice and a song. */
+    public static final Supplier<SoundEvent> CANE_CLICK = sound("cane_click"), CANE_DRAW = sound("cane_draw"), CIRCLE = sound("circle"),
+            PIERCE = sound("pierce"), GHOST_WAVE = sound("ghost_wave"), GHOST_DASH = sound("ghost_dash"), GHOST_LEAP = sound("ghost_leap"),
+            SOUL_RISE = sound("soul_rise"), SOUL_SWING = sound("soul_swing"), SOUL_CUT = sound("soul_cut"), SOUL_SLAM = sound("soul_slam"),
+            VIOLIN_NOTE = sound("violin_note"), SOUL_NOTE = sound("soul_note"), HUSH_READY = sound("hush_ready"), HUSH_OPEN = sound("hush_open"),
+            HUSH_CUTS = sound("hush_cuts"), SHEATH_THROW = sound("sheath_throw"), SHEATH_STICK = sound("sheath_stick"), SHEATH_CATCH = sound("sheath_catch"),
+            ESGRIMA_AWAKEN = sound("esgrima_awaken"), ESGRIMA_CHARGE = sound("esgrima_charge");
+    /** Saque Rubro: nothing, a cut, and the click of the sheath. */
+    public static final Supplier<SoundEvent> HEART = sound("heart"), BLINK_OUT = sound("blink_out"), BLINK_IN = sound("blink_in"),
+            SHEATH_SNAP = sound("sheath_snap"), COIL = sound("coil"), RIFT = sound("rift"), LATE_BOOM = sound("late_boom"), RED_THUNDER = sound("red_thunder"),
+            CRATER = sound("crater"), MAW_OPEN = sound("maw_open"), MAW_BITE = sound("maw_bite"), WORLD_OPEN = sound("world_open"),
+            WORLD_CUT = sound("world_cut"), WORLD_FALL = sound("world_fall"), VOYAGE = sound("voyage"), GLINT = sound("glint"),
+            SAQUE_AWAKEN = sound("saque_awaken"), SAQUE_CHARGE = sound("saque_charge");
+    /** Teatro: cardboard, curtain and bell. */
+    public static final Supplier<SoundEvent> PAGE_FLIP = sound("page_flip"), STAGE_BELL = sound("stage_bell"), PAPER_CLONE = sound("paper_clone"),
+            POOF = sound("poof"), HIDDEN = sound("hidden"), PAPER_KICK = sound("paper_kick"), TRUE_KICK = sound("true_kick"), CAST_UP = sound("cast_up"),
+            BOARD_BREAK = sound("board_break"), BOARD_RISE = sound("board_rise"), BOARD_FALL = sound("board_fall"), LIE_MARK = sound("lie_mark"),
+            TRUTH = sound("truth"), SIGN_UP = sound("sign_up"), CURTAIN = sound("curtain"), SUN_CHAIN = sound("sun_chain"), SUN_FALL = sound("sun_fall"),
+            STAGE_LAUNCH = sound("stage_launch"), APPLAUSE = sound("applause"), PAPER_BOUNCE = sound("paper_bounce"), TEATRO_AWAKEN = sound("teatro_awaken"),
+            TEATRO_CHARGE = sound("teatro_charge");
+    /** Flowery: bamboo, petals and seven colours. */
+    public static final Supplier<SoundEvent> PETAL_BELL = sound("petal_bell"), WHITE_CUE = sound("white_cue"), JARONA = sound("jarona"),
+            JARONA_HIT = sound("jarona_hit"), JARONA_FALL = sound("jarona_fall"), PETAL_SKIP = sound("petal_skip"), BAMBOO_GROW = sound("bamboo_grow"),
+            BAMBOO_BREAK = sound("bamboo_break"), THORNS_BLOOM = sound("thorns_bloom"), THORN_SNAP = sound("thorn_snap"), VINE_GROW = sound("vine_grow"),
+            LILY_BOING = sound("lily_boing"), FRIEND_WORD = sound("friend_word"), FRIEND_KNIFE = sound("friend_knife"), FRIEND_FIRE = sound("friend_fire"),
+            FRIEND_SHOT = sound("friend_shot"), FRIEND_WINGS = sound("friend_wings"), COPIES = sound("copies"), COPY_GO = sound("copy_go"),
+            PETAL_FAN = sound("petal_fan"), FOUNTAIN_OPEN = sound("fountain_open"), FOUNTAIN_CLOSE = sound("fountain_close"), TURN_BOX = sound("turn_box"),
+            TURN_BOX_OPEN = sound("turn_box_open"), SEAL_CRACK = sound("seal_crack"), SEAL_END = sound("seal_end"), FRIEND_MADE = sound("friend_made"),
+            ONCE_MORE = sound("once_more"), DARK_FULL = sound("dark_full"), PLUNGE = sound("plunge"), OMEGA = sound("omega"), LAST_CHARGE = sound("last_charge"),
+            LAST_END = sound("last_end"), FLOWERY_AWAKEN = sound("flowery_awaken"), FLOWERY_CHARGE = sound("flowery_charge");
+    /** Diable: legs, fire and a kitchen. */
+    public static final Supplier<SoundEvent> FLAME_KICK = sound("flame_kick"), FLAME_SLASH = sound("flame_slash"), FOOT_SCRAPE = sound("foot_scrape"),
+            SPIN_UP = sound("spin_up"), AIR_DIVE = sound("air_dive"), STOMP_FIRE = sound("stomp_fire"), WHIRL = sound("whirl"), PARTY_END = sound("party_end"),
+            FIRE_WHEEL = sound("fire_wheel"), GRILL = sound("grill"), SIZZLE = sound("sizzle"), ORDER_UP = sound("order_up"),
+            IFRIT_IGNITE = sound("ifrit_ignite"), IFRIT_GONE = sound("ifrit_gone"), IFRIT_PASS = sound("ifrit_pass"), IFRIT_BURST = sound("ifrit_burst"),
+            HELL_ON = sound("hell_on"), HELL_OFF = sound("hell_off"), HELL_LOOP = sound("hell_loop"), EMBERS = sound("embers"), SKY_STEP = sound("sky_step"),
+            SHOE_TAP = sound("shoe_tap"), DIABLE_AWAKEN = sound("diable_awaken"), DIABLE_CHARGE = sound("diable_charge");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */

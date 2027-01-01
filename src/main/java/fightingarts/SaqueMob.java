@@ -20,8 +20,8 @@ final class SaqueMob {
         PacketDistributor.sendToPlayersTrackingEntity(mob, new Fx(kind, mob.getId(), mob.level().getGameTime(), ticks, awake, n, from, to));
     }
 
-    private static void sound(Mob mob, SoundEvent sound, float volume, float pitch) {
-        mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    private static void sound(Mob mob, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(mob, mob.position(), sound, volume, pitch);
     }
 
     private static Vec3 flat(Mob mob, Vec3 to) {
@@ -49,7 +49,7 @@ final class SaqueMob {
         mob.setDeltaMovement(Vec3.ZERO);
         mob.fallDistance = 0;
         send(mob, Effect.BLINK, 14, awake, 1, from, to);
-        sound(mob, SoundEvents.BREEZE_SHOOT, .55f, 1.6f);
+        sound(mob, CombatSounds.BLINK_IN, 1, 1);
         return true;
     }
 
@@ -104,8 +104,7 @@ final class SaqueMob {
         mob.fallDistance = 0;
         if (move.slot() == 0) return;
         send(mob, Effect.CLICK, 12, false, 1, mob.position(), Vec3.ZERO);
-        sound(mob, SoundEvents.IRON_TRAPDOOR_CLOSE, .5f, 1.9f);
-        sound(mob, SoundEvents.AMETHYST_BLOCK_HIT, .8f, 1.5f);
+        sound(mob, CombatSounds.SHEATH_SNAP, 1, 1);
     }
 
     static Fx jaws(Mob mob, LivingEntity foe, long now) {
@@ -120,27 +119,27 @@ final class SaqueMob {
             case "basic" -> {
                 var goal = MobStyles.opponent(mob);
                 send(mob, Effect.SWING, 9, awake, goal == null ? 1 : 1 + goal.strike % 3, feet, look);
-                sound(mob, CombatSounds.SWING_BLADE.get(), .6f, 1.3f);
+                sound(mob, CombatSounds.SWING_BLADE, 1, 1);
             }
             case "iai" -> {
                 send(mob, Effect.RIFT, RUSH_CLICK - RUSH_AT, awake, 1, feet.add(chest).subtract(look.scale(2.5)), point.add(look.scale(1.4)));
-                sound(mob, CombatSounds.HIT_BLADE.get(), 1, .8f);
+                sound(mob, CombatSounds.RIFT, 1, 1);
             }
             case "recuo" -> send(mob, Effect.SWING, 10, awake, 5, feet, look);
             case "pisada" -> {
                 send(mob, Effect.SLAM, 30, awake, awake ? 2 : 0, feet, new Vec3(STOMP_WIDE[0], 0, 0));
-                sound(mob, CombatSounds.SLAM.get(), 1, 1);
+                sound(mob, CombatSounds.CRATER, 1, 1);
             }
             case "viagem" -> send(mob, Effect.PASS, 8, awake, pulse, point, look);
             case "ziguezague" -> { if (pulse > 0) send(mob, Effect.STRUCK, 14, true, 5, point, look); }
-            case "boca" -> sound(mob, SoundEvents.EVOKER_FANGS_ATTACK, 1.2f, pulse == 0 ? .8f : .5f);
+            case "boca" -> sound(mob, pulse == 0 ? CombatSounds.MAW_OPEN : CombatSounds.MAW_BITE, 1.5f, 1);
             case "corte_rubro" -> {
                 Vec3 eye = mob.getEyePosition();
                 var yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
                 var pitch = (float) -Math.toDegrees(Math.asin(Math.clamp(look.y, -1, 1)));
                 Vec3[] fan = fan(pitch, yaw, -.8, -.2, .8, .2);
                 PacketDistributor.sendToPlayersTrackingEntity(mob, new Slice(mob.getId(), now, eye, fan[0], fan[1], 20, new Vec3[]{point}));
-                sound(mob, SoundEvents.TRIDENT_THUNDER.value(), 1.4f, .6f);
+                sound(mob, CombatSounds.WORLD_CUT, 2, 1);
             }
             default -> {}
         }
@@ -150,6 +149,6 @@ final class SaqueMob {
         if (age == 8) send(mob, Effect.GATHER, IMPACT - 8, true, 1, mob.position(), new Vec3(6, 0, 0));
         if (age != IMPACT) return;
         send(mob, Effect.AWAKEN, 44, true, 0, mob.position(), new Vec3(14, 0, 0));
-        sound(mob, SoundEvents.TRIDENT_THUNDER.value(), 1.1f, .6f);
+        sound(mob, CombatSounds.SAQUE_AWAKEN, 2, 1);
     }
 }

@@ -65,7 +65,7 @@ public final class HighwoodEffects {
         later(p,delay,()->{
             fx(p,Effect.AFTERSHOCK,at,Vec3.ZERO,delay,23);
             if(delay%5==3) {
-                p.serverLevel().playSound(null,BlockPos.containing(at),CombatSounds.BLAST.get(),SoundSource.PLAYERS,1.45f,.74f+delay*.015f);
+                CombatSounds.play(p,at,CombatSounds.AFTERSHOCK,2,.92f+delay*.008f);
             }
             for(var e:near(p,at,TRAIL_RADIUS,true)) if(hit.add(e.getUUID())) hurt(p,e,TRAIL_DAMAGE,"trail",true);
         });
@@ -243,6 +243,7 @@ public final class HighwoodEffects {
         var l=p.serverLevel();
         long now=l.getGameTime();
         fx(p,Effect.IMPACT,at,incoming.normalize(),mask|(full?64:0),full?38:24);
+        StyleVoices.highwood(p,at,mask);
         int context=mask;
         if(contact!=null) {
             if(contact.isOnFire()) context|=FIRE;
@@ -283,11 +284,12 @@ public final class HighwoodEffects {
         for(var e:shocks) {
             steamUntil.put(e,now+20);
             fx(p,Effect.IMPACT,Bodies.box(e).getCenter(),Vec3.ZERO,128,17);
+            CombatSounds.play(p,e.position(),CombatSounds.STEAM,1,1);
             hurt(p,e,6,"steam",true);
         }
         if(gust) fx(p,Effect.GUST,at,at.add(direction.scale(8)),context,18);
         if(blast) {
-            l.playSound(null,BlockPos.containing(at),CombatSounds.BLAST.get(),SoundSource.PLAYERS,2,.9f);
+            CombatSounds.play(p,at,CombatSounds.BLAST,2,1);
             int r=(int)Math.ceil(radius);
             for(var b:BlockPos.betweenClosed(BlockPos.containing(at).offset(-r,-r,-r),BlockPos.containing(at).offset(r,r,r))) {
                 if(!b.closerToCenterThan(at,radius*.74) || !l.hasChunkAt(b)) continue;
@@ -341,7 +343,7 @@ public final class HighwoodEffects {
         if(electric && (ice || fire)) {
             particles(p,at,ParticleTypes.ELECTRIC_SPARK,28,.8);
             particles(p,at,ice?ParticleTypes.SNOWFLAKE:ParticleTypes.FLAME,18,.6);
-            l.playSound(null,BlockPos.containing(at),SoundEvents.TRIDENT_THUNDER.value(),SoundSource.PLAYERS,.45f,1.65f);
+            CombatSounds.play(p,at,CombatSounds.ARROW_BOLT,1,1.2f);
         }
         for(var cell:local) {
             var old=cells.get(cell);

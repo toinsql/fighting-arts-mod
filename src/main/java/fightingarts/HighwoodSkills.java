@@ -98,7 +98,7 @@ final class HighwoodSkills {
             if(key==DRAW) s.held=true;
             if(!s.nocked && s.action!=FETCH) {
                 s.pose(FETCH,now);
-                sound(p,SoundEvents.ARMOR_EQUIP_LEATHER.value(),1.3f);
+                sound(p,CombatSounds.ARROW_TAKE,1);
             } else if(s.nocked && key==DRAW) draw(p,s,now);
         } else if(key==RELEASE) {
             s.held=false;
@@ -121,12 +121,13 @@ final class HighwoodSkills {
                     if(mode==StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p,now) : !SantoryuSkills.spendEnergy(p,15)) return;
                     s.ready[4]=now+20;
                     HighwoodRopes.launch(p,s.length,full,s.mark>now);
-                    sound(p,SoundEvents.FISHING_BOBBER_THROW,.76f);
+                    sound(p,CombatSounds.ROPE_SHOT,1);
                 }
                 case 5 -> {
                     if(!SantoryuSkills.spendEnergy(p,75)) return;
                     s.held=false;
                     s.pose(5,now);
+                    sound(p,CombatSounds.GALE_CHARGE,1.3f);
                     s.rain=new Rain(p,s,now+ticks("skill5")+15);
                     s.ready[5]=s.rain.start+240+600;
                     s.order=0; s.bounce=false;
@@ -135,13 +136,13 @@ final class HighwoodSkills {
                     if(!SantoryuSkills.spendEnergy(p,100)) return;
                     s.mark=now+600;
                     s.ready[6]=s.mark+1200;
-                    sound(p,SoundEvents.ENDER_EYE_LAUNCH,.75f);
+                    sound(p,CombatSounds.HAWK_MARK,1);
                 }
                 case 7 -> {
                     if(!SantoryuSkills.spendEnergy(p,125)) return;
                     s.held=false; s.pose(7,now);
                     s.ready[7]=now+60+600;
-                    sound(p,SoundEvents.TRIDENT_THUNDER.value(),1.65f);
+                    sound(p,CombatSounds.GALE_CHARGE,1);
                 }
                 default -> { return; }
             }
@@ -152,7 +153,7 @@ final class HighwoodSkills {
             s.retrieve(now,duration);
             if(!s.nocked && s.action!=5 && s.action!=7 && HighwoodQuiver.count(StyleWeapons.of(p).getItem(1))>0)
                 s.pose(FETCH,now);
-            sound(p,SoundEvents.ARMOR_EQUIP_LEATHER.value(),1.23f);
+            sound(p,CombatSounds.ARROW_TAKE,1.05f);
         }
         sync(p);
     }
@@ -160,7 +161,7 @@ final class HighwoodSkills {
         s.pose(DRAW,now);
         // The caller sends the draw and its movement window together.
         updateFocus(p,s,now);
-        sound(p,SoundEvents.CROSSBOW_LOADING_START.value(),1.32f);
+        sound(p,CombatSounds.BOW_DRAW,1);
     }
     private static boolean shoot(ServerPlayer p,State s,long now,long age,boolean full) {
         int count=s.fan?(full?8:3):1;
@@ -191,14 +192,14 @@ final class HighwoodSkills {
             return false;
         }
         bag.set(DataComponents.CONTAINER,load.remaining());
-        bow.hurtAndBreak(1,p.serverLevel(),p,item -> sound(p,SoundEvents.ITEM_BREAK,1));
+        bow.hurtAndBreak(1,p.serverLevel(),p,item -> sound(p,() -> SoundEvents.ITEM_BREAK,1));
         kit.setChanged();
         if(s.fan) s.ready[1]=now+300;
         if(s.bounce) s.ready[3]=now+160;
         for(int i=0;i<6;i++) if((used & 1<<i)!=0) s.ready[i+8]=now+240;
+        sound(p,s.fan?CombatSounds.BOW_FAN:CombatSounds.BOW_SHOT,age>=16?.94f:1.04f);
         s.order=0; s.bounce=s.fan=s.nocked=false;
         s.pose(RELEASE,now);
-        sound(p,SoundEvents.ARROW_SHOOT,1);
         return true;
     }
     private static boolean updateFocus(ServerPlayer p,State s,long now) {
@@ -233,12 +234,15 @@ final class HighwoodSkills {
                 if(age>=ticks("hit_final") && allowed(p)) {
                     boolean loaded=HighwoodQuiver.count(StyleWeapons.of(p).getItem(1))>0;
                     s.pose(loaded?FETCH:0,now);
-                    if(loaded) sound(p,SoundEvents.ARMOR_EQUIP_LEATHER.value(),1.32f);
+                    if(loaded) sound(p,CombatSounds.ARROW_TAKE,1);
                     sync(p);
                 }
             }
             case 5 -> {
-                if(age==17) upward(p,1);
+                if(age==17) {
+                    upward(p,1);
+                    sound(p,CombatSounds.STORM_CALL,1);
+                }
                 if(age>=ticks("skill5")) { s.pose(0,now); sync(p); }
             }
             case 7 -> {
@@ -252,7 +256,10 @@ final class HighwoodSkills {
         }
         if(s.rain!=null && now>=s.rain.start) {
             if(now>=s.rain.start+240) { s.rain=null; sync(p); }
-            else if((now-s.rain.start)%4==0) s.rain.emit(p,s,now);
+            else {
+                if((now-s.rain.start)%42==0) CombatSounds.play(p,s.rain.center,CombatSounds.ARROW_RAIN,2,1);
+                if((now-s.rain.start)%4==0) s.rain.emit(p,s,now);
+            }
         }
     }
     static final class Rain {
@@ -292,27 +299,25 @@ final class HighwoodSkills {
         }
     }
 
-    static void sound(ServerPlayer p, SoundEvent sound,float pitch) {
-        p.level().playSound(null,p.blockPosition(),sound,SoundSource.PLAYERS,.88f,pitch);
+    static void sound(ServerPlayer p, java.util.function.Supplier<SoundEvent> sound,float pitch) {
+        CombatSounds.play(p,p.position(),sound,1,pitch);
     }
     static void upward(ServerPlayer p,int n) {
-        sound(p,SoundEvents.ARROW_SHOOT,n>1?.65f:1.1f);
+        sound(p,n>1?CombatSounds.BOW_FAN:CombatSounds.BOW_SHOT,1);
         for(int i=0;i<n;i++) HighwoodFlight.fx(p,Effect.SHOT,p.getEyePosition(),
                 p.getEyePosition().add((i-(n-1)*.5)*.7,22,0),0,10);
     }
     static void scene(ServerPlayer p,String phase,long age) {
         if(phase.equals(StyleService.AWAKENING)) {
             if(age==17 || age==52) upward(p,age==17?1:6);
-            if(age==87) sound(p,SoundEvents.CHICKEN_HURT,.65f);
+            if(age==87) sound(p,CombatSounds.BIRD_HIT,1);
             if(age==109) {
                 Vec3 front=Vec3.directionFromRotation(0,p.getYRot());
                 Vec3 bird=p.position().add(front.scale(2)).add(front.cross(new Vec3(0,1,0)).scale(1.4));
                 p.serverLevel().sendParticles(ParticleTypes.POOF,bird.x,bird.y+.22,bird.z,24,.34,.23,.28,.07);
-                sound(p,SoundEvents.LIGHTNING_BOLT_THUNDER,.8f);
-                sound(p,CombatSounds.BLAST.get(),.75f);
             }
         } else if(age==34) {
-            sound(p,SoundEvents.AMETHYST_BLOCK_CHIME,.75f);
+            sound(p,CombatSounds.LEAVES,1);
             p.serverLevel().sendParticles(ParticleTypes.CHERRY_LEAVES,p.getX(),p.getY()+1,p.getZ(),32,.8,.7,.8,.03);
         }
     }

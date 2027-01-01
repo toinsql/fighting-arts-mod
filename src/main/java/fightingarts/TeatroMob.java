@@ -34,12 +34,12 @@ final class TeatroMob {
         switch (move.slot()) {
             case 0 -> {
                 PaperProps.fx(mob, Effect.SWING, 10, awake, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
-                PaperProps.sound(mob, mob.position(), CombatSounds.SWING_PAPER.get(), .6f, 1.2f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.SWING_PAPER, 1, 1);
             }
             case KICK -> {
                 PaperProps.pierce(mob, mob.position(), look);
                 PaperProps.fx(mob, Effect.KICK, 24, awake, 1, point, look);
-                PaperProps.sound(mob, mob.position(), CombatSounds.HIT_HEAVY.get(), 1, 1.1f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.TRUE_KICK, 1, 1);
             }
             case DOUBLE -> {
                 Vec3 at = mob.position();
@@ -48,17 +48,17 @@ final class TeatroMob {
                 Vec3 back = flat(mob, foe.position()).scale(-.8);
                 mob.setDeltaMovement(back.x, .28, back.z);
                 mob.hasImpulse = true;
-                PaperProps.sound(mob, at, SoundEvents.ENDER_EYE_DEATH, .8f, 1.5f);
+                PaperProps.sound(mob, at, CombatSounds.HIDDEN, 1, 1);
                 PaperProps.board(mob, at, 1, 1);
             }
             case WALL -> PaperProps.build(mob, flat(mob, foe.position()), awake);
             case LEAP -> {
                 PaperProps.fx(mob, Effect.LANDING, 24, awake, 1, foe.position(), Vec3.ZERO);
-                PaperProps.sound(mob, mob.position(), CombatSounds.SLAM.get(), .7f, 1.2f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.SLAM, 1, 1.1f);
             }
             case CAST -> {
                 PaperProps.fx(mob, Effect.CAMEO, CAST_RUN + 14, true, (int) (mob.level().getGameTime() / 200) * 8 + pulse % 7, point, new Vec3(mob.getYRot(), 0, 0));
-                PaperProps.sound(mob, point, SoundEvents.BOOK_PAGE_TURN, 1.1f, .9f + pulse * .08f);
+                PaperProps.sound(mob, point, CombatSounds.CAST_UP, 1, .95f + pulse * .05f);
             }
             default -> {}
         }
@@ -68,6 +68,6 @@ final class TeatroMob {
         if (age == 3) PaperProps.fx(mob, Effect.TROUPE, IMPACT - 1, true, mob.getId() * 31, mob.position(), new Vec3(mob.getYRot(), 0, 0));
         if (age != IMPACT) return;
         PaperProps.fx(mob, Effect.AWAKEN, 44, true, mob.getId() * 31, mob.position(), new Vec3(14, 0, 0));
-        PaperProps.sound(mob, mob.position(), SoundEvents.TOTEM_USE, 1, .8f);
+        PaperProps.sound(mob, mob.position(), CombatSounds.TEATRO_AWAKEN, 2, 1);
     }
 }

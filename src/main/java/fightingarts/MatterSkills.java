@@ -314,6 +314,7 @@ final class MatterSkills {
         } else if (key == 6) {
             s.mark = new Mark(player.serverLevel(), mark);
             MatterNetwork.privateEffect(player, MARK, mark);
+            say(player, player.position(), CombatSounds.MARK, 1);
         } else if (key == 7 && transformed) {
             endFlight(player, s);
             MatterDomain.open(player, subject);
@@ -360,7 +361,6 @@ final class MatterSkills {
         effect(player, SPARK, at, at, 14, .76f);
         effect(player, MatterNetwork.Visual.IRON_ENTRY, player.position(),
                 Vec3.directionFromRotation(0, player.getYRot()), 112, 1);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, .9f, .82f);
     }
 
     @SubscribeEvent
@@ -432,9 +432,11 @@ final class MatterSkills {
                     MatterTerrain.rebuild(player, a.rebuild, age);
                     if (age >= MatterReconstruction.RECOVERY) endAction(player, s);
                 } else {
-                    if (age == MatterAnimationTiming.HIT_RELEASE_TICK)
+                    if (age == MatterAnimationTiming.HIT_RELEASE_TICK) {
                         a.wave = new Wave(a.origin.add(0, .52, 0), a.aim, 20, 6.5f, a.leftDamage * 2,
                             a.weapons.subList(1, 2), 10);
+                        say(player, a.origin, CombatSounds.DEEP_CUT, 2);
+                    }
                     if (a.wave != null && !advanceWave(player, a.wave)) a.wave = null;
                     if (a.wave == null && age >= MatterAnimationTiming.ticks(MatterAnimationTiming.seconds("skillslash")))
                         endAction(player, s);
@@ -448,6 +450,7 @@ final class MatterSkills {
 
     private static void clash(ServerPlayer player, State s, Action a, int age) {
         if (age <= 2) return;
+        if (age == 3) say(player, a.origin, CombatSounds.CHAIN_THROW, 1);
         if (age <= 10) {
             Vec3 oldRight = a.right, oldLeft = a.left;
             double t = (age - 2) / 8.0;
@@ -463,7 +466,7 @@ final class MatterSkills {
             if (age == 10 && a.right.distanceToSqr(a.left) < .64) {
                 Vec3 point = a.right.lerp(a.left, .5);
                 effect(player, SPARK, point, point, 16, 1.3f);
-                player.serverLevel().playSound(null, BlockPos.containing(point), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, .6f, 1.8f);
+                say(player, point, CombatSounds.BLADE_CLASH, 2);
                 for (LivingEntity target : nearby(player, point, 1.2, 1.25)) {
                     if (!visible(player, point, target)) continue;
                     if (hit(player, target, a.total() * (a.matter ? 3 : 2), a.weapons, true, 1)) {
@@ -519,6 +522,7 @@ final class MatterSkills {
     }
 
     private static void sling(ServerPlayer player, Action a, int age) {
+        if (age == 21) say(player, player.position(), CombatSounds.CHAIN_WHIRL, 1);
         Vec3 hand = bladeHand(player, a.aim, false);
         Vec3 side = horizontalSide(player, a.aim);
         Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
@@ -546,6 +550,7 @@ final class MatterSkills {
 
     private static void throwRight(ServerPlayer player, State s, Action a, int age) {
         boolean allCuts = a.mode == StyleMode.AWAKENED && !a.matter;
+        if (age == 1) say(player, a.origin, CombatSounds.CHAIN_THROW, 1);
         if (age <= 10 && !a.contact) {
             Vec3 origin = allCuts ? a.origin.add(0, .25, 0) : a.origin;
             Vec3 previous = a.right == null || (allCuts && age <= 1) ? origin : a.right;
@@ -562,6 +567,7 @@ final class MatterSkills {
                 if (hit(player, target, a.rightDamage, a.weapons.subList(0, 1), false, 2)) {
                     a.target = target.getUUID();
                     effect(player, SPARK, a.right, a.right, 10, .7f);
+                    say(player, a.right, CombatSounds.CHAIN_PIN, 1);
                     if (a.matter) {
                         Vec3 feet = ground(player, target.position(), 8);
                         effect(player, HAND, feet, target.position().add(0, 2.8, 0), 18, 1.9f);
@@ -619,6 +625,7 @@ final class MatterSkills {
         a.right = MatterSpin.blade(player.position(), age, 0, MatterSpin.extend(age));
         a.left = MatterSpin.blade(player.position(), age, 1, MatterSpin.extend(age));
         if (age % 10 == 0) {
+            say(player, player.position(), CombatSounds.CHAIN_WHIRL, 1);
             for (LivingEntity target : nearby(player, player.position().add(0, .9, 0), 5, 1.65))
                 if (visible(player, player.getEyePosition(), target)) hit(player, target,
                         a.rightDamage * 1.5f, a.weapons.subList(0, 1), true, 3);
@@ -630,6 +637,7 @@ final class MatterSkills {
             } else {
                 Vec3 forward = randomDirection(player);
                 a.waves.add(new Wave(start, forward, 20, 4, a.total(), a.weapons, 1));
+                say(player, start, CombatSounds.CRYSTAL_CUT, 1);
                 a.waves.add(new Wave(start, forward.scale(-1), 20, 4, a.total(), a.weapons, 1));
             }
         }
@@ -666,6 +674,7 @@ final class MatterSkills {
         action.hooks[arm] = hook;
         action.blade(arm, hook.launch);
         s.nextHookArm = arm ^ 1;
+        say(player, hook.launch, CombatSounds.CHAIN_THROW, 1);
         swing(player, arm == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, arm);
         sync(player);
     }
@@ -687,7 +696,7 @@ final class MatterSkills {
                 left == null || left.length <= 0 ? null : left.anchor);
         if (action.slingshot != null) {
             action.lastReelPress = -1;
-            player.level().playSound(null, player, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, .6f, 1.85f);
+            say(player, player.position(), CombatSounds.CHAIN_CATCH, 1);
             sync(player);
         }
     }
@@ -728,7 +737,7 @@ final class MatterSkills {
                     a.blade(arm, hook.anchor);
                     effect(player, SPARK, hook.anchor, hook.anchor, 14, .8f);
                     a.level.sendParticles(ParticleTypes.CRIT, hook.anchor.x, hook.anchor.y, hook.anchor.z, 8, .14, .14, .14, .12);
-                    a.level.playSound(null, hook.block, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, .72f, 1.25f);
+                    say(player, hook.anchor, CombatSounds.CHAIN_PIN, 1.5f);
                 }
                 changed = true;
                 continue;
@@ -802,7 +811,7 @@ final class MatterSkills {
             Vec3 motion = slingshot == null ? MatterGrapple.jump(moving, jump) : slingshot.release(now, moving, jump);
             boolean boosted = slingshot != null && slingshot.releaseReady(now, moving);
             if (boosted)
-                player.level().playSound(null, player, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, .85f, 1.45f);
+                say(player, player.position(), CombatSounds.CHAIN_REEL, 1);
             player.setDeltaMovement(motion);
             // A controlling client already used its exact velocity before releasing.
             // An entity-motion packet here would replace it with the older server sample.
@@ -899,7 +908,7 @@ final class MatterSkills {
         }
         ServerLevel level = player.serverLevel();
         level.sendParticles(ParticleTypes.LARGE_SMOKE, hit.x, hit.y + .12, hit.z, 13, .30, .18, .30, .019);
-        level.playSound(null, BlockPos.containing(hit), CombatSounds.BLAST.get(), SoundSource.PLAYERS, .9f, 1.25f);
+        say(player, hit, CombatSounds.WALL, 1.5f);
         effect(player, SPARK, hit, hit, 16, 2.2f);
     }
 
@@ -907,6 +916,7 @@ final class MatterSkills {
         Vec3 forward = a.aim.multiply(1, 0, 1).normalize();
         if (forward.lengthSqr() < 1e-6) forward = Vec3.directionFromRotation(0, player.getYRot());
         Vec3 side = horizontalSide(player, forward);
+        if (age == 1) say(player, a.origin, CombatSounds.CHAIN_WHIRL, 1);
         if (age <= 9) {
             double progress = age / 9.0;
             Vec3 desired = a.origin.add(forward.scale(5 * progress));
@@ -1032,8 +1042,7 @@ final class MatterSkills {
         }
         if (age < MatterAnimationTiming.HIT_RELEASE_TICK) return;
         if (age == MatterAnimationTiming.HIT_RELEASE_TICK)
-            player.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS,
-                    .27f, strike.combo == 3 ? .87f : 1.16f);
+            CombatSounds.play(player, player.position(), CombatSounds.CHAIN_THROW, 1, strike.combo == 3 ? .88f : 1.06f);
         if (strike.caught == strike.combo) {
             var view = strike.view();
             int last = Math.max(view.rightArrival(), view.leftArrival());
@@ -1066,6 +1075,7 @@ final class MatterSkills {
             if (age >= flight.arrival) {
                 flight.position = null;
                 strike.caught |= bit;
+                say(player, player.position(), CombatSounds.CHAIN_CATCH, 1);
                 continue;
             }
             Vec3 hand = bladeHand(player, strike.aim, blade == 1);
@@ -1115,8 +1125,7 @@ final class MatterSkills {
         blade.impact = contact;
         blade.impactAge = age;
         blade.arrival = Math.min(blade.arrival, age + MatterAnimationTiming.HIT_IMPACT_RETURN_TICKS);
-        player.level().playSound(null, contact.x, contact.y, contact.z,
-                block ? SoundEvents.TRIDENT_HIT_GROUND : SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, .85f, 1.2f);
+        if (block) say(player, contact, CombatSounds.CHAIN_PIN, 1);
         effect(player, SPARK, contact, contact, 6, .42f);
     }
 
@@ -1148,7 +1157,6 @@ final class MatterSkills {
         StyleService.consumeMatterAwakeningTime(player);
         player.stopUsingItem();
         effect(player, MatterNetwork.Visual.ANGEL_CHARGE, s.angelAnchor, s.angelAnchor, 120, 8);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.7f, .63f);
     }
 
     private static void tickAngelPreparation(ServerPlayer player, State s, long now) {
@@ -1186,7 +1194,6 @@ final class MatterSkills {
         if (speed != null) speed.addOrUpdateTransientModifier(
                 new AttributeModifier(ANGEL_SPEED, .5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         effect(player, ANGEL, player.position(), player.position(), 42, 8);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.7f, .63f);
     }
 
     private static void tickAngel(ServerPlayer player, State s, long now) {
@@ -1199,7 +1206,7 @@ final class MatterSkills {
             bolt(player, target.position(), 9);
             hit(player, target, 8, List.of(), true, 6);
         }
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, .65f);
+        say(player, player.position(), CombatSounds.ANGEL_HUM, 1);
     }
 
     private static void toggleFlight(ServerPlayer player, State s, long now) {
@@ -1285,6 +1292,7 @@ final class MatterSkills {
         endAction(player, state);
         long now = player.level().getGameTime();
         state.recall = new Recall(mark, now, departure, player.yBodyRot);
+        say(player, player.position(), CombatSounds.WARP_OUT, 1);
         syncRecall(player, state.recall);
         player.connection.teleport(mark.position.x, mark.position.y, mark.position.z, 0, 0,
                 Set.of(RelativeMovement.Y_ROT, RelativeMovement.X_ROT));
@@ -1303,6 +1311,7 @@ final class MatterSkills {
             sync(player);
             return;
         }
+        if (age == MatterRecall.DEPARTURE) say(player, recall.mark.position, CombatSounds.WARP_IN, 1);
         if (age > 0 && age % 2 == 0) syncRecall(player, recall);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
@@ -1497,7 +1506,12 @@ final class MatterSkills {
             MatterTerrain.ignite(player, BlockPos.containing(point.x, point.y + .04, point.z));
     }
 
+    private static void say(ServerPlayer player, Vec3 at, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound, float reach) {
+        CombatSounds.play(player, at, sound, reach, 1);
+    }
+
     private static void effect(ServerPlayer player, MatterNetwork.Visual visual, Vec3 start, Vec3 end, int duration, float size) {
+        StyleVoices.matter(player, visual, start);
         MatterNetwork.effect(player, visual, start, end, duration, size);
     }
 

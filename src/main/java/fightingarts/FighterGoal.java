@@ -91,7 +91,7 @@ final class FighterGoal extends Goal {
                 action = "idle";
                 animate(action,now,now,now);
                 recover = now+1;
-                sound(SoundEvents.TOTEM_USE,1.5f);
+                StyleVoices.awakened(mob, style);
             } else if (now-lastSync>=5) sync();
             return;
         }
@@ -373,7 +373,7 @@ final class FighterGoal extends Goal {
                     energy -= 15;
                     animate("dash",now,now+2,dashUntil);
                     CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_START,mob.position(),evade);
-                    sound(CombatSounds.SWING_LIGHT.get(), 1.6f);
+                    sound(CombatSounds.DASH.get(), 1);
                 }
                 dashReady = now + (path.lengthSqr()>0 ? DASH.get() : 4);
             }
@@ -394,7 +394,7 @@ final class FighterGoal extends Goal {
                     recover = now+4;
                     nextThink = recover;
                     animate(action,now,recover,recover);
-                    sound(CombatSounds.SWING_LIGHT.get(),1.6f);
+                    sound(CombatSounds.SWING_LIGHT.get(),1);
                     return;
                 }
                 intent = "";
@@ -511,7 +511,7 @@ final class FighterGoal extends Goal {
         energy -= StyleDefense.ENERGY_COST;
         event.setCanceled(true);
         boolean parry = now < parryUntil;
-        sound(SoundEvents.SHIELD_BLOCK, parry ? 1.65f : 1);
+        sound((parry ? CombatSounds.PARRY : CombatSounds.GUARD).get(), 1);
 
         CombatFeedback.mob(mob,style,parry ? CombatFeedback.Kind.PARRY : CombatFeedback.Kind.BLOCK,
                 mob.getEyePosition().add(mob.getLookAngle().scale(.5)), mob.getLookAngle());
@@ -639,7 +639,7 @@ final class FighterGoal extends Goal {
         gainCharge(1,now);
         energy=Math.min(SantoryuSkills.MAX_ENERGY,energy+(slot==0
                 ? SantoryuSkills.NORMAL_HIT_ENERGY : SantoryuSkills.SKILL_HIT_ENERGY));
-        sound(CombatSounds.hit(style, false),1.1f);
+        sound(CombatSounds.hit(style, false),1);
     }
 
     private boolean invalid(LivingEntity target,long expires,long now) {
@@ -687,6 +687,6 @@ final class FighterGoal extends Goal {
     }
 
     private void sound(SoundEvent sound, float pitch) {
-        level.playSound(null, mob, sound, SoundSource.HOSTILE, .75f, pitch);
+        level.playSound(null, mob, sound, SoundSource.HOSTILE, 1, pitch);
     }
 }

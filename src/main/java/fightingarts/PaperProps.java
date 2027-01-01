@@ -77,14 +77,13 @@ public final class PaperProps {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner, new Fx(kind, owner.getId(), owner.level().getGameTime(), ticks, awake, n, from, to));
     }
 
-    static void sound(LivingEntity owner, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        owner.level().playSound(null, at.x, at.y, at.z, sound, owner instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, volume, pitch);
+    static void sound(LivingEntity owner, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(owner, at, sound, volume, pitch);
     }
 
     /** O som de papelao: batida seca com um estalo por cima. */
     static void board(LivingEntity owner, Vec3 at, float volume, float pitch) {
-        sound(owner, at, SoundEvents.BAMBOO_WOOD_BREAK, volume, pitch * .8f);
-        sound(owner, at, SoundEvents.BOOK_PAGE_TURN, volume, pitch * .7f);
+        sound(owner, at, CombatSounds.BOARD_BREAK, volume, pitch);
     }
 
     /** Em quem isto pode bater. */
@@ -157,7 +156,7 @@ public final class PaperProps {
         mark.until = now + PETAL_TICKS;
         tell(e, mark);
         fx(owner, Effect.LIE, 18, false, mark.count, e.position().add(0, e.getBbHeight(), 0), new Vec3(e.getId(), 0, 0));
-        sound(owner, e.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .8f, .9f + .14f * mark.count);
+        sound(owner, e.position(), CombatSounds.LIE_MARK, 1, .9f + .14f * mark.count);
     }
 
     /** Um golpe de verdade: cobra todas as petalas deste alvo. */
@@ -172,8 +171,7 @@ public final class PaperProps {
             mark.count = 0;
             tell(e, mark);
             fx(owner, Effect.CASH, 24, false, count, chest, owner.getLookAngle());
-            sound(owner, chest, CombatSounds.HIT_PAPER.get(), 1, .7f);
-            sound(owner, chest, SoundEvents.AMETHYST_CLUSTER_BREAK, 1, .7f + .1f * count);
+            sound(owner, chest, CombatSounds.TRUTH, 1.5f, .92f + .05f * count);
         }
         return true;
     }
@@ -186,7 +184,7 @@ public final class PaperProps {
         mark.count = 0;
         tell(e, mark);
         fx(owner, Effect.CASH, 24, false, count, e.getBoundingBox().getCenter(), owner.getLookAngle());
-        sound(owner, e.position(), CombatSounds.HIT_PAPER.get(), 1, .7f);
+        sound(owner, e.position(), CombatSounds.HIT_PAPER, 1, .9f);
     }
 
     private static void drop(LivingEntity e) {
@@ -256,7 +254,7 @@ public final class PaperProps {
         Vec3 at = paper.position();
         retire(paper);
         fx(owner, Effect.BURST, 22, paper.awake(), 0, at, new Vec3(paper.getYRot(), 0, 0));
-        sound(owner, at, SoundEvents.FIREWORK_ROCKET_BLAST, .9f, 1.3f);
+        sound(owner, at, CombatSounds.POOF, 1, 1);
         board(owner, at, 1, 1.2f);
         var caught = new ArrayList<>(around(owner, at, BURST_RADIUS));
         if (by != null && !caught.contains(by) && by.distanceToSqr(at) < 49 && foe(owner, by)) caught.add(by);
@@ -301,7 +299,7 @@ public final class PaperProps {
         } else {
             paper.act(paper.act() == 2 ? 3 : 2);
             SWING.put(paper, now + 16);
-            sound(owner, paper.position(), CombatSounds.SWING_PAPER.get(), .5f, 1.5f);
+            sound(owner, paper.position(), CombatSounds.SWING_PAPER, 1, 1.1f);
         }
     }
 
@@ -376,7 +374,6 @@ public final class PaperProps {
             for (var other : WALLS) if (other.owner == owner && other.standing()) { topple(other, next, false); next += DOMINO; }
             fx(owner, Effect.KICK, 20, wall.awake, 2, wall.base, new Vec3(wall.yaw(), 0, 0));
             board(owner, wall.base, 1.3f, .9f);
-            sound(owner, wall.base, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, .5f, 1.5f);
             return true;
         }
         return false;
@@ -388,7 +385,6 @@ public final class PaperProps {
         wall.fall = Long.MAX_VALUE;
         fx(wall.owner, Effect.WALL_BREAK, 22, wall.awake, 0, wall.base, new Vec3(wall.yaw(), 0, 0));
         board(wall.owner, wall.base, 1.2f, 1.1f);
-        sound(wall.owner, wall.base, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, .5f, 1.3f);
     }
 
     private static void clear(Wall wall) {
@@ -419,11 +415,11 @@ public final class PaperProps {
         if (!wall.pieces.isEmpty()) {
             clear(wall);
             fx(wall.owner, Effect.WALL_FALL, FALL + 22, wall.awake, wall.hole ? 1 : 0, wall.base, new Vec3(wall.yaw(), 0, 0));
-            sound(wall.owner, wall.base, SoundEvents.BAMBOO_WOOD_DOOR_CLOSE, 1, .5f);
+            sound(wall.owner, wall.base, CombatSounds.BOARD_RISE, 1, .85f);
         }
         if (now < wall.fall + FALL) return false;
         Vec3 side = new Vec3(-wall.look.z, 0, wall.look.x), middle = wall.base.add(wall.look.scale(WALL_HIGH / 2));
-        sound(wall.owner, middle, CombatSounds.SLAM.get(), .8f, 1.3f);
+        sound(wall.owner, middle, CombatSounds.BOARD_FALL, 1.5f, 1);
         board(wall.owner, middle, 1.4f, .6f);
         for (var e : wall.owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(middle, middle).inflate(3.4, 2, 3.4), e -> foe(wall.owner, e))) {
             Vec3 to = e.position().subtract(wall.base);

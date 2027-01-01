@@ -36,6 +36,19 @@ def src(name, start=0, dur=None, semi=0, rev=False):
     return bend(x, semi) if semi else x.copy()
 
 
+def long(name, dur, *semis, start=0):
+    """Uma gravacao esticada em volta de si mesma ate encher esse tempo, com o tom andando pelos semitons."""
+    semis = semis or (0,)
+    x = _src(name)[n_(start):]
+    need = n_(dur * max(2 ** (s / 12) for s in semis)) + 400
+    lap = min(n_(.08), len(x) // 3)
+    out = x.copy()
+    while len(out) < need:
+        up = np.sqrt(np.linspace(0, 1, lap))
+        out = np.concatenate([out[:-lap], out[-lap:] * up[::-1] + x[:lap] * up, x[lap:]])
+    return fit(bend(out[:need], *semis), n_(dur))
+
+
 def bend(x, *semis):
     """Toca com o tom andando por esses semitons, do comeco ao fim. Um so valor e um tom fixo."""
     rate = 2 ** (np.interp(np.linspace(0, 1, max(2, len(x))), np.linspace(0, 1, max(2, len(semis))), semis if len(semis) > 1 else semis * 2) / 12)

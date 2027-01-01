@@ -109,7 +109,7 @@ final class KungFuSkills {
             p.getPersistentData().putBoolean(PREFIX+"fist",k.fist);
             CombatBuffer.clear(p);
             sync(p);
-            sound(p,p.position(),false,1.6f);
+            CombatSounds.play(p,p.position(),CombatSounds.KATA,1,k.fist?1.1f:.95f);
             return;
         }
         if (!enabled(s.mode(),key) || now<k.ready(p,key) || key==4 && p.getAbilities().flying) return;
@@ -155,7 +155,6 @@ final class KungFuSkills {
         } else if (lock!=null) {
             fx(p,Effect.DRAGONS,lock,k.limit,p.getEyePosition(),lock.position());
         }
-        sound(p,p.position(),k.awake,1.15f);
         sync(p);
         k.advance(p,now);
     }
@@ -175,7 +174,7 @@ final class KungFuSkills {
         if (fall) k.fallingUsed=true;
         k.combo=s.combo();
         k.limit=RECOVERY;
-        sound(p,p.position(),k.awake,k.fist?1.45f:1.15f);
+        sound(p,p.position(),false,k.fist?1.18f:.98f);
     }
     static void tick(ServerPlayer p,long now) {
         var k=of(p);
@@ -305,6 +304,7 @@ final class KungFuSkills {
                 end(p);
                 return;
             }
+            CombatSounds.play(p,target.position(),CombatSounds.GRAB_THROW,1,1);
             contact=now;
             limit=age+31;
             anchor=target.position();
@@ -343,6 +343,7 @@ final class KungFuSkills {
         if(age==24) {
             if(!hit(p,target,12.5f,"dragons")) { end(p); return; }
             CombatFeedback.frame(p,CombatFeedback.Kind.DRAGON,target.getEyePosition(),p.getLookAngle());
+            CombatSounds.play(p,target.position(),CombatSounds.DRAGON_LIFT,2,1);
         }
         place(target,anchor.add(0,10*ease((age-25)/10.),0));
         SantoryuSkills.stunWithMomentum(target,2);
@@ -355,7 +356,7 @@ final class KungFuSkills {
         if (!clear(p,p.getEyePosition(),from)) from=p.getEyePosition();
         Vec3 step=p.getEyePosition().add(look.scale(16)).subtract(from).normalize().scale(rapid?2.1:1.45);
         shots.add(new Shot(from,step,rapid?14:20,rapid));
-        sound(p,from,true,rapid?1.8f:1.05f);
+        CombatSounds.play(p,from,rapid?CombatSounds.WATER_BULLET:CombatSounds.WATER_WAVE,1,rapid?1+.06f*(n%3-1):1);
     }
     private void aftereffects(ServerPlayer p,long now) {
         if (push!=null) drag(p,now);
@@ -408,6 +409,7 @@ final class KungFuSkills {
             if(first!=null || broke || wall.getType()!=HitResult.Type.MISS || s.life<=1) {
                 if(first!=null) hit(p,first,s.rapid?3:12.5f,s.rapid?"rain":"surge");
                 fx(p,SPLASH,first,7,stop,s.step);
+                if(!s.rapid) CombatSounds.play(p,stop,CombatSounds.WATER_BURST,1,1);
                 shots.remove(i);
             } else shots.set(i,new Shot(stop,s.step,s.life-1,s.rapid));
         }
@@ -424,6 +426,7 @@ final class KungFuSkills {
         e.setDeltaMovement(0,Math.min(0,vertical),0);
         if(e.onGround() || !e.level().noCollision(e,Bodies.box(e).move(0,-.12,0))) {
             fx(p,DRAG,e,10,e.position(),push.step);
+            if(age==1) CombatSounds.play(p,e.position(),CombatSounds.PALM_DRAG,1,1);
         }
         if(e.distanceToSqr(pos)>.0025) {
             hit(p,e,push.damage,"palm");
@@ -433,7 +436,6 @@ final class KungFuSkills {
             var block=p.level().getBlockState(wall);
             if(!block.isAir()) p.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,block),
                     e.getX(),e.getY()+.65,e.getZ(),32,.4,.55,.4,.16);
-            p.level().playSound(null,e,SoundEvents.STONE_BREAK,SoundSource.PLAYERS,1,.7f);
             push=null;
         }
     }
@@ -491,14 +493,15 @@ final class KungFuSkills {
     private void strike(ServerPlayer p,boolean water,int n) {
         Vec3 eye=p.getEyePosition().add(0,fist?-.24:-.65,0);
         fx(p,water?WATER:WIND,null,6,eye,p.getLookAngle().scale(2.4).add(dropOffset(p.getLookAngle(),n).scale(.68)));
-        sound(p,eye,water,(fist?1.5f:1.1f)+.12f*(n%3));
+        // The swing of a single blow already sounded when it left.
+        if(water || action==1) sound(p,eye,water,(fist?1.08f:.94f)+.05f*(n%3));
     }
     static void fx(ServerPlayer p,Effect type,LivingEntity e,int ticks,Vec3 from,Vec3 to) {
+        StyleVoices.kungfu(p,type,e,ticks,from);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new Fx(type,p.getId(),e==null?-1:e.getId(),p.level().getGameTime(),ticks,from,to));
     }
     static void sound(ServerPlayer p,Vec3 at,boolean water,float pitch) {
-        p.level().playSound(null,at.x,at.y,at.z,water?SoundEvents.PLAYER_SPLASH:CombatSounds.SWING_KICK.get(),
-                SoundSource.PLAYERS,.62f,pitch);
+        CombatSounds.play(p,at,water?CombatSounds.WATER_BLOW:CombatSounds.SWING_KICK,1,pitch);
     }
 }
 

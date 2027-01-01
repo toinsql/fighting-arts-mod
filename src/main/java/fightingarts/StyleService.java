@@ -879,13 +879,12 @@ public final class StyleService {
                     KungFuSkills.place(p, s.anchor.add(0, KungFu.height(age / 20.), 0));
                     if (age == KungFu.IMPACT) {
                         KungFuSkills.fx(p, KungFu.Effect.WAVE, null, 17, s.anchor, Vec3.ZERO);
-                        KungFuSkills.sound(p,s.anchor,true,.65f);
                     }
                     if (age >= KungFu.IMPACT && age <= KungFu.IMPACT + 16) awakeningWave(p,s,age-KungFu.IMPACT);
                 } else if (commonEntry) {
                     boolean kick = s.phase.equals("DRAWING") && (age==4 || age==8 || age==12);
                     if (kick || age == KungFu.duration(s.phase,s.mode)-30) {
-                        KungFuSkills.sound(p,p.position(),!kick,kick?1.4f:.85f);
+                        CombatSounds.play(p,p.position(),kick?CombatSounds.SWING_KICK:CombatSounds.KATA,1,1);
                         KungFuSkills.fx(p,kick?KungFu.Effect.WIND:KungFu.Effect.SPLASH,null,10,
                                 p.position().add(0,1,0),p.getLookAngle().scale(2));
                     }

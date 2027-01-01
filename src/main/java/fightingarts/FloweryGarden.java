@@ -73,7 +73,7 @@ public final class FloweryGarden {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner, new Fx(kind, owner.getId(), owner.level().getGameTime(), ticks, awake, n, from, to));
     }
 
-    static void sound(LivingEntity owner, Vec3 at, SoundEvent sound, float volume, float pitch) { PaperProps.sound(owner, at, sound, volume, pitch); }
+    static void sound(LivingEntity owner, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) { PaperProps.sound(owner, at, sound, volume, pitch); }
 
     static boolean foe(LivingEntity owner, LivingEntity e) { return PaperProps.foe(owner, e); }
 
@@ -128,8 +128,7 @@ public final class FloweryGarden {
             for (int row = 0; row < BAMBOO_ROWS; row++) {
                 if (age != row * BAMBOO_STEP) continue;
                 Vec3 middle = base.add(look.scale(BAMBOO_FAR + row * BAMBOO_GAP));
-                sound(owner, middle, SoundEvents.BAMBOO_PLACE, 1, .8f + row * .12f);
-                sound(owner, middle, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), .7f, .9f + row * .14f);
+                sound(owner, middle, CombatSounds.BAMBOO_GROW, 1.5f, .94f + row * .06f);
                 for (var e : PaperProps.around(owner, middle, 3.4)) {
                     Vec3 off = e.position().subtract(middle);
                     if (Math.abs(off.dot(look)) > BAMBOO_GAP * .75 + e.getBbWidth() / 2 || Math.abs(off.dot(side(look))) > BAMBOO_SPREAD * 2.5 + e.getBbWidth() / 2 || !done.add(e.getUUID())) continue;
@@ -180,8 +179,8 @@ public final class FloweryGarden {
             grove.broken = any = true;
             PLOTS.remove(grove);
             fx(owner, Effect.BLUE, 26, grove.awake, grove.blue, grove.base, new Vec3(yaw(grove.look), 0, 0));
-            sound(owner, at, SoundEvents.GLASS_BREAK, 1, 1.2f);
-            sound(owner, at, SoundEvents.BAMBOO_BREAK, 1.2f, .7f);
+            sound(owner, at, CombatSounds.BAMBOO_BREAK, 1.5f, .9f);
+            sound(owner, at, CombatSounds.SEAL_CRACK, 1, 1.1f);
             var hit = new HashSet<UUID>();
             for (int row = 0; row < BAMBOO_ROWS; row++) for (var e : PaperProps.around(owner, grove.stalk(row), 1.7)) if (hit.add(e.getUUID())) grove.strike(e, BLUE_POWER);
         }
@@ -208,14 +207,13 @@ public final class FloweryGarden {
         @Override void grow(int age) {
             if (age == 0) {
                 fx(owner, Effect.THORNS, THORNS_TICKS, false, 0, from, to);
-                sound(owner, from, SoundEvents.SWEET_BERRY_BUSH_PLACE, 1.4f, .6f);
-                sound(owner, from, SoundEvents.ROOTED_DIRT_BREAK, 1.2f, .7f);
+                sound(owner, from, CombatSounds.THORNS_BLOOM, 1.5f, 1);
             }
             if (age > THORNS_RUN) return;
             double k = (double) age / THORNS_RUN;
             Vec3 wall = from.lerp(to, k * k * (3 - 2 * k)), step = to.subtract(from).scale(1.0 / THORNS_RUN);
             boolean end = age == THORNS_RUN;
-            if (age % 3 == 1) sound(owner, wall, SoundEvents.SWEET_BERRY_BUSH_BREAK, 1, .6f + .05f * age);
+            if (age % 3 == 1) sound(owner, wall, CombatSounds.THORN_SNAP, 1, .9f + .02f * age);
             for (var e : PaperProps.around(owner, wall, THORNS_WIDE / 2 + 1)) {
                 Vec3 off = e.position().subtract(wall);
                 // look aponta do dono para a parede: negativo = ja esta do lado do dono.
@@ -244,11 +242,10 @@ public final class FloweryGarden {
         @Override void grow(int age) {
             if (age == 0) {
                 fx(owner, Effect.VINE, VINE_TICKS, true, 0, spot, Vec3.ZERO);
-                sound(owner, spot, SoundEvents.CAVE_VINES_PLACE, 1.4f, .6f);
-                sound(owner, spot, SoundEvents.ROOTED_DIRT_BREAK, 1.4f, .6f);
+                sound(owner, spot, CombatSounds.VINE_GROW, 1.5f, 1);
             }
             boolean beat = age % VINE_STEP == 2 && age / VINE_STEP < VINE_HITS;
-            if (beat) sound(owner, spot, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 1, .8f + .2f * (age / VINE_STEP));
+            if (beat) sound(owner, spot, CombatSounds.THORN_SNAP, 1, .9f + .05f * (age / VINE_STEP));
             for (var e : PaperProps.around(owner, spot, VINE_RADIUS)) {
                 if (beat && strike(e, VINE_POWER)) stun(owner, e, 12);
                 if (Bodies.unshaken(e) || !done.contains(e.getUUID()) && !beat) continue;
@@ -310,15 +307,15 @@ public final class FloweryGarden {
                 Vec3 at = chest(FRIENDS_REACH);
                 switch (n) {
                     // 0: as palavras caem uma atras da outra.
-                    case 0 -> { if (t == 0) blow(at, 1.9, WORD_POWER, 12, Vec3.ZERO, SoundEvents.BOOK_PUT, .8f); }
-                    case 1 -> { if (t % 2 == 0 && t < 6) blow(at, 1.3, KNIFE_POWER, t == 0 ? 10 : 0, Vec3.ZERO, SoundEvents.TRIDENT_HIT, 1.3f + .1f * t); }
+                    case 0 -> { if (t == 0) blow(at, 1.9, WORD_POWER, 12, Vec3.ZERO, CombatSounds.FRIEND_WORD, 1); }
+                    case 1 -> { if (t % 2 == 0 && t < 6) blow(at, 1.3, KNIFE_POWER, t == 0 ? 10 : 0, Vec3.ZERO, CombatSounds.FRIEND_KNIFE, 1 + .05f * t); }
                     case 2 -> {
-                        if (t == 0 || t == 3) blow(at, 1.7, GLOVE_POWER, 10, Vec3.ZERO, CombatSounds.HIT_BAMBOO.get(), 1);
-                        if (t == 6) blow(at, 1.9, UPPERCUT_POWER, 14, new Vec3(0, .58, 0), CombatSounds.KNOCK.get(), .8f);
+                        if (t == 0 || t == 3) blow(at, 1.7, GLOVE_POWER, 10, Vec3.ZERO, CombatSounds.HIT_BAMBOO, 1);
+                        if (t == 6) blow(at, 1.9, UPPERCUT_POWER, 14, new Vec3(0, .58, 0), CombatSounds.KNOCK, .9f);
                     }
-                    case 3 -> { if (t == 0) blow(at.add(0, -.4, 0), FIRE_RADIUS, FIRE_POWER, 12, Vec3.ZERO, SoundEvents.FIRECHARGE_USE, 1.1f); }
-                    case 4 -> { if (t == 0) blow(at, 1.5, SHOT_POWER, 10, Vec3.ZERO, SoundEvents.CROSSBOW_SHOOT, .8f); }
-                    default -> { if (t == 3) blow(at, WINGS_RADIUS, WINGS_POWER, 14, new Vec3(0, .34, 0), SoundEvents.AMETHYST_BLOCK_BREAK, .8f); }
+                    case 3 -> { if (t == 0) blow(at.add(0, -.4, 0), FIRE_RADIUS, FIRE_POWER, 12, Vec3.ZERO, CombatSounds.FRIEND_FIRE, 1); }
+                    case 4 -> { if (t == 0) blow(at, 1.5, SHOT_POWER, 10, Vec3.ZERO, CombatSounds.FRIEND_SHOT, 1); }
+                    default -> { if (t == 3) blow(at, WINGS_RADIUS, WINGS_POWER, 14, new Vec3(0, .34, 0), CombatSounds.FRIEND_WINGS, 1); }
                 }
             }
         }
@@ -352,7 +349,7 @@ public final class FloweryGarden {
         @Override void grow(int age) {
             if (age == 0) {
                 fx(owner, Effect.COPIES, COPIES_TICKS, true, 0, owner.position(), new Vec3(yaw(look), 0, 0));
-                sound(owner, owner.position(), SoundEvents.ENDER_EYE_DEATH, 1, 1.3f);
+                sound(owner, owner.position(), CombatSounds.COPIES, 1.5f, 1);
             }
             for (int n = 0; n < COPY_AT.length; n++) {
                 if (age == COPY_AT[n] - COPY_RUN) {
@@ -361,19 +358,18 @@ public final class FloweryGarden {
                     way = way.lengthSqr() < .01 ? look : way.normalize();
                     last = from;
                     fx(owner, Effect.COPY, COPY_RUN + 12, true, n, from, at);
-                    sound(owner, from, SoundEvents.BREEZE_SHOOT, .8f, 1 + .12f * n);
+                    sound(owner, from, CombatSounds.COPY_GO, 1, .95f + .05f * n);
                 }
                 if (age != COPY_AT[n]) continue;
                 Vec3 at = chest(14);
-                sound(owner, at, CombatSounds.KNOCK.get(), 1, 1 + .12f * n);
+                sound(owner, at, CombatSounds.JARONA_HIT, 1, .96f + .04f * n);
                 for (var e : near(owner, at, 1.9)) if (strike(e, COPY_POWER)) { gather(e, e.position()); stun(owner, e, 12); }
             }
             if (age != FAN_AT) return;
             // A ultima copia para do outro lado e abre um leque de petalas de volta.
             Vec3 flat = way.multiply(1, 0, 1).normalize(), from = spot.add(flat.scale(2.6)), back = flat.scale(-1);
             fx(owner, Effect.FAN, 20, true, 0, from, back);
-            sound(owner, from, CombatSounds.SWING_KICK.get(), 1.2f, .7f);
-            sound(owner, from, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.4f);
+            sound(owner, from, CombatSounds.PETAL_FAN, 1.5f, 1);
             for (var e : near(owner, from.add(back.scale(FAN_FAR / 2)), FAN_FAR / 2 + 1)) {
                 Vec3 to = e.getBoundingBox().getCenter().subtract(from).multiply(1, 0, 1);
                 if (to.length() > 1.5 && to.normalize().dot(back) < .70 || !strike(e, FAN_POWER)) continue;

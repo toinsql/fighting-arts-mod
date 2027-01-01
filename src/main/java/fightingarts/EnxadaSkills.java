@@ -166,7 +166,6 @@ public final class EnxadaSkills {
 
     static void bloom(ServerPlayer player) {
         visual(player, BLOOM, player.position(), forward(player), -1, 36, 0);
-        sound(player, SoundEvents.BONE_MEAL_USE);
     }
 
     static void parry(ServerPlayer player, Vec3 contact, Vec3 towardAttack) {
@@ -345,7 +344,7 @@ public final class EnxadaSkills {
         if (target != null && hurt(player, target, action.damage * 2.5f, true, null, action.weapons, 1)) {
             if (c.action != action) return;
             player.swing(InteractionHand.MAIN_HAND, true);
-            sound(player, CombatSounds.HIT_WOOD.get());
+            sound(player, CombatSounds.HOE_CHOP);
             blood(player, target, false, 1, 14);
             BLEEDING.put(target, new Bleed(player, player.level().getGameTime(), 2, false));
             if (action.awakened && target.isAlive() && Bodies.unshaken(target)) {
@@ -389,7 +388,7 @@ public final class EnxadaSkills {
             RESTRAINED.remove(target, a);
             launch(target, 8, 6, forward(player));
             BLEEDING.put(target, new Bleed(player, now, 3, true));
-            sound(player, CombatSounds.KNOCK.get());
+            sound(player, CombatSounds.HOE_THROW);
             a.step = 1;
             return;
         }
@@ -423,10 +422,12 @@ public final class EnxadaSkills {
             }
         }
         Bodies.smash(player, origin, origin.add(direction.scale(3)), 1, damage, hit);
-        sound(player, CombatSounds.SWING_HEAVY.get());
         if (c.action != a) return;
         visual(player, SLASH, origin, direction, -1, 10, 0);
-        if (a.awakened) c.waves.add(new Wave(origin, direction, damage, hit, a.weapons));
+        if (a.awakened) {
+            c.waves.add(new Wave(origin, direction, damage, hit, a.weapons));
+            sound(player, CombatSounds.HARVEST_WAVE);
+        }
     }
 
     public static Vec3 slashAcross(Vec3 forward) {
@@ -493,7 +494,6 @@ public final class EnxadaSkills {
             SantoryuSkills.stun(target, STUN_TICKS);
             target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, STUN_TICKS), player);
             blood(player, target, true, 3, STUN_TICKS);
-            sound(player, CombatSounds.HIT_WOOD.get());
         }
         if (a.step == 0 && (!hit || !a.awakened)) {
             a.step = 4;
@@ -597,7 +597,6 @@ public final class EnxadaSkills {
             visual(player, ROOT, vine.trailEnd.add(0, .018, 0),
                     target.position().subtract(vine.trailEnd), -1, 32, 0);
             visual(player, ROOT, target.position(), Vec3.ZERO, target.getId(), 50, 2);
-            sound(player, SoundEvents.ROOTED_DIRT_BREAK);
             return true;
         }
         Vec3 heading = delta.normalize();
@@ -691,7 +690,6 @@ public final class EnxadaSkills {
         if (player.level() == a.level) {
             visual(player, BURIED, a.last, Vec3.ZERO, a.target.getId(), 0, 0);
             visual(player, HOLE, a.last.add(0, .015, 0), Vec3.ZERO, -1, 100, 0);
-            sound(player, SoundEvents.ROOTED_DIRT_BREAK);
         }
     }
 
@@ -731,6 +729,7 @@ public final class EnxadaSkills {
         a.impact = now + 8;
         setMovement(player, 1.5);
         visual(player, FOG, selected.position(), Vec3.ZERO, selected.getId(), 300, 0);
+        CombatSounds.play(player, selected.position(), CombatSounds.FOG, 2, 1);
         sync(player, c);
     }
 
@@ -794,6 +793,7 @@ public final class EnxadaSkills {
         }
         player.getPersistentData().putInt(SOULS, souls - 1);
         visual(player, SMOKE, c.crows[slot].position.add(0, .6, 0), Vec3.ZERO, -1, 16, 0);
+        CombatSounds.play(player, c.crows[slot].position, CombatSounds.SCARECROW, 1, full ? 1.15f : 1);
         showCrows(player, c, now);
         sync(player, c);
     }
@@ -828,7 +828,7 @@ public final class EnxadaSkills {
             visual(player, SMOKE, before.add(0, .65, 0), Vec3.ZERO, -1, 12, 0);
             visual(player, SMOKE, after.add(0, .65, 0), Vec3.ZERO, -1, 14, 0);
             visual(player, CROW, after, offset, i, c.crows[i] == null ? 7 : 14, c.crows[i] == null ? -1 : crow.hits);
-            player.level().playSound(null, player, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, .8f, .72f);
+            CombatSounds.play(player, after, CombatSounds.SCARECROW_GUARD, 1, 1);
             event.setCanceled(true);
             sync(player, c);
             return;
@@ -1108,7 +1108,7 @@ public final class EnxadaSkills {
             hit |= hurt(player, target, strike.damage(), false, null, strike.weapons(), 0);
         }
         hit |= BasicArea.smash(player, blow, progress, strike.damage(), strike.hits());
-        if (begins || hit) sound(player, CombatSounds.SWING_HEAVY.get());
+        if (begins || hit) sound(player, CombatSounds.SWING_HEAVY);
     }
 
     private static boolean inSector(ServerPlayer player, LivingEntity target, double range, double cos) {
@@ -1233,8 +1233,8 @@ public final class EnxadaSkills {
         player.connection.send(new ClientboundSetEntityMotionPacket(player));
     }
 
-    private static void sound(ServerPlayer player, SoundEvent event) {
-        player.level().playSound(null, player, event, SoundSource.PLAYERS, .8f, .9f);
+    private static void sound(ServerPlayer player, java.util.function.Supplier<SoundEvent> event) {
+        CombatSounds.play(player, player.position(), event, 1, 1);
     }
 
     private static void blood(ServerPlayer player, LivingEntity target, boolean head, int density, int duration) {
@@ -1244,6 +1244,7 @@ public final class EnxadaSkills {
 
     private static void visual(ServerPlayer player, EnxadaNetwork.Visual type, Vec3 point, Vec3 direction,
                                int subject, int duration, int data) {
+        StyleVoices.enxada(player, type, point, duration, data);
         EnxadaNetwork.effect(player, new EnxadaNetwork.Effect(type, player.getId(), subject,
                 player.level().getGameTime(), duration, point, direction, data));
     }

@@ -15,19 +15,19 @@ final class FloweryMob {
         switch (move.slot()) {
             case 0 -> {
                 FloweryGarden.fx(mob, Effect.SWING, 10, awake, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
-                FloweryGarden.sound(mob, mob.position(), CombatSounds.SWING_KICK.get(), .6f, 1.2f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.SWING_KICK, 1, 1);
             }
             case JARONA -> {
                 // O azul do bambuzal dele tambem quebra.
                 for (double d = 0; d < 1; d += .2) FloweryGarden.pass(mob, mob.position().lerp(foe.position(), d));
                 FloweryGarden.fx(mob, Effect.CLASH, 26, awake, 0, point, look);
-                FloweryGarden.sound(mob, mob.position(), CombatSounds.HIT_HEAVY.get(), 1, 1.1f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.JARONA_HIT, 1, 1);
             }
             case BAMBOO -> FloweryGarden.bamboo(mob, look, foe, awake, 1);
             case THORNS -> FloweryGarden.thorns(mob, look, foe, awake, 1);
             case LEAP -> {
                 FloweryGarden.fx(mob, Effect.LANDING, 24, awake, 1, foe.position(), Vec3.ZERO);
-                FloweryGarden.sound(mob, mob.position(), CombatSounds.SLAM.get(), .7f, 1.2f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.SLAM, 1, 1.1f);
             }
             case FRIENDS -> FloweryGarden.friends(mob, look, foe, 1);
             default -> {}
@@ -39,7 +39,7 @@ final class FloweryMob {
         if (move.slot() != JARONA || raised < began + WHITE_AT[0]) return;
         Vec3 back = mob.getLookAngle().multiply(-1, 0, -1).normalize();
         FloweryGarden.fx(mob, Effect.FALL, 24, false, 0, mob.position().add(0, 1, 0), back.scale(-1));
-        FloweryGarden.sound(mob, mob.position(), SoundEvents.SHIELD_BREAK, .8f, 1.1f);
+        FloweryGarden.sound(mob, mob.position(), CombatSounds.JARONA_FALL, 1, 1);
         mob.setDeltaMovement(back.x * .5, .36, back.z * .5);
         mob.hasImpulse = true;
         if (!Bodies.unshaken(mob)) SantoryuSkills.stunWithMomentum(mob, 28);
@@ -49,6 +49,6 @@ final class FloweryMob {
         if (age == 3) FloweryGarden.fx(mob, Effect.ORBIT, IMPACT - 3, true, 0, mob.position(), new Vec3(mob.getYRot(), 0, 0));
         if (age != IMPACT) return;
         FloweryGarden.fx(mob, Effect.AWAKEN, 44, true, 0, mob.position(), new Vec3(14, 0, 0));
-        FloweryGarden.sound(mob, mob.position(), SoundEvents.TOTEM_USE, 1, .9f);
+        FloweryGarden.sound(mob, mob.position(), CombatSounds.FLOWERY_AWAKEN, 2, 1);
     }
 }

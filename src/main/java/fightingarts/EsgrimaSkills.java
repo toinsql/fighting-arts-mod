@@ -138,15 +138,13 @@ public final class EsgrimaSkills {
 
     private void fx(ServerPlayer p, Effect kind, LivingEntity target, int ticks, Vec3 from, Vec3 to) { fx(p, kind, target, ticks, awake, from, to); }
 
-    static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) {
-        p.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+    static void sound(ServerPlayer p, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
+        CombatSounds.play(p, at, sound, volume, pitch);
     }
 
     /** The small metal sound of a guard that meets its sheath. */
     private static void click(ServerPlayer p, float pitch) {
-        sound(p, p.position(), SoundEvents.CHAIN_PLACE, .75f, 1.7f * pitch);
-        sound(p, p.position(), SoundEvents.NOTE_BLOCK_HAT.value(), .9f, 1.35f * pitch);
-        sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .55f, 1.5f * pitch);
+        sound(p, p.position(), CombatSounds.CANE_CLICK, 1, .9f + .1f * pitch);
     }
 
     // ---------------------------------------------------------------- questions of the shared services
@@ -245,14 +243,13 @@ public final class EsgrimaSkills {
             propel(p, leap.velocity());
             p.fallDistance = 0;
             k.fx(p, Effect.LAUNCH, null, 18, p.position(), leap.velocity());
-            sound(p, p.position(), SoundEvents.BREEZE_JUMP, .6f, 1.35f);
+            sound(p, p.position(), CombatSounds.GHOST_LEAP, 1, 1);
         }
         if (key == PIERCE) {
             k.fx(p, Effect.CIRCLE, null, 14, Vec3.ZERO, Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .9f, k.awake ? .8f : 1.1f);
+            sound(p, p.position(), CombatSounds.CIRCLE, 1, k.awake ? .9f : 1.05f);
         }
         if (key == REQUIEM) k.fx(p, Effect.GIANT, null, REQUIEM_TICKS + 8, p.position(), Vec3.ZERO);
-        if (key == HUSH) sound(p, p.position(), SoundEvents.BELL_RESONATE, .7f, 1.6f);
         sync(p);
         k.advance(p, now);
     }
@@ -280,7 +277,7 @@ public final class EsgrimaSkills {
             k.begin(p, s, DIVE, now);
             k.limit = 60;
             k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .5f, 1.7f);
+            sound(p, p.position(), CombatSounds.DIVE, 1, 1);
             sync(p);
             return;
         }
@@ -331,7 +328,7 @@ public final class EsgrimaSkills {
                     at = p.getEyePosition().add(0, -.35, 0).add(look.scale(.8));
                     if (clip(p, p.getEyePosition(), at).getType() != HitResult.Type.MISS) at = p.getEyePosition();
                     done.clear();
-                    sound(p, p.position(), SoundEvents.TRIDENT_THROW.value(), .8f, 1.35f);
+                    sound(p, p.position(), CombatSounds.SHEATH_THROW, 1, 1);
                     sync(p);
                 }
             }
@@ -369,15 +366,13 @@ public final class EsgrimaSkills {
                     announce(p, now, hush + 60);
                     CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(p.getLookAngle().scale(2)), p.getLookAngle());
                     fx(p, Effect.HUSH, null, 26, hushAt, Vec3.ZERO);
-                    sound(p, hushAt, SoundEvents.BELL_BLOCK, 1.3f, .5f);
-                    sound(p, hushAt, SoundEvents.BEACON_DEACTIVATE, 1.1f, .6f);
+                    sound(p, hushAt, CombatSounds.HUSH_OPEN, 3, 1);
                     sync(p);
                 }
             }
             case FINALE -> {
                 still(p);
-                if (age == 12) sound(p, p.position(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), .9f, .7f);
-                if (age > 12 && age < 32 && age % 5 == 0) sound(p, p.position(), SoundEvents.GRINDSTONE_USE, .10f, 1.8f + age * .006f);
+                if (age == 12) sound(p, p.position(), CombatSounds.HUSH_READY, 1, 1);
                 if (age == FINALE_CLICK) shatter(p, now, power);
             }
             default -> {}
@@ -387,14 +382,14 @@ public final class EsgrimaSkills {
     private void blow(ServerPlayer p, int age, double power) {
         switch (combo) {
             case 1 -> {
-                if (age == 0) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.65f);
+                if (age == 0) sound(p, p.position(), CombatSounds.SWING_LIGHT, 1, 1.08f);
                 if (age == 2) {
                     fx(p, Effect.THRUST, null, 9, Vec3.ZERO, Vec3.ZERO);
                     strike(p, BasicArea.Blow.RAPIER, 1, power * .85);
                 }
             }
             case 2 -> {
-                if (age == 1) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .55f, 1.35f);
+                if (age == 1) sound(p, p.position(), CombatSounds.SWING_LIGHT, 1, .92f);
                 if (age == 2) fx(p, Effect.SWEEP, null, 9, Vec3.ZERO, Vec3.ZERO);
                 if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * .95);
             }
@@ -402,7 +397,7 @@ public final class EsgrimaSkills {
                 if (age == 2 || age == 5 || age == 7) {
                     int n = age == 2 ? 0 : age == 5 ? 1 : 2;
                     done.clear();
-                    sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.6f + n * .14f);
+                    sound(p, p.position(), CombatSounds.SWING_LIGHT, 1, 1.02f + n * .08f);
                     fx(p, Effect.FLURRY, null, 8, new Vec3(n, 0, 0), Vec3.ZERO);
                     strike(p, BasicArea.Blow.RAPIER, 1, power * .5);
                 }
@@ -431,7 +426,7 @@ public final class EsgrimaSkills {
         int sum = Math.min(NOTES, (old == null ? 0 : old.count) + count);
         notes.put(e, new Note(sum, now + NOTE_LIFE));
         fx(p, Effect.NOTE, e, NOTE_LIFE, new Vec3(sum, 0, 0), Vec3.ZERO);
-        sound(p, e.position(), SoundEvents.NOTE_BLOCK_HARP.value(), .35f, (float) Math.pow(2, new int[]{0, 3, 5, 7, 10, 12}[sum] / 12.0 - .4));
+        sound(p, e.position(), CombatSounds.SOUL_NOTE, 1, (float) Math.pow(2, new int[]{0, 3, 5, 7, 10, 12}[sum] / 12.0 - .4));
     }
 
     /** The guard clicks and every waiting cut opens at once. */
@@ -453,8 +448,7 @@ public final class EsgrimaSkills {
         double reach = awake ? 24 : 15, radius = awake ? 1.35 : 1.0;
         Vec3 to = clip(p, from, from.add(look.scale(reach))).getLocation();
         fx(p, Effect.PIERCE, null, 18, from, to);
-        sound(p, p.position(), SoundEvents.WIND_CHARGE_BURST.value(), 1.1f, awake ? .7f : .95f);
-        sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .28f, 1.9f);
+        sound(p, p.position(), CombatSounds.PIERCE, 1.5f, awake ? .92f : 1);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
         Bodies.smash(p, from, to, radius, (float) (power * PIERCE_POWER[awake ? 1 : 0]), null);
         for (var e : line(p, from, to, radius)) {
@@ -477,13 +471,12 @@ public final class EsgrimaSkills {
         Vec3 stop = clip(p, from, from.add(wave.step.scale(wave.life))).getLocation();
         waves.add(wave);
         fx(p, Effect.WAVE, null, wave.life, from, stop);
-        sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), 1, .7f + turn * .08f);
-        sound(p, p.position(), SoundEvents.BREEZE_SHOOT, .7f, 1.2f + turn * .1f);
+        sound(p, p.position(), CombatSounds.GHOST_WAVE, 1.5f, .92f + turn * .06f);
     }
 
     private void crash(ServerPlayer p, double power) {
         fx(p, Effect.LANDING, null, 24, p.position(), new Vec3(1, 0, 0));
-        sound(p, p.position(), CombatSounds.SLAM.get(), .7f, 1.4f);
+        sound(p, p.position(), CombatSounds.SLAM, 1, 1.1f);
         for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
             note(p, e, 1);
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
@@ -503,8 +496,7 @@ public final class EsgrimaSkills {
         glide(p, way);
         Vec3 to = p.position();
         fx(p, Effect.DASH, null, 14, from, to);
-        sound(p, from, SoundEvents.ENDER_DRAGON_FLAP, .5f, 1.9f);
-        sound(p, to, CombatSounds.SWING_LIGHT.get(), .8f, 1.8f);
+        sound(p, to, CombatSounds.GHOST_DASH, 1, 1);
         for (var e : line(p, from.add(0, 1, 0), to.add(0, 1, 0), 1.35)) if (hit(p, e, power * RECALL_POWER, "recall")) note(p, e, 1);
         home(p, true);
         end(p);
@@ -512,17 +504,15 @@ public final class EsgrimaSkills {
 
     /** A soul as high as a house stands up behind the fencer and does with its blade what the fencer does with the own one. */
     private void requiem(ServerPlayer p, int age, double power) {
-        if (age == 5) sound(p, p.position(), SoundEvents.SOUL_ESCAPE.value(), 2, .55f);
-        if (age == 8) sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4f, .7f);
+        if (age == 5) sound(p, p.position(), CombatSounds.SOUL_RISE, 2, 1);
         for (int n = 0; n < 3; n++) {
-            if (age == REQUIEM_AT[n] - 3) sound(p, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.1f, .62f - n * .06f);
+            if (age == REQUIEM_AT[n] - 3) sound(p, p.position(), CombatSounds.SOUL_SWING, 1.5f, 1 - n * .07f);
             if (age != REQUIEM_AT[n]) continue;
             Vec3 way = Vec3.directionFromRotation(0, p.getYRot()), from = p.position();
             done.clear();
             fx(p, Effect.REAP, null, 22, from, new Vec3(n, p.getYRot(), 0));
             if (n < 2) {
-                sound(p, from, SoundEvents.TRIDENT_THUNDER.value(), .45f, 1.5f - n * .2f);
-                sound(p, from, CombatSounds.SWING_LIGHT.get(), 1.3f, .55f);
+                sound(p, from, CombatSounds.SOUL_CUT, 2, 1.04f - n * .08f);
                 for (var e : around(p, from, REQUIEM_REACH)) {
                     Vec3 to = Bodies.feet(e).subtract(from).multiply(1, 0, 1);
                     // Half a circle ahead, and whoever stands at the feet.
@@ -535,8 +525,7 @@ public final class EsgrimaSkills {
                     if (n == 0) stun(p, e, 20, true);
                 }
             } else {
-                sound(p, from, CombatSounds.SLAM.get(), 1.2f, .8f);
-                sound(p, from, SoundEvents.GLASS_BREAK, 1.1f, .5f);
+                sound(p, from, CombatSounds.SOUL_SLAM, 3, 1);
                 Vec3 chest = from.add(0, 1, 0), end = clip(p, chest, chest.add(way.scale(REQUIEM_LINE))).getLocation();
                 CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, chest.add(way.scale(4)), way);
                 for (var e : line(p, chest, end, 2)) {
@@ -557,8 +546,7 @@ public final class EsgrimaSkills {
         still(p);
         if (age >= 4 && age % 4 == 0 && age <= 40) {
             float pitch = (float) Math.pow(2, (TUNE[age / 4 - 1] - 9) / 12.0);
-            sound(p, p.position(), SoundEvents.NOTE_BLOCK_FLUTE.value(), 1.1f, pitch);
-            sound(p, p.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), .4f, Math.min(2, pitch * 1.5f));
+            sound(p, p.position(), CombatSounds.VIOLIN_NOTE, 1.5f, pitch);
         }
         if (age != 12 && age != 22 && age != 32) return;
         fx(p, Effect.LULL, null, 24, p.position(), new Vec3(10, 0, 0));
@@ -607,9 +595,7 @@ public final class EsgrimaSkills {
         Vec3 center = hushAt;
         quiet(p);
         CombatFeedback.share(p, viewers, CombatFeedback.Kind.SILENCE, point, p.getLookAngle());
-        click(p, .7f);
-        sound(p, center, SoundEvents.GLASS_BREAK, 1.2f, .55f);
-        sound(p, center, SoundEvents.TRIDENT_THUNDER.value(), .7f, 1.5f);
+        sound(p, center, CombatSounds.HUSH_CUTS, 3, 1);
         fx(p, Effect.BREAK, null, 30, center, Vec3.ZERO);
         for (var entry : Map.copyOf(chosen).entrySet()) {
             var e = entry.getKey();
@@ -673,7 +659,7 @@ public final class EsgrimaSkills {
                     stun(p, first, awake ? 34 : 28, false);
                     if (awake) freeze(first, 60);
                 }
-                sound(p, stop, CombatSounds.KNOCK.get(), .9f, 1.3f);
+                sound(p, stop, CombatSounds.KNOCK, 1, 1.1f);
             }
             at = stop;
             if (first != null || wall.getType() != HitResult.Type.MISS || age >= 13) drop(p, now);
@@ -697,7 +683,7 @@ public final class EsgrimaSkills {
         sheath = Sheath.DROPPED;
         since = now;
         fx(p, Effect.STICK, null, 20, at, along);
-        sound(p, at, SoundEvents.TRIDENT_HIT_GROUND, .9f, 1.3f);
+        sound(p, at, CombatSounds.SHEATH_STICK, 1, 1);
         sync(p);
     }
 
@@ -717,7 +703,7 @@ public final class EsgrimaSkills {
                 start = since;
                 limit = 12;
             }
-        } else sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .8f, 1.3f);
+        } else sound(p, p.position(), CombatSounds.SHEATH_CATCH, 1, 1);
         sync(p);
     }
 
@@ -772,24 +758,20 @@ public final class EsgrimaSkills {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 12) { click(p, .6f); k.fx(p, Effect.CLICK, null, 14, Vec3.ZERO, Vec3.ZERO); }
-            if (age == 23) { k.fx(p, Effect.SOUL, null, 28, p.position(), Vec3.ZERO); sound(p, p.position(), SoundEvents.SOUL_ESCAPE.value(), 1.6f, .7f); }
-            if (age == 26 || age == 34 || age == 42) sound(p, p.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), 1, (float) Math.pow(2, ((age - 26) / 8 * 3 - 9) / 12.0));
-            if (age == 50) sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6f, 1.3f);
+            if (age == 23) { k.fx(p, Effect.SOUL, null, 28, p.position(), Vec3.ZERO);  }
+            if (age == 26 || age == 34 || age == 42) sound(p, p.position(), CombatSounds.VIOLIN_NOTE, 1, (float) Math.pow(2, ((age - 26) / 8 * 3 - 9) / 12.0));
             if (age == IMPACT) {
                 k.fx(p, Effect.FROST, null, 40, p.position(), new Vec3(18, 1, 0));
-                sound(p, p.position(), SoundEvents.PLAYER_HURT_FREEZE, 1.2f, .7f);
-                sound(p, p.position(), SoundEvents.GLASS_BREAK, 1, .6f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
         }
         int draw = (int) Math.round(Math.max(0, timing(EnxadaAnimationTiming.transition(phase, mode)).draw()) * 20);
-        if (phase.equals("DRAWING") && age == 6) sound(p, p.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), .8f, 1.1f);
-        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.7f);
+        if (phase.equals("DRAWING") && age == 6) sound(p, p.position(), CombatSounds.ARROW_TAKE, 1, .9f);
+        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), CombatSounds.SWING_LIGHT, 1, 1.1f);
         if (age == (phase.equals("UPGRADING") ? 10 : draw)) {
             k.fx(p, Effect.REVERENCE, null, 16, p.position(), Vec3.ZERO);
-            sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .7f, 1.8f);
-            sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .8f, 1.4f);
+            sound(p, p.position(), CombatSounds.CANE_DRAW, 1, 1);
         }
     }
 
@@ -885,7 +867,7 @@ public final class EsgrimaSkills {
         if (hush >= 0) {
             chosen.merge(e, 1, Integer::sum);
             fx(p, Effect.NOTE, e, (int) Math.max(20, hush + 40 - p.level().getGameTime()), new Vec3(Math.min(NOTES, chosen.get(e)), 1, 0), Vec3.ZERO);
-            sound(p, e.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), .5f, .7f + .12f * Math.min(6, chosen.get(e)));
+            sound(p, e.position(), CombatSounds.SOUL_NOTE, 1, .7f + .12f * Math.min(6, chosen.get(e)));
             return true;
         }
         boolean skill = !id.equals("basic") && !id.equals("notes") && !id.equals("hush");

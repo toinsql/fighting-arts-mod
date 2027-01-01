@@ -444,7 +444,7 @@ public final class SaqueCut {
         boolean step() {
             long t = level.getGameTime() - fall.start();
             if (t < fall.end()) {
-                if (t == fall.free()) level.playSound(null, BlockPos.containing(fall.pivot()), SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 3, .5f);
+                if (t == fall.free()) level.playSound(null, BlockPos.containing(fall.pivot()), CombatSounds.THORN_SNAP.get(), SoundSource.BLOCKS, 3, .6f);
                 return false;
             }
             if (!landed) land();
@@ -463,7 +463,7 @@ public final class SaqueCut {
             }
             Vec3 at = box.getCenter();
             double wide = Math.max(box.getXsize(), box.getZsize()) / 2, weight = Math.min(1, blocks.size() / 260.0);
-            level.playSound(null, at.x, box.minY, at.z, CombatSounds.BLAST.get(), SoundSource.BLOCKS, 1.2f + (float) weight * 2.2f, .75f - (float) weight * .25f);
+            level.playSound(null, at.x, box.minY, at.z, CombatSounds.SLAM.get(), SoundSource.BLOCKS, 1.2f + (float) weight * 2.2f, .95f - (float) weight * .25f);
             level.playSound(null, at.x, box.minY, at.z, SoundEvents.DEEPSLATE_TILES_BREAK, SoundSource.BLOCKS, 2 + (float) weight * 2, .5f);
             if (player.isRemoved() || player.level() != level) return;
             PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 128, new Saque.Fx(Saque.Effect.RUBBLE, player.getId(), level.getGameTime(), 34, true, (int) (weight * 100),

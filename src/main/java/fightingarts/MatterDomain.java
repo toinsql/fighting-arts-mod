@@ -85,6 +85,7 @@ final class MatterDomain {
         face(caster, target);
         face(target, caster);
         collectObservers(session);
+        CombatSounds.play(caster, caster.position(), CombatSounds.DOMAIN_OPEN, 3, 1);
     }
 
     private static void collectObservers(Session session) {
@@ -111,6 +112,7 @@ final class MatterDomain {
         if (s == null) return false;
         if (s.closing < 0) {
             s.closing = s.origin.getGameTime() + CLOSE_TICKS;
+            CombatSounds.play(player, player.position(), CombatSounds.DOMAIN_CLOSE, 3, 1);
             for (Member member : s.members.values())
                 if (member.entity instanceof ServerPlayer participant) sendView(s, participant, 3, participant.level().getGameTime());
         }

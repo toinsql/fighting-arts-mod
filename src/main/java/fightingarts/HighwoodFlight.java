@@ -284,8 +284,7 @@ public final class HighwoodFlight {
     static void supreme(ServerPlayer p,boolean homing) {
         Vec3 dir=p.getLookAngle(),start=origin(p);
         CombatFeedback.frame(p,CombatFeedback.Kind.VENDAVAL,start,dir);
-        HighwoodSkills.sound(p,SoundEvents.WARDEN_SONIC_BOOM,1.25f);
-        HighwoodSkills.sound(p,SoundEvents.TRIDENT_THUNDER.value(),.78f);
+        CombatSounds.play(p,start,CombatSounds.GALE_SHOT,3,1);
         Path route=new Path(start,dir,0,homing?aim(p):null);
         Set<UUID> direct=new HashSet<>(),secondary=new HashSet<>();
         Vec3 segment=start;
