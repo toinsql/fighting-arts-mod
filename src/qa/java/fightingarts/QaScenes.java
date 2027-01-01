@@ -462,7 +462,7 @@ final class QaScenes {
             Qa.later(78, () -> flower(Flowery.KICK));
         }, 4, 116);
         for (String v : new String[]{"f5", "far"}) Qa.film("flowerymovie_nuvem", v, 2, () -> crowd(15), () -> {
-            if (v.equals("far")) beside(-11, 4, 4, 7);
+            if (v.equals("far")) beside(-9, 3, -5, 8);
             Qa.later(6, () -> flower(Flowery.LEAP));
             Qa.later(17, () -> flower(Flowery.LEAP));
             blowsAt(36);

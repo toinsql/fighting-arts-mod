@@ -339,9 +339,9 @@ public final class FloweryAnimation {
         if (reach <= .01) return;
         var stack = event.getPoseStack();
         stack.pushPose();
-        stack.translate(.16 - .05 * reach, -1.15 + .62 * reach, -.35 - .25 * reach);
+        stack.translate(.22 - .09 * reach, -.95 + .62 * reach, -.30 - .14 * reach);
         stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(6));
-        stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (30 + 58 * reach)));
+        stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (25 + 72 * reach)));
         stack.scale(.91f, -.91f, .91f);
         var skin = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(p.getSkin().texture()));
         FirstPersonStyleRenderer.renderDetached(model.rightLeg, stack, skin, event.getPackedLight());
