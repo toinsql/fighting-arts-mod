@@ -3,7 +3,7 @@ on:
   push:
     branches: ['compat-*-dupla']
 permissions:
-  contents: read
+  contents: write
 jobs:
   dupla:
     runs-on: ubuntu-latest
@@ -35,6 +35,15 @@ jobs:
           cp -r run/duo-*/crash-reports out/ 2>/dev/null || true
           grep -hE 'FA-' out/server.log; grep -hE 'Exception|Disconnect|disconnect|Caused by' out/*.log | sort | uniq -c | sort -rn | head -20
           grep -q 'FA-REVIEW PASS duo' out/server.log
+      - name: Entrega num ramo
+        if: always()
+        run: |
+          mkdir -p entrega && cp -r run/qa/screenshots shots.log entrega/ 2>/dev/null || true
+          cp -r out/. entrega/ 2>/dev/null || true
+          (sudo apt-get install -y -qq pngquant >/dev/null; find entrega -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 70-95 --speed 6) || true
+          cd entrega && git init -q && git checkout -q -b out && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "ci output for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/compat-floodborn-0101-dupla"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: dupla, path: out/, retention-days: 7 }
