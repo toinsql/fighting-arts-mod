@@ -1227,6 +1227,9 @@ final class QaScenes {
                     : new double[][]{{1, 2, 6, 130}, {2, 2, 5, 84}, {3, 2, 5, 64}, {5, 2, 5, 104}, {6, 2, 5, 84}, {7, 2, 4, 158}};
             case DIABLE -> group == 'a' ? new double[][]{{1, 2, 5, 48}, {2, 2, 4, 54}, {3, 2, 2.6, 50}, {4, 2, 9, 60}}
                     : new double[][]{{1, 2, 5, 58}, {2, 2, 4, 82}, {3, 2, 3.2, 56}, {5, 2, 3, 84}, {6, 2, 4, 64}, {7, 2, 5, 106}};
+            // Estilo novo: um ensaio generico. Acerte tecla, distancia e duracao quando o estilo tiver as skills dele.
+            default -> group == 'a' ? new double[][]{{1, 2, 4, 60}, {2, 2, 4, 60}, {3, 2, 4, 60}, {4, 2, 6, 60}}
+                    : new double[][]{{1, 2, 4, 70}, {2, 2, 4, 70}, {3, 2, 4, 70}, {5, 2, 4, 80}, {6, 2, 4, 90}, {7, 2, 4, 120}};
         };
     }
 
@@ -1258,7 +1261,7 @@ final class QaScenes {
                 if (group == 'b') {
                     if (style == StyleId.MATERIA && !Qa.want("film_" + name) && Qa.want("film_" + id + "_c")) continue;
                     run("refill", () -> me(SantoryuSkills::debugFillAwakening));
-                    Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.MATERIA || style == StyleId.HIGHWOOD ? 170 : 112);
+                    Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.MATERIA || style == StyleId.HIGHWOOD || style == StyleId.ENXADA ? 170 : 112);
                     Qa.step(name + " awake", () -> {
                         Qa.rate(100);
                         if (!Qa.active(StyleMode.AWAKENED)) me(p -> {
@@ -1295,6 +1298,8 @@ final class QaScenes {
                             slot(4).setDown(true);
                             me(p -> SaqueSkills.input(p, Saque.VOYAGE));
                         });
+                        // A tecla 2 do arco e a roda dos elementos: fogo, gelo, raio e explosao na mesma flecha.
+                        else if (style == StyleId.HIGHWOOD && key == 2) Qa.later(5, () -> me(p -> { for (int e : new int[]{0, 3, 4}) HighwoodSkills.input(p, Highwood.ELEMENT + e); }));
                         else press(5, key, (int) s[1]);
                         if (key == 4 && style != StyleId.ENXADA && style != StyleId.HIGHWOOD && style != StyleId.KUNGFU) Qa.later(27, () -> me(p -> StyleService.attack(p, false)));
                         if (style == StyleId.HIGHWOOD && key <= 3) arrow(12);

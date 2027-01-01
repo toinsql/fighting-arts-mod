@@ -63,7 +63,7 @@ tasks.register('apiDump') {
         def names = file('ci/api-classes.txt').readLines().findAll { it && !it.startsWith('#') }
         def out = file('build/api.txt'); out.parentFile.mkdirs(); out.text = ''
         names.each { n ->
-            def p = new ProcessBuilder('javap', '-private', '-cp', cp.asPath, n).redirectErrorStream(true).start()
+            def p = new ProcessBuilder('javap', '-protected', '-cp', cp.asPath, n).redirectErrorStream(true).start()
             out << p.inputStream.text + '\n'
             p.waitFor()
         }

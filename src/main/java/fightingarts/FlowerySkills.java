@@ -368,7 +368,7 @@ public final class FlowerySkills {
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 3) k.fx(p, Effect.ORBIT, IMPACT - 3, 0, p.position(), new Vec3(p.getYRot(), 0, 0));
             for (int n = 0; n < 6; n++) if (age == 6 + n * 4) {
-                sound(p, p.position(), CombatSounds.PETAL_BELL, 1, (float) Math.pow(2, (new int[]{0, 2, 4, 7, 9, 12}[n] - 6) / 12.0));
+                sound(p, p.position(), CombatSounds.PETAL_BELL, 2, (float) Math.pow(2, (new int[]{0, 2, 4, 7, 9, 12}[n] - 6) / 12.0));
             }
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 44, 0, p.position(), new Vec3(16, 0, 0));
@@ -379,8 +379,8 @@ public final class FlowerySkills {
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
         if (age == Math.round(Math.max(.5, draw) * 20)) {
             k.fx(p, Effect.READY, mode == StyleMode.COMMON ? 46 : 20, mode == StyleMode.COMMON ? 1 : 0, p.position(), new Vec3(p.getYRot(), 0, 0));
-            sound(p, p.position(), CombatSounds.PETAL_BELL, 1, 1.5f);
-            sound(p, p.position(), CombatSounds.PETAL_SKIP, 1, 1);
+            sound(p, p.position(), CombatSounds.PETAL_BELL, 2, 1.5f);
+            sound(p, p.position(), CombatSounds.PETAL_SKIP, 2, 1);
         }
     }
 

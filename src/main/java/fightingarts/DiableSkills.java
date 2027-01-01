@@ -466,12 +466,12 @@ public final class DiableSkills {
             }
             return;
         }
-        if (mode == StyleMode.SIMPLE && (age == 5 || age == 9)) sound(p, p.position(), CombatSounds.SHOE_TAP, 1, 1);
+        if (mode == StyleMode.SIMPLE && (age == 5 || age == 9)) sound(p, p.position(), CombatSounds.SHOE_TAP, 2, 1);
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
         if (mode != StyleMode.SIMPLE && age == Math.round(Math.max(.5, draw) * 20)) {
             k.fx(p, Effect.READY, 22, 0, p.position(), flat(p));
-            sound(p, p.position(), CombatSounds.SWING_KICK, 1, 1);
-            sound(p, p.position(), CombatSounds.SKY_STEP, 1, 1);
+            sound(p, p.position(), CombatSounds.SWING_KICK, 2, 1);
+            sound(p, p.position(), CombatSounds.SKY_STEP, 2, 1);
         }
     }
 

@@ -502,7 +502,7 @@ final class Qa {
         var sound = e.getSound();
         if (!ON || filming == null || sound == null || mc().level == null) return;
         double at = mc().level.getGameTime() + (double) mc().getTimer().getGameTimeDeltaPartialTick(false);
-        if (at > filmed || sound.getSource() == net.minecraft.sounds.SoundSource.MUSIC || sound.getSource() == net.minecraft.sounds.SoundSource.AMBIENT) return;
+        if (at > filmed || sound.getSource() == net.minecraft.sounds.SoundSource.MUSIC || sound.getSource() == net.minecraft.sounds.SoundSource.AMBIENT || sound.getLocation().getPath().startsWith("ui.")) return;
         try {
             if (sound.resolve(mc().getSoundManager()) == null || sound.getSound() == null) return;
             var path = sound.getSound().getPath();

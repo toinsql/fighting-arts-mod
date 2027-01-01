@@ -28,8 +28,8 @@ final class StyleVoices {
                 case KUNGFU -> awakening(p, age, KungFu.IMPACT, CombatSounds.KUNGFU_CHARGE, CombatSounds.KUNGFU_AWAKEN);
                 // The bird falls first.
                 case HIGHWOOD -> {
-                    if (age == 69) say(p, CombatSounds.HIGHWOOD_CHARGE, 1, 1);
-                    if (age == 109) say(p, CombatSounds.HIGHWOOD_AWAKEN, 3, 1);
+                    if (age == 69) say(p, CombatSounds.HIGHWOOD_CHARGE, 2, 1);
+                    if (age == 109) say(p, CombatSounds.HIGHWOOD_AWAKEN, 4, 1);
                 }
                 case ESGRIMA -> awakening(p, age, Esgrima.IMPACT, CombatSounds.ESGRIMA_CHARGE, CombatSounds.ESGRIMA_AWAKEN);
                 case SAQUE -> awakening(p, age, Saque.IMPACT, CombatSounds.SAQUE_CHARGE, CombatSounds.SAQUE_AWAKEN);
@@ -56,8 +56,8 @@ final class StyleVoices {
     }
 
     private static void awakening(ServerPlayer p, long age, int impact, Supplier<SoundEvent> gather, Supplier<SoundEvent> out) {
-        if (age == Math.max(1, impact - GATHER)) say(p, gather, 2, 1);
-        if (age == impact) say(p, out, 3, 1);
+        if (age == Math.max(1, impact - GATHER)) say(p, gather, 3, 1);
+        if (age == impact) say(p, out, 4, 1);
     }
 
     static void enxada(ServerPlayer p, EnxadaNetwork.Visual type, Vec3 at, int duration, int data) {

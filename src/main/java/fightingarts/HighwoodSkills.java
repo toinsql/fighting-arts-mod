@@ -303,14 +303,14 @@ final class HighwoodSkills {
         CombatSounds.play(p,p.position(),sound,1,pitch);
     }
     static void upward(ServerPlayer p,int n) {
-        sound(p,n>1?CombatSounds.BOW_FAN:CombatSounds.BOW_SHOT,1);
+        CombatSounds.play(p,p.position(),n>1?CombatSounds.BOW_FAN:CombatSounds.BOW_SHOT,2,1);
         for(int i=0;i<n;i++) HighwoodFlight.fx(p,Effect.SHOT,p.getEyePosition(),
                 p.getEyePosition().add((i-(n-1)*.5)*.7,22,0),0,10);
     }
     static void scene(ServerPlayer p,String phase,long age) {
         if(phase.equals(StyleService.AWAKENING)) {
             if(age==17 || age==52) upward(p,age==17?1:6);
-            if(age==87) sound(p,CombatSounds.BIRD_HIT,1);
+            if(age==87) CombatSounds.play(p,p.position(),CombatSounds.BIRD_HIT,2,1);
             if(age==109) {
                 Vec3 front=Vec3.directionFromRotation(0,p.getYRot());
                 Vec3 bird=p.position().add(front.scale(2)).add(front.cross(new Vec3(0,1,0)).scale(1.4));

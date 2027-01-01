@@ -377,8 +377,8 @@ public final class TeatroSkills {
             if (age == 2) k.seed = p.getRandom().nextInt(1 << 24);
             if (age == 3) k.fx(p, Effect.TROUPE, IMPACT - 1, k.seed, p.position(), new Vec3(p.getYRot(), 0, 0));
             for (int n = 0; n < StyleCameo.TROUPE; n++) if (age == 8 + n * 3) {
-                sound(p, p.position(), CombatSounds.STAGE_BELL, 1, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7, 9, 11}[n % 7] - 6) / 12.0));
-                sound(p, p.position(), CombatSounds.CAST_UP, 1, .95f + n * .05f);
+                sound(p, p.position(), CombatSounds.STAGE_BELL, 2, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7, 9, 11}[n % 7] - 6) / 12.0));
+                sound(p, p.position(), CombatSounds.CAST_UP, 2, .95f + n * .05f);
             }
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 44, k.seed, p.position(), new Vec3(16, 0, 0));
@@ -389,7 +389,7 @@ public final class TeatroSkills {
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
         if (age == Math.round(Math.max(.5, draw) * 20)) {
             k.fx(p, Effect.READY, 20, mode == StyleMode.COMMON ? 1 : 0, p.position(), new Vec3(p.getYRot(), 0, 0));
-            sound(p, p.position(), CombatSounds.STAGE_BELL, 1, 1.5f);
+            sound(p, p.position(), CombatSounds.STAGE_BELL, 2, 1.5f);
             PaperProps.board(p, p.position(), .8f, 1.2f);
         }
     }
