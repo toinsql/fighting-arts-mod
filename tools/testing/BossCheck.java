@@ -36,7 +36,9 @@ final class BossCheck {
     private static final double Y = -60;
     private static final List<String> BOSSES = new ArrayList<>(Arrays.asList(System.getenv().getOrDefault("FA_BOSSES",
             "vesper,heliarch,orogath,maravel,ignaroth,zephyra,sylvaris,noctavar,kronvael,mordrake,ismare,titan").split(",")));
-    private static final String[] STAGES = {"still", "fight", "awake", "alt", "parts"};
+    private static final String[] STAGES = STYLE.equals("flowery") ? new String[]{"still", "fight", "awake", "fountain", "alt", "parts"}
+            : new String[]{"still", "fight", "awake", "alt", "parts"};
+    private static final int[] TURN_HITS = new int[4], TURN_DENIED = new int[4], TURN_TICKS = new int[4];
     private static volatile String stage = "";
     private static volatile Vec3 aim;
     private static volatile String shot;
@@ -84,6 +86,10 @@ final class BossCheck {
                         new ItemStack(Items.ARROW, 64), new ItemStack(Items.ARROW, 64))));
                 kit.setItem(1, bag);
             }
+            case "saque" -> kit.setItem(0, Saque.sample());
+            case "teatro" -> kit.setItem(0, Teatro.sample());
+            case "flowery" -> kit.setItem(0, Flowery.sample());
+            case "diable" -> kit.setItem(0, Diable.sample());
             default -> throw new IllegalArgumentException(STYLE);
         }
     }
@@ -92,6 +98,10 @@ final class BossCheck {
         SantoryuSkills.debugReset(p);
         if (STYLE.equals("enxada")) EnxadaSkills.debugReset(p);
         if (STYLE.equals("materia")) MatterSkills.debugReset(p);
+        if (STYLE.equals("saque")) SaqueSkills.reset(p);
+        if (STYLE.equals("teatro")) TeatroSkills.reset(p);
+        if (STYLE.equals("flowery")) FlowerySkills.reset(p);
+        if (STYLE.equals("diable")) DiableSkills.reset(p);
     }
 
     private static void next(ServerPlayer p) {
@@ -170,10 +180,19 @@ final class BossCheck {
         struckBefore = struck;
         if (SantoryuSkills.stunned(boss) || CombatRestrictions.movementRestrained(boss) || StyleDefense.disarmed(boss)) held++;
         aim(p);
-        if (t % 100 == 0) fresh(p);
+        if (stage.equals("fountain")) {
+            if (t == 30) FloweryFountain.open(p, p.position().add(6, 0, 0));
+            TURN_TICKS[FloweryFountain.turn(p)]++;
+            if (t == 120) shot = "boss_" + STYLE + "_" + BOSSES.get(at) + "_fountain_his";
+        } else if (t % 100 == 0) fresh(p);
         if (t == LEN / 2 && !stage.equals("still")) shot = "boss_" + STYLE + "_" + BOSSES.get(at) + "_" + stage;
         // A bow draws slowly: give it time for more than one arrow.
-        if (t < LEN * (stage.equals("parts") ? 2 : 1)) return;
+        if (t < LEN * (stage.equals("parts") ? 2 : stage.equals("fountain") ? 3 : 1)) return;
+        if (stage.equals("fountain")) {
+            System.out.printf(Locale.ROOT, "FA-BOSS fountain %s: his turn %d ticks, %d hits, %d denied; free turn %d ticks, %d hits, %d denied%n", BOSSES.get(at),
+                    TURN_TICKS[1], TURN_HITS[1], TURN_DENIED[1], TURN_TICKS[2], TURN_HITS[2], TURN_DENIED[2]);
+            FloweryFountain.close(p);
+        }
         // A part that keeps moving breaks the draw: wait until enough arrows have left before judging them.
         if (STYLE.equals("highwood") && stage.equals("parts") && struck == 0 && arrows < 10 && t < LEN * 14) return;
         System.out.printf(Locale.ROOT, "FA-BOSS %s %s %s: fighter lost %.1f in %d hits, %d denied, boss held %d of %d ticks, boss took %.1f in %d hits%n",
@@ -192,6 +211,9 @@ final class BossCheck {
         step = n;
         t = hits = denied = held = struck = struckBefore = 0;
         taken = given = 0;
+        Arrays.fill(TURN_HITS, 0);
+        Arrays.fill(TURN_DENIED, 0);
+        Arrays.fill(TURN_TICKS, 0);
         fresh(p);
         if (!StyleService.inAttackMode(p)) StyleService.toggle(p, StyleMode.COMMON);
         if (STAGES[n].equals("awake")) {
@@ -223,13 +245,14 @@ final class BossCheck {
     }
 
     private static void incoming(LivingIncomingDamageEvent e) {
-        if (e.isCanceled() && e.getEntity() instanceof ServerPlayer && ofFight(e.getSource().getEntity())) denied++;
+        if (e.isCanceled() && e.getEntity() instanceof ServerPlayer && ofFight(e.getSource().getEntity())) { denied++; if (STYLE.equals("flowery")) TURN_DENIED[FloweryFountain.turn((ServerPlayer) e.getEntity())]++; }
     }
 
     private static void landed(LivingDamageEvent.Post e) {
         if (e.getEntity() instanceof ServerPlayer && ofFight(e.getSource().getEntity())) {
             taken += e.getNewDamage();
             hits++;
+            if (STYLE.equals("flowery")) TURN_HITS[FloweryFountain.turn((ServerPlayer) e.getEntity())]++;
         } else if (e.getSource().getEntity() instanceof ServerPlayer && ofFight(e.getEntity())) {
             given += e.getNewDamage();
             struck++;

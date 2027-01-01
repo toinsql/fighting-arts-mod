@@ -61,26 +61,31 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           kind=${JOB%%:*} what=${JOB#*:}
           # BossCheck_santoryu fights with that style against the published jar of the bosses.
-          case "$JOB" in fixture:*_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac
-          if [ "$what" = BossCheck ]; then
+          # BossCheck_saque_floodborn: that style, inside the whole pack. hud_floodborn: pictures inside the whole pack.
+          pack=""
+          case "$what" in *_floodborn) pack=1; what=${what%_floodborn}; [ "$kind" = fixture ] && export FA_STYLE=floodborn;; esac
+          case "$JOB" in fixture:*) case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac;; esac
+          if [ "$what" = BossCheck ] && [ -n "$pack" ]; then export FA_BOSSES="${FA_BOSSES:-vesper,heliarch,ismare}"; fi
+          if [ "$what" = BossCheck ] && [ -z "$pack" ]; then
             mkdir -p run/qa/mods
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
-          if [ "$what" = FloodbornMobCheck ] || [ "${FA_STYLE:-}" = floodborn ]; then
+          if [ "$what" = FloodbornMobCheck ] || [ -n "$pack" ]; then
             python3 tools/testing/floodborn.py
             args="$args -Pneo_version=21.1.268"
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
           case "$what" in saque*|impact_saque*|impact_calm*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
-          if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
+          [ "$what:${FA_STYLE:-}" = BossCheck:saque ] && sets=katana
+          if [ -n "$sets" ] && [ -z "$pack" ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; [ "${FA_STYLE:-}" = floodborn ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; [ -n "$pack" ] && limit=2100
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
