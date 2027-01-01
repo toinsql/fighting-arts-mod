@@ -92,7 +92,7 @@ public final class CombatFinish {
         if (body instanceof Mob && body.isAlive()) {
             // It comes off the wall by a hand's width instead of sticking to it.
             CombatSlide.stop(body);
-            body.setDeltaMovement(out.x * .13, Math.max(body.getDeltaMovement().y, .12), out.z * .13);
+            body.setDeltaMovement(out.x * .04, body.getDeltaMovement().y, out.z * .04);
             body.hasImpulse = true;
         }
     }
