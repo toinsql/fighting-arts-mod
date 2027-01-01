@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ordem: ['velho novo', 'novo velho', 'velho  novo']
+        ordem: ['velho novo', 'novo velho', 'velho  novo', 'novo  velho']
     steps:
       - uses: actions/checkout@v4
         with: { path: novo }
@@ -31,7 +31,9 @@ jobs:
           for v in ${{ matrix.ordem }}; do
             cd $v
             (while sleep 5; do if grep -q 'FA-REVIEW PASS' peso.log 2>/dev/null; then sleep 20; pkill -f runQa; pkill -f 'fa.qa.fixture'; break; fi; done) &
+            vigia=$!
             timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew :runQa -Pfixture=PesoCheck -Pneo_version=21.1.268 -Pw=854 -Ph=480 --console=plain > peso.log 2>&1 || true
+            kill $vigia 2>/dev/null || true; sleep 3
             echo "== $v"; grep -aoE 'FA-PESO.*|AssertionError.*' peso.log || tail -30 peso.log
             cd ..
           done
