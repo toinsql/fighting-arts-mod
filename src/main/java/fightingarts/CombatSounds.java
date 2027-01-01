@@ -48,7 +48,8 @@ public final class CombatSounds {
             MATTER_BOLT = sound("matter_bolt"), CROSS_CUT = sound("cross_cut"), DEEP_CUT = sound("deep_cut"), WHITE_FIRE = sound("white_fire"),
             WARP_OUT = sound("warp_out"), WARP_IN = sound("warp_in"), MARK = sound("mark"), REBUILD = sound("rebuild"), ANGEL_CHARGE = sound("angel_charge"),
             ANGEL_RISE = sound("angel_rise"), ANGEL_RAY = sound("angel_ray"), ANGEL_HUM = sound("angel_hum"), DOMAIN_OPEN = sound("domain_open"),
-            DOMAIN_CLOSE = sound("domain_close"), IRON_ENTRY = sound("iron_entry"), MATERIA_AWAKEN = sound("materia_awaken"),
+            DOMAIN_CLOSE = sound("domain_close"), IRON_ENTRY = sound("iron_entry"), DOMAIN_HUM = sound("domain_hum"), MATTER_RISE = sound("matter_rise"),
+            MATTER_STORM = sound("matter_storm"), MATTER_FORM = sound("matter_form"), MATERIA_AWAKEN = sound("materia_awaken"),
             MATERIA_CHARGE = sound("materia_charge");
     /** Kung Fu: water and fists. */
     public static final Supplier<SoundEvent> WATER_BLOW = sound("water_blow"), IRON_PALM = sound("iron_palm"), PALM_DRAG = sound("palm_drag"),

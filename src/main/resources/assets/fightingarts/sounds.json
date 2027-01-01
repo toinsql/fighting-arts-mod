@@ -1251,6 +1251,31 @@
    "fightingarts:iron_entry1"
   ]
  },
+ "domain_hum": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:domain_hum1",
+   "fightingarts:domain_hum2"
+  ]
+ },
+ "matter_rise": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:matter_rise1"
+  ]
+ },
+ "matter_storm": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:matter_storm1"
+  ]
+ },
+ "matter_form": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:matter_form1"
+  ]
+ },
  "materia_awaken": {
   "subtitle": "subtitles.fightingarts.voice",
   "sounds": [

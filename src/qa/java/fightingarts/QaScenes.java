@@ -1212,7 +1212,7 @@ final class QaScenes {
                     : new double[][]{{1, 24, 6, 72}, {2, 2, 5, 52}, {3, 2, 2.4, 74}, {4, 26, 10, 64}, {5, 2, 5, 70}, {6, 10, 6, 90}, {7, 12, 7, 110}, {8, 2, 6, 64}};
             case MATERIA -> group == 'a' ? new double[][]{{1, 2, 4, 50}, {2, 5, 5, 46}, {3, 40, 3.2, 66}, {4, 2, 8, 46}}
                     : group == 'b' ? new double[][]{{1, 2, 4, 58}, {2, 5, 6, 48}, {3, 40, 4, 70}, {5, 8, 5, 56}, {6, 8, 2, 62}, {7, 2, 5, 70}}
-                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {5, 8, 5, 76}, {7, 2, 5, 150}, {4, 2, 8, 260}};
+                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {5, 8, 5, 76}, {7, 2, 5, 420}, {4, 2, 8, 300}};
             case KUNGFU -> group == 'a' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 62}, {4, 2, 6, 62}}
                     : group == 'b' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 74}, {3, 2, 2.2, 46}, {5, 2, 2.4, 70}, {6, 4, 5.5, 88}}
                     : new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 50}, {3, 2, 3, 44}, {5, 2, 4, 90}, {6, 30, 6, 60}};
@@ -1267,7 +1267,7 @@ final class QaScenes {
                         Qa.pause(20);
                     }
                     run("refill", () -> me(SantoryuSkills::debugFillAwakening));
-                    Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.MATERIA || style == StyleId.HIGHWOOD || style == StyleId.ENXADA ? 170 : 112);
+                    Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.ENXADA ? 190 : style == StyleId.MATERIA || style == StyleId.HIGHWOOD ? 170 : 112);
                     Qa.step(name + " awake", () -> {
                         Qa.rate(100);
                         if (!Qa.active(StyleMode.AWAKENED)) me(p -> {

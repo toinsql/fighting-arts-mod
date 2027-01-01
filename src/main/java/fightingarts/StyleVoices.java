@@ -23,8 +23,23 @@ final class StyleVoices {
         if (phase.equals(StyleService.AWAKENING)) {
             switch (style) {
                 case SANTORYU -> awakening(p, age, StyleService.AWAKEN_IMPACT_TICKS, CombatSounds.SANTORYU_CHARGE, CombatSounds.SANTORYU_AWAKEN);
-                case ENXADA -> awakening(p, age, EnxadaAwakening.IMPACT_TICK, CombatSounds.ENXADA_CHARGE, CombatSounds.ENXADA_AWAKEN);
-                case MATERIA -> awakening(p, age, MatterAnimationTiming.awakeningWaveTick(MatterSkills.matter(p)), CombatSounds.MATERIA_CHARGE, CombatSounds.MATERIA_AWAKEN);
+                case ENXADA -> {
+                    awakening(p, age, EnxadaAwakening.IMPACT_TICK, CombatSounds.ENXADA_CHARGE, CombatSounds.ENXADA_AWAKEN);
+                    // Every pulse pulls a root out of the ground, faster and faster, and he comes down at the end.
+                    for (int i = 0; i < EnxadaAwakening.PULSES.length; i++)
+                        if (age == Math.round(EnxadaAwakening.PULSES[i] * 20)) say(p, CombatSounds.ROOT_GRAB, 2, .78f + .03f * i);
+                    if (age == Math.round(EnxadaAwakening.LANDING * 20)) say(p, CombatSounds.SLAM, 2, .85f);
+                }
+                case MATERIA -> {
+                    awakening(p, age, MatterAnimationTiming.awakeningWaveTick(MatterSkills.matter(p)), CombatSounds.MATERIA_CHARGE, CombatSounds.MATERIA_AWAKEN);
+                    // The one with wings is a long scene: they lift the body, the blades land, the iron turns into matter.
+                    if (MatterSkills.matter(p)) {
+                        if (age == 97) say(p, CombatSounds.MATTER_RISE, 2, 1);
+                        if (age == MatterAnimationTiming.ticks(MatterAnimationTiming.MATTER_CATCH)) say(p, CombatSounds.MATTER_STORM, 4, 1);
+                        if (age == 202) say(p, CombatSounds.MATTER_FORM, 3, 1);
+                        if (age == 310) say(p, CombatSounds.ANGEL_RISE, 4, .92f);
+                    }
+                }
                 case KUNGFU -> awakening(p, age, KungFu.IMPACT, CombatSounds.KUNGFU_CHARGE, CombatSounds.KUNGFU_AWAKEN);
                 // The bird falls first.
                 case HIGHWOOD -> {

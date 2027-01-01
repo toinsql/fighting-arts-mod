@@ -136,6 +136,7 @@ final class MatterDomain {
                 continue;
             }
             if (s.closing < 0 && now >= s.expires) close(player);
+            if (s.closing < 0 && caster.inside && (s.expires - now) % 80 == 0) CombatSounds.play(player, player.position(), CombatSounds.DOMAIN_HUM, 2, 1);
             if (s.closing < 0 && now % 5 == 0) collectObservers(s);
             if (!caster.inside && !target.inside && s.closing < 0) {
                 face(caster.entity, target.entity);
