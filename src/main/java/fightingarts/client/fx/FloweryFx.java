@@ -380,7 +380,7 @@ public final class FloweryFx {
         p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, k), o, last ? 2.5 : 1.3, seed);
         petals(p, o, UP, last ? 90 : 30, last ? 6 : 3.4, .15, true, t - hitAt, 26, seed);
         p.ink(Ramp.DUSTY).place(light);
-        p.dust(new Vec3(o.x, from.y - 2.4, o.z), last ? 5 : 2.6, last ? 24 : 12, .7, (t - hitAt) / 20, seed);
+        p.dust(new Vec3(o.x, middle.y - (last ? 2.5 : .7), o.z), last ? 5 : 2.6, last ? 24 : 12, .7, (t - hitAt) / 20, seed);
     }
 
     /** O elenco entra no lutador: fios das cores dele ate o peito. */

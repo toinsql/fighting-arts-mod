@@ -65,7 +65,7 @@ final class FloweryMob {
     }
 
     static void awaken(Mob mob, long age) {
-        if (age == 3) PaperProps.fx(mob, Effect.TROUPE, IMPACT - 3, true, mob.getId() * 31, mob.position(), new Vec3(mob.getYRot(), 0, 0));
+        if (age == 3) PaperProps.fx(mob, Effect.TROUPE, IMPACT - 1, true, mob.getId() * 31, mob.position(), new Vec3(mob.getYRot(), 0, 0));
         if (age != IMPACT) return;
         PaperProps.fx(mob, Effect.AWAKEN, 44, true, mob.getId() * 31, mob.position(), new Vec3(14, 0, 0));
         PaperProps.sound(mob, mob.position(), SoundEvents.TOTEM_USE, 1, .8f);

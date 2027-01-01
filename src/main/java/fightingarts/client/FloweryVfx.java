@@ -294,7 +294,7 @@ final class FloweryVfx {
             int light = PaperStage.light(feet);
             for (int i = 0; i < cast.size(); i++) {
                 var role = cast.get(i);
-                double in = (t - 3 - i * 2.2) / 7, leave = ease((t - life + 3) / 3), k = .78 * (1 - .5 * ease((t - life + 9) / 7)) * (1 - leave);
+                double in = (t - 3 - i * 2.2) / 7, leave = ease((t - life + 1.5) / 1.5), k = .78 * (1 - .4 * ease((t - life + 11) / 9)) * (1 - leave);
                 if (in <= 0 || k <= .02) continue;
                 Vec3 at = orbit(feet, i, cast.size(), t, life).add(0, 5 * (1 - pop(in)), 0);
                 double face = yaw(at.subtract(feet).multiply(1, 0, 1)) + 14 * Math.sin(t * .16 + i);
@@ -307,7 +307,7 @@ final class FloweryVfx {
     }
 
     private static Vec3 orbit(Vec3 feet, int i, int count, double t, double life) {
-        double near = ease((t - life + 11 - i * .5) / 8), turn = i * Math.TAU / count + .055 * t + .0014 * t * t;
+        double near = .86 * ease((t - life + 13 - i * .4) / 10.5), turn = i * Math.TAU / count + .055 * t + .0014 * t * t;
         return feet.add(polar(turn, 2.7 * (1 - near) + .1, .45 + .22 * Math.sin(t * .17 + i * 1.7) + .5 * near));
     }
 

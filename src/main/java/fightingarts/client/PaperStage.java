@@ -137,7 +137,7 @@ final class PaperStage {
         /** Uma etiqueta com letras do jogo, que olha para a camera. */
         void tag(Component text, Vec3 at, double roll, double size, int color) {
             // De perto ela encolhe, para nao tapar a luta.
-            size *= Math.clamp(at.distanceTo(eye) / 7, .36, 1.25);
+            size *= Math.clamp(at.distanceTo(eye) / 6, .42, 1.25);
             if (size <= .01) return;
             var c = MC.gameRenderer.getMainCamera();
             float wide = MC.font.width(text);

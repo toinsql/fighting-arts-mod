@@ -365,7 +365,7 @@ public final class FlowerySkills {
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 2) k.seed = p.getRandom().nextInt(1 << 24);
-            if (age == 3) k.fx(p, Effect.TROUPE, IMPACT - 3, k.seed, p.position(), new Vec3(p.getYRot(), 0, 0));
+            if (age == 3) k.fx(p, Effect.TROUPE, IMPACT - 1, k.seed, p.position(), new Vec3(p.getYRot(), 0, 0));
             for (int n = 0; n < StyleCameo.TROUPE; n++) if (age == 8 + n * 3) {
                 sound(p, p.position(), SoundEvents.NOTE_BLOCK_BELL.value(), 1, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7, 9, 11}[n % 7] - 6) / 12.0));
                 sound(p, p.position(), SoundEvents.BOOK_PAGE_TURN, .8f, 1 + n * .07f);
