@@ -773,11 +773,11 @@ final class QaScenes {
             }, 4, 158);
             return;
         }
-        Qa.film(name + "4", "side", -4, () -> crowd(19), () -> {
+        Qa.film(name + "4", "side", -4, () -> crowd(12.5), () -> {
             along(-5.0, 1.2, 2.4, 1.0);
             Qa.later(5, () -> bloom(Flowery.LEAP));
-            for (int t : new int[]{15, 26, 37}) Qa.later(t, () -> bloom(Flowery.LEAP));
-            blowsAt(54);
+            for (int t : new int[]{15, 26}) Qa.later(t, () -> bloom(Flowery.LEAP));
+            blowsAt(42);
         }, 4, 88);
         if (!Qa.want("film_" + name + "9_f5")) return;
         run("leave", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
@@ -796,7 +796,7 @@ final class QaScenes {
             enter(StyleId.FLOWERY, StyleMode.SIMPLE);
             for (String v : new String[]{"side", "f5"}) Qa.film("flowerymovie_skate", v, 6, () -> {}, () -> {
                 mc().options.hideGui = true;
-                if (v.equals("side")) along(-4.2, 1.5, 2.2, .6);
+                if (v.equals("side")) { along(-3.6, 1.5, 1.8, .6); Qa.drive = .26; }
                 mc().options.keyUp.setDown(true);
                 mc().options.keySprint.setDown(true);
                 Qa.later(28, () -> mc().options.keyJump.setDown(true));
@@ -823,12 +823,12 @@ final class QaScenes {
                 victimOf(p).setNoAi(false);
                 victimOf(p).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
                 victimOf(p).setTarget(p);
-                MobStyles.assign(victimOf(p), StyleId.KUNGFU);
                 victimOf(p).setYRot(180);
                 victimOf(p).setYHeadRot(180);
             });
             Qa.later(5, () -> bloom(Flowery.JARONA));
             Qa.later(13, () -> me(p -> {
+                MobStyles.assign(victimOf(p), StyleId.KUNGFU);
                 var goal = MobStyles.opponent(victimOf(p));
                 if (goal == null) return;
                 goal.guardStart = p.level().getGameTime();
@@ -868,6 +868,16 @@ final class QaScenes {
                     for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
             }));
         }, 4, 190);
+        // O mesmo despertar virado para outro lado e olhando para baixo: o branco cobre a tela inteira de qualquer angulo.
+        if (Qa.want("film_flowerymovie_lado_f5")) {
+            Qa.film("flowerymovie_lado", "f5", 4, () -> me(p -> p.connection.teleport(p.getX(), p.getY(), p.getZ(), 115, 32)), () -> {
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 90);
+            run("leave", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+            Qa.pause(60);
+            enter(StyleId.FLOWERY, StyleMode.COMMON);
+        }
         Qa.film("flowerymovie_despertar", "f5", 4, () -> {}, () -> {
             me(SantoryuSkills::debugFillAwakening);
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));

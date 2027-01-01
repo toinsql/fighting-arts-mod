@@ -337,7 +337,9 @@ final class FloweryVfx {
     /** Uma flor amiga de frente para yaw. Cada uma tem um numero de petalas, e nenhuma tem rosto. */
     private static void friend(Board b, int n, Vec3 at, double yaw, double size, double now) {
         if (size < .02) return;
-        b.at(at, yaw);
+        // Como desenho de jogo 2D: a flor sempre olha para quem assiste, so virada um pouco para o alvo.
+        double see = yaw(b.eye().subtract(at));
+        b.at(at, see + Math.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - see), -28, 28));
         var flora = Flora.of(b).line(.03);
         flora.turn(Axis.ZP, 8 * Math.sin(now * .2 + n)).flower(size, new int[]{6, 5, 8, 5, 7, 6}[n], now * 1.5, Flora.FRIEND[n], n == 4 ? 0xffff8f38 : Flora.WHITE);
         flora.push().go(0, -size * .9, .02).prism(.035, .03, -size * 1.4, 0, 5, Flora.LEAF);
@@ -620,6 +622,10 @@ final class FloweryVfx {
             double t = now - AnimationRenderer.STATES.get(MC.player.getUUID()).phaseStart() - timing("enter_mode_full").impact() * 20;
             Flora.shadow(pose, mesh, Flora.thin(MC.player), frame, FloweryAnimation.RIG, 1.06, Flora.alpha(t < 0 ? 0xff050509 : Flora.rainbow(t / 2), k));
         }
+        // Neste estagio o giro da camera ja saiu da pilha: sem ele o branco so cobriria a tela olhando para o norte.
+        var view = RenderSystem.getModelViewStack();
+        view.pushMatrix().set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
@@ -627,6 +633,8 @@ final class FloweryVfx {
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferUploader.drawWithShader(mesh.buildOrThrow());
+        view.popMatrix();
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
