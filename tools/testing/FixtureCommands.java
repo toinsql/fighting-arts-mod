@@ -17,10 +17,14 @@ final class FixtureCommands {
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, new Consumer<PlayerTickEvent.Post>() {
             private boolean cleared;
             private boolean prepared;
+            private long first;
 
             @Override
             public void accept(PlayerTickEvent.Post event) {
                 if (!(event.getEntity() instanceof ServerPlayer player) || prepared) return;
+                // The whole pack needs a while after the world opens. A test that counts ticks waits for it.
+                if (first == 0) first = System.currentTimeMillis();
+                if ("floodborn".equals(System.getenv("FA_STYLE")) && System.currentTimeMillis() - first < 75_000) return;
                 if (!cleared) {
                     StyleWeapons.of(player).clearContent();
                     cleared = true;

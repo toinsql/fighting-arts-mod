@@ -66,6 +66,7 @@ jobs:
           case "$what" in *_floodborn) pack=1; what=${what%_floodborn}; [ "$kind" = fixture ] && export FA_STYLE=floodborn;; esac
           case "$JOB" in fixture:*) case "$what" in *_*) export FA_STYLE=${what#*_}; what=${what%%_*};; esac;; esac
           if [ "$what" = BossCheck ] && [ -n "$pack" ]; then export FA_BOSSES="${FA_BOSSES:-vesper,heliarch,ismare}"; fi
+          [ "$what:${FA_STYLE:-}:$pack" = BossCheck:kungfu: ] && export FA_BOSSES=titan,titan,titan,titan,heliarch
           if [ "$what" = BossCheck ] && [ -z "$pack" ]; then
             mkdir -p run/qa/mods
             url=$(curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/toinsql/FLOODBORN/main/downloads.tsv | cut -f5 | grep zenith)
