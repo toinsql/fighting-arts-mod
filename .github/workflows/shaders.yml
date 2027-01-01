@@ -1,7 +1,7 @@
 name: Efeitos com shaders
 on:
   push:
-    branches: [qa-shaders-floodborn]
+    branches: [qa-shaders-floodborn, 'compat-*-shaders']
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,7 @@ jobs:
         run: |
           bash tools/install-shader.sh run/qa "$PACK"
           echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          scenes=santoryu_common_1_side,santoryu_awaken,enxada_awakened_2_wide,materia_awaken,materia_matter_6_f5,kungfu_entry,highwood_entry,esgrima_entry
+          scenes=santoryu_common_1_side,saque_awaken,saque_awakened_7_wide,impact_saque_common_1_fp,teatro_awaken,flowery_awaken,diable_awaken,diable_awakened_7
           timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
           grep -F "Using shaderpack: $PACK.zip" shots.log
           grep -F '[QA] DONE' shots.log
