@@ -317,7 +317,7 @@ public final class TeatroSkills {
             fx(p, Effect.STAGE, STAGE_TICKS + 20, 0, spot, new Vec3(p.getYRot(), 0, 0));
             sound(p, spot, CombatSounds.CURTAIN, 2, 1);
         }
-        if (age == 6) PaperProps.board(p, spot, 1.6f, .6f);
+        if (age == 6) sound(p, spot, CombatSounds.BOARD_RISE, 2, .85f);
         if (age == SUN_AT) {
             sun = PaperProps.spawnSun(p, spot.add(aim.scale(5.5)).add(0, 1.7, 0), now + OFF_AT - SUN_AT + 4);
             sound(p, sun.position(), CombatSounds.SUN_CHAIN, 1.5f, 1);
@@ -351,7 +351,7 @@ public final class TeatroSkills {
                 }
             }
         }
-        if (age == STAGE_DOWN) PaperProps.board(p, spot, 1.8f, .5f);
+        if (age == STAGE_DOWN) sound(p, spot, CombatSounds.BOARD_FALL, 2, .9f);
         if (age != STAGE_TICKS - 1) return;
         action = BOW;
         start = now;

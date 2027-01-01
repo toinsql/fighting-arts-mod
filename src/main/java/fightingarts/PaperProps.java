@@ -328,7 +328,7 @@ public final class PaperProps {
                 wall.pieces.add(PaperEntity.spawn(owner, PaperEntity.WALL, i - PaperEntity.PIECES / 2, base.add(side.scale((i - PaperEntity.PIECES / 2) * WALL_WIDE / PaperEntity.PIECES)), wall.yaw(), awake, wall.until));
             WALLS.add(wall);
             fx(owner, Effect.WALL_UP, 20, awake, n, base, new Vec3(wall.yaw(), 0, 0));
-            board(owner, base, 1, .7f + .12f * n);
+            sound(owner, base, CombatSounds.BOARD_RISE, 1, .9f + .08f * n);
             // Quem estava no lugar dela sai para o lado em que ja estava.
             for (var e : owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(base, base).inflate(3.4, 3, 3.4), e -> foe(owner, e))) {
                 Vec3 to = e.position().subtract(wall.base);
