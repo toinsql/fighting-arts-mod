@@ -2,186 +2,366 @@
   "swing_blade": {
     "subtitle": "subtitles.fightingarts.swing",
     "sounds": [
-      "fightingarts:swing_blade1",
-      "fightingarts:swing_blade2",
-      "fightingarts:swing_blade3"
+      {
+        "name": "fightingarts:swing_blade1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_blade2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_blade3",
+        "volume": 0.6
+      }
     ]
   },
   "swing_heavy": {
     "subtitle": "subtitles.fightingarts.swing",
     "sounds": [
-      "fightingarts:swing_heavy1",
-      "fightingarts:swing_heavy2"
+      {
+        "name": "fightingarts:swing_heavy1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_heavy2",
+        "volume": 0.6
+      }
     ]
   },
   "swing_kick": {
     "subtitle": "subtitles.fightingarts.swing",
     "sounds": [
-      "fightingarts:swing_kick1",
-      "fightingarts:swing_kick2",
-      "fightingarts:swing_kick3"
+      {
+        "name": "fightingarts:swing_kick1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_kick2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_kick3",
+        "volume": 0.6
+      }
     ]
   },
   "swing_light": {
     "subtitle": "subtitles.fightingarts.swing",
     "sounds": [
-      "fightingarts:swing_light1",
-      "fightingarts:swing_light2",
-      "fightingarts:swing_light3"
+      {
+        "name": "fightingarts:swing_light1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_light2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_light3",
+        "volume": 0.6
+      }
     ]
   },
   "swing_paper": {
     "subtitle": "subtitles.fightingarts.swing",
     "sounds": [
-      "fightingarts:swing_paper1",
-      "fightingarts:swing_paper2"
+      {
+        "name": "fightingarts:swing_paper1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:swing_paper2",
+        "volume": 0.6
+      }
     ]
   },
   "hit_blade": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_blade1",
-      "fightingarts:hit_blade2",
-      "fightingarts:hit_blade3"
+      {
+        "name": "fightingarts:hit_blade1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_blade2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_blade3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_fist": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_fist1",
-      "fightingarts:hit_fist2",
-      "fightingarts:hit_fist3"
+      {
+        "name": "fightingarts:hit_fist1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_fist2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_fist3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_kick": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_kick1",
-      "fightingarts:hit_kick2",
-      "fightingarts:hit_kick3"
+      {
+        "name": "fightingarts:hit_kick1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_kick2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_kick3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_wood": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_wood1",
-      "fightingarts:hit_wood2",
-      "fightingarts:hit_wood3"
+      {
+        "name": "fightingarts:hit_wood1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_wood2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_wood3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_crystal": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_crystal1",
-      "fightingarts:hit_crystal2",
-      "fightingarts:hit_crystal3"
+      {
+        "name": "fightingarts:hit_crystal1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_crystal2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_crystal3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_arrow": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_arrow1",
-      "fightingarts:hit_arrow2"
+      {
+        "name": "fightingarts:hit_arrow1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_arrow2",
+        "volume": 0.6
+      }
     ]
   },
   "hit_paper": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_paper1",
-      "fightingarts:hit_paper2",
-      "fightingarts:hit_paper3"
+      {
+        "name": "fightingarts:hit_paper1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_paper2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_paper3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_bamboo": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_bamboo1",
-      "fightingarts:hit_bamboo2",
-      "fightingarts:hit_bamboo3"
+      {
+        "name": "fightingarts:hit_bamboo1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_bamboo2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_bamboo3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_fire": {
     "subtitle": "subtitles.fightingarts.hit",
     "sounds": [
-      "fightingarts:hit_fire1",
-      "fightingarts:hit_fire2",
-      "fightingarts:hit_fire3"
+      {
+        "name": "fightingarts:hit_fire1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_fire2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_fire3",
+        "volume": 0.6
+      }
     ]
   },
   "hit_heavy": {
     "subtitle": "subtitles.fightingarts.heavy",
     "sounds": [
-      "fightingarts:hit_heavy1",
-      "fightingarts:hit_heavy2",
-      "fightingarts:hit_heavy3"
+      {
+        "name": "fightingarts:hit_heavy1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_heavy2",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:hit_heavy3",
+        "volume": 0.6
+      }
     ]
   },
   "knock": {
     "subtitle": "subtitles.fightingarts.heavy",
     "sounds": [
-      "fightingarts:knock1",
-      "fightingarts:knock2"
+      {
+        "name": "fightingarts:knock1",
+        "volume": 0.5
+      },
+      {
+        "name": "fightingarts:knock2",
+        "volume": 0.5
+      }
     ]
   },
   "slam": {
     "subtitle": "subtitles.fightingarts.slam",
     "sounds": [
-      "fightingarts:slam1",
-      "fightingarts:slam2"
+      {
+        "name": "fightingarts:slam1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:slam2",
+        "volume": 0.6
+      }
     ]
   },
   "blast": {
     "subtitle": "subtitles.fightingarts.blast",
     "sounds": [
-      "fightingarts:blast1",
-      "fightingarts:blast2"
+      {
+        "name": "fightingarts:blast1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:blast2",
+        "volume": 0.6
+      }
     ]
   },
   "wall": {
     "subtitle": "subtitles.fightingarts.wall",
     "sounds": [
-      "fightingarts:wall1",
-      "fightingarts:wall2"
+      {
+        "name": "fightingarts:wall1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:wall2",
+        "volume": 0.6
+      }
     ]
   },
   "guard": {
     "subtitle": "subtitles.fightingarts.guard",
     "sounds": [
-      "fightingarts:guard1",
-      "fightingarts:guard2"
+      {
+        "name": "fightingarts:guard1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:guard2",
+        "volume": 0.6
+      }
     ]
   },
   "parry": {
     "subtitle": "subtitles.fightingarts.parry",
     "sounds": [
-      "fightingarts:parry1",
-      "fightingarts:parry2"
+      {
+        "name": "fightingarts:parry1",
+        "volume": 0.8
+      },
+      {
+        "name": "fightingarts:parry2",
+        "volume": 0.8
+      }
     ]
   },
   "dash": {
     "subtitle": "subtitles.fightingarts.dash",
     "sounds": [
-      "fightingarts:dash1",
-      "fightingarts:dash2"
+      {
+        "name": "fightingarts:dash1",
+        "volume": 0.6
+      },
+      {
+        "name": "fightingarts:dash2",
+        "volume": 0.6
+      }
     ]
   },
   "frame": {
     "subtitle": "subtitles.fightingarts.heavy",
     "sounds": [
-      "fightingarts:frame1",
-      "fightingarts:frame2"
+      {
+        "name": "fightingarts:frame1",
+        "volume": 0.5
+      },
+      {
+        "name": "fightingarts:frame2",
+        "volume": 0.5
+      }
     ]
   },
   "final": {
     "subtitle": "subtitles.fightingarts.final",
     "sounds": [
-      "fightingarts:final1"
+      {
+        "name": "fightingarts:final1",
+        "volume": 0.7
+      }
     ]
   },
   "combo": {
     "subtitle": "subtitles.fightingarts.combo",
     "sounds": [
-      "fightingarts:combo1"
+      {
+        "name": "fightingarts:combo1",
+        "volume": 0.8
+      }
     ]
   }
 }

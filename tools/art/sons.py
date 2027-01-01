@@ -235,6 +235,10 @@ def sheet(path, made):
     img.save(path)
 
 
+# Um pouco acima dos sons de luta do Minecraft, que e o que eles trocam. Quem toca por cima de outros entra mais baixo.
+VOLUME = {'frame': .5, 'knock': .5, 'final': .7, 'combo': .8, 'parry': .8}
+
+
 def main():
     out = ROOT / 'sounds'
     out.mkdir(parents=True, exist_ok=True)
@@ -247,7 +251,7 @@ def main():
             write(out / f'{name}{n}.ogg', x)
             made[f'{name}{n}'] = x
             files.append(f'fightingarts:{name}{n}')
-        index[name] = {'subtitle': f'subtitles.fightingarts.{caption}', 'sounds': files}
+        index[name] = {'subtitle': f'subtitles.fightingarts.{caption}', 'sounds': [{'name': f, 'volume': VOLUME.get(name, .6)} for f in files]}
     (ROOT / 'sounds.json').write_text(json.dumps(index, indent=2) + '\n')
     if '--folha' in sys.argv: sheet(sys.argv[sys.argv.index('--folha') + 1], made)
     print(len(made), 'sons,', sum(f.stat().st_size for f in out.glob('*.ogg')) // 1024, 'KB')
