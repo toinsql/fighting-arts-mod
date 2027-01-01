@@ -120,7 +120,7 @@ public final class CombatCamera {
             clear();
         }
         if (world == null || MC.player == null) return;
-        double time = time(), passed = Double.isNaN(before) ? 0 : Math.clamp(time - before, 0, 4);
+        double time = time(), passed = Double.isNaN(before) ? 0 : Math.clamp(time - before, 0, 12);
         before = time;
         if (rested) passed = Math.min(passed, .4);
         rested = false;
