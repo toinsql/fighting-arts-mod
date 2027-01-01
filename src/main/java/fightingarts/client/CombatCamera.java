@@ -123,11 +123,12 @@ public final class CombatCamera {
         if (rested) passed = Math.min(passed, .4);
         rested = false;
         clock += passed;
+        double step = passed;
         follow(time);
         // What happened while the picture stood still starts when it goes on.
         if (!frameWaits) WAITING.removeIf(w -> {
             if (w.due > time) return false;
-            double late = Math.min(time - w.due, passed);
+            double late = Math.min(time - w.due, step);
             PLAYING.add(new Playing(w.beat, clock - late));
             return true;
         });
