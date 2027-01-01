@@ -1260,6 +1260,12 @@ final class QaScenes {
                 String name = id + "_" + group;
                 if (group == 'b') {
                     if (style == StyleId.MATERIA && !Qa.want("film_" + name) && Qa.want("film_" + id + "_c")) continue;
+                    if (style == StyleId.MATERIA) {
+                        // A ultima skill deixa o corpo preso na parede.
+                        kit(style);
+                        enter(style, StyleMode.COMMON);
+                        Qa.pause(20);
+                    }
                     run("refill", () -> me(SantoryuSkills::debugFillAwakening));
                     Qa.film(id + "_w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, style == StyleId.MATERIA || style == StyleId.HIGHWOOD || style == StyleId.ENXADA ? 170 : 112);
                     Qa.step(name + " awake", () -> {
@@ -1280,7 +1286,15 @@ final class QaScenes {
                     enter(style, StyleMode.COMMON);
                     run("pearl", () -> tap(key("key.fightingarts.matter.form")));
                     Qa.pause(20);
-                    enter(style, StyleMode.AWAKENED);
+                    run("refill", () -> me(SantoryuSkills::debugFillAwakening));
+                    Qa.film(name + "w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, 350);
+                    Qa.step(name + " awake", () -> {
+                        Qa.rate(100);
+                        if (!Qa.active(StyleMode.AWAKENED)) me(p -> {
+                            SantoryuSkills.debugFillAwakening(p);
+                            if (StyleService.current(p).mode() != StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.AWAKENED);
+                        });
+                    }, () -> Qa.active(StyleMode.AWAKENED), 60);
                     Qa.pause(200);
                 }
                 Qa.film(name + "0", "f5", 9, () -> line(style == StyleId.HIGHWOOD ? 8 : 2.3), () -> {

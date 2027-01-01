@@ -100,6 +100,8 @@ final class Qa {
     static boolean want(String name) {
         if (WANT.contains("all")) return true;
         for (String w : WANT) if (!w.isEmpty() && (name.equals(w) || name.startsWith(w + "_") || w.startsWith(name + "_"))) return true;
+        // film_sons_materia_b_ quer tudo que comeca assim: b0, b1, b2.
+        for (String w : WANT) if (w.endsWith("_") && name.startsWith(w.substring(0, w.length() - 1))) return true;
         return false;
     }
 

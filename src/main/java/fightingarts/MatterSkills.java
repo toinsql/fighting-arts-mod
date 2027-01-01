@@ -1489,13 +1489,15 @@ final class MatterSkills {
         long now = level.getGameTime();
         State state = state(player);
         boolean nativeStrike = false;
-        // During a barrage the vanilla thunder and sky flash mark the accented beats.
+        // During a barrage the thunder and the sky flash mark the accented beats.
         if (now >= state.thunderAt) {
             state.thunderAt = now + 9;
             var lightning = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
             if (lightning != null) {
                 lightning.moveTo(point.x, point.y, point.z, 0, 0);
                 lightning.setVisualOnly(true);
+                // Silent: the client leaves the thunder of the game out and the bolt keeps the voice of the style.
+                lightning.setSilent(true);
                 nativeStrike = level.addFreshEntity(lightning);
             }
         }
@@ -1509,7 +1511,8 @@ final class MatterSkills {
     }
 
     private static void effect(ServerPlayer player, MatterNetwork.Visual visual, Vec3 start, Vec3 end, int duration, float size) {
-        StyleVoices.matter(player, visual, start);
+        // Size zero is an accented bolt. The ones between two accents are only drawn.
+        if (visual != LIGHTNING || size == 0) StyleVoices.matter(player, visual, start);
         MatterNetwork.effect(player, visual, start, end, duration, size);
     }
 
