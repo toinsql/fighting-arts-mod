@@ -133,7 +133,7 @@ public final class CombatSounds {
 
     /** The song ends at once for everybody who was hearing it. */
     public static void hush(Entity actor, Supplier<SoundEvent> sound) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor,
+        if (actor.level() instanceof net.minecraft.server.level.ServerLevel level) level.getChunkSource().broadcastAndSend(actor,
                 new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(sound.get().getLocation(), actor instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE));
     }
 
