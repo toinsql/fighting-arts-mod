@@ -1156,7 +1156,11 @@ final class QaScenes {
                     husk(new Vec3(-.9, 0, 2.3), 9);
                     husk(new Vec3(.9, 0, 2.3), 9);
                     husk(new Vec3(0, 0, 2.5), 16);
-                }, () -> click(5, 15, 25, 42, 52, 62), 4, 90);
+                }, () -> {
+                    click(5, 15, 25);
+                    // Whoever still stands falls to the blow that closes the combo, in every style.
+                    Qa.later(22, () -> Qa.server(w -> w.getEntities(net.minecraft.world.entity.EntityType.HUSK, h -> h.isAlive()).forEach(h -> h.setHealth(1))));
+                }, 4, 74);
                 if (wall) Qa.film("juice_wall_" + style.id(), v, tilt, () -> {
                     rampart(5);
                     husk(new Vec3(0, 0, 2.4));
