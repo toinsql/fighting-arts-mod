@@ -1032,6 +1032,7 @@ final class QaScenes {
         scene("diable_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22, 29), 2, 4, 9, 11, 16, 18, 23, 30, 34, 38, 42, 46);
         scene("diable_common_4", "fp", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22), 2, 4, 9, 16, 23, 30, 34);
         run("volta", () -> Qa.home(4));
+        Qa.pause(20);
         ceremony(StyleId.DIABLE, StyleMode.AWAKENED, "diable_awaken", 14, 26, 34, 42, 48, 53, 56, 62, 72, 86);
         hud("diable_awakened");
         for (String v : new String[]{"fp", "wide"}) {

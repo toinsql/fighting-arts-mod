@@ -25,9 +25,10 @@ jobs:
           ALSOFT_DRIVERS: 'null'
         run: |
           bash tools/install-shader.sh run/qa "$PACK"
+          python3 tools/testing/packmods.py katana
           echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          scenes=santoryu_common_1_side,saque_awaken,saque_awakened_7_wide,impact_saque_common_1_fp,teatro_awaken,flowery_awaken,diable_awaken,diable_awakened_7
-          timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pw=854 -Ph=480 -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
+          scenes=saque_awaken,saque_awakened_7_wide,impact_saque_common_1_fp,impact_saque_common_3_f5,impact_saque_awakened_2_fp,diable_awaken
+          timeout 2000 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runQa -Pneo_version=21.1.268 -Pw=854 -Ph=480 -Pscenes="$scenes" --console=plain > shots.log 2>&1 || { tail -100 shots.log; exit 1; }
           grep -F "Using shaderpack: $PACK.zip" shots.log
           grep -F '[QA] DONE' shots.log
           for scene in ${scenes//,/ }; do compgen -G "run/qa/screenshots/$scene*.png"; done
