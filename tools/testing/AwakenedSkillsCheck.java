@@ -177,6 +177,7 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
                     case ESGRIMA -> "EsgrimaAnimation";
+                    case TROVOADA -> "TrovoadaAnimation";
                     case DIABLE -> "DiableAnimation";
                     case FLOWERY -> "FloweryAnimation";
                     case TEATRO -> "TeatroAnimation";
@@ -187,6 +188,7 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
                     case ESGRIMA -> "CYCLES";
+                    case TROVOADA -> "CYCLES";
                     case DIABLE -> "CYCLES";
                     case FLOWERY -> "CYCLES";
                     case TEATRO -> "CYCLES";

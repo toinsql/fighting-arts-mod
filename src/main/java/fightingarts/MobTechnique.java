@@ -120,6 +120,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.duration(phase,mode);
             case ESGRIMA -> Esgrima.duration(phase,mode);
             case SAQUE -> Saque.duration(phase,mode);
+            case TROVOADA -> Trovoada.duration(phase,mode);
             case DIABLE -> Diable.duration(phase,mode);
             case FLOWERY -> Flowery.duration(phase,mode);
             case TEATRO -> Teatro.duration(phase,mode);
@@ -138,6 +139,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.enabled(mode,slot);
             case ESGRIMA -> Esgrima.enabled(mode,slot);
             case SAQUE -> awake || slot <= Saque.VOYAGE;
+            case TROVOADA -> slot <= 4;
             case DIABLE -> awake || slot <= Diable.LEAP;
             case FLOWERY -> awake || slot <= Flowery.LEAP;
             case TEATRO -> awake || slot <= Teatro.LEAP;
@@ -151,6 +153,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> 3;
             case ESGRIMA -> 2;
             case SAQUE -> Saque.BLOW_AT[1+combo%3];
+            case TROVOADA -> Trovoada.BLOW_AT[1+combo%3];
             case DIABLE -> Diable.BLOW_AT[1+combo%3];
             case FLOWERY -> Flowery.BLOW_AT[1+combo%3];
             case TEATRO -> Teatro.BLOW_AT[1+combo%3];
@@ -182,6 +185,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.RECOVERY;
             case ESGRIMA -> Esgrima.RECOVERY[1+combo%3];
             case SAQUE -> Saque.RECOVERY[1+combo%3];
+            case TROVOADA -> Trovoada.RECOVERY[1+combo%3];
             case DIABLE -> Diable.RECOVERY[1+combo%3];
             case FLOWERY -> Flowery.RECOVERY[1+combo%3];
             case TEATRO -> Teatro.RECOVERY[1+combo%3];
@@ -271,6 +275,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case SANTORYU -> SantoryuSkills.COST[slot-1];
             case ESGRIMA -> Esgrima.move(slot).energy();
             case SAQUE, TEATRO -> cost;
+            case TROVOADA -> cost;
             case DIABLE -> cost;
             case FLOWERY -> cost;
             case HIGHWOOD -> Highwood.COST[slot];
@@ -288,6 +293,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.move(fist(),slot).cooldown();
             case ESGRIMA -> Esgrima.move(slot).cooldown();
             case SAQUE, TEATRO -> cooldown;
+            case TROVOADA -> cooldown;
             case DIABLE -> cooldown;
             case FLOWERY -> cooldown;
             case ENXADA -> EnxadaSkills.COOLDOWN[slot-1];
@@ -306,6 +312,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case HIGHWOOD -> ARCHER;
             case ESGRIMA -> RAPIER;
             case SAQUE -> SHEATHED;
+            case TROVOADA -> STARTER;
             case DIABLE -> KICKS;
             case FLOWERY -> GARDEN;
             case TEATRO -> PAPER;

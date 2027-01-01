@@ -47,6 +47,7 @@ public final class CombatSounds {
     public static SoundEvent hit(StyleId style, boolean awakened) {
         return switch (style) {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE.get();
+            case TROVOADA -> HIT_BLADE.get();
             case ENXADA -> HIT_WOOD.get();
             case MATERIA -> HIT_CRYSTAL.get();
             case KUNGFU -> HIT_FIST.get();

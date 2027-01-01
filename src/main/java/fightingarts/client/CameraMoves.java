@@ -72,6 +72,10 @@ final class CameraMoves {
                 var k = HighwoodClient.state(me);
                 yield k == null || k.action() == 0 ? Act.NONE : new Act(s.style(), k.action(), 0, k.start(), awake, k.fan());
             }
+            case TROVOADA -> {
+                var k = TrovoadaClient.state(me);
+                yield k == null || k.action() == 0 || k.action() == fightingarts.Trovoada.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+            }
             case ESGRIMA -> {
                 var k = EsgrimaClient.state(me);
                 yield k == null || k.action() == 0 || k.action() == Esgrima.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
