@@ -1,0 +1,37 @@
+name: peso lado a lado
+on:
+  push:
+    branches: ['compat-*-ab']
+permissions:
+  contents: read
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ordem: ['velho novo', 'novo velho', 'velho  novo']
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: novo }
+      - uses: actions/checkout@v4
+        with: { path: velho, ref: compat-floodborn-0101-abvelho }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Mesma luta, mesma maquina
+        env: { LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: llvmpipe, ALSOFT_DRIVERS: 'null' }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 >/dev/null
+          lscpu | grep 'Model name'
+          (cd novo && python3 tools/testing/floodborn.py)
+          mkdir -p velho/run/qa && cp -r novo/run/qa/mods velho/run/qa/
+          for v in novo velho; do mkdir -p $v/run/qa/config; echo 'earlyWindowControl = false' > $v/run/qa/config/fml.toml; (cd $v && bash gradlew :build :qaClasses -Pneo_version=21.1.268 --console=plain -q); done
+          for v in ${{ matrix.ordem }}; do
+            cd $v
+            (while sleep 5; do if grep -q 'FA-REVIEW PASS' peso.log 2>/dev/null; then sleep 20; pkill -f runQa; pkill -f 'fa.qa.fixture'; break; fi; done) &
+            timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew :runQa -Pfixture=PesoCheck -Pneo_version=21.1.268 -Pw=854 -Ph=480 --console=plain > peso.log 2>&1 || true
+            echo "== $v"; grep -aoE 'FA-PESO.*|AssertionError.*' peso.log || tail -30 peso.log
+            cd ..
+          done
