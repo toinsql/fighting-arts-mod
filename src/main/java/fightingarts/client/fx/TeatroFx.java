@@ -7,17 +7,17 @@ import net.minecraft.world.phys.Vec3;
 import static fightingarts.client.fx.Pen.*;
 
 /**
- * O brilho do Flowery: petalas, confete, poeira de papelao e riscos de velocidade. As pecas de papelao moram em PaperStage.
+ * O brilho do Teatro: petalas, confete, poeira de papelao e riscos de velocidade. As pecas de papelao moram em PaperStage.
  * Cada efeito tem um miolo branco fino, uma camada dourada, uma creme, materia que pega a luz do lugar e pecas que voam.
  * t = ticks desde o comeco, life = duracao, k = t / life de 0 a 1, light = luz do lugar.
  */
-public final class FloweryFx {
+public final class TeatroFx {
     private static final Vec3 X = new Vec3(1, 0, 0), Z = new Vec3(0, 0, 1);
     private static final Cell SIGN = Cell.SEAL_COMPASS, BIT = Cell.PETAL;
     /** O confete usa as cores do elenco inteiro. */
     private static final Ramp[] PARTY = {Ramp.CRIMSON, Ramp.FIRE, Ramp.SPARK, Ramp.WIND, Ramp.JADE, Ramp.GUARD, Ramp.THUNDER};
 
-    private FloweryFx() {}
+    private TeatroFx() {}
 
     private static Ramp main(boolean awake) { return awake ? Ramp.SPARK : Ramp.GOLD; }
 

@@ -16,8 +16,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** Os brinquedos que aparecem na mao so durante o golpe, e o contorno de papel colorido de quem despertou. A mao e vazia no resto do tempo. */
-final class FloweryModel {
-    private FloweryModel() {}
+final class TeatroModel {
+    private TeatroModel() {}
 
     /**
      * Um brinquedo de papelao. Tempos em segundos do clipe: aparece em in, bate em hit, some em out.
@@ -56,26 +56,26 @@ final class FloweryModel {
         (left ? m.leftArm : m.rightArm).translateAndRotate(pose);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.translate(SwordModel.slimHandOffset(p, left) / 16, 0, 0);
-        return new Matrix4f(pose.last().pose()).mul(FloweryAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
+        return new Matrix4f(pose.last().pose()).mul(TeatroAnimation.inside(frame, left ? "left_item" : "right_item", left ? "left_arm" : "right_arm"));
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
         if (!s.phase().equals("ACTIVE")) return;
         double now = p.level().getGameTime() + (double) partial;
         if (s.mode() == StyleMode.AWAKENED) outline(pose, buffers, p, m, now);
-        var move = FloweryAnimation.current(p, now);
+        var move = TeatroAnimation.current(p, now);
         var toy = move == null ? null : Toy.of(move.clip());
-        Pose frame = FloweryAnimation.drawn(p);
+        Pose frame = TeatroAnimation.drawn(p);
         if (toy != null && frame != null) draw(pose, buffers, toy, (now - move.start()) / 20, bone(m, p, frame, false), 1, light, false);
     }
 
     static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
         if (!s.phase().equals("ACTIVE")) return;
         double now = p.level().getGameTime() + (double) partial;
-        var move = FloweryAnimation.current(p, now);
+        var move = TeatroAnimation.current(p, now);
         var toy = move == null ? null : Toy.of(move.clip());
         if (toy == null) return;
-        draw(pose, buffers, toy, (now - move.start()) / 20, new Matrix4f(right).translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), toy.art == Paper.SIGN_0 ? .5f : .72f, light, true);
+        draw(pose, buffers, toy, (now - move.start()) / 20, new Matrix4f(right).translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(TeatroAnimation.inside(frame, "right_item", "right_arm")), toy.art == Paper.SIGN_0 ? .5f : .72f, light, true);
     }
 
     static void mob(PoseStack pose, MultiBufferSource buffers, int light, ModelPart[] parts, Pose frame, fightingarts.MobFrame f, double now) {
@@ -84,14 +84,14 @@ final class FloweryModel {
         var at = new PoseStack();
         parts[2].translateAndRotate(at);
         at.mulPose(Axis.ZP.rotationDegrees(180));
-        draw(pose, buffers, toy, (now - f.start()) / 20, new Matrix4f(at.last().pose()).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), 1, light, false);
+        draw(pose, buffers, toy, (now - f.start()) / 20, new Matrix4f(at.last().pose()).mul(TeatroAnimation.inside(frame, "right_item", "right_arm")), 1, light, false);
     }
 
     /** O mesmo brinquedo na mao do duble, que e so ossos. */
     static void toy(PoseStack pose, MultiBufferSource buffers, String clip, double t, Pose frame, int light) {
         var toy = Toy.of(clip);
         if (toy == null) return;
-        var hand = new Matrix4f(PaperFigure.bones(frame, FloweryAnimation.RIG).get("right_item"));
+        var hand = new Matrix4f(PaperFigure.bones(frame, TeatroAnimation.RIG).get("right_item"));
         float k = .9375f / 16;
         hand.setTranslation(hand.m30() * k, hand.m31() * k, hand.m32() * k * .3f);
         draw(pose, buffers, toy, t, hand, 1, light, false);

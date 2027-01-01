@@ -53,7 +53,7 @@ public final class PaperEntity extends LivingEntity {
 
     /** Poe a peca no mundo. */
     static PaperEntity spawn(LivingEntity owner, int kind, int piece, Vec3 at, float yaw, boolean awake, long until) {
-        var paper = new PaperEntity(Flowery.PAPER.get(), owner.level());
+        var paper = new PaperEntity(Teatro.PAPER.get(), owner.level());
         paper.owner = owner;
         paper.until = until;
         paper.anchor = at;

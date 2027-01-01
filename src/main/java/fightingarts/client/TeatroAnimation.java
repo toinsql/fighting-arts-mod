@@ -3,7 +3,7 @@ package fightingarts.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fightingarts.EnxadaAnimationTiming;
-import fightingarts.Flowery;
+import fightingarts.Teatro;
 import fightingarts.FightingArts;
 import fightingarts.StyleService;
 import fightingarts.StyleState;
@@ -28,13 +28,13 @@ import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
 /**
  * Escolhe qual clipe toca em cada quadro. As pernas seguem o proprio ciclo, o golpe so pega tronco e bracos e toda troca
  * de clipe e misturada. Normalmente so observe() e aim() mudam de um estilo para outro.
  */
-public final class FloweryAnimation {
+public final class TeatroAnimation {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final List<String> LEGS = List.of("right_leg", "left_leg");
     private static final List<String> ARMS = List.of("right_arm", "left_arm", "right_item", "left_item");
@@ -50,7 +50,7 @@ public final class FloweryAnimation {
     /** Clipe da ultima acao. Toca ate o fim mesmo quando a acao ja acabou. */
     record Move(String clip, long start) {}
 
-    private FloweryAnimation() {}
+    private TeatroAnimation() {}
 
     private static JsonObject resource(String name) throws java.io.IOException {
         var id = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, name + ".json");
@@ -62,14 +62,14 @@ public final class FloweryAnimation {
     private static void load() {
         if (!CLIPS.isEmpty()) return;
         try {
-            for (var raw : resource("styles/flowery_rig").getAsJsonArray("groups")) {
+            for (var raw : resource("styles/teatro_rig").getAsJsonArray("groups")) {
                 var g = raw.getAsJsonObject();
                 RIG.put(g.get("name").getAsString(), g);
             }
-            for (var e : resource("animations/flowery").getAsJsonObject("animations").entrySet())
+            for (var e : resource("animations/teatro").getAsJsonObject("animations").entrySet())
                 CLIPS.put(e.getKey().substring(3), Clip.read(e.getValue().getAsJsonObject()));
         } catch (java.io.IOException e) {
-            throw new IllegalStateException("flowery rig", e);
+            throw new IllegalStateException("teatro rig", e);
         }
     }
 
@@ -82,7 +82,7 @@ public final class FloweryAnimation {
         CYCLES.computeIfAbsent(actor, p -> new LegCycle()).leadJump(right);
     }
 
-    /** Acao do servidor -> nome do clipe em tools/art/flowery_poses.py. */
+    /** Acao do servidor -> nome do clipe em tools/art/teatro_poses.py. */
     static String clip(int action, int combo, boolean awake) {
         return switch (action) {
             case 0 -> null;
@@ -290,7 +290,7 @@ public final class FloweryAnimation {
     }
 
     public static boolean hand(RenderHandEvent event) {
-        if (!FloweryClient.equipped()) return false;
+        if (!TeatroClient.equipped()) return false;
         var p = MC.player;
         if (event.getHand() != InteractionHand.MAIN_HAND || p.isInvisible()
                 || !(MC.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer renderer)) return true;
@@ -324,7 +324,7 @@ public final class FloweryAnimation {
             pose.popPose();
         }
         foot(event, p, model);
-        FloweryModel.hands(pose, event.getMultiBufferSource(), event.getPackedLight(), p, state, frame, arms[0], arms[1], event.getPartialTick());
+        TeatroModel.hands(pose, event.getMultiBufferSource(), event.getPackedLight(), p, state, frame, arms[0], arms[1], event.getPartialTick());
         return true;
     }
 

@@ -1,6 +1,6 @@
-# Poses do estilo Flowery. Quem le: tools/estilos/animar.py. Depois de mudar qualquer coisa aqui, rode:
-#     python tools/estilos/animar.py flowery
-#     python tools/estilos/ver_poses.py flowery
+# Poses do estilo Teatro. Quem le: tools/estilos/animar.py. Depois de mudar qualquer coisa aqui, rode:
+#     python tools/estilos/animar.py teatro
+#     python tools/estilos/ver_poses.py teatro
 #
 # COMO LER UMA POSE
 #   Medidas em unidades: 16 = um bloco. O lutador olha para -z. x positivo = direita dele. y = altura (pe 0, cintura 12, ombro 22, olhos 28).
@@ -18,10 +18,10 @@
 # OS PRINCIPIOS (Disney) EM TRES LINHAS
 #   Antes do golpe a arma vai para o lado CONTRARIO (antecipacao). O golpe em si dura 0.05 a 0.09 segundo.
 #   Depois do golpe a pose fica quase parada 0.15 a 0.4 segundo, escorregando um pouco (peso), e so entao volta para a GUARDA.
-#   O golpe acontece no segundo = tick / 20 dos numeros de Flowery.java. Se mudar um, mude o outro.
+#   O golpe acontece no segundo = tick / 20 dos numeros de Teatro.java. Se mudar um, mude o outro.
 
 # ---------------------------------------------------------------- escolhas do estilo
-BAINHA = False        # True so para espada: aparece uma bainha na cintura e a lamina entra nela. Igual a SHEATH em FloweryModel.java.
+BAINHA = False        # True so para espada: aparece uma bainha na cintura e a lamina entra nela. Igual a SHEATH em TeatroModel.java.
 DUAS_MAOS = False     # True: na guarda e nos golpes as duas maos seguram a arma.
 COSTAS = False        # True: sem bainha, a arma guardada fica nas costas. False: fica na cintura.
 SEGUNDA_MAO[0] = 7.0      # onde a esquerda segura: 7 = na frente da direita (lanca, martelo), -3 = atras (espada grande)

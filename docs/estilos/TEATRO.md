@@ -1,12 +1,12 @@
-# Flowery · De Verdade
+# Teatro de Papelão · De Verdade
 
-A Flor de Papelão (`fightingarts:flowery_arma`) no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta. Ele luta de mãos vazias: a flor só abre o estilo.
+A Flor de Papelão (`fightingarts:teatro_arma`) no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta. Ele luta de mãos vazias: a flor só abre o estilo.
 
 Tudo que ele cria é cenário de papelão. Um golpe de mentira bate fraco e deixa uma pétala dourada no alvo, até 5, por 6 segundos. Um golpe de verdade, que é o soco, a voadora, o mergulho e o último chute do palco, cobra todas as pétalas de uma vez. As pétalas caem se o alvo acerta o dono ou apara um golpe dele. E qualquer cenário se desfaz com um golpe. Ele é ótimo quando emenda mentira com verdade e sofre contra quem quebra o cenário.
 
 ## Controles e valores
 
-Dano em vezes o soco, que vale 7 sem efeito nenhum. Pétala: +0,35 cada. Tempos em segundos. Os números moram em `Flowery.java`.
+Dano em vezes o soco, que vale 7 sem efeito nenhum. Pétala: +0,35 cada. Tempos em segundos. Os números moram em `Teatro.java`.
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
@@ -28,19 +28,19 @@ Dano em vezes o soco, que vale 7 sem efeito nenhum. Pétala: +0,35 cada. Tempos 
 
 ## O elenco e os próximos estilos
 
-As figuras da tecla 5 e do despertar saem de `StyleCameo.pick`: sempre 7, sorteadas entre todos os estilos do mod, menos o Flowery. Um estilo novo entra sozinho assim que aparece em `StyleId`. `PaperCast` lê o golpe mais forte dele (`hit3`, `hit2`, `hit1`), o esqueleto e as cores da HUD. Só a arma na mão da figura é opcional: uma linha em `StyleCameo.prop`, que o gerador escreve. O teste `FloweryCheck` reprova um estilo sem figura.
+As figuras da tecla 5 e do despertar saem de `StyleCameo.pick`: sempre 7, sorteadas entre todos os estilos do mod, menos o Teatro. Um estilo novo entra sozinho assim que aparece em `StyleId`. `PaperCast` lê o golpe mais forte dele (`hit3`, `hit2`, `hit1`), o esqueleto e as cores da HUD. Só a arma na mão da figura é opcional: uma linha em `StyleCameo.prop`, que o gerador escreve. O teste `TeatroCheck` reprova um estilo sem figura.
 
 ## Arquivos
 
 | Arquivo | O que tem |
 | --- | --- |
-| `FlowerySkills` | As teclas e o motor |
+| `TeatroSkills` | As teclas e o motor |
 | `PaperProps`, `PaperEntity` | Pétalas, parede, dublê e sol, para jogador e criatura |
-| `FloweryMob` | O estilo nas criaturas |
+| `TeatroMob` | O estilo nas criaturas |
 | `StyleCameo`, `client/PaperCast` | O sorteio e as figuras |
 | `client/PaperStage`, `client/PaperFigure` | O desenho das peças e das pessoas de papelão |
-| `client/FloweryVfx`, `client/fx/FloweryFx` | Os efeitos |
+| `client/TeatroVfx`, `client/fx/TeatroFx` | Os efeitos |
 
 ## Autoria
 
-Poses em `tools/art/flowery_poses.py`, peças de papelão em `tools/art/flowery_paper.py`, item e HUD em `tools/art/flowery_art.py`. Nenhuma imagem, música ou fala de outro jogo. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+Poses em `tools/art/teatro_poses.py`, peças de papelão em `tools/art/teatro_paper.py`, item e HUD em `tools/art/teatro_art.py`. Nenhuma imagem, música ou fala de outro jogo. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).

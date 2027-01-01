@@ -24,9 +24,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Como cada estilo do mod aparece quando vira figura do Flowery. Nada e escrito a mao por estilo: a cor vem da HUD dele, o golpe vem
+ * Como cada estilo do mod aparece quando vira figura do Teatro. Nada e escrito a mao por estilo: a cor vem da HUD dele, o golpe vem
  * de animations/ID.json e o corpo de styles/ID_rig.json. Um estilo novo que siga os nomes do gerador entra sozinho, e um que fuja deles
- * usa o golpe do proprio Flowery.
+ * usa o golpe do proprio Teatro.
  */
 public final class PaperCast {
     /** Os golpes mais bonitos primeiro. O primeiro nome que existir no arquivo do estilo serve. */
@@ -74,12 +74,12 @@ public final class PaperCast {
             for (var raw : resource("styles/" + file + "_rig").getAsJsonArray("groups")) rig.put(raw.getAsJsonObject().get("name").getAsString(), raw.getAsJsonObject());
             if (clip != null) AnimationRenderer.world("head", clip.sampleOnce(0), new HashMap<>(), rig);
         } catch (java.io.IOException | RuntimeException error) {
-            LogUtils.getLogger().warn("Flowery: {} has no clip of its own, it borrows one", style.id(), error);
+            LogUtils.getLogger().warn("Teatro: {} has no clip of its own, it borrows one", style.id(), error);
             clip = null;
         }
         if (clip == null || !rig.containsKey("right_arm")) {
-            clip = FloweryAnimation.raw("hit3");
-            rig = FloweryAnimation.RIG;
+            clip = TeatroAnimation.raw("hit3");
+            rig = TeatroAnimation.RIG;
         }
         return new Role(style, clip, peak(clip), rig, vivid(CombatHud.light(style), CombatHud.accent(style)), CombatContactWorld.ramp(style), StyleCameo.prop(style));
     }
@@ -108,7 +108,7 @@ public final class PaperCast {
         for (StyleId style : StyleId.values()) {
             var role = role(style);
             if (role.clip.length() <= 0 || Objects.requireNonNull(role.rig).size() < 6 || role.pose(0).transform("right_arm").length < 6) return style.id();
-            if (style != StyleId.FLOWERY && role.rig == FloweryAnimation.RIG) return style.id() + " borrowed";
+            if (style != StyleId.TEATRO && role.rig == TeatroAnimation.RIG) return style.id() + " borrowed";
         }
         return "";
     }

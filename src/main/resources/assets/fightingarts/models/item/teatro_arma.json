@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "fightingarts:item/flowery_arma"
+    "layer0": "fightingarts:item/teatro_arma"
   }
 }

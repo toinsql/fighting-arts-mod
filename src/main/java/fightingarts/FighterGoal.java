@@ -81,7 +81,7 @@ final class FighterGoal extends Goal {
         // An entry belongs to its caster. It must finish even if AI loses its target.
         if (waking) {
             if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
-            if (style == StyleId.FLOWERY) FloweryMob.awaken(mob,now-began);
+            if (style == StyleId.TEATRO) TeatroMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;
@@ -292,7 +292,7 @@ final class FighterGoal extends Goal {
                 case "corte_rubro" -> d > 5 ? 30 : -30;
                 default -> 0;
             };
-            if (style == StyleId.FLOWERY) {
+            if (style == StyleId.TEATRO) {
                 int petals = PaperProps.petals(mob,enemy);
                 score += switch (move.id()) {
                     // The kick is worth what the lies left behind.
@@ -568,15 +568,15 @@ final class FighterGoal extends Goal {
             if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
             // The cuts open when the blade is back in its sheath.
             if (move.id().equals("ziguezague") && pulses==4 || move.id().equals("boca") && pulses==1) amount *= 2.6f;
-            if (style == StyleId.FLOWERY) amount *= (float)(1 + FloweryMob.toll(mob,enemy,move,strike,pulses));
+            if (style == StyleId.TEATRO) amount *= (float)(1 + TeatroMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
-            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.FLOWERY) && pulses>0) enemy.invulnerableTime=0;
+            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 int before = energy;
                 reward(move.slot(),now);
                 // Many small cuts of one skill do not pay for it, as with the players.
-                if ((style==StyleId.SAQUE || style==StyleId.FLOWERY) && pulses>1) energy=before;
-                if (style==StyleId.FLOWERY) FloweryMob.landed(mob,enemy,move,strike,pulses);
+                if ((style==StyleId.SAQUE || style==StyleId.TEATRO) && pulses>1) energy=before;
+                if (style==StyleId.TEATRO) TeatroMob.landed(mob,enemy,move,strike,pulses);
                 if (style==StyleId.ESGRIMA) {
                     if (enemy!=noteTarget || now>noteEnd) notes=0;
                     noteTarget=enemy;

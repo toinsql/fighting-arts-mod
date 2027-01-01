@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""O cenario de papelao do Flowery: textures/fx/paper.png e client/Paper.java.
+"""O cenario de papelao do Teatro: textures/fx/paper.png e client/Paper.java.
 
-    python3 tools/art/flowery_paper.py
+    python3 tools/art/teatro_paper.py
 
 Cada peca tem a frente pintada na metade esquerda da folha e o papelao cru do verso na metade direita, no mesmo lugar.
 """
@@ -172,7 +172,7 @@ for nome, frente, verso in sorted(PECAS, key=lambda p: -p[1].size[1]):
 folha.save(RAIZ / "src/main/resources/assets/fightingarts/textures/fx/paper.png", optimize=True)
 ordem = {p[0]: i for i, p in enumerate(PECAS)}
 linhas.sort(key=lambda l: ordem[l[0]])
-java = "package fightingarts.client;\n\n/** Pecas de papelao de paper.png. Escrito por tools/art/flowery_paper.py. */\nenum Paper {\n" + ",\n".join(f"    {n}({a}, {b}, {c}, {d})" for n, a, b, c, d in linhas) + """;
+java = "package fightingarts.client;\n\n/** Pecas de papelao de paper.png. Escrito por tools/art/teatro_paper.py. */\nenum Paper {\n" + ",\n".join(f"    {n}({a}, {b}, {c}, {d})" for n, a, b, c, d in linhas) + """;
 
     static final float WIDTH = %d, HEIGHT = %d;
     final int x, y, w, h;

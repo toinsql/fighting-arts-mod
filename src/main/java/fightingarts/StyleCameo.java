@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * As figuras do Flowery: outros estilos do mod recortados em papelao. A lista vem de StyleId, entao um estilo novo entra sozinho.
+ * As figuras do Teatro: outros estilos do mod recortados em papelao. A lista vem de StyleId, entao um estilo novo entra sozinho.
  * Sao sempre TROUPE figuras, sorteadas. A cor vem da HUD do estilo e o golpe vem dos clipes dele (client/PaperCast).
  */
 public final class StyleCameo {
@@ -20,7 +20,7 @@ public final class StyleCameo {
     /** O mesmo sorteio em todo lugar que souber o numero. Ninguem repete enquanto houver estilo que ainda nao saiu. */
     public static List<StyleId> pick(int seed) {
         var all = new ArrayList<StyleId>();
-        for (StyleId style : StyleId.values()) if (style != StyleId.FLOWERY) all.add(style);
+        for (StyleId style : StyleId.values()) if (style != StyleId.TEATRO) all.add(style);
         var random = new Random(seed * 0x9E3779B97F4A7C15L);
         var out = new ArrayList<StyleId>();
         while (out.size() < TROUPE) {

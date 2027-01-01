@@ -104,7 +104,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.duration(phase,mode);
             case ESGRIMA -> Esgrima.duration(phase,mode);
             case SAQUE -> Saque.duration(phase,mode);
-            case FLOWERY -> Flowery.duration(phase,mode);
+            case TEATRO -> Teatro.duration(phase,mode);
             case HIGHWOOD -> Highwood.duration(phase,mode);
             case ENXADA -> EnxadaAnimationTiming.cinematicTicks("enter_mode_full");
             case MATERIA -> MatterAnimationTiming.phaseTicks(phase,mode,true);
@@ -120,7 +120,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.enabled(mode,slot);
             case ESGRIMA -> Esgrima.enabled(mode,slot);
             case SAQUE -> awake || slot <= Saque.VOYAGE;
-            case FLOWERY -> awake || slot <= Flowery.LEAP;
+            case TEATRO -> awake || slot <= Teatro.LEAP;
             default -> awake || !ultimate;
         };
     }
@@ -131,7 +131,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> 3;
             case ESGRIMA -> 2;
             case SAQUE -> Saque.BLOW_AT[1+combo%3];
-            case FLOWERY -> Flowery.BLOW_AT[1+combo%3];
+            case TEATRO -> Teatro.BLOW_AT[1+combo%3];
             case MATERIA -> MatterAnimationTiming.HIT_RELEASE_TICK;
             default -> windup;
         };
@@ -160,7 +160,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case KUNGFU -> KungFu.RECOVERY;
             case ESGRIMA -> Esgrima.RECOVERY[1+combo%3];
             case SAQUE -> Saque.RECOVERY[1+combo%3];
-            case FLOWERY -> Flowery.RECOVERY[1+combo%3];
+            case TEATRO -> Teatro.RECOVERY[1+combo%3];
             case MATERIA -> MatterAnimationTiming.HIT_RELEASE_TICK + MatterAnimationTiming.HIT_FLIGHT_TICKS
                     + MatterAnimationTiming.ticks(MatterAnimationTiming.seconds(MatterAnimationTiming.hitClip(1+combo%3,false)+"_final"));
             case HIGHWOOD -> windup + Highwood.ticks("hit_final");
@@ -240,7 +240,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
         return switch (style) {
             case SANTORYU -> SantoryuSkills.COST[slot-1];
             case ESGRIMA -> Esgrima.move(slot).energy();
-            case SAQUE, FLOWERY -> cost;
+            case SAQUE, TEATRO -> cost;
             case HIGHWOOD -> Highwood.COST[slot];
             case ENXADA -> EnxadaSkills.COST[slot-1];
             case KUNGFU -> KungFu.move(fist(),slot).energy();
@@ -255,7 +255,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
         return switch (style) {
             case KUNGFU -> KungFu.move(fist(),slot).cooldown();
             case ESGRIMA -> Esgrima.move(slot).cooldown();
-            case SAQUE, FLOWERY -> cooldown;
+            case SAQUE, TEATRO -> cooldown;
             case ENXADA -> EnxadaSkills.COOLDOWN[slot-1];
             case SANTORYU -> SantoryuSkills.COOLDOWN[slot-1];
             case MATERIA -> Math.max(1,20 * MatterSkillSpec.get(matterKey(),id.equals("dominio")).cooldownSeconds());
@@ -272,7 +272,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case HIGHWOOD -> ARCHER;
             case ESGRIMA -> RAPIER;
             case SAQUE -> SHEATHED;
-            case FLOWERY -> PAPER;
+            case TEATRO -> PAPER;
         };
     }
 }

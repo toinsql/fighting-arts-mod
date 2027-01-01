@@ -2,7 +2,7 @@ package fightingarts.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import fightingarts.FightingArts;
-import fightingarts.Flowery;
+import fightingarts.Teatro;
 import fightingarts.SantoryuSkills;
 import fightingarts.StyleId;
 import fightingarts.StyleMode;
@@ -25,33 +25,33 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
 /** Teclas, camera das cenas, titulo e bolas da HUD. Nada aqui decide dano. */
-public final class FloweryClient {
+public final class TeatroClient {
     private static final Minecraft MC = Minecraft.getInstance();
-    private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/flowery_seals.png");
+    private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/teatro_seals.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
     private static boolean leaping;
     /** A camera que o jogador usava antes do palco. */
     private static CameraType previous;
 
-    private FloweryClient() {}
+    private TeatroClient() {}
 
     static void install() {
-        Flowery.status = s -> {
+        Teatro.status = s -> {
             world();
             if (level == null) return;
             var old = STATES.put(s.actor(), s);
             if (level.getPlayerByUUID(s.actor()) instanceof AbstractClientPlayer p
-                    && (old == null || old.action() != s.action() || old.start() != s.start() || old.combo() != s.combo())) FloweryAnimation.observe(p, s);
+                    && (old == null || old.action() != s.action() || old.start() != s.start() || old.combo() != s.combo())) TeatroAnimation.observe(p, s);
         };
-        Flowery.petals = FloweryVfx::petals;
+        Teatro.petals = TeatroVfx::petals;
         PaperStage.install();
-        PaperStage.add(FloweryVfx::props);
+        PaperStage.add(TeatroVfx::props);
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> { if (gone(e.getEntity())) e.setCanceled(true); });
-        NeoForge.EVENT_BUS.addListener(FloweryClient::victim);
+        NeoForge.EVENT_BUS.addListener(TeatroClient::victim);
         // O palco tem o ceu dele: um fim de tarde pintado.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0;
@@ -63,16 +63,16 @@ public final class FloweryClient {
             }
             return DUSK.sample(amount * .55, .5);
         });
-        Flowery.effects = f -> {
+        Teatro.effects = f -> {
             world();
-            FloweryVfx.start(f);
+            TeatroVfx.start(f);
         };
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
             if (MC.level != null) for (var p : MC.level.players()) {
                 var s = AnimationRenderer.STATES.get(p.getUUID());
-                if (s == null || s.style() != StyleId.FLOWERY || !s.phase().equals(StyleService.AWAKENING)) continue;
+                if (s == null || s.style() != StyleId.TEATRO || !s.phase().equals(StyleService.AWAKENING)) continue;
                 double t = (MC.level.getGameTime() + partial - s.phaseStart()) / 20;
                 amount = Math.max(amount, NIGHT.influence(p.position().distanceTo(viewer)) * ease((t - .3) / .7) * ease((impact + 1.2 - t) / 1.0));
             }
@@ -101,13 +101,13 @@ public final class FloweryClient {
     static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
 
     static void changed(StyleState s) {
-        if (s.style() == StyleId.FLOWERY && !s.phase().equals("OFF") && !s.phase().equals("SHEATHING")) return;
-        if (MC.level != null && MC.level.getPlayerByUUID(s.playerId()) instanceof AbstractClientPlayer p) FloweryAnimation.forget(p);
+        if (s.style() == StyleId.TEATRO && !s.phase().equals("OFF") && !s.phase().equals("SHEATHING")) return;
+        if (MC.level != null && MC.level.getPlayerByUUID(s.playerId()) instanceof AbstractClientPlayer p) TeatroAnimation.forget(p);
     }
 
     public static boolean equipped() {
         var s = StyleClient.local();
-        return s != null && s.style() == StyleId.FLOWERY && !s.phase().equals("OFF");
+        return s != null && s.style() == StyleId.TEATRO && !s.phase().equals("OFF");
     }
 
     /** Teclas 1 a 9. O salto espera soltar, para dar tempo de mirar. */
@@ -208,8 +208,8 @@ public final class FloweryClient {
         float a = (float) (ease((t - end) / .18) * ease((length + (wake ? .6 : .9) - t) / .35));
         if (a < .04) return;
         int x = g.guiWidth() / 2, y = g.guiHeight() / 10 + 6, slide = (int) (7 * (1 - ease((t - end) / .25)));
-        var name = Component.translatable(wake ? "fightingarts.flowery.awake" : "fightingarts.flowery.name");
-        int half = MC.font.width(name) / 2, light = CombatHud.light(StyleId.FLOWERY), accent = CombatHud.accent(StyleId.FLOWERY);
+        var name = Component.translatable(wake ? "fightingarts.teatro.awake" : "fightingarts.teatro.name");
+        int half = MC.font.width(name) / 2, light = CombatHud.light(StyleId.TEATRO), accent = CombatHud.accent(StyleId.TEATRO);
         g.setColor(1, 1, 1, a);
         icon(g, 7, x - 20, y - 6 - slide, 40);
         g.setColor(1, 1, 1, 1);
@@ -240,7 +240,7 @@ public final class FloweryClient {
         var k = state(MC.player);
         if (k == null || StyleClient.local() == null || !StyleClient.local().mode().hasSkills()) return;
         if (k.sign() > now) tools.add(new CombatHud.Tool((g, x, y, size) -> paper(g, Paper.sign(k.hits()), x - 1, y + size / 5, size + 2, (size + 2) * 62 / 95), "", (k.sign() - now) / 120, true, SIGN_HITS - k.hits()));
-        var best = FloweryVfx.best(MC.player, now);
+        var best = TeatroVfx.best(MC.player, now);
         int count = best == null ? 0 : best.petals().count();
         tools.add(new CombatHud.Tool((g, x, y, size) -> paper(g, Paper.flower(count), x - 1, y - 1, size + 2, size + 2), "", best == null ? 0 : (best.petals().until() - now) / PETAL_TICKS, count > 0, count));
     }
@@ -253,7 +253,7 @@ public final class FloweryClient {
     /** Quem esta com petalas ve a flor perto da mira: cada uma vai doer no proximo golpe de verdade. */
     private static void victim(RenderGuiEvent.Post e) {
         if (MC.player == null || MC.options.hideGui || level == null) return;
-        var flower = FloweryVfx.flower(MC.player);
+        var flower = TeatroVfx.flower(MC.player);
         if (flower == null || flower.petals().count() == 0) return;
         double now = level.getGameTime() + (double) SkillEffects.partial(), t = now - flower.changed(), hit = Math.max(0, 1 - t / 7);
         var g = e.getGuiGraphics();

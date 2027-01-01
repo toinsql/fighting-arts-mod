@@ -407,7 +407,7 @@ final class QaScenes {
         });
     }
 
-    private static void flower(int key) { me(p -> FlowerySkills.input(p, key)); }
+    private static void flower(int key) { me(p -> TeatroSkills.input(p, key)); }
 
     private static void crowd(double z) {
         husk(new Vec3(0, 0, z));
@@ -442,7 +442,7 @@ final class QaScenes {
     /** As cenas do video tour. Uma por skill, em terceira pessoa de perto e em primeira pessoa. */
     private static void tour(StyleMode mode) {
         boolean awake = mode == StyleMode.AWAKENED;
-        String name = "flowerymovie_tour_" + (awake ? "b" : "a");
+        String name = "teatromovie_tour_" + (awake ? "b" : "a");
         for (String v : new String[]{"side", "fp"}) {
             boolean own = v.equals("fp");
             if (!awake) {
@@ -453,44 +453,44 @@ final class QaScenes {
                 Qa.film(name + "1", v, 4, () -> crowd(6.5), () -> {
                     if (!own) beside(-4.3, 2.0, 1.2, 4.2);
                     me(p -> PaperProps.plant(p, victimOf(p), 3));
-                    Qa.later(5, () -> flower(Flowery.KICK));
+                    Qa.later(5, () -> flower(Teatro.KICK));
                 }, 4, 44);
                 Qa.film(name + "2", v, 4, () -> husk(new Vec3(0, 0, 5)), () -> {
                     if (!own) beside(-3.4, 1.9, 2.6, 1.0);
                     walker(.28);
-                    Qa.later(7, () -> flower(Flowery.DOUBLE));
+                    Qa.later(7, () -> flower(Teatro.DOUBLE));
                 }, 4, 52);
                 Qa.film(name + "3", v, 4, () -> crowd(4.5), () -> {
                     if (!own) beside(-5.0, 2.5, -1.2, 3.4);
-                    Qa.later(5, () -> flower(Flowery.WALL));
-                    Qa.later(24, () -> flower(Flowery.WALL));
+                    Qa.later(5, () -> flower(Teatro.WALL));
+                    Qa.later(24, () -> flower(Teatro.WALL));
                 }, 4, 60);
                 Qa.film(name + "31", v, 4, () -> crowd(4.8), () -> {
                     if (!own) beside(-5.0, 2.5, -1.2, 3.4);
-                    Qa.later(5, () -> flower(Flowery.WALL));
-                    Qa.later(20, () -> flower(Flowery.KICK));
+                    Qa.later(5, () -> flower(Teatro.WALL));
+                    Qa.later(20, () -> flower(Teatro.KICK));
                 }, 4, 62);
             } else {
                 Qa.film(name + "1", v, 4, () -> crowd(6), () -> {
                     if (!own) beside(-4.9, 2.3, 1.0, 4.4);
-                    Qa.later(5, () -> flower(Flowery.KICK));
+                    Qa.later(5, () -> flower(Teatro.KICK));
                 }, 4, 50);
                 Qa.film(name + "2", v, 4, () -> crowd(5), () -> {
                     if (!own) beside(-4.4, 2.3, .4, 3.0);
-                    Qa.later(5, () -> flower(Flowery.DOUBLE));
-                    Qa.later(50, () -> flower(Flowery.DOUBLE));
+                    Qa.later(5, () -> flower(Teatro.DOUBLE));
+                    Qa.later(50, () -> flower(Teatro.DOUBLE));
                 }, 4, 74);
                 Qa.film(name + "3", v, 4, () -> {
                     crowd(4.6);
                     crowd(7.4);
                 }, () -> {
                     if (!own) beside(-6.0, 3.0, -1.6, 5.0);
-                    Qa.later(5, () -> flower(Flowery.WALL));
-                    Qa.later(24, () -> flower(Flowery.WALL));
+                    Qa.later(5, () -> flower(Teatro.WALL));
+                    Qa.later(24, () -> flower(Teatro.WALL));
                 }, 4, 70);
                 Qa.film(name + "5", v, 4, () -> crowd(4.6), () -> {
                     if (!own) beside(-4.2, 2.1, .6, 4.0);
-                    Qa.later(5, () -> flower(Flowery.CAST));
+                    Qa.later(5, () -> flower(Teatro.CAST));
                 }, 4, 80);
             }
         }
@@ -500,19 +500,19 @@ final class QaScenes {
                 husk(new Vec3(1.7, 0, -1.3));
             }, () -> {
                 beside(-2.9, 2.0, 2.8, .3);
-                Qa.later(5, () -> flower(Flowery.SIGN));
+                Qa.later(5, () -> flower(Teatro.SIGN));
                 for (int i = 0; i < 5; i++) Qa.later(24 + i * 11, () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().mobAttack(victimOf(p)), 4); }));
             }, 4, 92);
             Qa.film(name + "7", "f5", 9, () -> crowd(4), () -> {
                 mc().options.hideGui = true;
-                Qa.later(5, () -> flower(Flowery.STAGE));
+                Qa.later(5, () -> flower(Teatro.STAGE));
             }, 4, 122);
             return;
         }
         Qa.film(name + "4", "side", -4, () -> crowd(15), () -> {
             along(-4.6, 2.0, 2.4, 1.0);
-            Qa.later(5, () -> flower(Flowery.LEAP));
-            Qa.later(16, () -> flower(Flowery.LEAP));
+            Qa.later(5, () -> flower(Teatro.LEAP));
+            Qa.later(16, () -> flower(Teatro.LEAP));
             blowsAt(35);
         }, 4, 64);
         if (!Qa.want("film_" + name + "9_f5")) return;
@@ -524,32 +524,32 @@ final class QaScenes {
         }, 4, 72);
     }
 
-    /** Videos do Flowery: [shots:flowerymovie_combo] e os outros nomes. */
-    static void flowerymovie() {
-        kit(StyleId.FLOWERY);
+    /** Videos do Teatro: [shots:teatromovie_combo] e os outros nomes. */
+    static void teatromovie() {
+        kit(StyleId.TEATRO);
         run("day", () -> Qa.cmd("time set 5000"));
-        enter(StyleId.FLOWERY, StyleMode.COMMON);
+        enter(StyleId.TEATRO, StyleMode.COMMON);
         for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
             run("warm " + camera, () -> {
                 Qa.rate(20);
                 Qa.own(camera);
-                me(FlowerySkills::reset);
-                flower(Flowery.KICK);
+                me(TeatroSkills::reset);
+                flower(Teatro.KICK);
             });
             Qa.pause(60);
         }
         tour(StyleMode.COMMON);
-        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_combo", v, 4, () -> crowd(2.4), () -> {
+        for (String v : new String[]{"fp", "side"}) Qa.film("teatromovie_combo", v, 4, () -> crowd(2.4), () -> {
             if (v.equals("side")) beside(-4.2, 1.9, .2, 3);
             blowsAt(6, 16, 26, 50, 60);
-            Qa.later(66, () -> flower(Flowery.KICK));
+            Qa.later(66, () -> flower(Teatro.KICK));
         }, 4, 104);
-        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_parede", v, 4, () -> crowd(4.6), () -> {
+        for (String v : new String[]{"fp", "side"}) Qa.film("teatromovie_parede", v, 4, () -> crowd(4.6), () -> {
             if (v.equals("side")) beside(-5.2, 2.5, -1.4, 3.4);
-            Qa.later(6, () -> flower(Flowery.WALL));
-            Qa.later(24, () -> flower(Flowery.KICK));
+            Qa.later(6, () -> flower(Teatro.WALL));
+            Qa.later(24, () -> flower(Teatro.KICK));
         }, 4, 76);
-        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_duble", v, 4, () -> {
+        for (String v : new String[]{"fp", "side"}) Qa.film("teatromovie_duble", v, 4, () -> {
             husk(new Vec3(0, 0, 5));
         }, () -> {
             if (v.equals("side")) beside(-4.0, 2.1, 4.8, .8);
@@ -561,17 +561,17 @@ final class QaScenes {
                 mob.setNoAi(false);
                 mob.setTarget(p);
             });
-            Qa.later(8, () -> flower(Flowery.DOUBLE));
-            Qa.later(78, () -> flower(Flowery.KICK));
+            Qa.later(8, () -> flower(Teatro.DOUBLE));
+            Qa.later(78, () -> flower(Teatro.KICK));
         }, 4, 116);
-        for (String v : new String[]{"f5", "far"}) Qa.film("flowerymovie_nuvem", v, 2, () -> crowd(15), () -> {
+        for (String v : new String[]{"f5", "far"}) Qa.film("teatromovie_nuvem", v, 2, () -> crowd(15), () -> {
             if (v.equals("far")) beside(-9, 3, -5, 8);
-            Qa.later(6, () -> flower(Flowery.LEAP));
-            Qa.later(17, () -> flower(Flowery.LEAP));
+            Qa.later(6, () -> flower(Teatro.LEAP));
+            Qa.later(17, () -> flower(Teatro.LEAP));
             blowsAt(36);
         }, 4, 74);
         // Uma criatura com o estilo contra um golem.
-        Qa.film("flowerymovie_mob", "side", 4, () -> {
+        Qa.film("teatromovie_mob", "side", 4, () -> {
             Qa.server(w -> {
                 var bandit = net.minecraft.world.entity.EntityType.PILLAGER.create(w);
                 bandit.setNoAi(true);
@@ -591,7 +591,7 @@ final class QaScenes {
                 var golem = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24)).getFirst();
                 mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(.3);
                 mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(32);
-                MobStyles.assign(mob, StyleId.FLOWERY);
+                MobStyles.assign(mob, StyleId.TEATRO);
                 MobStyles.opponent(mob).awakeUntil = p.level().getGameTime() + 400;
                 mob.setNoAi(false);
                 mob.setTarget(golem);
@@ -601,43 +601,43 @@ final class QaScenes {
                     for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
             }));
         }, 4, 190);
-        Qa.film("flowerymovie_despertar", "f5", 4, () -> {}, () -> {
+        Qa.film("teatromovie_despertar", "f5", 4, () -> {}, () -> {
             me(SantoryuSkills::debugFillAwakening);
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
         }, 4, 112);
-        enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        enter(StyleId.TEATRO, StyleMode.AWAKENED);
         tour(StyleMode.AWAKENED);
-        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_clones", v, 4, () -> crowd(6), () -> {
+        for (String v : new String[]{"fp", "side"}) Qa.film("teatromovie_clones", v, 4, () -> crowd(6), () -> {
             if (v.equals("side")) beside(-5.5, 2.4, 1, 4);
-            Qa.later(6, () -> flower(Flowery.KICK));
+            Qa.later(6, () -> flower(Teatro.KICK));
         }, 4, 54);
-        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_elenco", v, 4, () -> crowd(5.6), () -> {
+        for (String v : new String[]{"fp", "side"}) Qa.film("teatromovie_elenco", v, 4, () -> crowd(5.6), () -> {
             if (v.equals("side")) beside(-5.2, 2.4, -.6, 4);
-            Qa.later(6, () -> flower(Flowery.CAST));
+            Qa.later(6, () -> flower(Teatro.CAST));
         }, 4, 94);
-        for (String v : new String[]{"f5", "side"}) Qa.film("flowerymovie_vida", v, 6, () -> {
+        for (String v : new String[]{"f5", "side"}) Qa.film("teatromovie_vida", v, 6, () -> {
             for (int i = 0; i < 4; i++) husk(new Vec3((i % 2 * 2 - 1) * 1.1, 0, 1.6 + i / 2 * 1.5));
         }, () -> {
             if (v.equals("side")) beside(-3.6, 2.3, 2.6, 0);
-            Qa.later(4, () -> flower(Flowery.SIGN));
+            Qa.later(4, () -> flower(Teatro.SIGN));
             for (int i = 0; i < 5; i++) Qa.later(22 + i * 14, () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().mobAttack(victimOf(p)), 4); }));
         }, 4, 104);
-        for (String v : new String[]{"f5", "far"}) Qa.film("flowerymovie_palco", v, 10, () -> crowd(4), () -> {
+        for (String v : new String[]{"f5", "far"}) Qa.film("teatromovie_palco", v, 10, () -> crowd(4), () -> {
             if (v.equals("far")) beside(-9, 5.5, -9, 4);
-            Qa.later(5, () -> flower(Flowery.STAGE));
+            Qa.later(5, () -> flower(Teatro.STAGE));
         }, 4, 126);
     }
 
-    /** Fotos do Flowery. [shots:flowery] tira todas, [shots:flowery_common] so as que comecam assim. */
-    static void flowery() {
-        kit(StyleId.FLOWERY);
+    /** Fotos do Teatro. [shots:teatro] tira todas, [shots:teatro_common] so as que comecam assim. */
+    static void teatro() {
+        kit(StyleId.TEATRO);
         run("day", () -> Qa.cmd("time set 5000"));
-        enter(StyleId.FLOWERY, StyleMode.SIMPLE);
-        hud("flowery_simple");
-        for (String v : new String[]{"fp", "near", "left"}) scene("flowery_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);
-        ceremony(StyleId.FLOWERY, StyleMode.COMMON, "flowery_entry", 7, 14, 20, 24, 27, 32, 40, 46);
-        hud("flowery_common");
-        for (double speed : new double[]{.11, .26}) scene("flowery_" + (speed > .2 ? "run" : "walk"), "side", 3, () -> {}, () -> {
+        enter(StyleId.TEATRO, StyleMode.SIMPLE);
+        hud("teatro_simple");
+        for (String v : new String[]{"fp", "near", "left"}) scene("teatro_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);
+        ceremony(StyleId.TEATRO, StyleMode.COMMON, "teatro_entry", 7, 14, 20, 24, 27, 32, 40, 46);
+        hud("teatro_common");
+        for (double speed : new double[]{.11, .26}) scene("teatro_" + (speed > .2 ? "run" : "walk"), "side", 3, () -> {}, () -> {
             Qa.drive = speed;
             if (speed > .2) mc().player.setSprinting(true);
             Vec3 from = new Vec3(-3, 1.6, .4);
@@ -645,42 +645,42 @@ final class QaScenes {
             Qa.follow = from.subtract(0, 1.775, 0);
         }, 30, 14, 17, 20, 23);
         for (String v : new String[]{"fp", "side"}) {
-            scene("flowery_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 4, 6, 11, 12, 13, 14, 16, 23, 25, 26, 28, 34);
-            skill("flowery_common", 1, v, 3, 6, 2, 3, 6, 8, 10, 12, 15, 20);
-            skill("flowery_common", 2, v, 3, 3, 2, 2, 4, 8, 16, 24);
+            scene("teatro_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 4, 6, 11, 12, 13, 14, 16, 23, 25, 26, 28, 34);
+            skill("teatro_common", 1, v, 3, 6, 2, 3, 6, 8, 10, 12, 15, 20);
+            skill("teatro_common", 2, v, 3, 3, 2, 2, 4, 8, 16, 24);
         }
-        for (String v : new String[]{"fp", "side", "wide"}) scene("flowery_common_3", v, 3, () -> husk(new Vec3(0, 0, 4.2)), () -> {
-            me(p -> FlowerySkills.input(p, Flowery.WALL));
-            Qa.later(18, () -> me(p -> FlowerySkills.input(p, Flowery.WALL)));
+        for (String v : new String[]{"fp", "side", "wide"}) scene("teatro_common_3", v, 3, () -> husk(new Vec3(0, 0, 4.2)), () -> {
+            me(p -> TeatroSkills.input(p, Teatro.WALL));
+            Qa.later(18, () -> me(p -> TeatroSkills.input(p, Teatro.WALL)));
         }, 2, 4, 7, 9, 14, 23, 26, 28, 31, 36);
-        for (String v : new String[]{"fp", "side"}) scene("flowery_common_31", v, 3, () -> husk(new Vec3(0, 0, 5)), () -> {
-            me(p -> FlowerySkills.input(p, Flowery.WALL));
-            Qa.later(12, () -> me(p -> FlowerySkills.input(p, Flowery.KICK)));
+        for (String v : new String[]{"fp", "side"}) scene("teatro_common_31", v, 3, () -> husk(new Vec3(0, 0, 5)), () -> {
+            me(p -> TeatroSkills.input(p, Teatro.WALL));
+            Qa.later(12, () -> me(p -> TeatroSkills.input(p, Teatro.KICK)));
         }, 2, 16, 19, 21, 24, 28, 34);
-        scene("flowery_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> {
-            me(p -> FlowerySkills.input(p, Flowery.LEAP));
-            Qa.later(10, () -> me(p -> FlowerySkills.input(p, Flowery.LEAP)));
+        scene("teatro_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> {
+            me(p -> TeatroSkills.input(p, Teatro.LEAP));
+            Qa.later(10, () -> me(p -> TeatroSkills.input(p, Teatro.LEAP)));
             Qa.later(24, () -> me(p -> StyleService.attack(p, false)));
         }, 2, 2, 6, 11, 13, 16, 20, 25, 28, 31, 36);
-        scene("flowery_common_cloud", "f5", 8, () -> {}, () -> {
-            me(p -> FlowerySkills.input(p, Flowery.LEAP));
-            Qa.later(10, () -> me(p -> FlowerySkills.input(p, Flowery.LEAP)));
+        scene("teatro_common_cloud", "f5", 8, () -> {}, () -> {
+            me(p -> TeatroSkills.input(p, Teatro.LEAP));
+            Qa.later(10, () -> me(p -> TeatroSkills.input(p, Teatro.LEAP)));
         }, 2, 11, 12, 14, 17, 21);
-        ceremony(StyleId.FLOWERY, StyleMode.AWAKENED, "flowery_awaken", 8, 16, 24, 32, 40, 46, 50, 52, 56, 64, 72);
-        hud("flowery_awakened");
+        ceremony(StyleId.TEATRO, StyleMode.AWAKENED, "teatro_awaken", 8, 16, 24, 32, 40, 46, 50, 52, 56, 64, 72);
+        hud("teatro_awakened");
         for (String v : new String[]{"fp", "side"}) {
-            skill("flowery_awakened", 1, v, 3, 6, 2, 3, 6, 9, 12, 15, 18, 24);
-            skill("flowery_awakened", 2, v, 3, 5, 2, 3, 10, 20, 30, 40);
-            skill("flowery_awakened", 5, v, 3, 6, 2, 8, 12, 15, 17, 20, 25, 30, 35, 40, 45, 50, 54, 58);
-            skill("flowery_awakened", 6, v, 3, 4, 2, 4, 7, 10, 14, 20);
+            skill("teatro_awakened", 1, v, 3, 6, 2, 3, 6, 9, 12, 15, 18, 24);
+            skill("teatro_awakened", 2, v, 3, 5, 2, 3, 10, 20, 30, 40);
+            skill("teatro_awakened", 5, v, 3, 6, 2, 8, 12, 15, 17, 20, 25, 30, 35, 40, 45, 50, 54, 58);
+            skill("teatro_awakened", 6, v, 3, 4, 2, 4, 7, 10, 14, 20);
         }
-        skill("flowery_awakened", 5, "wide", 3, 6, 2, 13, 18, 23, 28, 33, 38, 43, 49, 53);
-        scene("flowery_awakened_3", "wide", 3, () -> husk(new Vec3(0, 0, 7.4)), () -> {
-            me(p -> FlowerySkills.input(p, Flowery.WALL));
-            Qa.later(16, () -> me(p -> FlowerySkills.input(p, Flowery.WALL)));
+        skill("teatro_awakened", 5, "wide", 3, 6, 2, 13, 18, 23, 28, 33, 38, 43, 49, 53);
+        scene("teatro_awakened_3", "wide", 3, () -> husk(new Vec3(0, 0, 7.4)), () -> {
+            me(p -> TeatroSkills.input(p, Teatro.WALL));
+            Qa.later(16, () -> me(p -> TeatroSkills.input(p, Teatro.WALL)));
         }, 2, 8, 14, 22, 26, 29, 33, 37, 41, 46);
-        skill("flowery_awakened", 7, "f5", 8, 5, 2, 4, 10, 16, 24, 34, 42, 45, 48, 53, 56, 61, 64, 70, 72, 75, 80, 88, 96);
-        skill("flowery_awakened", 7, "far", 8, 5, 2, 24, 46, 54, 62, 72, 82, 90);
+        skill("teatro_awakened", 7, "f5", 8, 5, 2, 4, 10, 16, 24, 34, 42, 45, 48, 53, 56, 61, 64, 70, 72, 75, 80, 88, 96);
+        skill("teatro_awakened", 7, "far", 8, 5, 2, 24, 46, 54, 62, 72, 82, 90);
     }
 
     static void esgrima() {
@@ -828,7 +828,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.FLOWERY, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

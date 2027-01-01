@@ -4,11 +4,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
 /** O que muda quando quem finge e uma criatura: as mesmas petalas, o mesmo duble e a mesma parede, com aviso antes de cada golpe. */
-final class FloweryMob {
-    private FloweryMob() {}
+final class TeatroMob {
+    private TeatroMob() {}
 
     private static Vec3 flat(Mob mob, Vec3 to) {
         Vec3 way = to.subtract(mob.position()).multiply(1, 0, 1);

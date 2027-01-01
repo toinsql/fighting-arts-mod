@@ -32,7 +32,7 @@ public final class StyleClient {
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(TOGGLE));
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(AWAKEN));
   bus.addListener(SwordLayer::register);
-  bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(fightingarts.Flowery.PAPER.get(),PaperRenderer::new));
+  bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(fightingarts.Teatro.PAPER.get(),PaperRenderer::new));
   bus.addListener((EntityRenderersEvent.AddLayers event)->MoonMarkLayer.register(event));
   bus.addListener(BlindSight::registerShader);
   SkillHud.install();
@@ -41,7 +41,7 @@ public final class StyleClient {
   MatterClient.install(bus);
   KungFuClient.install();
   EsgrimaClient.install();
-  FloweryClient.install();
+  TeatroClient.install();
   SaqueClient.install();
   HighwoodClient.install(bus);
   StyleNetwork.clientJumpReceiver=AnimationRenderer::remoteJump;
@@ -74,18 +74,18 @@ public final class StyleClient {
    MatterClient.styleChanged(old, s);
    KungFuClient.changed(s);
    EsgrimaClient.changed(s);
-   FloweryClient.changed(s);
+   TeatroClient.changed(s);
    SaqueClient.changed(s);
    if (MC.player != null && s.playerId().equals(MC.player.getUUID())) {
     SlideClient.stepIn(old, s);
     if (s.style() == StyleId.SANTORYU && MC.options.getCameraType().isFirstPerson()) AnimationRenderer.recordFirstPersonAttack(MC.player, old, s);
     AttackHotbar.stateChanged(old, s);
     // With the scroll removed the OFF snapshot resolves to the empty kit (Santoryu).
-    if (old!=null && (old.style()==StyleId.KUNGFU || old.style()==StyleId.HIGHWOOD || old.style()==StyleId.SAQUE || old.style()==StyleId.FLOWERY || old.style()==StyleId.ESGRIMA) && s.phase().equals("OFF")) SkillHud.clearPanel();
+    if (old!=null && (old.style()==StyleId.KUNGFU || old.style()==StyleId.HIGHWOOD || old.style()==StyleId.SAQUE || old.style()==StyleId.TEATRO || old.style()==StyleId.ESGRIMA) && s.phase().equals("OFF")) SkillHud.clearPanel();
     if (isCinematic()) {
      startEntryCamera();
      if (s.phase().equals(StyleService.AWAKENING)) entryImpactTick = Long.MIN_VALUE;
-     else if (s.style() == StyleId.KUNGFU || s.style()==StyleId.HIGHWOOD || s.style()==StyleId.SAQUE || s.style()==StyleId.FLOWERY || s.style()==StyleId.ESGRIMA) entryImpactTick = Long.MIN_VALUE;
+     else if (s.style() == StyleId.KUNGFU || s.style()==StyleId.HIGHWOOD || s.style()==StyleId.SAQUE || s.style()==StyleId.TEATRO || s.style()==StyleId.ESGRIMA) entryImpactTick = Long.MIN_VALUE;
      else if (s.style() == StyleId.ENXADA)
       entryImpactTick = s.phaseStart() + EnxadaAnimationTiming.seconds(EnxadaAnimationTiming.transition(s.phase(), s.mode())) * 20;
      else if (s.style() == StyleId.MATERIA)
@@ -158,7 +158,7 @@ public final class StyleClient {
   HighwoodClient.tick();
   KungFuClient.tick();
   EsgrimaClient.tick();
-  FloweryClient.tick();
+  TeatroClient.tick();
   SaqueClient.tick();
   if(MC.level==null){restore();AwakeningEffects.clear();AttackHotbar.reset();entryImpactTick=Long.MIN_VALUE;AnimationRenderer.STATES.clear();AnimationRenderer.clearAttacks();DamageNumbers.clear();return;}
   StyleState s=local(); boolean drawing=isCinematic();
@@ -201,7 +201,7 @@ public final class StyleClient {
    else if (EnxadaClient.equipped()) EnxadaClient.keys();
    else if (KungFuClient.equipped()) KungFuClient.keys();
    else if (EsgrimaClient.equipped()) EsgrimaClient.keys();
-   else if (FloweryClient.equipped()) FloweryClient.keys();
+   else if (TeatroClient.equipped()) TeatroClient.keys();
    else if (SaqueClient.equipped()) SaqueClient.keys();
    else if (HighwoodClient.equipped()) HighwoodClient.keys();
    else SkillHud.keys();
@@ -263,7 +263,7 @@ public final class StyleClient {
    }
    return;
   }
-  if (event.getEntity() != MC.player || !(isCinematic() || KungFuClient.lock() || SaqueClient.lock() || FloweryClient.lock() || EsgrimaClient.lock() || SkillHud.movementLocked() || local()!=null && local().phase().equals("UPGRADING"))) return;
+  if (event.getEntity() != MC.player || !(isCinematic() || KungFuClient.lock() || SaqueClient.lock() || TeatroClient.lock() || EsgrimaClient.lock() || SkillHud.movementLocked() || local()!=null && local().phase().equals("UPGRADING"))) return;
   var input = event.getInput();
   input.forwardImpulse = input.leftImpulse = 0;
   input.up = input.down = input.left = input.right = false;
@@ -297,13 +297,13 @@ public final class StyleClient {
  public static double[] camera(float partialTick) {
   if (!isCinematic(partialTick) || entryCamera == null || MC.getCameraEntity() != MC.player) return null;
   double elapsed = MC.level.getGameTime() - local().phaseStart() + (double)partialTick;
-  if (local().style()==StyleId.HIGHWOOD || local().style()==StyleId.KUNGFU || local().style()==StyleId.SAQUE || local().style()==StyleId.FLOWERY || local().style()==StyleId.ESGRIMA || local().phase().equals(StyleService.AWAKENING)) {
+  if (local().style()==StyleId.HIGHWOOD || local().style()==StyleId.KUNGFU || local().style()==StyleId.SAQUE || local().style()==StyleId.TEATRO || local().style()==StyleId.ESGRIMA || local().phase().equals(StyleService.AWAKENING)) {
    Vec3 feet = MC.player.getPosition(partialTick);
    double[] pose = switch (local().style()) {
     case HIGHWOOD -> HighwoodClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case KUNGFU -> KungFuClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case ESGRIMA -> EsgrimaClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
-    case FLOWERY -> FloweryClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
+    case TEATRO -> TeatroClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case SAQUE -> SaqueClient.camera(entryCamera.heading, feet, local(), elapsed / 20);
     case ENXADA -> EnxadaCinematic.camera(entryCamera.heading, feet, EnxadaAwakening.seconds(elapsed));
     case MATERIA -> MatterCinematic.camera(entryCamera.heading, feet, MatterAnimation.matter(MC.player), elapsed / 20);
@@ -410,8 +410,8 @@ public final class StyleClient {
    if(draw) SaqueClient.title(g,local(),(MC.level.getGameTime()+partialTick-local().phaseStart())/20.);
    return;
   }
-  if (FloweryClient.equipped()) {
-   if(draw) FloweryClient.title(g,local(),(MC.level.getGameTime()+partialTick-local().phaseStart())/20.);
+  if (TeatroClient.equipped()) {
+   if(draw) TeatroClient.title(g,local(),(MC.level.getGameTime()+partialTick-local().phaseStart())/20.);
    return;
   }
   if (EsgrimaClient.equipped()) {

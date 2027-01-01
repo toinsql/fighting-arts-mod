@@ -29,15 +29,15 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Flowery: o item, a tabela de numeros, os tempos e as mensagens de rede. Luta de maos vazias: tudo que ele cria e cenario de
+ * Teatro: o item, a tabela de numeros, os tempos e as mensagens de rede. Luta de maos vazias: tudo que ele cria e cenario de
  * papelao. Golpe de mentira deixa petala, golpe de verdade cobra todas de uma vez. O cliente so manda qual tecla foi apertada.
  */
-public final class Flowery {
+public final class Teatro {
     // ---------------------------------------------------------------- o item e as pecas de papelao
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FightingArts.MOD_ID);
     /** So abre o estilo. Ele nao bate com nada na mao. */
-    public static final DeferredItem<Item> WEAPON = ITEMS.registerSimpleItem("flowery_arma", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> WEAPON = ITEMS.registerSimpleItem("teatro_arma", new Item.Properties().stacksTo(1));
     /** O que fica em pe no mundo e pode ser quebrado: o duble, a parede e o sol do palco. */
     public static final DeferredHolder<EntityType<?>, EntityType<PaperEntity>> PAPER = ENTITIES.register("paper", () ->
             EntityType.Builder.<PaperEntity>of(PaperEntity::new, MobCategory.MISC).sized(.6f, 1.8f).eyeHeight(1.6f).noSave().noSummon().fireImmune()
@@ -95,7 +95,7 @@ public final class Flowery {
 
     private static final Map<String, Timing> TIMINGS = new HashMap<>();
     static {
-        try (var stream = Flowery.class.getResourceAsStream("/assets/fightingarts/styles/flowery_timing.json")) {
+        try (var stream = Teatro.class.getResourceAsStream("/assets/fightingarts/styles/teatro_timing.json")) {
             JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(stream), StandardCharsets.UTF_8)).getAsJsonObject().entrySet().forEach(e -> {
                 JsonObject o = e.getValue().getAsJsonObject();
                 TIMINGS.put(e.getKey(), new Timing(Timing.one(o, "length"), Timing.one(o, "draw"), Timing.one(o, "sheath"),
@@ -211,7 +211,7 @@ public final class Flowery {
     public static Consumer<Fx> effects = f -> {};
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String key) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "flowery_" + key));
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "teatro_" + key));
     }
 
     private record Input(int key) implements CustomPacketPayload {
@@ -254,7 +254,7 @@ public final class Flowery {
         public Type<Petals> type() { return TYPE; }
     }
 
-    /** Efeitos que o servidor manda desenhar. Um nome novo entra aqui e ganha um case em FloweryVfx.start. */
+    /** Efeitos que o servidor manda desenhar. Um nome novo entra aqui e ganha um case em TeatroVfx.start. */
     public enum Effect {
         /** Clique: n = qual golpe. */ SWING,
         /** Mentira que pegou: from = onde, to.x = qual numero falso. */ LIE,
@@ -307,7 +307,7 @@ public final class Flowery {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
             var r = e.registrar("1");
             r.playToServer(Input.TYPE, Input.CODEC, (v, ctx) -> ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p) FlowerySkills.input(p, v.key);
+                if (ctx.player() instanceof ServerPlayer p) TeatroSkills.input(p, v.key);
             }));
             r.playToClient(Status.TYPE, Status.CODEC, (v, ctx) -> ctx.enqueueWork(() -> status.accept(v)));
             r.playToClient(Petals.TYPE, Petals.CODEC, (v, ctx) -> ctx.enqueueWork(() -> petals.accept(v)));

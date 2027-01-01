@@ -1,6 +1,6 @@
 package fightingarts.client;
 
-/** Pecas de papelao de paper.png. Escrito por tools/art/flowery_paper.py. */
+/** Pecas de papelao de paper.png. Escrito por tools/art/teatro_paper.py. */
 enum Paper {
     HAMMER(98, 0, 62, 104),
     BLADE(56, 0, 40, 128),

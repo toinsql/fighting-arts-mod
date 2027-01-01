@@ -29,7 +29,7 @@ final class MobWeapons {
         var sword = main.is(net.minecraft.tags.ItemTags.SWORDS) || main.getItem() instanceof SwordItem ? main : BLADE;
         switch (f.style()) {
             case KUNGFU -> { }
-            case FLOWERY -> FloweryModel.mob(stack,buffers,light,parts,pose,f,now);
+            case TEATRO -> TeatroModel.mob(stack,buffers,light,parts,pose,f,now);
             case SANTORYU -> {
                 double age = (now-f.start()) / 20.;
                 if (f.action().equals("vendaval") && now < f.end()

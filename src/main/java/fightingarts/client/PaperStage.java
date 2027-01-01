@@ -25,7 +25,7 @@ import org.joml.Matrix4f;
 
 /**
  * Desenha papelao no mundo: recortes finos com frente pintada, verso cru e beirada. Sao pecas comuns do jogo, entao pegam a luz
- * do lugar, entram na frente e atras das coisas e funcionam com shaders. O brilho e as petalas continuam em FloweryFx.
+ * do lugar, entram na frente e atras das coisas e funcionam com shaders. O brilho e as petalas continuam em TeatroFx.
  */
 final class PaperStage {
     /** Um desenho com comeco e fim. t em ticks. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Desenhos do estilo Flowery: folha da HUD, 7 selos das skills, emblema e o item.
+"""Desenhos do estilo Teatro: folha da HUD, 7 selos das skills, emblema e o item.
 
-    python tools/art/flowery_art.py
+    python tools/art/teatro_art.py
 
 So usa Pillow e numpy. Um pixel aqui e um pixel no jogo.
 """
@@ -57,8 +57,8 @@ def item():
         for x, c in enumerate(linha):
             if c != ".":
                 im.putpixel((x, y), (*rgb(CORES[c]), 255))
-    im.save(ROOT / "textures/item/flowery_arma.png")
-    (ROOT / "models/item/flowery_arma.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": "fightingarts:item/flowery_arma"}}, indent=2) + "\n", encoding="utf-8")
+    im.save(ROOT / "textures/item/teatro_arma.png")
+    (ROOT / "models/item/teatro_arma.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": "fightingarts:item/teatro_arma"}}, indent=2) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- selos: 8 quadros de 32 x 32. Os numeros abaixo vao de 0 a 32.
@@ -170,7 +170,7 @@ def selos():
             borda |= np.pad(cheio, 1)[1 - dy:33 - dy, 1 - dx:33 - dx]
         a[borda & ~cheio] = (*ESCURO, 255)
         folha.paste(Image.fromarray(a), (i % 4 * 32, i // 4 * 32))
-    folha.save(ROOT / "textures/gui/flowery_seals.png")
+    folha.save(ROOT / "textures/gui/teatro_seals.png")
     return folha.crop((96, 32, 128, 64))
 
 
@@ -207,7 +207,7 @@ def folha_hud(crista):
     hud.emblem = lambda estilo: pequeno
     folha = Image.fromarray(hud.style_sheet(FORMATO))
     folha.paste(varal(), (0, 44))
-    folha.save(ROOT / "textures/gui/hud/flowery.png")
+    folha.save(ROOT / "textures/gui/hud/teatro.png")
 
 
 if __name__ == "__main__":

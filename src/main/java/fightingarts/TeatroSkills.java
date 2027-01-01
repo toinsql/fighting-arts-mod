@@ -22,16 +22,16 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
 /**
  * As skills no servidor. So este arquivo decide quem apanha e quanto. Caminho de uma tecla: input (pode?) -> begin (comeca)
  * -> advance (roda uma vez por tick e chama a skill com age = ticks desde o comeco) -> end. O que fica em pe no mundo e as
  * petalas moram em PaperProps, que serve tambem para as criaturas.
  */
-public final class FlowerySkills {
-    private static final Map<ServerPlayer, FlowerySkills> ACTIVE = new WeakHashMap<>();
-    private static final String PREFIX = "fightingarts_flowery_";
+public final class TeatroSkills {
+    private static final Map<ServerPlayer, TeatroSkills> ACTIVE = new WeakHashMap<>();
+    private static final String PREFIX = "fightingarts_teatro_";
 
     private int action, combo, limit;
     private long start, last = -1;
@@ -61,7 +61,7 @@ public final class FlowerySkills {
         int stuns;
     }
 
-    private FlowerySkills() {}
+    private TeatroSkills() {}
 
     // ================================================================ AS SKILLS
 
@@ -73,7 +73,7 @@ public final class FlowerySkills {
         }
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 10, combo, Vec3.ZERO, Vec3.ZERO);
         if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.FLOWERY_1 : combo == 2 ? BasicArea.Blow.FLOWERY_2 : BasicArea.Blow.FLOWERY_3;
+        var area = combo == 1 ? BasicArea.Blow.TEATRO_1 : combo == 2 ? BasicArea.Blow.TEATRO_2 : BasicArea.Blow.TEATRO_3;
         for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
             done.add(e.getUUID());
             if (combo < 3) {
@@ -433,7 +433,7 @@ public final class FlowerySkills {
 
     // ================================================================ O MOTOR. So mexa se a skill pedir uma regra nova.
 
-    private static FlowerySkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new FlowerySkills()); }
+    private static TeatroSkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new TeatroSkills()); }
 
     private static long ready(ServerPlayer p, int key) { return p.getPersistentData().getLong(PREFIX + key); }
 
@@ -513,10 +513,10 @@ public final class FlowerySkills {
 
     static void input(ServerPlayer p, int key) {
         StyleState s = StyleService.current(p);
-        if (s == null || s.style() != StyleId.FLOWERY || !enabled(s.mode(), key)) return;
+        if (s == null || s.style() != StyleId.TEATRO || !enabled(s.mode(), key)) return;
         var k = of(p);
         long now = p.level().getGameTime();
-        if (!StyleService.canAct(p, StyleId.FLOWERY) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
+        if (!StyleService.canAct(p, StyleId.TEATRO) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
         // Teclas que mudam o que ja esta no mundo nao gastam nada.
         if (key == WALL && PaperProps.walled(p)) {
@@ -713,7 +713,7 @@ public final class FlowerySkills {
     static boolean hit(ServerPlayer p, LivingEntity e, double times, String id) { return of(p).hit(p, e, times * power(p), id, true); }
 
     /**
-     * O unico jeito de dar dano. id vira a mensagem de morte death.attack.fightingarts.flowery_ID, nos dois arquivos de idioma.
+     * O unico jeito de dar dano. id vira a mensagem de morte death.attack.fightingarts.teatro_ID, nos dois arquivos de idioma.
      * Devolve false quando o golpe foi defendido ou nao valeu: nesse caso nao empurre nem atordoe.
      */
     private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id, boolean raw) {
@@ -721,7 +721,7 @@ public final class FlowerySkills {
         boolean skill = !id.equals("basic");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
         if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
-        var source = StyleDeathMessage.source(p.damageSources().playerAttack(p), "flowery_" + id);
+        var source = StyleDeathMessage.source(p.damageSources().playerAttack(p), "teatro_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
         e.invulnerableTime = 0;
         if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, skill, List.of())) {

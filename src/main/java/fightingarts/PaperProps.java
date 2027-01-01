@@ -27,9 +27,9 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
-/** O que o Flowery deixa no mundo, seja ele jogador ou criatura: petalas nos alvos, paredes, dubles e o sol do palco. So no servidor. */
+/** O que o Teatro deixa no mundo, seja ele jogador ou criatura: petalas nos alvos, paredes, dubles e o sol do palco. So no servidor. */
 public final class PaperProps {
     private static final class Mark {
         LivingEntity owner;
@@ -113,13 +113,13 @@ public final class PaperProps {
 
     private static void stun(LivingEntity owner, LivingEntity e, int ticks) {
         if (Bodies.unshaken(e)) return;
-        if (owner instanceof ServerPlayer p) FlowerySkills.stun(p, e, ticks);
+        if (owner instanceof ServerPlayer p) TeatroSkills.stun(p, e, ticks);
         else SantoryuSkills.stunWithMomentum(e, ticks);
     }
 
     /** Um golpe de qualquer peca ou do proprio lutador. */
     private static boolean strike(LivingEntity owner, LivingEntity e, double times, String id) {
-        if (owner instanceof ServerPlayer p) return FlowerySkills.hit(p, e, times, id);
+        if (owner instanceof ServerPlayer p) return TeatroSkills.hit(p, e, times, id);
         int old = e.invulnerableTime;
         e.invulnerableTime = 0;
         if (Bodies.hurt(e, owner.damageSources().mobAttack(owner), (float) (times * 4 * MobStyles.DAMAGE.get()))) return true;
@@ -166,7 +166,7 @@ public final class PaperProps {
         int count = petals(owner, e);
         Vec3 chest = e.getBoundingBox().getCenter();
         if (!strike(owner, e, times + count * PETAL, id)) return false;
-        if (owner instanceof ServerPlayer p) FlowerySkills.honest(p, times + count * PETAL);
+        if (owner instanceof ServerPlayer p) TeatroSkills.honest(p, times + count * PETAL);
         if (count > 0) {
             var mark = MARKS.remove(e);
             mark.count = 0;
@@ -242,7 +242,7 @@ public final class PaperProps {
                 board(owner, paper.position(), 1, .8f + .2f * paper.hits());
                 if (paper.hits() >= SUN_HITS) {
                     paper.discard();
-                    if (owner instanceof ServerPlayer p) FlowerySkills.collapse(p);
+                    if (owner instanceof ServerPlayer p) TeatroSkills.collapse(p);
                 }
             }
             default -> burst(paper, by);
@@ -472,7 +472,7 @@ public final class PaperProps {
     /** Quem procura o lutador sumido acha o boneco. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void target(LivingChangeTargetEvent event) {
-        if (!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p) || !FlowerySkills.gone(p)) return;
+        if (!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p) || !TeatroSkills.gone(p)) return;
         var doubles = doubles(p);
         if (!doubles.isEmpty() && event.getEntity() != doubles.getFirst()) event.setNewAboutToBeSetTarget(doubles.getFirst());
     }

@@ -17,14 +17,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 
 /**
- * Joga o estilo sozinho e confere custo, dano e modos. Rodar: [fixtures:FloweryCheck] na mensagem do commit ou
- * gradlew :runQa -Pfixture=FloweryCheck. Os numeros vem de Flowery.java: se voce mudar a tabela, o teste acompanha.
+ * Joga o estilo sozinho e confere custo, dano e modos. Rodar: [fixtures:TeatroCheck] na mensagem do commit ou
+ * gradlew :runQa -Pfixture=TeatroCheck. Os numeros vem de Teatro.java: se voce mudar a tabela, o teste acompanha.
  * then(espera, "nome", acao): espera em ticks, depois roda a acao.
  */
-final class FloweryCheck {
+final class TeatroCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Vec3 BASE = new Vec3(411.5, 105, -290.5);
     private record Step(int after, String name, Consumer<ServerPlayer> act) {}
@@ -38,7 +38,7 @@ final class FloweryCheck {
     private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
 
     private static void require(boolean ok, String what) {
-        if (!ok) throw new AssertionError("FA-FLOWERY FAIL " + what);
+        if (!ok) throw new AssertionError("FA-TEATRO FAIL " + what);
     }
 
     private static Mob cow(ServerPlayer p, double x, double z) {
@@ -56,7 +56,7 @@ final class FloweryCheck {
         p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
-        FlowerySkills.reset(p);
+        TeatroSkills.reset(p);
         SantoryuSkills.debugReset(p);
         p.removeAllEffects();
         if (target != null) target.discard();
@@ -65,18 +65,18 @@ final class FloweryCheck {
         other = cow(p, 11, distance);
     }
 
-    private static double power(ServerPlayer p) { return Flowery.power(p); }
+    private static double power(ServerPlayer p) { return Teatro.power(p); }
 
     /** O alvo perdeu exatamente isto, em vezes o dano da arma. */
     private static void lost(ServerPlayer p, double swords, String what) {
         double took = (500 - target.getHealth()) / power(p);
-        System.out.println(String.format(java.util.Locale.ROOT, "[QA] flowery %s: %.2f socos, %.1f de dano", what, took, took * power(p)));
+        System.out.println(String.format(java.util.Locale.ROOT, "[QA] teatro %s: %.2f socos, %.1f de dano", what, took, took * power(p)));
         require(Math.abs(took - swords) < .02, what + ": esperava " + swords + " e deu " + took);
     }
 
     private static void press(ServerPlayer p, int key) {
         int before = SantoryuSkills.energy(p);
-        FlowerySkills.input(p, key);
+        TeatroSkills.input(p, key);
         require(before - SantoryuSkills.energy(p) == move(key).energy(), "custo da tecla " + key + ": " + (before - SantoryuSkills.energy(p)));
     }
 
@@ -89,10 +89,10 @@ final class FloweryCheck {
             for (var b : BlockPos.betweenClosed(396, 104, -306, 428, 122, -262))
                 p.level().setBlockAndUpdate(b, b.getY() == 104 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
             p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
-            require(Flowery.weapon(Flowery.sample()), "sample() precisa passar em weapon()");
-            require(new StyleWeaponSlot(p, 0).mayPlace(Flowery.sample()), "a arma entra no primeiro encaixe");
-            StyleWeapons.of(p).setItem(0, Flowery.sample());
-            require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.FLOWERY, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
+            require(Teatro.weapon(Teatro.sample()), "sample() precisa passar em weapon()");
+            require(new StyleWeaponSlot(p, 0).mayPlace(Teatro.sample()), "a arma entra no primeiro encaixe");
+            StyleWeapons.of(p).setItem(0, Teatro.sample());
+            require(StyleService.hasKit(p) && StyleService.equippedStyle(p) == StyleId.TEATRO, "a arma abre o estilo, mas abriu " + StyleService.equippedStyle(p));
             actor = p;
             left = 40;
         });
@@ -101,7 +101,7 @@ final class FloweryCheck {
             actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
             if (actor == null || --left > 0) return;
             Step step = STEPS.get(at);
-            System.out.println("[QA] flowery " + step.name);
+            System.out.println("[QA] teatro " + step.name);
             // Uma falha nao esconde as outras: o teste vai ate o fim e reprova la.
             try { step.act.accept(actor); } catch (AssertionError error) { failed++; System.out.println(error.getMessage() + " [" + step.name + "]"); }
             if (++at == STEPS.size()) done = true;
@@ -114,7 +114,7 @@ final class FloweryCheck {
             if (MC.screen != null && !MC.player.isDeadOrDying()) MC.setScreen(null);
             if (done && !reported) {
                 reported = true;
-                System.out.println(failed == 0 ? "FA-REVIEW PASS Flowery " + STEPS.size() + " steps" : "FA-FLOWERY FAIL total " + failed);
+                System.out.println(failed == 0 ? "FA-REVIEW PASS Teatro " + STEPS.size() + " steps" : "FA-TEATRO FAIL total " + failed);
                 MC.stop();
             }
         });
@@ -122,7 +122,7 @@ final class FloweryCheck {
 
     private static void active(ServerPlayer p, StyleMode mode) {
         var s = StyleService.current(p);
-        require(s != null && s.style() == StyleId.FLOWERY && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
+        require(s != null && s.style() == StyleId.TEATRO && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
     }
 
     /** Petalas ja contadas: cada uma vale PETAL no golpe de verdade. */
@@ -139,21 +139,21 @@ final class FloweryCheck {
         then(1, "elenco aceita todo estilo do mod", p -> {
             for (int seed = 0; seed < 40; seed++) {
                 var cast = StyleCameo.pick(seed);
-                require(cast.size() == StyleCameo.TROUPE && !cast.contains(StyleId.FLOWERY), "elenco " + cast);
+                require(cast.size() == StyleCameo.TROUPE && !cast.contains(StyleId.TEATRO), "elenco " + cast);
                 require(new java.util.HashSet<>(cast).size() == Math.min(StyleCameo.TROUPE, StyleId.values().length - 1), "elenco repete sem precisar " + cast);
             }
             MC.execute(() -> {
                 String bad = fightingarts.client.PaperCast.check();
-                if (!bad.isEmpty()) { System.out.println("FA-FLOWERY FAIL elenco sem figura: " + bad); MC.stop(); }
-                else System.out.println("[QA] flowery elenco completo");
+                if (!bad.isEmpty()) { System.out.println("FA-TEATRO FAIL elenco sem figura: " + bad); MC.stop(); }
+                else System.out.println("[QA] teatro elenco completo");
             });
         });
         then(5, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
         then(40, "simples so tem o salto", p -> {
             active(p, StyleMode.SIMPLE);
             fresh(p, 2.2);
-            FlowerySkills.input(p, DOUBLE);
-            require(!FlowerySkills.busy(p), "skill comum aberta no simples");
+            TeatroSkills.input(p, DOUBLE);
+            require(!TeatroSkills.busy(p), "skill comum aberta no simples");
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(80, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
@@ -167,16 +167,16 @@ final class FloweryCheck {
         then(KICK_FROM[0] - 2, "ainda agacha", p -> lost(p, 0, "voadora cedo demais"));
         then(14, "voadora acertou", p -> { lost(p, KICK_POWER[0] + 2 * PETAL, "voadora com 2 petalas"); require(other.getHealth() == 500, "so o alvo"); });
         then(30, "voadora no vazio", p -> { fresh(p, 8); target.setPos(BASE.add(-9, 0, -5)); press(p, KICK); });
-        then(KICK_FROM[0] + 11, "quem erra espera", p -> { FlowerySkills.input(p, DOUBLE); require(FlowerySkills.peek(p).action() != DOUBLE, "errou e ja trocou de skill"); });
+        then(KICK_FROM[0] + 11, "quem erra espera", p -> { TeatroSkills.input(p, DOUBLE); require(TeatroSkills.peek(p).action() != DOUBLE, "errou e ja trocou de skill"); });
 
         // Um PC que trava: o corpo nao sai do lugar no servidor, mas o voo continua valendo.
         then(30, "voadora travada", p -> { fresh(p, 8); press(p, KICK); });
-        for (int i = 0; i < KICK_FROM[0] + 8; i++) then(1, "corpo parado", p -> { if (FlowerySkills.peek(p).action() == KICK) p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0); });
+        for (int i = 0; i < KICK_FROM[0] + 8; i++) then(1, "corpo parado", p -> { if (TeatroSkills.peek(p).action() == KICK) p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0); });
         then(4, "voadora travada acertou", p -> { lost(p, KICK_POWER[0], "voadora com o corpo travado"); require(other.getHealth() == 500, "so o alvo"); });
 
         then(30, "duble", p -> { fresh(p, 2.2); press(p, DOUBLE); });
         then(2, "ele sumiu", p -> {
-            require(FlowerySkills.gone(p), "devia estar sumido");
+            require(TeatroSkills.gone(p), "devia estar sumido");
             require(PaperProps.doubles(p).size() == 1, "um duble, mas tem " + PaperProps.doubles(p).size());
             var twin = PaperProps.doubles(p).getFirst();
             target.setPos(twin.position().add(0, 0, 1.6));
@@ -199,7 +199,7 @@ final class FloweryCheck {
             target.setNoAi(true);
             target.setPos(spot);
             int energy = SantoryuSkills.energy(p);
-            FlowerySkills.input(p, WALL);
+            TeatroSkills.input(p, WALL);
             require(SantoryuSkills.energy(p) == energy, "derrubar nao custa nada");
         });
         then(FALL + 4, "a parede caiu", p -> { lost(p, WALL_POWER[0], "parede"); require(!PaperProps.walled(p), "a parede acabou"); });
@@ -211,30 +211,30 @@ final class FloweryCheck {
         then(9, "nuvem", p -> {
             require(p.getY() > BASE.y + 2, "altura " + (p.getY() - BASE.y));
             int energy = SantoryuSkills.energy(p);
-            FlowerySkills.input(p, LEAP);
-            require(SantoryuSkills.energy(p) == energy && FlowerySkills.peek(p).combo() == 1, "a nuvem sai de graca");
+            TeatroSkills.input(p, LEAP);
+            require(SantoryuSkills.energy(p) == energy && TeatroSkills.peek(p).combo() == 1, "a nuvem sai de graca");
             spot = p.position();
         });
-        then(8, "mais alto", p -> { require(p.getY() > spot.y + 2, "a nuvem nao levantou: " + (p.getY() - spot.y)); FlowerySkills.input(p, LEAP); require(FlowerySkills.peek(p).combo() == 1, "uma nuvem so"); StyleService.attack(p, false); });
+        then(8, "mais alto", p -> { require(p.getY() > spot.y + 2, "a nuvem nao levantou: " + (p.getY() - spot.y)); TeatroSkills.input(p, LEAP); require(TeatroSkills.peek(p).combo() == 1, "uma nuvem so"); StyleService.attack(p, false); });
         then(40, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
-            require(!FlowerySkills.busy(p), "o salto acabou");
+            require(!TeatroSkills.busy(p), "o salto acabou");
         });
 
         then(20, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Flowery.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "voadora desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 7); press(p, KICK); });
+        then(Teatro.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "voadora desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 7); press(p, KICK); });
         then(30, "clones e voadora", p -> lost(p, 3 * CLONE_POWER + KICK_POWER[1] + 3 * PETAL, "voadora desperta"));
         then(20, "dois dubles", p -> { fresh(p, 6); press(p, DOUBLE); });
         then(14, "troca", p -> {
             require(PaperProps.doubles(p).size() == 2, "dois dubles");
             spot = p.position();
             int energy = SantoryuSkills.energy(p);
-            FlowerySkills.input(p, DOUBLE);
+            TeatroSkills.input(p, DOUBLE);
             require(SantoryuSkills.energy(p) == energy && p.position().distanceTo(spot) > .5, "nao trocou de lugar");
         });
         then(70, "eles batem sozinhos", p -> { require(target.getHealth() < 500, "os dubles nao bateram"); require(PaperProps.petals(p, target) > 0, "duble deixa petala"); });
         then(60, "tres paredes", p -> { fresh(p, 7.4); press(p, WALL); });
-        then(WALL_AT + 3, "domino", p -> FlowerySkills.input(p, WALL));
+        then(WALL_AT + 3, "domino", p -> TeatroSkills.input(p, WALL));
         then(FALL + 2 * DOMINO + 4, "a terceira pegou", p -> lost(p, WALL_POWER[1], "parede desperta"));
 
         then(20, "elenco", p -> { fresh(p, 6); press(p, CAST); });
@@ -244,36 +244,36 @@ final class FloweryCheck {
         then(20, "placa", p -> { fresh(p, 3); full(p); press(p, SIGN); });
         for (int n = 1; n < SIGN_HITS; n++) {
             int hits = n;
-            then(n == 1 ? SIGN_AT + 2 : 10, "placa guarda o golpe " + n, p -> { slap(p); require(p.getHealth() == p.getMaxHealth(), "a placa segura"); require(FlowerySkills.peek(p).hits() == hits, "golpes " + FlowerySkills.peek(p).hits()); });
+            then(n == 1 ? SIGN_AT + 2 : 10, "placa guarda o golpe " + n, p -> { slap(p); require(p.getHealth() == p.getMaxHealth(), "a placa segura"); require(TeatroSkills.peek(p).hits() == hits, "golpes " + TeatroSkills.peek(p).hits()); });
         }
         then(10, "placa quebra e cobra metade", p -> {
-            debt = FlowerySkills.peek(p).debt();
+            debt = TeatroSkills.peek(p).debt();
             slap(p);
             require(Math.abs(p.getMaxHealth() - p.getHealth() - debt * SIGN_HITS / (SIGN_HITS - 1)) < .1, "conta " + debt + " e vida " + p.getHealth());
             full(p);
         });
         then(10, "placa paga na porrada", p -> { fresh(p, 2.2); full(p); press(p, SIGN); });
-        then(SIGN_AT + 4, "apanha um pouco", p -> { slap(p); PaperProps.truth(p, target, 2, "1"); require(FlowerySkills.peek(p).debt() == 0, "golpe de verdade abate a conta: " + FlowerySkills.peek(p).debt()); });
-        then(SIGN_TICKS, "venceu sem conta", p -> require(p.getHealth() == p.getMaxHealth() && FlowerySkills.peek(p).sign() == 0, "vida " + p.getHealth()));
+        then(SIGN_AT + 4, "apanha um pouco", p -> { slap(p); PaperProps.truth(p, target, 2, "1"); require(TeatroSkills.peek(p).debt() == 0, "golpe de verdade abate a conta: " + TeatroSkills.peek(p).debt()); });
+        then(SIGN_TICKS, "venceu sem conta", p -> require(p.getHealth() == p.getMaxHealth() && TeatroSkills.peek(p).sign() == 0, "vida " + p.getHealth()));
 
         then(20, "palco", p -> { fresh(p, 4); press(p, STAGE); });
-        then(OFF_AT + 3, "ainda nao bateu", p -> { lost(p, 0, "palco cedo demais"); require(FlowerySkills.gone(p), "fora de cena"); });
+        then(OFF_AT + 3, "ainda nao bateu", p -> { lost(p, 0, "palco cedo demais"); require(TeatroSkills.gone(p), "fora de cena"); });
         then(STAGE_TICKS - OFF_AT, "palco inteiro", p -> lost(p, java.util.Arrays.stream(STAGE_POWER).sum() + 3 * PETAL, "palco"));
         then(40, "palco de novo", p -> { fresh(p, 4); press(p, STAGE); });
         then(SUN_AT + 4, "quebrar o sol", p -> {
             var sun = p.serverLevel().getEntitiesOfClass(PaperEntity.class, p.getBoundingBox().inflate(12), e -> e.kind() == PaperEntity.SUN);
             require(sun.size() == 1, "um sol, mas tem " + sun.size());
             for (int n = 0; n < SUN_HITS; n++) { sun.getFirst().invulnerableTime = 0; sun.getFirst().hurt(p.damageSources().mobAttack(target), 1); }
-            require(FlowerySkills.peek(p).action() != STAGE && SantoryuSkills.stunned(p), "o cenario devia cair");
+            require(TeatroSkills.peek(p).action() != STAGE && SantoryuSkills.stunned(p), "o cenario devia cair");
         });
         then(60, "palco nao bateu", p -> { lost(p, 0, "palco sem sol"); SantoryuSkills.debugReset(p); });
 
         then(30, "tirar o item", p -> { fresh(p, 3); press(p, WALL); });
         then(WALL_AT + 2, "sem item", p -> StyleWeapons.of(p).setItem(0, ItemStack.EMPTY));
         then(8, "sem item, sem estilo", p -> {
-            require(!FlowerySkills.busy(p), "a skill continua sem o item");
+            require(!TeatroSkills.busy(p), "a skill continua sem o item");
             require(!PaperProps.walled(p), "a parede ficou");
-            require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.FLOWERY || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));
+            require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.TEATRO || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));
         });
     }
 }

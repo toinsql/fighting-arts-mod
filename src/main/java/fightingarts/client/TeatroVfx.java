@@ -6,7 +6,7 @@ import fightingarts.StyleMode;
 import fightingarts.StyleService;
 import fightingarts.StyleState;
 import fightingarts.client.PaperStage.Board;
-import fightingarts.client.fx.FloweryFx;
+import fightingarts.client.fx.TeatroFx;
 import fightingarts.client.fx.Pen;
 import fightingarts.client.fx.Ramp;
 import java.util.HashMap;
@@ -20,7 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import static fightingarts.Flowery.*;
+import static fightingarts.Teatro.*;
 import static fightingarts.client.PaperStage.pop;
 import static fightingarts.client.fx.Pen.chance;
 import static fightingarts.client.fx.Pen.ease;
@@ -28,7 +28,7 @@ import static fightingarts.client.fx.Pen.out;
 import static fightingarts.client.fx.Pen.polar;
 
 /** Liga cada aviso do servidor a um desenho. start = efeitos com comeco e fim. paint e props = o que fica ligado o tempo todo. */
-final class FloweryVfx {
+final class TeatroVfx {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final int BRIGHT = LightTexture.FULL_BRIGHT;
 
@@ -44,7 +44,7 @@ final class FloweryVfx {
     private static double naming;
     private static ClientLevel level;
 
-    private FloweryVfx() {}
+    private TeatroVfx() {}
 
     static void petals(Petals v) {
         world();
@@ -91,7 +91,7 @@ final class FloweryVfx {
     private static void flier(Board b, AbstractClientPlayer p, Vec3 at, Vec3 way, double scale, int tint, double tip) {
         b.at(at, yaw(way));
         b.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (Math.toDegrees(Math.asin(Math.clamp(way.normalize().y, -1, 1))) + tip)));
-        PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(p, FloweryAnimation.raw("skill1").sampleOnce(.5), FloweryAnimation.RIG).flat(PaperFigure.Flat.SIDE).tint(tint).scale(scale), BRIGHT);
+        PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(p, TeatroAnimation.raw("skill1").sampleOnce(.5), TeatroAnimation.RIG).flat(PaperFigure.Flat.SIDE).tint(tint).scale(scale), BRIGHT);
         b.pop();
     }
 
@@ -108,9 +108,9 @@ final class FloweryVfx {
         int lit = PaperStage.light(base);
         var skin = actor instanceof AbstractClientPlayer p ? p : null;
         switch (f.kind()) {
-            case SWING -> FxStage.play(here, life, (p, t) -> FloweryFx.swing(p, actor.getPosition(p.partial()).add(0, own ? 1.0 : 1.15, 0), actor.getViewVector(p.partial()), f.n(), awake, own, light, t, life, seed));
+            case SWING -> FxStage.play(here, life, (p, t) -> TeatroFx.swing(p, actor.getPosition(p.partial()).add(0, own ? 1.0 : 1.15, 0), actor.getViewVector(p.partial()), f.n(), awake, own, light, t, life, seed));
             case LIE -> {
-                FxStage.play(from, life, (p, t) -> FloweryFx.lie(p, from, f.n(), light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.lie(p, from, f.n(), light, t, life, seed));
                 // O numero que ele grita e mentira. O de verdade e o pequeno que o jogo mostra.
                 int target = (int) to.x;
                 long turn = TAGS.merge(target, 1L, Long::sum);
@@ -118,31 +118,31 @@ final class FloweryVfx {
                     if (TAGS.getOrDefault(target, 0L) != turn) return;
                     double k = pop(t / 5) * (1 - ease((t - 14) / 6));
                     Vec3 at = from.add(b.eye().subtract(from).cross(Pen.UP).normalize().scale((f.n() % 2 == 0 ? -1 : 1) * .75)).add(0, .15 + .35 * out(t / 12), 0);
-                    b.tag(Component.translatable("fightingarts.flowery.lie." + Math.clamp(f.n(), 1, PETALS)), at, (f.n() % 2 == 0 ? -8 : 8) + 3 * Math.sin(t * .9) * (1 - t / 20), .26 * k, 0xffffe9a8);
+                    b.tag(Component.translatable("fightingarts.teatro.lie." + Math.clamp(f.n(), 1, PETALS)), at, (f.n() % 2 == 0 ? -8 : 8) + 3 * Math.sin(t * .9) * (1 - t / 20), .26 * k, 0xffffe9a8);
                 });
             }
             case CASH -> {
-                FxStage.play(from, life, (p, t) -> FloweryFx.cash(p, from, to, f.n(), light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.cash(p, from, to, f.n(), light, t, life, seed));
                 TAGS.replaceAll((k, v) -> v + 1);
-                if (actor == MC.player) PaperStage.play(24, (b, t) -> b.tag(Component.translatable("fightingarts.flowery.truth"), from.add(0, 1.1 + .5 * out(t / 14), 0), -5 + 2 * Math.sin(t), (.30 + .03 * f.n()) * pop(t / 5) * (1 - ease((t - 17) / 6)), 0xffffffff));
+                if (actor == MC.player) PaperStage.play(24, (b, t) -> b.tag(Component.translatable("fightingarts.teatro.truth"), from.add(0, 1.1 + .5 * out(t / 14), 0), -5 + 2 * Math.sin(t), (.30 + .03 * f.n()) * pop(t / 5) * (1 - ease((t - 17) / 6)), 0xffffffff));
             }
             case DROP -> {
-                FxStage.play(from, life, (p, t) -> FloweryFx.drop(p, from, light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.drop(p, from, light, t, life, seed));
                 // O duble que ninguem tocou cansa e cai de costas.
                 if (f.n() == 1 && skin != null) PaperStage.play(16, (b, t) -> {
                     b.at(from.add(0, -1, 0), to.x);
                     b.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (88 * Pen.in(t / 9))));
-                    PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, FloweryAnimation.raw("idle").sample(0), FloweryAnimation.RIG).scale(1 - ease((t - 11) / 5)), lit);
+                    PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, TeatroAnimation.raw("idle").sample(0), TeatroAnimation.RIG).scale(1 - ease((t - 11) / 5)), lit);
                     b.pop();
                 });
             }
             case KICK -> {
                 switch (f.n()) {
-                    case 0 -> FxStage.play(from, 16, (p, t) -> FloweryFx.launchKick(p, from, to, awake, light, t, seed));
-                    case 1 -> FxStage.play(from, life, (p, t) -> FloweryFx.kickHit(p, from, to, awake, light, t, life, seed));
+                    case 0 -> FxStage.play(from, 16, (p, t) -> TeatroFx.launchKick(p, from, to, awake, light, t, seed));
+                    case 1 -> FxStage.play(from, life, (p, t) -> TeatroFx.kickHit(p, from, to, awake, light, t, life, seed));
                     default -> {
                         Vec3 way = flat(to.x);
-                        FxStage.play(from, life, (p, t) -> FloweryFx.tear(p, from.add(0, 1.3, 0), 1.3, light, t, life, seed));
+                        FxStage.play(from, life, (p, t) -> TeatroFx.tear(p, from.add(0, 1.3, 0), 1.3, light, t, life, seed));
                         PaperStage.play(24, (b, t) -> scraps(b, from.add(0, 1.3, 0), new Vec3(way.z, 0, -way.x).scale(.5), way, 16, .34, t, 24, lit, seed));
                     }
                 }
@@ -155,20 +155,20 @@ final class FloweryVfx {
                     Vec3 at = from.add(way.scale(far * go - .8)).add(0, -1.1 + (t > CLONE_RUN ? .5 * (t - CLONE_RUN) / 7 : 0), 0);
                     flier(b, skin, at, way, k, -1, t > CLONE_RUN ? -(t - CLONE_RUN) * 16 : 0);
                 });
-                FxStage.play(to, life, (p, t) -> FloweryFx.cameo(p, from, to, to.add(way.scale(2)), Ramp.GOLD, CLONE_RUN, light, t, life, seed));
+                FxStage.play(to, life, (p, t) -> TeatroFx.cameo(p, from, to, to.add(way.scale(2)), Ramp.GOLD, CLONE_RUN, light, t, life, seed));
             }
             case VANISH -> {
-                FxStage.play(from, life, (p, t) -> FloweryFx.vanish(p, from, awake, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.vanish(p, from, awake, t, life, seed));
                 if (skin != null && !own) PaperStage.play(7, (b, t) -> {
                     // O corpo vira papel e se dobra no meio.
                     b.at(from, to.x);
                     b.pose().scale((float) Math.max(.02, 1 - ease(t / 6)), 1 + .12f * (float) Math.sin(Math.PI * t / 7), 1);
-                    PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, FloweryAnimation.raw("idle").sample(0), FloweryAnimation.RIG), lit);
+                    PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, TeatroAnimation.raw("idle").sample(0), TeatroAnimation.RIG), lit);
                     b.pop();
                 });
             }
             case BURST -> {
-                FxStage.play(from, life, (p, t) -> FloweryFx.burst(p, from, 2.4, awake, light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.burst(p, from, 2.4, awake, light, t, life, seed));
                 PaperStage.play(26, (b, t) -> scraps(b, from.add(0, 1, 0), new Vec3(.4, 0, .4), Vec3.ZERO, 18, .30, t, 26, lit, seed));
                 if (skin != null) PaperStage.play(12, (b, t) -> {
                     // Metade para cada lado.
@@ -177,16 +177,16 @@ final class FloweryVfx {
                         b.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) (s * -9 * t)));
                         float k = (float) (1 - ease((t - 5) / 7));
                         b.pose().scale(.5f * k, k, k);
-                        PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, FloweryAnimation.raw("idle").sample(0), FloweryAnimation.RIG), lit);
+                        PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, TeatroAnimation.raw("idle").sample(0), TeatroAnimation.RIG), lit);
                         b.pop();
                     }
                 });
             }
-            case SWAP -> FxStage.play(from, life, (p, t) -> FloweryFx.swap(p, from, to, t, life, seed));
+            case SWAP -> FxStage.play(from, life, (p, t) -> TeatroFx.swap(p, from, to, t, life, seed));
             case WALL_UP -> FxStage.play(from, life, (p, t) -> {
                 p.ink(Ramp.DUSTY).place(light);
                 p.dust(from, 2.4, 16, .5, t / 18, seed);
-                FloweryFx.petals(p, from.add(0, 2.4, 0), Pen.UP, 10, 1.6, .09, awake, t - 2, 16, seed);
+                TeatroFx.petals(p, from.add(0, 2.4, 0), Pen.UP, 10, 1.6, .09, awake, t - 2, 16, seed);
             });
             case WALL_FALL -> {
                 Vec3 way = flat(to.x);
@@ -196,18 +196,18 @@ final class FloweryVfx {
                     b.stand(f.n() == 1 ? Paper.HOLED : Paper.WALL, from.add(0, .04, 0), to.x, lean, WALL_WIDE * k, WALL_HIGH, lit, -1);
                 });
                 Vec3 middle = from.add(way.scale(WALL_HIGH * .55));
-                FxStage.play(middle, life, (p, t) -> FloweryFx.slam(p, middle, WALL_WIDE, light, t - FALL, life - FALL, seed));
+                FxStage.play(middle, life, (p, t) -> TeatroFx.slam(p, middle, WALL_WIDE, light, t - FALL, life - FALL, seed));
                 PaperStage.play(life, (b, t) -> { if (t > FALL) scraps(b, middle, new Vec3(1.6, 0, 1.6), Vec3.ZERO, 10, .26, t - FALL, life - FALL, lit, seed); });
             }
             case WALL_BREAK -> {
                 Vec3 way = flat(to.x), side = new Vec3(-way.z, 0, way.x);
-                FxStage.play(from, life, (p, t) -> FloweryFx.tear(p, from.add(0, 1.4, 0), 2.6, light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.tear(p, from.add(0, 1.4, 0), 2.6, light, t, life, seed));
                 PaperStage.play(28, (b, t) -> scraps(b, from.add(0, 1.4, 0), side.scale(2), way.scale(-.5), 34, .42, t, 28, lit, seed));
             }
-            case LAUNCH -> FxStage.play(from, life, (p, t) -> FloweryFx.launch(p, from, awake, light, t, seed));
-            case LANDING -> FxStage.play(from, life, (p, t) -> FloweryFx.landing(p, from, f.n() > 0, awake, light, t, life, seed));
+            case LAUNCH -> FxStage.play(from, life, (p, t) -> TeatroFx.launch(p, from, awake, light, t, seed));
+            case LANDING -> FxStage.play(from, life, (p, t) -> TeatroFx.landing(p, from, f.n() > 0, awake, light, t, life, seed));
             case CLOUD -> {
-                FxStage.play(from, 18, (p, t) -> FloweryFx.launch(p, from.add(0, -.4, 0), awake, light, t, seed));
+                FxStage.play(from, 18, (p, t) -> TeatroFx.launch(p, from.add(0, -.4, 0), awake, light, t, seed));
                 PaperStage.play(life, (b, t) -> {
                     // Desce no barbante, afunda com o peso, a corda arrebenta e ela cai balancando.
                     double sink = .35 * Math.sin(Math.min(1, t / 7) * Math.PI), fall = Math.max(0, t - 9), y = -.55 - sink - .030 * fall * fall * .5;
@@ -219,11 +219,11 @@ final class FloweryVfx {
             }
             case CAMEO -> cameo(f, figure(actor), seed, light);
             case SIGN -> {
-                FxStage.play(here, life, (p, t) -> FloweryFx.plate(p, actor.getPosition(p.partial()).add(0, 2.75, 0), f.n(), own, light, t, life, seed));
+                FxStage.play(here, life, (p, t) -> TeatroFx.plate(p, actor.getPosition(p.partial()).add(0, 2.75, 0), f.n(), own, light, t, life, seed));
                 if (f.n() >= 6) {
                     Vec3 o = here.add(0, 2.75, 0);
                     PaperStage.play(26, (b, t) -> scraps(b, o, new Vec3(.6, 0, .6), Vec3.ZERO, 14, .28, t, 26, lit, seed));
-                    if (actor == MC.player && to.x > .05) PaperStage.play(26, (b, t) -> b.tag(Component.translatable("fightingarts.flowery.bill", String.format(java.util.Locale.ROOT, "%.0f", Math.ceil(to.x))),
+                    if (actor == MC.player && to.x > .05) PaperStage.play(26, (b, t) -> b.tag(Component.translatable("fightingarts.teatro.bill", String.format(java.util.Locale.ROOT, "%.0f", Math.ceil(to.x))),
                             MC.player.getEyePosition(b.partial()).add(MC.player.getViewVector(b.partial()).scale(2.4)).add(0, .1 + .2 * t / 26, 0), 4 * Math.sin(t * .8), .16 * pop(t / 5) * (1 - ease((t - 19) / 6)), 0xffff9a8a));
                 }
             }
@@ -232,7 +232,7 @@ final class FloweryVfx {
             case CURTAIN -> FALLEN.put(f.actor(), (double) f.start());
             case TROUPE -> troupe(f, actor, seed);
             case READY -> {
-                FxStage.play(here, life, (p, t) -> FloweryFx.ready(p, actor.getPosition(p.partial()), f.n() > 0, t, life, seed));
+                FxStage.play(here, life, (p, t) -> TeatroFx.ready(p, actor.getPosition(p.partial()), f.n() > 0, t, life, seed));
                 // Um cenario de bolso sobe atras dele, balanca e cai.
                 if (f.n() > 0) PaperStage.play(44, (b, t) -> {
                     for (int i = -1; i <= 1; i++) {
@@ -244,7 +244,7 @@ final class FloweryVfx {
             }
             case AWAKEN -> {
                 var tones = PaperCast.troupe(f.n()).stream().map(PaperCast.Role::ramp).toArray(Ramp[]::new);
-                FxStage.play(from, life, (p, t) -> FloweryFx.awaken(p, from, to.x, tones, light, t, life, seed));
+                FxStage.play(from, life, (p, t) -> TeatroFx.awaken(p, from, to.x, tones, light, t, life, seed));
             }
         }
     }
@@ -264,7 +264,7 @@ final class FloweryVfx {
         Vec3 go = flat(way), o = f.from(), from = o.subtract(go.scale(4.6)), to = o.add(go.scale(4.2)), off = flat(f.to().x).scale(-.55);
         double life = f.duration();
         naming = Math.max(naming, MC.level.getGameTime() + 7.0);
-        FxStage.play(o, life, (p, t) -> FloweryFx.cameo(p, from, o, to, role.ramp(), CAST_RUN, light, t, life, seed));
+        FxStage.play(o, life, (p, t) -> TeatroFx.cameo(p, from, o, to, role.ramp(), CAST_RUN, light, t, life, seed));
         PaperStage.play(life, (b, t) -> {
             double x = t < CAST_RUN ? -4.6 + 3.6 * out(t / CAST_RUN) : -1 + 4.6 * ease((t - CAST_RUN) / (life - CAST_RUN));
             double hop = .35 * Math.sin(Math.PI * Math.clamp(t / CAST_RUN, 0, 1)), k = pop(t / 3) * (1 - ease((t - life + 5) / 5));
@@ -289,9 +289,9 @@ final class FloweryVfx {
         FxStage.play(feet, life, (p, t) -> {
             for (int i = 0; i < cast.size(); i++) {
                 var at = orbit(feet, i, cast.size(), t, life);
-                FloweryFx.thread(p, at.add(0, .8, 0), feet.add(0, 1.15, 0), cast.get(i).ramp(), ease((t - 10 - i * 2) / 8) * (1 - ease((t - life + 3) / 3)), i);
+                TeatroFx.thread(p, at.add(0, .8, 0), feet.add(0, 1.15, 0), cast.get(i).ramp(), ease((t - 10 - i * 2) / 8) * (1 - ease((t - life + 3) / 3)), i);
             }
-            FloweryFx.petals(p, feet.add(0, 1, 0), Pen.UP, 20, 1.6, .10, true, t % 20, 20, seed + (long) (t / 20));
+            TeatroFx.petals(p, feet.add(0, 1, 0), Pen.UP, 20, 1.6, .10, true, t % 20, 20, seed + (long) (t / 20));
         });
         PaperStage.play(life, (b, t) -> {
             int light = PaperStage.light(feet);
@@ -322,7 +322,7 @@ final class FloweryVfx {
         FALLEN.remove(id);
         // Quando o cenario cai, sozinho ou porque quebraram o sol.
         java.util.function.DoubleUnaryOperator down = t -> FALLEN.containsKey(id) ? f.start() + t - FALLEN.get(id) : t - STAGE_DOWN;
-        FxStage.play(feet, life, (p, t) -> FloweryFx.stage(p, feet, STAGE_RADIUS, out(t / 12), ease((down.applyAsDouble(t) - 2) / 12), light, t, seed));
+        FxStage.play(feet, life, (p, t) -> TeatroFx.stage(p, feet, STAGE_RADIUS, out(t / 12), ease((down.applyAsDouble(t) - 2) / 12), light, t, seed));
         PaperStage.play(life, (b, t) -> {
             double d = down.applyAsDouble(t);
             if (d > 24) return;
@@ -368,7 +368,7 @@ final class FloweryVfx {
         double hitAt = 5, life = f.duration(), far = STAGE_RADIUS - 1;
         boolean last = n == STAGE_AT.length - 1;
         Vec3 from = feet.add(way.scale(-far)).add(0, last ? 5.5 : 3.4, 0), to = feet.add(way.scale(far)).add(0, last ? .8 : 3.4, 0), middle = feet.add(0, last ? 1.6 : -.2, 0);
-        FxStage.play(feet, life, (p, t) -> FloweryFx.pass(p, from.add(0, 1, 0), middle.add(0, 1, 0), to.add(0, 1, 0), last, hitAt, light, t, life, seed));
+        FxStage.play(feet, life, (p, t) -> TeatroFx.pass(p, from.add(0, 1, 0), middle.add(0, 1, 0), to.add(0, 1, 0), last, hitAt, light, t, life, seed));
         if (skin == null) return;
         var cast = PaperCast.troupe((int) (f.start() / 200));
         PaperStage.play(life, (b, t) -> {
@@ -387,13 +387,13 @@ final class FloweryVfx {
         world();
         for (var player : MC.level.players()) {
             var style = AnimationRenderer.STATES.get(player.getUUID());
-            if (style == null || style.style() != StyleId.FLOWERY || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;
+            if (style == null || style.style() != StyleId.TEATRO || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;
             if (!player.isInvisibleTo(MC.player)) actor(p, player, style, partial);
         }
-        MobPresentation.awakened(StyleId.FLOWERY, (mob, style) -> {
-            if (style.phase().equals("ACTIVE")) FloweryFx.aura(p, mob.getPosition(partial), FxStage.light(mob.position()), mob.getId());
+        MobPresentation.awakened(StyleId.TEATRO, (mob, style) -> {
+            if (style.phase().equals("ACTIVE")) TeatroFx.aura(p, mob.getPosition(partial), FxStage.light(mob.position()), mob.getId());
         });
-        if (FloweryClient.aiming()) aim(p, partial);
+        if (TeatroClient.aiming()) aim(p, partial);
     }
 
     private static void actor(Pen p, Player player, StyleState style, float partial) {
@@ -401,13 +401,13 @@ final class FloweryVfx {
         boolean inside = player == MC.player && SkillEffects.firstPerson(), awake = style.mode() == StyleMode.AWAKENED;
         boolean rising = style.phase().equals(StyleService.AWAKENING);
         if (rising && (p.now - style.phaseStart()) / 20 < timing("enter_mode_full").impact()) return;
-        if (FloweryClient.gone(player)) return;
-        if (awake && !inside && (rising || style.phase().equals("ACTIVE"))) FloweryFx.aura(p, feet, FxStage.light(feet), player.getId());
-        var s = FloweryClient.state(player);
+        if (TeatroClient.gone(player)) return;
+        if (awake && !inside && (rising || style.phase().equals("ACTIVE"))) TeatroFx.aura(p, feet, FxStage.light(feet), player.getId());
+        var s = TeatroClient.state(player);
         if (s == null) return;
-        if (s.action() == DIVE && !inside) FloweryFx.dive(p, feet.add(0, -.2, 0), player.getDeltaMovement().add(0, -1, 0), awake, player.getId());
+        if (s.action() == DIVE && !inside) TeatroFx.dive(p, feet.add(0, -.2, 0), player.getDeltaMovement().add(0, -1, 0), awake, player.getId());
         int from = s.action() == KICK ? KICK_FROM[awake ? 1 : 0] : s.action() == CAST_KICK ? KICK_FROM[2] : -1;
-        if (from >= 0 && p.now - s.start() >= from) FloweryFx.flight(p, feet.add(0, 1, 0), new Vec3(player.getX() - player.xo, player.getY() - player.yo, player.getZ() - player.zo).lengthSqr() < .02 ? player.getViewVector(partial)
+        if (from >= 0 && p.now - s.start() >= from) TeatroFx.flight(p, feet.add(0, 1, 0), new Vec3(player.getX() - player.xo, player.getY() - player.yo, player.getZ() - player.zo).lengthSqr() < .02 ? player.getViewVector(partial)
                 : new Vec3(player.getX() - player.xo, player.getY() - player.yo, player.getZ() - player.zo), awake, inside, player.getId());
     }
 
@@ -415,7 +415,7 @@ final class FloweryVfx {
     private static void aim(Pen p, float partial) {
         Vec3 start = MC.player.getPosition(partial);
         var plan = fightingarts.LeapTrajectory.aim(MC.player, start, start.add(0, MC.player.getEyeHeight(), 0), MC.player.getViewVector(partial), StyleClient.local().mode());
-        if (plan != null) FloweryFx.aim(p, plan.path(), plan.landing());
+        if (plan != null) TeatroFx.aim(p, plan.path(), plan.landing());
     }
 
     /** Flor e vida de mentira em cima de quem tem petalas, e a placa em cima de quem a segura. */
@@ -433,8 +433,8 @@ final class FloweryVfx {
             if (flower.petals.owner() == MC.player.getId() && leave == 0) bar(b, at.add(0, -.42, 0), e, count);
         }
         for (var player : MC.level.players()) {
-            var s = FloweryClient.state(player);
-            if (s == null || s.sign() <= b.now() || player == MC.player && SkillEffects.firstPerson() || FloweryClient.gone(player) || b.far(player.position(), 64)) continue;
+            var s = TeatroClient.state(player);
+            if (s == null || s.sign() <= b.now() || player == MC.player && SkillEffects.firstPerson() || TeatroClient.gone(player) || b.far(player.position(), 64)) continue;
             double left = s.sign() - b.now(), t = SIGN_LIFE - left, shake = s.hits() * 1.6 * Math.sin(b.now() * .8);
             Vec3 at = player.getPosition(b.partial()).add(0, 2.25 + .05 * Math.sin(b.now() * .14), 0);
             double k = pop(t / 6);
