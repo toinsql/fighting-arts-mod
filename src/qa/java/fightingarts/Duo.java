@@ -128,7 +128,9 @@ final class Duo {
         for (int i = 0; i < 2; i++) {
             if (StyleService.inAttackMode(p[i])) StyleWeapons.of(p[i]).clearContent();
         }
-        for (var x : p[0].serverLevel().getAllEntities()) if (x != null && !(x instanceof ServerPlayer)) x.discard();
+        var left = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
+        p[0].serverLevel().getAllEntities().forEach(left::add);
+        for (var x : left) if (x != null && !(x instanceof ServerPlayer)) x.discard();
         p[0].server.tell(new net.minecraft.server.TickTask(p[0].server.getTickCount() + 30, () -> {
             for (int i = 0; i < 2; i++) { kit(p[i], style(i)); home(p[i], i); p[i].removeAllEffects(); }
         }));
