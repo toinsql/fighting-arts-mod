@@ -119,7 +119,7 @@ public final class FloweryAnimation {
     /** O corpo inteiro so entra no que tira o pe do chao. */
     private static boolean whole(String clip, boolean moving) { return held(clip) || clip.startsWith("skill1_") || clip.equals("hit3") || clip.equals("fall") || clip.equals("plunge") || (clip.equals("dive_land") || clip.equals("return")) && !moving; }
 
-    /** A perna que chuta no clique. A outra continua no ciclo dela. */
+    /** A perna que chuta no clique. Andando ou no ar, a outra continua no ciclo dela. */
     private static String kicker(String clip) { return clip.equals("hit1") ? "right_leg" : clip.equals("hit2") ? "left_leg" : null; }
 
     // ---------------------------------------------------------------- skate do modo Simples
@@ -224,7 +224,7 @@ public final class FloweryAnimation {
             } else {
                 over(pose, CLIPS.get(whole ? move.clip : move.clip + "_upper").sampleOnce(t), !whole, p.isCrouching() && !air, moving);
                 String leg = kicker(move.clip);
-                if (leg != null) take(pose, CLIPS.get(move.clip).sampleOnce(t), List.of(leg));
+                if (leg != null) take(pose, CLIPS.get(move.clip).sampleOnce(t), moving || air || ride != null ? List.of(leg) : LEGS);
                 name = move.clip + "@" + move.start + (whole ? "" : "|" + gait);
             }
         }

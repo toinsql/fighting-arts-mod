@@ -27,9 +27,10 @@ COSTAS = False        # True: sem bainha, a arma guardada fica nas costas. False
 SEGUNDA_MAO[0] = 7.0      # onde a esquerda segura: 7 = na frente da direita (lanca, martelo), -3 = atras (espada grande)
 
 pendurar((-5.2, 13.2, -2.6), (.10, -.45, .89))
-# Nestes clipes as pernas nao sao do golpe: ficam na guarda, andando ou correndo. hit1 e hit2 sao chutes: a perna que chuta e do
-# golpe (FloweryAnimation.KICKER) e a outra continua no ciclo dela.
+# Nestes clipes as pernas nao sao do golpe: ficam na guarda, andando ou correndo.
 UPPER = set("hit1 hit2 skill2 skill2_awake skill3 skill3_awake skill5 skill6 conduct1 conduct2 conduct3".split())
+# Os chutes do clique. Parado, as duas pernas sao do golpe. Andando, so a que chuta (FloweryAnimation.kicker), e a outra continua no ciclo dela.
+KICKS = {"hit1": "right_leg", "hit2": "left_leg"}
 
 
 def legs(front, back, spread=3, turn=0):
@@ -120,11 +121,11 @@ both = lambda *f: (lambda t, s: [g(t, s) for g in f])
 # ---------------------------------------------------------------- os tres golpes do clique. Acertam em 0.15, 0.15 e 0.25 (BLOW_AT 3, 3, 5)
 # 1: o joelho sobe, a perna direita estica para a frente, o tronco cai para tras.
 KNEE = GUARD.but(body=((10, -20, 0), (0, 0, 0)), head=((-8, 18, 0), (0, 0, 0)), r=("t", 9, 19, -5), l=("t", -10, 17, 4), right_leg=((72, 0, 2), (0, 2.4, -1)), left_leg=((-4, -10, -3), (0, 0, 0)))
-FRONT = GUARD.but(body=((-26, 16, 3), (0, 0, 1.4)), head=((18, -14, 0), (0, 0, 0)), r=("t", 12.5, 15, 7), sword=((.5, -.3, 1), UP), l=("t", -11, 22, -3), right_leg=((97, 0, 1), (0, 1.2, -3.4)), left_leg=((-9, -8, -3), (0, 0, .4)), stretch=4)
+FRONT = GUARD.but(body=((-26, 16, 3), (0, 0, 1.4)), head=((18, -14, 0), (0, 0, 0)), r=("t", 12.5, 15, 7), sword=((.5, -.3, 1), UP), l=("t", -11, 22, -3), right_leg=((97, 0, 1), (0, 1.0, -.5)), left_leg=((-9, -8, -3), (0, 0, .4)), stretch=4)
 clip("hit1", .62, [(0, GUARD), (.08, KNEE, "o"), (.14, FRONT, "i"), (.26, after(FRONT, .5)), (.38, KNEE, "s"), (.62, GUARD, "b")])
 # 2: gira nas costas e a esquerda vem de lado, alta.
 COIL = GUARD.but(body=((6, 48, 3), (0, 0, 0)), head=((-4, -40, 0), (0, 0, 0)), r=("t", 9, 20, -6), l=("t", -9, 18, 6), right_leg=((6, 20, 4), (0, 0, 0)), left_leg=((-34, 0, -10), (0, .6, 1)))
-ROUND = GUARD.but(body=((-4, -58, 24), (1.2, 0, .6)), head=((4, 50, -12), (0, 0, 0)), r=("t", 12, 17, 8), sword=((.5, -.3, 1), UP), l=("t", -12.5, 21, 6), right_leg=((-4, -30, 8), (0, 0, 0)), left_leg=((84, 0, -26), (0, 1.8, -3.0)), stretch=4)
+ROUND = GUARD.but(body=((-4, -58, 24), (1.2, 0, .6)), head=((4, 50, -12), (0, 0, 0)), r=("t", 12, 17, 8), sword=((.5, -.3, 1), UP), l=("t", -12.5, 21, 6), right_leg=((-4, -30, 8), (0, 0, 0)), left_leg=((88, 0, -24), (0, 1.4, -1.2)), stretch=4)
 clip("hit2", .70, [(0, GUARD), (.08, COIL, "o"), (.15, ROUND, "i"), (.30, after(ROUND, .5, 7)), (.44, KNEE.but(right_leg=((-6, -10, 3), (0, 0, 0)), left_leg=((40, 0, -8), (0, 1.4, 0))), "s"), (.70, GUARD, "b")])
 # 3: voadora curta, os dois pes saem do chao.
 CROUCH = P(root=((10, 0, 0), (0, -4.8, 3)), body=((34, -22, 0), (0, 0, 0)), head=((-32, 20, 0), (0, 0, 0)), r=("t", 8.5, 14, 10), sword=((.2, -.4, 1), UP), l=("t", -8, 12, -7), stretch=4, right_leg=((66, 0, 5), (0, 2.8, -2)), left_leg=((-38, 0, -5), (0, 1, 1)))

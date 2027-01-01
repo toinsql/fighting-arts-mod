@@ -8,7 +8,7 @@
     "highwood": ["HighwoodBowCheck", "HighwoodFocusCheck"],
     "saque": ["SaqueCheck"],
     "teatro": ["TeatroCheck"],
-    "flowery": ["FloweryCheck"],
+    "flowery": ["FloweryCheck", "FloweryKickCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

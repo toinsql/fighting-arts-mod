@@ -324,6 +324,8 @@ def gripped(samples, at=0):
 
 CLIPS, SAMPLES = {}, {}
 UPPER = set("hit1 hit2 hit3 throw catch pierce cut cut_awake requiem lullaby hush finale".split())
+# Blows of UPPER that are kicks, and the leg each one strikes with: their whole clip keeps the legs of the poses.
+KICKS = {}
 
 
 def clip(name, length, keys, loop=False, over=None):
@@ -342,7 +344,7 @@ def clip(name, length, keys, loop=False, over=None):
         # Blows are played by the trunk and the arms on legs that go their own way.
         if name in UPPER:
             spec = P(**spec)
-            for key in ("root", "right_leg", "left_leg"):
+            for key in ("root",) if name in KICKS else ("root", "right_leg", "left_leg"):
                 spec[key] = GUARD[key] if key != "root" else ((0, 0, 0), (0, 0, 0))
         # Poses count a bend forward as positive, the rig counts it the other way.
         spec = P(**spec)
@@ -371,6 +373,9 @@ def clip(name, length, keys, loop=False, over=None):
 
 def store(name, length, loop, samples):
     SAMPLES[name] = (length, loop, samples)
+    if name in KICKS:
+        swing = max(s[KICKS[name]][0][0] for _, s in samples) - min(s[KICKS[name]][0][0] for _, s in samples)
+        assert swing > 40, f"{name}: the {KICKS[name]} swings only {swing:.0f} degrees, nobody would see the kick"
     bones = {}
     for bone in sorted({b for _, s in samples for b in s if ":" not in b}):
         r = {f"{t:.4f}": [round(float(v), 3) for v in s[bone][0]] for t, s in samples if bone in s}

@@ -887,6 +887,23 @@ final class QaScenes {
         if (Qa.want("film_flowerymovie_fonte_fecha_f5")) again.run();
     }
 
+    /** Os tres chutes do clique em terceira pessoa, parado e andando: [shots:film_flowerymovie_chute]. */
+    private static void kicks(String mode) {
+        for (String v : new String[]{"side", "f5"}) {
+            Qa.film("flowerymovie_chute_" + mode + "parado", v, 8, () -> crowd(2.3), () -> {
+                mc().options.hideGui = true;
+                if (v.equals("side")) beside(-2.9, 1.5, .5, 1.3);
+                blowsAt(5, 15, 25);
+            }, 4, 46);
+            Qa.film("flowerymovie_chute_" + mode + "andando", v, 8, () -> {}, () -> {
+                mc().options.hideGui = true;
+                if (v.equals("side")) { along(-3.0, 1.5, .5, 1.0); Qa.drive = .11; }
+                else mc().options.keyUp.setDown(true);
+                blowsAt(6, 16, 26, 44, 54);
+            }, 62, 64);
+        }
+    }
+
     /** Videos do Flowery: [shots:flowerymovie_tour_a1] e os outros nomes. */
     static void flowerymovie() {
         kit(StyleId.FLOWERY);
@@ -905,6 +922,7 @@ final class QaScenes {
             }, 58, 66);
         }
         enter(StyleId.FLOWERY, StyleMode.COMMON);
+        kicks("");
         for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
             run("warm " + camera, () -> {
                 Qa.rate(20);
@@ -988,6 +1006,7 @@ final class QaScenes {
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
         }, 4, 112);
         enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        kicks("desperto_");
         floweryTour(StyleMode.AWAKENED);
         fountain();
     }
