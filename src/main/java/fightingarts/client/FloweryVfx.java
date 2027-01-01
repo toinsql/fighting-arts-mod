@@ -74,6 +74,11 @@ final class FloweryVfx {
         double life = f.duration(), light = FxStage.light(base), late = Math.max(0, f.start() - MC.level.getGameTime());
         var skin = actor instanceof AbstractClientPlayer p ? p : null;
         switch (f.kind()) {
+            case PLUNGE -> FloweryDark.plunge(f, actor);
+            case TRICK -> FloweryDark.trick(f, skin);
+            case STUNG -> FloweryDark.stung(f);
+            case RECRUIT -> FloweryDark.recruit(f, actor);
+            case AGAIN -> FloweryDark.again(f, actor);
             case SWING -> FxStage.play(here, life, (p, t) -> FloweryFx.swing(p, actor.getPosition(p.partial()).add(0, own ? 1.0 : 1.1, 0), actor.getViewVector(p.partial()), f.n(), awake, own, t, life, seed));
             case PRESS -> FxStage.play(here, life, (p, t) -> FloweryFx.press(p, own ? actor.getEyePosition(p.partial()).add(actor.getViewVector(p.partial()).scale(2.6)) : actor.getPosition(p.partial()).add(0, 1, 0), f.n(), own, t, life, seed));
             case DASH -> {
@@ -257,7 +262,7 @@ final class FloweryVfx {
 
     // ---------------------------------------------------------------- espinhos
     /** Um cipo grosso com espinhos, entre pontos. */
-    private static void bramble(Board b, Flora flora, Vec3[] path, double thick, double grow, int color, long seed) {
+    static void bramble(Board b, Flora flora, Vec3[] path, double thick, double grow, int color, long seed) {
         for (int i = 0; i + 1 < path.length; i++) {
             if ((double) i / (path.length - 1) > grow) break;
             Vec3 way = path[i + 1].subtract(path[i]);
@@ -335,7 +340,7 @@ final class FloweryVfx {
     }
 
     /** Uma flor amiga de frente para yaw. Cada uma tem um numero de petalas, e nenhuma tem rosto. */
-    private static void friend(Board b, int n, Vec3 at, double yaw, double size, double now) {
+    static void friend(Board b, int n, Vec3 at, double yaw, double size, double now) {
         if (size < .02) return;
         // Como desenho de jogo 2D: a flor sempre olha para quem assiste, so virada um pouco para o alvo.
         double see = yaw(b.eye().subtract(at));
@@ -422,7 +427,7 @@ final class FloweryVfx {
         });
     }
 
-    private static void knife(Flora f) {
+    static void knife(Flora f) {
         f.push().go(0, -.35, 0).prism(.045, .045, -.18, 0, 5, 0xff8a5a3c).pop();
         f.push().go(0, -.35, 0).box(-.09, 0, -.03, .09, .05, .03, Flora.GOLD).pop();
         f.push().go(0, -.30, 0).pose().scale(1, 1, .35f);
@@ -433,6 +438,14 @@ final class FloweryVfx {
         f.ball(.27, .25, .29, 0xffff6a2e);
         f.push().go(-.20, .08, -.06).ball(.10, .11, .15, 6, 4, 0xffff8f38).pop();
         f.push().go(0, -.02, .30).turn(Axis.XP, 90).prism(.17, .19, -.06, .14, 7, Flora.WHITE).pop();
+    }
+
+    /** Um punho de luva fechado, visto de cima: raio de quase um bloco. */
+    static void fist(Flora f, int color) {
+        f.ball(.86, .80, .90, 9, 6, color);
+        for (int i = 0; i < 4; i++) f.push().go(-.57 + .38 * i, -.34, -.62).ball(.24, .34, .26, 6, 4, Flora.shade(color, 1.12)).pop();
+        f.push().go(.80, -.1, -.2).turn(Axis.ZP, -18).ball(.26, .42, .34, 6, 4, Flora.shade(color, 1.12)).pop();
+        f.push().go(0, .62, 0).prism(.58, .66, 0, .42, 9, Flora.WHITE).pop();
     }
 
     private static void butterfly(Flora f, double size, double t, int color) {
@@ -688,6 +701,7 @@ final class FloweryVfx {
         MobPresentation.awakened(StyleId.FLOWERY, (mob, style) -> {
             if (style.phase().equals("ACTIVE")) FloweryFx.aura(p, mob.getPosition(partial), mob.getId());
         });
+        FloweryDark.paint(p);
         if (FloweryClient.aiming()) aim(p, partial);
     }
 

@@ -175,5 +175,16 @@
   "fightingarts.flowery.word.4": "ESPINHO",
   "fightingarts.flowery.word.5": "JARDIM",
   "fightingarts.flowery.word.6": "PÉTALA",
-  "fightingarts.flowery.word.7": "ORVALHO"
+  "fightingarts.flowery.word.7": "ORVALHO",
+  "death.attack.fightingarts.flowery_box": "%1$s não desviou dentro da caixa de %2$s",
+  "message.fightingarts.flowery.dodge": "Você está na caixa: desvie até a sua vez",
+  "message.fightingarts.flowery.recruit": "%1$s virou recruta (%2$s de %3$s)",
+  "message.fightingarts.flowery.again": "Recomeçar: a luta ainda não acabou",
+  "message.fightingarts.flowery.sealed": "%s fechou a Fonte Escura",
+  "fightingarts.flowery.turn.open": "FONTE ESCURA",
+  "fightingarts.flowery.turn.yours": "SUA VEZ • 1 a 7 montam o ataque",
+  "fightingarts.flowery.turn.theirs": "VEZ DELES • proteja a fonte",
+  "fightingarts.flowery.turn.dodge": "DESVIE",
+  "fightingarts.flowery.turn.his": "VEZ DO FLOWERY",
+  "fightingarts.flowery.turn.free": "SUA VEZ • bata na fonte"
 }

@@ -115,6 +115,10 @@ public final class StyleService {
         long now = player.serverLevel().getGameTime();
         if (state != null && state.style == StyleId.ENXADA) EnxadaSkills.releaseChannels(player);
         if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SaqueSkills.busy(player) || TeatroSkills.busy(player) || FlowerySkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;
+        if (mode == StyleMode.AWAKENED && state != null && state.style == StyleId.FLOWERY && state.mode == StyleMode.AWAKENED) {
+            FlowerySkills.plunge(player);
+            return;
+        }
         if (mode == StyleMode.AWAKENED) {
             if (state == null || state.mode != StyleMode.COMMON || !state.phase.equals("ACTIVE")
                     || !player.isAlive() || player.isSpectator() || !player.onGround() || player.isPassenger()
@@ -221,6 +225,7 @@ public final class StyleService {
         MutableState s = STATES.get(player.getUUID());
         if (s == null || !canAct(player, s.style) || StyleDefense.guarding(player)
                 || StyleDefense.disarmed(player)) return;
+        FloweryFountain.punch(player);
         long now = player.serverLevel().getGameTime();
         if (s.style == StyleId.HIGHWOOD) return;
         if (s.style == StyleId.KUNGFU && !KungFuSkills.canBasic(player)) return;
@@ -737,6 +742,12 @@ public final class StyleService {
             expireAwakening(player, state);
     }
 
+    /** A Fonte Escura acabou: ele volta ao Comum. */
+    static void finishFlowery(ServerPlayer player) {
+        MutableState state = STATES.get(player.getUUID());
+        if (state != null && state.style == StyleId.FLOWERY && state.mode == StyleMode.AWAKENED) expireAwakening(player, state);
+    }
+
     private static void expireAwakening(ServerPlayer player, MutableState state) {
         state.mode = StyleMode.COMMON;
         state.awakeningEndsAt = -1;
@@ -802,7 +813,8 @@ public final class StyleService {
         }
         if (s.phase.equals("ACTIVE")) {
             if (s.mode == StyleMode.AWAKENED && now >= s.awakeningEndsAt
-                    && !(s.style == StyleId.MATERIA && (MatterSkills.holdsAwakening(p) || MatterDomain.close(p)))) expireAwakening(p, s);
+                    && !(s.style == StyleId.MATERIA && (MatterSkills.holdsAwakening(p) || MatterDomain.close(p)))
+                    && !(s.style == StyleId.FLOWERY && FlowerySkills.holdsAwakening(p))) expireAwakening(p, s);
             if (!sameLists(s.swords, currentSwords)) {
                 s.swords = currentSwords;
                 sync(p, s);

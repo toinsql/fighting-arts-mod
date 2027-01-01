@@ -94,6 +94,8 @@ public final class FloweryAnimation {
             case SKID -> s.combo() > 0 ? "skill1_hit" : "skill1_miss";
             case FALL -> "fall";
             case RETURN -> "return";
+            case PLUNGE -> "plunge";
+            case CONDUCT -> "conduct" + new int[]{1, 1, 2, 2, 1, 2, 3, 3}[s.combo() & 7];
             default -> "skill" + s.action() + (awake && s.action() <= THORNS ? "_awake" : "");
         };
     }
@@ -115,7 +117,7 @@ public final class FloweryAnimation {
     private static boolean held(String clip) { return clip.startsWith("leap") || clip.equals("dive") || jarona(clip) || clip.equals("skill7"); }
 
     /** O corpo inteiro so entra no que tira o pe do chao. */
-    private static boolean whole(String clip, boolean moving) { return held(clip) || clip.startsWith("skill1_") || clip.equals("hit3") || clip.equals("fall") || (clip.equals("dive_land") || clip.equals("return")) && !moving; }
+    private static boolean whole(String clip, boolean moving) { return held(clip) || clip.startsWith("skill1_") || clip.equals("hit3") || clip.equals("fall") || clip.equals("plunge") || (clip.equals("dive_land") || clip.equals("return")) && !moving; }
 
     /** A perna que chuta no clique. A outra continua no ciclo dela. */
     private static String kicker(String clip) { return clip.equals("hit1") ? "right_leg" : clip.equals("hit2") ? "left_leg" : null; }

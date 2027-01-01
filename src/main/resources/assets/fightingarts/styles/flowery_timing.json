@@ -21,6 +21,15 @@
  "exit_mode": {
   "length": 1.4
  },
+ "conduct1": {
+  "length": 0.62
+ },
+ "conduct2": {
+  "length": 0.62
+ },
+ "conduct3": {
+  "length": 0.62
+ },
  "hit1": {
   "length": 0.62
  },
@@ -92,5 +101,8 @@
  },
  "skate_flip": {
   "length": 1.2
+ },
+ "plunge": {
+  "length": 2.6
  }
 }

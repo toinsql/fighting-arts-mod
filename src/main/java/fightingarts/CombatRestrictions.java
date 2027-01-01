@@ -15,7 +15,7 @@ public final class CombatRestrictions {
                 ? StyleService.inAttackMode(serverPlayer) : player.level().isClientSide && clientAttackMode.test(player);
     }
     public static boolean blocksCombatActions(LivingEntity entity) {
-        return SantoryuSkills.stunned(entity) || EnxadaSkills.restrained(entity) || MatterDomain.restricted(entity);
+        return SantoryuSkills.stunned(entity) || EnxadaSkills.restrained(entity) || MatterDomain.restricted(entity) || FloweryFountain.boxed(entity);
     }
 
     public static boolean movementRestrained(LivingEntity entity) {

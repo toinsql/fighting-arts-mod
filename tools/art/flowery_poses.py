@@ -29,7 +29,7 @@ SEGUNDA_MAO[0] = 7.0      # onde a esquerda segura: 7 = na frente da direita (la
 pendurar((-5.2, 13.2, -2.6), (.10, -.45, .89))
 # Nestes clipes as pernas nao sao do golpe: ficam na guarda, andando ou correndo. hit1 e hit2 sao chutes: a perna que chuta e do
 # golpe (FloweryAnimation.KICKER) e a outra continua no ciclo dela.
-UPPER = set("hit1 hit2 skill2 skill2_awake skill3 skill3_awake skill5 skill6".split())
+UPPER = set("hit1 hit2 skill2 skill2_awake skill3 skill3_awake skill5 skill6 conduct1 conduct2 conduct3".split())
 
 
 def legs(front, back, spread=3, turn=0):
@@ -199,6 +199,20 @@ clip("skill7", 1.2, [(0, GUARD), (.20, OPEN, "o"), (.42, COILED, "s"), (.90, TIG
 DONE = LANDED.but(root=((0, 0, 0), (0, -6.0, 0)), body=((40, 0, 0), (0, 0, 0)), head=((26, 0, 0), (0, 0, 0)), right_leg=((74, 0, 8), (0, 2.2, -2)), left_leg=((-44, 0, -8), (0, 1.6, 2)), l=(-6, 3.4, -7), stretch=6)
 clip("return", 1.2, [(0, DONE), (.42, DONE.but(body=((43, 0, 0), (0, 0, 0)))), (.66, OPEN.but(body=((-8, 0, 0), (0, 0, 0)), head=((-4, 0, 0), (0, 0, 0)), r=("t", 12.5, 15, 3), l=("t", -12.5, 15, 3)), "b"), (.86, OPEN.but(body=((-6, 0, 0), (0, 0, 0)), r=("t", 12.5, 14.4, 3), l=("t", -12.5, 14.4, 3))), (1.2, GUARD)])
 
+# ---------------------------------------------------------------- a Fonte Escura
+# V de novo: agacha com a faca, sobe com ela em cima da cabeca, desce e crava em 1.20 (PLUNGE_AT 24). A fonte nasce e joga ele para tras.
+HOIST = P(root=((-10, 0, 0), (0, 24, 0)), body=((-26, 0, 0), (0, 0, 0)), head=((-4, 0, 0), (0, 0, 0)), r=(2.2, 33, -4), sword=((-.2, 1, -.2), (0, 0, 1)), l=(-2.2, 33, -4), stretch=6, right_leg=((34, 0, 6), (0, 1.6, 0)), left_leg=((-30, 0, -6), (0, 1.2, 1)))
+STAB = P(root=((6, 0, 0), (0, -5.6, 0)), body=((62, 0, 0), (0, 0, -1)), head=((-40, 0, 0), (0, 0, 0)), r=(1.8, 8, -18), sword=((-.1, -1, -.3), (0, 0, -1)), l=(-1.8, 8, -18), stretch=6, right_leg=((76, 0, 9), (0, 2.6, -2)), left_leg=((-40, 0, -9), (0, 1.6, 2)))
+THROWN = P(root=((-16, 0, 0), (0, 4, 0)), body=((-20, 0, 0), (0, 0, 0)), head=((22, 0, 0), (0, 0, 0)), r=("t", 13, 24, -9), sword=((.5, .3, -1), UP), l=("t", -13, 25, -9), right_leg=((38, 0, 8), (0, 1, 0)), left_leg=((20, 0, -8), (0, .4, 0)))
+clip("plunge", 2.6, [(0, GUARD), (.20, COILED.but(r=(2, 15, -9), l=(-2, 15, -9), stretch=5), "o"), (.34, COILED.but(root=((18, 0, 0), (0, -6.8, 4.4)), r=(2, 14, -9), l=(-2, 14, -9), stretch=5)), (.66, HOIST, "o"), (.94, HOIST.but(root=((-16, 0, 0), (0, 25, 0)), body=((-34, 0, 0), (0, 0, 0)))), (1.20, STAB, "i"), (1.50, STAB.but(body=((66, 0, 2), (0, 0, -1)), root=((6, 0, 0), (0, -6.0, 0)))), (1.62, THROWN, "o"), (1.86, THROWN.but(root=((-10, 0, 0), (0, 3, 0)))), (2.02, LANDED, "i"), (2.20, after(LANDED, .4)), (2.6, GUARD)])
+# O chefe rege a caixa: um corte com a mao, as duas maos sobem, as duas descem com peso.
+CUT0 = GUARD.but(body=((4, 44, 0), (0, 0, .6)), head=((-4, -38, 0), (0, 0, 0)), r=(-6, 23, -8), sword=((-1, .3, -.3), UP), l=("t", -11, 17, 5), stretch=5)
+CUT1 = GUARD.but(body=((6, -44, 0), (0, 0, -1)), head=((-4, 40, 0), (0, 0, 0)), r=("t", 15, 23, -6), sword=((1, .1, -.5), UP), l=("t", -10, 16, 6), stretch=6)
+clip("conduct1", .62, [(0, GUARD), (.09, CUT0, "o"), (.20, CUT1, "i"), (.36, after(CUT1, .4)), (.62, GUARD, "b")])
+clip("conduct2", .62, [(0, GUARD), (.09, PULL, "o"), (.22, OPEN, "i"), (.38, after(OPEN, .5)), (.62, GUARD, "b")])
+PRESS = GUARD.but(body=((30, 0, 0), (0, 0, -1)), head=((-20, 0, 0), (0, 0, 0)), r=(6, 15, -15), sword=((0, -.5, -1), UP), l=(-6, 15, -15), stretch=5)
+clip("conduct3", .62, [(0, GUARD), (.12, OPEN.but(r=("t", 5, 35, -1), l=("t", -5, 35, -1)), "o"), (.23, PRESS, "i"), (.38, after(PRESS, .3)), (.62, GUARD, "b")])
+
 # ---------------------------------------------------------------- o skate do modo Simples: de lado, joelho mole, um pe empurra de vez em quando
 SKATE = P(root=((0, -62, 0), (0, 1.2, 0)), body=((16, 6, 0), (0, 0, 0)), head=((-8, 54, 6), (0, 0, 0)), r=("t", 11.5, 18, 2), sword=((.5, -.1, -1), UP), l=("t", -11.5, 19, -2), right_leg=((16, 0, 15), (0, 1.0, 0)), left_leg=((14, 0, -17), (0, 1.0, 0)))
 SKATE2 = SKATE.but(root=((0, -60, 3), (0, .3, 0)), body=((20, 8, -3), (0, 0, 0)), r=("t", 11.5, 16.6, 3), l=("t", -12, 20.6, -2), right_leg=((22, 0, 15), (0, 1.9, 0)), left_leg=((20, 0, -17), (0, 1.9, 0)))
@@ -233,7 +247,7 @@ TIMING = {
     "enter_mode_simple": dict(length=.9, draw=.50), "enter_mode_common": dict(length=2.3, draw=1.0), "enter_mode_common2": dict(length=1.4, draw=.55),
     "enter_mode_full": dict(length=4.1, impact=2.6), "exit_mode_simple": dict(length=.9), "exit_mode": dict(length=1.4),
 }
-for _nome in sorted(UPPER) + "hit3 leap leap_pad leap_pad2 dive dive_land skill1 skill1_next skill1_feint skill1_hit skill1_miss fall skill7 return skate skate_flip".split():
+for _nome in sorted(UPPER) + "hit3 leap leap_pad leap_pad2 dive dive_land skill1 skill1_next skill1_feint skill1_hit skill1_miss fall skill7 return skate skate_flip plunge".split():
     TIMING.setdefault(_nome, dict(length=SAMPLES[_nome][0]))
 
 # ---------------------------------------------------------------- primeira pessoa: um clipe fp_ para cada um dos de cima, com os MESMOS segundos
@@ -306,6 +320,10 @@ fp("dive_land", .7, [(0, VDOWN), (.25, VDOWN), (.7, FI)])
 fp("skill5", 1.1, [(0, FI), (.16, VG, "o"), (.30, VU, "b"), (.50, slip(VU)), (.62, VP, "o"), (.80, slip(VP)), (1.1, FI)])
 fp("skill6", 1.1, [(0, FI), (.18, VC, "o"), (.26, VC), (.38, VW, "b"), (.62, slip(VW)), (.74, VP, "o"), (.88, slip(VP)), (1.1, FI)])
 fp("skill7", 1.2, [(0, FI), (.20, VU, "o"), (.42, VK, "s"), (.90, slip(VK, -.6)), (1.0, VF, "o"), (1.2, VF)])
+fp("plunge", 2.6, [(0, FI), (.20, VG, "o"), (.34, slip(VG, -1)), (.66, VU.but(r=(3, 2, 13), l=(-3, 2, 13)), "o"), (.94, VU.but(r=(3, 3, 12), l=(-3, 3, 12))), (1.20, VDOWN.but(r=(3, -9, 17), l=(-3, -9, 17)), "i"), (1.50, VDOWN.but(r=(3, -9.6, 17), l=(-3, -9.6, 17))), (1.62, VW, "o"), (1.86, VW), (2.6, FI)])
+fp("conduct1", .62, [(0, FI), (.09, VH.but(r=(-5, -4, 14)), "o"), (.20, VW, "i"), (.36, slip(VW)), (.62, FI)])
+fp("conduct2", .62, [(0, FI), (.09, VDOWN, "o"), (.22, VU, "i"), (.38, slip(VU)), (.62, FI)])
+fp("conduct3", .62, [(0, FI), (.12, VU, "o"), (.23, VDOWN, "i"), (.38, slip(VDOWN)), (.62, FI)])
 fp("return", 1.2, [(0, VDOWN), (.42, VDOWN), (.66, VW, "b"), (.86, slip(VW)), (1.2, FI)])
 AWAY = F((10, -17, 9), (-.2, .6, .6), (-10, -17, 9))
 fp("enter_mode_simple", .9, [(0, AWAY), (.38, AWAY), (.52, FA, "o"), (.9, FI)])

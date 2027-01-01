@@ -54,6 +54,7 @@ final class FloweryModel {
         if (s.phase().equals("OFF")) return;
         double now = p.level().getGameTime() + (double) partial;
         int flat = flat(p, now);
+        boolean dark = FloweryDark.open(p) && s.phase().equals("ACTIVE");
         float more = .65f;
         for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) if (!p.getItemBySlot(slot).isEmpty()) more = 1.2f;
         ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
@@ -61,9 +62,37 @@ final class FloweryModel {
         if (flat != 0) hull(pose, buffers, parts, more, flat, false);
         // O contorno: fino e da cor da vez no desperto, branco em volta da sombra preta.
         if (bright && (flat & 0xffffff) < 0x101010) hull(pose, buffers, parts, more + .55f, Flora.WHITE, true);
-        else if (bright) hull(pose, buffers, parts, more + .5f, Flora.INK, true);
+        else if (dark && !bright) {
+            // A Forma da Fonte: o corpo e a noite, com a borda trocando de cor como a dela.
+            if (flat == 0) hull(pose, buffers, parts, more, 0xff0a0a16, false);
+            hull(pose, buffers, parts, more + .75f, Flora.rainbow(now / 9), true);
+        } else if (bright) hull(pose, buffers, parts, more + .5f, Flora.INK, true);
         else if (s.phase().equals("ACTIVE") && s.mode() == StyleMode.AWAKENED) hull(pose, buffers, parts, .7f, Flora.rainbow(now / 14), true);
+        if (dark) regalia(pose, buffers, m, p, now, partial);
         skate(pose, buffers, p, now);
+    }
+
+    /** O que so o chefe final tem: uma roda de petalas atras da cabeca, uma capa de petalas e uma flor dourada no peito. */
+    private static void regalia(PoseStack pose, MultiBufferSource buffers, PlayerModel<?> m, AbstractClientPlayer p, double now, float partial) {
+        var f = Flora.of(pose, buffers.getBuffer(Flora.type()));
+        pose.pushPose();
+        m.head.translateAndRotate(pose);
+        pose.scale(1, -1, -1);
+        f.line(.022).go(0, .30, -.42);
+        for (int i = 0; i < 14; i++) f.push().turn(Axis.ZP, i * 360 / 14.0 + now * 1.4).go(0, .36, 0).blade(.085, i % 2 == 0 ? .46 : .30, i % 2 == 0 ? Flora.SEVEN[i / 2] : Flora.GOLD).pop();
+        for (int i = 0; i < 20; i++) f.push().turn(Axis.ZP, i * 18 - now * .8).go(0, .33, 0).box(-.056, -.02, -.02, .056, .02, .02, Flora.GOLD).pop();
+        pose.popPose();
+        pose.pushPose();
+        m.body.translateAndRotate(pose);
+        pose.scale(1, -1, -1);
+        // A capa abre para tras quando ele corre e balanca parada.
+        double speed = Math.min(1, Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 3.2), drop = Math.clamp((p.yo - p.getY()) * 2, -.3, .8);
+        for (int row = 0; row < 2; row++) for (int i = 0; i < 5 + row; i++) {
+            double x = (i - (4 + row) / 2.0) / 2.5, swing = 9 + 46 * speed + 60 * drop + (4 + 7 * speed) * Math.sin(now * (.13 + .3 * speed) + i * 1.1 + row);
+            f.push().go(x * .25, -.02, -.19 - .03 * row).turn(Axis.XP, swing - row * 7).turn(Axis.ZP, 180 + x * (row == 0 ? 15 : 20)).blade(.135, row == 0 ? 1.02 : .84, row == 0 ? Flora.SEVEN[(i * 2 + 4) % 7] : 0xff14142a).pop();
+        }
+        f.push().go(0, -.22, .22).turn(Axis.YP, 180).line(.015).flower(.14, 6, now * 1.5, Flora.GOLD, Flora.WHITE).pop();
+        pose.popPose();
     }
 
     static void mob(PoseStack pose, MultiBufferSource buffers, ModelPart[] parts, MobFrame f, double now) {

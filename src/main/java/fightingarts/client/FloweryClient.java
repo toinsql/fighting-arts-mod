@@ -31,6 +31,7 @@ import static fightingarts.Flowery.*;
 public final class FloweryClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/flowery_seals.png");
+    private static final ResourceLocation TRICKS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/flowery_fonte.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
     private static boolean leaping;
@@ -52,6 +53,7 @@ public final class FloweryClient {
             FloweryVfx.start(f);
         };
         PaperStage.add(FloweryVfx::props);
+        FloweryDark.install();
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> { if (gone(e.getEntity())) e.setCanceled(true); });
         // Na Ultima Jarona a camera recua para caber a area inteira.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent e) -> {
@@ -131,6 +133,12 @@ public final class FloweryClient {
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
+            // Na vez dele, com a fonte aberta, cada tecla solta um padrao na hora.
+            if (FloweryDark.hisTurn(MC.player) && s.phase().equals("ACTIVE") && n <= 7) {
+                leaping = false;
+                input(n);
+                continue;
+            }
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
             var k = state(MC.player);
             // No ar a tecla 4 chama a folha na hora.
@@ -156,7 +164,7 @@ public final class FloweryClient {
             previous = null;
             return;
         }
-        boolean show = equipped() && state(MC.player) != null && (state(MC.player).action() == LAST || state(MC.player).action() == RETURN);
+        boolean show = equipped() && state(MC.player) != null && (state(MC.player).action() == LAST || state(MC.player).action() == RETURN || state(MC.player).action() == PLUNGE);
         if (show) {
             if (previous == null) previous = MC.options.getCameraType();
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -175,6 +183,7 @@ public final class FloweryClient {
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
             case LAST -> true;
+            case PLUNGE -> age < PLUNGE_AT + 6;
             case FALL -> age < 26;
             case RETURN -> age < 8;
             default -> false;
@@ -218,6 +227,33 @@ public final class FloweryClient {
         g.blit(SEALS, x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
     }
 
+    /** A segunda folha: 0 a 6 sao os padroes da caixa e 7 e a fonte. */
+    private static void trick(GuiGraphics g, int cell, int x, int y, int size) {
+        RenderSystem.enableBlend();
+        g.blit(TRICKS, x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
+    }
+
+    /** Quanto da segunda barra encheu, de 0 a 1, ou -1 quando ela nao aparece. */
+    static double dark() {
+        var s = StyleClient.local();
+        var k = state(MC.player);
+        return s == null || k == null || s.style() != StyleId.FLOWERY || s.mode() != StyleMode.AWAKENED || FloweryDark.open(MC.player) || k.action() == PLUNGE ? -1 : k.dark() / (double) DARK_FULL;
+    }
+
+    /** A segunda barra, embaixo das outras: preta, com as sete cores dentro. Cheia, ela pisca e mostra a tecla. */
+    static void second(GuiGraphics g, int x, int y, int wide, double now) {
+        double k = dark();
+        if (k < 0) return;
+        boolean full = k >= 1;
+        g.fill(x - 1, y - 1, x + wide + 1, y + 6, full && Math.sin(now * .35) > 0 ? 0xffffffff : 0xff0b0b16);
+        g.fill(x, y, x + wide, y + 5, 0xff20222e);
+        int fill = (int) Math.round(wide * k);
+        for (int i = 0; i < fill; i++) g.fill(x + wide - i - 1, y, x + wide - i, y + 5, Flora.rainbow(i * 7.0 / wide + (full ? now / 5 : now / 40)));
+        g.fill(x + wide - fill, y, x + wide, y + 1, 0x80ffffff);
+        if (full) CombatHud.plate(g, CombatHud.label(StyleClient.awakeningKey(), 24), x - 9, y - 1, 0xffffffff, 0xff0b0b16);
+        else trick(g, 7, x - 15, y - 5, 14);
+    }
+
     /** Emblema e nome do estilo no fim da cena. */
     static void title(GuiGraphics g, StyleState s, double t) {
         boolean wake = s.phase().equals(StyleService.AWAKENING);
@@ -242,6 +278,15 @@ public final class FloweryClient {
         var k = state(MC.player);
         if (k == null) return row;
         boolean simple = style.mode() == StyleMode.SIMPLE;
+        var fountain = FloweryDark.state(MC.player);
+        if (fountain != null && fountain.phase() == fightingarts.FloweryFountain.HIS) {
+            for (int key = 1; key <= 7; key++) {
+                int cell = key - 1, cost = fightingarts.FloweryTricks.COST[key];
+                row.add(new CombatHud.Skill(key, (g, x, y, size) -> trick(g, cell, x - 2, y - 2, size + 4), Math.max(0, fountain.ready()[key] - now), fightingarts.FloweryTricks.WAIT[key],
+                        Integer.toString(cost), shared.energy() >= cost, k.action() == CONDUCT && k.combo() == key && now - k.start() < 8));
+            }
+            return row;
+        }
         for (int key = 1; key <= 7; key++) {
             if (!enabled(style.mode(), key)) continue;
             int cell = key - 1;
@@ -258,6 +303,8 @@ public final class FloweryClient {
         if (k == null || StyleClient.local() == null || !StyleClient.local().mode().hasSkills()) return;
         tools.add(new CombatHud.Tool((g, x, y, size) -> petals(g, x + size / 2, y + size / 2, size * .34, k.lit(), k.lit() >= COLORS ? now * .12 : 0, Math.max(3, size / 4)), "",
                 k.lit() == 0 ? 0 : Math.clamp((k.litUntil() - now) / COLOR_TICKS, 0, 1), k.lit() > 0, k.lit()));
+        var fountain = FloweryDark.state(MC.player);
+        if (fountain != null) tools.add(new CombatHud.Tool((g, x, y, size) -> trick(g, 7, x - 1, y - 1, size + 2), "", 1, true, fountain.recruits().length));
     }
 
     /** Sete quadradinhos em roda, com contorno preto. */

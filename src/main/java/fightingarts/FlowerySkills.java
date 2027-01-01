@@ -50,6 +50,8 @@ public final class FlowerySkills {
     private long gone, safeUntil;
     /** No Branco: cores acesas, ate quando, e o que aconteceu nesta Jarona. */
     private int lit;
+    /** A segunda barra, que abre a Fonte Escura. */
+    private int dark;
     private long litUntil;
     private boolean pressed, feint, charged;
 
@@ -106,9 +108,59 @@ public final class FlowerySkills {
     /** Golpe do proprio corpo. */
     private boolean strike(ServerPlayer p, LivingEntity e, double times, String id) { return hit(p, e, times * power(p), id, repaid, true); }
 
+    /** Enche a segunda barra. So desperto, e so com a fonte fechada. */
+    private void darken(ServerPlayer p, int by) {
+        var s = StyleService.current(p);
+        if (dark >= DARK_FULL || s == null || s.mode() != StyleMode.AWAKENED || FloweryFountain.of(p) != null) return;
+        dark = Math.min(DARK_FULL, dark + by);
+        if (dark == DARK_FULL) {
+            sound(p, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 1, .6f);
+            sound(p, p.position(), SoundEvents.NOTE_BLOCK_BELL.value(), 1, .6f);
+        }
+        sync(p);
+    }
+
+    static void debugFillDark(ServerPlayer p) { debugDark(p, DARK_FULL); }
+
+    static void debugDark(ServerPlayer p, int amount) {
+        of(p).dark = amount;
+        sync(p);
+    }
+
+    /** V outra vez, ja desperto e com a segunda barra cheia: ele salta e crava a faca no chao. */
+    static boolean plunge(ServerPlayer p) {
+        var k = of(p);
+        var s = StyleService.current(p);
+        if (k.dark < DARK_FULL || s == null || s.mode() != StyleMode.AWAKENED || !p.onGround() || FloweryFountain.of(p) != null
+                || k.action != 0 && k.action != CONDUCT && !k.open(p) && k.action != BASIC || !StyleService.canAct(p, StyleId.FLOWERY)) return false;
+        long now = p.level().getGameTime();
+        k.begin(p, s, PLUNGE, now);
+        k.dark = 0;
+        k.limit = PLUNGE_TICKS;
+        k.safeUntil = now + PLUNGE_TICKS + 10;
+        sync(p);
+        k.advance(p, now);
+        return true;
+    }
+
+    private void plunge(ServerPlayer p, int age) {
+        p.fallDistance = 0;
+        if (age == 0) {
+            sound(p, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 1, .5f);
+            fx(p, Effect.PLUNGE, PLUNGE_TICKS + 20, 0, p.position(), new Vec3(p.getYRot(), 0, 0));
+        }
+        if (age == 7) sound(p, p.position(), SoundEvents.BREEZE_JUMP, 1, .7f);
+        if (age == PLUNGE_AT - 6) sound(p, p.position(), SoundEvents.TRIDENT_THROW.value(), 1, .6f);
+        if (age < PLUNGE_AT + 6) p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
+        if (age == PLUNGE_AT) FloweryFountain.open(p);
+        // A fonte nasce e empurra ele para tras.
+        if (age == PLUNGE_AT + 7) propel(p, Vec3.directionFromRotation(0, p.getYRot()).scale(-.62).add(0, .30, 0));
+    }
+
     /** Acende uma cor. */
     private void light(ServerPlayer p) {
         lit = Math.min(COLORS, lit + 1);
+        darken(p, DARK_WHITE);
         litUntil = p.level().getGameTime() + COLOR_TICKS;
         fx(p, Effect.PRESS, 14, lit, Vec3.ZERO, Vec3.ZERO);
         // Um degrau da escala por cor.
@@ -368,6 +420,8 @@ public final class FlowerySkills {
         if (k == null) return;
         k.action = k.queued = k.lit = 0;
         k.gone = k.safeUntil = k.litUntil = 0;
+        k.dark = 0;
+        FloweryFountain.close(p);
         k.pressed = k.feint = k.charged = false;
         k.mark = null;
         k.chains.clear();
@@ -378,7 +432,7 @@ public final class FlowerySkills {
     private Status snapshot(ServerPlayer p) {
         long[] ready = new long[8];
         for (int i = 1; i <= 7; i++) ready[i] = ready(p, i);
-        return new Status(p.getUUID(), action, combo, start, ready, lit, litUntil, (pressed ? PRESSED : 0) | (feint ? FEINT : 0) | (charged ? CHARGED : 0));
+        return new Status(p.getUUID(), action, combo, start, ready, lit, litUntil, (pressed ? PRESSED : 0) | (feint ? FEINT : 0) | (charged ? CHARGED : 0), dark);
     }
 
     static void sync(ServerPlayer p) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, of(p).snapshot(p)); }
@@ -394,12 +448,18 @@ public final class FlowerySkills {
 
     static boolean busy(ServerPlayer p) {
         var k = ACTIVE.get(p);
-        return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE || k.action == FALL);
+        return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE || k.action == FALL || k.action == PLUNGE);
+    }
+
+    /** Com a fonte aberta quem conta o tempo e ela. */
+    static boolean holdsAwakening(ServerPlayer p) {
+        var k = ACTIVE.get(p);
+        return FloweryFountain.of(p) != null || k != null && k.action == PLUNGE;
     }
 
     static boolean canBasic(ServerPlayer p) {
         var k = of(p);
-        return !CombatConsumables.using(p) && (k.action == 0 || k.action == LEAP || k.action == BASIC || k.action == DIVE_LAND || k.action == RETURN || k.open(p)) && !gone(p);
+        return !CombatConsumables.using(p) && (k.action == 0 || k.action == LEAP || k.action == BASIC || k.action == DIVE_LAND || k.action == CONDUCT || k.action == RETURN || k.open(p)) && !gone(p);
     }
 
     /** A skill atual pode virar outra. */
@@ -407,11 +467,32 @@ public final class FlowerySkills {
         return (landed || fliesAlone(action)) && p.level().getGameTime() - start >= leaveAt(action, combo, awake);
     }
 
+    /** Nada machuca ele por um tempo. */
+    static void shelter(ServerPlayer p, int ticks) {
+        var k = of(p);
+        if (k.action != 0) k.end(p);
+        k.safeUntil = p.level().getGameTime() + ticks;
+    }
+
+    /** O gesto de quem solta um padrao na caixa. */
+    static void conduct(ServerPlayer p, int key) {
+        var k = of(p);
+        k.action = CONDUCT;
+        k.combo = key;
+        k.start = p.level().getGameTime();
+        k.last = -1;
+        k.limit = 12;
+        k.queued = 0;
+        k.landed = k.pressed = k.feint = k.charged = false;
+        sync(p);
+    }
+
     static void leave(ServerPlayer p) {
+        FloweryFountain.close(p);
         var k = ACTIVE.get(p);
         if (k == null) return;
         ACTIVE.remove(p);
-        k.action = k.lit = 0;
+        k.action = k.lit = k.dark = 0;
         k.gone = 0;
         FloweryGarden.dismiss(p);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, k.snapshot(p));
@@ -431,10 +512,11 @@ public final class FlowerySkills {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.FLOWERY) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
+        if (FloweryFountain.trick(p, key)) return;
         // No meio da Jarona a tecla 1 e o aperto do branco. Na Ultima valem a 1 e a 7.
         if (k.action == JARONA && key == JARONA || k.action == LAST && (key == LAST || key == JARONA)) { k.press(p, key, now); return; }
         if (key == LEAP && k.action == LEAP) { k.pad(p, now); return; }
-        if (k.action != 0 && k.action != DIVE_LAND && !k.open(p)) {
+        if (k.action != 0 && k.action != DIVE_LAND && k.action != CONDUCT && !k.open(p)) {
             // Tecla apertada um pouco antes espera a vez.
             k.queued = key;
             k.queuedUntil = now + QUEUE_TICKS;
@@ -546,6 +628,7 @@ public final class FlowerySkills {
         if (age >= limit) { end(p); return; }
         switch (action) {
             case BASIC -> blow(p, age);
+            case PLUNGE -> plunge(p, age);
             case JARONA -> jarona(p, age);
             case BAMBOO -> bamboo(p, age);
             case THORNS -> thorns(p, age);
@@ -663,6 +746,7 @@ public final class FlowerySkills {
         // Um grupo de inimigos nao paga a skill inteira de volta.
         if (skill && ++repaid[0] > REPAID_BLOWS) SantoryuSkills.spendEnergy(p, Math.max(0, SantoryuSkills.energy(p) - energy));
         landed |= own;
+        darken(p, DARK_BLOW);
         if (chain != null) {
             if (skill) chain.moves.add(id);
             chain.until = p.level().getGameTime() + CHAIN_TICKS;

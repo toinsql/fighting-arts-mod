@@ -40,7 +40,7 @@ final class Flora {
     private final Vector3f middle = new Vector3f(), a = new Vector3f(), b = new Vector3f();
     /** Espessura do contorno em blocos. 0 = sem contorno. */
     private float line = .03f;
-    private int alpha = 255;
+    private int alpha = 255, edge = INK;
     private boolean lit = true;
 
     private Flora(PoseStack pose, VertexConsumer out) {
@@ -58,6 +58,9 @@ final class Flora {
     PoseStack pose() { return pose; }
 
     Flora line(double blocks) { line = (float) blocks; return this; }
+
+    /** A cor do contorno. */
+    Flora edge(int color) { edge = color; return this; }
 
     /** 0 a 1. */
     Flora fade(double k) { alpha = (int) (255 * Math.clamp(k, 0, 1)); return this; }
@@ -77,7 +80,7 @@ final class Flora {
         // A camera esta no zero deste espaco.
         boolean back = a.dot(at[i]) > 0;
         if (back != outline) return;
-        int c = outline ? INK : lit ? shade(color, .80 + .20 * a.y + .07 * a.x) : color;
+        int c = outline ? edge : lit ? shade(color, .80 + .20 * a.y + .07 * a.x) : color;
         c = c & 0xffffff | (c >>> 24) * alpha / 255 << 24;
         for (int n : new int[]{i, j, k, l}) out.addVertex(at[n].x, at[n].y, at[n].z).setColor(c);
     }
@@ -152,7 +155,7 @@ final class Flora {
     Flora blade(double wide, double high, int color) {
         for (int pass = line > 0 ? 0 : 1; pass < 2; pass++) {
             double m = pass == 0 ? line : 0, z = pass == 0 ? .004 : 0;
-            int c = pass == 0 ? INK : color;
+            int c = pass == 0 ? edge : color;
             c = c & 0xffffff | (c >>> 24) * alpha / 255 << 24;
             // O contorno fica atras dos dois lados: desenha so quem esta mais longe da camera.
             put(0, 0, -m, 0);

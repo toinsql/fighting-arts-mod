@@ -279,12 +279,115 @@ final class FloweryCheck {
         then(10, "acesa", p -> { lit = FlowerySkills.peek(p).lit(); require(lit > 0, "nenhuma cor"); });
         then(COLOR_TICKS + 34, "apagou uma", p -> require(FlowerySkills.peek(p).lit() < lit, "a cor nao apaga"));
 
+        fountain();
+
         then(30, "tirar o item", p -> { fresh(p, 3); press(p, BAMBOO); });
         then(BAMBOO_AT + 4, "sem item", p -> StyleWeapons.of(p).setItem(0, ItemStack.EMPTY));
         then(8, "sem item, sem estilo", p -> {
             require(!FlowerySkills.busy(p), "a skill continua sem o item");
             require(!FloweryGarden.planted(p), "o bambuzal ficou");
             require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.FLOWERY || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));
+        });
+    }
+
+    private static final List<Mob> foes = new ArrayList<>();
+
+    private static Mob husk(ServerPlayer p, double x, double z) {
+        var husk = EntityType.HUSK.create(p.serverLevel());
+        husk.setNoAi(true);
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        husk.setHealth(100);
+        husk.setPos(BASE.add(x, 0, z));
+        husk.setPersistenceRequired();
+        p.serverLevel().addFreshEntity(husk);
+        foes.add(husk);
+        return husk;
+    }
+
+    private static FloweryFountain.State dark(ServerPlayer p) {
+        var s = FloweryFountain.peek(p);
+        require(s != null, "a fonte devia estar aberta");
+        return s;
+    }
+
+    private static boolean inside(FloweryFountain.State s, Mob m) { return Math.abs(m.getX() - s.box().x) <= FloweryTricks.HALF && Math.abs(m.getZ() - s.box().z) <= FloweryTricks.HALF; }
+
+    /** O segundo despertar: a barra, a faca, a caixa, um padrao, um recruta, a volta e o lacre. */
+    private static void fountain() {
+        then(30, "a segunda barra", p -> { fresh(p, 2); FlowerySkills.debugDark(p, 0); StyleService.attack(p, false); });
+        then(8, "encheu com um chute", p -> {
+            require(FlowerySkills.peek(p).dark() == DARK_BLOW, "um chute enche " + DARK_BLOW + ", mas tem " + FlowerySkills.peek(p).dark());
+            StyleService.toggle(p, StyleMode.AWAKENED);
+            require(FlowerySkills.peek(p).action() != PLUNGE, "abriu com a barra vazia");
+        });
+        then(20, "V com a barra cheia", p -> {
+            fresh(p, 6);
+            for (int i = -1; i <= 1; i++) husk(p, i * 4, 7 + i);
+            FlowerySkills.debugFillDark(p);
+            StyleService.toggle(p, StyleMode.AWAKENED);
+            require(FlowerySkills.peek(p).action() == PLUNGE && FlowerySkills.peek(p).dark() == 0, "ele nao cravou a faca");
+        });
+        then(PLUNGE_AT + 2, "a fonte abriu", p -> require(dark(p).phase() == FloweryFountain.FREE && dark(p).round() == 0, "abriu na vez errada"));
+        then(FloweryFountain.FIRST_TICKS + 12, "a caixa", p -> {
+            var s = dark(p);
+            require(s.phase() == FloweryFountain.HIS && s.captives().length == 3, "devia prender 3 e prendeu " + s.captives().length);
+            for (var m : foes) require(FloweryFountain.boxed(m) && inside(s, m), "ficou fora da caixa: " + m.position());
+            require(!FloweryFountain.boxed(target), "a vaca entrou na caixa");
+            foes.get(0).setPos(foes.get(0).position().add(9, 0, 0));
+            float health = p.getHealth();
+            p.invulnerableTime = 0;
+            require(!p.hurt(p.damageSources().mobAttack(foes.get(1)), 5) && p.getHealth() == health, "preso bateu no dono");
+            SantoryuSkills.debugReset(p);
+            int before = SantoryuSkills.energy(p);
+            FlowerySkills.input(p, 4);
+            require(before - SantoryuSkills.energy(p) == FloweryTricks.COST[4], "custo do padrao 4: " + (before - SantoryuSkills.energy(p)));
+            FlowerySkills.input(p, 1);
+            require(before - SantoryuSkills.energy(p) == FloweryTricks.COST[4], "dois padroes no mesmo tick");
+        });
+        then(2, "nao da para fugir", p -> require(inside(dark(p), foes.get(0)), "fugiu: " + foes.get(0).position()));
+        then(10, "dois ao mesmo tempo", p -> FlowerySkills.input(p, 1));
+        then(70, "a caixa machuca", p -> {
+            double all = 0;
+            for (var m : foes) all += 100 - m.getHealth();
+            System.out.println("[QA] flowery facas e jaronas: " + all + " de dano em 3 parados, chute " + power(p));
+            require(all > power(p), "ninguem apanhou");
+            require(target.getHealth() == 500, "a vaca apanhou");
+            for (var m : foes) m.setHealth(100);
+            foes.get(0).setHealth(1);
+            SantoryuSkills.debugReset(p);
+            FlowerySkills.input(p, 7);
+        });
+        then(FloweryTricks.LENGTH[7] + 6, "virou recruta", p -> {
+            var s = dark(p);
+            require(s.recruits().length == 1 && s.recruits()[0] == foes.get(0).getId() && foes.get(0).isAlive(), "recrutas: " + s.recruits().length);
+            require(foes.get(1).getHealth() < 100 - FloweryTricks.BLAST * power(p) * .5, "o branco nao bateu: " + foes.get(1).getHealth());
+            require(!CombatTargets.valid(p, foes.get(0)), "ele ainda pode ferir o recruta");
+            float health = p.getHealth();
+            p.invulnerableTime = 0;
+            require(!p.hurt(p.damageSources().mobAttack(foes.get(0)), 5) && p.getHealth() == health, "o recruta bateu no dono");
+        });
+        then(30, "a vez deles", p -> {
+            require(dark(p).phase() == FloweryFountain.FREE && dark(p).round() == 1, "devia ser a vez deles: " + dark(p).phase());
+            for (var m : foes) require(!FloweryFountain.boxed(m), "continua preso");
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().magic(), 900);
+            require(p.isAlive() && p.getHealth() > p.getMaxHealth() * .5 && dark(p).revived(), "ele nao voltou: " + p.getHealth());
+        });
+        then(4, "doze golpes", p -> { for (int i = 0; i < FloweryFountain.SEAL; i++) FloweryFountain.debugCrack(p); });
+        then(4, "fechou", p -> {
+            require(FloweryFountain.peek(p) == null, "a fonte nao fechou");
+            require(StyleService.current(p).mode() == StyleMode.COMMON, "devia voltar ao Comum: " + StyleService.current(p).mode());
+            require(foes.get(0).isRemoved(), "o recruta nao voltou para o vaso");
+            for (var m : foes) m.discard();
+            foes.clear();
+        });
+        then(60, "despertar de novo", p -> { fresh(p, 6); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
+        then(Flowery.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "abrir outra vez", p -> { active(p, StyleMode.AWAKENED); FlowerySkills.debugFillDark(p); StyleService.toggle(p, StyleMode.AWAKENED); });
+        then(PLUNGE_TICKS + 4, "o recruta voltou com ela", p -> {
+            require(dark(p).recruits().length == 1, "recrutas guardados: " + dark(p).recruits().length);
+            require(p.level().getEntity(dark(p).recruits()[0]) instanceof net.minecraft.world.entity.monster.Husk, "voltou outro bicho");
+            FlowerySkills.reset(p);
+            FloweryFountain.forget(p);
         });
     }
 

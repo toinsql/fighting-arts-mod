@@ -156,9 +156,91 @@ def emblema(d):  # aparece no canto da HUD e no titulo: a flor dourada
     d.ellipse(m(13, 13, 19, 19), fill=(*MEIO, 255))
 
 
-def selos():
+# ---------------------------------------------------------------- a segunda folha: os sete padroes da caixa e a fonte
+def caixa(d):    # o quadro verde que todos os padroes dividem
+    d.rectangle(m(3, 3, 29, 29), outline=(*rgb(0x35e05a), 255), width=int(2.4 * K))
+    d.rectangle(m(5.4, 5.4, 26.6, 26.6), fill=(*rgb(0x0b0b16), 255))
+
+
+def padrao1(d):
+    caixa(d)
+    voador(d, 12, 22, .78, SETE[5])
+    voador(d, 19, 14, .9, BRANCO)
+
+
+def padrao2(d):
+    caixa(d)
+    for x in (8.4, 13, 24):
+        for y in (8, 14.4, 20.8):
+            d.rectangle(m(x - 1.7, y, x + 1.7, y + 5), fill=(*BRANCO, 255))
+    d.rectangle(m(16.6, 24, 21.4, 26.6), fill=(*SETE[5], 255))
+
+
+def padrao3(d):
+    caixa(d)
+    for y0, y1 in ((5.4, 12), (20, 26.6)):
+        d.rectangle(m(14, y0, 18, y1), fill=(*VERDE, 255))
+    for y in (7, 10.4, 22, 25):
+        d.polygon(m(14, y - 1.6, 9.4, y, 14, y + 1.6), fill=(*BRANCO, 255))
+        d.polygon(m(18, y - 1.6, 22.6, y, 18, y + 1.6), fill=(*BRANCO, 255))
+
+
+def padrao4(d):
+    caixa(d)
+    for a, b in (((7, 25), (23, 9)), ((7, 11), (12, 24)), ((25, 23), (19, 8))):
+        lamina(d, a, b, 3.4)
+
+
+def padrao5(d):
+    caixa(d)
+    for i in range(6):
+        w = i * math.tau / 6 - math.pi / 2
+        flor(d, 16 + 12 * math.cos(w), 16 + 12 * math.sin(w), 4.6, 5, w, AMIGOS[i], BRANCO)
+        for r in (6.4, 2.8):
+            x, y = 16 + r * math.cos(w + .5), 16 + r * math.sin(w + .5)
+            d.ellipse(m(x - 1.3, y - 1.3, x + 1.3, y + 1.3), fill=(*AMIGOS[i], 255))
+
+
+def padrao6(d):
+    caixa(d)
+    d.rounded_rectangle(m(8.4, 11, 24, 24), radius=5 * K, fill=(*SETE[1], 255))
+    for i in range(3):
+        d.line(m(12.6 + i * 3.8, 18, 12.6 + i * 3.8, 23.4), fill=(*rgb(0xa84a10), 255), width=int(1.3 * K))
+    d.rectangle(m(10.4, 6.4, 22, 11.4), fill=(*BRANCO, 255))
+
+
+def padrao7(d):
+    caixa(d)
+    for i, r in enumerate((11, 8, 5)):
+        d.arc(m(16 - r, 16 - r, 16 + r, 16 + r), 20 + i * 70, 320 + i * 70, fill=(*SETE[(i * 2 + 1) % 7], 255), width=int(2.2 * K))
+    d.ellipse(m(13.6, 13.6, 18.4, 18.4), fill=(*BRANCO, 255))
+
+
+def fonte(d):    # o jato escuro com a borda colorida
+    for i, t in enumerate((1.0, .80)):
+        pontos = []
+        for s in (-1, 1):
+            lado = [(16 + s * t * (5 + 7.5 * u ** 3 - 1.8 * math.sin(u * 3.1) + 2.4 * (1 - u) ** 4), 29 - 26 * u) for u in np.linspace(0, 1, 12)]
+            pontos += lado if s < 0 else lado[::-1]
+        if i == 0:
+            d.polygon(m(*[v for q in pontos for v in q]), fill=(*SETE[6], 255))
+            for j in range(7):
+                y = 29 - 26 * j / 7
+                faixa = [(x, max(y - 26 / 7, min(y, yy))) for x, yy in pontos]
+                d.polygon(m(*[v for q in faixa for v in q]), fill=(*SETE[j], 255))
+        else:
+            d.polygon(m(*[v for q in pontos for v in q]), fill=(*rgb(0x0b0b16), 255))
+    flor(d, 16, 13, 5.2, 6, 0, rgb(0xffc93a), BRANCO)
+
+
+def padroes():
+    folha = montar((padrao1, padrao2, padrao3, padrao4, padrao5, padrao6, padrao7, fonte))
+    folha.save(ROOT / "textures/gui/flowery_fonte.png")
+
+
+def montar(desenhos):
     folha = Image.new("RGBA", (128, 64))
-    for i, desenho in enumerate((selo1, selo2, selo3, selo4, selo5, selo6, selo7, emblema)):
+    for i, desenho in enumerate(desenhos):
         grande = Image.new("RGBA", (32 * K, 32 * K))
         desenho(ImageDraw.Draw(grande))
         a = np.array(grande.resize((32, 32), Image.BOX))
@@ -169,6 +251,11 @@ def selos():
             borda |= np.pad(cheio, 1)[1 - dy:33 - dy, 1 - dx:33 - dx]
         a[borda & ~cheio] = (*ESCURO, 255)
         folha.paste(Image.fromarray(a), (i % 4 * 32, i // 4 * 32))
+    return folha
+
+
+def selos():
+    folha = montar((selo1, selo2, selo3, selo4, selo5, selo6, selo7, emblema))
     folha.save(ROOT / "textures/gui/flowery_seals.png")
     return folha.crop((96, 32, 128, 64))
 
@@ -215,4 +302,5 @@ def folha_hud(crista):
 if __name__ == "__main__":
     item()
     folha_hud(selos())
+    padroes()
     print("arte escrita")

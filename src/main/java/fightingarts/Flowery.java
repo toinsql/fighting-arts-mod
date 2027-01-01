@@ -122,7 +122,9 @@ public final class Flowery {
 
     public static final int JARONA = 1, BAMBOO = 2, THORNS = 3, LEAP = 4, FRIENDS = 5, COPIES = 6, LAST = 7;
     /** Acoes que nao sao teclas: o combo, o mergulho, a volta da Jarona, o tombo e a volta da Ultima. */
-    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, SKID = 13, FALL = 14, RETURN = 15;
+    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, SKID = 13, FALL = 14, RETURN = 15, CONDUCT = 16, PLUNGE = 17;
+    /** Segundo despertar: quanto enche a barra dele, quando a faca entra no chao e quanto dura a cena. */
+    public static final int DARK_FULL = 220, DARK_BLOW = 4, DARK_WHITE = 12, PLUNGE_AT = 24, PLUNGE_TICKS = 52;
     private static final Move[] MOVES = {null, new Move(25, 120), new Move(35, 200), new Move(40, 200), new Move(20, 90),
             new Move(85, 420), new Move(60, 600), new Move(180, 1800)};
 
@@ -234,9 +236,10 @@ public final class Flowery {
     /**
      * O que todos precisam saber do lutador.
      * @param combo golpe do combo, qual Jarona da sequencia ou quantas folhas @param lit cores acesas, ate litUntil
+     * @param dark quanto da segunda barra encheu, de 0 a DARK_FULL
      * @param flags PRESSED = apertou no branco, FEINT = ja fintou, CHARGED = a skill atual e Omega
      */
-    public record Status(UUID actor, int action, int combo, long start, long[] ready, int lit, long litUntil, int flags) implements CustomPacketPayload {
+    public record Status(UUID actor, int action, int combo, long start, long[] ready, int lit, long litUntil, int flags, int dark) implements CustomPacketPayload {
         static final Type<Status> TYPE = id("state");
         static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((b, s) -> {
             b.writeUUID(s.actor);
@@ -247,7 +250,8 @@ public final class Flowery {
             b.writeByte(s.lit);
             b.writeLong(s.litUntil);
             b.writeByte(s.flags);
-        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readByte(), b.readLong(), b.readByte()));
+            b.writeVarInt(s.dark);
+        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readByte(), b.readLong(), b.readByte(), b.readVarInt()));
         public Type<Status> type() { return TYPE; }
 
         public boolean has(int flag) { return (flags & flag) != 0; }
@@ -286,6 +290,11 @@ public final class Flowery {
         /** Uma passagem: n = qual, from = meio, to.x = giro. */ PASS,
         /** Despertar: as seis flores entram em orbita. */ ORBIT,
         /** A proxima skill saiu Omega. */ OMEGA,
+        /** Ele crava a faca: from = onde, to.x = para onde olha. */ PLUNGE,
+        /** Um padrao da caixa: n = qual, from = meio da caixa, to.x = semente. */ TRICK,
+        /** Alguem encostou num perigo: n = qual padrao, from = onde. */ STUNG,
+        /** Um bicho virou recruta: actor = ele, n = qual flor. */ RECRUIT,
+        /** O dono voltou. */ AGAIN,
         READY, AWAKEN
     }
 
@@ -317,6 +326,7 @@ public final class Flowery {
             r.playToServer(Input.TYPE, Input.CODEC, (v, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer p) FlowerySkills.input(p, v.key);
             }));
+            FloweryFountain.register(e);
             r.playToClient(Status.TYPE, Status.CODEC, (v, ctx) -> ctx.enqueueWork(() -> status.accept(v)));
             r.playToClient(Fx.TYPE, Fx.CODEC, (v, ctx) -> ctx.enqueueWork(() -> effects.accept(v)));
         });

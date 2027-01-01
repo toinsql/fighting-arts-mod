@@ -788,6 +788,101 @@ final class QaScenes {
         }, 4, 72);
     }
 
+    /** Inimigos de verdade em volta: bravos e com vida de sobra, ou fracos para virarem recrutas. */
+    private static void horde(int count, double life) {
+        Qa.server(w -> {
+            var me = w.players().getFirst();
+            for (int i = 0; i < count; i++) {
+                var type = java.util.List.of(net.minecraft.world.entity.EntityType.HUSK, net.minecraft.world.entity.EntityType.BOGGED, net.minecraft.world.entity.EntityType.HUSK, net.minecraft.world.entity.EntityType.PILLAGER).get(i % 4);
+                var mob = (net.minecraft.world.entity.Mob) type.create(w);
+                double a = Math.toRadians(-60 + 120.0 * i / Math.max(1, count - 1));
+                mob.setPos(me.position().add(Math.sin(a) * 9, 0, Math.cos(a) * 9));
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(life);
+                mob.setHealth((float) life);
+                mob.setTarget(me);
+                mob.setPersistenceRequired();
+                w.addFreshEntity(mob);
+            }
+        });
+    }
+
+    private static void plunge() {
+        me(p -> {
+            p.setHealth(p.getMaxHealth());
+            FlowerySkills.debugFillDark(p);
+            StyleService.toggle(p, StyleMode.AWAKENED);
+        });
+    }
+
+    /** As teclas da vez dele. keys: tick, tecla, tick, tecla... contados do comeco da caixa. */
+    private static void tricks(int from, int... keys) {
+        for (int i = 0; i < keys.length; i += 2) {
+            int key = keys[i + 1];
+            Qa.later(from + keys[i], () -> me(p -> { SantoryuSkills.debugReset(p); FlowerySkills.input(p, key); }));
+        }
+    }
+
+    /** O segundo despertar: [shots:flowerymovie_fonte_...]. */
+    private static void fountain() {
+        // A caixa abre 24 + 45 ticks depois do V.
+        int box = 24 + Flowery.PLUNGE_TICKS + 2;
+        Runnable again = () -> {
+            run("closed", () -> me(p -> { FlowerySkills.reset(p); FloweryFountain.forget(p); }));
+            Qa.pause(20);
+            enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        };
+        for (String v : new String[]{"f5", "side"}) {
+            boolean f5 = v.equals("f5");
+            Qa.film("flowerymovie_fonte_abre", v, 10, () -> horde(5, 400), () -> {
+                if (!f5) beside(-8, 4.2, 4, 1);
+                Qa.later(4, () -> plunge());
+            }, 4, 120);
+            if (Qa.want("film_flowerymovie_fonte_abre_" + v)) again.run();
+        }
+        String[] names = {"", "jaronas", "bambu", "espinhos", "facas", "amigos", "luvas", "final"};
+        for (int key = 1; key <= 7; key++) {
+            int k = key;
+            Qa.film("flowerymovie_fonte_" + names[key], "side", 20, () -> horde(5, 400), () -> {
+                beside(-9, 7.5, 9, 1);
+                Qa.later(4, () -> plunge());
+                tricks(box, 24, k);
+            }, 4, box + 30 + FloweryTricks.LENGTH[key]);
+            if (Qa.want("film_flowerymovie_fonte_" + names[key] + "_side")) again.run();
+        }
+        for (String v : new String[]{"f5", "fp", "side"}) {
+            Qa.film("flowerymovie_fonte_luta", v, 14, () -> horde(7, 90), () -> {
+                if (v.equals("side")) beside(-12, 8, 7, 1);
+                Qa.later(4, () -> plunge());
+                tricks(box, 16, 1, 34, 4, 62, 2, 90, 5, 130, 7);
+                // Na vez deles ele luta junto com os recrutas.
+                Qa.later(box + 262, () -> me(p -> FlowerySkills.input(p, Flowery.JARONA)));
+                rhythm(box + 264, 60, Flowery.JARONA);
+            }, 4, box + 350);
+            if (Qa.want("film_flowerymovie_fonte_luta_" + v)) again.run();
+        }
+        // Alguem fecha a fonte na vez deles, e antes disso ele cai e volta.
+        Qa.film("flowerymovie_fonte_volta", "f5", 10, () -> horde(3, 400), () -> {
+            Qa.later(4, () -> plunge());
+            Qa.later(box + 20, () -> me(p -> p.hurt(p.damageSources().magic(), 900)));
+        }, 4, box + 80);
+        if (Qa.want("film_flowerymovie_fonte_volta_f5")) again.run();
+        Qa.film("flowerymovie_fonte_fecha", "f5", 10, () -> horde(3, 400), () -> {
+            Qa.later(4, () -> plunge());
+            for (int i = 0; i < FloweryFountain.SEAL; i++) Qa.later(box + 30 + i * 4, () -> me(FloweryFountain::debugCrack));
+        }, 4, box + 110);
+        if (Qa.want("film_flowerymovie_fonte_fecha_f5")) again.run();
+        // A segunda barra pela metade e cheia, e a faixa dos turnos.
+        if (Qa.want("flowery_fonte_hud")) {
+            run("half", () -> me(p -> FlowerySkills.debugDark(p, Flowery.DARK_FULL / 2)));
+            hud("flowery_fonte_hud_meia");
+            run("full", () -> me(FlowerySkills::debugFillDark));
+            hud("flowery_fonte_hud_cheia");
+            run("open", () -> { horde(4, 400); plunge(); });
+            Qa.pause(box + 20);
+            hud("flowery_fonte_hud_caixa");
+        }
+    }
+
     /** Videos do Flowery: [shots:flowerymovie_tour_a1] e os outros nomes. */
     static void flowerymovie() {
         kit(StyleId.FLOWERY);
@@ -890,6 +985,7 @@ final class QaScenes {
         }, 4, 112);
         enter(StyleId.FLOWERY, StyleMode.AWAKENED);
         floweryTour(StyleMode.AWAKENED);
+        fountain();
     }
 
     static void esgrima() {

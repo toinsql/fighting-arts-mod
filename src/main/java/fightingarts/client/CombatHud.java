@@ -276,6 +276,7 @@ final class CombatHud {
                 pip(g, x - 8 - i * 8, y + 14, wait <= 0, wait <= 0 ? skin.light : 0xff6b6b78);
             }
         }
+        if (awakened && style.style() == StyleId.FLOWERY) FloweryClient.second(g, right - wide + 18, y + 27, wide - 18, now);
         boolean call = skills && !awakened && shared.awakening() >= 100;
         g.blit(COMMON, x, y, 0, 0, 30, 30, 512, 512);
         if (call) flash(g, x, y, 30, 0, skin.accent, (float) (.22 + .20 * Math.sin(now * .28)));
@@ -418,7 +419,7 @@ final class CombatHud {
     }
 
     /** The same on a small dark plate, where the ring passes behind the number. */
-    private static void plate(GuiGraphics g, String text, float centerX, float y, int color, int rim) {
+    static void plate(GuiGraphics g, String text, float centerX, float y, int color, int rim) {
         int wide = MC.font.width(text), left = Math.round(centerX - wide / 2f), top = Math.round(y);
         g.fill(left - 1, top, left + wide, top + 7, rim);
         g.fill(left - 2, top + 1, left + wide + 1, top + 6, rim);
