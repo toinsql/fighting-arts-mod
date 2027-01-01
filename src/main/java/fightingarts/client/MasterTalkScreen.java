@@ -121,12 +121,14 @@ final class MasterTalkScreen extends Screen {
         int light = light(), bar = Math.round(height * .085f), w = Math.clamp(width * 54 / 100, 200, 340);
         if (say.choices().size() > 3) w = Math.min(w, Math.max(160, column() - 24));
         List<FormattedText> rows = font.getSplitter().splitLines(say.text(), w - 32, Style.EMPTY);
-        int h = Math.max(66, 34 + rows.size() * 10), x = 14 - Math.round((1 - in) * 20), y = height - bar - h - 6;
+        // A narrow box has no room for the name and the title side by side.
+        int second = font.width(say.name()) + font.width(say.role()) + 42 > w ? 10 : 0;
+        int h = Math.max(66, 34 + rows.size() * 10) + second, x = 14 - Math.round((1 - in) * 20), y = height - bar - h - 6;
         MasterHud.panel(g, x, y, w, h, light, in);
         g.drawString(font, say.name(), x + 16, y + 8, MasterHud.alpha(light, in), false);
-        g.drawString(font, say.role(), x + w - 16 - font.width(say.role()), y + 8, MasterHud.alpha(MUTED, in), false);
-        g.fill(x + 14, y + 19, x + w - 14, y + 20, MasterHud.alpha(light, in * .28f));
-        int line = y + 25, left = (int) (shown + (shown < length ? partial * 1.5f : 0));
+        g.drawString(font, say.role(), second > 0 ? x + 16 : x + w - 16 - font.width(say.role()), y + 8 + second, MasterHud.alpha(MUTED, in), false);
+        g.fill(x + 14, y + 19 + second, x + w - 14, y + 20 + second, MasterHud.alpha(light, in * .28f));
+        int line = y + 25 + second, left = (int) (shown + (shown < length ? partial * 1.5f : 0));
         for (FormattedText row : rows) {
             if (left <= 0) break;
             int size = row.getString().length();

@@ -31,6 +31,7 @@ final class MasterHud {
     private static int ghostWait;
     private static Music music;
     private static float tracker;
+    private static boolean high;
     /** What each goal showed last, for the flash when it moves. */
     private static final Map<String, int[]> GOALS = new HashMap<>();
 
@@ -119,6 +120,7 @@ final class MasterHud {
         if (banner == null && !WAITING.isEmpty() && !MasterClient.staged()) {
             banner = WAITING.poll();
             bannerAge = 0;
+            high = active() != null && boss == null;
             switch (banner.look()) {
                 case 2, 3 -> sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, .7f);
                 case 5 -> sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, .8f, .6f);
@@ -268,7 +270,7 @@ final class MasterHud {
             lines.add(new Line(text, goal.getInt("have"), goal.getInt("need"), font.split(text, w - 34)));
         }
         for (Line l : lines) h += l.rows.size() * 9 + (ready || l.need == 1 ? 3 : 9);
-        int x = 6 - Math.round((1 - a) * 60), y = Math.max(34, Math.round(g.guiHeight() * .3f) - h / 2);
+        int x = 6 - Math.round((1 - a) * 60), y = Math.max(56, Math.round(g.guiHeight() * .3f) - h / 2);
         panel(g, x, y, w, h + 3, light, a * .92f);
         var icon = BuiltInRegistries.ITEM.get(ResourceLocation.parse(p.getString("icon")));
         g.pose().pushPose();
@@ -312,7 +314,9 @@ final class MasterHud {
         float scale = big ? 2 : 1.5f;
         int tw = Math.round(font.width(banner.title()) * scale);
         if (tw > g.guiWidth() - 90) { scale *= (g.guiWidth() - 90f) / tw; tw = g.guiWidth() - 90; }
-        int wide = Math.max(tw, font.width(banner.over())) + 110, cx = g.guiWidth() / 2, y = Math.round(g.guiHeight() * .2f);
+        int wide = Math.max(tw, font.width(banner.over())) + 110, cx = g.guiWidth() / 2;
+        // The mission at the edge keeps its place, so the banner goes above it.
+        int y = high ? 12 : Math.round(g.guiHeight() * .2f);
         RenderSystem.enableBlend();
         g.setColor(1, 1, 1, a * .94f);
         int show = Math.round(wide * in);

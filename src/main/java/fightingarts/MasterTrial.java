@@ -240,6 +240,13 @@ public final class MasterTrial {
     void bossFell() {
         for (ServerPlayer p : fighters()) {
             p.invulnerableTime = 40;
+            // A step back, so that nobody stands inside the one who kneels.
+            Vec3 d = p.position().subtract(boss.position()).multiply(1, 0, 1);
+            double far = 1.6 + boss.getBbWidth();
+            if (d.length() < far) {
+                Vec3 to = boss.position().add((d.lengthSqr() < .01 ? boss.flat() : d.normalize()).scale(far));
+                p.teleportTo(level, to.x, Math.max(p.getY(), middle.y), to.z, p.getYRot(), 0);
+            }
             MasterNetwork.scene(MasterNetwork.Scene.Kind.VICTORY, boss, p, VICTORY, new ItemStack(mission.icon()), middle);
         }
         win();
