@@ -82,6 +82,7 @@ Por código, `MasteryEvent.Start`, `Progress`, `Complete` e `Mastered` saem no b
 | --- | --- |
 | `MasterCheck` | dojo, conversas, todas as missões, todas as travas, os dois duelos e a derrota |
 | `MasterCheck_floodborn` | o mesmo com as missões do FLOODBORN |
+| `MasterWorldCheck` | o dojo que nasce sozinho num mundo normal |
 | `MasterDojoCheck` | fotos do dojo, filme da primeira conversa e do boneco |
 | `MasterBossCheck` e `MasterBossCheck_full` | filme dos duelos, jogados pelas teclas |
 

@@ -682,7 +682,7 @@ final class Qa {
         r.getRule(GameRules.RULE_KEEPINVENTORY).set(true, null);
         mc.createWorldOpenFlows().createFreshLevel("qa" + System.currentTimeMillis(),
                 new LevelSettings("qa", GameType.SURVIVAL, false, Difficulty.NORMAL, true, r, WorldDataConfiguration.DEFAULT),
-                new WorldOptions(7, false, false), a -> a.registryOrThrow(Registries.WORLD_PRESET)
-                        .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+                new WorldOptions(7, QaFixture.NAME.equals("MasterWorldCheck"), false), a -> a.registryOrThrow(Registries.WORLD_PRESET)
+                        .getHolderOrThrow(QaFixture.NAME.equals("MasterWorldCheck") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
     }
 }

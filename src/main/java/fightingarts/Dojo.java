@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * The middle of the arena is 0, 0, 0 and feet stand at height 0.
  */
 public final class Dojo {
-    static final int ARENA = 18, EAST = 36, WEST = -34, NORTH = -46, SOUTH = 30, HIGH = 40, DEEP = 26;
+    static final int ARENA = 18, EAST = 36, WEST = -34, NORTH = -46, SOUTH = 30, HIGH = 40, DEEP = 26, STEPS = 14;
 
     /** The look of one style. */
     abstract static class Theme {
@@ -309,11 +309,15 @@ public final class Dojo {
             } else if (z > SOUTH && Math.abs(x) <= 3) {
                 // Steps from the gate to wherever the ground is.
                 int k = z - SOUTH - 1, y = o.getY() - 1 - k;
-                if (k < DEEP && !ended(w, p, wx, wz, o, k)) {
+                if (k < STEPS && !met(w, p, wx, wz, o, k)) {
                     for (int a = 1; a <= 5; a++) { p.set(wx, y + a, wz); w.setBlock(p, Blocks.AIR.defaultBlockState(), flags); }
                     p.set(wx, y, wz);
                     w.setBlock(p, stair(theme.steps, Direction.NORTH, false, StairsShape.STRAIGHT), flags);
                     down(w, p, wx, y - 1, wz, theme.base.defaultBlockState(), flags);
+                } else if (k < 7) for (int a = 0; a < 5; a++) {
+                    // A slope before the gate gets a level way through.
+                    p.set(wx, o.getY() + a, wz);
+                    if (w.getBlockState(p).blocksMotion()) w.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
                 }
             }
         }
@@ -323,12 +327,14 @@ public final class Dojo {
         }
     }
 
-    private static boolean ended(LevelAccessor w, BlockPos.MutableBlockPos p, int x, int z, BlockPos o, int k) {
-        // Once the ground has met the step there is nothing more to build.
-        p.set(x, o.getY() - 1 - k, z);
-        boolean here = w.getBlockState(p).blocksMotion();
-        p.set(x, o.getY() - k, z);
-        return here && k > 0 && !w.getBlockState(p).blocksMotion() || here && k > 8;
+    /** Whether the ground came up to the steps here or nearer to the gate. Then there is nothing more to build. */
+    private boolean met(LevelAccessor w, BlockPos.MutableBlockPos p, int x, int z, BlockPos o, int k) {
+        for (int j = k; j >= 0; j--) {
+            p.set(x, o.getY() - 1 - j, z - (k - j));
+            BlockState s = w.getBlockState(p);
+            if (s.blocksMotion() && !s.is(theme.steps)) return true;
+        }
+        return false;
     }
 
     private static void down(LevelAccessor w, BlockPos.MutableBlockPos p, int x, int y, int z, BlockState with, int flags) {

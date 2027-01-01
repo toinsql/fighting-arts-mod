@@ -36,6 +36,11 @@ final class MasterStage {
         title = name;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             if (MC.level == null || MC.player == null || MC.getSingleplayerServer() == null || title == null) return;
+            // A welcome page of another mod would hold the whole server.
+            if (MC.screen != null && !MC.screen.getClass().getSimpleName().equals("MasterTalkScreen")) {
+                System.out.println("FA-MASTER closes " + MC.screen.getClass().getName());
+                MC.setScreen(null);
+            }
             if (ready++ < 30) return;
             if (ready == 31) script.run();
             if (hands != null) hands.run();
@@ -57,7 +62,7 @@ final class MasterStage {
     }
 
     private static String state() {
-        return ask(p -> "life " + p.getHealth() + " at " + p.position() + " style " + StyleService.current(p) + " trial " + (MasterTrial.of(p) != null)
+        return ask(p -> "life " + p.getHealth() + " at " + p.position() + " style " + StyleService.current(p) + " paused " + MC.isPaused() + " trial " + (MasterTrial.of(p) != null)
                 + " talk " + MasterTalk.talking(p) + " boss " + (boss(p) == null ? "none" : boss(p).state() + "/" + boss(p).phase() + "/" + boss(p).getHealth()));
     }
 
