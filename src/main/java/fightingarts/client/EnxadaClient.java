@@ -104,6 +104,9 @@ public final class EnxadaClient {
             event.setYaw(event.getYaw() + (float)grabSpin(MC.player, (float)event.getPartialTick()));
     }
 
+    /** The skill that runs now, or 0. */
+    static int running() { return action(); }
+
     private static int action() { return equipped() && status != null ? status.action() : 0; }
 
     static void keys() {

@@ -141,7 +141,7 @@ public final class KungFuAnimation {
         }
         if(transition==null && k!=null && k.action()!=0 && k.action()!=4) {
             int a=k.action();
-            double ticks=Math.max(0,CombatFeedbackClient.poseTick(p.getUUID(),now)-k.start());
+            double ticks=Math.max(0,CombatFeedbackClient.poseTick(p.getUUID(),now,k.start())-k.start());
             boolean burst=a==1 || a==6 && fist;
             double beat=a==1?4:2;
             int n=burst?(int)(ticks/beat):s.combo()-1;

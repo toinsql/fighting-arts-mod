@@ -16,6 +16,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(MobStyles.class);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CombatPresentationConfig.SPEC);
         StyleNetwork.registerPayloads(modBus);
+        CombatSounds.register(modBus);
         StyleWeapons.register(modBus);
         SantoryuSkills.register(modBus);
         EnxadaNetwork.register(modBus);
@@ -48,6 +49,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(FloweryFountain.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);
         NeoForge.EVENT_BUS.register(CombatSlide.class);
+        NeoForge.EVENT_BUS.register(CombatFinish.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);
         NeoForge.EVENT_BUS.register(CombatRestrictions.class);
         NeoForge.EVENT_BUS.register(CombatConsumables.class);

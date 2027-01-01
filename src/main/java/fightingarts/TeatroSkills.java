@@ -68,7 +68,7 @@ public final class TeatroSkills {
     /** Clique: martelo de mentira, espadona de mentira, soco de verdade. */
     private void blow(ServerPlayer p, int age) {
         if (age == 0) {
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : combo == 1 ? 1.0f : 1.3f);
+            sound(p, p.position(), CombatSounds.SWING_PAPER.get(), .5f, combo == 3 ? .8f : combo == 1 ? 1.0f : 1.3f);
             if (combo < 3) sound(p, p.position(), SoundEvents.BOOK_PAGE_TURN, .9f, 1.4f);
         }
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 10, combo, Vec3.ZERO, Vec3.ZERO);
@@ -139,7 +139,7 @@ public final class TeatroSkills {
             takeoff = p.position();
             fx(p, Effect.KICK, KICK_RUN + 12, 0, p.position(), aim);
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, 1, .8f);
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .7f);
+            sound(p, p.position(), CombatSounds.KNOCK.get(), 1, .7f);
         }
         if (age >= from + KICK_RUN) { land(p, false); return; }
         p.fallDistance = 0;
@@ -157,7 +157,7 @@ public final class TeatroSkills {
             stun(p, e, 14, true);
         }
         fx(p, Effect.KICK, 24, 1, hit.getFirst().getBoundingBox().getCenter(), aim);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_AIR, 1, 1.1f);
+        sound(p, p.position(), CombatSounds.HIT_HEAVY.get(), 1, 1.1f);
         land(p, true);
     }
 
@@ -266,7 +266,7 @@ public final class TeatroSkills {
                 gather(e, at.add(0, -e.getBbHeight() / 2, 0));
                 if (n % 2 == 0) stun(p, e, 14, true);
             }
-            sound(p, at, any ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP, .9f, .9f + n * .09f);
+            sound(p, at, any ? CombatSounds.HIT_PAPER.get() : CombatSounds.SWING_PAPER.get(), .9f, .9f + n * .09f);
         }
         if (age != CAST_END) return;
         action = CAST_KICK;
@@ -343,10 +343,10 @@ public final class TeatroSkills {
             boolean end = n == STAGE_AT.length - 1;
             double turn = Math.toRadians(Math.toDegrees(Math.atan2(-aim.x, aim.z)) + 90 + 45 * n);
             Vec3 way = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
-            sound(p, spot, SoundEvents.MACE_SMASH_AIR, 1.2f, .8f + n * .1f);
+            sound(p, spot, CombatSounds.HIT_HEAVY.get(), 1.2f, .8f + n * .1f);
             if (end) {
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, spot.add(0, 1.2, 0), way);
-                sound(p, spot, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
+                sound(p, spot, CombatSounds.SLAM.get(), 1.4f, .8f);
             }
             for (var e : PaperProps.around(p, spot, STAGE_RADIUS)) {
                 if (end) {
@@ -391,7 +391,7 @@ public final class TeatroSkills {
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 44, k.seed, p.position(), new Vec3(16, 0, 0));
                 sound(p, p.position(), SoundEvents.TOTEM_USE, 1, .8f);
-                sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 1);
+                sound(p, p.position(), CombatSounds.SLAM.get(), 1, 1);
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
@@ -656,7 +656,7 @@ public final class TeatroSkills {
 
     private void crash(ServerPlayer p) {
         fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .8f, 1.2f);
         for (var e : around(p, p.position(), 3.4)) if (cash(p, e, DIVE_POWER, "dive", 3)) {
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
             stun(p, e, 14, true);

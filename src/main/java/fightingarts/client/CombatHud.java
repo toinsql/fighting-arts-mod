@@ -373,7 +373,7 @@ final class CombatHud {
         RenderSystem.enableBlend();
     }
 
-    private static void pulse(GuiGraphics g, int cx, int cy, double t, int color, float scale) {
+    static void pulse(GuiGraphics g, int cx, int cy, double t, int color, float scale) {
         int frame = Math.clamp((int) (t * 7), 0, 6);
         tint(g, color, (float) (1 - .5 * t));
         g.pose().pushPose();

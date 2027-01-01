@@ -373,7 +373,7 @@ final class FighterGoal extends Goal {
                     energy -= 15;
                     animate("dash",now,now+2,dashUntil);
                     CombatFeedback.mob(mob,style,CombatFeedback.Kind.DASH_START,mob.position(),evade);
-                    sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f);
+                    sound(CombatSounds.SWING_LIGHT.get(), 1.6f);
                 }
                 dashReady = now + (path.lengthSqr()>0 ? DASH.get() : 4);
             }
@@ -394,7 +394,7 @@ final class FighterGoal extends Goal {
                     recover = now+4;
                     nextThink = recover;
                     animate(action,now,recover,recover);
-                    sound(SoundEvents.PLAYER_ATTACK_SWEEP,1.6f);
+                    sound(CombatSounds.SWING_LIGHT.get(),1.6f);
                     return;
                 }
                 intent = "";
@@ -639,7 +639,7 @@ final class FighterGoal extends Goal {
         gainCharge(1,now);
         energy=Math.min(SantoryuSkills.MAX_ENERGY,energy+(slot==0
                 ? SantoryuSkills.NORMAL_HIT_ENERGY : SantoryuSkills.SKILL_HIT_ENERGY));
-        sound(SoundEvents.PLAYER_ATTACK_STRONG,1.1f);
+        sound(CombatSounds.hit(style, false),1.1f);
     }
 
     private boolean invalid(LivingEntity target,long expires,long now) {

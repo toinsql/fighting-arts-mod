@@ -387,14 +387,14 @@ public final class EsgrimaSkills {
     private void blow(ServerPlayer p, int age, double power) {
         switch (combo) {
             case 1 -> {
-                if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.65f);
+                if (age == 0) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.65f);
                 if (age == 2) {
                     fx(p, Effect.THRUST, null, 9, Vec3.ZERO, Vec3.ZERO);
                     strike(p, BasicArea.Blow.RAPIER, 1, power * .85);
                 }
             }
             case 2 -> {
-                if (age == 1) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .55f, 1.35f);
+                if (age == 1) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .55f, 1.35f);
                 if (age == 2) fx(p, Effect.SWEEP, null, 9, Vec3.ZERO, Vec3.ZERO);
                 if (age == 2 || age == 3 || age == 4) strike(p, BasicArea.Blow.SABRE, (age - 1) / 3.0, power * .95);
             }
@@ -402,7 +402,7 @@ public final class EsgrimaSkills {
                 if (age == 2 || age == 5 || age == 7) {
                     int n = age == 2 ? 0 : age == 5 ? 1 : 2;
                     done.clear();
-                    sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.6f + n * .14f);
+                    sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.6f + n * .14f);
                     fx(p, Effect.FLURRY, null, 8, new Vec3(n, 0, 0), Vec3.ZERO);
                     strike(p, BasicArea.Blow.RAPIER, 1, power * .5);
                 }
@@ -477,13 +477,13 @@ public final class EsgrimaSkills {
         Vec3 stop = clip(p, from, from.add(wave.step.scale(wave.life))).getLocation();
         waves.add(wave);
         fx(p, Effect.WAVE, null, wave.life, from, stop);
-        sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .7f + turn * .08f);
+        sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), 1, .7f + turn * .08f);
         sound(p, p.position(), SoundEvents.BREEZE_SHOOT, .7f, 1.2f + turn * .1f);
     }
 
     private void crash(ServerPlayer p, double power) {
         fx(p, Effect.LANDING, null, 24, p.position(), new Vec3(1, 0, 0));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .7f, 1.4f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .7f, 1.4f);
         for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
             note(p, e, 1);
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
@@ -504,7 +504,7 @@ public final class EsgrimaSkills {
         Vec3 to = p.position();
         fx(p, Effect.DASH, null, 14, from, to);
         sound(p, from, SoundEvents.ENDER_DRAGON_FLAP, .5f, 1.9f);
-        sound(p, to, SoundEvents.PLAYER_ATTACK_SWEEP, .8f, 1.8f);
+        sound(p, to, CombatSounds.SWING_LIGHT.get(), .8f, 1.8f);
         for (var e : line(p, from.add(0, 1, 0), to.add(0, 1, 0), 1.35)) if (hit(p, e, power * RECALL_POWER, "recall")) note(p, e, 1);
         home(p, true);
         end(p);
@@ -522,7 +522,7 @@ public final class EsgrimaSkills {
             fx(p, Effect.REAP, null, 22, from, new Vec3(n, p.getYRot(), 0));
             if (n < 2) {
                 sound(p, from, SoundEvents.TRIDENT_THUNDER.value(), .45f, 1.5f - n * .2f);
-                sound(p, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, .55f);
+                sound(p, from, CombatSounds.SWING_LIGHT.get(), 1.3f, .55f);
                 for (var e : around(p, from, REQUIEM_REACH)) {
                     Vec3 to = Bodies.feet(e).subtract(from).multiply(1, 0, 1);
                     // Half a circle ahead, and whoever stands at the feet.
@@ -535,7 +535,7 @@ public final class EsgrimaSkills {
                     if (n == 0) stun(p, e, 20, true);
                 }
             } else {
-                sound(p, from, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2f, .8f);
+                sound(p, from, CombatSounds.SLAM.get(), 1.2f, .8f);
                 sound(p, from, SoundEvents.GLASS_BREAK, 1.1f, .5f);
                 Vec3 chest = from.add(0, 1, 0), end = clip(p, chest, chest.add(way.scale(REQUIEM_LINE))).getLocation();
                 CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, chest.add(way.scale(4)), way);
@@ -673,7 +673,7 @@ public final class EsgrimaSkills {
                     stun(p, first, awake ? 34 : 28, false);
                     if (awake) freeze(first, 60);
                 }
-                sound(p, stop, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .9f, 1.3f);
+                sound(p, stop, CombatSounds.KNOCK.get(), .9f, 1.3f);
             }
             at = stop;
             if (first != null || wall.getType() != HitResult.Type.MISS || age >= 13) drop(p, now);
@@ -785,7 +785,7 @@ public final class EsgrimaSkills {
         }
         int draw = (int) Math.round(Math.max(0, timing(EnxadaAnimationTiming.transition(phase, mode)).draw()) * 20);
         if (phase.equals("DRAWING") && age == 6) sound(p, p.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), .8f, 1.1f);
-        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.7f);
+        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), CombatSounds.SWING_LIGHT.get(), .5f, 1.7f);
         if (age == (phase.equals("UPGRADING") ? 10 : draw)) {
             k.fx(p, Effect.REVERENCE, null, 16, p.position(), Vec3.ZERO);
             sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .7f, 1.8f);

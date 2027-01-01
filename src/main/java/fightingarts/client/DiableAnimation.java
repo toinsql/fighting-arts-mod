@@ -192,7 +192,7 @@ public final class DiableAnimation {
         }
         Move move = acting ? current(p, now) : null;
         if (move != null) {
-            double t = Math.max(0, now - move.start) / 20;
+            double t = Math.max(0, CombatFeedbackClient.poseTick(p.getUUID(), now, move.start) - move.start) / 20;
             // Andando, a pose de pegar fogo so usa o tronco, e as pernas seguem o passo.
             boolean run = running(move.clip, moving), apart = run || move.clip.equals("hell") && (moving || air);
             if (fp) {

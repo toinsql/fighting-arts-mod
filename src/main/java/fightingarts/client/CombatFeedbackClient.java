@@ -4,20 +4,19 @@ import com.mojang.math.Axis;
 import fightingarts.CombatFeedback;
 import fightingarts.CombatFeedback.Kind;
 import fightingarts.CombatPresentationConfig;
+import fightingarts.CombatSounds;
 import fightingarts.StyleNetwork;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public final class CombatFeedbackClient {
@@ -56,8 +55,9 @@ public final class CombatFeedbackClient {
         });
         events.addListener(ComboHud::behind);
         events.addListener(ComboHud::render);
-        events.addListener(CombatFeedbackClient::camera);
-        events.addListener(CombatFeedbackClient::fov);
+        events.addListener(CombatCamera::angles);
+        events.addListener(CombatCamera::fov);
+        BodyJuice.install();
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -72,6 +72,8 @@ public final class CombatFeedbackClient {
             if (motion != null && motion.own) motion = null;
         }
         if (incoming != null && incoming.age() >= .30) incoming = null;
+        FinalBlow.tick();
+        BodyJuice.tick();
     }
 
     private static void updateWorld() {
@@ -84,6 +86,9 @@ public final class CombatFeedbackClient {
         HOLDS.clear();
         ComboHud.clear();
         CombatContactWorld.clear();
+        CombatCamera.clear();
+        FinalBlow.clear();
+        BodyJuice.clear();
         world = MC.level;
         CombatScreenPass.release();
         ImpactFrames.release();
@@ -114,7 +119,17 @@ public final class CombatFeedbackClient {
             }
             return;
         }
+        if (kind == Kind.WALL) {
+            BodyJuice.wall(cue);
+            if (own || victim) CombatCamera.wall(cue, victim);
+            return;
+        }
+        if (kind == Kind.FINISH) {
+            if (own) FinalBlow.begin(cue);
+            return;
+        }
         CombatContactWorld.receive(cue);
+        BodyJuice.dent(cue);
         if (own && (kind == Kind.DASH_START || kind == Kind.DASH_END)) CombatDashClient.cue(cue);
         if (own && kind == Kind.DASH_START) SlideClient.dashed(MC.player);
         if (own && CombatContactWorld.isHit(kind)) ComboHud.hit(cue);
@@ -128,7 +143,10 @@ public final class CombatFeedbackClient {
             if ((own || kind == Kind.SILENCE) && (frame == null || !frameVisible() || priority(kind) > priority(frame.cue.kind())))
                 startFrame(pulse);
             if (own) {
-                // The camera is shaken when the scene goes on.
+                CombatCamera.frame(cue);
+                Vec3 ear = MC.player.getEyePosition();
+                world.playLocalSound(ear.x, ear.y, ear.z, CombatSounds.FRAME.get(), SoundSource.PLAYERS, cue.value() >= 1 ? .85f : .6f, cue.value() >= 1 ? .88f : 1.05f, false);
+                // The picture bends when the scene goes on.
                 var after = frame != null && frame.cue == cue && enabled()
                         ? new Pulse(cue, pulse.start + (long)(series.length() * 1e9), true) : pulse;
                 optics = after;
@@ -138,6 +156,8 @@ public final class CombatFeedbackClient {
         }
         if (kind == Kind.DASH_END) return;
         contactWorld(cue, own || victim);
+        if (own && kind == Kind.DASH_START) CombatCamera.dash(cue);
+        if ((own || victim) && (kind == Kind.BLOCK || kind == Kind.PARRY)) CombatCamera.guard(cue, own);
         if (kind == Kind.PERIODIC) return;
         if (own && kind == Kind.PARRY) opening = pulse;
         if (own && kind == Kind.COUNTER) opening = null;
@@ -149,10 +169,13 @@ public final class CombatFeedbackClient {
             if (incoming == null || incoming.age() > .10 || priority(kind) >= priority(incoming.cue.kind())) {
                 incoming = pulse;
                 motion = pulse;
+                CombatCamera.struck(cue, CombatContactWorld.strength(cue));
                 ComboHud.hurt(CombatContactWorld.strength(cue));
             }
             return;
         }
+        // The storm of the Santoryu has a camera of its own.
+        if (own && !vendavalAlreadyShakes && CombatContactWorld.isHit(kind)) CombatCamera.contact(cue);
         boolean recoveringFromHit = incoming != null && motion == incoming && incoming.age() < .095;
         if (!recoveringFromHit && !vendavalAlreadyShakes && (own || victim) && (motion == null || !sameContact(motion.cue, cue)
                 && (motion.age() > .095 || priority(kind) > priority(motion.cue.kind()))))
@@ -205,38 +228,29 @@ public final class CombatFeedbackClient {
             world.addParticle(particle, point.x, point.y, point.z, velocity.x, velocity.y + .12, velocity.z);
         }
         if (dash) {
-            world.playLocalSound(point.x, point.y, point.z, SoundEvents.PHANTOM_FLAP,
-                    SoundSource.PLAYERS, .34f, cue.value() > 0 ? 1.75f : 1.48f, false);
+            world.playLocalSound(point.x, point.y, point.z, CombatSounds.DASH.get(),
+                    SoundSource.PLAYERS, .55f, cue.value() > 0 ? 1.18f : 1, false);
             return;
         }
         if (cue.kind() == Kind.PERIODIC) return;
         if (cue.kind() == Kind.BLOCK || cue.kind() == Kind.PARRY) {
             boolean parry = cue.kind() == Kind.PARRY;
-            world.playLocalSound(point.x, point.y, point.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS,
-                    parry ? .34f : .20f, parry ? 1.95f : 1.45f, false);
-            if (parry) world.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.5f, false);
+            world.playLocalSound(point.x, point.y, point.z, parry ? CombatSounds.PARRY.get() : CombatSounds.GUARD.get(), SoundSource.PLAYERS,
+                    parry ? .9f : .7f, .97f + (cue.sequence() % 4) * .02f, false);
             return;
         }
         if (lastContactSound != null && lastContactSound.age() < .3 && sameContact(lastContactSound.cue, cue)) return;
         lastContactSound = new Pulse(cue, CLOCK.getAsLong(), false);
-        var sound = switch (cue.style()) {
-            case SANTORYU, ESGRIMA -> SoundEvents.CHAIN_HIT;
-            case DIABLE -> SoundEvents.CHAIN_HIT;
-            case FLOWERY -> SoundEvents.BAMBOO_WOOD_HIT;
-            case TEATRO -> SoundEvents.CHAIN_HIT;
-            case SAQUE -> SoundEvents.CHAIN_HIT;
-            case ENXADA -> SoundEvents.WOOD_HIT;
-            case HIGHWOOD -> SoundEvents.ARROW_HIT_PLAYER;
-            case KUNGFU -> SoundEvents.PLAYER_ATTACK_STRONG;
-            case MATERIA -> SoundEvents.AMETHYST_BLOCK_HIT;
-        };
-        float strength = cue.pvp() && participant ? CombatContactWorld.strength(cue) : 0;
-        world.playLocalSound(point.x, point.y, point.z, sound, SoundSource.PLAYERS,
-                cue.kind() == Kind.COUNTER ? .62f : .32f + .16f * strength,
-                .90f + (cue.sequence() % 5) * .045f - .12f * strength, false);
-        if (strength >= .50f)
-            world.playLocalSound(point.x, point.y, point.z, SoundEvents.MACE_SMASH_AIR, SoundSource.PLAYERS,
-                    .14f + .12f * strength, .86f, false);
+        float strength = CombatContactWorld.strength(cue);
+        boolean own = MC.player != null && cue.actor().equals(MC.player.getUUID());
+        var fighter = AnimationRenderer.STATES.get(cue.actor());
+        // The blows of a combo climb a little, so that it builds up. A heavy one is deeper and gets its weight below it.
+        float climb = own ? Math.min(12, ComboHud.blows()) * .012f : 0, chance = (cue.sequence() % 5 - 2) * .022f;
+        world.playLocalSound(point.x, point.y, point.z, CombatSounds.hit(cue.style(), fighter != null && fighter.mode() == fightingarts.StyleMode.AWAKENED),
+                SoundSource.PLAYERS, (participant ? .55f : .42f) + .25f * strength, 1.04f - .14f * strength + climb + chance, false);
+        if (cue.kind() == Kind.HEAVY || cue.kind() == Kind.COUNTER || strength >= .55f)
+            world.playLocalSound(point.x, point.y, point.z, CombatSounds.HIT_HEAVY.get(), SoundSource.PLAYERS,
+                    (participant ? .40f : .25f) + .35f * strength, 1.06f - .12f * strength + chance, false);
     }
 
     public static void renderScreen() {
@@ -269,6 +283,12 @@ public final class CombatFeedbackClient {
     public static boolean beginWorldRender() {
         sceneFrozen = false;
         replay = frameVisible() && enabled() && ImpactFrames.holding(frame.cue.sequence()) ? frame.cue : null;
+        boolean waits = frameVisible() && enabled();
+        if (replay != null) CombatCamera.rest();
+        else {
+            FinalBlow.update(waits);
+            CombatCamera.update(waits);
+        }
         return replay != null;
     }
 
@@ -289,7 +309,9 @@ public final class CombatFeedbackClient {
 
     /** How far from its place a struck body is drawn. */
     public static Vec3 held(net.minecraft.world.entity.Entity body) {
-        return ImpactFrames.shift(body, MC.getTimer().getGameTimeDeltaPartialTick(false));
+        float partial = MC.getTimer().getGameTimeDeltaPartialTick(false);
+        Vec3 falling = FinalBlow.shift(body, partial);
+        return falling != null ? falling : ImpactFrames.shift(body, partial);
     }
 
     private static boolean enabled() {
@@ -329,9 +351,17 @@ public final class CombatFeedbackClient {
     private record Hold(double start, double length) {}
     private static final java.util.Map<java.util.UUID, Hold> HOLDS = new java.util.HashMap<>();
 
-    /** Holds a pose at the moment of a hit and lets it catch up afterwards. */
-    static double poseTick(java.util.UUID actor, double now) {
+    /**
+     * Holds a pose at the moment of a hit and lets it catch up afterwards.
+     *
+     * @param start when the blow began, so that a slow motion never holds one that came after it
+     */
+    static double poseTick(java.util.UUID actor, double now, double start) {
         double framed = framedTick(actor, now);
+        if (MC.player != null && actor.equals(MC.player.getUUID()) && start < now && FinalBlow.holds(start)) {
+            double slow = FinalBlow.shown(now);
+            if (slow < framed) return Math.max(slow, start);
+        }
         Hold hold = HOLDS.get(actor);
         if (framed != now || hold == null || !allowed()) return framed;
         double elapsed = now - hold.start;
@@ -352,29 +382,8 @@ public final class CombatFeedbackClient {
         return Math.pow(1 - age / duration, 2) * cameraScale() * (motion.own || motion == incoming ? 1 : .65);
     }
 
-    private static void camera(ViewportEvent.ComputeCameraAngles event) {
-        double amount = envelope();
-        if (amount == 0) return;
-        double length = priority(motion.cue.kind()) >= 2 ? 2.1 : .75;
-        double direction = motion.cue.direction().dot(new Vec3(event.getCamera().getLeftVector())) > 0 ? -1 : 1;
-        event.setRoll(event.getRoll() + (float)(amount * length * direction
-                * Math.cos(motion.age() * 52) * MC.options.damageTiltStrength().get()));
-    }
-
-    private static void fov(ViewportEvent.ComputeFov event) {
-        double amount = envelope();
-        if (amount == 0 || !event.usedConfiguredFov()) return;
-        double degrees = motion == incoming ? 1.1 + 1.2 * CombatContactWorld.strength(motion.cue)
-                : motion.cue.kind() == Kind.DASH_START ? 5.5 : priority(motion.cue.kind()) >= 2 ? -3.2 : -.9;
-        event.setFOV(event.getFOV() + degrees * amount * MC.options.fovEffectScale().get());
-    }
-
     public static double handRecoil() {
         return envelope() * .045;
-    }
-
-    public static double cameraRecoil() {
-        return MC.options.getCameraType().isFirstPerson() ? 0 : envelope() * .16;
     }
 
     private static void hud(RenderGuiEvent.Post event) {

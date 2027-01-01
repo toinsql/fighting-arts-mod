@@ -15,19 +15,19 @@ final class FloweryMob {
         switch (move.slot()) {
             case 0 -> {
                 FloweryGarden.fx(mob, Effect.SWING, 10, awake, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
-                FloweryGarden.sound(mob, mob.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .6f, 1.2f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.SWING_KICK.get(), .6f, 1.2f);
             }
             case JARONA -> {
                 // O azul do bambuzal dele tambem quebra.
                 for (double d = 0; d < 1; d += .2) FloweryGarden.pass(mob, mob.position().lerp(foe.position(), d));
                 FloweryGarden.fx(mob, Effect.CLASH, 26, awake, 0, point, look);
-                FloweryGarden.sound(mob, mob.position(), SoundEvents.MACE_SMASH_AIR, 1, 1.1f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.HIT_HEAVY.get(), 1, 1.1f);
             }
             case BAMBOO -> FloweryGarden.bamboo(mob, look, foe, awake, 1);
             case THORNS -> FloweryGarden.thorns(mob, look, foe, awake, 1);
             case LEAP -> {
                 FloweryGarden.fx(mob, Effect.LANDING, 24, awake, 1, foe.position(), Vec3.ZERO);
-                FloweryGarden.sound(mob, mob.position(), SoundEvents.MACE_SMASH_GROUND, .7f, 1.2f);
+                FloweryGarden.sound(mob, mob.position(), CombatSounds.SLAM.get(), .7f, 1.2f);
             }
             case FRIENDS -> FloweryGarden.friends(mob, look, foe, 1);
             default -> {}

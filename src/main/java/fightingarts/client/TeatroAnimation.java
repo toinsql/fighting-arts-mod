@@ -182,7 +182,7 @@ public final class TeatroAnimation {
         }
         Move move = acting ? current(p, now) : null;
         if (move != null) {
-            double t = Math.max(0, now - move.start) / 20;
+            double t = Math.max(0, CombatFeedbackClient.poseTick(p.getUUID(), now, move.start) - move.start) / 20;
             // Golpe e tronco e bracos. As pernas ficam paradas ou andando por conta propria.
             boolean whole = whole(move.clip, moving);
             if (fp) {

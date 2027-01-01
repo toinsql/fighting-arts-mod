@@ -65,7 +65,7 @@ public final class HighwoodEffects {
         later(p,delay,()->{
             fx(p,Effect.AFTERSHOCK,at,Vec3.ZERO,delay,23);
             if(delay%5==3) {
-                p.serverLevel().playSound(null,BlockPos.containing(at),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,1.45f,.74f+delay*.015f);
+                p.serverLevel().playSound(null,BlockPos.containing(at),CombatSounds.BLAST.get(),SoundSource.PLAYERS,1.45f,.74f+delay*.015f);
             }
             for(var e:near(p,at,TRAIL_RADIUS,true)) if(hit.add(e.getUUID())) hurt(p,e,TRAIL_DAMAGE,"trail",true);
         });
@@ -287,7 +287,7 @@ public final class HighwoodEffects {
         }
         if(gust) fx(p,Effect.GUST,at,at.add(direction.scale(8)),context,18);
         if(blast) {
-            l.playSound(null,BlockPos.containing(at),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.PLAYERS,2,.9f);
+            l.playSound(null,BlockPos.containing(at),CombatSounds.BLAST.get(),SoundSource.PLAYERS,2,.9f);
             int r=(int)Math.ceil(radius);
             for(var b:BlockPos.betweenClosed(BlockPos.containing(at).offset(-r,-r,-r),BlockPos.containing(at).offset(r,r,r))) {
                 if(!b.closerToCenterThan(at,radius*.74) || !l.hasChunkAt(b)) continue;

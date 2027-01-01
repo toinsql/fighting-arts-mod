@@ -180,7 +180,7 @@ public final class SaqueAnimation {
         }
         Move move = acting ? current(p, now) : null;
         if (move != null) {
-            double t = Math.max(0, now - move.start) / 20;
+            double t = Math.max(0, CombatFeedbackClient.poseTick(p.getUUID(), now, move.start) - move.start) / 20;
             // Golpe e tronco e bracos: as pernas andam por conta propria. Parado no chao, elas entram na pose.
             boolean whole = whole(move.clip) || !moving && !air && !p.isCrouching(), loop = loops(move.clip);
             if (fp) {

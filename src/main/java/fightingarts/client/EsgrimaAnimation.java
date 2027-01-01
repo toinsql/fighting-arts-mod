@@ -175,7 +175,7 @@ public final class EsgrimaAnimation {
         }
         Move move = acting ? current(p, now) : null;
         if (move != null) {
-            double t = Math.max(0, now - move.start) / 20;
+            double t = Math.max(0, CombatFeedbackClient.poseTick(p.getUUID(), now, move.start) - move.start) / 20;
             // A blow belongs to the trunk and the arms. The legs keep their own stance or their own steps under it.
             boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
             if (fp) {

@@ -51,8 +51,20 @@ abstract class CameraMixin {
    var position = ((Camera)(Object)this).getPosition();
    var glide = fightingarts.client.SaqueClient.cameraShift(partialTick);
    setPosition(position.x + glide.x, position.y + offset + glide.y, position.z + glide.z);
-   float recoil = (float)fightingarts.client.CombatFeedbackClient.cameraRecoil();
-   if (detached && recoil > 0) move(-getMaxZoom(recoil), 0, 0);
+   double[] shift = detached ? fightingarts.client.CombatCamera.shift() : null;
+   if (shift != null) {
+    var camera = (Camera)(Object)this;
+    if (shift[0] > 0) move(-getMaxZoom((float)shift[0]), 0, 0);
+    else move((float)Math.min(-shift[0], Math.max(0, camera.getPosition().distanceTo(entity.getEyePosition(partialTick)) - 1.4)), 0, 0);
+    // To the side and up only as far as no block is in the way.
+    var start = camera.getPosition();
+    var left = camera.getLeftVector();
+    var way = new net.minecraft.world.phys.Vec3(-left.x() * shift[1], shift[2] - left.y() * shift[1], -left.z() * shift[1]);
+    var hit = level.clip(new net.minecraft.world.level.ClipContext(start, start.add(way.scale(1.25)), net.minecraft.world.level.ClipContext.Block.VISUAL,
+      net.minecraft.world.level.ClipContext.Fluid.NONE, entity));
+    var end = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? start.add(way) : start.lerp(hit.getLocation(), .7);
+    setPosition(end.x, end.y, end.z);
+   }
   }
  }
 }

@@ -345,7 +345,7 @@ public final class EnxadaSkills {
         if (target != null && hurt(player, target, action.damage * 2.5f, true, null, action.weapons, 1)) {
             if (c.action != action) return;
             player.swing(InteractionHand.MAIN_HAND, true);
-            sound(player, SoundEvents.PLAYER_ATTACK_STRONG);
+            sound(player, CombatSounds.HIT_WOOD.get());
             blood(player, target, false, 1, 14);
             BLEEDING.put(target, new Bleed(player, player.level().getGameTime(), 2, false));
             if (action.awakened && target.isAlive() && Bodies.unshaken(target)) {
@@ -389,7 +389,7 @@ public final class EnxadaSkills {
             RESTRAINED.remove(target, a);
             launch(target, 8, 6, forward(player));
             BLEEDING.put(target, new Bleed(player, now, 3, true));
-            sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK);
+            sound(player, CombatSounds.KNOCK.get());
             a.step = 1;
             return;
         }
@@ -423,7 +423,7 @@ public final class EnxadaSkills {
             }
         }
         Bodies.smash(player, origin, origin.add(direction.scale(3)), 1, damage, hit);
-        sound(player, hit.isEmpty() ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_STRONG);
+        sound(player, CombatSounds.SWING_HEAVY.get());
         if (c.action != a) return;
         visual(player, SLASH, origin, direction, -1, 10, 0);
         if (a.awakened) c.waves.add(new Wave(origin, direction, damage, hit, a.weapons));
@@ -493,7 +493,7 @@ public final class EnxadaSkills {
             SantoryuSkills.stun(target, STUN_TICKS);
             target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, STUN_TICKS), player);
             blood(player, target, true, 3, STUN_TICKS);
-            sound(player, SoundEvents.PLAYER_ATTACK_CRIT);
+            sound(player, CombatSounds.HIT_WOOD.get());
         }
         if (a.step == 0 && (!hit || !a.awakened)) {
             a.step = 4;
@@ -1108,7 +1108,7 @@ public final class EnxadaSkills {
             hit |= hurt(player, target, strike.damage(), false, null, strike.weapons(), 0);
         }
         hit |= BasicArea.smash(player, blow, progress, strike.damage(), strike.hits());
-        if (begins || hit) sound(player, hit ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP);
+        if (begins || hit) sound(player, CombatSounds.SWING_HEAVY.get());
     }
 
     private static boolean inSector(ServerPlayer player, LivingEntity target, double range, double cos) {

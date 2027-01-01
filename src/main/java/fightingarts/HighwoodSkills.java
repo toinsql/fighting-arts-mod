@@ -309,7 +309,7 @@ final class HighwoodSkills {
                 Vec3 bird=p.position().add(front.scale(2)).add(front.cross(new Vec3(0,1,0)).scale(1.4));
                 p.serverLevel().sendParticles(ParticleTypes.POOF,bird.x,bird.y+.22,bird.z,24,.34,.23,.28,.07);
                 sound(p,SoundEvents.LIGHTNING_BOLT_THUNDER,.8f);
-                sound(p,SoundEvents.GENERIC_EXPLODE.value(),.75f);
+                sound(p,CombatSounds.BLAST.get(),.75f);
             }
         } else if(age==34) {
             sound(p,SoundEvents.AMETHYST_BLOCK_CHIME,.75f);

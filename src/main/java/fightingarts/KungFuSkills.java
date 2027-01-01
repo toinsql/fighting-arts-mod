@@ -497,7 +497,7 @@ final class KungFuSkills {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new Fx(type,p.getId(),e==null?-1:e.getId(),p.level().getGameTime(),ticks,from,to));
     }
     static void sound(ServerPlayer p,Vec3 at,boolean water,float pitch) {
-        p.level().playSound(null,at.x,at.y,at.z,water?SoundEvents.PLAYER_SPLASH:SoundEvents.PLAYER_ATTACK_SWEEP,
+        p.level().playSound(null,at.x,at.y,at.z,water?SoundEvents.PLAYER_SPLASH:CombatSounds.SWING_KICK.get(),
                 SoundSource.PLAYERS,.62f,pitch);
     }
 }

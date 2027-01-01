@@ -103,7 +103,7 @@ public final class DiableSkills {
 
     /** Clique: direita na barriga, a mesma direita no queixo, e o giro com a esquerda. */
     private void blow(ServerPlayer p, int age) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .55f, combo == 3 ? .8f : 1.05f + .2f * combo);
+        if (age == 0) sound(p, p.position(), CombatSounds.SWING_KICK.get(), .55f, combo == 3 ? .8f : 1.05f + .2f * combo);
         if (combo == 3 && age == 2) {
             var close = lock(p, 5);
             double hop = close == null ? .30 : Math.clamp((close.position().subtract(p.position()).horizontalDistance() - 1.5) * .2, .04, .34);
@@ -139,7 +139,7 @@ public final class DiableSkills {
         }
         if (age == at[0]) p.setDeltaMovement(p.getDeltaMovement().multiply(.2, 1, .2));
         for (int n = 0; n < 2; n++) if (age == at[n]) {
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .9f, 1.1f + .2f * n);
+            sound(p, p.position(), CombatSounds.SWING_KICK.get(), .9f, 1.1f + .2f * n);
             for (var e : front(p, MOUTON_REACH, 62)) {
                 if (!strike(p, e, MOUTON_JAB[awake ? 1 : 0], "1", false)) continue;
                 land(p, e, 1, flat(p));
@@ -166,7 +166,7 @@ public final class DiableSkills {
             sound(p, p.position(), SoundEvents.FIRECHARGE_USE, .9f, .7f);
             return;
         }
-        sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .7f);
+        sound(p, p.position(), CombatSounds.KNOCK.get(), 1, .7f);
         Vec3 way = flat(p);
         LivingEntity first = null;
         for (var e : front(p, MOUTON_REACH + .4, 55)) {
@@ -196,7 +196,7 @@ public final class DiableSkills {
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .8f, 1.1f);
         }
         if (age == Math.max(CONCASSE_UP, 4)) fx(p, Effect.FLIPS, 30, 0, Vec3.ZERO, new Vec3(CONCASSE_DOWN[a] - age, 0, 0));
-        if (age > CONCASSE_UP && age < CONCASSE_DOWN[a] && age % 3 == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, .8f + age * .06f);
+        if (age > CONCASSE_UP && age < CONCASSE_DOWN[a] && age % 3 == 0) sound(p, p.position(), CombatSounds.SWING_KICK.get(), .5f, .8f + age * .06f);
         if (age < CONCASSE_DOWN[a]) return;
         if (age == CONCASSE_DOWN[a]) {
             if (mark != null && valid(p, mark) && mark.distanceTo(p) < 14) spot = ground(p, mark.position());
@@ -213,8 +213,8 @@ public final class DiableSkills {
         Vec3 at = p.position();
         propel(p, Vec3.ZERO);
         fx(p, Effect.STOMP, awake ? EMBERS * EMBER_STEP + 16 : 26, 0, at, new Vec3(CONCASSE_RADIUS[a], 0, 0));
-        sound(p, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, awake ? .8f : 1.1f);
-        if (awake) sound(p, at, SoundEvents.GENERIC_EXPLODE.value(), .6f, 1.4f);
+        sound(p, at, CombatSounds.SLAM.get(), 1, awake ? .8f : 1.1f);
+        if (awake) sound(p, at, CombatSounds.BLAST.get(), .6f, 1.4f);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, at.add(0, .6, 0), new Vec3(0, -1, 0));
         for (var e : PaperProps.around(p, at, CONCASSE_RADIUS[a])) {
             if (!strike(p, e, CONCASSE_POWER[a] + CONCASSE_SKY * Math.min(4, climbed), "2", true)) continue;
@@ -240,7 +240,7 @@ public final class DiableSkills {
         if (age < HACHIS_END[a]) p.setDeltaMovement(p.getDeltaMovement().multiply(.6, 1, .6));
         int n = (age - HACHIS_AT) / HACHIS_STEP;
         if (age >= HACHIS_AT && (age - HACHIS_AT) % HACHIS_STEP == 0 && n < HACHIS_KICKS[a]) {
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .55f, 1.2f + .06f * n);
+            sound(p, p.position(), CombatSounds.SWING_KICK.get(), .55f, 1.2f + .06f * n);
             if (awake && n % 3 == 0) sound(p, p.position(), SoundEvents.BLAZE_SHOOT, .5f, 1.4f);
             for (var e : front(p, HACHIS_REACH[a], 38)) {
                 if (!strike(p, e, HACHIS_POWER[a], "3", false)) continue;
@@ -252,7 +252,7 @@ public final class DiableSkills {
         if (age != HACHIS_END[a]) return;
         Vec3 way = flat(p);
         fx(p, Effect.SWING, 12, 4, Vec3.ZERO, Vec3.ZERO);
-        sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .8f);
+        sound(p, p.position(), CombatSounds.KNOCK.get(), 1, .8f);
         for (var e : front(p, HACHIS_REACH[a], 45)) {
             if (!strike(p, e, HACHIS_LAST[a], "3", true)) continue;
             land(p, e, 2, way);
@@ -294,7 +294,7 @@ public final class DiableSkills {
         }
         if (age != PARTY_END) return;
         fx(p, Effect.BOUQUET, 30, 0, p.position(), new Vec3(PARTY_RADIUS, 0, 0));
-        sound(p, p.position(), SoundEvents.GENERIC_EXPLODE.value(), .9f, 1.2f);
+        sound(p, p.position(), CombatSounds.BLAST.get(), .9f, 1.2f);
         sound(p, p.position(), SoundEvents.FIRECHARGE_USE, 1, .6f);
         propel(p, new Vec3(0, .42, 0));
         CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), UP);
@@ -325,7 +325,7 @@ public final class DiableSkills {
         else if (age >= end && age < GRILL_AT + 2) propel(p, new Vec3(0, .035, 0));
         int n = (age - WHEEL_AT) / WHEEL_STEP;
         if (age >= WHEEL_AT && age < end && (age - WHEEL_AT) % WHEEL_STEP == 0) {
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8f, 1 + .07f * n);
+            sound(p, p.position(), CombatSounds.SWING_KICK.get(), .8f, 1 + .07f * n);
             for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(1.7)), 2.1)) {
                 if (!strike(p, e, WHEEL_POWER, "6", false)) continue;
                 land(p, e, 0, aim);
@@ -341,7 +341,7 @@ public final class DiableSkills {
             carry(e, want.subtract(e.position()).scale(.5).add(age < end ? aim.scale(.58) : Vec3.ZERO));
         }
         if (age != GRILL_AT) return;
-        sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .6f);
+        sound(p, p.position(), CombatSounds.KNOCK.get(), 1, .6f);
         sound(p, p.position(), SoundEvents.LAVA_EXTINGUISH, .9f, .9f);
         LivingEntity first = null;
         for (var e : near(p, p.position().add(0, .9, 0).add(aim.scale(2.0)), 2.5)) {
@@ -394,7 +394,7 @@ public final class DiableSkills {
                 sound(p, spot, SoundEvents.BREEZE_SHOOT, 1, 1.1f + .15f * n);
             }
             if (age != PASS_AT[n]) continue;
-            sound(p, spot, SoundEvents.PLAYER_ATTACK_CRIT, 1, .9f + .15f * n);
+            sound(p, spot, CombatSounds.HIT_KICK.get(), 1, .9f + .15f * n);
             for (var e : near(p, spot, 2.8)) {
                 if (!strike(p, e, PASS_POWER, "7", false)) continue;
                 land(p, e, 1, way);
@@ -437,7 +437,7 @@ public final class DiableSkills {
         if (age != BURST_AT) return;
         Vec3 from = p.position().add(0, 1.1, 0).add(aim.scale(.6)), to = clip(p, from, from.add(aim.scale(BURST_FAR))).getLocation();
         fx(p, Effect.BURST, 46, 0, from.add(aim.scale(1.2)), aim);
-        sound(p, from, SoundEvents.GENERIC_EXPLODE.value(), 1.3f, .7f);
+        sound(p, from, CombatSounds.BLAST.get(), 1.3f, .7f);
         sound(p, from, SoundEvents.TRIDENT_THUNDER.value(), 1.4f, .8f);
         sound(p, from, SoundEvents.WARDEN_SONIC_BOOM, .7f, 1.5f);
         CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, from.add(aim.scale(1.4)), aim);
@@ -479,9 +479,9 @@ public final class DiableSkills {
             if (age >= 30 && age < IMPACT && age % 6 == 0) sound(p, p.position(), SoundEvents.FIRE_AMBIENT, 1.6f, 1.1f);
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 50, 0, p.position(), new Vec3(8, 0, 0));
-                sound(p, p.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, .8f);
+                sound(p, p.position(), CombatSounds.BLAST.get(), 1.2f, .8f);
                 sound(p, p.position(), SoundEvents.BLAZE_SHOOT, 1.3f, .5f);
-                sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .9f);
+                sound(p, p.position(), CombatSounds.SLAM.get(), 1, .9f);
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
@@ -490,7 +490,7 @@ public final class DiableSkills {
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
         if (mode != StyleMode.SIMPLE && age == Math.round(Math.max(.5, draw) * 20)) {
             k.fx(p, Effect.READY, 22, 0, p.position(), flat(p));
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 1.3f);
+            sound(p, p.position(), CombatSounds.KNOCK.get(), 1, 1.3f);
             sound(p, p.position(), SoundEvents.WIND_CHARGE_BURST.value(), .6f, 1.3f);
         }
     }
@@ -538,7 +538,7 @@ public final class DiableSkills {
     private void serve(ServerPlayer p, LivingEntity e) {
         Vec3 at = e.getBoundingBox().getCenter();
         fx(p, Effect.SERVED, 26, 0, at, new Vec3(BIEN_CUIT_RADIUS, 0, 0));
-        sound(p, at, SoundEvents.GENERIC_EXPLODE.value(), .7f, 1.5f);
+        sound(p, at, CombatSounds.BLAST.get(), .7f, 1.5f);
         sound(p, at, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 2);
         for (var o : near(p, at, BIEN_CUIT_RADIUS)) hit(p, o, (o == e ? BIEN_CUIT : BIEN_CUIT_NEAR) * power(p), "cuit", true);
     }
@@ -573,7 +573,7 @@ public final class DiableSkills {
         p.getPersistentData().putLong(PREFIX + "hell", p.level().getGameTime() + HELL_TICKS);
         Vec3 at = e.getBoundingBox().getCenter();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(Effect.INFERNO, e.getId(), p.level().getGameTime(), 44, tone(p) == AZURE ? AZURE : FIRE, 0, at, new Vec3(HELL_RADIUS, 0, 0)));
-        sound(p, at, SoundEvents.GENERIC_EXPLODE.value(), 1, .7f);
+        sound(p, at, CombatSounds.BLAST.get(), 1, .7f);
         sound(p, at, SoundEvents.BLAZE_SHOOT, 1.3f, .5f);
         for (var o : near(p, at, HELL_RADIUS)) if (hit(p, o, (o == e ? HELL_KICK : HELL_NEAR) * power(p), "hell", false) && o == e) o.igniteForSeconds(HELL_BURN);
         sync(p);
@@ -626,7 +626,7 @@ public final class DiableSkills {
     private void land(ServerPlayer p, LivingEntity e, int how, Vec3 way) {
         Vec3 at = e.getBoundingBox().getCenter().add(0, e.getBbHeight() * .1, 0), back = p.getEyePosition().subtract(at).normalize();
         fx(p, Effect.IMPACT, 10 + 4 * how, how, at.add(back.scale(e.getBbWidth() * .45)), way);
-        sound(p, at, how == 2 ? SoundEvents.MACE_SMASH_AIR : how == 1 ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, how == 0 ? .5f : .9f, how == 2 ? .8f : 1.1f);
+        sound(p, at, how == 2 ? CombatSounds.HIT_HEAVY.get() : CombatSounds.KNOCK.get(), how == 0 ? .25f : how == 1 ? .5f : .8f, how == 2 ? .9f : 1.3f);
         if (awake && how > 0) sound(p, at, SoundEvents.FIRECHARGE_USE, .5f, 1.3f);
     }
 
@@ -818,7 +818,7 @@ public final class DiableSkills {
 
     private void crash(ServerPlayer p) {
         fx(p, Effect.LANDING, 24, 1 + combo, p.position(), Vec3.ZERO);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .8f, 1.2f);
         for (var e : PaperProps.around(p, p.position(), 3.2)) if (strike(p, e, DIVE_POWER + DIVE_SKY * Math.min(4, combo), "dive", true)) {
             land(p, e, 1, aim);
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));

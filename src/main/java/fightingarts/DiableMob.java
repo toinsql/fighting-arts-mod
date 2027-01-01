@@ -36,24 +36,24 @@ final class DiableMob {
             case 0 -> {
                 fx(mob, Effect.SWING, 10, tone, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
                 fx(mob, Effect.IMPACT, 12, tone, combo % 3 == 2 ? 1 : 0, point, look);
-                sound(mob, SoundEvents.PLAYER_ATTACK_SWEEP, .6f, 1.2f);
+                sound(mob, CombatSounds.SWING_KICK.get(), .6f, 1.2f);
             }
             case MOUTON -> {
                 fx(mob, Effect.SWING, 12, tone, 4, Vec3.ZERO, Vec3.ZERO);
                 fx(mob, Effect.IMPACT, 18, tone, 2, point, look);
-                sound(mob, SoundEvents.MACE_SMASH_AIR, 1, .8f);
+                sound(mob, CombatSounds.HIT_HEAVY.get(), 1, .8f);
             }
             case CONCASSE -> {
                 fx(mob, Effect.STOMP, 26, tone, 0, mob.position(), new Vec3(CONCASSE_RADIUS[0], 0, 0));
-                sound(mob, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 1.1f);
+                sound(mob, CombatSounds.SLAM.get(), 1, 1.1f);
             }
             case HACHIS -> {
                 fx(mob, Effect.IMPACT, pulse == 4 ? 18 : 10, tone, pulse == 4 ? 2 : 0, point, look);
-                sound(mob, SoundEvents.PLAYER_ATTACK_STRONG, .7f, 1.1f + .1f * pulse);
+                sound(mob, CombatSounds.HIT_KICK.get(), .7f, 1.1f + .1f * pulse);
             }
             case LEAP -> {
                 fx(mob, Effect.LANDING, 24, tone, 1, mob.position(), Vec3.ZERO);
-                sound(mob, SoundEvents.MACE_SMASH_GROUND, .7f, 1.2f);
+                sound(mob, CombatSounds.SLAM.get(), .7f, 1.2f);
             }
             default -> {
                 fx(mob, Effect.IMPACT, 14, tone, 1, point, look);
@@ -67,7 +67,7 @@ final class DiableMob {
         if (age >= 10 && age < IMPACT && age % 4 == 0) sound(mob, SoundEvents.GRINDSTONE_USE, .35f, .8f + age * .02f);
         if (age != IMPACT) return;
         fx(mob, Effect.AWAKEN, 50, FIRE, 0, mob.position(), new Vec3(8, 0, 0));
-        sound(mob, SoundEvents.GENERIC_EXPLODE.value(), 1, .8f);
+        sound(mob, CombatSounds.BLAST.get(), 1, .8f);
         sound(mob, SoundEvents.BLAZE_SHOOT, 1.2f, .5f);
     }
 

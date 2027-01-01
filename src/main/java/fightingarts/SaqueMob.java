@@ -120,16 +120,16 @@ final class SaqueMob {
             case "basic" -> {
                 var goal = MobStyles.opponent(mob);
                 send(mob, Effect.SWING, 9, awake, goal == null ? 1 : 1 + goal.strike % 3, feet, look);
-                sound(mob, SoundEvents.PLAYER_ATTACK_SWEEP, .6f, 1.3f);
+                sound(mob, CombatSounds.SWING_BLADE.get(), .6f, 1.3f);
             }
             case "iai" -> {
                 send(mob, Effect.RIFT, RUSH_CLICK - RUSH_AT, awake, 1, feet.add(chest).subtract(look.scale(2.5)), point.add(look.scale(1.4)));
-                sound(mob, SoundEvents.PLAYER_ATTACK_CRIT, 1, .8f);
+                sound(mob, CombatSounds.HIT_BLADE.get(), 1, .8f);
             }
             case "recuo" -> send(mob, Effect.SWING, 10, awake, 5, feet, look);
             case "pisada" -> {
                 send(mob, Effect.SLAM, 30, awake, awake ? 2 : 0, feet, new Vec3(STOMP_WIDE[0], 0, 0));
-                sound(mob, SoundEvents.MACE_SMASH_GROUND, 1, 1);
+                sound(mob, CombatSounds.SLAM.get(), 1, 1);
             }
             case "viagem" -> send(mob, Effect.PASS, 8, awake, pulse, point, look);
             case "ziguezague" -> { if (pulse > 0) send(mob, Effect.STRUCK, 14, true, 5, point, look); }

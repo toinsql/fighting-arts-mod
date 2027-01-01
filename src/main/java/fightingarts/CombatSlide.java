@@ -71,6 +71,12 @@ public final class CombatSlide {
             PENDING.put(entity, new Push(direction.multiply(1, 0, 1).normalize(), speed, lift * (1 - hold)));
     }
 
+    /** Something else took over, like a wall. */
+    static void stop(LivingEntity entity) {
+        SLIDES.remove(entity);
+        PENDING.remove(entity);
+    }
+
     private static boolean movable(LivingEntity entity) {
         return entity.isAlive() && !Bodies.unshaken(entity) && !entity.isPassenger() && !entity.isInWater() && !entity.isInLava() && !entity.noPhysics
                 && !SantoryuSkills.stunned(entity) && !(entity instanceof ServerPlayer player

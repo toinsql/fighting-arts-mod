@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -62,7 +61,7 @@ public final class SlideClient {
             entity.setDeltaMovement(motion.x, start.lift() > 0 ? start.lift() : entity.onGround() ? 0 : Math.min(entity.getDeltaMovement().y, 0), motion.z);
         }
         if (start.speed() >= .24)
-            level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, .55f, .82f, false);
+            level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), fightingarts.CombatSounds.KNOCK.get(), SoundSource.PLAYERS, .55f, .82f, false);
     }
 
     /** A sidestep is a way out of the slide. */

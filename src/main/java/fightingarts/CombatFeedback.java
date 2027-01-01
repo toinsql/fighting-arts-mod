@@ -34,7 +34,9 @@ public final class CombatFeedback {
     public enum Kind {
         CONTACT, HEAVY, PERIODIC, BLOCK, PARRY, COUNTER,
         ANGEL, VENDAVAL, CHOP, CHOP_FINISH, CHARGE, DRAGON, CROSS, DASH_START, DASH_END,
-        ANGEL_HIT, VENDAVAL_HIT, SILENCE;
+        ANGEL_HIT, VENDAVAL_HIT, SILENCE,
+        /** A thrown body meets a wall. The direction points out of the wall and the value is its speed. */ WALL,
+        /** The last enemy of a fight falls. Only the one who struck hears of it. */ FINISH;
 
         public boolean frame() {
             return switch (this) {
@@ -84,6 +86,7 @@ public final class CombatFeedback {
         int lastCombo = style.style() == StyleId.ENXADA || style.style() == StyleId.KUNGFU ? 2 : 3;
         boolean heavy = basic ? style.combo() == lastCombo : amount >= 8;
         Kind kind = periodic ? Kind.PERIODIC : counter ? Kind.COUNTER : heavy ? Kind.HEAVY : Kind.CONTACT;
+        if (!periodic) CombatFinish.struck(player, target);
         if (basic && !periodic) CombatSlide.blow(player, target, style.combo() == lastCombo, counter);
         Vec3 sourcePoint = source.sourcePositionRaw();
         Vec3 origin = sourcePoint == null ? player.getEyePosition() : sourcePoint;
@@ -129,6 +132,7 @@ public final class CombatFeedback {
                 target == null ? null : target.getUUID(), style.style(), kind, point, direction, value, beat,
                 target instanceof ServerPlayer, volume);
         if (!kind.confirmedFrame() && !(player instanceof FakePlayer)) PacketDistributor.sendToPlayer(player, cue);
+        if (kind == Kind.FINISH) return;
         if (target instanceof ServerPlayer victim && victim != player && !(victim instanceof FakePlayer))
             PacketDistributor.sendToPlayer(victim, cue);
         if (kind == Kind.PERIODIC || (kind.frame() && !kind.confirmedFrame())) return;

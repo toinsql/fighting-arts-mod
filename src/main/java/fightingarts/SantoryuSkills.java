@@ -401,7 +401,7 @@ public final class SantoryuSkills {
             p.setOnGround(false);p.setDeltaMovement(leap.velocity());p.hurtMarked=false;p.hasImpulse=true;
             effect(p,7,p.position(),leap.velocity(),p.getId());
         }
-        sound(p, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, .5f, id==3 ? .65f : 1.2f);
+        sound(p, CombatSounds.SWING_BLADE.get(), .5f, id==3 ? .65f : 1.2f);
         if (quickDash) dash(p,c,6,1);
         sync(p,c);
     }
@@ -629,7 +629,7 @@ public final class SantoryuSkills {
             if(c.skill==1 && age>=c.preparationTicks && !c.dashed)dash(p,c,6,1);
             if(c.skill==2 && age==3)moonSlash(p,c);
             if(c.skill==3) {
-                if(age>=13 && age<43 && (age-13)%10==0) sound(p,net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,.28f, .8f+(age-13)/30f);
+                if(age>=13 && age<43 && (age-13)%10==0) sound(p,CombatSounds.SWING_BLADE.get(),.28f, .8f+(age-13)/30f);
                 if (c.awakened && age >= 13 && age < 43) pullWind(p, age);
                 if(age<43){c.direction=Vec3.directionFromRotation(0,p.getYRot());safeMove(p,c.anchor);}
                 if(age==43){dash(p,c,10,3);c.anchor=p.position();}
@@ -693,7 +693,7 @@ public final class SantoryuSkills {
     private static void dash(ServerPlayer p,Combat c,double distance,int kind) {
         c.dashed=true;
         sound(p,net.minecraft.sounds.SoundEvents.TRIDENT_THROW.value(),kind==3 ? .9f : .6f,kind==3 ? .65f : 1.1f);
-        if(kind==3) sound(p,net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK,.9f,.7f);
+        if(kind==3) sound(p,CombatSounds.KNOCK.get(),.9f,.7f);
         Vec3 from=p.position();
         c.direction=Vec3.directionFromRotation(0,p.getYRot());
         Vec3 requested=c.direction.scale(distance + (c.awakened && kind == 1 ? 5 : 0));

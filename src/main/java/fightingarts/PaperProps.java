@@ -172,7 +172,7 @@ public final class PaperProps {
             mark.count = 0;
             tell(e, mark);
             fx(owner, Effect.CASH, 24, false, count, chest, owner.getLookAngle());
-            sound(owner, chest, SoundEvents.PLAYER_ATTACK_CRIT, 1, .7f);
+            sound(owner, chest, CombatSounds.HIT_PAPER.get(), 1, .7f);
             sound(owner, chest, SoundEvents.AMETHYST_CLUSTER_BREAK, 1, .7f + .1f * count);
         }
         return true;
@@ -186,7 +186,7 @@ public final class PaperProps {
         mark.count = 0;
         tell(e, mark);
         fx(owner, Effect.CASH, 24, false, count, e.getBoundingBox().getCenter(), owner.getLookAngle());
-        sound(owner, e.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1, .7f);
+        sound(owner, e.position(), CombatSounds.HIT_PAPER.get(), 1, .7f);
     }
 
     private static void drop(LivingEntity e) {
@@ -301,7 +301,7 @@ public final class PaperProps {
         } else {
             paper.act(paper.act() == 2 ? 3 : 2);
             SWING.put(paper, now + 16);
-            sound(owner, paper.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.5f);
+            sound(owner, paper.position(), CombatSounds.SWING_PAPER.get(), .5f, 1.5f);
         }
     }
 
@@ -423,7 +423,7 @@ public final class PaperProps {
         }
         if (now < wall.fall + FALL) return false;
         Vec3 side = new Vec3(-wall.look.z, 0, wall.look.x), middle = wall.base.add(wall.look.scale(WALL_HIGH / 2));
-        sound(wall.owner, middle, SoundEvents.MACE_SMASH_GROUND, .8f, 1.3f);
+        sound(wall.owner, middle, CombatSounds.SLAM.get(), .8f, 1.3f);
         board(wall.owner, middle, 1.4f, .6f);
         for (var e : wall.owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(middle, middle).inflate(3.4, 2, 3.4), e -> foe(wall.owner, e))) {
             Vec3 to = e.position().subtract(wall.base);

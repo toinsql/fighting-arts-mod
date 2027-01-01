@@ -313,8 +313,8 @@ public final class FloweryGarden {
                     case 0 -> { if (t == 0) blow(at, 1.9, WORD_POWER, 12, Vec3.ZERO, SoundEvents.BOOK_PUT, .8f); }
                     case 1 -> { if (t % 2 == 0 && t < 6) blow(at, 1.3, KNIFE_POWER, t == 0 ? 10 : 0, Vec3.ZERO, SoundEvents.TRIDENT_HIT, 1.3f + .1f * t); }
                     case 2 -> {
-                        if (t == 0 || t == 3) blow(at, 1.7, GLOVE_POWER, 10, Vec3.ZERO, SoundEvents.PLAYER_ATTACK_STRONG, 1);
-                        if (t == 6) blow(at, 1.9, UPPERCUT_POWER, 14, new Vec3(0, .58, 0), SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8f);
+                        if (t == 0 || t == 3) blow(at, 1.7, GLOVE_POWER, 10, Vec3.ZERO, CombatSounds.HIT_BAMBOO.get(), 1);
+                        if (t == 6) blow(at, 1.9, UPPERCUT_POWER, 14, new Vec3(0, .58, 0), CombatSounds.KNOCK.get(), .8f);
                     }
                     case 3 -> { if (t == 0) blow(at.add(0, -.4, 0), FIRE_RADIUS, FIRE_POWER, 12, Vec3.ZERO, SoundEvents.FIRECHARGE_USE, 1.1f); }
                     case 4 -> { if (t == 0) blow(at, 1.5, SHOT_POWER, 10, Vec3.ZERO, SoundEvents.CROSSBOW_SHOOT, .8f); }
@@ -365,14 +365,14 @@ public final class FloweryGarden {
                 }
                 if (age != COPY_AT[n]) continue;
                 Vec3 at = chest(14);
-                sound(owner, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 1 + .12f * n);
+                sound(owner, at, CombatSounds.KNOCK.get(), 1, 1 + .12f * n);
                 for (var e : near(owner, at, 1.9)) if (strike(e, COPY_POWER)) { gather(e, e.position()); stun(owner, e, 12); }
             }
             if (age != FAN_AT) return;
             // A ultima copia para do outro lado e abre um leque de petalas de volta.
             Vec3 flat = way.multiply(1, 0, 1).normalize(), from = spot.add(flat.scale(2.6)), back = flat.scale(-1);
             fx(owner, Effect.FAN, 20, true, 0, from, back);
-            sound(owner, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, .7f);
+            sound(owner, from, CombatSounds.SWING_KICK.get(), 1.2f, .7f);
             sound(owner, from, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.4f);
             for (var e : near(owner, from.add(back.scale(FAN_FAR / 2)), FAN_FAR / 2 + 1)) {
                 Vec3 to = e.getBoundingBox().getCenter().subtract(from).multiply(1, 0, 1);

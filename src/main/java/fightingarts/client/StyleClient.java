@@ -73,6 +73,7 @@ public final class StyleClient {
    DefenseClient.stateChanged(s);
    WorldEffects.stateChanged(s);
    SwingFx.changed(old, s);
+   CombatCamera.swing(old, s);
    MatterClient.styleChanged(old, s);
    KungFuClient.changed(s);
    EsgrimaClient.changed(s);

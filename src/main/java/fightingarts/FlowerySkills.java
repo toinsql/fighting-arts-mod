@@ -67,7 +67,7 @@ public final class FlowerySkills {
 
     /** Clique: chute de frente, chute girado e uma voadora curta. */
     private void blow(ServerPlayer p, int age) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .6f, combo == 3 ? .8f : .95f + .25f * combo);
+        if (age == 0) sound(p, p.position(), CombatSounds.SWING_KICK.get(), .6f, combo == 3 ? .8f : .95f + .25f * combo);
         if (combo == 3 && age == 3) {
             Vec3 flat = Vec3.directionFromRotation(0, p.getYRot());
             // Com alguem colado o pulo e curto, para o pe chegar nele e nao a cabeca.
@@ -152,7 +152,7 @@ public final class FlowerySkills {
         if (age == 7) sound(p, p.position(), SoundEvents.BREEZE_JUMP, 1, .7f);
         if (age == PLUNGE_AT - 6) sound(p, p.position(), SoundEvents.TRIDENT_THROW.value(), 1, .6f);
         if (age < PLUNGE_AT + 6) p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
-        if (age == PLUNGE_AT) sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .6f);
+        if (age == PLUNGE_AT) sound(p, p.position(), CombatSounds.SLAM.get(), 1, .6f);
         // A rachadura chega, a fonte nasce e o vento dela empurra ele.
         if (age == PLUNGE_AT + 5) FloweryFountain.open(p, spot);
         if (age == PLUNGE_AT + 7) propel(p, p.position().subtract(spot).multiply(1, 0, 1).normalize().scale(.34).add(0, .30, 0));
@@ -201,7 +201,7 @@ public final class FlowerySkills {
             takeoff = p.position();
             fx(p, Effect.DASH, FLIGHT + 14, combo, p.position(), aim);
             sound(p, p.position(), SoundEvents.BREEZE_SHOOT, 1, .8f + .07f * combo);
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8f, .8f + .07f * combo);
+            sound(p, p.position(), CombatSounds.KNOCK.get(), .8f, .8f + .07f * combo);
         }
         p.fallDistance = 0;
         int flown = age - from;
@@ -229,8 +229,8 @@ public final class FlowerySkills {
         if (refused && !any) { tumble(p); return; }
         if (!any) { next(p, false); return; }
         fx(p, Effect.CLASH, 26, combo, hit.getFirst().getBoundingBox().getCenter(), aim);
-        sound(p, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1, .8f + .08f * combo);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_AIR, .8f, 1 + .08f * combo);
+        sound(p, p.position(), CombatSounds.HIT_BAMBOO.get(), 1, .8f + .08f * combo);
+        sound(p, p.position(), CombatSounds.HIT_HEAVY.get(), .8f, 1 + .08f * combo);
         if (combo == COLORS - 1) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, hit.getFirst().getBoundingBox().getCenter(), aim);
         next(p, true);
     }
@@ -340,11 +340,11 @@ public final class FlowerySkills {
             if (age != LAST_AT[n]) continue;
             boolean end = n == 6;
             Vec3 way = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
-            sound(p, spot, SoundEvents.MACE_SMASH_AIR, 1.2f, .75f + n * .1f);
+            sound(p, spot, CombatSounds.HIT_HEAVY.get(), 1.2f, .75f + n * .1f);
             sound(p, spot, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7, 9, 12}[n] - 6) / 12.0));
             if (end) {
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, spot.add(0, 1.2, 0), way);
-                sound(p, spot, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
+                sound(p, spot, CombatSounds.SLAM.get(), 1.4f, .8f);
                 sound(p, spot, SoundEvents.TOTEM_USE, .7f, 1.3f);
             }
             boolean any = false, refused = false;
@@ -384,7 +384,7 @@ public final class FlowerySkills {
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 44, 0, p.position(), new Vec3(16, 0, 0));
                 sound(p, p.position(), SoundEvents.TOTEM_USE, 1, .9f);
-                sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 1);
+                sound(p, p.position(), CombatSounds.SLAM.get(), 1, 1);
                 CombatFeedback.signature(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
@@ -655,7 +655,7 @@ public final class FlowerySkills {
 
     private void crash(ServerPlayer p) {
         fx(p, Effect.LANDING, 24, 1 + combo, p.position(), Vec3.ZERO);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .8f, 1.2f);
         for (var e : PaperProps.around(p, p.position(), 3.4)) if (strike(p, e, DIVE_POWER + DIVE_PAD * combo, "dive")) {
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
             stun(p, e, 14, true);

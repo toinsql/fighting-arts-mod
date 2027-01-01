@@ -34,12 +34,12 @@ final class TeatroMob {
         switch (move.slot()) {
             case 0 -> {
                 PaperProps.fx(mob, Effect.SWING, 10, awake, 1 + combo % 3, Vec3.ZERO, Vec3.ZERO);
-                PaperProps.sound(mob, mob.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .6f, 1.2f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.SWING_PAPER.get(), .6f, 1.2f);
             }
             case KICK -> {
                 PaperProps.pierce(mob, mob.position(), look);
                 PaperProps.fx(mob, Effect.KICK, 24, awake, 1, point, look);
-                PaperProps.sound(mob, mob.position(), SoundEvents.MACE_SMASH_AIR, 1, 1.1f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.HIT_HEAVY.get(), 1, 1.1f);
             }
             case DOUBLE -> {
                 Vec3 at = mob.position();
@@ -54,7 +54,7 @@ final class TeatroMob {
             case WALL -> PaperProps.build(mob, flat(mob, foe.position()), awake);
             case LEAP -> {
                 PaperProps.fx(mob, Effect.LANDING, 24, awake, 1, foe.position(), Vec3.ZERO);
-                PaperProps.sound(mob, mob.position(), SoundEvents.MACE_SMASH_GROUND, .7f, 1.2f);
+                PaperProps.sound(mob, mob.position(), CombatSounds.SLAM.get(), .7f, 1.2f);
             }
             case CAST -> {
                 PaperProps.fx(mob, Effect.CAMEO, CAST_RUN + 14, true, (int) (mob.level().getGameTime() / 200) * 8 + pulse % 7, point, new Vec3(mob.getYRot(), 0, 0));

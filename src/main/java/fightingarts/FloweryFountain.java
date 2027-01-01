@@ -276,7 +276,7 @@ public final class FloweryFountain {
     private void cast(Play play, long now) {
         PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 128, new Fx(Effect.TRICK, owner.getId(), play.start, FloweryTricks.LENGTH[play.key] + 8, true, play.key, play.box.middle, new Vec3(play.seed, 0, 0)));
         FlowerySkills.conduct(owner, play.key);
-        PaperProps.sound(owner, owner.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8f, .8f + .06f * play.key);
+        PaperProps.sound(owner, owner.position(), CombatSounds.SWING_KICK.get(), .8f, .8f + .06f * play.key);
         PaperProps.sound(owner, play.box.middle, SoundEvents.NOTE_BLOCK_BELL.value(), 1, (float) Math.pow(2, (new int[]{0, 0, 2, 4, 5, 7, 9, 12}[play.key] - 6) / 12.0));
         // A vez nao acaba com um padrao no meio.
         length = (int) Math.max(length, play.start - since + FloweryTricks.LENGTH[play.key]);
@@ -296,7 +296,7 @@ public final class FloweryFountain {
                 boolean blast = d.wave() == 99;
                 boolean hurt = FlowerySkills.hit(owner, e, blast ? FloweryTricks.BLAST : FloweryTricks.POWER[play.key], "box", play.repaid);
                 PacketDistributor.sendToPlayersNear(level, null, e.getX(), e.getY(), e.getZ(), 64, new Fx(Effect.STUNG, owner.getId(), level.getGameTime(), 14, true, play.key, e.getBoundingBox().getCenter(), new Vec3(hurt ? 1 : 0, 0, 0)));
-                PaperProps.sound(owner, e.position(), SoundEvents.PLAYER_ATTACK_CRIT, .8f, 1.2f);
+                PaperProps.sound(owner, e.position(), CombatSounds.HIT_BAMBOO.get(), .8f, 1.2f);
                 if (hurt && !Bodies.unshaken(e)) e.setDeltaMovement(e.getDeltaMovement().multiply(.3, 1, .3));
                 if (blast && hurt) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false));
             }
@@ -312,13 +312,13 @@ public final class FloweryFountain {
             case 3 -> { if (t >= FloweryTricks.SWEEP_AT[0] && t < 62 && t % 5 == 0) PaperProps.sound(owner, m, SoundEvents.SWEET_BERRY_BUSH_BREAK, .9f, .6f + .004f * t); }
             case 4 -> { if (t % 5 == 0 && t < 48) PaperProps.sound(owner, m, SoundEvents.TRIDENT_THROW.value(), .5f, 1.7f); }
             case 5 -> { if (t >= 12 && t < 50 && t % 4 == 0) PaperProps.sound(owner, m, SoundEvents.AMETHYST_BLOCK_CHIME, .8f, 1 + .01f * t); }
-            case 6 -> { for (int a : FloweryTricks.PUNCH_AT) if (t == a) { PaperProps.sound(owner, m, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 1); } }
+            case 6 -> { for (int a : FloweryTricks.PUNCH_AT) if (t == a) { PaperProps.sound(owner, m, CombatSounds.SLAM.get(), 1, 1); } }
             default -> {
                 for (int i = 0; i < 7; i++) if (t == FloweryTricks.RING_AT + i * FloweryTricks.RING_STEP) PaperProps.sound(owner, m, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7, 9, 11}[i] - 5) / 12.0));
                 if (t == FloweryTricks.BLAST_AT - 18) PaperProps.sound(owner, m, SoundEvents.BEACON_ACTIVATE, 1.4f, 1.6f);
                 if (t == FloweryTricks.BLAST_AT) {
                     PaperProps.sound(owner, m, SoundEvents.TOTEM_USE, 1, 1.2f);
-                    PaperProps.sound(owner, m, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, .7f);
+                    PaperProps.sound(owner, m, CombatSounds.SLAM.get(), 1.5f, .7f);
                     CombatFeedback.signature(owner, CombatFeedback.Kind.CROSS, m.add(0, 1.2, 0), new Vec3(1, 0, 0));
                 }
             }

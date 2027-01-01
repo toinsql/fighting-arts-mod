@@ -146,7 +146,7 @@ public final class FxStage {
         var pen = new Pen(FxStage::vertex, eye, new Vec3(camera.getLeftVector()).scale(-1), new Vec3(camera.getUpVector()),
                 new Vec3(camera.getLookVector()), now);
         // Effects with a beginning and an end rest during an impact frame, so nobody misses them.
-        double shown = ImpactFrames.shown(now);
+        double shown = Math.min(ImpactFrames.shown(now), FinalBlow.shown(now));
         var late = shown == now ? pen : new Pen(FxStage::vertex, eye, pen.right, pen.up, pen.look, shown);
         SHOWS.removeIf(show -> shown - show.start >= show.life || show.start - now > 200);
         try {

@@ -11,6 +11,8 @@ public final class CombatPresentationConfig {
     public static final ModConfigSpec.BooleanValue IMPACT_FRAMES;
     public static final ModConfigSpec.BooleanValue CALM_FRAMES;
     public static final ModConfigSpec.BooleanValue POST_PROCESSING;
+    public static final ModConfigSpec.BooleanValue FINAL_BLOW;
+    public static final ModConfigSpec.BooleanValue BODY_SQUASH;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -21,6 +23,8 @@ public final class CombatPresentationConfig {
                 .comment("One still picture instead of the black and white flashes. Also on when the game hides lightning flashes.")
                 .define("calmFrames", false);
         POST_PROCESSING = builder.translation("fightingarts.config.postProcessing").define("postProcessing", true);
+        FINAL_BLOW = builder.translation("fightingarts.config.finalBlow").comment("The last enemy of a fight falls in slow motion.").define("finalBlow", true);
+        BODY_SQUASH = builder.translation("fightingarts.config.bodySquash").comment("Bodies give a little when they are hit.").define("bodySquash", true);
         SPEC = builder.build();
     }
 

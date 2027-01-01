@@ -336,7 +336,7 @@ public final class StyleService {
         if (target instanceof net.minecraft.world.entity.LivingEntity living) BasicArea.ready(player, living);
         SantoryuSkills.normalSweep(player, s.combo, target);
         if (target == null) player.level().playSound(null, player.blockPosition(),
-                net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS,
+                CombatSounds.SWING_BLADE.get(), net.minecraft.sounds.SoundSource.PLAYERS,
                 .30f, s.combo == 3 ? .80f : 1.06f);
         sync(player, s);
     }
