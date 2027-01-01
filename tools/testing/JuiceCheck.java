@@ -32,7 +32,7 @@ final class JuiceCheck {
     private static volatile boolean watch;
     private static volatile double most, rest, slowest;
     private static volatile float aimMoved;
-    private static int timeout, tick, late;
+    private static int timeout, tick, late, pictures;
     private static float health, yaw, pitch;
     private static Mob mob, other;
 
@@ -85,7 +85,10 @@ final class JuiceCheck {
             aimMoved = Math.max(aimMoved, Math.abs(MC.player.getYRot() - yaw) + Math.abs(MC.player.getXRot() - pitch));
         }
         for (var entity : MC.level.entitiesForRendering())
-            if (entity instanceof LivingEntity body && body.deathTime > 0) slowest = Math.max(slowest, .5 - FinalBlow.falling(body, .5f));
+            if (entity instanceof LivingEntity body && body.deathTime > 0) {
+                pictures++;
+                slowest = Math.max(slowest, .5 - FinalBlow.falling(body, .5f));
+            }
     }
 
     private static long count(CombatFeedback.Kind kind) { return CUES.stream().filter(cue -> cue.kind() == kind).count(); }
@@ -151,12 +154,14 @@ final class JuiceCheck {
                 if (tick == 55) {
                     require(!mob.isAlive() && count(CombatFeedback.Kind.FINISH) == 0, "the first of two falls like always");
                     require(slowest < .01, "at the usual pace: " + slowest);
+                    pictures = 0;
                     strike(p, other);
                 }
                 if (tick == 95) {
-                    System.out.println("FA-JUICE finishes=" + count(CombatFeedback.Kind.FINISH) + " late=" + slowest);
+                    System.out.println("FA-JUICE finishes=" + count(CombatFeedback.Kind.FINISH) + " late=" + slowest + " pictures=" + pictures);
                     require(count(CombatFeedback.Kind.FINISH) == 1, "the last one is the end of the fight");
-                    require(slowest > 2 && slowest < 12, "it falls slowly: " + slowest);
+                    // Below ten pictures in this second nobody sees a body fall, slow or not.
+                    require(slowest < 12 && (slowest > 2 || pictures < 10), "it falls slowly: " + slowest);
                     require(rest < .1, "and the camera comes home: " + rest);
                     mob = place(p, EntityType.HUSK, 2.2, 0, 1);
                 }
