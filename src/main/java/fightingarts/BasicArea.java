@@ -36,7 +36,10 @@ final class BasicArea {
         SAQUE_4(3.7, 88, 18, From.LEFT),
         FLOWERY_1(3.2, 70, 18, From.RIGHT),
         FLOWERY_2(3.2, 70, 18, From.LEFT),
-        FLOWERY_3(3.6, 60, 26, From.FRONT);
+        FLOWERY_3(3.6, 60, 26, From.FRONT),
+        TROVAO_1(3.2, 70, 18, From.RIGHT),
+        TROVAO_2(3.2, 70, 18, From.LEFT),
+        TROVAO_3(3.6, 60, 26, From.FRONT);
 
         final double reach, half, rise;
         private final From from;

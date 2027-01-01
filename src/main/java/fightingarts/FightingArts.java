@@ -23,6 +23,7 @@ public final class FightingArts {
         KungFu.register(modBus);
         Highwood.register(modBus);
         Esgrima.register(modBus);
+        Trovao.register(modBus);
         Flowery.register(modBus);
         Saque.register(modBus);
         MatterNetwork.register(modBus);

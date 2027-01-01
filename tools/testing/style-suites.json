@@ -8,6 +8,7 @@
     "highwood": ["HighwoodBowCheck", "HighwoodFocusCheck"],
     "saque": ["SaqueCheck"],
     "flowery": ["FloweryCheck"],
+    "trovao": ["TrovaoCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

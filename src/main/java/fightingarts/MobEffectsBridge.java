@@ -123,6 +123,7 @@ final class MobEffectsBridge {
                 default -> Highwood.Effect.SHOT;
             },id,slot == 2 ? 1 : 0,tick,9,slot == 5 ? point.add(0,7,0) : eye,point);
             case FLOWERY -> throw new IllegalStateException("drawn by FloweryMob");
+            case TROVAO -> Trovao.mob(slot,id,tick,awake,MobStyles.opponent(actor) == null ? 0 : MobStyles.opponent(actor).strike%3,feet,eye,point);
             case SAQUE -> throw new IllegalStateException("drawn by SaqueMob");
             case ESGRIMA -> new Esgrima.Fx(switch (slot) {
                 case 1 -> Esgrima.Effect.DASH;

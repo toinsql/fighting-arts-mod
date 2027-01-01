@@ -155,5 +155,16 @@
   "fightingarts.flowery.lie.4": "4 MILLION!",
   "fightingarts.flowery.lie.5": "5 MILLION!!",
   "fightingarts.flowery.truth": "FOR REAL!",
-  "fightingarts.flowery.bill": "THE BILL: -%s"
+  "fightingarts.flowery.bill": "THE BILL: -%s",
+  "item.fightingarts.trovao_arma": "Trovao",
+  "fightingarts.trovao.name": "Trovao",
+  "fightingarts.trovao.awake": "Trovao • Tempestade",
+  "death.attack.fightingarts.trovao_basic": "%1$s lost the fight against %2$s",
+  "death.attack.fightingarts.trovao_1": "%1$s did not dodge the wave of %2$s",
+  "death.attack.fightingarts.trovao_2": "%1$s was run through by %2$s",
+  "death.attack.fightingarts.trovao_3": "%2$s broke the ground under %1$s",
+  "death.attack.fightingarts.trovao_5": "%1$s could not stand the flurry of %2$s",
+  "death.attack.fightingarts.trovao_7": "%1$s vanished in the last blow of %2$s",
+  "death.attack.fightingarts.trovao_dive": "%2$s landed on %1$s",
+  "death.attack.fightingarts.trovao_awakening": "%1$s stood too close to the awakening of %2$s"
 }

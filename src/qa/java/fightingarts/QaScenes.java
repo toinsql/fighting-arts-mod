@@ -541,6 +541,36 @@ final class QaScenes {
         skill("flowery_awakened", 7, "far", 8, 5, 2, 24, 46, 54, 62, 72, 82, 90);
     }
 
+    /** Fotos do estilo. [shots:trovao] tira todas, [shots:trovao_common] so as que comecam assim. */
+    static void trovao() {
+        kit(StyleId.TROVAO);
+        enter(StyleId.TROVAO, StyleMode.SIMPLE);
+        hud("trovao_simple");
+        ceremony(StyleId.TROVAO, StyleMode.COMMON, "trovao_entry", 12, 24, 30, 36, 42, 50);
+        hud("trovao_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("trovao_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("trovao_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
+            skill("trovao_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
+            skill("trovao_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        }
+        scene("trovao_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
+            me(p -> TrovaoSkills.input(p, Trovao.LEAP));
+            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
+        ceremony(StyleId.TROVAO, StyleMode.AWAKENED, "trovao_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        hud("trovao_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("trovao_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
+            skill("trovao_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
+            skill("trovao_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
+            skill("trovao_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
+            skill("trovao_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
+            skill("trovao_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        }
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -686,7 +716,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.FLOWERY, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.FLOWERY, StyleId.TROVAO, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

@@ -155,5 +155,16 @@
   "fightingarts.flowery.lie.4": "4 MILHÕES!",
   "fightingarts.flowery.lie.5": "5 MILHÕES!!",
   "fightingarts.flowery.truth": "DE VERDADE!",
-  "fightingarts.flowery.bill": "A CONTA: -%s"
+  "fightingarts.flowery.bill": "A CONTA: -%s",
+  "item.fightingarts.trovao_arma": "Trovao",
+  "fightingarts.trovao.name": "Trovao",
+  "fightingarts.trovao.awake": "Trovao • Tempestade",
+  "death.attack.fightingarts.trovao_basic": "%1$s perdeu a luta para %2$s",
+  "death.attack.fightingarts.trovao_1": "%1$s não desviou da onda de %2$s",
+  "death.attack.fightingarts.trovao_2": "%1$s foi atravessado por %2$s",
+  "death.attack.fightingarts.trovao_3": "%2$s abriu o chão embaixo de %1$s",
+  "death.attack.fightingarts.trovao_5": "%1$s não aguentou a rajada de %2$s",
+  "death.attack.fightingarts.trovao_7": "%1$s sumiu no golpe final de %2$s",
+  "death.attack.fightingarts.trovao_dive": "%2$s caiu em cima de %1$s",
+  "death.attack.fightingarts.trovao_awakening": "%1$s chegou perto demais do despertar de %2$s"
 }
