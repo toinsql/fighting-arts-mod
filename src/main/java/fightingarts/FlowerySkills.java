@@ -145,12 +145,12 @@ public final class FlowerySkills {
         PaperProps.pierce(p, p.position(), aim);
         propel(p, aim.scale(KICK_SPEED).add(0, age == from ? .10 : .03, 0));
         // O corpo do servidor anda um pouco atras do que o jogador ve, entao o pe alcanca mais longe.
-        var hit = near(p, p.position().add(0, 1, 0).add(aim.scale(1.3)), 1.75);
+        var hit = new java.util.ArrayList<>(near(p, p.position().add(0, 1, 0).add(aim.scale(1.3)), 1.75));
         if (hit.isEmpty()) return;
-        boolean any = false;
+        // O fim do Elenco cobra de todo mundo que o elenco juntou, e nao so de quem o pe encostou primeiro.
+        if (id.equals("5")) for (var e : near(p, hit.getFirst().getBoundingBox().getCenter(), CAST_RADIUS)) if (!hit.contains(e)) hit.add(e);
         for (var e : hit) {
             if (!cash(p, e, times, id, 1)) continue;
-            any = true;
             shove(e, aim.multiply(1, 0, 1).normalize().scale(id.equals("5") ? 1.25 : .95).add(0, .34, 0));
             stun(p, e, 14, true);
         }

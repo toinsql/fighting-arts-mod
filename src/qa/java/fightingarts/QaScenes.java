@@ -422,6 +422,108 @@ final class QaScenes {
         mc().options.hideGui = true;
     }
 
+    /** O mesmo que beside, mas a camera anda junto com o lutador. */
+    private static void along(double x, double y, double z, double ahead) {
+        beside(x, y, z, ahead);
+        Qa.follow = new Vec3(x, y - 1.775, z);
+    }
+
+    private static void walker(double speed) {
+        me(p -> {
+            var mob = victimOf(p);
+            mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(speed);
+            mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(32);
+            mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(1);
+            mob.setNoAi(false);
+            mob.setTarget(p);
+        });
+    }
+
+    /** As cenas do video tour. Uma por skill, em terceira pessoa de perto e em primeira pessoa. */
+    private static void tour(StyleMode mode) {
+        boolean awake = mode == StyleMode.AWAKENED;
+        String name = "flowerymovie_tour_" + (awake ? "b" : "a");
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            if (!awake) {
+                Qa.film(name + "0", v, 4, () -> crowd(2.4), () -> {
+                    if (!own) beside(-3.1, 1.75, .3, 2.1);
+                    blowsAt(5, 15, 25);
+                }, 4, 50);
+                Qa.film(name + "1", v, 4, () -> crowd(6.5), () -> {
+                    if (!own) beside(-4.3, 2.0, 1.2, 4.2);
+                    me(p -> PaperProps.plant(p, victimOf(p), 3));
+                    Qa.later(5, () -> flower(Flowery.KICK));
+                }, 4, 44);
+                Qa.film(name + "2", v, 4, () -> husk(new Vec3(0, 0, 5)), () -> {
+                    if (!own) beside(-3.4, 1.9, 2.6, 1.0);
+                    walker(.28);
+                    Qa.later(7, () -> flower(Flowery.DOUBLE));
+                }, 4, 52);
+                Qa.film(name + "3", v, 4, () -> crowd(4.5), () -> {
+                    if (!own) beside(-5.0, 2.5, -1.2, 3.4);
+                    Qa.later(5, () -> flower(Flowery.WALL));
+                    Qa.later(24, () -> flower(Flowery.WALL));
+                }, 4, 60);
+                Qa.film(name + "31", v, 4, () -> crowd(4.8), () -> {
+                    if (!own) beside(-5.0, 2.5, -1.2, 3.4);
+                    Qa.later(5, () -> flower(Flowery.WALL));
+                    Qa.later(20, () -> flower(Flowery.KICK));
+                }, 4, 62);
+            } else {
+                Qa.film(name + "1", v, 4, () -> crowd(6), () -> {
+                    if (!own) beside(-4.9, 2.3, 1.0, 4.4);
+                    Qa.later(5, () -> flower(Flowery.KICK));
+                }, 4, 50);
+                Qa.film(name + "2", v, 4, () -> crowd(5), () -> {
+                    if (!own) beside(-4.4, 2.3, .4, 3.0);
+                    Qa.later(5, () -> flower(Flowery.DOUBLE));
+                    Qa.later(50, () -> flower(Flowery.DOUBLE));
+                }, 4, 74);
+                Qa.film(name + "3", v, 4, () -> {
+                    crowd(4.6);
+                    crowd(7.4);
+                }, () -> {
+                    if (!own) beside(-6.0, 3.0, -1.6, 5.0);
+                    Qa.later(5, () -> flower(Flowery.WALL));
+                    Qa.later(24, () -> flower(Flowery.WALL));
+                }, 4, 70);
+                Qa.film(name + "5", v, 4, () -> crowd(4.6), () -> {
+                    if (!own) beside(-4.2, 2.1, .6, 4.0);
+                    Qa.later(5, () -> flower(Flowery.CAST));
+                }, 4, 80);
+            }
+        }
+        if (awake) {
+            Qa.film(name + "6", "side", 4, () -> {
+                husk(new Vec3(1.9, 0, 1.4));
+                husk(new Vec3(1.7, 0, -1.3));
+            }, () -> {
+                beside(-2.9, 2.0, 2.8, .3);
+                Qa.later(5, () -> flower(Flowery.SIGN));
+                for (int i = 0; i < 5; i++) Qa.later(24 + i * 11, () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().mobAttack(victimOf(p)), 4); }));
+            }, 4, 92);
+            Qa.film(name + "7", "f5", 9, () -> crowd(4), () -> {
+                mc().options.hideGui = true;
+                Qa.later(5, () -> flower(Flowery.STAGE));
+            }, 4, 122);
+            return;
+        }
+        Qa.film(name + "4", "side", -4, () -> crowd(15), () -> {
+            along(-4.6, 2.0, 2.4, 1.0);
+            Qa.later(5, () -> flower(Flowery.LEAP));
+            Qa.later(16, () -> flower(Flowery.LEAP));
+            blowsAt(35);
+        }, 4, 64);
+        if (!Qa.want("film_" + name + "9_f5")) return;
+        run("leave", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        Qa.pause(60);
+        Qa.film(name + "9", "f5", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 72);
+    }
+
     /** Videos do Flowery: [shots:flowerymovie_combo] e os outros nomes. */
     static void flowerymovie() {
         kit(StyleId.FLOWERY);
@@ -436,6 +538,7 @@ final class QaScenes {
             });
             Qa.pause(60);
         }
+        tour(StyleMode.COMMON);
         for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_combo", v, 4, () -> crowd(2.4), () -> {
             if (v.equals("side")) beside(-4.2, 1.9, .2, 3);
             blowsAt(6, 16, 26, 50, 60);
@@ -499,6 +602,7 @@ final class QaScenes {
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
         }, 4, 112);
         enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        tour(StyleMode.AWAKENED);
         for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_clones", v, 4, () -> crowd(6), () -> {
             if (v.equals("side")) beside(-5.5, 2.4, 1, 4);
             Qa.later(6, () -> flower(Flowery.KICK));
