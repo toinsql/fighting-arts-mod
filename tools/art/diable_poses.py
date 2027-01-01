@@ -305,12 +305,18 @@ clip("exit_mode_simple", .9, [(0, GUARD), (.30, TAP, "s"), (.38, TAP2, "i"), (.5
 SHAKE = GUARD.but(body=((-4, -14, 0), (0, 0, 0)), head=((16, 12, 0), (0, 0, 0)), right_leg=((44, 0, 6), (0, 1.8, -2)))
 clip("exit_mode", 1.4, [(0, GUARD), (.20, SHAKE, "o"), (.28, SHAKE.but(right_leg=((52, 0, -4), (0, 1.8, -2)))), (.36, SHAKE.but(right_leg=((44, 0, 12), (0, 1.8, -2)))), (.46, SHAKE), (.66, TAP2, "i"), (.96, TIE, "s"), (1.10, TIE), (1.4, STAND)])
 
+# Hell Memories: ele se encolhe de raiva, abre de uma vez em X dentro das chamas, treme e volta a guarda.
+CURL = P(root=((0, 0, 0), (0, -3.4, 0)), body=((34, 0, 0), (0, 0, 0)), head=((26, 0, 0), (0, 0, 0)), r=("t", 5, 15, -6), l=("t", -5, 15, -6), sword=(.1, .2, -1), stretch=4, right_leg=((-34, -10, 6), (0, .4, 1)), left_leg=((30, 10, -6), (0, .4, -1)))
+RAGE = P(root=((0, 0, 0), (0, 1.4, 0)), body=((-17, 0, 0), (0, 0, 0)), head=((-16, 0, 0), (0, 0, 0)), r=("t", 15.5, 27, 2), l=("t", -15.5, 27, 2), sword=(.3, .5, 1), stretch=6, right_leg=((4, 14, 30), (0, 0, 0)), left_leg=((4, -14, -30), (0, 0, 0)))
+GLARE = GUARD.but(root=((0, 0, 0), (0, -2.2, 0)), body=((20, -16, 0), (0, 0, 0)), head=((-14, 16, 6), (0, 0, 0)), r=BACK_R, l=BACK_L)
+clip("hell", 1.1, [(0, GUARD), (.17, CURL, "o"), (.21, CURL.but(body=((38, 0, 0), (0, 0, 0)))), (.29, RAGE, "i"), (.37, shift(RAGE, body=(-3, 0, 2))), (.44, shift(RAGE, body=(0, 0, -2))), (.51, shift(RAGE, body=(-3, 0, 2))), (.60, shift(RAGE, up=(0, -.3, 0))), (.82, GLARE, "s"), (1.1, GUARD, "b")])
+
 # Segundos que o codigo usa. length = duracao, draw = o estalo da entrada, impact = o estouro do despertar.
 TIMING = {
     "enter_mode_simple": dict(length=.9, draw=.50), "enter_mode_common": dict(length=2.3, draw=1.0), "enter_mode_common2": dict(length=1.4, draw=.55),
     "enter_mode_full": dict(length=4.4, impact=2.6), "exit_mode_simple": dict(length=.9), "exit_mode": dict(length=1.4),
 }
-for _nome in "hit1 hit2 hit3 hit1_run hit2_run skill1 skill1_awake skill2 skill2_awake skill2_land skill3 skill3_awake leap sky1 sky2 dive dive_land skill5 skill6 skill7 skill7_hit idle_awake".split():
+for _nome in "hit1 hit2 hit3 hit1_run hit2_run skill1 skill1_awake skill2 skill2_awake skill2_land skill3 skill3_awake leap sky1 sky2 dive dive_land skill5 skill6 skill7 skill7_hit idle_awake hell".split():
     TIMING.setdefault(_nome, dict(length=SAMPLES[_nome][0]))
 
 # ---------------------------------------------------------------- primeira pessoa: um clipe fp_ para cada um dos de cima, com os MESMOS segundos
@@ -367,6 +373,7 @@ fp("skill5", 2.9, [(0, FI), (.16, VD, "s"), (.32, VU, "o"), (1.9, VU), (2.14, VD
 fp("skill6", 2.0, [(0, FI), (.14, VK, "o"), (.30, VO, "o"), (.9, slip(VO)), (1.04, VD, "s"), (1.19, VW, "i"), (1.40, slip(VW)), (2.0, FI)])
 fp("skill7", 1.5, [(0, FI), (.16, VW, "o"), (.60, VW), (.70, VO), (.98, slip(VO)), (1.12, VK, "o"), (1.22, VU, "i"), (1.5, VU)])
 fp("skill7_hit", 2.4, [(0, VK), (.14, VW, "i"), (.55, slip(VW)), (.9, FI), (2.4, FI)])
+fp("hell", 1.1, [(0, FI), (.17, F((5, -9, 11), (-5, -9, 11)), "o"), (.21, F((4.6, -9.6, 11), (-4.6, -9.6, 11))), (.29, VW, "i"), (.60, slip(VW)), (.82, VK, "s"), (1.1, FI)])
 AWAY = F((11, -18, 8), (-11, -18, 8))
 fp("enter_mode_simple", .9, [(0, AWAY), (.3, AWAY), (.9, FI, "s")])
 fp("exit_mode_simple", .9, [(0, FI), (.58, AWAY, "s"), (.9, AWAY)])

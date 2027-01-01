@@ -188,6 +188,27 @@ def bife():
     folha.save(ROOT / "textures/gui/diable_steak.png")
 
 
+def inferno():
+    """Hell Memories na HUD: o corpo de bracos abertos dentro do fogo. Quadro 0 recarregando, 1 pronto."""
+    folha = Image.new("RGBA", (64, 32))
+    for i in range(2):
+        g = Image.new("RGBA", (32 * K, 32 * K))
+        d = ImageDraw.Draw(g)
+        chama(d, 16, 31, 31, 30)
+        preto = rgb(0x1d0f0d)
+        d.ellipse(m(13, 7, 19, 13), fill=(*preto, 255))
+        for a, b, w in (((16, 14), (16, 21), 5), ((16, 15), (7, 11), 2.6), ((16, 15), (25, 11), 2.6), ((16, 21), (10, 29), 3), ((16, 21), (22, 29), 3)):
+            risco(d, a, b, w, preto)
+        a = np.array(g.resize((32, 32), Image.BOX))
+        a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+        if i == 0:
+            cinza = a[..., :3].mean(axis=2, keepdims=True)
+            a[..., :3] = (cinza * .62 + a[..., :3] * .10).astype(np.uint8)
+        contorno(a)
+        folha.paste(Image.fromarray(a), (i * 32, 0))
+    folha.save(ROOT / "textures/gui/diable_hell.png")
+
+
 def contorno(a):
     cheio = a[..., 3] > 0
     borda = np.zeros_like(cheio)
@@ -227,5 +248,6 @@ def folha_hud(crista):
 if __name__ == "__main__":
     item()
     bife()
+    inferno()
     folha_hud(selos())
     print("arte escrita")

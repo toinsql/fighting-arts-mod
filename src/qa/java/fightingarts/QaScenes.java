@@ -1032,6 +1032,20 @@ final class QaScenes {
     private static void kick(int key) { me(p -> DiableSkills.input(p, key)); }
 
     /** Um video por golpe: [shots:film_diablemovie]. a = comum, b = desperto. */
+    /** Hell Memories: a vida cai, ele pega fogo, e o Concasse vira a bola de fogo. */
+    private static void hell(String name) {
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            Runnable low = () -> Qa.later(5, () -> me(p -> p.setHealth(5)));
+            Qa.film(name, v, 4, () -> { me(p -> p.setHealth(p.getMaxHealth())); crowd(4.2); }, () -> {
+                if (v.equals("side")) beside(-5.2, 2.0, 0, 2.6);
+                if (v.equals("f5")) { beside(1.5, 1.5, 3.4, 0); }
+                low.run();
+                if (!v.equals("f5")) Qa.later(36, () -> kick(Diable.CONCASSE));
+            }, 4, v.equals("f5") ? 44 : 100);
+        }
+        run("heal " + name, () -> me(p -> p.setHealth(p.getMaxHealth())));
+    }
+
     static void diablemovie() {
         kit(StyleId.DIABLE);
         run("day", () -> Qa.cmd("time set 12800"));
@@ -1054,7 +1068,9 @@ final class QaScenes {
             Qa.film(a + "3", v, 4, () -> crowd(2.4), () -> { if (!own) beside(-3.6, 1.8, .2, 1.8); Qa.later(5, () -> kick(Diable.HACHIS)); }, 4, 48);
         }
         Qa.film(a + "4", "side", -14, () -> crowd(20), () -> { along(-6.0, 1.6, 2.6, 1.4); Qa.later(5, () -> sky(8, 15, 22, 29)); }, 4, 64);
+        hell("diablemovie_c0");
         boolean fire = Qa.want("film_diablemovie_v_f5");
+        for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_diablemovie_c1_" + v);
         for (int i = 0; i < 8; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
         if (fire) {
             Qa.film("diablemovie_v", "f5", 4, () -> {}, () -> {
@@ -1073,6 +1089,7 @@ final class QaScenes {
             Qa.film(b + "5", v, 4, () -> crowd(3.0), () -> { if (!own) beside(-8.2, 4.0, -4.0, 1.6); Qa.later(5, () -> kick(Diable.PARTY)); }, 4, 84);
             Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-6.4, 2.2, 3.0, 6.4); Qa.later(5, () -> kick(Diable.WHEEL)); }, 4, 62);
         }
+        hell("diablemovie_c1");
         Qa.film(b + "7", "side", 6, () -> crowd(5), () -> { beside(-11, 4.4, -2.0, 6.4); Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
         Qa.film(b + "7", "f5", 6, () -> crowd(5), () -> { mc().options.hideGui = true; Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
     }

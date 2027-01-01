@@ -71,6 +71,11 @@ final class DiableModel {
             double burn = burn(p, s, k, i == 0, now);
             if (burn > .01) glow(pose, buffers, legs[i], more, burn, blue, now, 1);
         }
+        double hell = DiableClient.hell(p, now);
+        if (hell > 0) {
+            body(pose, buffers, new ModelPart[]{m.head, m.body, m.rightArm, m.leftArm}, hell, blue, now);
+            for (int i = 0; i < 2; i++) if (burn(p, s, k, i == 0, now) <= .01) glow(pose, buffers, legs[i], more, hell * .8, blue, now, .7);
+        }
         if (k != null && k.action() == HACHIS && s.phase().equals("ACTIVE")) fan(pose, buffers, light, p.getSkin().texture(), new ModelPart[]{m.rightLeg, m.rightPants}, s.mode() == StyleMode.AWAKENED ? 1 : 0, blue, now - k.start(), now);
     }
 
@@ -151,6 +156,10 @@ final class DiableModel {
             var skin = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(actor).getTextureLocation(actor);
             fan(pose, buffers, light, skin, new ModelPart[]{parts[4]}, f.empowered() ? 1 : 0, 0, now - f.start(), now);
         }
+        if (actor.isAlive() && !actor.isInWater() && actor.getHealth() <= actor.getMaxHealth() * HELL_ON) {
+            body(pose, buffers, new ModelPart[]{parts[1], parts[0], parts[2], parts[3]}, 1, 0, now);
+            DiableVfx.burning(actor, now);
+        }
         boolean rising = f.action().equals("awaken");
         if (!f.empowered() && !rising) return;
         double burn = rising ? ease((now - f.start() - 20) / 18) : 1;
@@ -162,6 +171,31 @@ final class DiableModel {
         leg.translateAndRotate(pose);
         shell(pose, buffers, more, burn, blue, now, alpha, true);
         pose.popPose();
+    }
+
+    /** Meia medida de cada parte do corpo: x0, y0, z0, x1, y1, z1. Cabeca, tronco, braco direito e braco esquerdo. */
+    private static final float[][] BOXES = {{-4, -8, -4, 4, 0, 4}, {-4, 0, -2, 4, 12, 2}, {-3, -2, -2, 1, 10, 2}, {-1, -2, -2, 3, 10, 2}};
+
+    /** Hell Memories: o fogo cobre o corpo inteiro. Quente embaixo e escuro em cima, para ele ainda se ler dentro das chamas. */
+    private static void body(PoseStack pose, MultiBufferSource buffers, ModelPart[] parts, double k, int blue, double now) {
+        var out = buffers.getBuffer(Flora.type());
+        for (int i = 0; i < 4; i++) {
+            if (!parts[i].visible) continue;
+            pose.pushPose();
+            parts[i].translateAndRotate(pose);
+            var last = pose.last();
+            float[] b = BOXES[i];
+            float m = i == 0 ? .75f : .45f, x0 = (b[0] - m) / 16, y0 = (b[1] - m) / 16, z0 = (b[2] - m) / 16, x1 = (b[3] + m) / 16, y1 = (b[4] + m) / 16, z1 = (b[5] + m) / 16;
+            float[][] c = {{x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0}, {x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}};
+            double beat = .5 + .5 * Math.sin(now * .5 + i * 2);
+            int top = Flora.alpha(0xff000000 | HEAT[blue][0], (.20 + .10 * beat) * k), low = Flora.alpha(0xff000000 | HEAT[blue][1], (.42 + .14 * beat) * k);
+            for (int f = 0; f < 6; f++) {
+                var n = last.pose().transformDirection(new Vector3f(NORMALS[f]));
+                if (n.dot(last.pose().transformPosition(new Vector3f(c[FACES[f][0]]))) > 0) continue;
+                for (int q : FACES[f]) out.addVertex(last, c[q][0], c[q][1], c[q][2]).setColor(c[q][1] == y0 ? top : low);
+            }
+            pose.popPose();
+        }
     }
 
     private static final int[][] FACES = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3}, {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};

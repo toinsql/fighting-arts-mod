@@ -217,6 +217,26 @@ final class DiableCheck {
         });
         then(IFRIT_BACK - IFRIT_OFF + 4, "tecla 7 acertou", p -> { lost(p, (PASS_AT.length * PASS_POWER + BURST_POWER) * BLUE, "tecla 7"); require(!DiableSkills.gone(p), "ele voltou"); });
         then(70, "o fogo azul dura", p -> { require(DiableSkills.peek(p).blueUntil() > p.level().getGameTime(), "fogo azul"); });
+        // Hell Memories: com pouca vida o corpo pega fogo, bate mais forte, e o primeiro golpe pesado vira bola de fogo.
+        then(5, "35% da vida", p -> { fresh(p, 2.2); p.getFoodData().setFoodLevel(10); p.setHealth(7); });
+        then(4, "ainda apagado", p -> { require(DiableSkills.peek(p).hell() == 0, "acendeu cedo demais"); p.setHealth(6); });
+        then(4, "30% acende", p -> { require(DiableSkills.peek(p).hell() != 0, "devia estar em chamas com " + p.getHealth()); press(p, HACHIS); });
+        then(HACHIS_END[1] + 2, "Hell Memories", p -> {
+            lost(p, hachis(1) * HELL + HELL_KICK, "barragem em chamas com Hell Memories");
+            require(target.isOnFire(), "o alvo pega fogo");
+            require(DiableSkills.peek(p).hellReady() > p.level().getGameTime() + HELL_TICKS - 60, "o golpe recarrega");
+        });
+        then(205, "de novo, recarregando", p -> { target.discard(); target = cow(p, 0, 2.2); p.setHealth(6); });
+        then(4, "segunda barragem", p -> press(p, HACHIS));
+        then(HACHIS_END[1] + 2, "sem o golpe, so o dano a mais", p -> { lost(p, hachis(1) * HELL, "barragem em chamas"); require(!target.isOnFire(), "a recarga vale"); p.setHealth(8.5f); });
+        then(4, "40% segue aceso", p -> { require(DiableSkills.peek(p).hell() != 0, "apagou cedo demais"); p.setHealth(9.5f); });
+        then(4, "curado apaga", p -> { require(DiableSkills.peek(p).hell() == 0, "devia apagar curado"); p.setHealth(5); });
+        then(HELL_WAIT + 4, "acende de novo", p -> { require(DiableSkills.peek(p).hell() != 0, "devia voltar a queimar"); for (var b : BlockPos.betweenClosed(BlockPos.containing(p.position().add(-1, 0, -1)), BlockPos.containing(p.position().add(1, 0, 1)))) p.level().setBlockAndUpdate(b, Blocks.WATER.defaultBlockState()); });
+        then(5, "a agua apaga", p -> {
+            require(p.isInWater() && DiableSkills.peek(p).hell() == 0, "a agua devia apagar");
+            for (var b : BlockPos.betweenClosed(BlockPos.containing(p.position().add(-6, 0, -6)), BlockPos.containing(p.position().add(6, 1, 6)))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            p.getFoodData().setFoodLevel(20);
+        });
         // A fraqueza: na agua o fogo apaga um pouco e nao cozinha.
         then(5, "agua", p -> { fresh(p, 2.2); for (var b : BlockPos.betweenClosed(BlockPos.containing(BASE.add(-1, 0, -1)), BlockPos.containing(BASE.add(1, 0, 1)))) p.level().setBlockAndUpdate(b, Blocks.WATER.defaultBlockState()); });
         then(12, "chute na agua", p -> { require(p.isInWater(), "na agua"); StyleService.attack(p, false); });

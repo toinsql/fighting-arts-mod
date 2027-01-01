@@ -123,8 +123,17 @@ public final class DiableAnimation {
         return s != null && s.mode() == fightingarts.StyleMode.AWAKENED;
     }
 
-    /** O clipe que toca agora, ou null. */
+    /** O clipe que toca agora, ou null. Um golpe passa na frente da pose em que o corpo pega fogo. */
     static Move current(AbstractClientPlayer p, double now) {
+        var move = struck(p, now);
+        if (move != null) return move;
+        var k = DiableClient.state(p);
+        if (k == null || k.hell() == 0 || k.action() != 0) return null;
+        double t = (now - k.hell()) / 20;
+        return t < 0 || t >= CLIPS.get("hell").length() ? null : new Move("hell", k.hell());
+    }
+
+    private static Move struck(AbstractClientPlayer p, double now) {
         load();
         var move = MOVES.get(p);
         if (move == null) return null;
@@ -184,15 +193,16 @@ public final class DiableAnimation {
         Move move = acting ? current(p, now) : null;
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
-            boolean run = running(move.clip, moving);
+            // Andando, a pose de pegar fogo so usa o tronco, e as pernas seguem o passo.
+            boolean run = running(move.clip, moving), apart = run || move.clip.equals("hell") && (moving || air);
             if (fp) {
                 pose = CLIPS.getOrDefault("fp_" + move.clip, CLIPS.get("fp_idle")).sampleOnce(t);
                 name = "fp_" + move.clip + "@" + move.start;
             } else {
                 Pose kick = CLIPS.get(run ? move.clip + "_run" : move.clip).sampleOnce(t);
-                over(pose, kick, run, p.isCrouching() && !air, moving && run);
+                over(pose, kick, apart, p.isCrouching() && !air, moving && apart);
                 if (run) take(pose, kick, List.of("right_leg"));
-                name = move.clip + "@" + move.start + (run ? "|" + gait : "");
+                name = move.clip + "@" + move.start + (apart ? "|" + gait : "");
             }
         }
         var guard = DefenseClient.pose(p, s);

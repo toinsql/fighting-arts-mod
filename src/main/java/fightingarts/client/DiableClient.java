@@ -33,6 +33,7 @@ public final class DiableClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/diable_seals.png");
     private static final ResourceLocation STEAK = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/diable_steak.png");
+    private static final ResourceLocation HELL_ICON = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/diable_hell.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
     private static boolean leaping;
@@ -94,6 +95,12 @@ public final class DiableClient {
     static boolean gone(Entity p) {
         var k = state(p);
         return k != null && level != null && k.action() == IFRIT && level.getGameTime() - k.start() >= IFRIT_OFF;
+    }
+
+    /** Hell Memories: quanto do corpo queima, de 0 a 1. O fogo nasce no estalo da pose. */
+    static double hell(Entity p, double now) {
+        var k = state(p);
+        return k == null || k.hell() == 0 || p.isInWater() || gone(p) ? 0 : ease((now - k.hell() - 4) / 3);
     }
 
     /** Ar, fogo ou fogo azul. */
@@ -256,6 +263,16 @@ public final class DiableClient {
     /** O ponto da carne: o bife do alvo que eu estou cozinhando. Bem passado, ele brilha: o proximo golpe pesado serve. */
     static void tools(List<CombatHud.Tool> tools, double now) {
         var s = StyleClient.local();
+        var k = state(MC.player);
+        if (s != null && k != null && k.hell() != 0) {
+            // Aceso: o proximo golpe pesado e o Hell Memories. Apagado: esta recarregando.
+            double left = Math.max(0, k.hellReady() - now);
+            boolean hot = left == 0;
+            tools.add(new CombatHud.Tool((g, x, y, size) -> {
+                RenderSystem.enableBlend();
+                g.blit(HELL_ICON, x - 1, y - 1, size + 2, size + 2, hot ? 32 : 0, 0, 32, 32, 64, 32);
+            }, "", 1 - left / HELL_TICKS, hot, -1));
+        }
         if (s == null || s.mode() != StyleMode.AWAKENED) return;
         var meat = DiableVfx.mine(now);
         int level = meat == null ? 0 : meat.level();

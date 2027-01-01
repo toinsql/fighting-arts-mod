@@ -86,5 +86,8 @@
  },
  "idle_awake": {
   "length": 2.4
+ },
+ "hell": {
+  "length": 1.1
  }
 }

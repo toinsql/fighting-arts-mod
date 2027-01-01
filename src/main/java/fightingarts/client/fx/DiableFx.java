@@ -791,6 +791,124 @@ public final class DiableFx {
         p.smoke(at, r * .5, 1.6, 7, .5, (k - .1) / .9, seed);
     }
 
+    // ================================================================ HELL MEMORIES
+
+    /** O corpo pega fogo. O ar e sugado para ele, e no tick 5 uma cortina de chamas sobe e cobre tudo, como no anime. */
+    public static void hell(Pen p, Vec3 feet, int tone, boolean own, double light, double t, double life, long seed) {
+        Vec3 heart = feet.add(0, 1, 0);
+        if (t < 6) {
+            double k = t / 6;
+            for (int i = 0; i < 16; i++) {
+                Vec3 d = polar(i * 2.39996 + seed, 1, -.6 + 1.6 * chance(seed, i)).normalize();
+                double far = 2.6 * (1 - ease(k + .25 * chance(seed, i + 20))) + .3;
+                p.ink(i % 2 == 0 ? hot(tone) : main(tone), k).seed(seed + i);
+                p.streak(heart.add(d.scale(far + .5)), heart.add(d.scale(far)), .022);
+            }
+            p.ink(deep(tone), .9 * k).seed(seed);
+            p.ring(feet.add(0, .06, 0), X, Z, 2.2 - 1.7 * ease(k), .10);
+        }
+        double b = t - 5;
+        if (b < 0) return;
+        double k = b / (life - 5);
+        p.ink(main(tone), 1, ease((k - .3) / .7)).seed(seed);
+        p.floor(Cell.CRACK_0, 0, feet.add(0, .01, 0), 1.8, seed);
+        // A cortina: duas rodas de chamas que giram ao contrario, abertas o bastante para ver a silhueta dele de bracos abertos.
+        fence(p, feet, 1.3 + 1.1 * out(b / 12), own ? 12 : 16, own ? 2.2 : 1.7, tone, k * 1.15, .05 * b, seed);
+        fence(p, feet, .7 + .4 * out(b / 10), 9, own ? 1.4 : .9, tone, k * 1.3, -.06 * b, seed + 50);
+        for (int i = 0; i < 2; i++) if (b < 14) {
+            p.ink(i == 0 ? Ramp.WHITE : hot(tone)).seed(seed + i);
+            helix(p, feet, UP, 4.5, .7, 1.9, 1.3, i * Math.PI - b * .3, ease((b - 3) / 11) * .9, out(b / 5), .28, ease((b - 5) / 9));
+        }
+        if (b < 9) {
+            if (!own) {
+                p.ink(Ramp.WHITE, 1, b / 9).seed(seed);
+                p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, b / 9), heart, 1.5, .4);
+                p.shaft(feet, feet.add(0, 9, 0), .4 * (1 - b / 9));
+            }
+            p.ink(soft(tone), 1, b / 9).seed(seed + 3);
+            p.ring(feet.add(0, .25, 0), X, Z, 3.6 * out(b / 8), .45 * (1 - b / 9) + .02, .3);
+        }
+        embers(p, feet, 1.6, 4, 24, .035, tone, b, life - 5, seed);
+        p.ink(hot(tone));
+        p.sparks(heart, UP, 1.8, 22, 2.4, b, 15, .03, seed);
+        p.ink(Ramp.SMOKE).place(light);
+        p.smoke(feet.add(0, 1.8, 0), 1.1, 2.2, 6, .6, (k - .15) / .85, seed);
+    }
+
+    /** O fogo que fica no corpo enquanto a vida esta baixa. Por dentro, so as pontas lambem a borda de baixo da tela. */
+    public static void aura(Pen p, Vec3 feet, double wide, double high, double k, int tone, boolean own, double light, long seed) {
+        if (own) {
+            for (int i = 0; i < 8; i++) {
+                Cell c = i % 2 == 0 ? Cell.FLAME_0 : Cell.FLAME_1;
+                p.ink(i % 3 == 0 ? hot(tone) : main(tone), .8 * k, .2).seed(seed + i);
+                p.standing(Sink.LIGHT, c, p.loop(c, .5, i * 3), feet.add(polar(i * Math.TAU / 8 + .2, 1.15, 0)), .62, .84 + .26 * chance(seed, i));
+            }
+            embers(p, feet, 1.3, 2.2, 10, .018, tone, p.now % 30, 30, seed + (long) (p.now / 30));
+            return;
+        }
+        // Linguas que nascem nos pes, nas costas e nos ombros e sobem soltando do corpo.
+        for (int i = 0; i < 16; i++) {
+            double rise = (p.now * .062 + i / 16.0 * 5) % 1, w = i * 2.39996 + Math.floor(p.now * .062 + i / 16.0 * 5) * 1.3, from = high * (.05 + .80 * ((i * .37) % 1));
+            Vec3 at = feet.add(polar(w, wide * (.52 + .25 * rise), from + high * .42 * rise));
+            p.ink(i % 4 == 0 ? hot(tone) : i % 4 == 3 ? deep(tone) : main(tone), .95 * k, .1 + .9 * ease((rise - .4) / .6)).seed(seed + i);
+            tongue(p, at, (.20 + .13 * chance(seed, i)) * (1.25 - .6 * rise) * high / 1.8, i, .18 * Math.sin(p.now * .3 + i));
+        }
+        // A chama que sai do alto, a parte que mais se ve de longe.
+        for (int i = 0; i < 3; i++) {
+            p.ink(i == 0 ? main(tone) : hot(tone), .9 * k, .1).seed(seed + 40 + i);
+            tongue(p, feet.add(polar(i * 2.1 + p.now * .03, wide * .25, high * (1.06 + .06 * i))), (.42 - .09 * i) * high / 1.8, i, .12 * Math.sin(p.now * .25 + i));
+        }
+        embers(p, feet, wide * 1.3, high * 1.6, 9, .025, tone, p.now % 24, 24, seed + (long) (p.now / 24));
+        double q = (p.now * .04) % 1;
+        p.ink(main(tone), .7 * k, ease(q)).seed(seed);
+        p.ring(feet.add(0, .07, 0), X, Z, wide * .7 + .7 * q, .08 * (1 - q) + .02);
+        p.ink(Ramp.SMOKE, .4 * Math.sin(Math.PI * q) * k, .3 * q).place(light).seed(seed + (long) (p.now * .04));
+        p.board(Sink.SMOKE, Cell.PUFF_1, frame(Cell.PUFF_1, q), feet.add(0, high * (1.1 + .6 * q), 0), .24 + .2 * q, q);
+    }
+
+    /** O chute Hell Memories: o alvo inteiro some dentro de uma bola de fogo, com faixas de chama cruzando na diagonal. */
+    public static void inferno(Pen p, Vec3 at, double wide, double high, double reach, int tone, double light, double t, double life, long seed) {
+        double r = Math.max(wide, high) * .72, k = t / life, live = 1 - ease((k - .55) / .45), grow = out(t / 4) * (1 + .05 * Math.sin(t * .9));
+        Vec3 floor = at.add(0, -high / 2, 0);
+        if (t < 9) {
+            p.ink(Ramp.WHITE, 1, t / 9).seed(seed);
+            p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, t / 9), at, r * 2.2, seed);
+            p.ink(hot(tone), 1, t / 9).seed(seed + 1);
+            p.ring(floor.add(0, .1, 0), X, Z, reach * out(t / 7), .5 * (1 - t / 9) + .02, .3);
+            // O estalo preto do anime, um desenho so antes de o fogo fechar.
+            if (t < 3) for (int i = 0; i < 9; i++) {
+                Vec3 d = polar(i * 2.39996 + seed, 1, -.5 + 1.5 * chance(seed, i)).normalize();
+                black(p).seed(seed + i);
+                spear(p, at.add(d.scale(r * 2.6)), at.add(d.scale(r * .7)), .16, t / 3);
+            }
+        }
+        // A bola: a casca de linguas que envolve o corpo todo.
+        for (int i = 0; i < 26; i++) {
+            double y = 1 - 2 * (i + .5) / 26, w = i * 2.39996 + t * .07, flat = Math.sqrt(1 - y * y);
+            Vec3 d = new Vec3(flat * Math.cos(w), y, flat * Math.sin(w));
+            p.ink(i % 4 == 0 ? hot(tone) : i % 4 == 3 ? deep(tone) : main(tone), 1, .05 + ease((k - .45 - .2 * chance(seed, i)) / .35)).seed(seed + i);
+            tongue(p, at.add(d.scale(r * grow)).add(0, .5 * k * chance(seed, i + 9), 0), r * (.50 + .22 * chance(seed, i + 30)) * (.5 + .5 * live), i, .2 * Math.sin(t * .4 + i));
+        }
+        // As faixas amarelas na diagonal, a marca deste golpe.
+        Vec3 tilt = new Vec3(.55, .83, 0).normalize();
+        for (int i = 0; i < 3; i++) {
+            p.ink(i == 1 ? Ramp.WHITE : hot(tone), 1, ease((k - .4) / .4)).seed(seed + 70 + i);
+            Vec3 o = at.add(tilt.scale((i - 1) * r * .55)), x = side(tilt), y = x.cross(tilt);
+            arc(p, o, x, y, r * grow * (i == 1 ? 1.12 : .95), t * .55 + i * 2, 4.4, r * .22, ease((k - .4) / .4));
+        }
+        if (k < .5) {
+            p.ink(main(tone), .7, k * 2).seed(seed);
+            p.bubble(at, r * 1.1 * grow);
+        }
+        p.ink(hot(tone), .5 * live).seed(seed);
+        p.board(Cell.GLOW, 0, at, r * 1.8, 0);
+        embers(p, floor, r * 1.4, high * 2, 22, .035, tone, t, life, seed);
+        p.ink(hot(tone));
+        p.sparks(at, UP, 2.4, 26, reach, t, 16, .032, seed);
+        p.ink(Ramp.SMOKE).place(light);
+        p.smoke(at.add(0, high * .4, 0), r, 2.4, 9, .7, (k - .3) / .7, seed);
+    }
+
     // ================================================================ ENTRADAS
 
     /** O giro do despertar: o sapato raspa o chao, solta fagulha, risca um anel de brasa e o anel sobe num tornado. */

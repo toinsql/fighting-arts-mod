@@ -47,6 +47,8 @@ public final class DiableSkills {
     private LivingEntity mark;
     /** Ate quando ele esta fora de cena, ate quando nada o machuca, e ate quando o fogo e azul. */
     private long gone, safeUntil, blueUntil;
+    /** Hell Memories: desde quando queima (0 = apagado) e quando pode acender de novo. */
+    private long hell, hellWait;
     /** Quantos chutes no ar vieram antes do mergulho ou do Concasse. */
     private int climbed;
     /** Quem este golpe ja acertou. */
@@ -541,6 +543,42 @@ public final class DiableSkills {
         for (var o : near(p, at, BIEN_CUIT_RADIUS)) hit(p, o, (o == e ? BIEN_CUIT : BIEN_CUIT_NEAR) * power(p), "cuit", true);
     }
 
+    // ================================================================ HELL MEMORIES
+
+    private static long hellReady(ServerPlayer p) { return p.getPersistentData().getLong(PREFIX + "hell"); }
+
+    /** A passiva. Com pouca vida ele pega fogo inteiro; curado ou molhado, apaga. */
+    private void memories(ServerPlayer p, long now) {
+        double life = p.getHealth(), full = p.getMaxHealth();
+        boolean on = p.isAlive() && !wet(p) && (hell != 0 ? life < full * HELL_OFF : life <= full * HELL_ON && now >= hellWait);
+        if (on && hell != 0) {
+            if ((now - hell) % 35 == 34) sound(p, p.position(), SoundEvents.FIRE_AMBIENT, .8f, 1.1f);
+            return;
+        }
+        if (on == (hell != 0)) return;
+        hell = on ? now : 0;
+        if (on) {
+            fx(p, Effect.HELL, 36, 0, Vec3.ZERO, Vec3.ZERO);
+            sound(p, p.position(), SoundEvents.BLAZE_SHOOT, 1.2f, .55f);
+            sound(p, p.position(), SoundEvents.FIRECHARGE_USE, 1, .7f);
+        } else {
+            hellWait = now + HELL_WAIT;
+            sound(p, p.position(), SoundEvents.FIRE_EXTINGUISH, .6f, 1.1f);
+        }
+        sync(p);
+    }
+
+    /** O chute: o alvo inteiro vira uma bola de fogo, e quem esta colado queima junto. */
+    private void inferno(ServerPlayer p, LivingEntity e) {
+        p.getPersistentData().putLong(PREFIX + "hell", p.level().getGameTime() + HELL_TICKS);
+        Vec3 at = e.getBoundingBox().getCenter();
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(Effect.INFERNO, e.getId(), p.level().getGameTime(), 44, tone(p) == AZURE ? AZURE : FIRE, 0, at, new Vec3(HELL_RADIUS, 0, 0)));
+        sound(p, at, SoundEvents.GENERIC_EXPLODE.value(), 1, .7f);
+        sound(p, at, SoundEvents.BLAZE_SHOOT, 1.3f, .5f);
+        for (var o : near(p, at, HELL_RADIUS)) if (hit(p, o, (o == e ? HELL_KICK : HELL_NEAR) * power(p), "hell", false) && o == e) o.igniteForSeconds(HELL_BURN);
+        sync(p);
+    }
+
     // ================================================================ O MOTOR. So mexa se a skill pedir uma regra nova.
 
     private static DiableSkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new DiableSkills()); }
@@ -549,7 +587,7 @@ public final class DiableSkills {
 
     private void clear(ServerPlayer p) {
         action = queued = combo = 0;
-        gone = safeUntil = blueUntil = 0;
+        gone = safeUntil = blueUntil = hell = 0;
         mark = null;
         slashes.clear();
         embers.clear();
@@ -560,6 +598,7 @@ public final class DiableSkills {
 
     static void reset(ServerPlayer p) {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
+        p.getPersistentData().remove(PREFIX + "hell");
         var k = ACTIVE.get(p);
         if (k == null) return;
         k.clear(p);
@@ -569,7 +608,7 @@ public final class DiableSkills {
     private Status snapshot(ServerPlayer p) {
         long[] ready = new long[8];
         for (int i = 1; i <= 7; i++) ready[i] = ready(p, i);
-        return new Status(p.getUUID(), action, combo, start, ready, blueUntil);
+        return new Status(p.getUUID(), action, combo, start, ready, blueUntil, hell, hellReady(p));
     }
 
     static void sync(ServerPlayer p) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, of(p).snapshot(p)); }
@@ -724,6 +763,7 @@ public final class DiableSkills {
     static void tick(ServerPlayer p, long now) {
         var k = of(p);
         if (k.action != 0 && !gone(p) && (CombatRestrictions.blocksCombatActions(p) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p))) k.end(p);
+        k.memories(p, now);
         k.advance(p, now);
         if (k.queued != 0) {
             int key = k.queued;
@@ -915,10 +955,11 @@ public final class DiableSkills {
     /** Um chute. times = vezes o dano da perna. heavy = golpe que fecha, e serve a carne bem passada. */
     private boolean strike(ServerPlayer p, LivingEntity e, double times, String id, boolean heavy) {
         boolean fire = awake && !wet(p);
-        double damage = times * power(p) * (awake ? wet(p) ? WET : p.level().getGameTime() < blueUntil ? BLUE : 1 : 1);
+        double damage = times * power(p) * (awake ? wet(p) ? WET : p.level().getGameTime() < blueUntil ? BLUE : 1 : 1) * (hell != 0 ? HELL : 1);
         if (!hit(p, e, damage, id, true)) return false;
         done.add(e.getUUID());
         if (fire && e.isAlive() && cook(p, e, heavy)) serve(p, e);
+        if (heavy && hell != 0 && p.level().getGameTime() >= hellReady(p)) inferno(p, e);
         return true;
     }
 
@@ -928,9 +969,10 @@ public final class DiableSkills {
      */
     private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id, boolean own) {
         if (!valid(p, e)) return false;
-        boolean skill = !id.equals("basic");
+        // O estouro do prato e o do Hell Memories vem de brinde: nao contam como mais uma skill no combo.
+        boolean skill = !id.equals("basic"), extra = id.equals("cuit") || id.equals("hell");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
-        if (skill && !id.equals("cuit")) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
+        if (skill && !extra) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
         var source = StyleDeathMessage.source(p.damageSources().playerAttack(p), "diable_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
         e.invulnerableTime = 0;
@@ -942,7 +984,7 @@ public final class DiableSkills {
         if (skill && ++repaid > REPAID_BLOWS) SantoryuSkills.spendEnergy(p, Math.max(0, SantoryuSkills.energy(p) - energy));
         landed |= own;
         if (chain != null) {
-            if (skill && !id.equals("cuit")) chain.moves.add(id);
+            if (skill && !extra) chain.moves.add(id);
             chain.until = p.level().getGameTime() + CHAIN_TICKS;
         }
         return true;

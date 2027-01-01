@@ -182,6 +182,17 @@ public final class Diable {
     /** A fraqueza do fogo: dentro da agua ele queima menos e nao cozinha ninguem. */
     static final double WET = .8;
 
+    // ---------------------------------------------------------------- Hell Memories, a passiva de vida baixa
+    /** Com HELL_ON da vida ou menos ele lembra do inferno e o corpo inteiro pega fogo. So apaga com HELL_OFF da vida, ou na agua. */
+    public static final double HELL_ON = .30, HELL_OFF = .45;
+    /** Recarga do golpe: aceso, o proximo golpe pesado vira o chute Hell Memories. */
+    public static final int HELL_TICKS = 600;
+    /** Depois de apagar, quanto espera para poder acender de novo. */
+    static final int HELL_WAIT = 20;
+    /** Quanto a mais ele bate em chamas, e o dano do chute no alvo e em quem esta perto. */
+    static final double HELL = 1.15, HELL_KICK = 1.2, HELL_NEAR = .5, HELL_RADIUS = 3;
+    static final int HELL_BURN = 3;
+
     public static Move move(int key) { return MOVES[key]; }
 
     /** Simples: so o salto. Comum: 1 a 4. Despertado: 1 a 7. */
@@ -226,8 +237,9 @@ public final class Diable {
     /**
      * O que todos precisam saber do lutador.
      * @param combo golpe do combo, ou quantos chutes no ar @param blueUntil ate quando o fogo e azul
+     * @param hell desde quando o corpo inteiro queima, 0 = apagado @param hellReady quando o chute Hell Memories volta
      */
-    public record Status(UUID actor, int action, int combo, long start, long[] ready, long blueUntil) implements CustomPacketPayload {
+    public record Status(UUID actor, int action, int combo, long start, long[] ready, long blueUntil, long hell, long hellReady) implements CustomPacketPayload {
         static final Type<Status> TYPE = id("state");
         static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((b, s) -> {
             b.writeUUID(s.actor);
@@ -236,7 +248,9 @@ public final class Diable {
             b.writeLong(s.start);
             b.writeLongArray(s.ready);
             b.writeLong(s.blueUntil);
-        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readLong()));
+            b.writeLong(s.hell);
+            b.writeLong(s.hellReady);
+        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readLong(), b.readLong(), b.readLong()));
         public Type<Status> type() { return TYPE; }
     }
 
@@ -263,6 +277,8 @@ public final class Diable {
         /** Boeuf Burst: from = onde o pe entrou, to = direcao. */ BURST,
         /** O ponto da carne: actor = o alvo, n = quanto cozinhou, 0 apaga. */ COOK,
         /** Bien Cuit: from = onde. */ SERVED,
+        /** O corpo inteiro pega fogo: a vida ficou baixa. */ HELL,
+        /** O chute Hell Memories: actor = quem levou e vira uma bola de fogo. */ INFERNO,
         /** O giro do despertar. */ FRICTION,
         READY, AWAKEN
     }

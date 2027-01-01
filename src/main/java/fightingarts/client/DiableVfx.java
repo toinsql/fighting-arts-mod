@@ -37,6 +37,7 @@ final class DiableVfx {
         if (level == MC.level) return;
         level = MC.level;
         GRILL.clear();
+        BURNING.clear();
     }
 
     static void start(Fx f) {
@@ -88,6 +89,12 @@ final class DiableVfx {
                 else GRILL.put(f.actor(), new Meat(n, old == null ? f.start() : old.start, f.start() + life, tone, MC.player != null && (int) to.x == MC.player.getId()));
             }
             case SERVED -> FxStage.play(from, life, (p, t) -> DiableFx.served(p, from, to.x, tone, light, t, life, seed));
+            case HELL -> FxStage.play(here, life, (p, t) -> DiableFx.hell(p, actor.getPosition(p.partial()), tone == AZURE ? AZURE : FIRE, own, light, t, life, seed));
+            case INFERNO -> {
+                // O fogo fica no corpo de quem levou, onde quer que ele va voando.
+                double wide = actor.getBbWidth(), high = actor.getBbHeight();
+                FxStage.play(from, life, (p, t) -> DiableFx.inferno(p, actor.getPosition(p.partial()).add(0, high / 2, 0), wide, high, to.x, tone, light, t, life, seed));
+            }
             case FRICTION -> FxStage.play(from, life, (p, t) -> DiableFx.friction(p, from, light, t, life, seed));
             case READY -> FxStage.play(from, life, (p, t) -> DiableFx.ready(p, from, to, t, life, seed));
             case AWAKEN -> FxStage.play(from, life, (p, t) -> DiableFx.awaken(p, from, to.x, light, t, life, seed));
@@ -135,11 +142,23 @@ final class DiableVfx {
             if (style == null || style.style() != StyleId.DIABLE || style.phase().equals("OFF") || player.distanceToSqr(p.eye) > 72 * 72) continue;
             if (!player.isInvisibleTo(MC.player) && !DiableClient.gone(player)) actor(p, player, style, partial);
         }
+        BURNING.entrySet().removeIf(e -> Math.abs(p.now - e.getValue()) > 2);
+        for (int id : BURNING.keySet()) {
+            var who = MC.level.getEntity(id);
+            if (who != null) DiableFx.aura(p, who.getPosition(partial), who.getBbWidth(), who.getBbHeight(), 1, FIRE, false, FxStage.light(who.position()), id * 31L);
+        }
         if (DiableClient.aiming()) aim(p, partial);
     }
 
+    /** Criaturas em chamas: quem desenha o corpo avisa, e o fogo solto sai aqui. */
+    private static final Map<Integer, Double> BURNING = new HashMap<>();
+
+    static void burning(Entity e, double now) { BURNING.put(e.getId(), now); }
+
     private static void actor(Pen p, AbstractClientPlayer player, StyleState style, float partial) {
         boolean inside = player == MC.player && SkillEffects.firstPerson();
+        double hell = DiableClient.hell(player, p.now);
+        if (hell > 0) DiableFx.aura(p, player.getPosition(partial), player.getBbWidth(), player.getBbHeight(), hell, DiableClient.tone(player, style, p.now) == AZURE ? AZURE : FIRE, inside, FxStage.light(player.position()), player.getId() * 31L);
         var s = DiableClient.state(player);
         int tone = DiableClient.tone(player, style, p.now);
         if (s != null && s.action() == DIVE || s != null && s.action() == CONCASSE && p.now - s.start() > CONCASSE_DOWN[tone == PLAIN ? 0 : 1]) {

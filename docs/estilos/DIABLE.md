@@ -27,6 +27,15 @@ Desperto, cada golpe de fogo cozinha o alvo: malpassado, ao ponto e bem passado.
 
 Na água o fogo apaga: os golpes despertos dão 80% do dano e não cozinham.
 
+## Hell Memories
+
+A passiva de vida baixa, nos três modos. Com **30% da vida ou menos** ele lembra do inferno e o corpo inteiro pega fogo:
+
+- os chutes dão **15% a mais**;
+- o **próximo golpe pesado** (o giro do combo, o Mouton Shot, o Concassé, o fim da barragem e os finais despertos) vira o chute Hell Memories: o alvo some numa bola de fogo, leva **1,2** e queima por 3 s, e quem está a 3 blocos leva 0,5. Recarrega em 30 s.
+
+O disco ao lado do dash só aparece em chamas: aceso é golpe pronto, cinza é recarga. O fogo apaga com 45% da vida ou dentro da água. A pose de pegar fogo não prende o jogador, qualquer golpe passa na frente dela. Sair do estilo não zera a recarga.
+
 ## Despertar
 
 Ele gira no lugar, cada vez mais rápido, raspando o pé no chão. As faíscas viram um tornado e a perna direita pega fogo. Daí em diante ela fica em brasa. Parado, ele fica de mão no bolso com a perna levantada.
@@ -42,7 +51,7 @@ Uma técnica que **acertou** pode virar outra. A que **errou** vai até o fim. C
 
 ## Criaturas
 
-Usam mouton, concasse, hachis, passo_ceu e mesa_festa, com a mesma barragem.
+Usam mouton, concasse, hachis, passo_ceu e mesa_festa, com a mesma barragem. Com 30% da vida ou menos também pegam fogo e batem 15% mais forte, mas não têm o chute.
 
 ## Autoria
 
@@ -52,4 +61,4 @@ A inspiração é o Sanji de One Piece. Modelos, texturas, sons e efeitos são p
 
 ## Verificação
 
-`DiableCheck` confere dano, tempo, custo e alcance de cada tecla, os chutes no ar, a parede, a troca de skill, o ponto da carne, o fogo azul, a água e a perda do sapato. Fotos: `[shots:diable]`. Vídeos: `[shots:film_diablemovie]`.
+`DiableCheck` confere dano, tempo, custo e alcance de cada tecla, os chutes no ar, a parede, a troca de skill, o ponto da carne, o fogo azul, a água, o Hell Memories e a perda do sapato. Fotos: `[shots:diable]`. Vídeos: `[shots:film_diablemovie]`.
