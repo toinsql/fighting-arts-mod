@@ -74,7 +74,7 @@ final class FloweryDark {
                 double now = MC.level.getGameTime() + partial;
                 most = Math.max(most, VOID.influence(d.s.at().distanceTo(viewer)) * ease((now - d.s.opened()) / 16) * (d.closed < 0 ? 1 : 1 - ease((now - d.closed) / 24)));
             }
-            return VOID.sample(most * .93, .96);
+            return most <= 0 ? VOID.sample(0, 0) : new AwakeningAtmosphere.Sample(VOID.tint(), most * .94, .96, 0, .22);
         });
     }
 
@@ -501,7 +501,7 @@ final class FloweryDark {
                 b.pop();
             }
             b.at(g.place(k[0] + k[2] * go, .95, k[1] + k[3] * go), turn);
-            FloweryVfx.knife(Flora.of(b).line(.022).turn(Axis.XP, -90).turn(Axis.YP, age < 0 ? (1 - ease(in * 1.4)) * 540 : 0).scale(1.5 * pop(in * 2) * (1 - ease((age - KNIFE_RUN + 2) / 2))));
+            FloweryVfx.knife(Flora.of(b).line(.022).turn(Axis.XP, -90).turn(Axis.YP, age < 0 ? (1 - ease(in * 1.4)) * 540 : 0).scale(2.1 * pop(in * 2) * (1 - ease((age - KNIFE_RUN + 2) / 2))));
             b.pop();
         }
     }
@@ -638,6 +638,7 @@ final class FloweryDark {
     /** A faca que ele crava: desce com a mao, entra no chao e racha em sete cores. */
     static void plunge(Fx f, Entity actor) {
         Vec3 look = Vec3.directionFromRotation(0, (float) f.to().x), o = f.from().add(look.scale(1.3));
+        double behind = f.to().y;
         FxStage.play(o, PLUNGE_AT, (p, t) -> FloweryFx.gather(p, actor.getPosition(p.partial()).add(0, 1.3, 0), 9, ease(t / 10), f.start()));
         PaperStage.play(PLUNGE_AT + 14, (b, t) -> {
             Vec3 body = actor.getPosition(b.partial());
@@ -648,6 +649,14 @@ final class FloweryDark {
             FloweryVfx.knife(Flora.of(b).line(.03).edge(Flora.rainbow(b.now() / 3)).turn(Axis.XP, 180 - 14 * (1 - stab)).turn(Axis.YP, t < 8 ? (1 - out(t / 8)) * 720 : 0).scale(size));
             b.pop();
             double crack = t - PLUNGE_AT;
+            // A rachadura corre por baixo dele ate onde a fonte vai nascer.
+            if (crack > 0) for (int i = 0; i < 9; i++) {
+                double u = i / 9.0, k = ease(crack / 5 * 1.3 - u), side = .28 * (i % 2 == 0 ? 1 : -1), long0 = (1.3 - behind) / 9;
+                if (k <= 0) continue;
+                b.at(o.add(0, .07, 0), f.to().x);
+                Flora.of(b).line(0).shaded(false).go(side * .5, 0, u * (1.3 - behind)).turn(Axis.YP, side * 110).box(-.10, 0, 0, .10, .012, long0 * 1.25 * k, Flora.rainbow(b.now() / 4 + i));
+                b.pop();
+            }
             if (crack > 0) for (int i = 0; i < 12; i++) {
                 double w = i * Math.TAU / 12 + .2, far = (2.2 + 1.5 * (i % 3)) * out(crack / 6);
                 b.at(o.add(0, .06, 0), Math.toDegrees(w));
@@ -670,13 +679,14 @@ final class FloweryDark {
             boolean his = s.phase() == HIS, caught = his && has(s.captives(), MC.player.getId()), start = s.round() == 0;
             String key = start ? "open" : owner ? his ? "yours" : "theirs" : caught ? "dodge" : his ? "his" : "free";
             GuiGraphics g = e.getGuiGraphics();
-            int w = 150, x = g.guiWidth() / 2, y = 26 - (int) (10 * (1 - ease(t / 5)));
+            var words = Component.translatable("fightingarts.flowery.turn." + key);
+            int w = Math.max(120, MC.font.width(words) + 16), x = g.guiWidth() / 2, y = 26 - (int) (10 * (1 - ease(t / 5)));
             int line = owner == his && !start ? GREEN : caught ? RED : his ? 0xffb56bff : 0xfff2f7ff;
             double left = Math.clamp(1 - t / Math.max(1, s.length()), 0, 1);
             g.fill(x - w / 2 - 2, y - 2, x + w / 2 + 2, y + 16, line);
             g.fill(x - w / 2, y, x + w / 2, y + 14, 0xff050508);
             g.fill(x - w / 2 + 2, y + 11, x - w / 2 + 2 + (int) ((w - 4) * left), y + 13, line);
-            g.drawCenteredString(MC.font, Component.translatable("fightingarts.flowery.turn." + key), x, y + 2, 0xffffffff);
+            g.drawCenteredString(MC.font, words, x, y + 2, 0xffffffff);
             // Os golpes que faltam para fechar a fonte.
             for (int i = 0; i < SEAL; i++) {
                 int px = x - SEAL * 4 + i * 8 + 1;

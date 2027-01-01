@@ -119,9 +119,7 @@ public final class FloweryFountain {
 
     static boolean open(ServerPlayer p) {
         if (OPEN.containsKey(p.getUUID())) return false;
-        // A fonte nasce onde a faca entrou.
-        Vec3 spot = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(1.3));
-        if (!p.serverLevel().noCollision(new AABB(spot, spot).inflate(.3, 0, .3).expandTowards(0, 1.5, 0).move(0, .6, 0))) spot = p.position();
+        Vec3 spot = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(spot(p)));
         spot = new Vec3(spot.x, FloweryTricks.floor(p.serverLevel(), p.position(), spot.x, spot.z), spot.z);
         var f = new FloweryFountain(p, spot);
         OPEN.put(p.getUUID(), f);
@@ -130,6 +128,16 @@ public final class FloweryFountain {
         f.unpack();
         f.sync();
         return true;
+    }
+
+    /** A quantos blocos na frente dele ela nasce. Negativo = nas costas, para ele ficar entre a fonte e a luta. */
+    static double spot(ServerPlayer p) {
+        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+        for (double far : new double[]{-3.6, -2.4, 3.6}) {
+            Vec3 at = p.position().add(look.scale(far));
+            if (p.serverLevel().noCollision(new AABB(at, at).inflate(.3, 0, .3).expandTowards(0, 1.5, 0).move(0, .6, 0))) return far;
+        }
+        return 0;
     }
 
     /** O estilo saiu, o tempo acabou ou fecharam a fonte. */
@@ -187,12 +195,13 @@ public final class FloweryFountain {
         sum = sum.scale(1.0 / foes.size());
         Ground best = null;
         double least = Double.MAX_VALUE;
-        for (int x = -6; x <= 6; x += 3) for (int z = -6; z <= 6; z += 3) {
+        Vec3 ahead = Vec3.directionFromRotation(0, owner.getYRot());
+        for (int x = -12; x <= 12; x += 3) for (int z = -12; z <= 12; z += 3) {
             Vec3 m = new Vec3(Math.floor(sum.x + x) + .5, 0, Math.floor(sum.z + z) + .5);
             m = new Vec3(m.x, FloweryTricks.floor(level, sum, m.x, m.z), m.z);
             var g = new Ground(level, m);
             double near = m.subtract(at).horizontalDistance(), his = m.subtract(owner.position()).horizontalDistance();
-            double score = g.rough() * 8 + Math.hypot(x, z) * .12 + Math.max(0, 7 - near) * .8 + Math.max(0, 7 - his) * .5 + Math.max(0, near + 5 - RADIUS);
+            double score = g.rough() * 8 + Math.hypot(x, z) * .12 + Math.max(0, 8.5 - near) + Math.max(0, 8 - his) * .9 + (m.subtract(owner.position()).dot(ahead) < 2 ? 1.5 : 0) + Math.max(0, near + 5 - RADIUS);
             if (score < least) { least = score; best = g; }
         }
         return best;

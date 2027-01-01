@@ -803,7 +803,11 @@ final class QaScenes {
                 mob.setPos(me.position().add(Math.sin(a) * 9, 0, Math.cos(a) * 9));
                 mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(life);
                 mob.setHealth((float) life);
-                mob.setTarget(me);
+                // Parados ate a fonte abrir, para ninguem acertar ele no meio da cena.
+                mob.setNoAi(true);
+                mob.setYRot(180);
+                mob.setYHeadRot(180);
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_BUTTON));
                 mob.setPersistenceRequired();
                 w.addFreshEntity(mob);
             }
@@ -816,6 +820,12 @@ final class QaScenes {
             FlowerySkills.debugFillDark(p);
             StyleService.toggle(p, StyleMode.AWAKENED);
         });
+        Qa.later(Flowery.PLUNGE_TICKS, () -> me(p -> {
+            for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(24), m -> m instanceof net.minecraft.world.entity.monster.Enemy)) {
+                mob.setNoAi(false);
+                mob.setTarget(p);
+            }
+        }));
     }
 
     /** As teclas da vez dele. keys: tick, tecla, tick, tecla... contados do comeco da caixa. */
@@ -838,7 +848,7 @@ final class QaScenes {
         for (String v : new String[]{"f5", "side"}) {
             boolean f5 = v.equals("f5");
             Qa.film("flowerymovie_fonte_abre", v, 10, () -> horde(5, 400), () -> {
-                if (!f5) beside(-8, 4.2, 4, 1);
+                if (!f5) beside(-7, 3.6, 7.5, 1);
                 Qa.later(4, () -> plunge());
             }, 4, 120);
             if (Qa.want("film_flowerymovie_fonte_abre_" + v)) again.run();
@@ -847,7 +857,7 @@ final class QaScenes {
         for (int key = 1; key <= 7; key++) {
             int k = key;
             Qa.film("flowerymovie_fonte_" + names[key], "side", 20, () -> horde(5, 400), () -> {
-                beside(-9, 7.5, 9, 1);
+                beside(-8.5, 6.2, 3.5, 9.5);
                 Qa.later(4, () -> plunge());
                 tricks(box, 24, k);
             }, 4, box + 30 + FloweryTricks.LENGTH[key]);
@@ -855,7 +865,7 @@ final class QaScenes {
         }
         for (String v : new String[]{"f5", "fp", "side"}) {
             Qa.film("flowerymovie_fonte_luta", v, 14, () -> horde(7, 90), () -> {
-                if (v.equals("side")) beside(-12, 8, 7, 1);
+                if (v.equals("side")) beside(-10, 7, 1.5, 8.5);
                 Qa.later(4, () -> plunge());
                 tricks(box, 16, 1, 34, 4, 62, 2, 90, 5, 130, 7);
                 // Na vez deles ele luta junto com os recrutas.

@@ -39,12 +39,14 @@ public final class AwakeningAtmosphere {
         }
     }
 
-    record Sample(Vec3 tint, double darkness, double hue, double brightness) {
+    /** @param dim how much of the darkness reaches the lights, 1 = all. Lower keeps people and letters readable under a black sky. */
+    record Sample(Vec3 tint, double darkness, double hue, double brightness, double dim) {
+        Sample(Vec3 tint, double darkness, double hue, double brightness) { this(tint, darkness, hue, brightness, 1); }
         Sample(Vec3 tint, double darkness, double hue) { this(tint, darkness, hue, 0); }
         static Sample brighten(double amount) { return new Sample(Vec3.ZERO, 0, 0, amount); }
         Sample strongest(Sample other) {
             Sample darker = other.darkness > darkness || other.darkness == darkness && other.hue > hue ? other : this;
-            return new Sample(darker.tint, darker.darkness, darker.hue, Math.max(brightness, other.brightness));
+            return new Sample(darker.tint, darker.darkness, darker.hue, Math.max(brightness, other.brightness), darker.dim);
         }
 
         Vec3 color(Vec3 original) {
@@ -74,7 +76,7 @@ public final class AwakeningAtmosphere {
 
     public static double lightDarknessAt(Vec3 viewer, float partial) {
         Sample sample = sample(viewer, partial);
-        return sample.darkness() > 0 ? sample.darkness() : -sample.brightness();
+        return sample.darkness() > 0 ? sample.darkness() * sample.dim() : -sample.brightness();
     }
 
     public static int darkenLight(int color, double darkness) {

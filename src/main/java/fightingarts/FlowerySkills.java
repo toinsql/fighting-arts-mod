@@ -147,14 +147,15 @@ public final class FlowerySkills {
         p.fallDistance = 0;
         if (age == 0) {
             sound(p, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 1, .5f);
-            fx(p, Effect.PLUNGE, PLUNGE_TICKS + 20, 0, p.position(), new Vec3(p.getYRot(), 0, 0));
+            fx(p, Effect.PLUNGE, PLUNGE_TICKS + 20, 0, p.position(), new Vec3(p.getYRot(), FloweryFountain.spot(p), 0));
         }
         if (age == 7) sound(p, p.position(), SoundEvents.BREEZE_JUMP, 1, .7f);
         if (age == PLUNGE_AT - 6) sound(p, p.position(), SoundEvents.TRIDENT_THROW.value(), 1, .6f);
         if (age < PLUNGE_AT + 6) p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
-        if (age == PLUNGE_AT) FloweryFountain.open(p);
-        // A fonte nasce e empurra ele para tras.
-        if (age == PLUNGE_AT + 7) propel(p, Vec3.directionFromRotation(0, p.getYRot()).scale(-.62).add(0, .30, 0));
+        if (age == PLUNGE_AT) sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .6f);
+        // A rachadura chega, a fonte nasce nas costas dele e joga ele para a frente.
+        if (age == PLUNGE_AT + 5) FloweryFountain.open(p);
+        if (age == PLUNGE_AT + 7) propel(p, Vec3.directionFromRotation(0, p.getYRot()).scale(.42).add(0, .30, 0));
     }
 
     /** Acende uma cor. */

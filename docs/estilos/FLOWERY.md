@@ -1,4 +1,4 @@
-# Flowery · Omega
+# Flowery · Omega · Fonte Escura
 
 O Vaso da Flor Dourada (`fightingarts:flowery_arma`) sozinho no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta. Luta de mãos vazias, só com os pés.
 
@@ -34,10 +34,35 @@ O que ele planta (2, 3, 5 e 6) luta sozinho: dá para emendar outra skill em seg
 
 No modo Simples, correr vira andar de skate, e pular vira manobra. É só visual.
 
+## Fonte Escura, o segundo despertar
+
+No Omega aparece uma segunda barra, das sete cores. Ela enche 4 por golpe que acerta e 12 por aperto no branco, de um total de 220. Cheia, V outra vez: ele crava uma faca no chão e a fonte nasce. Num raio de 24 blocos todo mundo passa a jogar por turnos.
+
+- **Vez dele, 10 segundos:** quem luta contra ele (até 12, sem contar bicho manso) fica preso numa caixa de 9 por 9 e só pode desviar. As teclas soltam os padrões da tabela, um por cima do outro. No começo da vez ele ganha 80 de energia.
+- **Vez deles, 7 segundos:** a caixa abre, todo mundo luta, e ele volta a ter as skills do Omega.
+- **Recrutas:** bicho que cairia na caixa vira aliado, até seis. Eles batem 1,5 vez mais forte, somem quando a fonte fecha e voltam na próxima. Agachado, ele não recruta. Chefe e bicho com mais de 120 de vida não viram recruta.
+- **Recomeçar:** a primeira morte dele com a fonte aberta não vale. Ele volta com 60% da vida ao lado dela.
+- **Como parar:** na vez deles, doze golpes na fonte fecham tudo, e ele fica tonto e sem energia.
+
+A fonte dura seis vezes dele. Também fecha se ele for para mais de 40 blocos, morrer de novo ou guardar o estilo. Quando fecha, ele volta ao Comum. Chefe entra no turno, mas a caixa se forma em volta dele e ele não sai do lugar.
+
+| Tecla | Padrão | Energia | Por toque | Como desviar |
+| --- | --- | ---: | ---: | --- |
+| 1 | Jaronas cruzadas | 20 | 0,95 | A faixa vermelha avisa. As três últimas vêm juntas |
+| 2 | Bambuzal | 25 | 1,1 | Ficar na fileira azul, três vezes |
+| 3 | Espinhos que varrem | 30 | 1,3 | Passar pelo vão marcado de verde, duas vezes |
+| 4 | Chuva de facas | 25 | 0,5 | Dezoito facas, cada uma com uma linha de mira |
+| 5 | Roda dos amigos | 40 | 0,42 | Espiral de 32 bolinhas |
+| 6 | Luvas gigantes | 45 | 1,7 | Sair do pedaço vermelho, três vezes |
+| 7 | Sete anéis | 120 | 0,6 | O vão de cada anel anda. No fim, o branco pega a caixa inteira: 4 |
+
+Os perigos são conta pura em `FloweryTricks`, igual no servidor e no cliente. As regras moram em `FloweryFountain` e os desenhos em `FloweryDark`. As criaturas não abrem fonte.
+
 ## Combos
 
 1. **Comum:** 2, 1 pelo azul, 1 no branco, 1 no branco, 3, clique.
 2. **Omega:** 5, 6, 1 sete vezes no branco, e a 7 sai Omega.
+3. **Na caixa:** 3 com 4, depois 2 com 1, e a 7 no fim da vez.
 
 ## Criaturas
 

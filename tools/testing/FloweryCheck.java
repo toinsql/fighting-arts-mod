@@ -327,7 +327,7 @@ final class FloweryCheck {
             StyleService.toggle(p, StyleMode.AWAKENED);
             require(FlowerySkills.peek(p).action() == PLUNGE && FlowerySkills.peek(p).dark() == 0, "ele nao cravou a faca");
         });
-        then(PLUNGE_AT + 2, "a fonte abriu", p -> require(dark(p).phase() == FloweryFountain.FREE && dark(p).round() == 0, "abriu na vez errada"));
+        then(PLUNGE_AT + 7, "a fonte abriu", p -> require(dark(p).phase() == FloweryFountain.FREE && dark(p).round() == 0, "abriu na vez errada"));
         then(FloweryFountain.FIRST_TICKS + 26, "a caixa", p -> {
             var s = dark(p);
             require(s.phase() == FloweryFountain.HIS && s.captives().length == 3, "devia prender 3 e prendeu " + s.captives().length);
