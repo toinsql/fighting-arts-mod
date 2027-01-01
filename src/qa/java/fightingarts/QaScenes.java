@@ -1031,7 +1031,6 @@ final class QaScenes {
 
     private static void kick(int key) { me(p -> DiableSkills.input(p, key)); }
 
-    /** Um video por golpe: [shots:film_diablemovie]. a = comum, b = desperto. */
     /** Hell Memories: a vida cai, ele pega fogo, e o Concasse vira a bola de fogo. */
     private static void hell(String name) {
         for (String v : new String[]{"side", "fp", "f5"}) {
@@ -1046,6 +1045,43 @@ final class QaScenes {
         run("heal " + name, () -> me(p -> p.setHealth(p.getMaxHealth())));
     }
 
+    /** Neste tick ele para de olhar para cima e mira os inimigos la embaixo. */
+    private static void down(int tick) {
+        Qa.later(tick, () -> mc().player.setXRot(68));
+    }
+
+    /** O mesmo que sky, mas no fim a tecla 2 desce do alto com o calcanhar. */
+    private static void climb(int... ticks) {
+        me(p -> DiableSkills.input(p, Diable.LEAP));
+        for (int i = 0; i < ticks.length; i++) {
+            int key = i == ticks.length - 1 ? Diable.CONCASSE : Diable.LEAP;
+            Qa.later(ticks[i], () -> kick(key));
+        }
+    }
+
+    /** Uma criatura do estilo, com a vida baixa e em chamas, contra um golem. */
+    private static void burningMob() {
+        me(p -> {
+            var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(p.serverLevel());
+            golem.setNoAi(true);
+            golem.setPos(p.position().add(1.6, 0, 6));
+            p.serverLevel().addFreshEntity(golem);
+            var mob = net.minecraft.world.entity.EntityType.PILLAGER.create(p.serverLevel());
+            mob.setPersistenceRequired();
+            mob.setPos(p.position().add(-1.6, 0, 6));
+            p.serverLevel().addFreshEntity(mob);
+            MobStyles.assign(mob, StyleId.DIABLE);
+            MobStyles.opponent(mob).awakeUntil = p.level().getGameTime() + 400;
+            mob.setHealth(mob.getMaxHealth() * .25f);
+            mob.setTarget(golem);
+        });
+        for (int t = 5; t < 120; t += 5) Qa.later(t, () -> me(p -> {
+            for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, p.getBoundingBox().inflate(24)))
+                for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
+        }));
+    }
+
+    /** Um video por golpe: [shots:film_diablemovie]. a = comum, b = desperto, c = Hell Memories, t = entradas, combos e criatura. */
     static void diablemovie() {
         kit(StyleId.DIABLE);
         run("day", () -> Qa.cmd("time set 12800"));
@@ -1067,11 +1103,22 @@ final class QaScenes {
             Qa.film(a + "2", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-5.4, 2.1, 0, 3.2); Qa.later(5, () -> kick(Diable.CONCASSE)); }, 4, 52);
             Qa.film(a + "3", v, 4, () -> crowd(2.4), () -> { if (!own) beside(-3.6, 1.8, .2, 1.8); Qa.later(5, () -> kick(Diable.HACHIS)); }, 4, 48);
         }
-        Qa.film(a + "4", "side", -14, () -> crowd(20), () -> { along(-6.0, 1.6, 2.6, 1.4); Qa.later(5, () -> sky(8, 15, 22, 29)); }, 4, 64);
+        Qa.film(a + "4", "side", -82, () -> crowd(7), () -> { down(36); along(-6.6, 1.8, 2.6, 1.4); Qa.later(5, () -> sky(8, 15, 22, 29)); }, 4, 64);
+        Qa.film(a + "4", "fp", -82, () -> crowd(6), () -> { down(28); Qa.later(5, () -> sky(8, 15, 22)); }, 4, 62);
+        Qa.film("diablemovie_t1", "side", -82, () -> crowd(8.6), () -> { along(-7.5, 1.8, 2.6, 1.8); Qa.later(5, () -> climb(8, 15, 22, 29)); }, 4, 70);
+        Qa.film("diablemovie_t2", "side", 4, () -> crowd(2.4), () -> { beside(-5.0, 2.0, .2, 2.2); Qa.later(5, () -> kick(Diable.HACHIS)); Qa.later(5 + Diable.HACHIS_END[0] + 4, () -> kick(Diable.CONCASSE)); }, 4, 78);
+        Qa.film("diablemovie_t3", "side", 4, () -> {}, () -> { beside(-5.5, 2.6, 1.5, 6); burningMob(); }, 4, 110);
+        Qa.film("diablemovie_t0", "side", 4, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)), () -> {
+            Qa.look(mc().player.position().add(1.1, 1.5, 3.2), mc().player.position().add(0, .95, 0));
+            mc().options.hideGui = true;
+            Qa.later(20, () -> me(p -> StyleService.toggle(p, StyleMode.SIMPLE)));
+            Qa.later(56, () -> me(p -> StyleService.toggle(p, StyleMode.SIMPLE)));
+        }, 4, 78);
+        Qa.film("diablemovie_t4", "f5", 4, () -> {}, () -> { mc().options.hideGui = true; Qa.later(2, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON))); }, 4, 62);
         hell("diablemovie_c0");
         boolean fire = Qa.want("film_diablemovie_v_f5");
         for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_diablemovie_c1_" + v);
-        for (int i = 0; i < 8; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
+        for (int i = 0; i < 10; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
         if (fire) {
             Qa.film("diablemovie_v", "f5", 4, () -> {}, () -> {
                 mc().options.hideGui = true;
@@ -1089,6 +1136,9 @@ final class QaScenes {
             Qa.film(b + "5", v, 4, () -> crowd(3.0), () -> { if (!own) beside(-8.2, 4.0, -4.0, 1.6); Qa.later(5, () -> kick(Diable.PARTY)); }, 4, 84);
             Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-6.4, 2.2, 3.0, 6.4); Qa.later(5, () -> kick(Diable.WHEEL)); }, 4, 62);
         }
+        Qa.film(b + "4", "side", -82, () -> crowd(7), () -> { down(44); along(-7.0, 1.6, 2.6, 1.4); Qa.later(5, () -> sky(7, 13, 19, 25, 31, 37)); }, 4, 76);
+        Qa.film(b + "8", "side", 4, () -> crowd(3.0), () -> { along(-8.5, 3.4, -2.0, 2.4); Qa.later(5, () -> kick(Diable.PARTY)); Qa.later(5 + Diable.PARTY_END + 6, () -> kick(Diable.WHEEL)); }, 4, 110);
+        Qa.film(b + "9", "side", 4, () -> crowd(3.0), () -> { beside(-6.6, 2.6, -.4, 4.4); Qa.later(5, () -> kick(Diable.HACHIS)); Qa.later(5 + Diable.HACHIS_END[1] + 4, () -> kick(Diable.MOUTON)); }, 4, 84);
         hell("diablemovie_c1");
         Qa.film(b + "7", "side", 6, () -> crowd(5), () -> { beside(-11, 4.4, -2.0, 6.4); Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
         Qa.film(b + "7", "f5", 6, () -> crowd(5), () -> { mc().options.hideGui = true; Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
