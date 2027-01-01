@@ -460,6 +460,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("flowery")) QaScenes.flowery();
+        if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
         if (want("film")) QaScenes.film();

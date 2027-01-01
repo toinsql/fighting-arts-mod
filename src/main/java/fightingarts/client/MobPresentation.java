@@ -93,6 +93,9 @@ public final class MobPresentation {
             case "pauta" -> "pierce";
             case "nevoa" -> f.empowered() ? "cut_awake" : "cut";
             case "salto" -> "leap";
+            case "primeira" -> "skill1";
+            case "segunda" -> "skill2";
+            case "terceira" -> "skill3";
             case "alma" -> "requiem";
             case "cantiga" -> "lullaby";
             case "silencio" -> "hush";

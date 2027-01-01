@@ -63,6 +63,12 @@ O gerador também registrou o estilo em mais de 20 arquivos comuns (`StyleId`, `
 python tools/estilos/conferir_estilo.py lanca
 ```
 
+### O estilo novo já nasce nas criaturas e no Elenco do Flowery
+
+**Criaturas.** O gerador liga o estilo aos mobs com uma lista pronta, `STARTER` em `MobTechnique.java`: clique, 1, 2, 3 e salto. Quem usa o estilo está em `data/fightingarts/tags/entity_type/fighters/<id>.json`, que nasce com o husk. O desenho de cada golpe sai de `mob` em `<Nome>.java`: se você trocar os nomes de `Effect`, troque lá também. Quando quiser golpes próprios para as criaturas, faça uma lista sua em `MobTechnique.java` e troque `STARTER` por ela, como fizeram `SHEATHED` (Saque) e `PAPER` (Flowery).
+
+**Elenco do Flowery.** A tecla 5 e o despertar do Flowery mostram 7 estilos sorteados, recortados em papelão. Um estilo novo entra no sorteio sozinho, com a cor da HUD e o golpe `hit3` dele. Não precisa fazer nada. O gerador só escreve a linha da arma na mão da figura em `StyleCameo.prop`. O teste `FloweryCheck` reprova se algum estilo ficar sem figura.
+
 ## 2.4 Guardar o ponto de partida
 
 Faça um commit agora. Se algo quebrar depois, você volta para cá.

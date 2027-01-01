@@ -105,6 +105,20 @@ if (Modelo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) &
     (M + "MinecraftAttackMixin.java", "junto", "fightingarts.client.EsgrimaClient.equipped()", "fightingarts.client.ModeloClient.equipped() || ", 1, "o clique vira golpe do estilo"),
     (M + "PunchyArmRendererMixin.java", "junto", "fightingarts.client.EsgrimaClient.equipped()", "fightingarts.client.ModeloClient.equipped() || ", 1, "convive com o mod Punchy"),
     (M + "FirstPersonHandMixin.java", "junto", "fightingarts.client.EsgrimaAnimation.hand(event)", "fightingarts.client.ModeloAnimation.hand(event) || ", 1, "maos em primeira pessoa"),
+    # ---- criaturas que lutam com o estilo
+    (J + "MobTechnique.java", "depois", "case SAQUE -> Saque.duration(phase,mode);", "case MODELO -> Modelo.duration(phase,mode);", 1, "criaturas: duracao do despertar"),
+    (J + "MobTechnique.java", "depois", "case SAQUE -> awake || slot <= Saque.VOYAGE;", "case MODELO -> slot <= 4;", 1, "criaturas: quais teclas usam"),
+    (J + "MobTechnique.java", "depois", "case SAQUE -> Saque.BLOW_AT[1+combo%3];", "case MODELO -> Modelo.BLOW_AT[1+combo%3];", 1, "criaturas: quando o golpe acerta"),
+    (J + "MobTechnique.java", "depois", "case SAQUE -> Saque.RECOVERY[1+combo%3];", "case MODELO -> Modelo.RECOVERY[1+combo%3];", 1, "criaturas: pausa do golpe"),
+    (J + "MobTechnique.java", "depois", "case SAQUE, FLOWERY -> cost;", "case MODELO -> cost;", 1, "criaturas: custo"),
+    (J + "MobTechnique.java", "depois", "case SAQUE, FLOWERY -> cooldown;", "case MODELO -> cooldown;", 1, "criaturas: recarga"),
+    (J + "MobTechnique.java", "depois", "case SAQUE -> SHEATHED;", "case MODELO -> STARTER;", 1, "criaturas: lista de golpes"),
+    (J + "MobEffectsBridge.java", "depois", 'case FLOWERY -> throw new IllegalStateException("drawn by FloweryMob");', "case MODELO -> Modelo.mob(slot,id,tick,awake,MobStyles.opponent(actor) == null ? 0 : MobStyles.opponent(actor).strike%3,feet,eye,point);", 1, "criaturas: desenho do golpe"),
+    (C + "MobPresentation.java", "depois", "case SAQUE -> SaqueAnimation.mobTrack(name);", "case MODELO -> ModeloAnimation.mobTrack(name);", 1, "criaturas: animacao"),
+    (C + "MobPresentation.java", "depois", 'case ESGRIMA, SAQUE, FLOWERY -> "hit" + (f.combo()+1);', 'case MODELO -> "hit" + (f.combo()+1);', 1, "criaturas: combo"),
+    (C + "MobWeapons.java", "antes", "case KUNGFU -> { }", "case MODELO -> ModeloModel.mob(stack,buffers,light,actor,parts,pose,Modelo.weapon(main) ? main : Modelo.sample());", 1, "criaturas: arma na mao"),
+    # ---- o elenco do Flowery: o estilo novo ja aparece la sozinho, isto e so a arma na mao da figura
+    (J + "StyleCameo.java", "depois", "case SAQUE -> Saque.sample();", "case MODELO -> Modelo.sample();", 1, "arma da figura no Elenco do Flowery"),
     # ---- testes, fora do .jar
     ("src/qa/java/fightingarts/Qa.java", "depois", "EsgrimaSkills.reset(p);", "ModeloSkills.reset(p);", 1, "fotos: zera recargas"),
     ("src/qa/java/fightingarts/Qa.java", "depois", "case ESGRIMA -> kit.setItem(0,", "case MODELO -> kit.setItem(0, Modelo.sample());", 1, "fotos: equipa o estilo"),
@@ -130,6 +144,7 @@ MOLDES = {
     "ModeloCheck.java": "tools/testing/ModeloCheck.java",
     "modelo_poses.py": "tools/art/modelo_poses.py",
     "modelo_art.py": "tools/art/modelo_art.py",
+    "criaturas.json": "src/main/resources/data/fightingarts/tags/entity_type/fighters/modelo.json",
     "receita.json": "src/main/resources/data/fightingarts/recipe/modelo_arma.json",
     "FICHA.md": "docs/estilos/MODELO.md",
 }

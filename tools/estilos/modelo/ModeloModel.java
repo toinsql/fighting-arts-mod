@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -61,7 +62,7 @@ final class ModeloModel {
     }
 
     /** Desenha arma e bainha no espaco de um osso, com a ponta para -z. */
-    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin, float ahead) {
+    private static void draw(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity p, ItemStack stack, boolean sword, boolean sheath, Vector3f origin, float ahead) {
         var fit = ScabbardModel.of(stack);
         float size = size(stack);
         pose.pushPose();
@@ -107,7 +108,7 @@ final class ModeloModel {
         return new Vector3f(fit.axis()).mul(GRIP).add(fit.grip());
     }
 
-    private static void part(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
+    private static void part(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity p, ItemStack stack, Matrix4f at, boolean sword, boolean sheath) {
         pose.pushPose();
         pose.mulPose(at);
         draw(pose, buffers, light, p, stack, sword, sheath, sheath ? ScabbardModel.of(stack).mouth() : grip(stack), 0);
@@ -148,5 +149,13 @@ final class ModeloModel {
         if (!place.drawn) return;
         var hand = right.translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(ModeloAnimation.inside(frame, "right_item", "right_arm"));
         part(pose, buffers, light, p, stack, mouth == null || !place.worn ? hand : lead(hand, mouth, stack, place.led), true, false);
+    }
+
+    /** A arma na mao de uma criatura. */
+    static void mob(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity actor, net.minecraft.client.model.geom.ModelPart[] parts, Pose frame, ItemStack stack) {
+        var at = new PoseStack();
+        parts[2].translateAndRotate(at);
+        at.mulPose(Axis.ZP.rotationDegrees(180));
+        part(pose, buffers, light, actor, stack, new Matrix4f(at.last().pose()).mul(ModeloAnimation.inside(frame, "right_item", "right_arm")), true, false);
     }
 }

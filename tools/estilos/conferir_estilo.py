@@ -12,7 +12,7 @@ from PIL import Image
 from animar import OBRIGATORIOS
 from registros import A, C, GERADOS, J, MOLDES, RAIZ, REGISTROS, ler, trocar
 
-LIVRES = ("StyleWeapons.java", "StyleWeaponSlot.java", "QaScenes.java", "README.md")
+LIVRES = ("swords.json", "StyleCameo.java", "MobTechnique.java", "MobEffectsBridge.java", "MobPresentation.java", "MobWeapons.java", "StyleWeapons.java", "StyleWeaponSlot.java", "QaScenes.java", "README.md")
 
 
 def padrao(linha):

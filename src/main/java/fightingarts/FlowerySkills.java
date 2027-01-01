@@ -333,7 +333,7 @@ public final class FlowerySkills {
             for (var e : PaperProps.around(p, spot, STAGE_RADIUS)) {
                 if (end) {
                     if (!PaperProps.truth(p, e, STAGE_POWER[n], "7")) continue;
-                    shove(e, way.scale(.9).add(0, .62, 0));
+                    shove(e, way.scale(.8).add(0, .30, 0));
                     stun(p, e, 24, true);
                 } else if (PaperProps.lie(p, e, STAGE_POWER[n], "7", 1)) {
                     gather(e, e.position().add(way.scale(.3)));

@@ -26,16 +26,16 @@ final class FloweryModel {
     private record Toy(Paper art, double in, double hit, double out, float high, float grip, float roll) {
         static Toy of(String clip) {
             return switch (clip == null ? "" : clip) {
-                case "hit1" -> new Toy(Paper.HAMMER, .0, .15, .42, 1.55f, .12f, 0);
-                case "hit2" -> new Toy(Paper.BLADE, .0, .15, .46, 1.95f, .10f, 0);
-                case "skill6" -> new Toy(Paper.SIGN_0, .10, .35, .62, .95f, .04f, 90);
+                case "hit1" -> new Toy(Paper.HAMMER, .0, .15, .42, 1.55f, .12f, 90);
+                case "hit2" -> new Toy(Paper.BLADE, .0, .15, .46, 1.95f, .10f, 90);
+                case "skill6" -> new Toy(Paper.SIGN_0, .10, .35, .62, .95f, .04f, 0);
                 default -> null;
             };
         }
     }
 
     /** Desenha no espaco da mao: -z e para onde a ponta aponta. */
-    private static void draw(PoseStack pose, MultiBufferSource buffers, Toy toy, double t, Matrix4f hand, float size, int light) {
+    private static void draw(PoseStack pose, MultiBufferSource buffers, Toy toy, double t, Matrix4f hand, float size, int light, boolean seen) {
         if (t < toy.in || t > toy.out + .12) return;
         double grow = PaperStage.pop((t - toy.in) / .09), fold = 1 - Pen.ease((t - toy.out) / .10);
         // Estica na corrida e espreme na batida.
@@ -43,10 +43,10 @@ final class FloweryModel {
         if (high < .02 || wide < .01) return;
         pose.pushPose();
         pose.mulPose(hand);
-        pose.mulPose(Axis.ZP.rotationDegrees(toy.roll));
+        pose.mulPose(Axis.ZP.rotationDegrees(seen ? 0 : toy.roll));
         pose.mulPose(Axis.XP.rotationDegrees(-90));
         pose.translate(0, -toy.grip * high, 0);
-        PaperStage.piece(pose, buffers, toy.art, (float) wide, (float) high, .075f * size, light, -1);
+        PaperStage.toy(pose, buffers, toy.art, (float) wide, (float) high, .075f * size, light);
         pose.popPose();
     }
 
@@ -66,7 +66,7 @@ final class FloweryModel {
         var move = FloweryAnimation.current(p, now);
         var toy = move == null ? null : Toy.of(move.clip());
         Pose frame = FloweryAnimation.drawn(p);
-        if (toy != null && frame != null) draw(pose, buffers, toy, (now - move.start()) / 20, bone(m, p, frame, false), 1, light);
+        if (toy != null && frame != null) draw(pose, buffers, toy, (now - move.start()) / 20, bone(m, p, frame, false), 1, light, false);
     }
 
     static void hands(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, StyleState s, Pose frame, Matrix4f right, Matrix4f left, float partial) {
@@ -75,7 +75,7 @@ final class FloweryModel {
         var move = FloweryAnimation.current(p, now);
         var toy = move == null ? null : Toy.of(move.clip());
         if (toy == null) return;
-        draw(pose, buffers, toy, (now - move.start()) / 20, new Matrix4f(right).translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), .72f, light);
+        draw(pose, buffers, toy, (now - move.start()) / 20, new Matrix4f(right).translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), toy.art == Paper.SIGN_0 ? .5f : .72f, light, true);
     }
 
     static void mob(PoseStack pose, MultiBufferSource buffers, int light, ModelPart[] parts, Pose frame, fightingarts.MobFrame f, double now) {
@@ -84,7 +84,7 @@ final class FloweryModel {
         var at = new PoseStack();
         parts[2].translateAndRotate(at);
         at.mulPose(Axis.ZP.rotationDegrees(180));
-        draw(pose, buffers, toy, (now - f.start()) / 20, new Matrix4f(at.last().pose()).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), 1, light);
+        draw(pose, buffers, toy, (now - f.start()) / 20, new Matrix4f(at.last().pose()).mul(FloweryAnimation.inside(frame, "right_item", "right_arm")), 1, light, false);
     }
 
     /** O mesmo brinquedo na mao do duble, que e so ossos. */
@@ -94,7 +94,7 @@ final class FloweryModel {
         var hand = new Matrix4f(PaperFigure.bones(frame, FloweryAnimation.RIG).get("right_item"));
         float k = .9375f / 16;
         hand.setTranslation(hand.m30() * k, hand.m31() * k, hand.m32() * k * .3f);
-        draw(pose, buffers, toy, t, hand, 1, light);
+        draw(pose, buffers, toy, t, hand, 1, light, false);
     }
 
     // ---------------------------------------------------------------- contorno do desperto

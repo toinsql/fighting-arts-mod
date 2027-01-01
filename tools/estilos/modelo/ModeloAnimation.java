@@ -73,6 +73,11 @@ public final class ModeloAnimation {
         }
     }
 
+    static MobPresentation.Track mobTrack(String name) {
+        load();
+        return new MobPresentation.Track(CLIPS.getOrDefault(name, CLIPS.get("idle")), RIG);
+    }
+
     static void jump(AbstractClientPlayer actor, boolean right) {
         CYCLES.computeIfAbsent(actor, p -> new LegCycle()).leadJump(right);
     }

@@ -216,6 +216,18 @@ public final class Modelo {
         public Type<Fx> type() { return TYPE; }
     }
 
+    /** O desenho do golpe de uma criatura que usa este estilo. slot = tecla, 0 = clique. A lista dela e STARTER, em MobTechnique. */
+    static Fx mob(int slot, int actor, long now, boolean awake, int combo, Vec3 feet, Vec3 eye, Vec3 point) {
+        Effect kind = switch (slot) {
+            case 1 -> Effect.WAVE;
+            case 2 -> Effect.THRUST;
+            case 3 -> Effect.BLAST;
+            case 4 -> Effect.LANDING;
+            default -> Effect.SWING;
+        };
+        return new Fx(kind, actor, now, slot == 3 ? 24 : slot == 0 ? 9 : 14, awake, slot == 0 ? combo + 1 : slot == 4 ? 1 : 0, slot == 1 || slot == 2 ? eye : feet, slot == 3 ? new Vec3(3, 0, 0) : point);
+    }
+
     public static void input(int key) { PacketDistributor.sendToServer(new Input(key)); }
 
     static void register(IEventBus bus) {

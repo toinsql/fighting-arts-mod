@@ -38,6 +38,10 @@ final class FloweryVfx {
     private static final Map<Integer, Flower> FLOWERS = new HashMap<>();
     /** Palcos que cairam antes da hora: quem e quando. */
     private static final Map<Integer, Double> FALLEN = new HashMap<>();
+    /** A etiqueta mais nova de cada alvo. So ela aparece. */
+    private static final Map<Integer, Long> TAGS = new HashMap<>();
+    /** Ate quando as figuras do Elenco estao falando o nome delas: nessa hora os numeros calam. */
+    private static double naming;
     private static ClientLevel level;
 
     private FloweryVfx() {}
@@ -63,6 +67,7 @@ final class FloweryVfx {
         level = MC.level;
         FLOWERS.clear();
         FALLEN.clear();
+        TAGS.clear();
     }
 
     private static Vec3 flat(double yaw) { return Vec3.directionFromRotation(0, (float) yaw); }
@@ -107,7 +112,10 @@ final class FloweryVfx {
             case LIE -> {
                 FxStage.play(from, life, (p, t) -> FloweryFx.lie(p, from, f.n(), light, t, life, seed));
                 // O numero que ele grita e mentira. O de verdade e o pequeno que o jogo mostra.
-                if (actor == MC.player || f.n() >= PETALS) PaperStage.play(20, (b, t) -> {
+                int target = (int) to.x;
+                long turn = TAGS.merge(target, 1L, Long::sum);
+                if (actor == MC.player && MC.level.getGameTime() > naming) PaperStage.play(20, (b, t) -> {
+                    if (TAGS.getOrDefault(target, 0L) != turn) return;
                     double k = pop(t / 5) * (1 - ease((t - 14) / 6));
                     Vec3 at = from.add(b.eye().subtract(from).cross(Pen.UP).normalize().scale((f.n() % 2 == 0 ? -1 : 1) * .75)).add(0, .15 + .35 * out(t / 12), 0);
                     b.tag(Component.translatable("fightingarts.flowery.lie." + Math.clamp(f.n(), 1, PETALS)), at, (f.n() % 2 == 0 ? -8 : 8) + 3 * Math.sin(t * .9) * (1 - t / 20), .26 * k, 0xffffe9a8);
@@ -115,6 +123,7 @@ final class FloweryVfx {
             }
             case CASH -> {
                 FxStage.play(from, life, (p, t) -> FloweryFx.cash(p, from, to, f.n(), light, t, life, seed));
+                TAGS.replaceAll((k, v) -> v + 1);
                 if (actor == MC.player) PaperStage.play(24, (b, t) -> b.tag(Component.translatable("fightingarts.flowery.truth"), from.add(0, 1.1 + .5 * out(t / 14), 0), -5 + 2 * Math.sin(t), (.30 + .03 * f.n()) * pop(t / 5) * (1 - ease((t - 17) / 6)), 0xffffffff));
             }
             case DROP -> {
@@ -150,7 +159,7 @@ final class FloweryVfx {
             }
             case VANISH -> {
                 FxStage.play(from, life, (p, t) -> FloweryFx.vanish(p, from, awake, t, life, seed));
-                if (skin != null) PaperStage.play(7, (b, t) -> {
+                if (skin != null && !own) PaperStage.play(7, (b, t) -> {
                     // O corpo vira papel e se dobra no meio.
                     b.at(from, to.x);
                     b.pose().scale((float) Math.max(.02, 1 - ease(t / 6)), 1 + .12f * (float) Math.sin(Math.PI * t / 7), 1);
@@ -222,7 +231,17 @@ final class FloweryVfx {
             case PASS -> pass(f, skin, seed, light);
             case CURTAIN -> FALLEN.put(f.actor(), (double) f.start());
             case TROUPE -> troupe(f, actor, seed);
-            case READY -> FxStage.play(here, life, (p, t) -> FloweryFx.ready(p, actor.getPosition(p.partial()), f.n() > 0, t, life, seed));
+            case READY -> {
+                FxStage.play(here, life, (p, t) -> FloweryFx.ready(p, actor.getPosition(p.partial()), f.n() > 0, t, life, seed));
+                // Um cenario de bolso sobe atras dele, balanca e cai.
+                if (f.n() > 0) PaperStage.play(44, (b, t) -> {
+                    for (int i = -1; i <= 1; i++) {
+                        scenery(b, Paper.FAR, here, to.x + 180 + i * 33, 5.4, 4.4, 3.5, t - Math.abs(i) * 1.5, t - 25 - Math.abs(i));
+                        scenery(b, Paper.NEAR, here, to.x + 180 + 16 + i * 33, 4.7, 3.9, 1.9, t - 2 - Math.abs(i) * 1.5, t - 23 - Math.abs(i));
+                    }
+                    for (int s = -1; s <= 1; s += 2) scenery(b, Paper.CURTAIN, here, to.x + 180 + s * 50, 4.4, 1.9, 4.1, t, t - 27);
+                });
+            }
             case AWAKEN -> {
                 var tones = PaperCast.troupe(f.n()).stream().map(PaperCast.Role::ramp).toArray(Ramp[]::new);
                 FxStage.play(from, life, (p, t) -> FloweryFx.awaken(p, from, to.x, tones, light, t, life, seed));
@@ -239,6 +258,7 @@ final class FloweryVfx {
         double way = f.to().x + (n % 2 == 0 ? 90 : -90) + (chance(seed, 1) - .5) * 70;
         Vec3 go = flat(way), o = f.from(), from = o.subtract(go.scale(4.6)), to = o.add(go.scale(4.2)), off = flat(f.to().x).scale(-.55);
         double life = f.duration();
+        naming = Math.max(naming, MC.level.getGameTime() + 7.0);
         FxStage.play(o, life, (p, t) -> FloweryFx.cameo(p, from, o, to, role.ramp(), CAST_RUN, light, t, life, seed));
         if (skin == null) return;
         PaperStage.play(life, (b, t) -> {
@@ -251,7 +271,8 @@ final class FloweryVfx {
             b.pose().scale(1, (float) (2 - push), (float) push);
             PaperFigure.draw(b.pose(), b.buffers(), PaperFigure.Look.of(skin, role.pose((t - CAST_RUN) * 1.1), role.rig()).tint(PaperStage.mix(role.color(), 0xffffffff, .25)).item(role.prop()).flat(PaperFigure.Flat.NONE).scale(1.08 * k), BRIGHT);
             b.pop();
-            b.tag(role.name(), at.add(0, 2.45 + .2 * t / life, 0), n % 2 == 0 ? 6 : -6, .24 * k, 0xff000000 | role.color());
+            // Um nome por vez: ele some quando a proxima figura entra.
+            b.tag(role.name(), at.add(0, 2.5, 0), n % 2 == 0 ? 6 : -6, .27 * pop(t / 3) * (1 - ease((t - CAST_STEP - 1) / 2)), 0xff000000 | role.color());
         });
     }
 
@@ -264,7 +285,7 @@ final class FloweryVfx {
         FxStage.play(feet, life, (p, t) -> {
             for (int i = 0; i < cast.size(); i++) {
                 var at = orbit(feet, i, cast.size(), t, life);
-                FloweryFx.thread(p, at.add(0, .8, 0), feet.add(0, 1.15, 0), cast.get(i).ramp(), ease((t - 10 - i * 2) / 8) * (1 - ease((t - life + 2) / 2)), i);
+                FloweryFx.thread(p, at.add(0, .8, 0), feet.add(0, 1.15, 0), cast.get(i).ramp(), ease((t - 10 - i * 2) / 8) * (1 - ease((t - life + 3) / 3)), i);
             }
             FloweryFx.petals(p, feet.add(0, 1, 0), Pen.UP, 20, 1.6, .10, true, t % 20, 20, seed + (long) (t / 20));
         });
@@ -273,7 +294,7 @@ final class FloweryVfx {
             int light = PaperStage.light(feet);
             for (int i = 0; i < cast.size(); i++) {
                 var role = cast.get(i);
-                double in = (t - 3 - i * 2.2) / 7, leave = ease((t - life + 9 - i) / 6), k = .78 * (1 - leave);
+                double in = (t - 3 - i * 2.2) / 7, leave = ease((t - life + 3) / 3), k = .78 * (1 - .5 * ease((t - life + 9) / 7)) * (1 - leave);
                 if (in <= 0 || k <= .02) continue;
                 Vec3 at = orbit(feet, i, cast.size(), t, life).add(0, 5 * (1 - pop(in)), 0);
                 double face = yaw(at.subtract(feet).multiply(1, 0, 1)) + 14 * Math.sin(t * .16 + i);
@@ -286,7 +307,7 @@ final class FloweryVfx {
     }
 
     private static Vec3 orbit(Vec3 feet, int i, int count, double t, double life) {
-        double near = ease((t - life + 14 - i) / 11), turn = i * Math.TAU / count + .055 * t + .0014 * t * t;
+        double near = ease((t - life + 11 - i * .5) / 8), turn = i * Math.TAU / count + .055 * t + .0014 * t * t;
         return feet.add(polar(turn, 2.7 * (1 - near) + .1, .45 + .22 * Math.sin(t * .17 + i * 1.7) + .5 * near));
     }
 
@@ -307,7 +328,7 @@ final class FloweryVfx {
                 scenery(b, Paper.FAR, feet, yaw + i * 34, STAGE_RADIUS + 1.6, 9.4, 4.6, t - 2 - Math.abs(i) * 1.6, d - Math.abs(i));
                 scenery(b, Paper.NEAR, feet, yaw + 17 + i * 34, STAGE_RADIUS + .2, 8.6, 2.5, t - 5 - Math.abs(i) * 1.6, d - 2 - Math.abs(i));
             }
-            for (int s = -1; s <= 1; s += 2) scenery(b, Paper.CURTAIN, feet, yaw + s * 97, STAGE_RADIUS + .6, 4.6, 8.4, t - 1, d - 3);
+            for (int s = -1; s <= 1; s += 2) scenery(b, Paper.CURTAIN, feet, yaw + s * 50, STAGE_RADIUS - 1.2, 4.6, 8.8, t - 1, d - 3);
             sun(b, actor, feet, yaw, t, d);
         });
     }

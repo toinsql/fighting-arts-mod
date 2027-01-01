@@ -136,6 +136,8 @@ final class PaperStage {
 
         /** Uma etiqueta com letras do jogo, que olha para a camera. */
         void tag(Component text, Vec3 at, double roll, double size, int color) {
+            // De perto ela encolhe, para nao tapar a luta.
+            size *= Math.clamp(at.distanceTo(eye) / 7, .36, 1.25);
             if (size <= .01) return;
             var c = MC.gameRenderer.getMainCamera();
             float wide = MC.font.width(text);
@@ -174,6 +176,12 @@ final class PaperStage {
         sheet(pose, out, p, w, h, thick / 2, .5f, light, mul(color, 0xffffffff), 1);
         for (int i = 0; i < 3; i++) sheet(pose, out, p, w, h, thick * (.25f - .25f * i), .5f, light, mul(color, i == 1 ? 0xff9a8468 : 0xfffff0d8), i == 2 ? 1 : -1);
         sheet(pose, out, p, w, h, -thick / 2, 0, light, color, -1);
+    }
+
+    /** O mesmo recorte pintado dos dois lados: os brinquedos da mao, que giram o tempo todo. */
+    static void toy(PoseStack pose, MultiBufferSource buffers, Paper p, float w, float h, float thick, int light) {
+        piece(pose, buffers, p, w, h, thick, light, -1);
+        sheet(pose, buffers.getBuffer(type()), p, w, h, thick / 2 + .003f, 0, light, -1, 1);
     }
 
     private static void sheet(PoseStack pose, VertexConsumer out, Paper p, float w, float h, float z, float back, int light, int color, int way) {

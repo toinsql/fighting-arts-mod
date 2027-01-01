@@ -407,9 +407,89 @@ final class QaScenes {
         });
     }
 
+    private static void flower(int key) { me(p -> FlowerySkills.input(p, key)); }
+
+    private static void crowd(double z) {
+        husk(new Vec3(0, 0, z));
+        husk(new Vec3(1.6, 0, z + 1.3));
+        husk(new Vec3(-1.7, 0, z + 1.8));
+    }
+
+    /** Camera ao lado do lutador, mais perto que side. */
+    private static void beside(double x, double y, double z, double ahead) {
+        Vec3 from = new Vec3(x, y, z);
+        Qa.look(mc().player.position().add(from), mc().player.position().add(0, 1.1, ahead));
+        mc().options.hideGui = true;
+    }
+
+    /** Videos do Flowery: [shots:flowerymovie_combo] e os outros nomes. */
+    static void flowerymovie() {
+        kit(StyleId.FLOWERY);
+        run("day", () -> Qa.cmd("time set 5000"));
+        enter(StyleId.FLOWERY, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(FlowerySkills::reset);
+                flower(Flowery.KICK);
+            });
+            Qa.pause(60);
+        }
+        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_combo", v, 4, () -> crowd(2.4), () -> {
+            if (v.equals("side")) beside(-4.2, 1.9, .2, 3);
+            blowsAt(6, 16, 26, 50, 60);
+            Qa.later(66, () -> flower(Flowery.KICK));
+        }, 4, 104);
+        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_parede", v, 4, () -> crowd(4.6), () -> {
+            if (v.equals("side")) beside(-5.2, 2.5, -1.4, 3.4);
+            Qa.later(6, () -> flower(Flowery.WALL));
+            Qa.later(24, () -> flower(Flowery.KICK));
+        }, 4, 76);
+        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_duble", v, 4, () -> {
+            husk(new Vec3(0, 0, 5));
+        }, () -> {
+            if (v.equals("side")) beside(-4.4, 2.1, .4, 2);
+            me(p -> victimOf(p).setNoAi(false));
+            Qa.later(8, () -> flower(Flowery.DOUBLE));
+            Qa.later(78, () -> flower(Flowery.KICK));
+        }, 4, 116);
+        for (String v : new String[]{"f5", "far"}) Qa.film("flowerymovie_nuvem", v, 2, () -> crowd(15), () -> {
+            if (v.equals("far")) beside(-11, 4, 4, 7);
+            Qa.later(6, () -> flower(Flowery.LEAP));
+            Qa.later(17, () -> flower(Flowery.LEAP));
+            blowsAt(36);
+        }, 4, 74);
+        Qa.film("flowerymovie_despertar", "f5", 4, () -> {}, () -> {
+            me(SantoryuSkills::debugFillAwakening);
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+        }, 4, 112);
+        enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_clones", v, 4, () -> crowd(6), () -> {
+            if (v.equals("side")) beside(-5.5, 2.4, 1, 4);
+            Qa.later(6, () -> flower(Flowery.KICK));
+        }, 4, 54);
+        for (String v : new String[]{"fp", "side"}) Qa.film("flowerymovie_elenco", v, 4, () -> crowd(5.6), () -> {
+            if (v.equals("side")) beside(-4.6, 2.2, 1.2, 5);
+            Qa.later(6, () -> flower(Flowery.CAST));
+        }, 4, 94);
+        for (String v : new String[]{"f5", "side"}) Qa.film("flowerymovie_vida", v, 6, () -> {
+            for (int i = 0; i < 4; i++) husk(new Vec3((i % 2 * 2 - 1) * 1.1, 0, 1.6 + i / 2 * 1.5));
+        }, () -> {
+            if (v.equals("side")) beside(-3.6, 2.3, 2.6, 0);
+            Qa.later(4, () -> flower(Flowery.SIGN));
+            for (int i = 0; i < 5; i++) Qa.later(22 + i * 14, () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().mobAttack(victimOf(p)), 4); }));
+        }, 4, 104);
+        for (String v : new String[]{"f5", "far"}) Qa.film("flowerymovie_palco", v, 10, () -> crowd(4), () -> {
+            if (v.equals("far")) beside(-9, 5.5, -9, 4);
+            Qa.later(5, () -> flower(Flowery.STAGE));
+        }, 4, 126);
+    }
+
     /** Fotos do Flowery. [shots:flowery] tira todas, [shots:flowery_common] so as que comecam assim. */
     static void flowery() {
         kit(StyleId.FLOWERY);
+        run("day", () -> Qa.cmd("time set 5000"));
         enter(StyleId.FLOWERY, StyleMode.SIMPLE);
         hud("flowery_simple");
         for (String v : new String[]{"fp", "near", "left"}) scene("flowery_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);

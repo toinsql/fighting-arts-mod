@@ -89,6 +89,13 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             move("nuvem",4,20,160,9,8,6,Effect.LEAP),
             move("elenco",5,85,460,12,11,3,Effect.CAST));
 
+    /** What a new style's fighters use until the style writes a list of its own. Its clips are skill1, skill2, skill3, leap and hit1 to hit3. */
+    static final List<MobTechnique> STARTER = List.of(BASIC,
+            move("primeira",1,35,190,8,9,8,Effect.WAVE),
+            move("segunda",2,50,280,11,10,11,Effect.PIERCE),
+            move("terceira",3,45,260,11,4,8,Effect.BREAK),
+            move("salto",4,20,120,9,8,6,Effect.LEAP));
+
     static int awakening(StyleId style) {
         String phase = StyleService.AWAKENING;
         StyleMode mode = StyleMode.AWAKENED;

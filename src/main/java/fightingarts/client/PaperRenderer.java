@@ -35,6 +35,8 @@ final class PaperRenderer extends EntityRenderer<PaperEntity> {
         }
         if (paper.kind() != PaperEntity.DOUBLE) return;
         var owner = paper.owner();
+        // Ele nasce onde o dono estava: em primeira pessoa taparia a tela inteira.
+        if (owner == Minecraft.getInstance().player && paper.position().add(0, 1.4, 0).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < 1.1) return;
         float up = (float) Math.max(.02, PaperStage.pop((t + 1) / 5)), turn = 180 - paper.getViewYRot(partial);
         pose.pushPose();
         if (owner instanceof AbstractClientPlayer p) {

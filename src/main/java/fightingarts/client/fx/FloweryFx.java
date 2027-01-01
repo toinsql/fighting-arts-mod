@@ -377,7 +377,7 @@ public final class FloweryFx {
             p.ring(o, x, y, (.8 + (last ? 1.5 * i + 3 : 3.4) * out(age)), .45 * (1 - age) + .03);
         }
         p.ink(Ramp.WHITE, 1, ease(k)).seed(seed);
-        p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, k), o, last ? 3.4 : 1.9, seed);
+        p.board(Cell.BURST_BIG, frame(Cell.BURST_BIG, k), o, last ? 2.5 : 1.3, seed);
         petals(p, o, UP, last ? 90 : 30, last ? 6 : 3.4, .15, true, t - hitAt, 26, seed);
         p.ink(Ramp.DUSTY).place(light);
         p.dust(new Vec3(o.x, from.y - 2.4, o.z), last ? 5 : 2.6, last ? 24 : 12, .7, (t - hitAt) / 20, seed);
