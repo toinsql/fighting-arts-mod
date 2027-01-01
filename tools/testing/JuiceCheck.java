@@ -93,7 +93,11 @@ final class JuiceCheck {
 
     private static long count(CombatFeedback.Kind kind) { return CUES.stream().filter(cue -> cue.kind() == kind).count(); }
 
+    private static long opened;
+
     private static void server(ServerPlayer p) {
+        if (opened == 0) opened = System.currentTimeMillis();
+        if ("floodborn".equals(System.getenv("FA_STYLE")) && System.currentTimeMillis() - opened < 75_000) return;
         tick++;
         switch (stage) {
             case 0 -> {
