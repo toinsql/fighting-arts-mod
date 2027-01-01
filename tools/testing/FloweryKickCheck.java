@@ -27,7 +27,7 @@ final class FloweryKickCheck {
     private static RemotePlayer watched;
     private static int at, age = -1, failed, settle = 20;
     private static long start;
-    private static float peak, before;
+    private static float peak, before, aside;
 
     static void install() {
         for (boolean remote : new boolean[]{true, false})
@@ -57,7 +57,7 @@ final class FloweryKickCheck {
         if (age < 0) {
             age = 0;
             start = now + 5;
-            peak = before = 0;
+            peak = before = aside = 0;
         }
         fightingarts.client.AnimationRenderer.STATES.put(p.getUUID(), new StyleState(p.getUUID(), "ACTIVE", now - 400, 0, 0, List.of(), -1, -1, false, c.mode, now + 4000, StyleId.FLOWERY));
         if (now == start || age == 5) {
@@ -72,14 +72,19 @@ final class FloweryKickCheck {
         p.setYRot(0);
         PlayerModel<AbstractClientPlayer> model = ((PlayerRenderer) MC.getEntityRenderDispatcher().getRenderer(p)).getModel();
         model.setupAnim(p, 0, 0, p.tickCount, 0, 0);
-        float raised = raised(c.combo == 2 ? model.leftLeg : model.rightLeg);
+        ModelPart leg = c.combo == 2 ? model.leftLeg : model.rightLeg;
+        float raised = raised(leg);
         int since = (int) (now - start);
         if (age < 5) before = Math.max(before, raised);
-        else if (since >= BLOW_AT[c.combo] && since <= BLOW_AT[c.combo] + 3) peak = Math.max(peak, raised);
+        else if (since >= BLOW_AT[c.combo] && since <= BLOW_AT[c.combo] + 3) {
+            peak = Math.max(peak, raised);
+            aside = Math.max(aside, Math.abs(leg.x + 12 * foot(leg).x));
+        }
         if (++age < LENGTH) return;
-        boolean ok = peak > 62 && peak > before + 15;
-        System.out.printf("[QA] kick %s leg %.0f degrees, %.0f before%n", c, peak, before);
-        if (!ok) { failed++; System.out.println("FA-KICK FAIL the leg stays down in " + c); }
+        // O tronco tem 4 para cada lado. Por tras, o pe dos dois primeiros tem que aparecer ao lado dele.
+        boolean ok = peak > 62 && peak > before + 15 && (c.combo == 3 || aside > 7);
+        System.out.printf("[QA] kick %s leg %.0f degrees, %.0f before, foot %.1f aside%n", c, peak, before, aside);
+        if (!ok) { failed++; System.out.println("FA-KICK FAIL the leg stays down or behind the body in " + c); }
         age = -1;
         if (++at < CASES.size()) return;
         MC.level.removeEntity(watched.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
@@ -89,7 +94,10 @@ final class FloweryKickCheck {
 
     /** Graus entre a perna e a vertical. */
     private static float raised(ModelPart leg) {
-        var foot = new Quaternionf().rotationZYX(leg.zRot, leg.yRot, leg.xRot).transform(new Vector3f(0, 1, 0));
-        return (float) Math.toDegrees(Math.acos(Math.clamp(foot.y, -1, 1)));
+        return (float) Math.toDegrees(Math.acos(Math.clamp(foot(leg).y, -1, 1)));
+    }
+
+    private static Vector3f foot(ModelPart leg) {
+        return new Quaternionf().rotationZYX(leg.zRot, leg.yRot, leg.xRot).transform(new Vector3f(0, 1, 0));
     }
 }

@@ -63,6 +63,8 @@ O golpe cai no **mesmo tick do servidor**. Aqui 0.50 s = tick 10 = `BLAST_AT` em
 
 `UPPER` lista os clipes em que só o tronco e os braços são do golpe. **Não tire nada de lá.** Se o jogador bater andando, as pernas continuam andando.
 
+Golpe de clique que é chute: deixe o nome em `UPPER` e diga a perna em `KICKS = {"hit1": "right_leg"}`, no arquivo de poses. Sem isso o gerador troca as pernas da pose pela guarda parada e, em terceira pessoa, ninguém vê o chute. No `frame` de `<Nome>Animation.java`, pegue essa perna do clipe inteiro, como o `kicker` de `FloweryAnimation`. Abra a perna para fora do corpo (o segundo número dela): quem joga em terceira pessoa vê tudo por trás, e o tronco esconde um chute reto. `FloweryKickCheck` mede a perna no modelo desenhado.
+
 Andar, correr e cair já têm as pernas do mod. `moving("walk", ARMS, ...)` só pede onde vão os braços. A arma fica presa na mão durante o ciclo todo: o script faz isso, não tente corrigir por fora.
 
 Só `leap`, `dive`, `dive_land` e as cenas de entrada mexem `root` e as pernas.

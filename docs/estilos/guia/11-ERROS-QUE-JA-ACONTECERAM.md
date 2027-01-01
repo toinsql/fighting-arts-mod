@@ -11,6 +11,7 @@ Todos estes apareceram fazendo a Esgrima ou os outros estilos. O modelo já vem 
 | Espada muito longe em primeira pessoa | z grande demais na guarda | Guarda com z perto de 12 |
 | Rastro do corte para o lado contrário | Desenho e clipe feitos em separado | Confira com foto `side` ([7.4](07-EFEITOS-E-VISUAL.md#74-de-que-lado-o-corte-vai)) |
 | Pernas travadas ou deslizando durante o golpe | O clipe mexia o corpo inteiro | Nome do clipe em `UPPER` |
+| Chute sem perna em terceira pessoa | O clipe estava em `UPPER`, e o gerador deixou as pernas na guarda | Perna que chuta em `KICKS` ([3.5](03-ANIMACOES.md#35-pernas-e-corpo-inteiro)) |
 | Golpe não pegava mob dentro de mato alto | A mira batia na planta | Use `BasicArea.reached`, `around` ou `line`, nunca o alvo do mouse |
 | Segundo golpe rápido não dava dano | O Minecraft protege quem apanhou por 10 ticks | Use sempre o `hit` do modelo. Nunca chame `e.hurt` direto |
 | Skill final fraca, ninguém usava | Barata e igual às outras | Cara, demorada e forte ([9.3](09-EQUILIBRIO-E-COMBOS.md#93-orçamento-para-o-seu-estilo)) |

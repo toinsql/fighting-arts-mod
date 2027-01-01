@@ -119,14 +119,17 @@ turn = lambda a, b, way=1, full=360, axis=0: (lambda t, s: s.__setitem__("root",
 both = lambda *f: (lambda t, s: [g(t, s) for g in f])
 
 # ---------------------------------------------------------------- os tres golpes do clique. Acertam em 0.15, 0.15 e 0.25 (BLOW_AT 3, 3, 5)
-# 1: o joelho sobe, a perna direita estica para a frente, o tronco cai para tras.
-KNEE = GUARD.but(body=((10, -20, 0), (0, 0, 0)), head=((-8, 18, 0), (0, 0, 0)), r=("t", 9, 19, -5), l=("t", -10, 17, 4), right_leg=((72, 0, 2), (0, 2.4, -1)), left_leg=((-4, -10, -3), (0, 0, 0)))
-FRONT = GUARD.but(body=((-26, 16, 3), (0, 0, 1.4)), head=((18, -14, 0), (0, 0, 0)), r=("t", 12.5, 15, 7), sword=((.5, -.3, 1), UP), l=("t", -11, 22, -3), right_leg=((97, 0, 1), (0, 1.0, -.5)), left_leg=((-9, -8, -3), (0, 0, .4)), stretch=4)
-clip("hit1", .62, [(0, GUARD), (.08, KNEE, "o"), (.14, FRONT, "i"), (.26, after(FRONT, .5)), (.38, KNEE, "s"), (.62, GUARD, "b")])
-# 2: gira nas costas e a esquerda vem de lado, alta.
-COIL = GUARD.but(body=((6, 48, 3), (0, 0, 0)), head=((-4, -40, 0), (0, 0, 0)), r=("t", 9, 20, -6), l=("t", -9, 18, 6), right_leg=((6, 20, 4), (0, 0, 0)), left_leg=((-34, 0, -10), (0, .6, 1)))
-ROUND = GUARD.but(body=((-4, -58, 24), (1.2, 0, .6)), head=((4, 50, -12), (0, 0, 0)), r=("t", 12, 17, 8), sword=((.5, -.3, 1), UP), l=("t", -12.5, 21, 6), right_leg=((-4, -30, 8), (0, 0, 0)), left_leg=((88, 0, -24), (0, 1.4, -1.2)), stretch=4)
-clip("hit2", .70, [(0, GUARD), (.08, COIL, "o"), (.15, ROUND, "i"), (.30, after(ROUND, .5, 7)), (.44, KNEE.but(right_leg=((-6, -10, 3), (0, 0, 0)), left_leg=((40, 0, -8), (0, 1.4, 0))), "s"), (.70, GUARD, "b")])
+# Quem joga em terceira pessoa ve tudo por tras: a perna abre para fora do corpo, senao o proprio tronco esconde o chute.
+# 1: o joelho sobe, a perna direita estica alta e para fora, o tronco cai para tras e para a esquerda.
+KNEE = GUARD.but(body=((10, -20, 6), (0, 0, 0)), head=((-8, 18, -4), (0, 0, 0)), r=("t", 9, 19, -5), l=("t", -10, 17, 4), right_leg=((74, -24, 2), (0, 2.4, -1)), left_leg=((-4, -10, -3), (0, 0, 0)))
+FRONT = GUARD.but(body=((-24, 20, 16), (-1.2, 0, 1.4)), head=((18, -18, -8), (0, 0, 0)), r=("t", -1.5, 14.5, 6.6), sword=((.1, -.3, 1), UP), l=("t", -12, 23, -2), right_leg=((112, -46, 0), (.6, 1.2, -.5)), left_leg=((-10, -8, -6), (0, 0, .4)), stretch=4)
+clip("hit1", .62, [(0, GUARD), (.08, KNEE, "o"), (.14, FRONT, "i"), (.27, after(FRONT, .5)), (.40, KNEE, "s"), (.62, GUARD, "b")])
+# 2: gira nas costas e a esquerda varre de fora, alta, ate cruzar a frente.
+COIL = GUARD.but(body=((6, 48, 3), (0, 0, 0)), head=((-4, -40, 0), (0, 0, 0)), r=("t", 9, 20, -6), l=("t", -9, 18, 6), right_leg=((6, 20, 4), (0, 0, 0)), left_leg=((20, 60, -20), (0, .8, .4)))
+WIDE = GUARD.but(body=((-4, -10, -14), (1.0, 0, .6)), head=((4, 8, 8), (0, 0, 0)), r=("t", 11, 18, 2), sword=((.5, -.3, 1), UP), l=("t", -11, 20, 4), right_leg=((-4, -6, 6), (0, 0, 0)), left_leg=((96, 72, 0), (-.5, 1.4, -.4)), stretch=4)
+ROUND = GUARD.but(body=((-6, -40, -18), (1.4, 0, .6)), head=((4, 35, 10), (0, 0, 0)), r=("t", 13, 21, 5), sword=((.5, -.3, 1), UP), l=("t", -12.5, 21, 6), right_leg=((-4, -30, 8), (0, 0, 0)), left_leg=((104, 44, 0), (-.4, 1.4, -.6)), stretch=4)
+OVER = ROUND.but(body=((-4, -60, -12), (1.2, 0, .6)), head=((3, 53, 7), (0, 0, 0)), left_leg=((90, -16, 0), (.2, 1.4, -.8)))
+clip("hit2", .70, [(0, GUARD), (.08, COIL, "o"), (.13, WIDE, "i"), (.18, ROUND, "l"), (.24, ROUND.but(left_leg=((103, 34, 0), (-.3, 1.4, -.6)))), (.36, OVER, "s"), (.48, KNEE.but(body=((8, -26, 0), (0, 0, 0)), head=((-6, 24, 0), (0, 0, 0)), right_leg=((-6, -10, 3), (0, 0, 0)), left_leg=((40, 0, -8), (0, 1.4, 0))), "s"), (.70, GUARD, "b")])
 # 3: voadora curta, os dois pes saem do chao.
 CROUCH = P(root=((10, 0, 0), (0, -4.8, 3)), body=((34, -22, 0), (0, 0, 0)), head=((-32, 20, 0), (0, 0, 0)), r=("t", 8.5, 14, 10), sword=((.2, -.4, 1), UP), l=("t", -8, 12, -7), stretch=4, right_leg=((66, 0, 5), (0, 2.8, -2)), left_leg=((-38, 0, -5), (0, 1, 1)))
 FLY = P(root=((44, 0, 0), (0, 2, 0)), body=((-34, -16, 0), (0, 0, 0)), head=((16, 14, 0), (0, 0, 0)), r=("t", 9.5, 18, 11), sword=((.3, .0, 1), UP), l=("t", -9, 16, 10), stretch=4, right_leg=((49, 0, 1), (0, .2, -1.4)), left_leg=((-14, 0, -4), (0, 3.4, -1)))
