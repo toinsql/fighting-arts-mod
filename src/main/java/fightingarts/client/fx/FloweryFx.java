@@ -41,11 +41,13 @@ public final class FloweryFx {
     /** Uma estrela branca de quatro pontas: o brilho de batida da luta original. */
     public static void star(Pen p, Vec3 o, double size, double roll, double k) {
         if (k >= 1 || k < 0) return;
-        double grow = out(k * 2.5), thin = .09 * size * (1 - k);
+        double grow = out(k * 2.5), thin = .032 * size * (1 - k);
         p.ink(Ramp.WHITE, 1, 0);
         for (int i = 0; i < 4; i++) {
             Vec3 d = turn(p.right, p.up, roll + i * Math.PI / 2);
-            p.streak(o, o.add(d.scale(size * grow * (i % 2 == 0 ? 1.5 : 1) * (1 - .4 * k))), thin);
+            double far = size * grow * (i % 2 == 0 ? 1.5 : 1) * (1 - .4 * k);
+            // Tres camadas: longa e fina, media, curta e grossa. De longe vira uma ponta.
+            for (int j = 0; j < 3; j++) p.streak(o, o.add(d.scale(far * (1 - .3 * j))), thin * (.35 + .75 * j));
         }
         p.board(Cell.GLOW, 0, o, size * .35 * (1 - k), 0);
     }
@@ -114,7 +116,7 @@ public final class FloweryFx {
             double age = (t - i * 1.1) / 8;
             if (age <= 0 || age >= 1) continue;
             p.ink(i % 2 == 0 ? Ramp.WHITE : awake ? seven(n) : Ramp.GUARD, 1, ease(age)).seed(seed + i);
-            p.ring(o.add(d.scale(.6 + i * 1.8)), x, y, .40 + .85 * out(age), .22 * (1 - age) + .02, -.7);
+            p.ring(o.add(d.scale(.6 + i * 1.8)), x, y, .40 + .85 * out(age), .11 * (1 - age) + .02, -.7);
         }
     }
 
@@ -378,7 +380,7 @@ public final class FloweryFx {
             double age = (t - hitAt - i * (last ? 1 : .8)) / 15;
             if (age <= 0 || age >= 1) continue;
             p.ink(i == 0 && !last ? Ramp.WHITE : last ? seven(i) : seven(n + i), 1, ease(age)).seed(seed + i);
-            p.ring(o, p.right, p.up, (.8 + (last ? 9 - .7 * i : 4.6 - i) * out(age)), (last ? .9 : .55) * (1 - age) + .03);
+            p.ring(o, p.right, p.up, (.8 + (last ? 9 - .7 * i : 4.6 - i) * out(age)), (last ? .7 : .34) * (1 - age) + .03);
         }
         p.ink(last ? Ramp.WHITE : seven(n), 1, k).seed(seed);
         p.front(floor, radius);

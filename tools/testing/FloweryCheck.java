@@ -187,7 +187,8 @@ final class FloweryCheck {
                 target.discard();
                 var foe = EntityType.HUSK.create(p.serverLevel());
                 MobStyles.assign(foe, StyleId.KUNGFU);
-                foe.setNoAi(true);
+                foe.removeAllGoals(g -> true);
+                foe.setTarget(p);
                 foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
                 foe.setHealth(500);
                 foe.setPos(BASE.add(0, 0, 8));
@@ -232,7 +233,7 @@ final class FloweryCheck {
                 require(SantoryuSkills.energy(p) == energy && FlowerySkills.peek(p).combo() == pad + 1, "folha de graca: " + FlowerySkills.peek(p).combo());
             });
         }
-        then(10, "folhas acabaram", p -> { FlowerySkills.input(p, LEAP); require(FlowerySkills.peek(p).combo() == PADS, "folha demais"); target.setPos(p.getX() + 1, BASE.y, p.getZ()); StyleService.attack(p, false); });
+        then(10, "folhas acabaram", p -> { FlowerySkills.input(p, LEAP); require(FlowerySkills.peek(p).combo() == PADS, "folha demais"); target.setPos(p.getX() + 1, BASE.y, p.getZ() + .42 * ((p.getY() - BASE.y) / 1.75 + 1)); StyleService.attack(p, false); });
         then(40, "caiu chutando", p -> {
             lost(p, DIVE_POWER + PADS * DIVE_PAD, "mergulho com " + PADS + " folhas");
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");

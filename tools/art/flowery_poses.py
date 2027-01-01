@@ -153,9 +153,9 @@ clip("skill1_hit", 1.0, [(0, FLY), (.05, SQUASH, "o"), (.13, BALL, "s"), (.38, B
 clip("skill1_miss", .8, [(0, FLY), (.16, BALL.but(body=((20, 0, 0), (0, 0, 0))), "s"), (.32, SLIDE, "i"), (.50, SLIDE.but(root=((0, 0, 0), (0, -5.1, 1.8)))), (.8, GUARD)])
 # Defenderam no branco: gira de costas, bate no chao, quica uma vez e levanta num pulo so.
 WHAM = P(root=((-58, 0, 6), (0, 3, 2)), body=((-10, 0, 0), (0, 0, 0)), head=((-18, 0, 8), (0, 0, 0)), r=("t", 12, 29, -2), sword=((.3, .8, -.3), UP), l=("t", -12, 27, -4), stretch=4, right_leg=((34, 0, 8), (0, 0, 0)), left_leg=((16, 0, -8), (0, .6, 0)))
-FLAT = P(root=((-88, 0, 0), (0, -3.6, 10)), body=((-3, 0, 0), (0, 0, 0)), head=((6, 0, 0), (0, 0, 0)), r=("t", 13.5, 21, 0), sword=((1, .2, 0), UP), l=("t", -13.5, 21, 0), right_leg=((10, 0, 9), (0, 0, 0)), left_leg=((16, 0, -9), (0, .5, 0)))
+FLAT = P(root=((-88, 0, 0), (0, -9.4, 10)), body=((-3, 0, 0), (0, 0, 0)), head=((6, 0, 0), (0, 0, 0)), r=("t", 13.5, 21, 0), sword=((1, .2, 0), UP), l=("t", -13.5, 21, 0), right_leg=((10, 0, 9), (0, 0, 0)), left_leg=((16, 0, -9), (0, .5, 0)))
 KIP = FLAT.but(root=((-64, 0, 0), (0, -1.0, 6)), body=((40, 0, 0), (0, 0, 0)), right_leg=((104, 0, 4), (0, 2, -1)), left_leg=((98, 0, -4), (0, 2, -1)), r=("t", 6, 28, 4), l=("t", -6, 28, 4))
-clip("fall", 1.5, [(0, FLY), (.10, WHAM, "o"), (.34, WHAM.but(root=((-76, 0, -4), (0, 3, 6)))), (.44, FLAT, "i"), (.52, FLAT.but(root=((-84, 0, 0), (0, -1.6, 10)), right_leg=((24, 0, 10), (0, 0, 0)), left_leg=((30, 0, -10), (0, .5, 0))), "o"), (.62, FLAT, "i"), (.98, FLAT), (1.12, KIP, "s"), (1.26, LANDED, "o"), (1.34, after(LANDED, .4)), (1.5, GUARD)])
+clip("fall", 1.5, [(0, FLY), (.10, WHAM, "o"), (.34, WHAM.but(root=((-76, 0, -4), (0, 3, 6)))), (.44, FLAT, "i"), (.52, FLAT.but(root=((-84, 0, 0), (0, -7.2, 10)), right_leg=((24, 0, 10), (0, 0, 0)), left_leg=((30, 0, -10), (0, .5, 0))), "o"), (.62, FLAT, "i"), (.98, FLAT), (1.12, KIP, "s"), (1.26, LANDED, "o"), (1.34, after(LANDED, .4)), (1.5, GUARD)])
 
 # ---------------------------------------------------------------- o que ele planta
 # 2: as duas maos afundam e sobem de uma vez, como quem puxa o bambu do chao. Sobe em 0.30.

@@ -53,6 +53,13 @@ public final class FloweryClient {
         };
         PaperStage.add(FloweryVfx::props);
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> { if (gone(e.getEntity())) e.setCanceled(true); });
+        // Na Ultima Jarona a camera recua para caber a area inteira.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent e) -> {
+            var k = state(MC.player);
+            if (k == null || level == null || k.action() != LAST && k.action() != RETURN) return;
+            double t = level.getGameTime() + (double) SkillEffects.partial() - k.start();
+            e.setDistance(e.getDistance() * (float) (1 + 1.3 * (k.action() == LAST ? ease(t / 22) : 1 - ease(t / 20))));
+        });
         NeoForge.EVENT_BUS.addListener(FloweryClient::beat);
         NeoForge.EVENT_BUS.addListener(FloweryVfx::white);
         // O ceu da Ultima Jarona: por do sol, e uma cor nova a cada batida.
