@@ -16,6 +16,7 @@ final class FighterFootwork {
             case SAQUE -> 3.2;
             case TEATRO -> 2.6;
             case FLOWERY -> 2.8;
+            case DIABLE -> 2.4;
             case MATERIA -> 4;
             case KUNGFU -> fist ? 3.6 : 2.1;
             default -> 2.25;

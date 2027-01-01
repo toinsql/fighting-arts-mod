@@ -47,7 +47,7 @@ final class FighterGoal extends Goal {
     private long lastChoice;
     private long landingDeadline;
     MobBladeFlight flight;
-    private boolean empowered;
+    boolean empowered;
     int strike;
 
     private void animate(String name, long start, long impact, long end) {
@@ -83,6 +83,7 @@ final class FighterGoal extends Goal {
             if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
             if (style == StyleId.TEATRO) TeatroMob.awaken(mob,now-began);
             if (style == StyleId.FLOWERY) FloweryMob.awaken(mob,now-began);
+            if (style == StyleId.DIABLE) DiableMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;
@@ -577,6 +578,7 @@ final class FighterGoal extends Goal {
             if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
             // The cuts open when the blade is back in its sheath.
             if (move.id().equals("ziguezague") && pulses==4 || move.id().equals("boca") && pulses==1) amount *= 2.6f;
+            if (style == StyleId.DIABLE && mob.getHealth() <= mob.getMaxHealth() * Diable.HELL_ON && !mob.isInWater()) amount *= (float) Diable.HELL;
             if (style == StyleId.TEATRO) amount *= (float)(1 + TeatroMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
             long guarded = StyleDefense.raised(enemy);

@@ -186,5 +186,19 @@
   "fightingarts.flowery.turn.theirs": "VEZ DELES • proteja a fonte",
   "fightingarts.flowery.turn.dodge": "DESVIE",
   "fightingarts.flowery.turn.his": "VEZ DO FLOWERY",
-  "fightingarts.flowery.turn.free": "SUA VEZ • bata na fonte"
+  "fightingarts.flowery.turn.free": "SUA VEZ • bata na fonte",
+  "item.fightingarts.diable_arma": "Sapato do Cozinheiro",
+  "fightingarts.diable.name": "Perna Negra",
+  "fightingarts.diable.awake": "Perna Negra • Diable Jambe",
+  "death.attack.fightingarts.diable_basic": "%1$s apanhou de %2$s, que nem tirou as mãos do bolso",
+  "death.attack.fightingarts.diable_1": "%1$s levou o Mouton Shot de %2$s",
+  "death.attack.fightingarts.diable_2": "%2$s quebrou %1$s com o calcanhar",
+  "death.attack.fightingarts.diable_3": "%1$s perdeu a conta dos chutes de %2$s",
+  "death.attack.fightingarts.diable_5": "%1$s virou prato principal na mesa de %2$s",
+  "death.attack.fightingarts.diable_7": "%1$s queimou no fogo azul de %2$s",
+  "death.attack.fightingarts.diable_dive": "%2$s desceu do céu em cima de %1$s",
+  "death.attack.fightingarts.diable_6": "%1$s foi grelhado por %2$s",
+  "death.attack.fightingarts.diable_cuit": "%1$s ficou bem passado nas mãos de %2$s... ou melhor, nos pés",
+  "death.attack.fightingarts.diable_hell": "%1$s virou uma lembrança do inferno de %2$s",
+  "death.attack.fightingarts.diable_awakening": "%1$s ficou perto demais do fogão de %2$s"
 }

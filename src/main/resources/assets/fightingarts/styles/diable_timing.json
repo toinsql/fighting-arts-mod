@@ -1,0 +1,93 @@
+{
+ "enter_mode_simple": {
+  "length": 0.9,
+  "draw": 0.5
+ },
+ "enter_mode_common": {
+  "length": 2.3,
+  "draw": 1.0
+ },
+ "enter_mode_common2": {
+  "length": 1.4,
+  "draw": 0.55
+ },
+ "enter_mode_full": {
+  "length": 4.4,
+  "impact": 2.6
+ },
+ "exit_mode_simple": {
+  "length": 0.9
+ },
+ "exit_mode": {
+  "length": 1.4
+ },
+ "hit1": {
+  "length": 0.6
+ },
+ "hit2": {
+  "length": 0.7
+ },
+ "hit3": {
+  "length": 1.0
+ },
+ "hit1_run": {
+  "length": 0.6
+ },
+ "hit2_run": {
+  "length": 0.7
+ },
+ "skill1": {
+  "length": 1.5
+ },
+ "skill1_awake": {
+  "length": 1.6
+ },
+ "skill2": {
+  "length": 1.4
+ },
+ "skill2_awake": {
+  "length": 1.6
+ },
+ "skill2_land": {
+  "length": 1.0
+ },
+ "skill3": {
+  "length": 1.7
+ },
+ "skill3_awake": {
+  "length": 1.9
+ },
+ "leap": {
+  "length": 1.4
+ },
+ "sky1": {
+  "length": 1.2
+ },
+ "sky2": {
+  "length": 1.2
+ },
+ "dive": {
+  "length": 0.8
+ },
+ "dive_land": {
+  "length": 0.8
+ },
+ "skill5": {
+  "length": 2.9
+ },
+ "skill6": {
+  "length": 2.0
+ },
+ "skill7": {
+  "length": 1.5
+ },
+ "skill7_hit": {
+  "length": 2.4
+ },
+ "idle_awake": {
+  "length": 2.4
+ },
+ "hell": {
+  "length": 1.1
+ }
+}

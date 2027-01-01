@@ -1015,6 +1015,108 @@ final class QaScenes {
         fountain();
     }
 
+    /** Fotos do estilo. [shots:diable] tira todas, [shots:diable_common] so as que comecam assim. */
+    static void diable() {
+        kit(StyleId.DIABLE);
+        enter(StyleId.DIABLE, StyleMode.SIMPLE);
+        hud("diable_simple");
+        ceremony(StyleId.DIABLE, StyleMode.COMMON, "diable_entry", 12, 24, 30, 36, 42, 50);
+        hud("diable_common");
+        for (String v : new String[]{"fp", "side"})
+            scene("diable_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 2, 3, 5, 12, 13, 15, 23, 25, 26, 28, 32);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("diable_common", 1, v, 3, 5, 2, 3, 5, 7, 9, 13, 17, 19, 22);
+            skill("diable_common", 2, v, 3, 4, 2, 4, 8, 12, 15, 17, 19, 22, 28);
+            skill("diable_common", 3, v, 3, 2.6, 2, 5, 7, 10, 14, 18, 23, 25);
+        }
+        scene("diable_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22, 29), 2, 4, 9, 11, 16, 18, 23, 30, 34, 38, 42, 46);
+        scene("diable_common_4", "fp", -6, () -> husk(new Vec3(0, 0, 14)), () -> sky(8, 15, 22), 2, 4, 9, 16, 23, 30, 34);
+        run("volta", () -> Qa.home(4));
+        ceremony(StyleId.DIABLE, StyleMode.AWAKENED, "diable_awaken", 14, 26, 34, 42, 48, 53, 56, 62, 72, 86);
+        hud("diable_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            scene("diable_awakened_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 3, 5, 13, 15, 25, 26, 28);
+            skill("diable_awakened", 1, v, 3, 6, 2, 4, 8, 13, 17, 19, 22, 26);
+            skill("diable_awakened", 2, v, 3, 4, 2, 8, 14, 18, 20, 22, 26, 36, 48);
+            skill("diable_awakened", 3, v, 3, 4, 2, 6, 10, 16, 22, 27, 30);
+            skill("diable_awakened", 5, v, 3, 2.6, 2, 9, 16, 24, 32, 40, 44, 48, 54);
+            skill("diable_awakened", 6, v, 3, 5, 2, 7, 10, 14, 18, 24, 26, 30, 38);
+            skill("diable_awakened", 7, v, 3, 5, 2, 8, 14, 20, 27, 31, 37, 43, 50, 52, 56, 62, 70, 80);
+        }
+    }
+
+    /** Salta e chuta o ar nestes ticks; depois do ultimo, mergulha. */
+    private static void sky(int... ticks) {
+        me(p -> DiableSkills.input(p, Diable.LEAP));
+        for (int t : ticks) Qa.later(t, () -> me(p -> DiableSkills.input(p, Diable.LEAP)));
+        Qa.later(ticks[ticks.length - 1] + 6, () -> me(p -> StyleService.attack(p, false)));
+    }
+
+    private static void kick(int key) { me(p -> DiableSkills.input(p, key)); }
+
+    /** Um video por golpe: [shots:film_diablemovie]. a = comum, b = desperto. */
+    /** Hell Memories: a vida cai, ele pega fogo, e o Concasse vira a bola de fogo. */
+    private static void hell(String name) {
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            Runnable low = () -> Qa.later(5, () -> me(p -> p.setHealth(5)));
+            Qa.film(name, v, 4, () -> { me(p -> p.setHealth(p.getMaxHealth())); crowd(4.2); }, () -> {
+                if (v.equals("side")) beside(-5.2, 2.0, 0, 2.6);
+                if (v.equals("f5")) { beside(1.5, 1.5, 3.4, 0); }
+                low.run();
+                if (!v.equals("f5")) Qa.later(36, () -> kick(Diable.CONCASSE));
+            }, 4, v.equals("f5") ? 44 : 100);
+        }
+        run("heal " + name, () -> me(p -> p.setHealth(p.getMaxHealth())));
+    }
+
+    static void diablemovie() {
+        kit(StyleId.DIABLE);
+        run("day", () -> Qa.cmd("time set 12800"));
+        enter(StyleId.DIABLE, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(DiableSkills::reset);
+                kick(Diable.MOUTON);
+            });
+            Qa.pause(60);
+        }
+        String a = "diablemovie_a", b = "diablemovie_b";
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            Qa.film(a + "0", v, 4, () -> crowd(2.3), () -> { if (!own) beside(-3.3, 1.7, .2, 1.6); blowsAt(5, 14, 24); }, 4, 48);
+            Qa.film(a + "1", v, 4, () -> crowd(5.5), () -> { if (!own) beside(-4.4, 1.9, 1.4, 4.2); Qa.later(5, () -> kick(Diable.MOUTON)); }, 4, 46);
+            Qa.film(a + "2", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-5.4, 2.1, 0, 3.2); Qa.later(5, () -> kick(Diable.CONCASSE)); }, 4, 52);
+            Qa.film(a + "3", v, 4, () -> crowd(2.4), () -> { if (!own) beside(-3.6, 1.8, .2, 1.8); Qa.later(5, () -> kick(Diable.HACHIS)); }, 4, 48);
+        }
+        Qa.film(a + "4", "side", -14, () -> crowd(20), () -> { along(-6.0, 1.6, 2.6, 1.4); Qa.later(5, () -> sky(8, 15, 22, 29)); }, 4, 64);
+        hell("diablemovie_c0");
+        boolean fire = Qa.want("film_diablemovie_v_f5");
+        for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_diablemovie_c1_" + v);
+        for (int i = 0; i < 8; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
+        if (fire) {
+            Qa.film("diablemovie_v", "f5", 4, () -> {}, () -> {
+                mc().options.hideGui = true;
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 104);
+            enter(StyleId.DIABLE, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            Qa.film(b + "0", v, 4, () -> crowd(2.3), () -> { if (!own) beside(-3.3, 1.7, .2, 1.6); blowsAt(5, 14, 24); }, 4, 50);
+            Qa.film(b + "1", v, 4, () -> { crowd(5.5); crowd(10); }, () -> { if (!own) beside(-6.0, 2.8, -.6, 6.0); Qa.later(5, () -> kick(Diable.MOUTON)); }, 4, 58);
+            Qa.film(b + "2", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-6.6, 3.2, -1.0, 3.6); Qa.later(5, () -> kick(Diable.CONCASSE)); }, 4, 82);
+            Qa.film(b + "3", v, 4, () -> crowd(3.4), () -> { if (!own) beside(-4.6, 2.0, .6, 2.6); Qa.later(5, () -> kick(Diable.HACHIS)); }, 4, 54);
+            Qa.film(b + "5", v, 4, () -> crowd(3.0), () -> { if (!own) beside(-8.2, 4.0, -4.0, 1.6); Qa.later(5, () -> kick(Diable.PARTY)); }, 4, 84);
+            Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-6.4, 2.2, 3.0, 6.4); Qa.later(5, () -> kick(Diable.WHEEL)); }, 4, 62);
+        }
+        hell("diablemovie_c1");
+        Qa.film(b + "7", "side", 6, () -> crowd(5), () -> { beside(-11, 4.4, -2.0, 6.4); Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
+        Qa.film(b + "7", "f5", 6, () -> crowd(5), () -> { mc().options.hideGui = true; Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -1160,7 +1262,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.FLOWERY, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.FLOWERY, StyleId.DIABLE, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

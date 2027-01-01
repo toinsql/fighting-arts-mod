@@ -9,7 +9,8 @@ public enum StyleId {
     ESGRIMA("esgrima"),
     SAQUE("saque"),
     TEATRO("teatro"),
-    FLOWERY("flowery");
+    FLOWERY("flowery"),
+    DIABLE("diable");
 
     private final String id;
 

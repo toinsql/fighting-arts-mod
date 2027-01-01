@@ -186,5 +186,19 @@
   "fightingarts.flowery.turn.theirs": "THEIR TURN • guard the fountain",
   "fightingarts.flowery.turn.dodge": "DODGE",
   "fightingarts.flowery.turn.his": "FLOWERY'S TURN",
-  "fightingarts.flowery.turn.free": "YOUR TURN • hit the fountain"
+  "fightingarts.flowery.turn.free": "YOUR TURN • hit the fountain",
+  "item.fightingarts.diable_arma": "Cook's Shoe",
+  "fightingarts.diable.name": "Black Leg",
+  "fightingarts.diable.awake": "Black Leg • Diable Jambe",
+  "death.attack.fightingarts.diable_basic": "%1$s was beaten by %2$s, hands still in pockets",
+  "death.attack.fightingarts.diable_1": "%1$s took the Mouton Shot of %2$s",
+  "death.attack.fightingarts.diable_2": "%2$s broke %1$s with a heel",
+  "death.attack.fightingarts.diable_3": "%1$s lost count of the kicks of %2$s",
+  "death.attack.fightingarts.diable_5": "%1$s was the main course at the table of %2$s",
+  "death.attack.fightingarts.diable_7": "%1$s burned in the blue fire of %2$s",
+  "death.attack.fightingarts.diable_dive": "%2$s came down from the sky on %1$s",
+  "death.attack.fightingarts.diable_6": "%1$s was grilled by %2$s",
+  "death.attack.fightingarts.diable_cuit": "%1$s was served well done by %2$s",
+  "death.attack.fightingarts.diable_hell": "%1$s became one of the hell memories of %2$s",
+  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s"
 }

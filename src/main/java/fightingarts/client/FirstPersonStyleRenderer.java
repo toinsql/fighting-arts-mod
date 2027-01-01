@@ -342,6 +342,11 @@ public final class FirstPersonStyleRenderer {
 
     static void renderDetached(ModelPart part, PoseStack pose,
                                        com.mojang.blaze3d.vertex.VertexConsumer vertex, int light) {
+        renderDetached(part, pose, vertex, light, -1);
+    }
+
+    static void renderDetached(ModelPart part, PoseStack pose,
+                                       com.mojang.blaze3d.vertex.VertexConsumer vertex, int light, int color) {
         PartPose savedPose = part.storePose();
         float savedXScale = part.xScale, savedYScale = part.yScale, savedZScale = part.zScale;
         boolean savedVisible = part.visible;
@@ -352,7 +357,7 @@ public final class FirstPersonStyleRenderer {
             part.xScale = part.yScale = part.zScale = 1;
             part.visible = true;
             part.skipDraw = false;
-            part.render(pose, vertex, light, OverlayTexture.NO_OVERLAY);
+            part.render(pose, vertex, light, OverlayTexture.NO_OVERLAY, color);
         } finally {
             part.loadPose(savedPose);
             part.xScale = savedXScale;
