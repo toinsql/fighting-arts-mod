@@ -232,6 +232,7 @@ public final class HighwoodEffects {
         if(!HighwoodFlight.loaded(p.level(),at)) return;
         var bolt=EntityType.LIGHTNING_BOLT.create(p.level());
         bolt.addTag("highwood_bolt");
+        bolt.setSilent(true);
         bolt.setCause(p);
         bolt.moveTo(at);
         p.level().addFreshEntity(bolt);
