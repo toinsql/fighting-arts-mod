@@ -693,6 +693,10 @@ final class QaScenes {
         hud("flowery_common");
         ceremony(StyleId.FLOWERY, StyleMode.AWAKENED, "flowery_awaken", 8, 16, 24, 30, 36, 44, 51, 54, 58, 66, 76);
         hud("flowery_awakened");
+        // A segunda barra pela metade e cheia, e a faixa dos turnos.
+        scene("flowery_fonte_meia", "fp", 4, () -> husk(new Vec3(.4, 0, 6)), () -> me(p -> FlowerySkills.debugDark(p, Flowery.DARK_FULL / 2)), 0, 8);
+        scene("flowery_fonte_cheia", "fp", 4, () -> husk(new Vec3(.4, 0, 6)), () -> me(FlowerySkills::debugFillDark), 0, 8);
+        scene("flowery_fonte_caixa", "fp", 6, () -> horde(5, 400), () -> { plunge(); tricks(24 + Flowery.PLUNGE_TICKS, 20, 2, 32, 4); }, 0, 60, 90, 104, 120, 135);
     }
 
     private static void bloom(int key) { me(p -> FlowerySkills.input(p, key)); }
@@ -871,16 +875,6 @@ final class QaScenes {
             for (int i = 0; i < FloweryFountain.SEAL; i++) Qa.later(box + 30 + i * 4, () -> me(FloweryFountain::debugCrack));
         }, 4, box + 110);
         if (Qa.want("film_flowerymovie_fonte_fecha_f5")) again.run();
-        // A segunda barra pela metade e cheia, e a faixa dos turnos.
-        if (Qa.want("flowery_fonte_hud")) {
-            run("half", () -> me(p -> FlowerySkills.debugDark(p, Flowery.DARK_FULL / 2)));
-            hud("flowery_fonte_hud_meia");
-            run("full", () -> me(FlowerySkills::debugFillDark));
-            hud("flowery_fonte_hud_cheia");
-            run("open", () -> { horde(4, 400); plunge(); });
-            Qa.pause(box + 20);
-            hud("flowery_fonte_hud_caixa");
-        }
     }
 
     /** Videos do Flowery: [shots:flowerymovie_tour_a1] e os outros nomes. */

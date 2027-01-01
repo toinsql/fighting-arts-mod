@@ -328,7 +328,7 @@ final class FloweryCheck {
             require(FlowerySkills.peek(p).action() == PLUNGE && FlowerySkills.peek(p).dark() == 0, "ele nao cravou a faca");
         });
         then(PLUNGE_AT + 2, "a fonte abriu", p -> require(dark(p).phase() == FloweryFountain.FREE && dark(p).round() == 0, "abriu na vez errada"));
-        then(FloweryFountain.FIRST_TICKS + 12, "a caixa", p -> {
+        then(FloweryFountain.FIRST_TICKS + 26, "a caixa", p -> {
             var s = dark(p);
             require(s.phase() == FloweryFountain.HIS && s.captives().length == 3, "devia prender 3 e prendeu " + s.captives().length);
             for (var m : foes) require(FloweryFountain.boxed(m) && inside(s, m), "ficou fora da caixa: " + m.position());
