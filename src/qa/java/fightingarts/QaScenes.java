@@ -1212,7 +1212,7 @@ final class QaScenes {
                     : new double[][]{{1, 24, 6, 72}, {2, 2, 5, 52}, {3, 2, 2.4, 74}, {4, 26, 10, 64}, {5, 2, 5, 70}, {6, 10, 6, 90}, {7, 12, 7, 110}, {8, 2, 6, 64}};
             case MATERIA -> group == 'a' ? new double[][]{{1, 2, 4, 50}, {2, 5, 5, 46}, {3, 40, 3.2, 66}, {4, 2, 8, 46}}
                     : group == 'b' ? new double[][]{{1, 2, 4, 58}, {2, 5, 6, 48}, {3, 40, 4, 70}, {5, 8, 5, 56}, {6, 8, 2, 62}, {7, 2, 5, 70}}
-                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {5, 8, 5, 76}, {7, 2, 5, 420}, {4, 2, 8, 300}};
+                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {5, 8, 5, 76}, {7, 2, 5, 420}, {4, 2, 13, 270}};
             case KUNGFU -> group == 'a' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 62}, {4, 2, 6, 62}}
                     : group == 'b' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 74}, {3, 2, 2.2, 46}, {5, 2, 2.4, 70}, {6, 4, 5.5, 88}}
                     : new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 50}, {3, 2, 3, 44}, {5, 2, 4, 90}, {6, 30, 6, 60}};
@@ -1231,6 +1231,25 @@ final class QaScenes {
             default -> group == 'a' ? new double[][]{{1, 2, 4, 60}, {2, 2, 4, 60}, {3, 2, 4, 60}, {4, 2, 6, 60}}
                     : new double[][]{{1, 2, 4, 70}, {2, 2, 4, 70}, {3, 2, 4, 70}, {5, 2, 4, 80}, {6, 2, 4, 90}, {7, 2, 4, 120}};
         };
+    }
+
+    /** O despertar com asas, desde a perola. */
+    private static void winged(StyleId style, String name) {
+        kit(style);
+        run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
+        enter(style, StyleMode.COMMON);
+        run("pearl", () -> me(p -> { if (!MatterSkills.matter(p)) mc().execute(() -> tap(key("key.fightingarts.matter.form"))); }));
+        Qa.pause(20);
+        run("refill", () -> me(SantoryuSkills::debugFillAwakening));
+        Qa.film(name + "w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, 350);
+        Qa.step(name + " awake", () -> {
+            Qa.rate(100);
+            if (!Qa.active(StyleMode.AWAKENED)) me(p -> {
+                SantoryuSkills.debugFillAwakening(p);
+                if (StyleService.current(p).mode() != StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.AWAKENED);
+            });
+        }, () -> Qa.active(StyleMode.AWAKENED), 60);
+        Qa.pause(200);
     }
 
     /**
@@ -1259,7 +1278,7 @@ final class QaScenes {
                 if (group == 'c' && style != StyleId.MATERIA && style != StyleId.KUNGFU) continue;
                 String name = id + "_" + group;
                 if (group == 'b') {
-                    if (style == StyleId.MATERIA && !Qa.want("film_" + name) && Qa.want("film_" + id + "_c")) continue;
+                    if (style == StyleId.MATERIA && !Qa.want("film_" + name) && (Qa.want("film_" + id + "_c") || Qa.want("film_" + id + "_c4_f5"))) continue;
                     if (style == StyleId.MATERIA) {
                         // A ultima skill deixa o corpo preso na parede.
                         kit(style);
@@ -1280,22 +1299,8 @@ final class QaScenes {
                     run("fists", () -> me(p -> KungFuSkills.input(p, KungFu.SWITCH)));
                     Qa.pause(20);
                 } else if (group == 'c') {
-                    if (!Qa.want("film_" + name)) continue;
-                    kit(style);
-                    run("safe", () -> me(p -> p.getAbilities().invulnerable = true));
-                    enter(style, StyleMode.COMMON);
-                    run("pearl", () -> tap(key("key.fightingarts.matter.form")));
-                    Qa.pause(20);
-                    run("refill", () -> me(SantoryuSkills::debugFillAwakening));
-                    Qa.film(name + "w", "f5", 6, () -> {}, () -> Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED))), 4, 350);
-                    Qa.step(name + " awake", () -> {
-                        Qa.rate(100);
-                        if (!Qa.active(StyleMode.AWAKENED)) me(p -> {
-                            SantoryuSkills.debugFillAwakening(p);
-                            if (StyleService.current(p).mode() != StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.AWAKENED);
-                        });
-                    }, () -> Qa.active(StyleMode.AWAKENED), 60);
-                    Qa.pause(200);
+                    if (!Qa.want("film_" + name) && !Qa.want("film_" + name + "4_f5")) continue;
+                    winged(style, name);
                 }
                 Qa.film(name + "0", "f5", 9, () -> line(style == StyleId.HIGHWOOD ? 8 : 2.3), () -> {
                     if (style != StyleId.HIGHWOOD) click(5, 15, 25, 46, 56, 66);
@@ -1303,6 +1308,16 @@ final class QaScenes {
                 }, style == StyleId.HIGHWOOD ? 80 : 4, 88);
                 for (double[] s : every(style, group)) {
                     int key = (int) s[0], length = (int) s[3];
+                    // O dominio gasta o despertar, entao o anjo comeca de novo. Ele sobe seis segundos e depois atira de cima.
+                    if (style == StyleId.MATERIA && group == 'c' && key == 4) {
+                        if (!Qa.want("film_" + name + "4_f5")) continue;
+                        if (Qa.want("film_" + name + "7_f5")) winged(style, name + "4");
+                        Qa.film(name + "4", "f5", 34, () -> line(s[2]), () -> {
+                            press(5, 4, 2);
+                            blowsAt(150, 176, 202);
+                        }, 8, length);
+                        continue;
+                    }
                     Qa.film(name + key, "f5", style == StyleId.HIGHWOOD ? 2 : 7, () -> {
                         line(s[2]);
                         if (style == StyleId.ENXADA && key == 8) me(p -> p.getPersistentData().putInt("fightingarts_enxada_souls", 9));
