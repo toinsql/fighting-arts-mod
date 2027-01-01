@@ -108,7 +108,7 @@ O golpe básico de Santoryu, Akker e Kung-Fu também dá um passo curto até um 
 | `charge`, `wide` | preparo, golpe enorme | fecha devagar ou se afasta enquanto dura |
 | `flurry` | rajada | um empurrãozinho por golpe, alternando o lado |
 
-O primeiro número é o tick do golpe contado do começo da ação, e o último é a força, com 1 para um golpe comum. Golpe que só sai quando o jogador solta ou acerta vai em `frame`, que toca junto com o fotograma de impacto. A câmera descansa durante o fotograma e anda depois dele. Em primeira pessoa os ângulos valem 55%. A opção de tremor da câmera controla tudo, e zero desliga.
+O primeiro número é o tick do golpe contado do começo da ação, e o último é a força, com 1 para um golpe comum. Golpe que só sai quando o jogador solta ou acerta vai em `frame`, que toca junto com o fotograma de impacto. A câmera descansa durante o fotograma e anda depois dele. Em primeira pessoa os ângulos valem 85%. A opção de tremor da câmera controla tudo, e zero desliga.
 
 ## Último inimigo, parede e corpo
 

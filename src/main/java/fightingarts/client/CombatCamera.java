@@ -21,7 +21,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class CombatCamera {
     private static final Minecraft MC = Minecraft.getInstance();
     /** Rotation in first person, where the whole world turns and the crosshair has to stay useful. */
-    private static final double EYES = .55;
+    private static final double EYES = .85;
+    /** How far all of it goes. The view and the distance have their own measure. */
+    private static final double GAIN = 1.25;
     /** A skill that is this late is not worth a push any more, in ticks. */
     private static final double LATE = 3;
 
@@ -145,7 +147,7 @@ public final class CombatCamera {
             if (t >= l.hold.to || rest <= 0) it.remove();
             else sum = sum.plus(l.hold.push, Math.max(0, l.hold.shape(t)) * rest);
         }
-        now = new Push(soft(sum.yaw, 5), soft(sum.pitch, 6), soft(sum.roll, 5), soft(sum.fov, 15), soft(sum.back, 1.7), soft(sum.side, .6), soft(sum.rise, .6));
+        now = new Push(soft(sum.yaw * GAIN, 5), soft(sum.pitch * GAIN, 6), soft(sum.roll * GAIN, 5), soft(sum.fov, 15), soft(sum.back, 1.7), soft(sum.side * GAIN, .6), soft(sum.rise * GAIN, .6));
     }
 
     /** Many pushes at once lean against a limit instead of adding up. */
