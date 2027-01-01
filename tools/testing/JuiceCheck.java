@@ -136,6 +136,7 @@ final class JuiceCheck {
                     require(p.level().getBlockState(new BlockPos(420, 101, -285)).is(Blocks.STONE_BRICKS), "and breaks nothing");
                     require(mob.getBoundingBox().maxZ < -285, "the body stays in front of it");
                     for (BlockPos at : BlockPos.betweenClosed(417, 100, -285, 424, 103, -284)) p.serverLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                    mob.discard();
                     mob = place(p, EntityType.HUSK, 2.2, 0, 1);
                     other = place(p, EntityType.HUSK, 7, 2, 1);
                     CombatFinish.reset(p);
