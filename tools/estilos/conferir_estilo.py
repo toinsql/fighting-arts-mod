@@ -41,6 +41,8 @@ def main():
             linha = linha[:linha.index("(") + 1]
             modo = "contem"
         acha = len(re.findall(padrao(trocar(linha, n).rstrip().rstrip(";,") if modo == "regex" else trocar(linha, n)), ler(arquivo)[0], re.S))
+        if arquivo.endswith("CombatSounds.java"):    # cada estilo escolhe o seu som e pode dividir a linha com outro
+            acha = len(re.findall(rf"\b{n.upper()}\b[^;\n]*->", ler(arquivo)[0]))
         if acha < (vezes if modo in ("regex", "depois") else 1):
             (avisos if arquivo.endswith(LIVRES) else erros).append(f"{arquivo}: falta o registro \"{trocar(linha, n).strip()[:110]}\" ({motivo})")
     for caminho in [trocar(d, n) for d in MOLDES.values()] + [trocar(g, n) for g in GERADOS]:
