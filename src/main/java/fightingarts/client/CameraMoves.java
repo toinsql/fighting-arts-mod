@@ -196,6 +196,8 @@ final class CameraMoves {
             case TEATRO -> { if (n == 3) b.thrust(4.6, 1.1).upper(4.6, .4); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, .9); }
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
             case DIABLE -> { if (n == 1) b.sweep(2.6, LEFT, 1); else if (n == 2) b.sweep(2.6, LEFT, .7).upper(2.6, .8); else b.sweep(4.5, LEFT, 1.5); }
+            // A new style starts with this. Give it its own ticks when its blows have theirs.
+            default -> { if (n == 3) b.chop(4.5, 1.2); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
         }
         return b.beats;
     }
@@ -352,6 +354,8 @@ final class CameraMoves {
                     default -> {}
                 }
             }
+            // Without an entry the impact frames and the blows that land still move the camera.
+            default -> {}
         }
         return b.plan();
     }

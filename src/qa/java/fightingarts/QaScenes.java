@@ -261,7 +261,11 @@ final class QaScenes {
         for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.HIGHWOOD, StyleId.ESGRIMA}) {
             if (!Qa.want("impact_" + style.id())) continue;
             kit(style);
-            run("day", () -> Qa.cmd("time set 3000"));
+            run("day", () -> {
+                Qa.cmd("time set 3000");
+                // The same clock from the first blow on. A series that begins on the other clock would never end here.
+                Qa.filmClock();
+            });
             enter(style, StyleMode.COMMON);
             enter(style, StyleMode.AWAKENED);
             for (int n = 1; n <= 7; n++) skill("impact_" + style.id(), n, n % 2 == 0 ? "f5" : "fp", 3, 3.2, 3, 60, 80);
@@ -1103,6 +1107,7 @@ final class QaScenes {
             case TEATRO -> awake ? new int[][]{{3, 2, 3, 60}, {5, 2, 5, 84}} : new int[][]{{1, 2, 6, 46}, {3, 2, 3, 48}};
             case FLOWERY -> awake ? new int[][]{{6, 2, 5, 80}, {7, 2, 6, 140}} : new int[][]{{1, 2, 6, 50}, {2, 2, 4, 46}, {3, 2, 5, 50}};
             case DIABLE -> awake ? new int[][]{{3, 2, 3, 52}, {5, 2, 3, 74}, {6, 2, 4, 60}} : new int[][]{{1, 2, 5, 44}, {2, 2, 4, 50}, {3, 2, 2, 46}};
+            default -> awake ? new int[][]{{5, 2, 4, 70}, {7, 2, 5, 90}} : new int[][]{{1, 2, 5, 50}, {2, 2, 4, 50}, {3, 2, 3, 50}};
         };
     }
 
@@ -1127,7 +1132,11 @@ final class QaScenes {
             boolean last = final_.containsKey(style.id()) && Qa.want("film_juice_final_" + style.id()), wall = Qa.want("film_juice_wall_" + style.id());
             if (!Qa.want("film_" + id) && !last && !wall) continue;
             kit(style);
-            run("day", () -> Qa.cmd("time set 3000"));
+            run("day", () -> {
+                Qa.cmd("time set 3000");
+                // The same clock from the first blow on. A series that begins on the other clock would never end here.
+                Qa.filmClock();
+            });
             enter(style, StyleMode.COMMON);
             // O primeiro desenho de cada efeito demora no servidor. Ele fica fora dos filmes.
             for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {

@@ -75,7 +75,7 @@ public final class ModeloSkills {
 
     /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.MODELO_1 a MODELO_3. */
     private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
+        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE.get(), .5f, combo == 3 ? .8f : 1.2f + combo * .1f);
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
         if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
         var area = combo == 1 ? BasicArea.Blow.MODELO_1 : combo == 2 ? BasicArea.Blow.MODELO_2 : BasicArea.Blow.MODELO_3;
@@ -96,7 +96,7 @@ public final class ModeloSkills {
             waves.add(wave);
             // O fim do voo ja e conhecido, entao o desenho recebe o caminho inteiro.
             fx(p, Effect.WAVE, wave.life, n, from, clip(p, from, from.add(wave.step.scale(wave.life))).getLocation());
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .7f + n * .08f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), 1, .7f + n * .08f);
             sound(p, p.position(), SoundEvents.BREEZE_SHOOT, .7f, 1.2f + n * .1f);
         }
     }
@@ -129,7 +129,7 @@ public final class ModeloSkills {
         double radius = BLAST_RADIUS * (second ? 1.5 : 1);
         done.clear();
         fx(p, Effect.BLAST, 24, second ? 1 : 0, p.position(), new Vec3(radius, 0, 0));
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .9f, second ? .8f : 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .9f, second ? .8f : 1.2f);
         for (var e : around(p, p.position(), radius)) {
             if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0] * (awake ? .5 : 1), "3")) continue;
             // Vem outro estouro: quem apanhou do primeiro fica no lugar.
@@ -147,7 +147,7 @@ public final class ModeloSkills {
             Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
             done.clear();
             fx(p, Effect.FLURRY, 12, n, p.position(), way);
-            sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .9f + n * .12f);
+            sound(p, p.position(), CombatSounds.SWING_BLADE.get(), 1, .9f + n * .12f);
             if (end) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(way.scale(2)), way);
             for (var e : around(p, p.position().add(way.scale(2)), end ? 3.4 : 2.8)) {
                 if (!hit(p, e, power * FLURRY_POWER[n], "5")) continue;
@@ -185,7 +185,7 @@ public final class ModeloSkills {
         if (age != FINISH_AT) return;
         fx(p, Effect.FINISH, 34, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
         CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, .7f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), 1.4f, .7f);
         sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), .8f, .9f);
         for (var e : around(p, p.position(), FINISH_RADIUS)) {
             if (!hit(p, e, power * FINISH_POWER, "7")) continue;
@@ -206,7 +206,7 @@ public final class ModeloSkills {
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
                 sound(p, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 1.2f, .7f);
-                sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8f);
+                sound(p, p.position(), CombatSounds.SLAM.get(), 1, .8f);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
             return;
@@ -398,7 +398,7 @@ public final class ModeloSkills {
 
     private void crash(ServerPlayer p, double power) {
         fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
-        sound(p, p.position(), SoundEvents.MACE_SMASH_GROUND, .8f, 1.2f);
+        sound(p, p.position(), CombatSounds.SLAM.get(), .8f, 1.2f);
         for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
             shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
             stun(p, e, 14, true);

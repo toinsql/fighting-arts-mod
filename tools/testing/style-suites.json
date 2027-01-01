@@ -1,5 +1,5 @@
 {
-  "shared": ["NextStyleCheck", "SharedBaseCheck", "DeathMessageCheck", "CombatFeedbackCheck"],
+  "shared": ["NextStyleCheck", "SharedBaseCheck", "DeathMessageCheck", "CombatFeedbackCheck", "JuiceCheck"],
   "styles": {
     "santoryu": ["VisualCheck", "AwakenedSkillsCheck", "CombatContinuityCheck"],
     "enxada": ["EnxadaCheck"],

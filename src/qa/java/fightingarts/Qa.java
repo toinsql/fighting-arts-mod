@@ -335,6 +335,11 @@ final class Qa {
         play("film_" + name, view, pitch, setup, act, hold, 4, length);
     }
 
+    static void filmClock() {
+        fightingarts.client.CombatFeedbackClient.CLOCK = Qa::gameClock;
+        fightingarts.client.CombatFeedbackClient.TICKS = () -> 20;
+    }
+
     private static long gameClock() {
         return (long) ((mc().level.getGameTime() + (double) mc().getTimer().getGameTimeDeltaPartialTick(false)) * 50_000_000);
     }

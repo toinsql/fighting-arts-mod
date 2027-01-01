@@ -99,7 +99,11 @@ if (Modelo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) &
 }""", 1, "arma em terceira pessoa"),
     (C + "CombatContactWorld.java", "depois", "case ESGRIMA -> Ramp.THUNDER;", "case MODELO -> Ramp.__RAMPA__;", 1, "cor da faisca do acerto"),
     (C + "CombatFeedbackClient.java", "depois", "ESGRIMA -> ParticleTypes.CRIT;", "case MODELO -> ParticleTypes.CRIT;", 1, "particula do dano continuo"),
-    (C + "CombatFeedbackClient.java", "depois", "ESGRIMA -> SoundEvents.CHAIN_HIT;", "case MODELO -> SoundEvents.CHAIN_HIT;", 1, "som do acerto"),
+    (J + "CombatSounds.java", "depois", "ESGRIMA, SAQUE -> HIT_BLADE.get();", "case MODELO -> HIT_BLADE.get();", 1, "som do acerto"),
+    (C + "CameraMoves.java", "antes", "case ESGRIMA -> {\n                var k = EsgrimaClient.state(me);", """case MODELO -> {
+    var k = ModeloClient.state(me);
+    yield k == null || k.action() == 0 || k.action() == fightingarts.Modelo.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+}""", 1, "a camera sabe que skill esta rodando"),
     (C + "FxStage.java", "depois", "PAINTERS.add(EsgrimaVfx::paint);", "PAINTERS.add(ModeloVfx::paint);", 1, "efeitos que ficam ligados"),
     (M + "VanillaHandSlideMixin.java", "junto", "fightingarts.client.EsgrimaClient.equipped()", "fightingarts.client.ModeloClient.equipped() || ", 3, "a mao do jogo some"),
     (M + "MinecraftAttackMixin.java", "junto", "fightingarts.client.EsgrimaClient.equipped()", "fightingarts.client.ModeloClient.equipped() || ", 1, "o clique vira golpe do estilo"),
