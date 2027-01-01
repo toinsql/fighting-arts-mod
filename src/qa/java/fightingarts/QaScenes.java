@@ -1212,7 +1212,7 @@ final class QaScenes {
                     : new double[][]{{1, 24, 6, 72}, {2, 2, 5, 52}, {3, 2, 2.4, 74}, {4, 26, 10, 64}, {5, 2, 5, 70}, {6, 10, 6, 90}, {7, 12, 7, 110}, {8, 2, 6, 64}};
             case MATERIA -> group == 'a' ? new double[][]{{1, 2, 4, 50}, {2, 5, 5, 46}, {3, 40, 3.2, 66}, {4, 2, 8, 46}}
                     : group == 'b' ? new double[][]{{1, 2, 4, 58}, {2, 5, 6, 48}, {3, 40, 4, 70}, {5, 8, 5, 56}, {6, 8, 2, 62}, {7, 2, 5, 70}}
-                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {4, 2, 8, 110}, {5, 8, 5, 76}, {7, 2, 5, 420}, {6, 2, 13, 270}};
+                    : new double[][]{{1, 2, 4, 58}, {2, 5, 6, 52}, {3, 40, 4, 70}, {4, 2, 8, 110}, {5, 8, 5, 76}, {7, 2, 5, 420}, {6, 2, 9, 270}};
             case KUNGFU -> group == 'a' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 62}, {4, 2, 6, 62}}
                     : group == 'b' ? new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 74}, {3, 2, 2.2, 46}, {5, 2, 2.4, 70}, {6, 4, 5.5, 88}}
                     : new double[][]{{1, 26, 2, 50}, {2, 2, 2.4, 50}, {3, 2, 3, 44}, {5, 2, 4, 90}, {6, 30, 6, 60}};
@@ -1312,9 +1312,12 @@ final class QaScenes {
                     if (style == StyleId.MATERIA && group == 'c' && key == 6) {
                         if (!Qa.want("film_" + name + "6_f5")) continue;
                         if (Qa.want("film_" + name + "7_f5")) winged(style, name + "6");
-                        Qa.film(name + "6", "f5", 34, () -> line(s[2]), () -> {
+                        Qa.film(name + "6", "f5", 40, () -> line(s[2]), () -> {
                             press(5, 6, 2);
-                            blowsAt(150, 176, 202);
+                            for (int t : new int[]{150, 176, 202}) Qa.later(t, () -> me(p -> {
+                                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, victimOf(p).getBoundingBox().getCenter());
+                                StyleService.attack(p, false);
+                            }));
                         }, 8, length);
                         continue;
                     }
