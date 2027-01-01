@@ -461,7 +461,7 @@ public final class SaqueSkills {
         if (out.length == 0) return;
         if (age == Math.max(1, Math.round(out[0] * 20))) {
             k.fx(p, Effect.READY, 16, 0, p.position(), Vec3.ZERO);
-            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
+            sound(p, p.position(), CombatSounds.GLINT, 2, 1);
         }
         if (age == Math.round(out[1] * 20)) k.click(p, .8f);
     }

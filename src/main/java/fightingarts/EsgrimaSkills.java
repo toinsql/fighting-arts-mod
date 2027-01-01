@@ -757,7 +757,7 @@ public final class EsgrimaSkills {
         if (phase.equals(StyleService.AWAKENING)) {
             if (age == 12) { click(p, .6f); k.fx(p, Effect.CLICK, null, 14, Vec3.ZERO, Vec3.ZERO); }
             if (age == 23) { k.fx(p, Effect.SOUL, null, 28, p.position(), Vec3.ZERO);  }
-            if (age == 26 || age == 34 || age == 42) sound(p, p.position(), CombatSounds.VIOLIN_NOTE, 1, (float) Math.pow(2, ((age - 26) / 8 * 3 - 9) / 12.0));
+            if (age == 26 || age == 34 || age == 42) sound(p, p.position(), CombatSounds.VIOLIN_NOTE, 2, (float) Math.pow(2, ((age - 26) / 8 * 3 - 9) / 12.0));
             if (age == IMPACT) {
                 k.fx(p, Effect.FROST, null, 40, p.position(), new Vec3(18, 1, 0));
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
@@ -765,11 +765,11 @@ public final class EsgrimaSkills {
             return;
         }
         int draw = (int) Math.round(Math.max(0, timing(EnxadaAnimationTiming.transition(phase, mode)).draw()) * 20);
-        if (phase.equals("DRAWING") && age == 6) sound(p, p.position(), CombatSounds.ARROW_TAKE, 1, .9f);
-        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), CombatSounds.SWING_LIGHT, 1, 1.1f);
+        if (phase.equals("DRAWING") && age == 6) sound(p, p.position(), CombatSounds.ARROW_TAKE, 2, .9f);
+        if (phase.equals("DRAWING") && age == 23) sound(p, p.position(), CombatSounds.SWING_LIGHT, 2, 1.1f);
         if (age == (phase.equals("UPGRADING") ? 10 : draw)) {
             k.fx(p, Effect.REVERENCE, null, 16, p.position(), Vec3.ZERO);
-            sound(p, p.position(), CombatSounds.CANE_DRAW, 1, 1);
+            sound(p, p.position(), CombatSounds.CANE_DRAW, 2, 1);
         }
     }
 
