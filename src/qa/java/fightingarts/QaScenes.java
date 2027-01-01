@@ -1069,6 +1069,124 @@ final class QaScenes {
         run("heal " + name, () -> me(p -> p.setHealth(p.getMaxHealth())));
     }
 
+    // ---------------------------------------------------------------- juice: o mesmo golpe, antes e depois
+    private static void click(int... ticks) {
+        for (int t : ticks) {
+            Qa.later(t, () -> tap(mc().options.keyAttack));
+            Qa.later(t + 1, () -> mc().options.keyAttack.setDown(false));
+        }
+    }
+
+    private static void press(int at, int key, int hold) {
+        Qa.later(at, () -> tap(slot(key)));
+        Qa.later(at + hold, () -> slot(key).setDown(false));
+    }
+
+    /** Uma parede atras dos inimigos, com a face em z. */
+    private static void rampart(int z) {
+        Qa.server(w -> {
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(-5, -60, z, 5, -56, z + 1))
+                w.setBlockAndUpdate(p, (p.getX() + p.getY()) % 3 == 0 ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+        });
+    }
+
+    /** {tecla, por quantos ticks segurar, distancia da turma, duracao do filme} */
+    private static int[][] juiceSkills(StyleId style, boolean awake) {
+        return switch (style) {
+            case SANTORYU -> awake ? new int[][]{{2, 2, 3, 56}, {7, 2, 11, 84}} : new int[][]{{1, 2, 5, 52}, {2, 2, 3, 34}, {3, 2, 5, 78}};
+            case ENXADA -> awake ? new int[][]{{2, 2, 4, 44}, {5, 2, 5, 60}} : new int[][]{{2, 2, 3, 40}, {3, 2, 2, 46}};
+            case MATERIA -> awake ? new int[][]{{1, 2, 4, 56}, {6, 2, 6, 48}} : new int[][]{{1, 2, 4, 48}, {2, 5, 6, 44}, {3, 40, 3, 64}};
+            case KUNGFU -> awake ? new int[][]{{3, 2, 2, 40}, {6, 4, 6, 84}} : new int[][]{{1, 26, 2, 46}, {2, 2, 2, 58}};
+            case HIGHWOOD -> awake ? new int[][]{{7, 2, 9, 96}} : new int[][]{{1, 2, 7, 20}};
+            case ESGRIMA -> awake ? new int[][]{{5, 2, 4, 66}} : new int[][]{{2, 2, 4, 40}, {3, 2, 5, 40}};
+            case SAQUE -> awake ? new int[][]{{3, 2, 4, 60}, {5, 2, 5, 52}} : new int[][]{{1, 2, 6, 44}, {2, 2, 2, 44}, {3, 2, 4, 44}};
+            case TEATRO -> awake ? new int[][]{{3, 2, 3, 60}, {5, 2, 5, 84}} : new int[][]{{1, 2, 6, 46}, {3, 2, 3, 48}};
+            case FLOWERY -> awake ? new int[][]{{6, 2, 5, 80}, {7, 2, 6, 140}} : new int[][]{{1, 2, 6, 50}, {2, 2, 4, 46}, {3, 2, 5, 50}};
+            case DIABLE -> awake ? new int[][]{{3, 2, 3, 52}, {5, 2, 3, 74}, {6, 2, 4, 60}} : new int[][]{{1, 2, 5, 44}, {2, 2, 4, 50}, {3, 2, 2, 46}};
+        };
+    }
+
+    private static void juiceReset(net.minecraft.server.level.ServerPlayer p) {
+        SantoryuSkills.debugReset(p);
+        EnxadaSkills.debugReset(p);
+        MatterSkills.debugReset(p);
+        KungFuSkills.reset(p);
+        HighwoodSkills.reset(p);
+        EsgrimaSkills.reset(p);
+        DiableSkills.reset(p);
+        FlowerySkills.reset(p);
+        TeatroSkills.reset(p);
+        SaqueSkills.reset(p);
+    }
+
+    /** [shots:film_juice_saque] filma os golpes do estilo em primeira e terceira pessoa. film_juice_final e film_juice_wall sao as duas cenas novas. */
+    static void juice() {
+        var final_ = java.util.Map.of("santoryu", StyleId.SANTORYU, "saque", StyleId.SAQUE, "diable", StyleId.DIABLE, "esgrima", StyleId.ESGRIMA);
+        for (StyleId style : StyleId.values()) {
+            String id = "juice_" + style.id();
+            boolean last = final_.containsKey(style.id()) && Qa.want("film_juice_final_" + style.id()), wall = Qa.want("film_juice_wall_" + style.id());
+            if (!Qa.want("film_" + id) && !last && !wall) continue;
+            kit(style);
+            run("day", () -> Qa.cmd("time set 3000"));
+            enter(style, StyleMode.COMMON);
+            // O primeiro desenho de cada efeito demora no servidor. Ele fica fora dos filmes.
+            for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+                run("warm " + camera, () -> {
+                    Qa.rate(20);
+                    Qa.own(camera);
+                    husk(new Vec3(0, 0, 2.2));
+                    me(QaScenes::juiceReset);
+                    click(4, 14, 24);
+                    press(40, 1, 2);
+                });
+                Qa.pause(90);
+            }
+            for (String v : new String[]{"fp", "f5"}) {
+                double tilt = v.equals("fp") ? 4 : 9;
+                if (last) Qa.film("juice_final_" + style.id(), v, tilt, () -> {
+                    husk(new Vec3(-.9, 0, 2.3), 9);
+                    husk(new Vec3(.9, 0, 2.3), 9);
+                    husk(new Vec3(0, 0, 2.5), 16);
+                }, () -> click(5, 15, 25, 42, 52, 62), 4, 90);
+                if (wall) Qa.film("juice_wall_" + style.id(), v, tilt, () -> {
+                    rampart(5);
+                    husk(new Vec3(0, 0, 2.4));
+                }, () -> click(5, 15, 25), 4, 62);
+                if (wall) run("open", () -> Qa.server(w -> {
+                    for (var p : net.minecraft.core.BlockPos.betweenClosed(-5, -60, 5, 5, -56, 6)) w.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }));
+            }
+            if (!Qa.want("film_" + id)) continue;
+            for (boolean awake : new boolean[]{false, true}) {
+                String name = id + (awake ? "_b" : "_a");
+                if (awake) enter(style, StyleMode.AWAKENED);
+                for (String v : new String[]{"fp", "f5"}) {
+                    double tilt = v.equals("fp") ? 4 : 9;
+                    if (!awake || style == StyleId.DIABLE) Qa.film(name + "0", v, tilt, () -> {
+                        double z = style == StyleId.HIGHWOOD ? 8 : 2.3;
+                        husk(new Vec3(0, 0, z));
+                        husk(new Vec3(1.5, 0, z + .8));
+                        husk(new Vec3(-1.5, 0, z + .9));
+                    }, () -> {
+                        if (style != StyleId.HIGHWOOD) click(5, 15, 25, 46, 56, 66);
+                        else for (int t : new int[]{4, 42}) {
+                            Qa.later(t, () -> tap(mc().options.keyAttack));
+                            Qa.later(t + 24, () -> mc().options.keyAttack.setDown(false));
+                        }
+                    }, 4, 88);
+                    int n = 1;
+                    for (int[] s : juiceSkills(style, awake)) {
+                        Qa.film(name + n++, v, tilt, () -> {
+                            husk(new Vec3(0, 0, s[2]));
+                            husk(new Vec3(1.5, 0, s[2] + 1.2));
+                            husk(new Vec3(-1.7, 0, s[2] + 1.6));
+                        }, () -> press(5, s[0], s[1]), s[1] + 6, s[3]);
+                    }
+                }
+            }
+        }
+    }
+
     static void diablemovie() {
         kit(StyleId.DIABLE);
         run("day", () -> Qa.cmd("time set 12800"));

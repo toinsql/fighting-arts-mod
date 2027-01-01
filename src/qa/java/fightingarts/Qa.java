@@ -193,11 +193,13 @@ final class Qa {
         });
     }
 
-    static void husk(Vec3 offset) {
+    static void husk(Vec3 offset) { husk(offset, 1000); }
+
+    static void husk(Vec3 offset, double life) {
         server(w -> {
             var mob = EntityType.HUSK.create(w);
-            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
-            mob.setHealth(1000);
+            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(life);
+            mob.setHealth((float) life);
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
             mob.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(0);
             mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
@@ -366,6 +368,8 @@ final class Qa {
             trigger = mc().level.getGameTime();
             for (int t : ticks) SHOTS.add(new Shot(String.format("%s_%03d", full, t), trigger + t));
             for (int i = 0; i * 2 < film * 3; i++) SHOTS.add(new Shot(String.format("%s-%05d", full.replaceFirst("film_", "film-"), i), trigger + i / 1.5));
+            filming = film > 0 ? full.replaceFirst("film_", "") : null;
+            filmed = trigger + film;
             act.run();
         }, () -> {
             long age = mc().level.getGameTime() - trigger;
@@ -465,13 +469,14 @@ final class Qa {
         if (want("esgrima")) QaScenes.esgrima();
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
+        if (want("film_juice")) QaScenes.juice();
         if (want("flowery")) QaScenes.flowery();
         if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("teatro")) QaScenes.teatro();
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
@@ -480,6 +485,41 @@ final class Qa {
     }
 
     // ---- engine ----
+    private static String filming;
+    private static long filmed;
+    private static java.io.PrintWriter heard;
+
+    /** What the player would hear in a film. tools/testing/film_sound.py lays it under the pictures. */
+    @SubscribeEvent
+    static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
+        var sound = e.getSound();
+        if (!ON || filming == null || sound == null || mc().level == null) return;
+        double at = mc().level.getGameTime() + (double) mc().getTimer().getGameTimeDeltaPartialTick(false);
+        if (at > filmed || sound.getSource() == net.minecraft.sounds.SoundSource.MUSIC || sound.getSource() == net.minecraft.sounds.SoundSource.AMBIENT) return;
+        try {
+            if (sound.resolve(mc().getSoundManager()) == null || sound.getSound() == null) return;
+            var path = sound.getSound().getPath();
+            var folder = new java.io.File(mc().gameDirectory, "film-sounds");
+            var file = new java.io.File(folder, path.getNamespace() + "_" + path.getPath().replace('/', '_'));
+            if (!file.exists()) {
+                folder.mkdirs();
+                try (var in = mc().getResourceManager().open(path); var out = new java.io.FileOutputStream(file)) { in.transferTo(out); }
+            }
+            var camera = mc().gameRenderer.getMainCamera();
+            Vec3 way = new Vec3(sound.getX(), sound.getY(), sound.getZ()).subtract(camera.getPosition());
+            float volume = sound.getVolume();
+            double gain = Math.min(1, volume), pan = 0;
+            if (!sound.isRelative()) {
+                if (sound.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.LINEAR) gain *= Math.max(0, 1 - way.length() / (16 * Math.max(1, volume)));
+                pan = way.length() < .5 ? 0 : -way.normalize().dot(new Vec3(camera.getLeftVector()));
+            }
+            if (heard == null) heard = new java.io.PrintWriter(new java.io.FileWriter(new java.io.File(mc().gameDirectory, "film-sounds.tsv")), true);
+            heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, (at - trigger) / 20, file.getName(), gain, Math.clamp(sound.getPitch(), .5f, 2f), pan);
+        } catch (java.io.IOException | RuntimeException x) {
+            log("sound " + x);
+        }
+    }
+
     @SubscribeEvent
     static void hand(net.neoforged.neoforge.client.event.RenderHandEvent e) {
         if (ON && mc().getCameraEntity() != mc().player) e.setCanceled(true);

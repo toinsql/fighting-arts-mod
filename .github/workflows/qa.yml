@@ -8,7 +8,7 @@
 name: qa
 on:
   push:
-    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*']
+    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*', 'juice-*']
 permissions:
   contents: write
 concurrency:
@@ -106,6 +106,11 @@ jobs:
             for name in $(ls run/qa/screenshots | sed -n 's/^film-\(.*\)-[0-9]*\.png$/\1/p' | sort -u); do
               ffmpeg -v error -framerate 30 -pattern_type glob -i "run/qa/screenshots/film-$name-*.png" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart "out/$name.mp4"
             done
+            if [ -f run/qa/film-sounds.tsv ]; then
+              python3 -c 'import numpy' 2>/dev/null || sudo apt-get install -y -qq python3-numpy >/dev/null
+              /usr/bin/python3 tools/testing/film_sound.py run/qa/film-sounds.tsv run/qa/film-sounds out || true
+              cp run/qa/film-sounds.tsv out/ || true
+            fi
             rm -f run/qa/screenshots/film-*.png
           fi
           cp -r run/qa/crash-reports out/ 2>/dev/null || true
@@ -130,7 +135,7 @@ jobs:
         run: |
           if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
-          case "$GITHUB_REF_NAME" in compat-*|impact-*) name="$GITHUB_REF_NAME-$name";; esac
+          case "$GITHUB_REF_NAME" in compat-*|impact-*|juice-*) name="$GITHUB_REF_NAME-$name";; esac
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"
