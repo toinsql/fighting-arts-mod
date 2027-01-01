@@ -40,7 +40,7 @@ public final class CombatSounds {
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
     static {
-        frame("light_a"); frame("light_b"); frame("medium_a"); frame("medium_b"); frame("medium_c"); frame("heavy_a"); frame("heavy_b"); frame("cut"); frame("silence");
+        plates("light_a"); plates("light_b"); plates("medium_a"); plates("medium_b"); plates("medium_c"); plates("heavy_a"); plates("heavy_b"); plates("cut"); plates("silence");
     }
 
     private CombatSounds() {}
@@ -49,7 +49,7 @@ public final class CombatSounds {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, name)));
     }
 
-    private static void frame(String series) { FRAMES.put(series, sound("frame_" + series)); }
+    private static void plates(String series) { FRAMES.put(series, sound("frame_" + series)); }
 
     /** What an impact frame sounds like, by the name of its series. */
     public static SoundEvent frame(String series) { return FRAMES.get(series).get(); }
