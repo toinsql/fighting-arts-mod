@@ -140,6 +140,7 @@ public final class CombatSounds {
     public static SoundEvent hit(StyleId style, boolean awakened) {
         return (switch (style) {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE;
+            case LANCA -> HIT_BLADE;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;
