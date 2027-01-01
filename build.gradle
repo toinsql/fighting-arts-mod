@@ -39,10 +39,17 @@ neoForge {
             jvmArgument '-Xmx4G'
         }
     }
+    runs {
+        duoServer { server(); gameDirectory = project.file('run/duo-s'); programArgument '--nogui'; systemProperty 'fa.duo', 'server'; jvmArgument '-Xmx2G' }
+        duoAna { client(); gameDirectory = project.file('run/duo-a'); systemProperty 'fa.duo', 'client'; jvmArgument '-Xmx3G'
+            programArguments.addAll('--username', 'Ana', '--width', '640', '--height', '360', '--quickPlayMultiplayer', 'localhost:25565') }
+        duoBia { client(); gameDirectory = project.file('run/duo-b'); systemProperty 'fa.duo', 'client'; jvmArgument '-Xmx3G'
+            programArguments.addAll('--username', 'Bia', '--width', '640', '--height', '360', '--quickPlayMultiplayer', 'localhost:25565') }
+    }
     mods {
         fightingarts {
             sourceSet(sourceSets.main)
-            if (gradle.startParameter.taskNames.any { it.endsWith('runQa') }) sourceSet(sourceSets.qa)
+            if (gradle.startParameter.taskNames.any { it.endsWith('runQa') || it.contains('runDuo') }) sourceSet(sourceSets.qa)
         }
     }
 }

@@ -1,0 +1,40 @@
+name: dupla
+on:
+  push:
+    branches: ['compat-*-dupla']
+permissions:
+  contents: read
+jobs:
+  dupla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash gradlew :build :qaClasses --console=plain
+      - name: Servidor e dois jogos
+        env: { LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: llvmpipe, ALSOFT_DRIVERS: 'null', LP_NUM_THREADS: '2' }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 >/dev/null
+          mkdir -p out run/duo-s run/duo-a/config run/duo-b/config
+          echo eula=true > run/duo-s/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\nspawn-protection=0\npvp=true\nview-distance=5\nsimulation-distance=5\nmax-tick-time=-1\nallow-flight=true\n' > run/duo-s/server.properties
+          for d in a b; do echo 'earlyWindowControl = false' > run/duo-$d/config/fml.toml; printf 'renderDistance:5\nonboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\ntutorialStep:none\npauseOnLostFocus:false\nmaxFps:30\n' > run/duo-$d/options.txt; done
+          bash gradlew :runDuoServer --console=plain > out/server.log 2>&1 & S=$!
+          for i in $(seq 100); do grep -q 'For help, type' out/server.log && break; sleep 3; done
+          tail -3 out/server.log
+          xvfb-run -a -s "-screen 0 800x600x24" bash gradlew :runDuoAna --console=plain > out/ana.log 2>&1 &
+          sleep 25
+          xvfb-run -a -s "-screen 0 800x600x24" bash gradlew :runDuoBia --console=plain > out/bia.log 2>&1 &
+          (sleep 1200; pkill java) &
+          wait $S || true
+          sleep 5; pkill java || true
+          mkdir -p out/ana out/bia; cp run/duo-a/screenshots/*.png out/ana/ || true; cp run/duo-b/screenshots/*.png out/bia/ || true
+          cp -r run/duo-*/crash-reports out/ 2>/dev/null || true
+          grep -hE 'FA-' out/server.log; grep -hE 'Exception|Disconnect|disconnect|Caused by' out/*.log | sort | uniq -c | sort -rn | head -20
+          grep -q 'FA-REVIEW PASS duo' out/server.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dupla, path: out/, retention-days: 7 }
