@@ -303,7 +303,7 @@ final class FloweryDark {
         if (at == null) return 0;
         double t = now - at;
         if (t > 14) { CHARGE.remove(d.s.owner()); return 0; }
-        return t < 0 ? ease((t + 22) / 22) * .75 : 1 - ease(t / 14);
+        return t < 0 ? ease((t + 22) / 22) : 1 - ease(t / 14);
     }
 
     /** Um coracao simples em cima de quem esta na caixa. Ele pisca quando a pessoa apanha. */
@@ -573,13 +573,12 @@ final class FloweryDark {
         }
         double boom = t - BLAST_AT;
         if (boom < -1 || boom > 16) return;
-        // A coluna branca com a borda das sete cores.
-        double k = pop((boom + 1) / 3), fade = 1 - ease((boom - 3) / 11);
+        // A coluna branca enche a caixa, estica e afina ate sumir, com a borda trocando de cor como a da fonte.
+        double k = (boom < 2 ? pop((boom + 1) / 3) : 1 - Pen.in((boom - 2) / 13)), high = 18 * out((boom + 1) / 5);
+        if (k < .02) return;
         b.at(g.place(0, 0, 0), 180);
-        var f = Flora.of(b).line(0).shaded(false).fade(fade * .86);
-        f.box(-HALF * k, 0, -HALF * k, HALF * k, 15 * out((boom + 1) / 6), HALF * k, Flora.WHITE);
-        for (int i = 0; i < 7; i++) { double h = (HALF + .15 + .22 * i) * k; f.fade(fade * .30).box(-h, 0, -h, h, (14 - 1.5 * i) * out((boom + 1) / (6 + i)), h, Flora.SEVEN[i]); }
-        f.fade(1).shaded(true);
+        var f = Flora.of(b).shaded(false);
+        for (int i = 3; i > 0; i--) f.edge(Flora.rainbow(boom / 2 + i * 1.7)).line(.14 * i).box(-HALF * k, 0, -HALF * k, HALF * k, high, HALF * k, Flora.WHITE);
         b.pop();
     }
 

@@ -848,7 +848,7 @@ final class QaScenes {
         for (String v : new String[]{"f5", "side"}) {
             boolean f5 = v.equals("f5");
             Qa.film("flowerymovie_fonte_abre", v, 10, () -> horde(5, 400), () -> {
-                if (!f5) beside(8, 3.6, 7.5, 1.5);
+                if (!f5) beside(5.2, 2.3, 5.6, .8);
                 Qa.later(4, () -> plunge());
             }, 4, 120);
             if (Qa.want("film_flowerymovie_fonte_abre_" + v)) again.run();

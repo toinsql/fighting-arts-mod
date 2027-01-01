@@ -377,8 +377,10 @@ public final class FloweryFountain {
         } else if (out || high) e.setPos(box.middle.x + cx, high ? low + .05 : e.getY(), box.middle.z + cz);
         e.fallDistance = 0;
         if (e instanceof Creeper c) c.setSwellDir(-1);
-        if (e instanceof Mob m && !m.isNoAi() && (now + e.getId() * 7L) % 14 == 0) {
-            int i = (int) (now / 14) + e.getId() * 31;
+        if (e instanceof Mob m && !m.isNoAi()) {
+            // O jogo religa os passos do bicho a cada cinco ticks, entao isto repete.
+            still(m, true);
+            int i = (int) ((now + e.getId() * 7L) / 16) + e.getId() * 31;
             Vec3 to = box.place((FloweryTricks.chance(opened, i) - .5) * 2 * (side - .4), 0, (FloweryTricks.chance(opened, i + 5000) - .5) * 2 * (side - .4));
             m.getMoveControl().setWantedPosition(to.x, to.y, to.z, 1.15);
         }
