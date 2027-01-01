@@ -82,6 +82,7 @@ final class FighterGoal extends Goal {
         if (waking) {
             if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
             if (style == StyleId.TEATRO) TeatroMob.awaken(mob,now-began);
+            if (style == StyleId.FLOWERY) FloweryMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;
@@ -290,6 +291,14 @@ final class FighterGoal extends Goal {
                 case "viagem" -> threat || shield ? 40 : d > 6 ? 26 : -8;
                 case "ziguezague" -> d > 3 ? 28 : 6;
                 case "corte_rubro" -> d > 5 ? 30 : -30;
+                default -> 0;
+            };
+            if (style == StyleId.FLOWERY) score += switch (move.id()) {
+                // The kick likes the bamboo in between, and hates a raised guard.
+                case "jarona" -> (FloweryGarden.planted(mob) ? 34 : 8) - (shield ? 40 : 0);
+                case "bambuzal" -> d > 2 && d < 8 && !FloweryGarden.planted(mob) ? 24 : -30;
+                case "espinheiro" -> d > 4 ? 30 : -6;
+                case "amigos" -> d < 11 ? 30 : -10;
                 default -> 0;
             };
             if (style == StyleId.TEATRO) {
@@ -570,6 +579,7 @@ final class FighterGoal extends Goal {
             if (move.id().equals("ziguezague") && pulses==4 || move.id().equals("boca") && pulses==1) amount *= 2.6f;
             if (style == StyleId.TEATRO) amount *= (float)(1 + TeatroMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
+            long guarded = StyleDefense.raised(enemy);
             if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 int before = energy;
@@ -594,6 +604,7 @@ final class FighterGoal extends Goal {
             } else {
                 enemy.invulnerableTime=previous;
                 blocks++;
+                if (style==StyleId.FLOWERY) FloweryMob.refused(mob,move,began,guarded);
             }
         }
         int interval = move.interval(pulses,empowered);

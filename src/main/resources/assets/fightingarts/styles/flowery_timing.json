@@ -1,0 +1,96 @@
+{
+ "enter_mode_simple": {
+  "length": 0.9,
+  "draw": 0.5
+ },
+ "enter_mode_common": {
+  "length": 2.3,
+  "draw": 1.0
+ },
+ "enter_mode_common2": {
+  "length": 1.4,
+  "draw": 0.55
+ },
+ "enter_mode_full": {
+  "length": 4.1,
+  "impact": 2.6
+ },
+ "exit_mode_simple": {
+  "length": 0.9
+ },
+ "exit_mode": {
+  "length": 1.4
+ },
+ "hit1": {
+  "length": 0.62
+ },
+ "hit2": {
+  "length": 0.7
+ },
+ "skill2": {
+  "length": 0.95
+ },
+ "skill2_awake": {
+  "length": 1.05
+ },
+ "skill3": {
+  "length": 1.2
+ },
+ "skill3_awake": {
+  "length": 1.2
+ },
+ "skill5": {
+  "length": 1.1
+ },
+ "skill6": {
+  "length": 1.1
+ },
+ "hit3": {
+  "length": 0.95
+ },
+ "leap": {
+  "length": 1.4
+ },
+ "leap_pad": {
+  "length": 1.4
+ },
+ "leap_pad2": {
+  "length": 1.4
+ },
+ "dive": {
+  "length": 0.6
+ },
+ "dive_land": {
+  "length": 0.7
+ },
+ "skill1": {
+  "length": 1.1
+ },
+ "skill1_next": {
+  "length": 0.95
+ },
+ "skill1_feint": {
+  "length": 1.15
+ },
+ "skill1_hit": {
+  "length": 1.0
+ },
+ "skill1_miss": {
+  "length": 0.8
+ },
+ "fall": {
+  "length": 1.5
+ },
+ "skill7": {
+  "length": 1.2
+ },
+ "return": {
+  "length": 1.2
+ },
+ "skate": {
+  "length": 2.4
+ },
+ "skate_flip": {
+  "length": 1.2
+ }
+}

@@ -683,6 +683,196 @@ final class QaScenes {
         skill("teatro_awakened", 7, "far", 8, 5, 2, 24, 46, 54, 62, 72, 82, 90);
     }
 
+    /** Fotos do Flowery. [shots:flowery] tira todas, [shots:flowery_common] so as que comecam assim. */
+    static void flowery() {
+        kit(StyleId.FLOWERY);
+        run("day", () -> Qa.cmd("time set 5000"));
+        enter(StyleId.FLOWERY, StyleMode.SIMPLE);
+        hud("flowery_simple");
+        ceremony(StyleId.FLOWERY, StyleMode.COMMON, "flowery_entry", 8, 16, 20, 22, 26, 32, 40, 48);
+        hud("flowery_common");
+        ceremony(StyleId.FLOWERY, StyleMode.AWAKENED, "flowery_awaken", 8, 16, 24, 30, 36, 44, 51, 54, 58, 66, 76);
+        hud("flowery_awakened");
+    }
+
+    private static void bloom(int key) { me(p -> FlowerySkills.input(p, key)); }
+
+    /** Aperta a tecla em todo branco, de tick em tick, por um tempo. */
+    private static void rhythm(int from, int ticks, int key) {
+        for (int t = from; t < from + ticks; t++) Qa.later(t, () -> me(p -> {
+            var s = FlowerySkills.peek(p);
+            int[] white = s.white();
+            long age = p.level().getGameTime() - s.start();
+            if (white != null && !s.has(Flowery.PRESSED) && age >= white[0] + 2 && age <= white[1]) FlowerySkills.input(p, key);
+        }));
+    }
+
+    /** As cenas do video tour do Flowery. Uma por skill, em terceira pessoa de perto e em primeira pessoa. */
+    private static void floweryTour(StyleMode mode) {
+        boolean awake = mode == StyleMode.AWAKENED;
+        String name = "flowerymovie_tour_" + (awake ? "b" : "a");
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            if (!awake) {
+                Qa.film(name + "0", v, 4, () -> crowd(2.4), () -> {
+                    if (!own) beside(-3.1, 1.75, .3, 2.1);
+                    blowsAt(5, 14, 24);
+                }, 4, 50);
+                Qa.film(name + "1", v, 4, () -> crowd(7), () -> {
+                    if (!own) beside(-5.2, 2.2, 2.6, 4.2);
+                    Qa.later(5, () -> bloom(Flowery.JARONA));
+                    rhythm(6, 70, Flowery.JARONA);
+                }, 4, 84);
+                Qa.film(name + "11", v, 4, () -> crowd(7), () -> {
+                    if (!own) beside(-4.9, 2.1, 1.4, 3.6);
+                    Qa.later(5, () -> bloom(Flowery.JARONA));
+                    Qa.later(8, () -> bloom(Flowery.JARONA));
+                }, 4, 52);
+                Qa.film(name + "2", v, 4, () -> crowd(5), () -> {
+                    if (!own) beside(-5.6, 2.9, -.8, 4.4);
+                    Qa.later(5, () -> bloom(Flowery.BAMBOO));
+                    Qa.later(34, () -> bloom(Flowery.JARONA));
+                }, 4, 80);
+                Qa.film(name + "3", v, 4, () -> crowd(6.4), () -> {
+                    if (!own) beside(-5.6, 2.8, .2, 4.4);
+                    me(p -> { for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(16))) { e.setNoAi(false); e.removeAllGoals(g -> true); } });
+                    Qa.later(5, () -> bloom(Flowery.THORNS));
+                    blowsAt(30, 39, 49);
+                }, 4, 70);
+            } else {
+                Qa.film(name + "1", v, 4, () -> crowd(7), () -> {
+                    if (!own) beside(-5.6, 2.5, 2.4, 4.2);
+                    Qa.later(5, () -> bloom(Flowery.JARONA));
+                    rhythm(6, 130, Flowery.JARONA);
+                }, 4, 140);
+                Qa.film(name + "2", v, 4, () -> crowd(5.4), () -> {
+                    if (!own) beside(-6.4, 3.2, 1.4, 5.0);
+                    Qa.later(5, () -> bloom(Flowery.BAMBOO));
+                    Qa.later(36, () -> bloom(Flowery.JARONA));
+                }, 4, 84);
+                Qa.film(name + "3", v, 4, () -> crowd(5), () -> {
+                    if (!own) beside(-6.2, 2.8, .2, 4.4);
+                    me(p -> { for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(16))) { e.setNoAi(false); e.removeAllGoals(g -> true); } });
+                    Qa.later(5, () -> bloom(Flowery.THORNS));
+                }, 4, 64);
+                Qa.film(name + "5", v, 4, () -> crowd(5), () -> {
+                    if (!own) beside(-4.8, 2.5, .2, 3.8);
+                    Qa.later(5, () -> bloom(Flowery.FRIENDS));
+                }, 4, 104);
+                Qa.film(name + "6", v, 4, () -> crowd(6), () -> {
+                    if (!own) beside(-5.4, 2.7, -.2, 3.8);
+                    Qa.later(5, () -> bloom(Flowery.COPIES));
+                }, 4, 84);
+            }
+        }
+        if (awake) {
+            Qa.film(name + "7", "f5", 9, () -> crowd(4), () -> {
+                mc().options.hideGui = true;
+                Qa.later(5, () -> bloom(Flowery.LAST));
+                rhythm(6, 120, Flowery.LAST);
+            }, 4, 158);
+            return;
+        }
+        Qa.film(name + "4", "side", -4, () -> crowd(15), () -> {
+            along(-5.0, 1.2, 2.4, 1.0);
+            Qa.later(5, () -> bloom(Flowery.LEAP));
+            for (int t : new int[]{15, 26, 37}) Qa.later(t, () -> bloom(Flowery.LEAP));
+            blowsAt(54);
+        }, 4, 88);
+        if (!Qa.want("film_" + name + "9_f5")) return;
+        run("leave", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        Qa.pause(60);
+        Qa.film(name + "9", "f5", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 72);
+    }
+
+    /** Videos do Flowery: [shots:flowerymovie_tour_a1] e os outros nomes. */
+    static void flowerymovie() {
+        kit(StyleId.FLOWERY);
+        run("day", () -> Qa.cmd("time set 5000"));
+        if (Qa.want("film_flowerymovie_skate_side") || Qa.want("film_flowerymovie_skate_f5")) {
+            enter(StyleId.FLOWERY, StyleMode.SIMPLE);
+            for (String v : new String[]{"side", "f5"}) Qa.film("flowerymovie_skate", v, 6, () -> {}, () -> {
+                mc().options.hideGui = true;
+                if (v.equals("side")) along(-4.2, 1.5, 2.2, .6);
+                mc().options.keyUp.setDown(true);
+                mc().options.keySprint.setDown(true);
+                Qa.later(28, () -> mc().options.keyJump.setDown(true));
+                Qa.later(31, () -> mc().options.keyJump.setDown(false));
+                Qa.later(58, () -> mc().options.keyUp.setDown(false));
+                Qa.later(58, () -> mc().options.keySprint.setDown(false));
+            }, 4, 66);
+        }
+        enter(StyleId.FLOWERY, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(FlowerySkills::reset);
+                bloom(Flowery.JARONA);
+            });
+            Qa.pause(60);
+        }
+        floweryTour(StyleMode.COMMON);
+        // Ele e defendido no branco e cai.
+        Qa.film("flowerymovie_tombo", "side", 4, () -> husk(new Vec3(0, 0, 7)), () -> {
+            beside(-4.6, 2.0, 1.6, 3.8);
+            me(p -> {
+                MobStyles.assign(victimOf(p), StyleId.KUNGFU);
+                victimOf(p).setYRot(180);
+                victimOf(p).setYHeadRot(180);
+            });
+            Qa.later(5, () -> bloom(Flowery.JARONA));
+            Qa.later(13, () -> me(p -> {
+                var goal = MobStyles.opponent(victimOf(p));
+                if (goal == null) return;
+                goal.guardStart = p.level().getGameTime();
+                goal.guardUntil = goal.guardStart + 14;
+                goal.parryUntil = 0;
+            }));
+        }, 4, 64);
+        // Uma criatura com o estilo contra um golem.
+        Qa.film("flowerymovie_mob", "side", 4, () -> {
+            Qa.server(w -> {
+                var bogged = net.minecraft.world.entity.EntityType.BOGGED.create(w);
+                bogged.setNoAi(true);
+                bogged.setPos(w.players().getFirst().position().add(-1.2, 0, 3.4));
+                bogged.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+                bogged.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+                w.addFreshEntity(bogged);
+                var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(w);
+                golem.setNoAi(true);
+                golem.setPos(w.players().getFirst().position().add(-1.0, 0, 7.6));
+                golem.setYRot(180);
+                w.addFreshEntity(golem);
+            });
+        }, () -> {
+            beside(-5.6, 2.6, 3.2, 5.4);
+            me(p -> {
+                var mob = victimOf(p);
+                var golem = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24)).getFirst();
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(.3);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(32);
+                MobStyles.assign(mob, StyleId.FLOWERY);
+                MobStyles.opponent(mob).awakeUntil = p.level().getGameTime() + 400;
+                mob.setNoAi(false);
+                mob.setTarget(golem);
+            });
+            for (int t = 5; t < 190; t += 5) Qa.later(t, () -> me(p -> {
+                for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Bogged.class, p.getBoundingBox().inflate(24)))
+                    for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
+            }));
+        }, 4, 190);
+        Qa.film("flowerymovie_despertar", "f5", 4, () -> {}, () -> {
+            me(SantoryuSkills::debugFillAwakening);
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+        }, 4, 112);
+        enter(StyleId.FLOWERY, StyleMode.AWAKENED);
+        floweryTour(StyleMode.AWAKENED);
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -828,7 +1018,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.FLOWERY, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

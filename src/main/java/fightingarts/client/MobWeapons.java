@@ -28,6 +28,7 @@ final class MobWeapons {
         var main = actor.getMainHandItem();
         var sword = main.is(net.minecraft.tags.ItemTags.SWORDS) || main.getItem() instanceof SwordItem ? main : BLADE;
         switch (f.style()) {
+            case FLOWERY -> FloweryModel.mob(stack,buffers,parts,f,now);
             case KUNGFU -> { }
             case TEATRO -> TeatroModel.mob(stack,buffers,light,parts,pose,f,now);
             case SANTORYU -> {

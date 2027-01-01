@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GFG",
+    " L ",
+    " V "
+  ],
+  "key": {
+    "G": {"item": "minecraft:gold_ingot"},
+    "F": {"item": "minecraft:dandelion"},
+    "L": {"item": "minecraft:lapis_block"},
+    "V": {"item": "minecraft:flower_pot"}
+  },
+  "result": {"id": "fightingarts:flowery_arma", "count": 1}
+}

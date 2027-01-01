@@ -228,6 +228,7 @@ final class Qa {
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
             EsgrimaSkills.reset(p);
+            FlowerySkills.reset(p);
             TeatroSkills.reset(p);
             SaqueSkills.reset(p);
             p.removeAllEffects();
@@ -259,6 +260,7 @@ final class Qa {
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+                case FLOWERY -> kit.setItem(0, Flowery.sample());
                 case TEATRO -> kit.setItem(0, Teatro.sample());
                 case SAQUE -> kit.setItem(0, Saque.sample());
                 case KUNGFU -> kit.setItem(0, new ItemStack(KungFu.SCROLL.get()));
@@ -459,6 +461,8 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
+        if (want("flowery")) QaScenes.flowery();
+        if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("teatro")) QaScenes.teatro();
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();

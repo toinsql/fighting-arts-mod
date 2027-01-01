@@ -63,6 +63,20 @@ public final class StyleDefense {
         return guard != null && guard.pose.held();
     }
 
+    /** O tick em que ele levantou a guarda que ainda esta de pe, ou -1. Vale para jogador e para criatura com estilo. */
+    static long raised(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player) return guarding(player) ? GUARDS.get(player).pose.raisedAt : -1;
+        var goal = entity instanceof net.minecraft.world.entity.Mob mob ? MobStyles.opponent(mob) : null;
+        long now = entity.level().getGameTime();
+        return goal != null && goal.guardStart <= now && goal.guardUntil > now ? goal.guardStart : -1;
+    }
+
+    /** Uma finta: a guarda desce sem defender nada. */
+    static void drop(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player) setHeld(player, false);
+        else if (entity instanceof net.minecraft.world.entity.Mob mob && MobStyles.opponent(mob) instanceof FighterGoal goal) goal.guardUntil = 0;
+    }
+
     public static boolean disarmed(LivingEntity entity) {
         if (entity.level().isClientSide) return false;
         Long until = DISARMED.get(entity);
