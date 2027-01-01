@@ -113,6 +113,9 @@ public final class FinalBlow {
         return Math.min(now, slowest + h);
     }
 
+    /** The light of the blow slows down only half as much, or it would hide the body that falls. */
+    static double light(double now) { return (now + shown(now)) / 2; }
+
     /** Whether the pose of the own fighter belongs to the blow that is shown, and not to one that came after it. */
     static boolean holds(double start) { return body != null && start <= zero + 1; }
 
