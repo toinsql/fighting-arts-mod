@@ -93,7 +93,7 @@ def main():
         if com != tamanho:
             erros.append(f"{arquivo} tem {com} e precisa ter {tamanho}")
     # efeitos: todo Effect precisa de desenho
-    nomes_fx = re.search(r"enum Effect \{([^}]*)\}", java)
+    nomes_fx = re.search(r"enum Effect \{([^}]*)\}", re.sub(r"/\*.*?\*/|//[^\n]*", "", java, flags=re.S))
     vfx = ler(f"{C}{n}Vfx.java")[0]
     for e in re.findall(r"[A-Z_0-9]+", nomes_fx[1] if nomes_fx else ""):
         if not re.search(rf"case [^>]*\b{e}\b", vfx):

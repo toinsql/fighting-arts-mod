@@ -80,6 +80,11 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
         return Saque.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
 
+    /** A arma do estilo sozinha no primeiro encaixe. */
+    public boolean flowery() {
+        return Flowery.weapon(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
+    }
+
     public boolean hasHoe() {
         return isHoe(getItem(0)) && getItem(1).isEmpty() && getItem(2).isEmpty();
     }
@@ -89,7 +94,7 @@ public final class StyleWeapons extends SimpleContainer implements INBTSerializa
     }
 
     public int visibleSlots() {
-        return isEmpty() ? EMPTY_SLOTS : hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
+        return isEmpty() ? EMPTY_SLOTS : flowery() || hasHoe() || kungFu() ? 1 : archery() || hasMatterBlade() ? 2 : SANTORYU_SLOTS;
     }
 
     @Override

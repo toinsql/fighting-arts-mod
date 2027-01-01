@@ -147,6 +147,7 @@ public final class CombatContactWorld {
             case KUNGFU -> Ramp.WATER;
             case HIGHWOOD -> Ramp.GOLD;
             case ESGRIMA -> Ramp.THUNDER;
+            case FLOWERY -> Ramp.GOLD;
             case SAQUE -> Ramp.DRAGON;
         };
     }

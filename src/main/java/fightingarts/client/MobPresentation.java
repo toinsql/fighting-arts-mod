@@ -50,6 +50,7 @@ public final class MobPresentation {
             case HIGHWOOD -> HighwoodAnimation.mobTrack(name);
             case ESGRIMA -> EsgrimaAnimation.mobTrack(name);
             case SAQUE -> SaqueAnimation.mobTrack(name);
+            case FLOWERY -> FloweryAnimation.mobTrack(name);
             case ENXADA -> EnxadaAnimation.mobTrack(name);
             case MATERIA -> MatterAnimation.mobTrack(name);
         };
@@ -63,7 +64,7 @@ public final class MobPresentation {
             case "dash","corrida" -> "run";
             case "awaken" -> f.style() == StyleId.MATERIA ? "enter_mode_full_matter" : "enter_mode_full";
             case "basic" -> switch (f.style()) {
-                case ESGRIMA, SAQUE -> "hit" + (f.combo()+1);
+                case ESGRIMA, SAQUE, FLOWERY -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
                 case KUNGFU -> f.fist() ? (f.combo()==1 ? "hit_combopunch2" : "hit_combopunch")
                         : "hit_combo" + (1+f.combo()%2);
@@ -102,6 +103,11 @@ public final class MobPresentation {
             case "ziguezague" -> "skill5";
             case "boca" -> "skill6";
             case "corte_rubro" -> hit ? "skill7" : "aim";
+            case "voadora" -> hit ? "skill1_hit" : "skill1";
+            case "duble" -> "skill2";
+            case "papelao" -> "skill3";
+            case "nuvem" -> hit ? "dive_land" : "leap";
+            case "elenco" -> "skill5";
             default -> "idle";
         };
     }
@@ -176,6 +182,8 @@ public final class MobPresentation {
                     if (hit) time = (now-f.contact()) / 20.;
                     else time = track(f.style(),name).clip.length()*age/Math.max(1,f.contact()-f.start());
                 }
+                case "voadora" -> time = hit ? (now-f.contact())/20. : Math.max(0,age-4)/20.;
+                case "nuvem" -> { if (hit) time = (now-f.contact())/20.; }
                 case "garca","guard","parry" -> {
                     if (hit) time = (now-f.contact()) / 20.;
                     loop = hit && !f.action().equals("garca");

@@ -68,6 +68,10 @@ public final class AnimationRenderer {
             SaqueAnimation.apply(model, player, current, partialTick);
             return;
         }
+        if (current != null && current.style() == fightingarts.StyleId.FLOWERY) {
+            FloweryAnimation.apply(model, player, current, partialTick);
+            return;
+        }
         if (current != null && current.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaAnimation.apply(model, player, current, partialTick);
             return;
@@ -107,7 +111,7 @@ public final class AnimationRenderer {
 
     static void recordAttack(StyleState previous, StyleState current) {
         UUID player = current.playerId();
-        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.SAQUE || current.style() == fightingarts.StyleId.ESGRIMA || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
+        if (current.style() == fightingarts.StyleId.HIGHWOOD || current.style() == fightingarts.StyleId.SAQUE || current.style() == fightingarts.StyleId.FLOWERY || current.style() == fightingarts.StyleId.ESGRIMA || current.style() == fightingarts.StyleId.KUNGFU || current.style() == fightingarts.StyleId.ENXADA || !current.phase().equals("ACTIVE") || current.combo() == 0) {
             ATTACKS.remove(player);
             return;
         }
@@ -943,6 +947,8 @@ public final class AnimationRenderer {
             KungFuAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.SAQUE) {
             SaqueAnimation.jump(player, event.rightLeading());
+        } else if (state != null && state.style() == fightingarts.StyleId.FLOWERY) {
+            FloweryAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.ESGRIMA) {
             EsgrimaAnimation.jump(player, event.rightLeading());
         } else if (state != null && state.style() == fightingarts.StyleId.HIGHWOOD) {

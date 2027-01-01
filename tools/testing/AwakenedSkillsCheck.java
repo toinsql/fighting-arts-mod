@@ -177,6 +177,7 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
                     case ESGRIMA -> "EsgrimaAnimation";
+                    case FLOWERY -> "FloweryAnimation";
                     case SAQUE -> "SaqueAnimation";
                     default -> throw new IllegalStateException();
                 });
@@ -184,6 +185,7 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
                     case ESGRIMA -> "CYCLES";
+                    case FLOWERY -> "CYCLES";
                     case SAQUE -> "CYCLES";
                     default -> "LEG_CYCLES";
                 });

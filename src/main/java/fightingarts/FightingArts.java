@@ -23,6 +23,7 @@ public final class FightingArts {
         KungFu.register(modBus);
         Highwood.register(modBus);
         Esgrima.register(modBus);
+        Flowery.register(modBus);
         Saque.register(modBus);
         MatterNetwork.register(modBus);
         NeoForge.EVENT_BUS.register(MatterSkills.class);
@@ -37,6 +38,8 @@ public final class FightingArts {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, SaqueConfig.SPEC, "fightingarts-saque.toml");
         NeoForge.EVENT_BUS.register(SaqueSkills.class);
         NeoForge.EVENT_BUS.register(SaqueCut.class);
+        NeoForge.EVENT_BUS.register(FlowerySkills.class);
+        NeoForge.EVENT_BUS.register(PaperProps.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);
         NeoForge.EVENT_BUS.register(CombatSlide.class);
         NeoForge.EVENT_BUS.register(StyleDefense.class);

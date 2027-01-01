@@ -407,6 +407,60 @@ final class QaScenes {
         });
     }
 
+    /** Fotos do Flowery. [shots:flowery] tira todas, [shots:flowery_common] so as que comecam assim. */
+    static void flowery() {
+        kit(StyleId.FLOWERY);
+        enter(StyleId.FLOWERY, StyleMode.SIMPLE);
+        hud("flowery_simple");
+        for (String v : new String[]{"fp", "near", "left"}) scene("flowery_idle", v, 3, () -> {}, () -> {}, 0, 0, 20);
+        ceremony(StyleId.FLOWERY, StyleMode.COMMON, "flowery_entry", 7, 14, 20, 24, 27, 32, 40, 46);
+        hud("flowery_common");
+        for (double speed : new double[]{.11, .26}) scene("flowery_" + (speed > .2 ? "run" : "walk"), "side", 3, () -> {}, () -> {
+            Qa.drive = speed;
+            if (speed > .2) mc().player.setSprinting(true);
+            Vec3 from = new Vec3(-3, 1.6, .4);
+            Qa.look(mc().player.position().add(from), mc().player.position().add(0, 1, 0));
+            Qa.follow = from.subtract(0, 1.775, 0);
+        }, 30, 14, 17, 20, 23);
+        for (String v : new String[]{"fp", "side"}) {
+            scene("flowery_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 4, 6, 11, 12, 13, 14, 16, 23, 25, 26, 28, 34);
+            skill("flowery_common", 1, v, 3, 6, 2, 3, 6, 8, 10, 12, 15, 20);
+            skill("flowery_common", 2, v, 3, 3, 2, 2, 4, 8, 16, 24);
+        }
+        for (String v : new String[]{"fp", "side", "wide"}) scene("flowery_common_3", v, 3, () -> husk(new Vec3(0, 0, 4.2)), () -> {
+            me(p -> FlowerySkills.input(p, Flowery.WALL));
+            Qa.later(18, () -> me(p -> FlowerySkills.input(p, Flowery.WALL)));
+        }, 2, 4, 7, 9, 14, 23, 26, 28, 31, 36);
+        for (String v : new String[]{"fp", "side"}) scene("flowery_common_31", v, 3, () -> husk(new Vec3(0, 0, 5)), () -> {
+            me(p -> FlowerySkills.input(p, Flowery.WALL));
+            Qa.later(12, () -> me(p -> FlowerySkills.input(p, Flowery.KICK)));
+        }, 2, 16, 19, 21, 24, 28, 34);
+        scene("flowery_common_4", "far", -6, () -> husk(new Vec3(0, 0, 14)), () -> {
+            me(p -> FlowerySkills.input(p, Flowery.LEAP));
+            Qa.later(10, () -> me(p -> FlowerySkills.input(p, Flowery.LEAP)));
+            Qa.later(24, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 2, 6, 11, 13, 16, 20, 25, 28, 31, 36);
+        scene("flowery_common_cloud", "f5", 8, () -> {}, () -> {
+            me(p -> FlowerySkills.input(p, Flowery.LEAP));
+            Qa.later(10, () -> me(p -> FlowerySkills.input(p, Flowery.LEAP)));
+        }, 2, 11, 12, 14, 17, 21);
+        ceremony(StyleId.FLOWERY, StyleMode.AWAKENED, "flowery_awaken", 8, 16, 24, 32, 40, 46, 50, 52, 56, 64, 72);
+        hud("flowery_awakened");
+        for (String v : new String[]{"fp", "side"}) {
+            skill("flowery_awakened", 1, v, 3, 6, 2, 3, 6, 9, 12, 15, 18, 24);
+            skill("flowery_awakened", 2, v, 3, 5, 2, 3, 10, 20, 30, 40);
+            skill("flowery_awakened", 5, v, 3, 6, 2, 8, 12, 15, 17, 20, 25, 30, 35, 40, 45, 50, 54, 58);
+            skill("flowery_awakened", 6, v, 3, 4, 2, 4, 7, 10, 14, 20);
+        }
+        skill("flowery_awakened", 5, "wide", 3, 6, 2, 13, 18, 23, 28, 33, 38, 43, 49, 53);
+        scene("flowery_awakened_3", "wide", 3, () -> husk(new Vec3(0, 0, 7.4)), () -> {
+            me(p -> FlowerySkills.input(p, Flowery.WALL));
+            Qa.later(16, () -> me(p -> FlowerySkills.input(p, Flowery.WALL)));
+        }, 2, 8, 14, 22, 26, 29, 33, 37, 41, 46);
+        skill("flowery_awakened", 7, "f5", 8, 5, 2, 4, 10, 16, 24, 34, 42, 45, 48, 53, 56, 61, 64, 70, 72, 75, 80, 88, 96);
+        skill("flowery_awakened", 7, "far", 8, 5, 2, 24, 46, 54, 62, 72, 82, 90);
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -552,7 +606,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.FLOWERY, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

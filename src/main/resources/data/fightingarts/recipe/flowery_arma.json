@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PGP",
+    "GFG",
+    "PSP"
+  ],
+  "key": {
+    "P": {"item": "minecraft:paper"},
+    "G": {"item": "minecraft:gold_ingot"},
+    "F": {"item": "minecraft:sunflower"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"id": "fightingarts:flowery_arma", "count": 1}
+}

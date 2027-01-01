@@ -25,7 +25,8 @@
     "MatterWorldDimensionsMixin",
     "MatterFireMixin",
     "SlowServerMixin",
-    "SlowPlayerMixin"
+    "SlowPlayerMixin",
+    "PaperWallMixin"
   ],
   "injectors": {
     "defaultRequire": 1

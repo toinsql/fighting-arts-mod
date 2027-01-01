@@ -22,6 +22,7 @@ final class MobEffectsBridge {
             case "boca" -> SaqueMob.jaws(actor,target,now);
             case "corte_rubro" -> new Saque.Fx(Saque.Effect.GATHER,id,now,move.windup(),true,2,actor.position(),new Vec3(5,0,0));
             case "iai","recuo","pisada","viagem","ziguezague" -> new Saque.Fx(Saque.Effect.COIL,id,now,8,false,move.slot(),actor.position(),actor.getLookAngle());
+            case "voadora" -> new Flowery.Fx(Flowery.Effect.KICK,id,now+5,16,false,0,actor.position(),actor.getLookAngle());
             default -> null;
         };
         if (cue != null) PacketDistributor.sendToPlayersTrackingEntity(actor,cue);
@@ -36,6 +37,11 @@ final class MobEffectsBridge {
         }
         if (style == StyleId.SAQUE) {
             SaqueMob.draw(actor,target,move,awake,point,tick,pulse);
+            return;
+        }
+        if (style == StyleId.FLOWERY) {
+            var goal = MobStyles.opponent(actor);
+            FloweryMob.impact(actor,target,move,awake,point,goal == null ? 0 : goal.strike,pulse);
             return;
         }
         int id = actor.getId(), victim = target.getId(), slot = move.slot();
@@ -116,6 +122,7 @@ final class MobEffectsBridge {
                 case 7 -> Highwood.Effect.BURST;
                 default -> Highwood.Effect.SHOT;
             },id,slot == 2 ? 1 : 0,tick,9,slot == 5 ? point.add(0,7,0) : eye,point);
+            case FLOWERY -> throw new IllegalStateException("drawn by FloweryMob");
             case SAQUE -> throw new IllegalStateException("drawn by SaqueMob");
             case ESGRIMA -> new Esgrima.Fx(switch (slot) {
                 case 1 -> Esgrima.Effect.DASH;

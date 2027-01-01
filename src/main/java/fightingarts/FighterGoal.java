@@ -81,6 +81,7 @@ final class FighterGoal extends Goal {
         // An entry belongs to its caster. It must finish even if AI loses its target.
         if (waking) {
             if (style == StyleId.SAQUE) SaqueMob.awaken(mob,now-began);
+            if (style == StyleId.FLOWERY) FloweryMob.awaken(mob,now-began);
             if (now >= hitAt) {
                 waking = false;
                 energy = SantoryuSkills.MAX_ENERGY;
@@ -291,6 +292,17 @@ final class FighterGoal extends Goal {
                 case "corte_rubro" -> d > 5 ? 30 : -30;
                 default -> 0;
             };
+            if (style == StyleId.FLOWERY) {
+                int petals = PaperProps.petals(mob,enemy);
+                score += switch (move.id()) {
+                    // The kick is worth what the lies left behind.
+                    case "voadora" -> petals*13 - 10;
+                    case "duble" -> threat || makeSpace ? 62 : d < 4 ? 8 : -24;
+                    case "papelao" -> d > 2.5 && d < 7 && !PaperProps.walled(mob) ? 26 : -40;
+                    case "elenco" -> d < 10 ? 30 : -10;
+                    default -> 0;
+                };
+            }
             if (move.effect() == MobTechnique.Effect.LEAP) {
                 if (makeSpace) score += 64;
                 else if (Math.abs(d-ideal)<1.2) score -= 38;
@@ -519,7 +531,7 @@ final class FighterGoal extends Goal {
         mob.setAggressive(false);
         boolean visible = mob.hasLineOfSight(enemy);
         boolean area = switch (effect) {
-            case FIELD, POOL, DOMAIN, RAIN, MIST, BURROW, JAWS -> true;
+            case FIELD, POOL, DOMAIN, RAIN, MIST, BURROW, JAWS, CAST -> true;
             default -> false;
         };
         boolean connects = visible && d <= move.range() + .45 && (d <= 3 && !area
@@ -556,13 +568,15 @@ final class FighterGoal extends Goal {
             if (move.id().equals("dragoes") && pulses==0) amount *= 1.25f;
             // The cuts open when the blade is back in its sheath.
             if (move.id().equals("ziguezague") && pulses==4 || move.id().equals("boca") && pulses==1) amount *= 2.6f;
+            if (style == StyleId.FLOWERY) amount *= (float)(1 + FloweryMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
-            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE) && pulses>0) enemy.invulnerableTime=0;
+            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.FLOWERY) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 int before = energy;
                 reward(move.slot(),now);
                 // Many small cuts of one skill do not pay for it, as with the players.
-                if (style==StyleId.SAQUE && pulses>1) energy=before;
+                if ((style==StyleId.SAQUE || style==StyleId.FLOWERY) && pulses>1) energy=before;
+                if (style==StyleId.FLOWERY) FloweryMob.landed(mob,enemy,move,strike,pulses);
                 if (style==StyleId.ESGRIMA) {
                     if (enemy!=noteTarget || now>noteEnd) notes=0;
                     noteTarget=enemy;
@@ -583,7 +597,7 @@ final class FighterGoal extends Goal {
             }
         }
         int interval = move.interval(pulses,empowered);
-        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || style==StyleId.SAQUE) && interval > 0 && !StyleDefense.disarmed(mob)) {
+        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || style==StyleId.SAQUE || move.id().equals("elenco")) && interval > 0 && !StyleDefense.disarmed(mob)) {
             pulses++;
             hitAt = now + interval;
             ends = Math.max(ends,hitAt+2);

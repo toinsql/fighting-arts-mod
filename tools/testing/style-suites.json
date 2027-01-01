@@ -7,6 +7,7 @@
     "kungfu": ["KungFuCheck"],
     "highwood": ["HighwoodBowCheck", "HighwoodFocusCheck"],
     "saque": ["SaqueCheck"],
+    "flowery": ["FloweryCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
