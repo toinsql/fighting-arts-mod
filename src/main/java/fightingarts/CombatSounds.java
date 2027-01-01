@@ -21,6 +21,9 @@ public final class CombatSounds {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, FightingArts.MOD_ID);
     private static final Map<String, Supplier<SoundEvent>> FRAMES = new HashMap<>();
 
+    /** The fights with the masters. tools/art/musica_mestre.py */
+    public static final Supplier<SoundEvent> MUSIC_DUEL = sound("music_duel"), MUSIC_FULL = sound("music_full");
+
     // <sons>
     /** Every style: what passes, what lands, the ground, the walls and the defence. */
     public static final Supplier<SoundEvent> SWING_BLADE = sound("swing_blade"), SWING_HEAVY = sound("swing_heavy"), SWING_KICK = sound("swing_kick"),

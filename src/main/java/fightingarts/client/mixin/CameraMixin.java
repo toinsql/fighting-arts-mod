@@ -20,6 +20,16 @@ abstract class CameraMixin {
  private float fightingarts$slowEyes(float partial, BlockGetter level, Entity entity) { return fightingarts.client.SlowView.partial(entity,partial); }
  @Inject(method="setup",at=@At("TAIL")) private void fightingarts$camera(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo ci) {
   partialTick=fightingarts.client.SlowView.real(entity,partialTick);
+  if(entity==Minecraft.getInstance().player) {
+   var self=(Camera)(Object)this;
+   double[] staged=fightingarts.client.MasterClient.camera(self.getPosition(),self.getYRot(),self.getXRot(),partialTick);
+   if(staged!=null){setPosition(staged[0],staged[1],staged[2]);setRotation((float)staged[3],(float)staged[4]);return;}
+  }
+  if(entity==Minecraft.getInstance().player) {
+   var self=(Camera)(Object)this;
+   var aside=fightingarts.client.MasterClient.duel(self.getPosition(),self.getYRot(),self.getXRot(),partialTick);
+   if(aside!=null)setPosition(aside.x,aside.y,aside.z);
+  }
   float orbit=fightingarts.client.KungFuClient.orbit(partialTick);
   if(detached && orbit!=0 && entity==Minecraft.getInstance().player) {
    var eye=fightingarts.client.KungFuClient.grabFocus(partialTick);

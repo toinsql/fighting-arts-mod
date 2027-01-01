@@ -16,6 +16,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Jogar com o estilo Flowery | [Flowery](FLOWERY.md) |
 | Jogar com o Teatro de Papelão | [Teatro de Papelão](TEATRO.md) |
 | Jogar com o estilo Saque Rubro | [Saque Rubro](SAQUE.md) |
+| Criar o mestre, as missões e o dojo de um estilo | [Mestres](guia/13-MESTRES.md) |
 | Adicionar uma habilidade | [Receitas de combate](COMBATE-E-MOVIMENTO.md) → [Ficha do Santoryu](SANTORYU.md) → [Modelo e exemplos](NOVO-ESTILO.md#modelo-preenchível) |
 | Exportar uma animação | [Animação e assets](ANIMACAO-E-ASSETS.md) → [Rig](../RIG.md) → [Testes visuais](TESTES-E-REGRESSOES.md) |
 | Evitar erros recorrentes | [Prevenção de erros](PREVENCAO-DE-ERROS.md) → [Matriz de testes](TESTES-E-REGRESSOES.md#matriz-de-reprodução) |

@@ -61,7 +61,7 @@ public final class MobPresentation {
     static String clip(MobFrame f, boolean hit) {
         return switch (f.action()) {
             case "fists" -> "idle2";
-            case "kicks" -> "idle";
+            case "kicks","kneel","parried" -> "idle";
             case "guard","parry" -> hit ? "defend_loop" : "defend_start";
             case "dash","corrida" -> "run";
             case "awaken" -> f.style() == StyleId.MATERIA ? "enter_mode_full_matter" : "enter_mode_full";
@@ -190,7 +190,7 @@ public final class MobPresentation {
         Track base = track(f.style(),gait);
         Pose pose = base.clip.sample((actor.tickCount + partial)/20.);
         if (active) {
-            double age = Math.max(0,now-f.start());
+            double age = held(actor,f,Math.max(0,now-f.start()));
             String name = clip(f,hit);
             double time = age / 20.;
             boolean loop = false;
@@ -274,8 +274,50 @@ public final class MobPresentation {
             modelBone(part,bones[i],world,bind);
         }
         if (f.action().equals("dash")) CombatContactWorld.stridePose(actor,partial,parts[0],parts[5],parts[4]);
+        if (model instanceof PlayerModel<?> p) {
+            if (active) moods(actor,p,f,now);
+            MasterClient.copy(p);
+            if (actor instanceof StyleBoss) SHAPES.put(actor,pose);
+        }
         if (model instanceof HumanoidModel<?> h) h.hat.copyFrom(h.head);
         if (!actor.isInvisible()) MobWeapons.draw(actor,f,pose,parts,stack,buffers,light,partial,now);
+    }
+
+    private static final Map<LivingEntity,Pose> SHAPES = new WeakHashMap<>();
+
+    /** The weapons once more, for a second body at another place. */
+    static void again(LivingEntity actor, PlayerModel<?> m, com.mojang.blaze3d.vertex.PoseStack stack,
+                      net.minecraft.client.renderer.MultiBufferSource buffers, int light, float partial) {
+        MobFrame f = current(actor);
+        Pose pose = SHAPES.get(actor);
+        if (f == null || pose == null) return;
+        MobWeapons.draw(actor,f,pose,new ModelPart[]{m.body,m.head,m.rightArm,m.leftArm,m.rightLeg,m.leftLeg},stack,buffers,light,partial,
+                actor.level().getGameTime()+partial);
+    }
+
+    /** A master holds the blade back. The clip waits at the top and then goes on as fast as ever. */
+    private static double held(LivingEntity actor, MobFrame f, double age) {
+        if (!(actor instanceof StyleBoss) || f.action().equals("presas") || f.action().equals("garca") || f.action().equals("awaken")) return age;
+        double contact = f.contact()-f.start(), own = StyleBoss.natural(f.style(),f.action(),f.combo());
+        if (own <= 0 || contact <= own+.5) return age;
+        double top = own*.55, drop = own-top;
+        if (age < top*1.6) return age/1.6;
+        if (age < contact-drop) return top+.25*(age-top*1.6)/Math.max(1,contact-drop-top*1.6);
+        return own-(contact-age);
+    }
+
+    private static void moods(LivingEntity actor, PlayerModel<?> m, MobFrame f, double now) {
+        double t = now-f.start();
+        if (f.action().equals("kneel")) {
+            float k = (float)Math.clamp(Math.min(t/5,(f.end()-now)/6),0,1);
+            MasterClient.kneel(m,k*k*(3-2*k),(float)Math.sin(now*.16));
+        } else if (f.action().equals("parried")) {
+            float k = (float)(Math.min(1,t/2)*Math.clamp((f.end()-now)/9,0,1));
+            MasterClient.bend(m,-22*k);
+            m.rightArm.xRot -= 1.9f*k; m.rightArm.zRot += .8f*k;
+            m.leftArm.xRot -= 1.3f*k; m.leftArm.zRot -= .9f*k;
+            m.head.yRot += .4f*k;
+        }
     }
 
     private static void save(ModelPart part,List<Runnable> undo) {
@@ -295,6 +337,7 @@ public final class MobPresentation {
         if (undo != null) undo.forEach(Runnable::run);
         MobFrame f = current(actor);
         var mc = Minecraft.getInstance();
+        if (actor instanceof StyleBoss || actor instanceof StyleMaster) return;
         if (f == null || f.action().equals("rest") || mc.player == null || actor.isInvisibleTo(mc.player)
                 || actor.distanceToSqr(mc.player)>32*32 || !actor.isAlive()) return;
         var stack = e.getPoseStack();

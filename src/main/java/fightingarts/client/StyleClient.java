@@ -56,6 +56,7 @@ public final class StyleClient {
   AwakeningEffects.install(bus);
   FxStage.install(bus);
   SlideClient.install();
+  MasterClient.install(bus);
   StyleNetwork.clientDamageReceiver = DamageNumbers::add;
   StyleNetwork.clientDashReceiver = impulse -> {
    if (MC.player != null) MC.player.setDeltaMovement(impulse.x(), MC.player.getDeltaMovement().y, impulse.z());
@@ -398,6 +399,7 @@ public final class StyleClient {
           + (float)(event.getFovModifier() * correction * MC.options.fovEffectScale().get()));
  }
  private static void hud(RenderGuiEvent.Post e){
+  if(MasterClient.staged())return;
   if(MC.level==null)return;
   float partialTick = e.getPartialTick().getGameTimeDeltaPartialTick(false);
   boolean draw=isCinematic(partialTick);

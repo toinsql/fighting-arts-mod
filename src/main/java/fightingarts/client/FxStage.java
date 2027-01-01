@@ -70,6 +70,8 @@ public final class FxStage {
 
     private FxStage() {}
 
+    static void painter(Painter painter) { PAINTERS.add(painter); }
+
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/fx/" + name + ".png");
     }

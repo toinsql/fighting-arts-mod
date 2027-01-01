@@ -8,7 +8,7 @@
 name: qa
 on:
   push:
-    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*', 'juice-*']
+    branches: [repaginada, 'repaginada-*', esgrima, 'esgrima-*', 'estilo-*', 'guia-*', 'compat-*', impact-frames, 'impact-*', 'juice-*', 'claude/**']
 permissions:
   contents: write
 concurrency:
@@ -80,7 +80,7 @@ jobs:
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; [ "${FA_STYLE:-}" = floodborn ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; case "$what" in Master*) limit=1800;; esac; [ "${FA_STYLE:-}" = floodborn ] && limit=1200
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
@@ -136,12 +136,13 @@ jobs:
           if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
           case "$GITHUB_REF_NAME" in compat-*|impact-*|juice-*) name="$GITHUB_REF_NAME-$name";; esac
+          case "$GITHUB_REF_NAME" in claude/*) name="$(printf '%s' "$GITHUB_REF_NAME" | tr / -)-$name";; esac
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/$name"
       - name: Require a completed combat check
-        if: ${{ startsWith(matrix.job, 'fixture:Mob') || matrix.job == 'fixture:DefenseCheck' || matrix.job == 'fixture:FloodbornMobCheck' }}
+        if: ${{ startsWith(matrix.job, 'fixture:Mob') || startsWith(matrix.job, 'fixture:Master') || matrix.job == 'fixture:DefenseCheck' || matrix.job == 'fixture:FloodbornMobCheck' }}
         run: |
           grep -F "FA-REVIEW PASS" out/run.log
           ! grep -E "AssertionError: FA-|IllegalStateException: FA-" out/run.log

@@ -117,6 +117,7 @@ public final class MasterTalk {
     private static void page(ServerPlayer player, Talk talk) {
         String line = talk.lines.poll();
         if (line == null) return;
+        talk.acts.remove("next");
         if (talk.lines.isEmpty()) { say(player, talk, line, talk.end); return; }
         talk.acts.put("next", () -> page(player, talk));
         say(player, talk, line, List.of(new MasterNetwork.Choice("next", Component.translatable("gui.fightingarts.master.say.more"), new ItemStack(Items.FEATHER))));
@@ -162,6 +163,11 @@ public final class MasterTalk {
                 talk.after = () -> close(player);
             };
         });
+    }
+
+    static boolean offers(ServerPlayer player, String id) {
+        Talk talk = TALKS.get(player.getUUID());
+        return talk != null && !talk.silent && talk.acts.containsKey(id);
     }
 
     static void pick(ServerPlayer player, String id) {

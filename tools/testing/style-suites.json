@@ -12,5 +12,5 @@
     "diable": ["DiableCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
-  "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]
+  "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck", "MasterCheck", "MasterDojoCheck", "MasterBossCheck"]
 }

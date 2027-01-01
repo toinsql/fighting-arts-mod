@@ -60,9 +60,11 @@ def main():
         for name, n, m in pool.map(make, jobs, chunksize=1): print(f'{name}{n:<3}', ' '.join(f'{k} {v}' for k, v in m.items()))
     if not keep: return
     index = {name: {'subtitle': f'subtitles.fightingarts.{caption(name)}', 'sounds': [f'fightingarts:{name}{n}' for n in range(1, count + 1)]} for name, (_, _, count, _) in every.items()}
+    # A musica vem de musica_mestre.py.
+    index |= {f'music_{m}': {'sounds': [{'name': f'fightingarts:music/music_{m}', 'stream': True}]} for m in ('duel', 'full')}
     (ASSETS / 'sounds.json').write_text(json.dumps(index, indent=1) + '\n')
     java = (ROOT / 'java/fightingarts/CombatSounds.java').read_text()
-    known = set(re.findall(r'sound\("(\w+)"\)', java)) | {f'frame_{f}' for f in re.findall(r'plates\("(\w+)"', java)}
+    known = set(re.findall(r'sound\("(?!music_)(\w+)"\)', java)) | {f'frame_{f}' for f in re.findall(r'plates\("(\w+)"', java)}
     for name in sorted(set(every) ^ known): print('!! so de um lado:', name, '(receita)' if name in every else '(CombatSounds.java)')
     files = list((ASSETS / 'sounds').glob('*.ogg'))
     print(len(files), 'arquivos,', sum(f.stat().st_size for f in files) // 1024, 'KB')

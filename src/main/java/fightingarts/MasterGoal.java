@@ -297,6 +297,8 @@ final class MasterGoal extends FighterGoal {
     }
 
     double parryWorth() { return worth; }
+    /** The great move that runs now, or nothing. */
+    String artName() { return art == null ? "" : art.id; }
 
     void turnedAway(ServerPlayer by) {
         habits.parried++;

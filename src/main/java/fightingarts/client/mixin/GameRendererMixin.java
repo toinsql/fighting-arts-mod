@@ -27,6 +27,11 @@ abstract class GameRendererMixin {
         CombatFeedbackClient.renderScreen();
     }
 
+    @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
+    private void fightingarts$stagedHands(net.minecraft.client.Camera camera, float partial, org.joml.Matrix4f view, CallbackInfo ci) {
+        if (fightingarts.client.MasterClient.staged()) ci.cancel();
+    }
+
     /** Whoever crawls also sways slowly. */
     @org.spongepowered.asm.mixin.injection.ModifyVariable(method = {"bobView", "bobHurt"}, at = @At("HEAD"), argsOnly = true)
     private float fightingarts$slowSway(float partial) {

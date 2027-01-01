@@ -33,7 +33,7 @@ public class StyleBoss extends PathfinderMob {
     static final int BROKEN_TICKS = 76;
     /** The full strength comes up from the size of the duel within this time. */
     public static final int RISE_TICKS = 60;
-    private static final double[] SCALE = {1.35, 2.25}, HEALTH = {230, 380}, TOUGH = {100, 150};
+    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {230, 380}, TOUGH = {100, 150};
 
     MasterTrial trial;
     private double power = 1;
@@ -187,5 +187,11 @@ public class StyleBoss extends PathfinderMob {
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
     @Override protected boolean shouldDropLoot() { return false; }
     @Override public boolean shouldShowName() { return false; }
+    /** When the clip of this move strikes by itself, or 0. */
+    public static int natural(StyleId style, String action, int combo) {
+        for (MobTechnique t : MobTechnique.kit(style)) if (t.id().equals(action)) return t.contactTick(style, combo);
+        return 0;
+    }
+
     Vec3 flat() { return Vec3.directionFromRotation(0, getYRot()); }
 }

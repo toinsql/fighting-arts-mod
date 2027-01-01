@@ -213,6 +213,7 @@ final class CombatHud {
         else g.setColor(light, light, light, 1);
         skill.art.draw(g, x + inset, y + inset, icon);
         g.setColor(1, 1, 1, 1);
+        if (StyleClient.local() != null && !fightingarts.Mastery.shown(StyleClient.local().style(), "skill" + skill.key)) MasterHud.lock(g, x + inset, y + inset, icon);
         if (used < 5) flash(g, x, y, size, k, 0xffffff, .55f * (float) (1 - used / 5));
         if (ready < 6 && ready >= 0) flash(g, x, y, size, k, skin.glare, .60f * (float) (1 - ready / 6));
         double left = skill.total <= 0 ? 0 : Math.clamp(skill.left / skill.total, 0, 1);

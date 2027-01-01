@@ -43,6 +43,7 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     }catch(Exception ex){GROUPS.clear();}}
 
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,float swing,float amount,float partial,float age,float yaw,float pitch){
+        if (MasterClient.gave(p, partial)) MasterRenderers.held(pose, buffers, light, p, getParentModel(), MasterClient.sceneOf(p).item());
         StyleState s=AnimationRenderer.STATES.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
         partial = SlowView.real(p, partial);
@@ -176,9 +177,12 @@ public final class SwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     }
 
     private void drawWaist(PoseStack stack,MultiBufferSource buffers,int light,AbstractClientPlayer p,List<ItemStack> swords,String phase,double elapsed){
+        waist(stack,buffers,light,p,getParentModel().body,swords,phase,elapsed);
+    }
+    static void waist(PoseStack stack,MultiBufferSource buffers,int light,net.minecraft.world.entity.LivingEntity p,net.minecraft.client.model.geom.ModelPart body,List<ItemStack> swords,String phase,double elapsed){
         for(int i=0;i<3;i++){
             stack.pushPose();
-            getParentModel().body.translateAndRotate(stack);
+            body.translateAndRotate(stack);
             // Keep the top sheath outermost and fan the three hilts around the forward axis.
             stack.translate((-6.3 + i * .5) / 16, (10.5 + i * 1.1) / 16, 0);
             stack.mulPose(Axis.XP.rotationDegrees((i - 1) * 10));

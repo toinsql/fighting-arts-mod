@@ -264,6 +264,7 @@
   "gui.fightingarts.master.token.awakened": "Awakening (V)",
   "gui.fightingarts.master.token.guard": "Guard and Parry",
   "gui.fightingarts.master.talk": "Talk",
+  "gui.fightingarts.dummy.hits": "%s hits",
   "gui.fightingarts.master.skill.santoryu.1": "Investida das Três Presas",
   "gui.fightingarts.master.skill.santoryu.2": "Fenda da Lua Sombria",
   "gui.fightingarts.master.skill.santoryu.3": "Vendaval do Demônio",

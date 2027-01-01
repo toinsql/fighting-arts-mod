@@ -158,6 +158,7 @@ public final class SkillHud {
     }
 
     private static void render(RenderGuiEvent.Post event) {
+        if (MasterClient.staged()) return;
         if(MC.level==null || MatterClient.domainTargetView())return;
         var style = StyleClient.local();
         var status = local();

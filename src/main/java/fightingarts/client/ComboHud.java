@@ -112,6 +112,7 @@ final class ComboHud {
     }
 
     static void render(RenderGuiEvent.Post event) {
+        if (MasterClient.staged()) return;
         double age = time() - last;
         var style = StyleClient.local();
         if (blows < 2 || age < 0 || age >= WINDOW || style == null || hidden()) return;

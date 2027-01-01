@@ -1,0 +1,158 @@
+package fightingarts;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.concurrent.CompletionException;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** What the checks of the masters share: steps one after the other, a dojo in the flat world, and hands that play. */
+final class MasterStage {
+    static final Minecraft MC = Minecraft.getInstance();
+    static final BlockPos MIDDLE = new BlockPos(0, -60, 0);
+    static final StyleId STYLE = StyleId.SANTORYU;
+
+    private record Step(String name, Runnable start, BooleanSupplier done, int limit) {}
+    private static final Deque<Step> STEPS = new ArrayDeque<>();
+    private static Step now;
+    private static int age, ready;
+    private static String title;
+    /** Runs every tick of the client, for hands on the keys. */
+    static Runnable hands;
+
+    private MasterStage() {}
+
+    static void install(String name, Runnable script) {
+        title = name;
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            if (MC.level == null || MC.player == null || MC.getSingleplayerServer() == null || title == null) return;
+            if (ready++ < 30) return;
+            if (ready == 31) script.run();
+            if (hands != null) hands.run();
+            if (now == null) {
+                now = STEPS.poll();
+                age = 0;
+                if (now == null) {
+                    System.out.println("FA-REVIEW PASS " + title);
+                    title = null;
+                    MC.stop();
+                    return;
+                }
+                System.out.println("FA-MASTER step " + now.name);
+                now.start.run();
+            }
+            if (now.done.getAsBoolean()) now = null;
+            else if (++age > now.limit) throw new AssertionError("FA-MASTER timeout in " + now.name + " after " + age + " ticks; " + state());
+        });
+    }
+
+    private static String state() {
+        return ask(p -> "life " + p.getHealth() + " at " + p.position() + " style " + StyleService.current(p) + " trial " + (MasterTrial.of(p) != null)
+                + " talk " + MasterTalk.talking(p) + " boss " + (boss(p) == null ? "none" : boss(p).state() + "/" + boss(p).phase() + "/" + boss(p).getHealth()));
+    }
+
+    static void step(String name, Runnable start, BooleanSupplier done, int limit) { STEPS.add(new Step(name, start, done, limit)); }
+    static void run(String name, Runnable start) { step(name, start, () -> true, 1); }
+    static void pause(int ticks) { int[] left = {ticks}; step("wait " + ticks, () -> {}, () -> --left[0] < 0, ticks + 5); }
+
+    static void check(boolean fine, String what) { if (!fine) throw new AssertionError("FA-MASTER " + what); }
+
+    /** Asks the server and waits for the answer. */
+    static <T> T ask(Function<ServerPlayer, T> work) {
+        var server = MC.getSingleplayerServer();
+        try {
+            return server.submit(() -> work.apply(server.getPlayerList().getPlayers().getFirst())).join();
+        } catch (CompletionException e) {
+            throw new AssertionError("FA-MASTER " + e.getCause(), e.getCause());
+        }
+    }
+
+    static void me(java.util.function.Consumer<ServerPlayer> work) { ask(p -> { work.accept(p); return 0; }); }
+    static void rate(int perSecond) { me(p -> p.server.tickRateManager().setTickRate(perSecond)); }
+
+    static StyleBoss boss(ServerPlayer p) { MasterTrial t = MasterTrial.of(p); return t == null ? null : t.boss(); }
+
+    static StyleMaster master(ServerPlayer p) {
+        var all = p.serverLevel().getEntitiesOfClass(StyleMaster.class, p.getBoundingBox().inflate(90));
+        check(all.size() == 1, "one master in the dojo, found " + all.size());
+        return all.getFirst();
+    }
+
+    static void kit(ServerPlayer p) {
+        var kit = StyleWeapons.of(p);
+        for (int i = 0; i < 3; i++) kit.setItem(i, new ItemStack(Items.DIAMOND_SWORD));
+        p.getInventory().selected = 8;
+    }
+
+    static void build(long time) {
+        run("options", () -> {
+            MC.options.renderDistance().set(8);
+            MC.options.hideGui = false;
+            Mastery.BOSS_HEALTH.set(1.);
+        });
+        step("dojo", () -> me(p -> {
+            p.serverLevel().setDayTime(time);
+            p.serverLevel().setWeatherParameters(99999, 0, false, false);
+            StyleWeapons.of(p).clearContent();
+            Dojo.place(p.serverLevel(), STYLE, MIDDLE);
+            p.teleportTo(p.serverLevel(), .5, -60, 8, 180, 0);
+        }), () -> ask(p -> !p.serverLevel().getEntitiesOfClass(StyleMaster.class, p.getBoundingBox().inflate(90)).isEmpty()), 200);
+        pause(60);
+    }
+
+    // ------------------------------------------------------------------ hands
+
+    static void tap(KeyMapping key) { KeyMapping.click(key.getKey()); }
+    static void face(Vec3 to) {
+        Vec3 d = to.subtract(MC.player.getEyePosition());
+        MC.player.setYRot((float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90);
+        MC.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+    }
+
+    private static int dashed, skilled, guardHeld;
+
+    /** Plays with the keys as a person would: comes near, strikes, raises the blades late, jumps and steps aside. */
+    static void fight() {
+        StyleBoss boss = null;
+        for (var e : MC.level.entitiesForRendering()) if (e instanceof StyleBoss b && b.isAlive()) boss = b;
+        var o = MC.options;
+        if (boss == null || fightingarts.client.MasterClient.staged() || boss.state() == StyleBoss.YIELDED || boss.state() == StyleBoss.WAITING) {
+            for (var k : new KeyMapping[]{o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyUse, o.keyJump}) k.setDown(false);
+            return;
+        }
+        face(boss.position().add(0, Math.min(boss.getBbHeight() * .55, 1.7), 0));
+        long time = MC.level.getGameTime();
+        double d = MC.player.distanceTo(boss) - boss.getBbWidth() / 2;
+        // Reads the blade a little late, like eyes do.
+        long[] blow = ask(p -> {
+            StyleBoss b = boss(p);
+            MasterGoal m = b == null ? null : b.mind();
+            if (m == null) return new long[]{99, 0};
+            long left = m.cast != null ? m.hitAt - b.level().getGameTime() : 99;
+            return new long[]{left, m.artName().isEmpty() ? 0 : 1};
+        });
+        boolean near = d < 2.4, soon = blow[0] >= 0 && blow[0] <= 4 && d < 6;
+        o.keyUp.setDown(!near && !soon);
+        o.keyUse.setDown(soon || guardHeld-- > 0);
+        if (soon) guardHeld = 2;
+        o.keyJump.setDown(blow[1] == 1 && time % 24 < 2);
+        o.keyLeft.setDown(blow[1] == 1 && time / 40 % 2 == 0);
+        o.keyRight.setDown(blow[1] == 1 && time / 40 % 2 == 1);
+        if (soon) return;
+        if (blow[1] == 1 && ++dashed % 34 == 0) me(p -> CombatDash.request(p, 0, MC.level.getGameTime() / 40 % 2 == 0 ? 1 : -1));
+        if (near && time % 4 == 0) tap(o.keyAttack);
+        if (d < 7 && ++skilled % 70 == 0) tap(o.keyHotbarSlots[skilled / 70 % 3]);
+    }
+
+    static LivingEntity local() { return MC.player; }
+}

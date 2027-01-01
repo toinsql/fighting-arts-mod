@@ -16,6 +16,7 @@ final class QaFixture {
     static void setup(FMLClientSetupEvent event) {
         if (NAME.isEmpty()) return;
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(QaFixture::frame);
+        Mastery.open = !NAME.startsWith("Master");
         event.enqueueWork(() -> {
             try {
                 var install = Class.forName("fightingarts." + NAME).getDeclaredMethod("install");

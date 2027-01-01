@@ -1751,5 +1751,21 @@
   "sounds": [
    "fightingarts:teatro_charge1"
   ]
+ },
+ "music_duel": {
+  "sounds": [
+   {
+    "name": "fightingarts:music/music_duel",
+    "stream": true
+   }
+  ]
+ },
+ "music_full": {
+  "sounds": [
+   {
+    "name": "fightingarts:music/music_full",
+    "stream": true
+   }
+  ]
  }
 }

@@ -124,7 +124,8 @@ public final class MasterTrial {
     private void open() {
         for (ServerPlayer p : fighters()) {
             p.removeEffect(MobEffects.BLINDNESS);
-            MasterNetwork.banner(p, Component.translatable("gui.fightingarts.master.trial"), mission.name(), mission.icon(), 4);
+            // The entrance of a master needs no title above it.
+            if (!kind.equals("boss")) MasterNetwork.banner(p, Component.translatable("gui.fightingarts.master.trial"), mission.name(), mission.icon(), 4);
         }
         level.playSound(null, BlockPos.containing(middle), SoundEvents.BELL_RESONATE, SoundSource.NEUTRAL, 2, .7f);
         switch (kind) {

@@ -462,6 +462,8 @@ final class Qa {
     }
 
     private static void script() {
+        // These scenes show the styles and not the way to them.
+        Mastery.open = true;
         run("rules", () -> {
             cmd("time set 12800");
             cmd("weather clear");
@@ -498,6 +500,20 @@ final class Qa {
     private static long filmed;
     private static java.io.PrintWriter heard;
 
+    /** For fixtures: films the next ticks of the running game as film-NAME-00000.png and on. */
+    static void record(String name, int ticks) {
+        filmClock();
+        trigger = mc().level.getGameTime();
+        for (int i = 0; i * 2 < ticks * 3; i++) SHOTS.add(new Shot(String.format("film-%s-%05d", name, i), trigger + i / 1.5));
+        filming = name;
+        filmed = trigger + ticks;
+    }
+
+    static boolean recorded() { return SHOTS.isEmpty(); }
+    /** The film ends here, whatever was planned. */
+    static void cut() { SHOTS.clear(); filmed = mc().level.getGameTime(); }
+    static void photo(String name) { SHOTS.add(new Shot(name, mc().level.getGameTime())); }
+
     /** What the player would hear in a film. tools/testing/film_sound.py lays it under the pictures. */
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
@@ -524,6 +540,9 @@ final class Qa {
             }
             if (heard == null) heard = new java.io.PrintWriter(new java.io.FileWriter(new java.io.File(mc().gameDirectory, "film-sounds.tsv")), true);
             heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, (at - trigger) / 20, file.getName(), gain, Math.clamp(sound.getPitch(), .5f, 2f), pan);
+            // The music comes in softly and goes around, which the list of the film cannot say.
+            if (sound.getLocation().getPath().startsWith("music_")) for (double t = (at - trigger) / 20; t < (filmed - trigger) / 20.; t += sound.getLocation().getPath().endsWith("full") ? 96 * 60 / 132. : 40)
+                heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, t, file.getName(), .5, 1f, 0f);
             // One line for everything the mod asked for, with the name it has in the code.
             log("heard " + filming + " " + String.format(java.util.Locale.ROOT, "%.2f", (at - trigger) / 20) + " " + sound.getLocation() + " " + String.format(java.util.Locale.ROOT, "%.2f", gain));
         } catch (java.io.IOException | RuntimeException x) {

@@ -62,15 +62,15 @@ public class TrainingDummy extends Mob {
     @Override public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!(source.getEntity() instanceof Player) || amount <= 0) return false;
-        return super.hurt(source, Math.min(amount, STAND - 1));
+        return super.hurt(source, Math.min(amount, getHealth() - 1));
     }
 
     @Override protected void actuallyHurt(DamageSource source, float amount) {
         super.actuallyHurt(source, amount);
         if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         float taken = Math.max(0, lastHealth - getHealth());
-        setHealth(getMaxHealth());
-        lastHealth = getMaxHealth();
+        // It stands up again in the next tick: whoever counts the blow looks at the life right after it.
+        lastHealth = getHealth();
         long now = level().getGameTime();
         boolean fresh = now - struck > REST;
         struck = now;
@@ -93,6 +93,8 @@ public class TrainingDummy extends Mob {
         setYBodyRot(getYRot());
         setYHeadRot(getYRot());
         if (!level().isClientSide) {
+            if (getHealth() < getMaxHealth()) setHealth(getMaxHealth());
+            lastHealth = getMaxHealth();
             if (hits() > 0 && level().getGameTime() - struck > REST) entityData.set(HITS, 0);
             return;
         }

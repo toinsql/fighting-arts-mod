@@ -1,0 +1,88 @@
+# Mestres, missões e dojos
+
+Cada estilo pode ter um mestre. Quem tem mestre só se aprende com ele, missão por missão. Estilo sem mestre continua aberto como sempre foi.
+
+O Santoryu (Ryūzan, "O Primeiro Espadachim") é o modelo. Um mestre novo precisa de quatro coisas:
+
+| O quê | Onde | Obrigatório |
+| --- | --- | --- |
+| Ficha do mestre | `data/<mod>/fightingarts/master/<estilo>.json` | sim |
+| Missões | `data/<mod>/fightingarts/mission/<estilo>/*.json` | sim |
+| Golpes de chefe | `BossArts.of` | não, sem eles o chefe usa só o kit do estilo |
+| Dojo | uma classe `Dojo.Theme`, como `SantoryuDojo` | sim |
+
+As texturas são `textures/entity/master/<estilo>.png` e as variações `_duel`, `_full`, `_disciple` e `_disciple_1`. Quem não tem textura usa a do Santoryu.
+
+## Ordem do aprendizado
+
+Uma missão libera **uma** parte do estilo. O despertar e a skill 7 nunca saem juntos: o primeiro duelo libera o despertar, e a skill 7 só vem da segunda batalha, com o mestre em força total. `MasterCheck` reprova uma missão que quebre isso.
+
+As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`.
+
+## Dificuldade
+
+`difficulty` na ficha do mestre vai de 0 a 1 e deve acompanhar a força do estilo. Ela muda a vida e o dano do chefe. Santoryu usa 0.45. Matéria e Flowery devem ficar perto de 1.
+
+## Missão
+
+```json
+{
+  "id": "cercado",
+  "order": 60,
+  "title": "Cercado",
+  "icon": "minecraft:iron_bars",
+  "unlock": ["skill2"],
+  "offer": ["O que o mestre diz ao oferecer, uma página por linha."],
+  "remind": "O que ele diz se você volta antes de terminar.",
+  "complete": ["O que ele diz no fim."],
+  "demo": "lua",
+  "objectives": [{"type": "hit", "together": 3, "count": 4, "text": "Acerte três inimigos no mesmo ataque"}],
+  "trial": {"kind": "waves", "waves": [[{"entity": "minecraft:zombie", "count": 5}]]},
+  "reward": {"xp": 80}
+}
+```
+
+| `type` | Conta quando |
+| --- | --- |
+| `kit` | o equipamento do estilo está completo |
+| `bring` | o jogador traz `item` (com `keep`, não entrega) |
+| `combo` | um combo básico termina |
+| `hit` | um golpe acerta. Filtros: `skill`, `basic`, `air`, `together`, `awakened` |
+| `kill` | um inimigo cai com o estilo em uso |
+| `block`, `parry`, `dodge` | a defesa funciona |
+| `awaken` | cada segundo desperto |
+| `trial` | a prova na arena é vencida |
+
+`target` aceita um id, `#tag`, `@ranged` ou uma lista. Com `flawless`, tomar dano zera a contagem.
+
+A prova (`trial`) tem três tipos: `spar` (discípulo), `waves` (ondas) e `boss` (`form` 0 é o duelo, 1 é a força total). `time` põe limite em segundos e `blind` tira a visão.
+
+## Mudar as missões em outro mod ou datapack
+
+Uma missão com o mesmo `id` e `priority` maior substitui a anterior. `requires` diz quais mods precisam estar instalados. É assim que as missões do FLOODBORN entram: veja `mission/santoryu/floodborn/`.
+
+Por código, `MasteryEvent.Start`, `Progress`, `Complete` e `Mastered` saem no barramento do NeoForge. Um objetivo de tipo desconhecido anda com `Mastery.advance(player, "tipo", 1)`.
+
+## Comandos
+
+| Comando | Faz |
+| --- | --- |
+| `/mestre dojo <estilo> [pos]` | constrói o dojo inteiro |
+| `/mestre npc <estilo>` | põe só o mestre |
+| `/mestre achar <estilo>` | diz onde fica o dojo mais próximo |
+| `/mestre liberar <quem> <estilo>` | libera tudo |
+| `/mestre zerar <quem> <estilo>` | começa de novo |
+| `/mestre missao <quem> <estilo> <missao>` | pula até uma missão |
+
+`config/fightingarts-masters.toml` tem `learnFromMasters` (desligado, tudo volta a ser livre), `bossHealth`, `bossDamage` e `spareTheFallen`.
+
+## Testes
+
+| Teste | Confere |
+| --- | --- |
+| `MasterCheck` | dojo, conversas, todas as missões, todas as travas, os dois duelos e a derrota |
+| `MasterCheck_floodborn` | o mesmo com as missões do FLOODBORN |
+| `MasterDojoCheck` | fotos do dojo, filme da primeira conversa e do boneco |
+| `MasterBossCheck` e `MasterBossCheck_full` | filme dos duelos, jogados pelas teclas |
+
+`FA_QUICK=1` roda os duelos na velocidade normal, com fotos em vez de filme.
