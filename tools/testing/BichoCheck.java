@@ -30,6 +30,7 @@ final class BichoCheck {
     private static int tick, at;
     private static long opened;
     private static LivingEntity mob;
+    private static volatile int wrong;
 
     static void install() {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> client());
@@ -50,7 +51,7 @@ final class BichoCheck {
             MC.gameMode.attack(MC.player, entity);
             MC.player.swing(InteractionHand.MAIN_HAND);
         }
-        if (stage == 100) { stage = 101; say("FA-REVIEW PASS bicho"); MC.stop(); }
+        if (stage == 100) { stage = 101; if (wrong > 0) throw new AssertionError("FA-BICHO " + wrong + " problemas"); say("FA-REVIEW PASS bicho"); MC.stop(); }
     }
 
     private static void say(String s) { System.out.println(s); }
@@ -77,7 +78,7 @@ final class BichoCheck {
                 for (BlockPos b : BlockPos.betweenClosed(412, 100, -298, 429, 106, -282)) p.serverLevel().setBlockAndUpdate(b, b.getY() == 100 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
                 p.setGameMode(GameType.SURVIVAL);
                 p.teleportTo(p.serverLevel(), ARENA.x, 101, ARENA.z, 0, 20);
-                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                p.getInventory().clearContent();
                 stage = 1; tick = 0;
             }
             // Every type by hand, with the error caught, so that one run lists all.
@@ -87,7 +88,7 @@ final class BichoCheck {
                 var type = TYPES[at++];
                 mob = place(p, type);
                 String how = "ok";
-                try { mob.hurt(p.damageSources().playerAttack(p), 1000); } catch (Throwable t) { how = "ERRO " + t.getMessage() + " em " + first(t); }
+                try { mob.hurt(p.damageSources().playerAttack(p), 1000); } catch (Throwable t) { wrong++; how = "ERRO " + t.getMessage() + " em " + first(t); }
                 say("FA-BICHO " + BuiltInRegistries.ENTITY_TYPE.getKey(type) + " ataque=" + mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) + " morto=" + mob.isDeadOrDying() + " itens=" + items(p) + " " + how);
                 mob.discard();
             }
@@ -97,6 +98,7 @@ final class BichoCheck {
                 if (tick == 50) { say("FA-BICHO golpe de verdade no porco"); target = mob.getId(); }
                 if (tick == 110) {
                     say("FA-BICHO depois do golpe: servidor de pe, morto=" + mob.isDeadOrDying() + " removido=" + mob.isRemoved() + " itens=" + items(p) + " online=" + p.getServer().getPlayerList().getPlayerCount());
+                    if (!mob.isDeadOrDying() || items(p) == 0) wrong++;
                     mob.discard();
                     stage = 3; tick = 0;
                 }
@@ -110,7 +112,7 @@ final class BichoCheck {
                     arrow.shoot(0, 0, 1, 3, 0);
                     p.serverLevel().addFreshEntity(arrow);
                 }
-                if (tick == 110) { say("FA-BICHO depois da flecha: servidor de pe, morto=" + mob.isDeadOrDying() + " itens=" + items(p)); stage = 100; }
+                if (tick == 110) { say("FA-BICHO depois da flecha: servidor de pe, morto=" + mob.isDeadOrDying() + " itens=" + items(p)); if (!mob.isDeadOrDying() || items(p) == 0) wrong++; stage = 100; }
             }
             default -> { }
         }
