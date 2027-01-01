@@ -572,8 +572,12 @@ final class QaScenes {
         }, 4, 74);
         // Uma criatura com o estilo contra um golem.
         Qa.film("flowerymovie_mob", "side", 4, () -> {
-            husk(new Vec3(-1.2, 0, 3.4));
             Qa.server(w -> {
+                var bandit = net.minecraft.world.entity.EntityType.PILLAGER.create(w);
+                bandit.setNoAi(true);
+                bandit.setPos(w.players().getFirst().position().add(-1.2, 0, 3.4));
+                bandit.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CROSSBOW));
+                w.addFreshEntity(bandit);
                 var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(w);
                 golem.setNoAi(true);
                 golem.setPos(w.players().getFirst().position().add(-1.0, 0, 7.6));
@@ -593,7 +597,7 @@ final class QaScenes {
                 mob.setTarget(golem);
             });
             for (int t = 5; t < 190; t += 5) Qa.later(t, () -> me(p -> {
-                for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(24)))
+                for (var mob : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, p.getBoundingBox().inflate(24)))
                     for (var golem : p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, p.getBoundingBox().inflate(24))) mob.setTarget(golem);
             }));
         }, 4, 190);
