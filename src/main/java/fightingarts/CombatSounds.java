@@ -68,9 +68,9 @@ public final class CombatSounds {
     public static final Supplier<SoundEvent> CANE_CLICK = sound("cane_click"), CANE_DRAW = sound("cane_draw"), CIRCLE = sound("circle"),
             PIERCE = sound("pierce"), GHOST_WAVE = sound("ghost_wave"), GHOST_DASH = sound("ghost_dash"), GHOST_LEAP = sound("ghost_leap"),
             SOUL_RISE = sound("soul_rise"), SOUL_SWING = sound("soul_swing"), SOUL_CUT = sound("soul_cut"), SOUL_SLAM = sound("soul_slam"),
-            VIOLIN_NOTE = sound("violin_note"), SOUL_NOTE = sound("soul_note"), HUSH_READY = sound("hush_ready"), HUSH_OPEN = sound("hush_open"),
-            HUSH_CUTS = sound("hush_cuts"), SHEATH_THROW = sound("sheath_throw"), SHEATH_STICK = sound("sheath_stick"), SHEATH_CATCH = sound("sheath_catch"),
-            ESGRIMA_AWAKEN = sound("esgrima_awaken"), ESGRIMA_CHARGE = sound("esgrima_charge");
+            VIOLIN_NOTE = sound("violin_note"), VIOLIN_SONG = sound("violin_song"), SOUL_NOTE = sound("soul_note"), HUSH_READY = sound("hush_ready"),
+            HUSH_OPEN = sound("hush_open"), HUSH_CUTS = sound("hush_cuts"), SHEATH_THROW = sound("sheath_throw"), SHEATH_STICK = sound("sheath_stick"),
+            SHEATH_CATCH = sound("sheath_catch"), ESGRIMA_AWAKEN = sound("esgrima_awaken"), ESGRIMA_CHARGE = sound("esgrima_charge");
     /** Saque Rubro: nothing, a cut, and the click of the sheath. */
     public static final Supplier<SoundEvent> HEART = sound("heart"), BLINK_OUT = sound("blink_out"), BLINK_IN = sound("blink_in"),
             SHEATH_SNAP = sound("sheath_snap"), COIL = sound("coil"), RIFT = sound("rift"), LATE_BOOM = sound("late_boom"), RED_THUNDER = sound("red_thunder"),
@@ -124,6 +124,17 @@ public final class CombatSounds {
     /** Everybody near hears it at that place. */
     public static void play(Entity actor, Vec3 at, Supplier<SoundEvent> sound, float volume, float pitch) {
         actor.level().playSound(null, at.x, at.y, at.z, sound.get(), actor instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, volume, Math.clamp(pitch, .5f, 2));
+    }
+
+    /** A long sound that walks with whoever makes it, like a song. */
+    public static void follow(Entity actor, Supplier<SoundEvent> sound, float volume) {
+        actor.level().playSound(null, actor, sound.get(), actor instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, volume, 1);
+    }
+
+    /** The song ends at once for everybody who was hearing it. */
+    public static void hush(Entity actor, Supplier<SoundEvent> sound) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor,
+                new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(sound.get().getLocation(), actor instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE));
     }
 
     /** What the weapon of a style sounds like on its way. */

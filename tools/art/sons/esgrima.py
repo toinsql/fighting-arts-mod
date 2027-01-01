@@ -57,6 +57,88 @@ def violin_note(v):
     return v.room(mix((bow, 0), (env(src('arco_g', .05, 1.0, 12), (0, 0), (.07, 1), (.8, 0)), -7), (note('harpa', 0, .8, .25), -6)), 1.1, -11, 6500)
 
 
+VIOLIN = (('violino_g', 67), ('violino_la', 69), ('violino_do', 72), ('violino_mi', 76))
+PLUCK = (('pizz_la', 57), ('pizz_mi', 64), ('pizz_do', 72))
+
+
+def out_of_tune(x, midi):
+    """Quantos semitons a media da nota esta fora."""
+    s = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 17)) ** 2
+    f = np.fft.rfftfreq(1 << 17, 1 / SR)
+    right = 440 * 2 ** ((midi - 69) / 12)
+    off, weight = 0, 0
+    for h in (1, 2, 3, 4):
+        m = (f > right * h * .955) & (f < right * h * 1.047)
+        e = s[m].sum()
+        off += e * 12 * np.log2((f[m] * s[m]).sum() / e / right / h)
+        weight += e
+    return off / weight
+
+
+def bowed(v, tune):
+    """Um violino de verdade: cada nota vem da gravacao mais perto, e as ligadas entram sem ataque, dentro do mesmo arco.
+
+    tune: (quando, quanto dura, nota midi, arco novo, forca)
+    """
+    end = max(at + dur for at, dur, *_ in tune)
+    out = np.zeros(n_(end + .6))
+    before = None
+    for i, (at, dur, midi, fresh, force) in enumerate(tune):
+        name, base = min(VIOLIN, key=lambda s: abs(s[1] - midi))
+        after = tune[i + 1] if i + 1 < len(tune) else None
+        slurred = after is not None and not after[3]
+        over = .05 if slurred else .07 if after else .30
+        n = n_(dur + over)
+        t = np.arange(n) / SR
+        pitch = np.full(n, midi - base + v.near(.04))
+        if not fresh and before is not None:
+            # O dedo escorrega ate a nota.
+            pitch += np.clip(before - midi, -1.2, 1.2) * .8 * np.exp(-t / .022)
+        if slurred and abs(after[2] - midi) > 4: pitch += np.sign(after[2] - midi) * 1.6 * np.clip((t - dur + .07) / .09, 0, 1) ** 2
+        x = src(name)
+        first = n_(0 if fresh else .42 + v.near(.08))
+        play = lambda: np.interp(first + np.cumsum(2 ** (pitch / 12)), np.arange(len(x)), x)
+        # O vibrato puxa cada pedaco um pouco pra cima ou pra baixo: mede e devolve pro tom.
+        pitch -= .5 * out_of_tune(play()[n // 6:], midi)
+        note_ = play()
+        # As gravacoes tem forcas diferentes: nivela pelo miolo da nota.
+        note_ /= np.sqrt(np.mean(note_[n // 4:max(n // 4 + 1, 3 * n // 4)] ** 2)) + 1e-9
+        into, away = (.012 if fresh else .045), over
+        shape = np.minimum(1, t / into) * np.clip((dur + away - t) / away, 0, 1) ** (1 if after else 1.6)
+        swell = np.interp(t / (dur + over), [0, .45, 1], [.80, 1, .78 if after else .45])
+        k = n_(at)
+        out[k:k + n] += note_ * shape * swell * db(force)
+        before = midi
+    return norm(out)
+
+
+def plucked(v, notes):
+    """O acompanhamento, no dedo."""
+    layers = []
+    for at, midi, force in notes:
+        name, base = min(PLUCK, key=lambda s: abs(s[1] - midi))
+        layers.append((src(name, 0, None, midi - base + v.near(.03)), force + v.near(.6), max(0, at + v.near(.006))))
+    return mix(*layers)
+
+
+def violin_song(v):
+    """A cantiga: uma valsa em la menor para violino solo, com outro violino no pizzicato. Composta para o mod.
+
+    Um tempo vale meio segundo. Os tempos 2, 3 e 4 caem nas tres ondas do feitico, e a ultima nota acaba quando eles acordam.
+    """
+    b = .5
+    solo = [(0, 1, 69, True, -1), (1, 1.5, 76, False, 1), (2.5, .5, 74, False, -1),
+            (3, 1, 72, True, 0), (4, .5, 71, False, -1), (4.5, .5, 72, False, -1), (5, 1, 69, False, -1),
+            (6, 1.5, 77, True, 2), (7.5, .5, 76, False, 0), (8, .5, 74, False, 0), (8.5, .5, 72, False, -1),
+            (9, 1, 71, True, 1), (10, .5, 74, False, 0), (10.5, .5, 68, False, 0), (11, 3.2, 69, True, 0)]
+    second = [(5, 1, 65, True, 0), (6, 3, 65, True, 0), (9, 2, 64, True, 0), (11, 3.2, 64, True, 0)]
+    chords = ((0, 57, (64, 72)), (3, 57, (65, 72)), (6, 62, (65, 69)), (9, 56, (64, 71)))
+    dance = [n for at, low, high in chords for n in [(at * b, low, 0)] + [((at + k) * b + .012 * j, h, -5) for k in (1, 2) for j, h in enumerate(high)]]
+    dance += [(11 * b + .07 * j, h, -2 - j) for j, h in enumerate((57, 64, 69, 72, 76))]
+    beat = lambda part: [(at * b + (v.near(.008) if at else 0), dur * b, m, fresh, f) for at, dur, m, fresh, f in part]
+    return v.room(lp(hp(mix((bowed(v, beat(solo)), 0), (bowed(v, beat(second)), -13), (norm(plucked(v, dance)), -8)), 150), 8500, 1), 1.9, -11, 6800)
+
+
 def soul_note(v): return v.room(mix((note('harpa', 12, .8, .18), 0), (glass(v, .6, 0, .12), -8)), .9, -11, 7000)
 
 
@@ -102,7 +184,7 @@ def esgrima_awaken(v):
 
 SOUNDS = {
     'cane_click': (cane_click, 1, -18), 'cane_draw': (cane_draw, 1, -20), 'circle': (circle, 1, -20), 'pierce': (pierce, 1, -14), 'ghost_wave': (ghost_wave, 2, -17), 'ghost_dash': (ghost_dash, 2, -19), 'ghost_leap': (ghost_leap, 1, -18),
-    'soul_rise': (soul_rise, 1, -14), 'soul_swing': (soul_swing, 1, -18), 'soul_cut': (soul_cut, 1, -13), 'soul_slam': (soul_slam, 1, -10.5), 'violin_note': (violin_note, 1, -17), 'soul_note': (soul_note, 1, -22),
+    'soul_rise': (soul_rise, 1, -14), 'soul_swing': (soul_swing, 1, -18), 'soul_cut': (soul_cut, 1, -13), 'soul_slam': (soul_slam, 1, -10.5), 'violin_note': (violin_note, 1, -17), 'violin_song': (violin_song, 1, -15), 'soul_note': (soul_note, 1, -22),
     'hush_ready': (hush_ready, 1, -19), 'hush_open': (hush_open, 1, -13), 'hush_cuts': (hush_cuts, 1, -10.5), 'sheath_throw': (sheath_throw, 1, -19), 'sheath_stick': (sheath_stick, 1, -17), 'sheath_catch': (sheath_catch, 1, -20),
     'esgrima_awaken': (esgrima_awaken, 1, -9.5), 'esgrima_charge': (esgrima_charge, 1, -15.5),
 }

@@ -144,6 +144,10 @@ final class StyleVoices {
 
     /** A mob has the same voice as a player. */
     static void prepares(Mob mob, MobTechnique move) {
+        if (move.id().equals("cantiga")) {
+            CombatSounds.follow(mob, CombatSounds.VIOLIN_SONG, 1.5f);
+            return;
+        }
         Supplier<SoundEvent> sound = switch (move.id()) {
             case "tres_mares" -> CombatSounds.DRAGON_WAKE;
             case "suprema" -> CombatSounds.GALE_CHARGE;
@@ -220,7 +224,8 @@ final class StyleVoices {
                 case 3 -> CombatSounds.GHOST_WAVE;
                 case 4 -> CombatSounds.GHOST_LEAP;
                 case 5 -> CombatSounds.SOUL_CUT;
-                case 6 -> CombatSounds.VIOLIN_NOTE;
+                // The song began with the move.
+                case 6 -> null;
                 case 7 -> CombatSounds.HUSH_OPEN;
                 default -> CombatSounds.SWING_LIGHT;
             };

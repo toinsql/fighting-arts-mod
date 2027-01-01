@@ -569,6 +569,12 @@
    "fightingarts:violin_note1"
   ]
  },
+ "violin_song": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:violin_song1"
+  ]
+ },
  "soul_note": {
   "subtitle": "subtitles.fightingarts.voice",
   "sounds": [

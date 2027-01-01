@@ -114,3 +114,10 @@ As que têm endereço do freesound chegaram recortadas por duas coleções abert
 | `fita2` | Sonic Pi, vinyl_rewind | http://freesound.org/people/TasmanianPower/sounds/162493/ |
 | `guitarra` | Sonic Pi, guit_e_slide | http://freesound.org/people/Suva/sounds/2410/ |
 | `mar_tambor` | Versilian Community Sample Library, Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_1_Mid | https://github.com/sgossner/VCSL |
+| `violino_g` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G4_f | https://github.com/sgossner/VSCO-2-CE |
+| `violino_la` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_f | https://github.com/sgossner/VSCO-2-CE |
+| `violino_do` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_f | https://github.com/sgossner/VSCO-2-CE |
+| `violino_mi` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_f | https://github.com/sgossner/VSCO-2-CE |
+| `pizz_la` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_A3_f_RR1 | https://github.com/sgossner/VSCO-2-CE |
+| `pizz_mi` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_E4_f_RR1 | https://github.com/sgossner/VSCO-2-CE |
+| `pizz_do` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_C5_p_RR1 | https://github.com/sgossner/VSCO-2-CE |

@@ -20,7 +20,7 @@ Dano em múltiplos do dano da espada. Tempos em segundos.
 | 3 | Corte da névoa | 35 | 7,5 | Crescente que voa 19 blocos e deixa fumaça: 2,6. Despertado: três crescentes em leque de 1,8, com gelo. |
 | 4 | Salto | 20 ou 1 carga | 4,5 | Segure para ver o arco e solte. No ar, o clique mergulha com a ponta: 2,2 em volta da queda, sem dano ao cair. |
 | 5 | Alma gigante | 90 | 22 | Só despertado. Uma alma do tamanho de uma casa levanta atrás do portador e repete o braço dele: varre 2,0, varre de volta 2,2 e crava 4,0 numa linha de 16 blocos que levanta gelo. Dá pra andar devagar enquanto ela bate. |
-| 6 | Cantiga | 60 | 22 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. |
+| 6 | Cantiga | 60 | 22 | Só despertado. A lâmina toca na bainha e quem está a 10 blocos adormece. Aliados regeneram. O som é uma valsa curta de violino (`violin_song`), composta pro mod: um tempo vale 10 ticks, as três ondas caem nos tempos 2, 3 e 4, e a música acaba quando eles acordam. Ela anda com quem toca e para se ele for interrompido antes da última onda. |
 | 7 | Silêncio | 180 | 90 | Só despertado. Ver abaixo. |
 
 O Simples libera 4, o Comum 1 a 4 e o Despertado todas. Correndo, o Despertado passa por cima da água. As técnicas 5, 6 e 7 chamam a bainha de volta sozinhas.

@@ -177,6 +177,8 @@ public final class EsgrimaSkills {
     }
 
     private void end(ServerPlayer p) {
+        // Whoever is stopped before the last wave stops playing too. After it the song goes on until they wake up.
+        if (action == LULLABY && p.level().getGameTime() - start < LAST_WAVE) CombatSounds.hush(p, CombatSounds.VIOLIN_SONG);
         action = 0;
         combo = 0;
         sync(p);
@@ -424,7 +426,8 @@ public final class EsgrimaSkills {
         int sum = Math.min(NOTES, (old == null ? 0 : old.count) + count);
         notes.put(e, new Note(sum, now + NOTE_LIFE));
         fx(p, Effect.NOTE, e, NOTE_LIFE, new Vec3(sum, 0, 0), Vec3.ZERO);
-        sound(p, e.position(), CombatSounds.SOUL_NOTE, 1, (float) Math.pow(2, new int[]{0, 3, 5, 7, 10, 12}[sum] / 12.0 - .4));
+        // In the lullaby only the violin is heard.
+        if (action != LULLABY) sound(p, e.position(), CombatSounds.SOUL_NOTE, 1, (float) Math.pow(2, new int[]{0, 3, 5, 7, 10, 12}[sum] / 12.0 - .4));
     }
 
     /** The guard clicks and every waiting cut opens at once. */
@@ -538,14 +541,12 @@ public final class EsgrimaSkills {
         }
     }
 
-    private static final int[] TUNE = {0, 7, 10, 12, 10, 7, 3, 5, 7, 0};
+    /** The beat of the song is ten ticks long, so its second, third and fourth beats are the three waves. */
+    private static final int SONG_AT = 2, LAST_WAVE = 32;
 
     private void lullaby(ServerPlayer p, int age) {
         still(p);
-        if (age >= 4 && age % 4 == 0 && age <= 40) {
-            float pitch = (float) Math.pow(2, (TUNE[age / 4 - 1] - 9) / 12.0);
-            sound(p, p.position(), CombatSounds.VIOLIN_NOTE, 1.5f, pitch);
-        }
+        if (age == SONG_AT) CombatSounds.follow(p, CombatSounds.VIOLIN_SONG, 1.5f);
         if (age != 12 && age != 22 && age != 32) return;
         fx(p, Effect.LULL, null, 24, p.position(), new Vec3(10, 0, 0));
         for (var e : around(p, p.position(), 10)) {
