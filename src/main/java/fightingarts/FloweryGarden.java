@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -320,7 +319,7 @@ public final class FloweryGarden {
             }
         }
 
-        private void blow(Vec3 at, double radius, double power, int stun, Vec3 push, SoundEvent noise, float pitch) {
+        private void blow(Vec3 at, double radius, double power, int stun, Vec3 push, java.util.function.Supplier<SoundEvent> noise, float pitch) {
             sound(owner, at, noise, 1, pitch);
             for (var e : near(owner, at, radius)) {
                 if (!strike(e, power)) continue;

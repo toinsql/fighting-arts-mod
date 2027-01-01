@@ -146,7 +146,7 @@ def awaken_charge(v):
 SOUNDS = {
     'dragon_wake': (dragon_wake, 1, -16), 'dragon_roar': (dragon_roar, 1, -10), 'dragon_pass': (dragon_pass, 2, -17), 'dragon_bite': (dragon_bite, 2, -12.5), 'dragon_crash': (dragon_crash, 1, -11.5),
     'fang': (fang, 1, -20), 'fang_go': (fang_go, 2, -15), 'blade_wave': (blade_wave, 2, -18), 'moon_cut': (moon_cut, 2, -14.5), 'moon_echo': (moon_echo, 1, -14),
-    'demon_wind': (demon_wind, 1, -15.5), 'demon_cut': (demon_cut, 1, -12), 'demon_thunder': (demon_thunder, 2, -15), 'crane': (crane, 1, -18),
+    'demon_wind': (demon_wind, 1, -15.5), 'demon_cut': (demon_cut, 1, -12), 'demon_thunder': (demon_thunder, 2, -18), 'crane': (crane, 1, -18),
     'storm_run': (storm_run, 1, -15), 'storm_step': (storm_step, 3, -21), 'storm_cut': (storm_cut, 2, -17), 'eye_open': (eye_open, 1, -16), 'eye_close': (eye_close, 1, -19),
     'three_swords': (three_swords, 1, -20), 'santoryu_awaken': (awaken, 1, -9.5), 'santoryu_charge': (awaken_charge, 1, -16),
 }

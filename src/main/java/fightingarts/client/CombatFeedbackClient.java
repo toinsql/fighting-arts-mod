@@ -251,10 +251,10 @@ public final class CombatFeedbackClient {
         // The blows of a combo climb a little, so that it builds up. A heavy one is deeper and gets its weight below it.
         float climb = own ? Math.min(12, ComboHud.blows()) * .012f : 0, chance = (cue.sequence() % 5 - 2) * .022f;
         world.playLocalSound(point.x, point.y, point.z, CombatSounds.hit(cue.style(), fighter != null && fighter.mode() == fightingarts.StyleMode.AWAKENED),
-                SoundSource.PLAYERS, (participant ? .72f : .55f) + .28f * strength, 1.03f - .10f * strength + climb + chance, false);
+                SoundSource.PLAYERS, (participant ? 1.15f : .8f) + .45f * strength, 1.03f - .10f * strength + climb + chance, false);
         if (cue.kind() == Kind.HEAVY || cue.kind() == Kind.COUNTER || strength >= .55f)
             world.playLocalSound(point.x, point.y, point.z, CombatSounds.HIT_HEAVY.get(), SoundSource.PLAYERS,
-                    (participant ? .55f : .38f) + .45f * strength, 1.05f - .12f * strength + chance, false);
+                    (participant ? .95f : .6f) + .55f * strength, 1.05f - .12f * strength + chance, false);
     }
 
     public static void renderScreen() {
