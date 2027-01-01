@@ -773,7 +773,7 @@ final class QaScenes {
             }, 4, 158);
             return;
         }
-        Qa.film(name + "4", "side", -4, () -> crowd(12.5), () -> {
+        Qa.film(name + "4", "side", -4, () -> crowd(15.5), () -> {
             along(-5.0, 1.2, 2.4, 1.0);
             Qa.later(5, () -> bloom(Flowery.LEAP));
             for (int t : new int[]{15, 26}) Qa.later(t, () -> bloom(Flowery.LEAP));
@@ -827,8 +827,8 @@ final class QaScenes {
                 victimOf(p).setYHeadRot(180);
             });
             Qa.later(5, () -> bloom(Flowery.JARONA));
-            Qa.later(13, () -> me(p -> {
-                MobStyles.assign(victimOf(p), StyleId.KUNGFU);
+            Qa.later(12, () -> me(p -> MobStyles.assign(victimOf(p), StyleId.KUNGFU)));
+            Qa.later(15, () -> me(p -> {
                 var goal = MobStyles.opponent(victimOf(p));
                 if (goal == null) return;
                 goal.guardStart = p.level().getGameTime();

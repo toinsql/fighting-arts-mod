@@ -68,7 +68,10 @@ public final class FlowerySkills {
         if (age == 0) sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .6f, combo == 3 ? .8f : .95f + .25f * combo);
         if (combo == 3 && age == 3) {
             Vec3 flat = Vec3.directionFromRotation(0, p.getYRot());
-            propel(p, flat.scale(.52).add(0, .14, 0));
+            // Com alguem colado o pulo e curto, para o pe chegar nele e nao a cabeca.
+            var close = lock(p, 5);
+            double hop = close == null ? .52 : Math.clamp((close.position().subtract(p.position()).horizontalDistance() - 1.4) * .2, .08, .52);
+            propel(p, flat.scale(hop).add(0, .14, 0));
             sound(p, p.position(), SoundEvents.BREEZE_JUMP, .5f, 1.5f);
         }
         if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 10, combo, Vec3.ZERO, Vec3.ZERO);
