@@ -1,0 +1,195 @@
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Configure project :animation-preview
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileQaJava UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/fighting-arts-mod/fighting-arts-mod/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/d58c0e6c86f5a4303bf7b25844021c5c8daf00be/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeDuoServerLegacyClasspath
+> Task :prepareDuoServerRun
+> Task :processQaResources NO-SOURCE
+> Task :qaClasses UP-TO-DATE
+
+> Task :runDuoServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[19:34:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.265, --fml.neoFormVersion, 20240808.144430, --nogui]
+[19:34:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[19:34:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[19:34:53] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[19:34:53] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[19:34:53] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[19:34:53] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Fighting Arts 0.0NONE (fightingarts)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.265 (neoforge)
+[19:34:54] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[19:34:54] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[19:34:55] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[19:35:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:35:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:35:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:35:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:35:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:35:00] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.265, for MC 1.21.1
+[19:35:01] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[19:35:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.265.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[19:35:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.265.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[19:35:02] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[19:35:02] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[19:35:02] [main/INFO] [minecraft/RecipeManager]: Loaded 1296 recipes
+[19:35:02] [main/INFO] [minecraft/AdvancementTree]: Loaded 1399 advancements
+[19:35:03] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[19:35:03] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[19:35:03] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[19:35:03] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[19:35:03] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[19:35:03] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[19:35:03] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[19:35:03] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[19:35:03] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[19:35:03] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[19:35:03] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[19:35:03] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[19:35:03] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[19:35:04] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 224 ms
+[19:35:04] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.712s)! For help, type "help"
+[19:35:04] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[19:35:04] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[19:35:41] [Server thread/INFO] [minecraft/PlayerList]: Ana[/[::1]:48706] logged in with entity id 1 at (-2.5, -60.0, -5.5)
+[19:35:41] [Server thread/INFO] [minecraft/MinecraftServer]: Ana joined the game
+[19:36:03] [Server thread/INFO] [minecraft/PlayerList]: Bia[/[::1]:47486] logged in with entity id 2 at (1.5, -60.0, -6.5)
+[19:36:03] [Server thread/INFO] [minecraft/MinecraftServer]: Bia joined the game
+[19:36:13] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! -1.5,0.0,10.5
+FA-DUO SANTORYU x KUNGFU common: Ana lost 40.0 in 8 hits, Bia lost 96.0 in 11 hits
+[19:36:46] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.9849274680103575,0.0,10.79516185171488
+[19:36:49] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:49] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,10.0,-0.045293618660281254
+[19:36:49] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,10.0,-0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,10.0,-0.045293618660281254
+[19:36:50] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.0,-10.0,0.045293618660281254
+FA-DUO SANTORYU x KUNGFU awakened: Ana lost 220.1 in 34 hits, Bia lost 108.2 in 10 hits
+[19:36:55] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 0.9533843865927528,0.0,17.46218943163611
+[19:37:02] [Server thread/INFO] [minecraft/MinecraftServer]: Bia has made the advancement [Take Aim]
+[19:37:08] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 1.1809334100726516,0.0,28.125051508005896
+FA-DUO ENXADA x HIGHWOOD common: Ana lost 65.0 in 6 hits, Bia lost 78.0 in 13 hits
+FA-DUO FAIL ENXADA/HIGHWOOD never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=2384, combo=2, comboStart=2979, swords=[1 minecraft:iron_hoe], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=ENXADA] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=ACTIVE, phaseStart=2789, combo=0, comboStart=0, swords=[1 minecraft:bow, 1 fightingarts:highwood_quiver], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=8789, style=HIGHWOOD]
+FA-DUO ENXADA x HIGHWOOD awakened: Ana lost 181.7 in 18 hits, Bia lost 348.0 in 58 hits
+[19:37:43] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -2.4786239375789303,0.0,-11.241401282642473
+FA-DUO MATERIA x ESGRIMA common: Ana lost 81.8 in 13 hits, Bia lost 79.0 in 6 hits
+FA-DUO FAIL MATERIA/ESGRIMA never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=3852, combo=2, comboStart=3957, swords=[1 fightingarts:matter_blade, 1 fightingarts:matter_blade], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=9852, style=MATERIA] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=ACTIVE, phaseStart=3323, combo=2, comboStart=3955, swords=[1 fightingarts:cane_sword], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=ESGRIMA]
+[19:38:28] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -6.311426695069615,-2.5154717673394345,-23.64406475288677
+[19:38:28] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -5.56632380275188,-0.02804705125563345,-24.04063858597254
+[19:38:29] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -6.1151137972721985,0.0,-24.23661636771966
+[19:38:30] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -6.424246207415878,0.0,-24.204059695835902
+[19:38:31] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -6.118708589018139,0.0,-23.39978421956384
+[19:38:31] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -6.118708589018139,0.0,-23.39978421956384
+FA-DUO MATERIA x ESGRIMA awakened: Ana lost 112.8 in 19 hits, Bia lost 156.5 in 15 hits
+FA-DUO KUNGFU x SAQUE common: Ana lost 52.2 in 6 hits, Bia lost 25.0 in 5 hits
+FA-DUO KUNGFU x SAQUE awakened: Ana lost 110.8 in 15 hits, Bia lost 97.0 in 10 hits
+[19:39:15] [Server thread/INFO] [minecraft/MinecraftServer]: Ana has made the advancement [Take Aim]
+FA-DUO HIGHWOOD x TEATRO common: Ana lost 82.2 in 11 hits, Bia lost 18.0 in 2 hits
+[19:39:35] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -4.106360080935966,-1.3562511715540353,-23.840401387262016
+FA-DUO FAIL HIGHWOOD/TEATRO never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=5340, combo=0, comboStart=0, swords=[1 minecraft:bow, 1 fightingarts:highwood_quiver], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=11340, style=HIGHWOOD] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=AWAKENING, phaseStart=5495, combo=0, comboStart=0, swords=[1 fightingarts:teatro_arma], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=-1, style=TEATRO]
+FA-DUO HIGHWOOD x TEATRO awakened: Ana lost 280.9 in 39 hits, Bia lost 102.6 in 9 hits
+[19:39:51] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -2.064992287196453,0.0,-11.479207865558287
+FA-DUO ESGRIMA x FLOWERY common: Ana lost 48.3 in 8 hits, Bia lost 126.1 in 18 hits
+FA-DUO FAIL ESGRIMA/FLOWERY never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=5884, combo=2, comboStart=6481, swords=[1 fightingarts:cane_sword], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=ESGRIMA] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=AWAKENING, phaseStart=6404, combo=0, comboStart=0, swords=[1 fightingarts:flowery_arma], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=-1, style=FLOWERY]
+FA-DUO ESGRIMA x FLOWERY awakened: Ana lost 178.2 in 25 hits, Bia lost 359.8 in 56 hits
+[19:40:38] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! -0.34963163211307985,-7.913576611200654,-12.205945771657106
+[19:40:38] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 0.7879435677564024,0.0,-12.166885822337523
+FA-DUO SAQUE x DIABLE common: Ana lost 81.6 in 14 hits, Bia lost 132.4 in 27 hits
+[19:40:57] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 5.785966874908939E-4,-2.0158867401118172,-20.2198364907936
+FA-DUO FAIL SAQUE/DIABLE never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=7271, combo=2, comboStart=7380, swords=[1 minecraft:iron_sword], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=13271, style=ESGRIMA] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=ACTIVE, phaseStart=6807, combo=2, comboStart=7403, swords=[1 fightingarts:diable_arma], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=DIABLE]
+FA-DUO SAQUE x DIABLE awakened: Ana lost 179.7 in 33 hits, Bia lost 312.6 in 47 hits
+[19:41:24] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 0.02607740516455715,-0.4325138833918416,11.095471129156723
+[19:41:24] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 0.02672945403842834,0.0,18.336053017200975
+FA-DUO TEATRO x SANTORYU common: Ana lost 66.0 in 7 hits, Bia lost 81.3 in 14 hits
+FA-DUO TEATRO x SANTORYU awakened: Ana lost 111.0 in 13 hits, Bia lost 240.2 in 40 hits
+FA-DUO FLOWERY x ENXADA common: Ana lost 66.0 in 11 hits, Bia lost 108.0 in 15 hits
+FA-DUO FAIL FLOWERY/ENXADA never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=8983, combo=1, comboStart=9264, swords=[1 fightingarts:flowery_arma], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=AWAKENED, awakeningEndsAt=14983, style=FLOWERY] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=ACTIVE, phaseStart=8679, combo=2, comboStart=9274, swords=[1 minecraft:iron_hoe], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=ENXADA]
+[19:43:05] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Ana moved too quickly! 13.61056085977732,-7.373436378371629,20.4024616242556
+[19:43:06] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Bia moved too quickly! 12.657124897323746,-0.18245666270543381,24.446286015367654
+FA-DUO FLOWERY x ENXADA awakened: Ana lost 186.0 in 31 hits, Bia lost 518.1 in 98 hits
+FA-DUO fountain open true, Ana hurt in her own turn 0, Bia hurt in the box 31
+FA-DUO fountain after the blows: turn 0
+FA-DUO DIABLE x MATERIA common: Ana lost 40.0 in 5 hits, Bia lost 120.4 in 26 hits
+FA-DUO FAIL DIABLE/MATERIA never reached AWAKENED: StyleState[playerId=b5818402-8af5-3f8b-8787-f636ab2dc42f, phase=ACTIVE, phaseStart=9882, combo=1, comboStart=10526, swords=[1 fightingarts:diable_arma], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=DIABLE] StyleState[playerId=6b7122bc-d14c-3973-9eb6-c1ae06a3ec70, phase=ACTIVE, phaseStart=9933, combo=2, comboStart=10517, swords=[1 fightingarts:matter_blade, 1 fightingarts:matter_blade], fallingAttackStart=-1, fallingHitStart=-1, entryAirborne=false, mode=COMMON, awakeningEndsAt=-1, style=MATERIA]
+FA-DUO DIABLE x MATERIA awakened: Ana lost 248.0 in 31 hits, Bia lost 211.3 in 65 hits
+FA-DUO total problems 7
+[19:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[19:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[19:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[19:44:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/fightingarts:matter_domain
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (matter_domain): All chunks are saved
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798832081976.json
+
+BUILD SUCCESSFUL in 9m 21s
+8 actionable tasks: 4 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
