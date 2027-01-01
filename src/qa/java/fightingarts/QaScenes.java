@@ -889,6 +889,9 @@ final class QaScenes {
 
     /** Os tres chutes do clique em terceira pessoa, parado e andando: [shots:film_flowerymovie_chute]. */
     private static void kicks(String mode) {
+        if (!Qa.want("film_flowerymovie_chute")) return;
+        // Chao claro: a bota do boneco some no escuro.
+        run("light floor", () -> Qa.cmd("fill -13 -61 -13 13 -61 26 minecraft:smooth_sandstone"));
         for (String v : new String[]{"side", "f5"}) {
             Qa.film("flowerymovie_chute_" + mode + "parado", v, 8, () -> crowd(2.3), () -> {
                 mc().options.hideGui = true;
@@ -902,6 +905,7 @@ final class QaScenes {
                 blowsAt(6, 16, 26, 44, 54);
             }, 62, 64);
         }
+        run("dark floor", Qa::stage);
     }
 
     /** Videos do Flowery: [shots:flowerymovie_tour_a1] e os outros nomes. */
