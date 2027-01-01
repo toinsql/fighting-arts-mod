@@ -126,18 +126,18 @@ def after(p, d=.8, turn=3):
 # ---------------------------------------------------------------- os tres golpes do clique. Acertam em 0.15, 0.15 e 0.25 (BLOW_AT 3, 3, 5)
 clip("hit1", .72, [(0, GUARD), (.08, RIGHT, "o"), (.12, MIDDLE, "l"), (.17, TO_LEFT, "o"), (.32, after(TO_LEFT)), (.72, GUARD, "b")])
 clip("hit2", .76, [(0, GUARD), (.08, LEFT, "o"), (.12, MIDDLE, "l"), (.18, TO_RIGHT, "o"), (.34, after(TO_RIGHT)), (.76, GUARD, "b")])
-clip("hit3", 1.0, [(0, GUARD), (.14, COCK, "o"), (.20, after(COCK, .2, 5)), (.25, PUNCH, "i"), (.48, after(PUNCH, .5, 4)), (1.0, GUARD)])
+clip("hit3", 1.0, [(0, GUARD), (.14, COCK, "o"), (.20, after(COCK, .2, 5)), (.24, PUNCH, "i"), (.48, after(PUNCH, .5, 4)), (1.0, GUARD)])
 
 # ---------------------------------------------------------------- skills
 # 1: a voadora. Agacha e recua ate 0.20, estica o corpo inteiro em 0.30 e fica assim ate o servidor dizer que acertou.
 CROUCH = P(root=((10, 0, 0), (0, -4.5, 3)), body=((26, -26, 0), (0, 0, 0)), head=((-26, 22, 0), (0, 0, 0)), r=("t", 10, 15, 9), sword=((.2, -.4, 1), UP), l=("t", -9, 18, -9), stretch=4, right_leg=((62, 0, 4), (0, 2.6, -2)), left_leg=((-34, 0, -4), (0, 1, 1)))
-FLY = P(root=((-24, 0, 0), (0, 1, 0)), body=((-34, -20, 0), (0, 0, 0)), head=((40, 18, 0), (0, 0, 0)), r=("t", 13.5, 21, 6), sword=((.5, .2, 1), UP), l=("t", -12, 20, -7), stretch=4, right_leg=((116, 0, 1), (0, .5, -1)), left_leg=((58, 0, -5), (0, 3.2, -1)))
-FLY2 = FLY.but(root=((-27, 0, 3), (0, 1.3, 0)), r=("t", 14, 22.2, 6.5), l=("t", -12.4, 21, -6))
+FLY = P(root=((38, 0, 0), (0, 2, 0)), body=((-30, -20, 0), (0, 0, 0)), head=((20, 18, 0), (0, 0, 0)), r=("t", 13.5, 21, 6), sword=((.5, .2, 1), UP), l=("t", -12, 20, -7), stretch=4, right_leg=((52, 0, 1), (0, .5, -1)), left_leg=((-6, 0, -5), (0, 3.2, -1)))
+FLY2 = FLY.but(root=((41, 0, 3), (0, 2.3, 0)), r=("t", 14, 22.2, 6.5), l=("t", -12.4, 21, -6))
 clip("skill1", .95, [(0, GUARD), (.18, CROUCH, "o"), (.23, CROUCH.but(root=((12, 0, 0), (0, -5.1, 3.4)))), (.31, FLY, "o"), (.6, FLY2), (.95, FLY)])
 clip("skill1_awake", 1.35, [(0, GUARD), (.20, TADA, "o"), (.36, after(TADA, -.4)), (.50, CROUCH, "s"), (.58, CROUCH.but(root=((12, 0, 0), (0, -5.1, 3.4)))), (.66, FLY, "o"), (.95, FLY2), (1.35, FLY)])
 clip("skill5_kick", .9, [(0, POINT), (.14, CROUCH, "o"), (.18, CROUCH), (.26, FLY, "o"), (.55, FLY2), (.9, FLY)])
 # Acertou: o joelho dobra no impacto, ele quica, da um mortal para tras e pousa de bracos abertos.
-SQUASH = FLY.but(root=((-16, 0, 0), (0, 0, 2.5)), right_leg=((96, 0, 1), (0, 3.4, 1.5)), body=((-10, -14, 0), (0, 0, 0)), head=((10, 12, 0), (0, 0, 0)))
+SQUASH = FLY.but(root=((24, 0, 0), (0, 0, 2.5)), right_leg=((62, 0, 1), (0, 3.4, 1.5)), body=((-2, -14, 0), (0, 0, 0)), head=((-14, 12, 0), (0, 0, 0)))
 BALL = P(root=((0, 0, 0), (0, 2, 0)), body=((34, 0, 0), (0, 0, 0)), head=((20, 0, 0), (0, 0, 0)), r=("t", 6.5, 14, -8), sword=((.1, .2, -1), UP), l=("t", -6.5, 14, -8), right_leg=((88, 0, 3), (0, 3, -2)), left_leg=((78, 0, -3), (0, 3, -2)))
 turn = lambda a, b, way=1: (lambda t, s: s.__setitem__("root", (s["root"][0] + np.array([way * 360 * ease(max(0, min(1, (t - a) / (b - a))), "s"), 0, 0]), s["root"][1])))
 TOUCH = LOW.but(root=((0, 0, 0), (0, -3.6, 0)), body=((24, 8, 0), (0, 0, 0)), head=((-16, -6, 0), (0, 0, 0)), r=("t", 13, 20, 3), l=("t", -13, 20, 3), right_leg=((48, 0, 7), (0, .6, -2)), left_leg=((40, 0, -7), (0, .6, 1)))
@@ -161,7 +161,7 @@ STEP = P(root=((8, 0, 0), (0, -3, 0)), body=((24, 0, 0), (0, 0, 0)), head=((-12,
 REACH = SPREAD.but(root=((0, 0, 0), (0, 1.6, 0)), body=((-16, 0, 0), (0, 0, 0)), head=((-14, 0, 0), (0, 0, 0)), r=("t", 6, 36, -2), sword=((.1, 1, -.2), (0, 0, 1)), l=("t", -12, 24, 4), right_leg=((-20, 0, 3), (0, 0, 0)), left_leg=((54, 0, -3), (0, 2.6, -1)), stretch=5)
 pirouette = lambda t, s: s.__setitem__("root", (s["root"][0] + np.array([0, 360 * ease(max(0, min(1, (t - .12) / .5)), "s"), 0]), s["root"][1]))
 clip("leap_cloud", 1.4, [(0, SPREAD), (.07, STEP, "o"), (.12, STEP.but(root=((10, 0, 0), (0, -3.8, 0)))), (.20, REACH, "o"), (.60, REACH), (.85, SPREAD, "s"), (1.4, SPREAD.but(body=((-4, 14, 0), (0, 0, 0))))], over=pirouette)
-DIVE = P(root=((-14, 0, 0), (0, 0, 0)), body=((-30, 14, 0), (0, 0, 0)), head=((36, -12, 0), (0, 0, 0)), r=("t", 12, 29, 3), sword=((.5, 1, .2), (0, 0, 1)), l=("t", -12, 29, 3), stretch=4, right_leg=((38, 0, 1), (0, -.6, -2)), left_leg=((92, 0, -4), (0, 3.6, -1)))
+DIVE = P(root=((20, 0, 0), (0, 0, 0)), body=((-34, 14, 0), (0, 0, 0)), head=((40, -12, 0), (0, 0, 0)), r=("t", 12, 29, 3), sword=((.5, 1, .2), (0, 0, 1)), l=("t", -12, 29, 3), stretch=4, right_leg=((6, 0, 1), (0, -.6, -2)), left_leg=((62, 0, -4), (0, 3.6, -1)))
 clip("dive", .6, [(0, SPREAD), (.14, DIVE, "s"), (.6, DIVE)])
 STUCK = LOW.but(r=("t", 13, 22, 4), sword=(.3, .2, 1), l=("t", -13, 18, -4), body=((34, 16, 0), (0, 0, 0)), head=((-24, -12, 0), (0, 0, 0)), root=((0, 0, 0), (0, -4.4, 0)), right_leg=((56, 6, 6), (0, .8, -2)), left_leg=((-46, 6, -6), (0, 0, 2)))
 clip("dive_land", .7, [(0, STUCK), (.25, after(STUCK, .4)), (.7, GUARD)])
