@@ -117,7 +117,7 @@ final class BodyJuice {
     static void wall(CombatFeedback.Cue cue) {
         var level = MC.level;
         Vec3 at = cue.point(), out = cue.direction();
-        double force = Math.clamp((cue.value() - .25) / .5, .25, 1), light = FxStage.light(at.add(out.scale(.4)));
+        double force = Math.clamp((cue.value() - .1) / .4, .4, 1), light = FxStage.light(at.add(out.scale(.4)));
         long seed = cue.sequence();
         dent(cue);
         level.playLocalSound(at.x, at.y, at.z, CombatSounds.WALL.get(), SoundSource.PLAYERS, (float) (.55 + .45 * force), (float) (1.12 - .2 * force), false);
@@ -137,7 +137,7 @@ final class BodyJuice {
         // The cracks of the game itself, deep in the middle. They heal, because nothing is broken.
         var side = face.getClockWise();
         for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
-            int depth = (int) Math.round(3 + 5 * force) - 3 * (Math.abs(x) + Math.abs(y));
+            int depth = (int) Math.round(4 + 5 * force) - 3 * (Math.abs(x) + Math.abs(y));
             if (depth < 0) continue;
             BlockPos pos = middle.relative(side, x).above(y);
             if (!level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) continue;

@@ -32,6 +32,17 @@ public final class CombatSounds {
 
     static void register(IEventBus bus) { SOUNDS.register(bus); }
 
+    /** What the weapon of a style sounds like on its way. */
+    public static SoundEvent swing(StyleId style) {
+        return switch (style) {
+            case ENXADA -> SWING_HEAVY.get();
+            case KUNGFU, FLOWERY, DIABLE -> SWING_KICK.get();
+            case TEATRO -> SWING_PAPER.get();
+            case ESGRIMA -> SWING_LIGHT.get();
+            default -> SWING_BLADE.get();
+        };
+    }
+
     /** What the blows of a style sound like. */
     public static SoundEvent hit(StyleId style, boolean awakened) {
         return switch (style) {

@@ -335,10 +335,16 @@ public final class StyleService {
         s.comboStart = now;
         if (target instanceof net.minecraft.world.entity.LivingEntity living) BasicArea.ready(player, living);
         SantoryuSkills.normalSweep(player, s.combo, target);
-        if (target == null) player.level().playSound(null, player.blockPosition(),
-                CombatSounds.SWING_BLADE.get(), net.minecraft.sounds.SoundSource.PLAYERS,
-                .30f, s.combo == 3 ? .80f : 1.06f);
+        if (target == null) swingSound(player);
         sync(player, s);
+    }
+
+    /** The weapon of a style passes through the air. */
+    public static void swingSound(ServerPlayer player) {
+        var s = STATES.get(player.getUUID());
+        if (s == null) return;
+        player.level().playSound(null, player.blockPosition(), CombatSounds.swing(s.style), net.minecraft.sounds.SoundSource.PLAYERS,
+                .45f, s.combo == 3 ? .80f : .98f + .08f * s.combo);
     }
 
     static void rushSwing(ServerPlayer player,int combo){

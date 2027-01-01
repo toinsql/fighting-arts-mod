@@ -85,6 +85,16 @@ abstract class PlayerAttackMixin {
         return kit.get() == null ? original.call(level, type, x, y, z, count, dx, dy, dz, speed) : 0;
     }
 
+    /** The blow of a style has its own sounds. Here only the weapon that passes is missing, the hit comes with the feedback. */
+    @WrapOperation(method = "attack", require = 0, at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
+    private void fightingarts$ownSounds(net.minecraft.world.level.Level level, Player except, double x, double y, double z,
+                                        net.minecraft.sounds.SoundEvent sound, net.minecraft.sounds.SoundSource source, float volume, float pitch,
+                                        Operation<Void> original, @Share("styleWeapons") LocalRef<List<ItemStack>> kit) {
+        if (kit.get() == null) original.call(level, except, x, y, z, sound, source, volume, pitch);
+        else if (sound != net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK) StyleService.swingSound((ServerPlayer)(Object)this);
+    }
+
     @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D", ordinal = 0))
     private double fightingarts$useStyleSwordDamage(double vanillaDamage, Entity target) {
