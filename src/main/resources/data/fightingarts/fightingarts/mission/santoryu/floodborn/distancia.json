@@ -1,0 +1,39 @@
+{
+  "id": "distancia",
+  "order": 50,
+  "title": "A Distância Não Existe",
+  "theme": "Alcançar quem foge",
+  "icon": "minecraft:crossbow",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Nestas ilhas, quem mata de longe atira do convés e chama isso de coragem.",
+    "Cace os saqueadores e os que atiram da praia. Chegue perto antes da terceira flecha, e use o estilo para terminar."
+  ],
+  "remind": "Ainda há covardes de besta na mão por aí.",
+  "complete": [
+    "Você correu na direção da flecha. Os outros pulam na água.",
+    "Então vou te dar o nome desse passo: Investida das Três Presas."
+  ],
+  "demo": "presas",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 8,
+      "target": [
+        "@ranged",
+        "minecraft:pillager",
+        "tpirateswg:guarda"
+      ],
+      "text": "Derrote atiradores com o estilo em uso"
+    }
+  ],
+  "reward": {
+    "xp": 80
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

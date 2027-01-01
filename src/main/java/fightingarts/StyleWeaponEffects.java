@@ -19,13 +19,15 @@ public final class StyleWeaponEffects {
 
     public static DamageSource source(DamageSource original, List<ItemStack> weapons) {
         ItemStack weapon = weapons.isEmpty() ? ItemStack.EMPTY : weapons.getFirst();
-        return new DamageSource(original.typeHolder(), original.getDirectEntity(), original.getEntity(),
-                original.sourcePositionRaw()) {
+        final class Armed extends DamageSource implements StyleDeathMessage.Attack {
+            Armed() { super(original.typeHolder(), original.getDirectEntity(), original.getEntity(), original.sourcePositionRaw()); }
+            @Override public String attack() { return StyleDeathMessage.attack(original); }
             @Override public ItemStack getWeaponItem() { return weapon; }
             @Override public net.minecraft.network.chat.Component getLocalizedDeathMessage(LivingEntity victim) {
                 return original.getLocalizedDeathMessage(victim);
             }
-        };
+        }
+        return new Armed();
     }
 
     public static float damage(ServerLevel level, List<ItemStack> weapons, Entity target, DamageSource source, float base) {

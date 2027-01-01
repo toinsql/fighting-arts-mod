@@ -1,0 +1,49 @@
+{
+  "id": "muralha",
+  "order": 70,
+  "title": "A Muralha",
+  "theme": "Quebrar quem só se defende",
+  "icon": "minecraft:iron_block",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Tenho um discípulo que ninguém move. Chamam de Muralha. Ele gosta do nome.",
+    "Bater na frente dele é conversar com uma porta. Espere a guarda baixar, abra com a Fenda da Lua e não pare.",
+    "Ele bate devagar. Uma vez basta."
+  ],
+  "remind": "A Muralha continua de pé. Use a Fenda da Lua quando ele baixar a guarda.",
+  "complete": [
+    "Ele está rindo. Faz anos que ninguém o tirava do lugar.",
+    "Para portas que não abrem existe o Vendaval do Demônio. Primeiro ele puxa. Depois não sobra porta."
+  ],
+  "demo": "vendaval",
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 2,
+      "count": 6,
+      "text": "Acerte com a Fenda da Lua Sombria"
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Derrube a Muralha"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "disciple",
+          "count": 1,
+          "rank": 1
+        }
+      ]
+    ]
+  },
+  "reward": {
+    "xp": 100
+  }
+}

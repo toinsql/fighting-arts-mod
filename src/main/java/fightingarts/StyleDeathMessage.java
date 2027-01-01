@@ -11,12 +11,21 @@ public final class StyleDeathMessage {
     private StyleDeathMessage() {}
     public static DamageSource source(DamageSource original, String attack) {
         if (!(original.getEntity() instanceof ServerPlayer)) return original;
-        return new DamageSource(original.typeHolder(), original.getDirectEntity(), original.getEntity(), original.sourcePositionRaw()) {
+        final class Named extends DamageSource implements Attack {
+            Named() { super(original.typeHolder(), original.getDirectEntity(), original.getEntity(), original.sourcePositionRaw()); }
+            @Override public String attack() { return attack; }
             @Override public ItemStack getWeaponItem() { return original.getWeaponItem(); }
             @Override public Component getLocalizedDeathMessage(LivingEntity victim) {
                 if (!(victim instanceof ServerPlayer)) return original.getLocalizedDeathMessage(victim);
                 return Component.translatable("death.attack.fightingarts." + attack, victim.getDisplayName(), getEntity().getDisplayName());
             }
-        };
+        }
+        return new Named();
     }
+
+    /** A source that knows which technique it belongs to. */
+    interface Attack { String attack(); }
+
+    /** For example santoryu_3, or null. */
+    static String attack(DamageSource source) { return source instanceof Attack named ? named.attack() : null; }
 }

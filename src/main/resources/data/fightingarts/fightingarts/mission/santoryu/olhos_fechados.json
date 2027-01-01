@@ -1,0 +1,55 @@
+{
+  "id": "olhos_fechados",
+  "order": 100,
+  "title": "Olhos Fechados",
+  "theme": "Sentir em vez de ver",
+  "icon": "minecraft:ender_eye",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Primeiro, me mostre que o Passo já é seu.",
+    "Depois, a lição de que ninguém gosta: vou apagar a luz. Dois discípulos, e você sem olhos.",
+    "Escute o aço. Ele sempre avisa. O brilho da lâmina você vai ver mesmo no escuro."
+  ],
+  "remind": "Use o Passo da Tempestade. Depois encare o escuro na areia.",
+  "complete": [
+    "Você aparou um golpe que não podia ver. Como foi?",
+    "Não precisa responder. Abra o Olho da Fenda e veja por si."
+  ],
+  "demo": "olho",
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 5,
+      "count": 8,
+      "text": "Acerte com o Passo da Tempestade"
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença dois discípulos às cegas"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "blind": true,
+    "waves": [
+      [
+        {
+          "entity": "disciple",
+          "count": 1
+        }
+      ],
+      [
+        {
+          "entity": "disciple",
+          "count": 2
+        }
+      ]
+    ]
+  },
+  "reward": {
+    "xp": 200
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "um_folego",
+  "order": 20,
+  "title": "Três Cortes, Um Fôlego",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Direita, esquerda, boca. Quem para no segundo corte morre antes do terceiro.",
+    "Vá até os bonecos ali do lado e faça a sequência inteira, sem parar para pensar."
+  ],
+  "remind": "Os bonecos ainda estão inteiros demais. Quero ver os três cortes num fôlego só.",
+  "complete": [
+    "Ouviu? Os três fizeram um som só no final.",
+    "Agora a outra metade: as mesmas lâminas que cortam também seguram. Levante a guarda com o botão direito."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 8,
+      "target": "fightingarts:training_dummy",
+      "text": "Termine combos de três cortes nos bonecos"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

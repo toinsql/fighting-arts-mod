@@ -1,0 +1,37 @@
+{
+  "id": "tres_mares",
+  "order": 110,
+  "title": "As Três Marés",
+  "theme": "Batalha final, na força total do mestre",
+  "icon": "minecraft:dragon_head",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "No duelo eu me segurei. Você sabia disso.",
+    "A última técnica não se explica, e eu não posso mostrar pela metade. Você vai recebê-la de frente.",
+    "Vou usar tudo o que tenho. No fim, vou soltar o dragão três vezes. Apare as cabeças ou saia do caminho. Se ainda estiver de pé, ele é seu.",
+    "Foi um prazer ensinar você, aconteça o que acontecer."
+  ],
+  "remind": "As três espadas estão acordadas. Venha quando estiver em paz.",
+  "complete": [
+    "Ha... Ha ha ha! De pé! Você ficou de pé!",
+    "Uma maré para quem você foi. Uma para quem você é. E uma para quem vem aprender com você.",
+    "O Dragão das Três Marés é seu. Trate bem dele."
+  ],
+  "demo": "tres_mares",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva à força total de Ryūzan"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 600
+  }
+}

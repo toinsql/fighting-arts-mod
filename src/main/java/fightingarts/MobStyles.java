@@ -60,7 +60,7 @@ public final class MobStyles {
     private static void install(Mob mob, StyleId style) {
         detach(mob);
         if (style == null) return;
-        FighterGoal goal = new FighterGoal(mob, style);
+        FighterGoal goal = mob instanceof StyleBoss boss ? new MasterGoal(boss, style) : new FighterGoal(mob, style);
         ACTIVE.put(mob, goal);
         ((Host)mob).fightingarts$goals().addGoal(-10, goal);
     }

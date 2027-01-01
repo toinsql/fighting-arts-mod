@@ -1,0 +1,73 @@
+{
+  "id": "cercado",
+  "order": 60,
+  "title": "Cercado",
+  "theme": "Lutar contra muitos",
+  "icon": "minecraft:iron_bars",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Um homem cercado tem uma sorte: não precisa procurar o inimigo.",
+    "Primeiro me mostre a Investida. Depois entre na areia e deixe que fechem a roda. Corte a roda inteira, não um de cada vez."
+  ],
+  "remind": "Use a Investida, e depois encare a roda na areia.",
+  "complete": [
+    "Todos caíram com a mesma expressão. Nenhum viu de onde veio.",
+    "É a hora em que a lua fica escura. Aprenda a Fenda da Lua Sombria."
+  ],
+  "demo": "lua",
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 1,
+      "count": 4,
+      "text": "Acerte com a Investida das Três Presas"
+    },
+    {
+      "type": "hit",
+      "together": 3,
+      "count": 4,
+      "text": "Acerte três inimigos no mesmo ataque"
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença as três rodas na areia"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:spider",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 1
+        }
+      ]
+    ]
+  },
+  "reward": {
+    "xp": 80
+  }
+}

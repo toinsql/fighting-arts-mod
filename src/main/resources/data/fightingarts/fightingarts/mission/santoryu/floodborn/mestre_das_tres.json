@@ -1,0 +1,66 @@
+{
+  "id": "mestre_das_tres",
+  "order": 120,
+  "title": "Mestre das Três",
+  "theme": "Um monstro do mar",
+  "icon": "minecraft:heart_of_the_sea",
+  "unlock": [],
+  "offer": [
+    "Falta uma coisa. Um mestre não é quem sabe as técnicas. É quem escolhe a hora.",
+    "No mar há bichos que fazem navio parecer brinquedo. Vença um deles com as três, e solte o dragão.",
+    "Quando voltar, não me chame mais de mestre."
+  ],
+  "remind": "Um monstro do mar, e o dragão. Não tenho pressa.",
+  "complete": [
+    "Dava para ouvir daqui. As gaivotas ainda não voltaram.",
+    "Esta areia agora é sua também. Quando alguém subir a escada com três espadas tortas, seja paciente."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 7,
+      "count": 3,
+      "text": "Acerte com o Dragão das Três Marés"
+    },
+    {
+      "type": "kill",
+      "count": 1,
+      "target": [
+        "sableseas:boiuna",
+        "sableseas:tamarutaca",
+        "sableseas:krakhul",
+        "sableseas:bernardo",
+        "sableseas:breu",
+        "sableseas:raijura",
+        "sableseas:candeeiro",
+        "sableseas:sorvedouro",
+        "sableseas:cipactra",
+        "sableseas:carranca",
+        "sableseas:comelua",
+        "sableseas:tartaruga",
+        "sableseas:tubarao",
+        "sableseas:sombra",
+        "sableseas:barriga"
+      ],
+      "text": "Vença um monstro dos mares"
+    }
+  ],
+  "reward": {
+    "xp": 800,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 2
+      },
+      {
+        "id": "minecraft:golden_apple",
+        "count": 3
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg",
+    "sableseas"
+  ],
+  "priority": 10
+}

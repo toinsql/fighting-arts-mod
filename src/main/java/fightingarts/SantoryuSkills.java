@@ -341,6 +341,7 @@ public final class SantoryuSkills {
         if(!StyleService.canAct(p, StyleId.SANTORYU) || !style.mode().allowsSkill(id) || StyleDefense.disarmed(p)
                 || StyleDefense.guarding(p) || (c.skill!=0 && c.skill!=4)
                 || StyleService.isAttackLocked(style.phase(),style.combo(),now-style.comboStart()))return;
+        if (!Mastery.mayUse(p, StyleId.SANTORYU, id)) return;
         if (now < c.ready[id-1]) {
             p.displayClientMessage(Component.literal("Habilidade em recarga (" + ((c.ready[id-1]-now+19)/20) + " s)."),true);
             return;

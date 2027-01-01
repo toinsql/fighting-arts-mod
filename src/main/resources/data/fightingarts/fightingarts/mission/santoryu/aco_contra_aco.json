@@ -1,0 +1,40 @@
+{
+  "id": "aco_contra_aco",
+  "order": 30,
+  "title": "Aço Contra Aço",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:shield",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Bloquear é aguentar. Aparar é responder. A diferença entre os dois é menor que uma piscada.",
+    "Meu discípulo vai te atacar. Segure a guarda e sinta o peso. Depois levante a guarda só no instante do golpe.",
+    "Ele não vai parar por educação."
+  ],
+  "remind": "Meu discípulo está esperando na areia. Segure os golpes, depois apare.",
+  "complete": [
+    "Você parou de olhar para a espada dele e começou a olhar para o ombro. Foi aí que mudou.",
+    "Agora saia do chão. A garça não foge da maré, ela passa por cima."
+  ],
+  "demo": "garca",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 6,
+      "text": "Bloqueie golpes"
+    },
+    {
+      "type": "parry",
+      "count": 3,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 45
+  }
+}

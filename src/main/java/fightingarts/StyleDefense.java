@@ -88,6 +88,7 @@ public final class StyleDefense {
         Guard previous = GUARDS.get(player);
         boolean wasHeld = previous != null && previous.pose.held();
         if (held == wasHeld || held && (!StyleService.canRaiseGuard(player) || SantoryuSkills.visionActive(player))) return;
+        if (held && !Mastery.mayGuard(player)) return;
         long now = player.level().getGameTime();
         Pose pose;
         long parryUntil = 0;
@@ -128,9 +129,12 @@ public final class StyleDefense {
             OPENINGS.put(defender, new Opening(attacker.getUUID(), defender.level(), now + DISARM_TICKS));
             GUARDS.put(defender, new Guard(guard.pose, 0));
             CombatFeedback.emit(defender, attacker, CombatFeedback.Kind.PARRY, contact, towardAttack, DISARM_TICKS);
+            Mastery.defended(defender, "parry", attacker);
+            if (attacker instanceof StyleBoss boss) boss.parried(defender);
             if (StyleService.enxada(defender)) EnxadaSkills.parry(defender, contact, towardAttack);
             else SantoryuSkills.parryEffect(defender, contact, towardAttack);
         } else {
+            Mastery.defended(defender, "block", event.getSource().getEntity() instanceof LivingEntity living ? living : null);
             CombatFeedback.emit(defender, event.getSource().getEntity() instanceof LivingEntity living ? living : null,
                     CombatFeedback.Kind.BLOCK, contact, towardAttack, 0);
         }

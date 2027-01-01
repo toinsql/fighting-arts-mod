@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fightingarts:dojo_santoryu",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 18,
+    "salt": 5230417
+  }
+}

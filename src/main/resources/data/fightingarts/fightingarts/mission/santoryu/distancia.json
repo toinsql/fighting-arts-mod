@@ -1,0 +1,33 @@
+{
+  "id": "distancia",
+  "order": 50,
+  "title": "A Distância Não Existe",
+  "theme": "Alcançar quem foge",
+  "icon": "minecraft:bow",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Arqueiro acha que dez passos são uma parede. São dez passos.",
+    "Cace os que matam de longe. Chegue perto antes da terceira flecha, e use o estilo para terminar."
+  ],
+  "remind": "Ainda há covardes de arco na mão por aí.",
+  "complete": [
+    "Você correu na direção da flecha. Os outros correm para o lado.",
+    "Então vou te dar o nome desse passo: Investida das Três Presas."
+  ],
+  "demo": "presas",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 8,
+      "target": [
+        "@ranged"
+      ],
+      "text": "Derrote inimigos que atacam de longe, com o estilo em uso"
+    }
+  ],
+  "reward": {
+    "xp": 60
+  }
+}

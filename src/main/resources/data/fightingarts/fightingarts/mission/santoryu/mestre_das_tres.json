@@ -1,0 +1,48 @@
+{
+  "id": "mestre_das_tres",
+  "order": 120,
+  "title": "Mestre das Três",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:nether_star",
+  "unlock": [],
+  "offer": [
+    "Falta uma coisa pequena. Um mestre não é quem sabe as técnicas. É quem escolhe a hora.",
+    "Solte o dragão em algo que mereça. E depois vença dez inimigos sem levar um arranhão.",
+    "Quando voltar, não me chame mais de mestre."
+  ],
+  "remind": "Solte o dragão. E saia ileso de dez lutas.",
+  "complete": [
+    "Eu não tenho diploma para te dar. Tenho esta areia, que agora é sua também.",
+    "Vá. E quando alguém subir a escada com três espadas tortas, seja paciente."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 7,
+      "count": 3,
+      "text": "Acerte com o Dragão das Três Marés"
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "flawless": true,
+      "target": [
+        "@monster"
+      ],
+      "text": "Derrote inimigos seguidos sem levar dano"
+    }
+  ],
+  "reward": {
+    "xp": 400,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:golden_apple",
+        "count": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "style": "santoryu",
+  "name": "Ryūzan",
+  "title": "O Primeiro Espadachim",
+  "difficulty": 0.45,
+  "voice": 0.62,
+  "greeting": [
+    "Três espadas fincadas na terra, e você veio até aqui assim mesmo. Diga, %s: quantas mãos você acha que tem?",
+    "Muitos sobem essa escada. Quase todos descem no mesmo dia. O que você quer aqui?"
+  ],
+  "between": [
+    "Ainda de pé. Bom. Vamos para a próxima lição.",
+    "O vento mudou. É hora de você mudar também.",
+    "Suas mãos já sabem uma coisa a mais do que ontem. Falta ensinar o resto do corpo."
+  ],
+  "mastered": [
+    "Não tenho mais nada para ensinar. Mas a areia continua aí, se quiser lembrar.",
+    "Agora somos dois. Cuide bem das três."
+  ],
+  "defeat": [
+    "Levante. A areia já viu coisa pior.",
+    "Você olhou para a espada. Olhe para o ombro.",
+    "Brilho dourado, dá para aparar. Chão vermelho, saia de cima.",
+    "Você esquiva cedo demais. Espere o corte começar."
+  ],
+  "stories": [
+    {
+      "ask": "De quem são essas espadas gigantes?",
+      "lines": [
+        "De ninguém que tenha vivido. Um ferreiro fez as três para que o céu soubesse onde fica o dojo.",
+        "Ele dizia que uma espada corta o homem, duas cortam o aço e três cortam a maré. Eu levei quarenta anos para entender."
+      ]
+    },
+    {
+      "ask": "Como se luta com uma espada na boca?",
+      "lines": [
+        "Mal, no começo. Dói o dente, dói o pescoço, e todo mundo ri.",
+        "Depois você percebe que nunca mais vai falar besteira no meio de uma luta. Essa é a primeira vantagem."
+      ]
+    }
+  ]
+}

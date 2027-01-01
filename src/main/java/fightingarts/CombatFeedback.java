@@ -80,6 +80,7 @@ public final class CombatFeedback {
                        boolean basic, boolean ambient) {
         StyleState style = StyleService.current(player);
         if (style == null || target == player) return;
+        Mastery.struck(player, target, source, basic, ambient);
         boolean periodic = ambient || source.is(EnxadaSkills.PERIODIC_DAMAGE)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE);
         boolean counter = basic && !periodic && !EnxadaSkills.fogAttackOnly(player) && StyleDefense.consumeOpening(player, target);

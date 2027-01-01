@@ -17,6 +17,16 @@ public final class FightingArts {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CombatPresentationConfig.SPEC);
         StyleNetwork.registerPayloads(modBus);
         CombatSounds.register(modBus);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Mastery.SPEC, "fightingarts-masters.toml");
+        Mastery.register(modBus);
+        MasterNetwork.register(modBus);
+        MasterContent.register(modBus);
+        NeoForge.EVENT_BUS.register(Masters.class);
+        NeoForge.EVENT_BUS.register(Mastery.class);
+        NeoForge.EVENT_BUS.register(MasterTalk.class);
+        NeoForge.EVENT_BUS.register(MasterTrial.class);
+        NeoForge.EVENT_BUS.register(MasterDemo.class);
+        NeoForge.EVENT_BUS.addListener(MasterCommands::register);
         StyleWeapons.register(modBus);
         SantoryuSkills.register(modBus);
         EnxadaNetwork.register(modBus);

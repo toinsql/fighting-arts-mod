@@ -1,0 +1,37 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "O Duelo",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:netherite_sword",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Não tenho mais como ensinar falando.",
+    "Entre na areia. Vou lutar como luto com um igual, e você vai me mostrar se é um.",
+    "Lâmina que brilha dourada pode ser aparada. Chão que fica vermelho, não. E eu sei esperar a sua esquiva acabar.",
+    "Me ponha de joelhos."
+  ],
+  "remind": "A areia está varrida. Quando quiser.",
+  "complete": [
+    "Faz vinte anos que meus joelhos não tocavam esta areia.",
+    "O que você sentiu no fim, quando parou de pensar? Aquilo tem nome. É o Despertar. Com V, ele vem quando você chamar.",
+    "As técnicas dele, você ainda não tem. Um passo de cada vez."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Ryūzan num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 250
+  }
+}

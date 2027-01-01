@@ -112,6 +112,8 @@ public final class StyleService {
                 || SantoryuSkills.busy(player) || MatterSkills.blocksToggle(player)) return;
         boolean simple = mode == StyleMode.SIMPLE;
         MutableState state = STATES.get(player.getUUID());
+        StyleId learning = state == null || state.phase.equals("OFF") ? equippedStyle(player) : state.style;
+        if (validKit(player, learning) && !Mastery.mayEnter(player, learning, mode)) return;
         long now = player.serverLevel().getGameTime();
         if (state != null && state.style == StyleId.ENXADA) EnxadaSkills.releaseChannels(player);
         if (EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SaqueSkills.busy(player) || TeatroSkills.busy(player) || FlowerySkills.busy(player) || DiableSkills.busy(player) || EsgrimaSkills.busy(player) || EsgrimaSkills.walksOnly(player)) return;

@@ -27,6 +27,12 @@ public final class CombatDash {
         return state != null && state.move != null && state.move.level == player.level();
     }
 
+    /** Ticks for which the blows of a boss still pass through. */
+    static long safe(ServerPlayer player) {
+        State state = STATES.get(player);
+        return state == null ? 0 : Math.max(0, state.safeUntil - player.level().getGameTime());
+    }
+
     static void request(ServerPlayer player, int forward, int left) {
         if (Math.abs(forward) > 1 || Math.abs(left) > 1 || !eligible(player)) return;
         var level = player.serverLevel();
@@ -86,7 +92,10 @@ public final class CombatDash {
     public static void dodged(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !Bodies.unshaken(event.getSource().getEntity())) return;
         State state = STATES.get(player);
-        if (state != null && player.level().getGameTime() <= state.safeUntil) event.setCanceled(true);
+        if (state != null && player.level().getGameTime() <= state.safeUntil) {
+            event.setCanceled(true);
+            Mastery.defended(player, "dodge", event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity foe ? foe : null);
+        }
     }
 
     @SubscribeEvent

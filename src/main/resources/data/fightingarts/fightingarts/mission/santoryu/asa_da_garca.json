@@ -1,0 +1,31 @@
+{
+  "id": "asa_da_garca",
+  "order": 40,
+  "title": "Asa da Garça",
+  "theme": "O salto e os ataques do alto",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Quem está no chão pensa em duas direções. Quem está no ar pensa em todas.",
+    "Use o Salto da Garça Rubra e acerte antes de os pés voltarem ao chão. O alvo tanto faz. O momento, não."
+  ],
+  "remind": "Ainda estou ouvindo seus pés. Acerte do alto.",
+  "complete": [
+    "Por um instante você não tinha peso. Guarde essa sensação.",
+    "Você está pronto para levar as três a sério. Com X, a boca também entra na luta."
+  ],
+  "demo": "lua",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 6,
+      "air": true,
+      "text": "Acerte golpes enquanto está no ar"
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

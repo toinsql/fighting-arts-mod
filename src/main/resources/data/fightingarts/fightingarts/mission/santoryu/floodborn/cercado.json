@@ -1,0 +1,77 @@
+{
+  "id": "cercado",
+  "order": 60,
+  "title": "Cercado",
+  "theme": "Lutar contra a tripulação dos mortos",
+  "icon": "minecraft:iron_bars",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "A maré trouxe o que o mar não quis. Eles andam em roda, como fazem com os náufragos.",
+    "Me mostre a Investida. Depois entre na areia, deixe que fechem a roda e corte a roda inteira."
+  ],
+  "remind": "Use a Investida, e depois encare os afogados na areia.",
+  "complete": [
+    "Voltaram para o fundo, todos de uma vez.",
+    "É a hora em que a lua fica escura. Aprenda a Fenda da Lua Sombria."
+  ],
+  "demo": "lua",
+  "objectives": [
+    {
+      "type": "hit",
+      "skill": 1,
+      "count": 4,
+      "text": "Acerte com a Investida das Três Presas"
+    },
+    {
+      "type": "hit",
+      "together": 3,
+      "count": 4,
+      "text": "Acerte três inimigos no mesmo ataque"
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença as três marés de afogados"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 2
+        }
+      ]
+    ]
+  },
+  "reward": {
+    "xp": 110
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

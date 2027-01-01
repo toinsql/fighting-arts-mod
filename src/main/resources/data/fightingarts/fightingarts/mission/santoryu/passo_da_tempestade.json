@@ -1,0 +1,87 @@
+{
+  "id": "passo_da_tempestade",
+  "order": 90,
+  "title": "A Chuva Não Para",
+  "theme": "Lutar desperto, sem descanso",
+  "icon": "minecraft:trident",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Desperto, você é uma tempestade. E tempestade parada é só um céu feio.",
+    "Desperte e entre na areia. Vão vir muitos, e o tempo é curto. Se você parar para respirar, não dá."
+  ],
+  "remind": "Desperte e vença as ondas antes que o tempo acabe.",
+  "complete": [
+    "Você não escolheu nenhum deles. Só passou.",
+    "É isso que é o Passo da Tempestade: correr, e deixar que os cortes te acompanhem."
+  ],
+  "demo": "tempestade",
+  "objectives": [
+    {
+      "type": "awaken",
+      "count": 1,
+      "text": "Entre no Despertar"
+    },
+    {
+      "type": "hit",
+      "awakened": true,
+      "count": 25,
+      "text": "Acerte golpes desperto"
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença a tempestade em 2 minutos e meio"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "time": 150,
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "disciple",
+          "count": 1
+        },
+        {
+          "entity": "minecraft:spider",
+          "count": 4
+        }
+      ],
+      [
+        {
+          "entity": "disciple",
+          "count": 2
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 2
+        }
+      ]
+    ]
+  },
+  "reward": {
+    "xp": 180
+  }
+}

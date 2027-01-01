@@ -1,0 +1,31 @@
+{
+  "id": "tres_bainhas",
+  "order": 10,
+  "title": "Três Bainhas",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:iron_sword",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Uma espada é um hábito. Duas são uma escolha. Três são uma promessa.",
+    "Arranje três e ponha cada uma no seu lugar, nos espaços de arma do inventário. Não precisam ser boas. Precisam ser suas.",
+    "Quando as três pesarem na cintura, volte e fale comigo."
+  ],
+  "remind": "Ainda ouço só o vento nas suas bainhas. São três espadas, nos espaços de arma.",
+  "complete": [
+    "Agora sim. Está torto, mas está completo.",
+    "Com F você segura as três sem compromisso. É assim que se treina."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe três espadas nos espaços de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

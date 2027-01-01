@@ -1,5 +1,6 @@
 {
   "values": [
+    "fightingarts:style_boss",
     {
       "id": "zenith:vesper",
       "required": false
