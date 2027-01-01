@@ -463,7 +463,7 @@ final class Qa {
         if (want("film_flowerymovie")) QaScenes.flowerymovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film")) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_flowerymovie"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
