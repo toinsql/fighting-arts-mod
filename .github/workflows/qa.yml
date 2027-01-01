@@ -74,7 +74,7 @@ jobs:
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
           if [ "$what" = FloodbornMobCheck ] || [ -n "$pack" ]; then
             python3 tools/testing/floodborn.py
-            args="$args -Pneo_version=21.1.268"
+            args="$args -Pneo_version=21.1.268 -Pw=640 -Ph=360"
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
