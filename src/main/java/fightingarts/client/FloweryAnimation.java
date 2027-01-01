@@ -347,7 +347,7 @@ public final class FloweryAnimation {
     }
 
     private static com.mojang.blaze3d.vertex.VertexConsumer skin(RenderHandEvent event, AbstractClientPlayer p, int flat) {
-        return flat == 0 ? event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(p.getSkin().texture())) : new Flora.Flat(event.getMultiBufferSource().getBuffer(Flora.type()), flat);
+        return flat == 0 ? event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(p.getSkin().texture())) : new Flora.Flat(event.getMultiBufferSource().getBuffer(Flora.type()), flat, true);
     }
 
     /** Estilo de chute: o proprio pe entra na tela. */

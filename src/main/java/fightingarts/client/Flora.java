@@ -246,13 +246,15 @@ final class Flora {
 
     // ---------------------------------------------------------------- pessoas de uma cor so
     /** Recebe a malha de um modelo e so passa o lugar: tudo vira uma cor lisa. */
-    record Flat(VertexConsumer out, int color) implements VertexConsumer {
+    record Flat(VertexConsumer out, int color, boolean shaded) implements VertexConsumer {
+        Flat(VertexConsumer out, int color) { this(out, color, false); }
+
         @Override public VertexConsumer addVertex(float x, float y, float z) { out.addVertex(x, y, z).setColor(color); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
         @Override public VertexConsumer setUv(float u, float v) { return this; }
         @Override public VertexConsumer setUv1(int u, int v) { return this; }
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { if (shaded) out.setColor(shade(color, .86 + .14 * y + .10 * Math.abs(x))); return this; }
     }
 
     private static PlayerModel<LivingEntity> model(boolean thin) {

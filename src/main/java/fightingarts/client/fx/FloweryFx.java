@@ -46,8 +46,8 @@ public final class FloweryFx {
         for (int i = 0; i < 4; i++) {
             Vec3 d = turn(p.right, p.up, roll + i * Math.PI / 2);
             double far = size * grow * (i % 2 == 0 ? 1.5 : 1) * (1 - .4 * k);
-            // Tres camadas: longa e fina, media, curta e grossa. De longe vira uma ponta.
-            for (int j = 0; j < 3; j++) p.streak(o, o.add(d.scale(far * (1 - .3 * j))), thin * (.35 + .75 * j));
+            // Camadas cada vez mais curtas e grossas: viram uma ponta lisa.
+            for (int j = 0; j < 7; j++) p.streak(o, o.add(d.scale(far * (1 - .13 * j))), thin * (.25 + .28 * j));
         }
         p.board(Cell.GLOW, 0, o, size * .35 * (1 - k), 0);
     }
@@ -136,7 +136,7 @@ public final class FloweryFx {
     }
 
     /** A batida da Jarona: um risco branco que atravessa, um circulo e aneis cinza. */
-    public static void clash(Pen p, Vec3 o, Vec3 way, int n, boolean awake, double light, double t, double life, long seed) {
+    public static void clash(Pen p, Vec3 o, Vec3 way, int n, boolean awake, boolean own, double light, double t, double life, long seed) {
         Vec3 d = way.normalize(), x = side(d), y = x.cross(d);
         Ramp c = awake ? seven(n) : Ramp.GUARD;
         // O risco: fino nas pontas, atravessa o alvo na diagonal.
@@ -145,8 +145,8 @@ public final class FloweryFx {
             Vec3 line = d.add(y.scale(n % 2 == 0 ? .35 : -.35)).add(x.scale(n % 3 == 0 ? .25 : -.25)).normalize();
             double far = 1.2 + 4.6 * out(cut * 2);
             p.ink(Ramp.WHITE, 1, ease((cut - .45) / .55)).seed(seed);
-            p.streak(o.subtract(line.scale(far * .8)), o.add(line.scale(far)), .12 * (1 - cut));
-            p.streak(o.add(line.scale(far)), o.subtract(line.scale(far * .8)), .12 * (1 - cut));
+            p.streak(o.subtract(line.scale(far * .8)), o.add(line.scale(far)), (own ? .035 : .10) * (1 - cut));
+            p.streak(o.add(line.scale(far)), o.subtract(line.scale(far * .8)), (own ? .035 : .10) * (1 - cut));
         }
         star(p, o, 1.5 + .15 * n, .5 + n, t / 8);
         for (int i = 0; i < 4; i++) {
@@ -299,7 +299,7 @@ public final class FloweryFx {
                     double own = Math.clamp(k * 1.3 - .3 * chance(seed, i), 0, 1), w = i * 2.4;
                     if (own <= 0 || own >= 1) continue;
                     p.ink(i % 4 == 0 ? Ramp.LIME : c, 1, ease((own - .6) / .4)).seed(seed + i);
-                    p.standing(Sink.LIGHT, i % 2 == 0 ? Cell.FLAME_0 : Cell.FLAME_1, p.loop(Cell.FLAME_0, .6, i), feet.add(polar(w, 2.8 * Math.sqrt(chance(seed, i + 30)), 0)), 1.1, 1.7 * out(own * 2));
+                    p.standing(Sink.LIGHT, i % 2 == 0 ? Cell.FLAME_0 : Cell.FLAME_1, p.loop(Cell.FLAME_0, .6, i), feet.add(polar(w, 2.8 * Math.sqrt(chance(seed, i + 30)), 0)), 1.1, 2.3 * out(own * 2));
                 }
                 p.ink(c, 1, k).seed(seed);
                 p.front(feet, 3);

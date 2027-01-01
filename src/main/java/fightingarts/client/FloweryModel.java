@@ -62,7 +62,7 @@ final class FloweryModel {
         // O contorno: fino e da cor da vez no desperto, branco em volta da sombra preta.
         if (bright && (flat & 0xffffff) < 0x101010) hull(pose, buffers, parts, more + .55f, Flora.WHITE, true);
         else if (bright) hull(pose, buffers, parts, more + .5f, Flora.INK, true);
-        else if (s.phase().equals("ACTIVE") && s.mode() == StyleMode.AWAKENED) hull(pose, buffers, parts, .95f, Flora.rainbow(now / 14), true);
+        else if (s.phase().equals("ACTIVE") && s.mode() == StyleMode.AWAKENED) hull(pose, buffers, parts, .7f, Flora.rainbow(now / 14), true);
         skate(pose, buffers, p, now);
     }
 

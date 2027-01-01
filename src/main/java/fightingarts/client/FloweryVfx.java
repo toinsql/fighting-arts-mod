@@ -80,7 +80,7 @@ final class FloweryVfx {
                 FxStage.play(from, late, 16, (p, t) -> FloweryFx.dash(p, from, to, f.n(), awake, light, t, seed));
                 shadows(skin, from, to, f.n(), awake, own, late);
             }
-            case CLASH -> FxStage.play(from, life, (p, t) -> FloweryFx.clash(p, from, to, f.n(), awake, light, t, life, seed));
+            case CLASH -> FxStage.play(from, life, (p, t) -> FloweryFx.clash(p, from, to, f.n(), awake, own, light, t, life, seed));
             case FEINT -> {
                 Vec3 way = to.subtract(from.add(0, 1, 0));
                 double far = Math.min(12, way.length());

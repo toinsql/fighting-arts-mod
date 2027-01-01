@@ -218,9 +218,10 @@ clip("enter_mode_common", 2.3, [(0, STAND), (.35, BOWED, "s"), (.66, BOWED.but(h
 clip("enter_mode_common2", 1.4, [(0, GUARD), (.16, CROUCH, "o"), (.24, CROUCH), (.34, REACH.but(root=((0, 0, 0), (0, 4, 0))), "o"), (.50, BALL.but(root=((0, 0, 0), (0, 5, 0))), "s"), (.70, LANDED, "i"), (.84, after(LANDED, .4)), (1.06, bounce(GUARD, 1.2), "o"), (1.4, GUARD)], over=turn(.36, .68, -1))
 # V: as seis flores giram em volta. Ele sobe de olhos fechados, encolhe, tudo fica branco em 1.75 e so resta a sombra agachada. Em 2.60 abre em sete cores.
 FLOAT = OPEN.but(root=((0, 0, 0), (0, 5, 0)), body=((-14, 0, 0), (0, 0, 0)), head=((-20, 0, 0), (0, 0, 0)), r=("t", 12, 15, 2), l=("t", -12, 15, 2), right_leg=((-4, 0, 3), (0, 0, 0)), left_leg=((-14, 0, -3), (0, 0, 0)))
-SHADE = COILED.but(root=((6, 0, 0), (0, -5.4, 2)), body=((48, 0, 0), (0, 0, 0)), head=((28, 0, 0), (0, 0, 0)), r=(5, 5, -7), l=(-5, 5, -7), stretch=6, right_leg=((70, 0, 7), (0, 2.8, -2)), left_leg=((-36, 0, -7), (0, 2.0, 2)))
+# A sombra tem que se ler de frente: bracos soltos longe do corpo, pernas abertas, cabeca caida para um lado.
+SHADE = STAND.but(root=((0, 0, 0), (0, -2.6, 0)), body=((22, 0, 5), (0, 0, 0)), head=((20, 0, 16), (0, 0, 0)), r=(12.5, 12, -3), l=(-12.5, 11, -3), right_leg=((-12, 0, 20), (0, 0, 0)), left_leg=((-12, 0, -20), (0, 0, 0)))
 BURST = OPEN.but(root=((0, 0, 0), (0, 5.4, 0)), body=((-26, 0, 0), (0, 0, 0)), head=((-16, 0, 0), (0, 0, 0)), r=("t", 15, 29, -1), l=("t", -15, 29, -1), right_leg=((10, 0, 12), (0, .6, 0)), left_leg=((-16, 0, -12), (0, 0, 0)))
-clip("enter_mode_full", 4.1, [(0, GUARD), (.35, HUG, "s"), (.70, OPEN, "b"), (1.25, FLOAT, "s"), (1.55, FLOAT.but(root=((0, 0, 0), (0, 6.2, 0)))), (1.75, SHADE, "i"), (2.45, SHADE.but(root=((7, 0, 0), (0, -5.9, 2.2)), body=((51, 0, 0), (0, 0, 0)))), (2.58, BURST, "o"),
+clip("enter_mode_full", 4.1, [(0, GUARD), (.35, HUG, "s"), (.70, OPEN, "b"), (1.25, FLOAT, "s"), (1.55, FLOAT.but(root=((0, 0, 0), (0, 6.2, 0)))), (1.75, SHADE, "i"), (2.45, SHADE.but(root=((0, 0, 0), (0, -3.6, 0)), body=((30, 0, -3), (0, 0, 0)), head=((26, 0, -10), (0, 0, 0)), r=(11, 11, -6), l=(-11, 12, -6))), (2.58, BURST, "o"),
                               (2.95, BURST.but(root=((0, 0, 0), (0, 6.2, 0)))), (3.15, LANDED, "i"), (3.34, after(LANDED, .4)), (3.60, bounce(GUARD, 1.6), "o"), (3.78, GUARD.but(root=((0, 0, 0), (0, -1.6, 0)))), (4.1, GUARD)])
 # Guardar: relaxa, uma mao no quadril, e volta a andar normal.
 EASE = STAND.but(body=((-6, 10, 0), (0, 0, 0)), head=((2, -8, 6), (0, 0, 0)), r=(7.6, 15, 1), l=(-8, 14, 2), **legs(6, -6, 3))

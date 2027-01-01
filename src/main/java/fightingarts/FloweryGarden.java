@@ -223,9 +223,11 @@ public final class FloweryGarden {
                 if (Math.abs(off.dot(side(look))) > THORNS_WIDE / 2 + e.getBbWidth() / 2 || deep > 1.0 || deep < -1.9) continue;
                 if (done.add(e.getUUID()) && strike(e, THORNS_POWER[0])) stun(owner, e, THORNS_RUN + 6);
                 if (end) {
-                    if (strike(e, THORNS_END)) { stun(owner, e, 14); PaperProps.shove(e, look.scale(-.25).add(0, .32, 0)); }
+                    if (strike(e, THORNS_END)) { stun(owner, e, 14); e.setDeltaMovement(Vec3.ZERO); PaperProps.shove(e, new Vec3(0, .30, 0)); }
                 } else if (!Bodies.unshaken(e)) {
-                    e.setDeltaMovement(step.x * 1.15, Math.max(-.1, e.getDeltaMovement().y), step.z * 1.15);
+                    // Fica sempre um passo na frente dos espinhos, e para na frente do dono em vez de passar por ele.
+                    Vec3 run = step.add(look.scale((-.5 - deep) * .5));
+                    e.setDeltaMovement(run.x, Math.max(-.1, e.getDeltaMovement().y), run.z);
                     e.hurtMarked = true;
                 }
             }
@@ -301,7 +303,8 @@ public final class FloweryGarden {
                 int t = age - FRIEND_AT[n];
                 if (t == -6) {
                     Vec3 at = chest(FRIENDS_REACH);
-                    fx(owner, Effect.ACT, 26, true, n, stand(n, at), at);
+                    Vec3 ground = n == 3 ? PaperProps.floor(owner, at) : null;
+                    fx(owner, Effect.ACT, 26, true, n, stand(n, at), ground == null ? at : ground.add(0, 1, 0));
                 }
                 if (t < 0 || t > 6) continue;
                 Vec3 at = chest(FRIENDS_REACH);

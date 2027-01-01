@@ -737,7 +737,7 @@ final class QaScenes {
                     if (!own) beside(-5.6, 2.8, .2, 4.4);
                     me(p -> { for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(16))) { e.setNoAi(false); e.removeAllGoals(g -> true); } });
                     Qa.later(5, () -> bloom(Flowery.THORNS));
-                    blowsAt(30, 39, 49);
+                    blowsAt(28, 37, 47);
                 }, 4, 70);
             } else {
                 Qa.film(name + "1", v, 4, () -> crowd(7), () -> {
@@ -773,7 +773,7 @@ final class QaScenes {
             }, 4, 158);
             return;
         }
-        Qa.film(name + "4", "side", -4, () -> crowd(15), () -> {
+        Qa.film(name + "4", "side", -4, () -> crowd(19), () -> {
             along(-5.0, 1.2, 2.4, 1.0);
             Qa.later(5, () -> bloom(Flowery.LEAP));
             for (int t : new int[]{15, 26, 37}) Qa.later(t, () -> bloom(Flowery.LEAP));
@@ -803,7 +803,7 @@ final class QaScenes {
                 Qa.later(31, () -> mc().options.keyJump.setDown(false));
                 Qa.later(58, () -> mc().options.keyUp.setDown(false));
                 Qa.later(58, () -> mc().options.keySprint.setDown(false));
-            }, 4, 66);
+            }, 58, 66);
         }
         enter(StyleId.FLOWERY, StyleMode.COMMON);
         for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
@@ -820,6 +820,9 @@ final class QaScenes {
         Qa.film("flowerymovie_tombo", "side", 4, () -> husk(new Vec3(0, 0, 7)), () -> {
             beside(-4.6, 2.0, 1.6, 3.8);
             me(p -> {
+                victimOf(p).setNoAi(false);
+                victimOf(p).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+                victimOf(p).setTarget(p);
                 MobStyles.assign(victimOf(p), StyleId.KUNGFU);
                 victimOf(p).setYRot(180);
                 victimOf(p).setYHeadRot(180);

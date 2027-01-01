@@ -205,6 +205,8 @@ final class FloweryCheck {
                 lost(p, 0, "defendido");
                 int action = FlowerySkills.peek(p).action();
                 require(late ? action == FALL && SantoryuSkills.stunned(p) : action != FALL && !SantoryuSkills.stunned(p), (late ? "devia cair: " : "nao devia cair: ") + action);
+                target.discard();
+                p.setHealth(p.getMaxHealth());
             });
         }
 

@@ -256,7 +256,7 @@ public final class FloweryClient {
     static void tools(List<CombatHud.Tool> tools, double now) {
         var k = state(MC.player);
         if (k == null || StyleClient.local() == null || !StyleClient.local().mode().hasSkills()) return;
-        tools.add(new CombatHud.Tool((g, x, y, size) -> petals(g, x + size / 2, y + size / 2, size * .36, k.lit(), k.lit() >= COLORS ? now * .12 : 0, Math.max(2, size / 5)), "",
+        tools.add(new CombatHud.Tool((g, x, y, size) -> petals(g, x + size / 2, y + size / 2, size * .34, k.lit(), k.lit() >= COLORS ? now * .12 : 0, Math.max(3, size / 4)), "",
                 k.lit() == 0 ? 0 : Math.clamp((k.litUntil() - now) / COLOR_TICKS, 0, 1), k.lit() > 0, k.lit()));
     }
 
