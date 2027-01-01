@@ -32,7 +32,7 @@ final class FloweryCheck {
     private static volatile boolean ready, done;
     private static boolean reported;
     private static ServerPlayer actor;
-    private static int at, left;
+    private static int at, left, failed;
     private static Mob target, other;
 
     private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
@@ -65,12 +65,12 @@ final class FloweryCheck {
         other = cow(p, 11, distance);
     }
 
-    private static double power(ServerPlayer p) { return SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); }
+    private static double power(ServerPlayer p) { return Flowery.power(p); }
 
     /** O alvo perdeu exatamente isto, em vezes o dano da arma. */
     private static void lost(ServerPlayer p, double swords, String what) {
         double took = (500 - target.getHealth()) / power(p);
-        System.out.println(String.format(java.util.Locale.ROOT, "[QA] flowery %s: %.2f armas, %.1f de dano", what, took, took * power(p)));
+        System.out.println(String.format(java.util.Locale.ROOT, "[QA] flowery %s: %.2f socos, %.1f de dano", what, took, took * power(p)));
         require(Math.abs(took - swords) < .02, what + ": esperava " + swords + " e deu " + took);
     }
 
@@ -102,7 +102,8 @@ final class FloweryCheck {
             if (actor == null || --left > 0) return;
             Step step = STEPS.get(at);
             System.out.println("[QA] flowery " + step.name);
-            step.act.accept(actor);
+            // Uma falha nao esconde as outras: o teste vai ate o fim e reprova la.
+            try { step.act.accept(actor); } catch (AssertionError error) { failed++; System.out.println(error.getMessage() + " [" + step.name + "]"); }
             if (++at == STEPS.size()) done = true;
             else left = STEPS.get(at).after;
         });
@@ -113,7 +114,7 @@ final class FloweryCheck {
             if (MC.screen != null && !MC.player.isDeadOrDying()) MC.setScreen(null);
             if (done && !reported) {
                 reported = true;
-                System.out.println("FA-REVIEW PASS Flowery " + STEPS.size() + " steps");
+                System.out.println(failed == 0 ? "FA-REVIEW PASS Flowery " + STEPS.size() + " steps" : "FA-FLOWERY FAIL total " + failed);
                 MC.stop();
             }
         });
