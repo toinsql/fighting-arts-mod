@@ -94,7 +94,9 @@ public final class FloweryClient {
     /** Ele esta sumido: nem corpo, nem aura. */
     static boolean gone(Entity p) {
         var k = state(p);
-        return k != null && level != null && level.getGameTime() < k.gone();
+        if (k == null || level == null || k.action() != LAST) return false;
+        long age = level.getGameTime() - k.start();
+        return age >= OFF_AT && age < LAST_AT[6] + 3;
     }
 
     private static void world() {
