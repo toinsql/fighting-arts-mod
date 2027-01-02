@@ -1449,28 +1449,128 @@ final class QaScenes {
         kit(StyleId.BASTAO);
         enter(StyleId.BASTAO, StyleMode.SIMPLE);
         hud("bastao_simple");
-        ceremony(StyleId.BASTAO, StyleMode.COMMON, "bastao_entry", 12, 24, 30, 36, 42, 50);
+        ceremony(StyleId.BASTAO, StyleMode.COMMON, "bastao_entry", 4, 9, 14, 20, 27, 30, 34, 40, 45, 52, 60);
         hud("bastao_common");
-        for (String v : new String[]{"fp", "side"})
-            scene("bastao_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side", "front"})
+            scene("bastao_common_basic", v, 3, () -> husk(new Vec3(0, 0, 2.6)), () -> blows(0, 10, 21), 24, 1, 2, 3, 4, 6, 9, 12, 13, 14, 17, 23, 25, 26, 27, 28, 30, 33, 37);
         for (String v : new String[]{"fp", "side"}) {
-            skill("bastao_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
-            skill("bastao_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
-            skill("bastao_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+            scene("bastao_common_1", v, 3, () -> ring(), () -> staff(Bastao.POLE), 2, 3, 5, 6, 8, 9, 10, 12, 14, 16, 19, 22, 23, 25, 29);
+            scene("bastao_common_2", v, 3, () -> gang(), () -> staff(Bastao.SKIP), 2, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19, 22);
+            scene("bastao_common_3", v, 3, () -> ring(), () -> staff(Bastao.PILE), 2, 2, 4, 6, 9, 12, 14, 15, 16, 17, 18, 20, 23, 28, 34);
+            scene("bastao_common_heavy", v, 3, () -> ring(), () -> {
+                me(BastaoSkills::fill);
+                Qa.later(16, () -> staff(Bastao.POLE));
+            }, 2, 4, 8, 11, 15, 17, 19, 22, 26, 39, 41);
         }
-        scene("bastao_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
-            me(p -> BastaoSkills.input(p, Bastao.LEAP));
-            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
-        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
-        ceremony(StyleId.BASTAO, StyleMode.AWAKENED, "bastao_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        for (String v : new String[]{"far", "fp"}) scene("bastao_common_4", v, -6, () -> husk(new Vec3(0, 0, 14)), () -> {
+            staff(Bastao.LEAP);
+            Qa.later(36, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 1, 3, 6, 9, 12, 16, 20, 25, 30, 35, 38, 41, 44, 46, 48, 52);
+        ceremony(StyleId.BASTAO, StyleMode.AWAKENED, "bastao_awaken", 6, 14, 22, 30, 40, 50, 56, 59, 60, 61, 63, 67, 74, 82, 90);
         hud("bastao_awakened");
         for (String v : new String[]{"fp", "wide"}) {
-            skill("bastao_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
-            skill("bastao_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
-            skill("bastao_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
-            skill("bastao_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
-            skill("bastao_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
-            skill("bastao_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+            scene("bastao_awakened_1", v, 3, () -> ring(), () -> staff(Bastao.POLE), 2, 5, 7, 9, 11, 14, 16, 19, 21, 24, 27, 29, 32, 38);
+            scene("bastao_awakened_2", v, 3, () -> gang(), () -> staff(Bastao.SKIP), 2, 4, 7, 10, 13, 16, 19, 22, 26, 30, 34, 38, 42, 46, 50, 56);
+            scene("bastao_awakened_3", v, 3, () -> ring(), () -> staff(Bastao.PILE), 2, 6, 12, 15, 16, 17, 20, 24, 28, 29, 30, 32, 35, 40, 48);
+            scene("bastao_awakened_5", v, 3, () -> gang(), () -> staff(Bastao.QUARRY), 2, 4, 6, 8, 10, 11, 13, 15, 16, 18, 22, 28, 34, 38, 42, 45, 46, 48, 50, 53, 58);
+            scene("bastao_awakened_6", v, 3, () -> gang(), () -> staff(Bastao.BUILD), 2, 3, 6, 8, 9, 10, 12, 14, 16, 20, 30, 60);
+            scene("bastao_awakened_6torre", v.equals("wide") ? "far" : v, 78, () -> gang(), () -> staff(Bastao.BUILD), 2, 3, 6, 8, 11, 15, 19, 22, 25, 30, 50);
+            scene("bastao_awakened_6escudo", v, 3, () -> gang(), () -> {
+                me(p -> p.setShiftKeyDown(true));
+                staff(Bastao.BUILD);
+                Qa.later(3, () -> me(p -> p.setShiftKeyDown(false)));
+                Qa.later(50, () -> {
+                    me(p -> p.setShiftKeyDown(true));
+                    staff(Bastao.BUILD);
+                    me(p -> p.setShiftKeyDown(false));
+                });
+            }, 2, 3, 7, 10, 12, 14, 17, 22, 30, 45, 51, 53, 55, 58);
+            scene("bastao_awakened_7", v.equals("wide") ? "far" : v, 3, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> staff(Bastao.COLUMN), 2, 4, 9, 13, 14, 15, 17, 20, 25, 32, 40, 46, 50, 53, 55, 56, 57, 59, 62, 66, 70, 80, 95);
+        }
+    }
+
+    private static void staff(int key) { me(p -> BastaoSkills.input(p, key)); }
+
+    /** Cinco em volta, bem perto. */
+    private static void ring() {
+        husk(new Vec3(0, 0, 2.6));
+        husk(new Vec3(2.4, 0, .9));
+        husk(new Vec3(-2.3, 0, 1.2));
+        husk(new Vec3(1.5, 0, -2.2));
+        husk(new Vec3(-1.6, 0, -2.0));
+    }
+
+    /** Cinco na frente, em leque. */
+    private static void gang() {
+        husk(new Vec3(0, 0, 6));
+        husk(new Vec3(2.2, 0, 6.6));
+        husk(new Vec3(-2.4, 0, 7));
+        husk(new Vec3(4.2, 0, 8.4));
+        husk(new Vec3(-.8, 0, 9.4));
+    }
+
+    /** Um video por golpe: [shots:film_bastaomovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void bastaomovie() {
+        kit(StyleId.BASTAO);
+        run("day", () -> {
+            Qa.cmd("time set 11600");
+            Qa.filmClock();
+        });
+        Qa.film("bastaomovie_e", "front", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 78);
+        enter(StyleId.BASTAO, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(BastaoSkills::reset);
+                staff(Bastao.POLE);
+            });
+            Qa.pause(60);
+        }
+        String a = "bastaomovie_a", b = "bastaomovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(a + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26, 46, 56, 67); }, 4, 92);
+            Qa.film(a + "1", v, 4, () -> ring(), () -> { if (!own) beside(-5.2, 2.2, -1.6, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 46);
+            Qa.film(a + "2", v, 4, () -> gang(), () -> { if (!own) beside(-5.6, 2.2, -1.6, 4.0); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 42);
+            Qa.film(a + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-6.0, 2.4, -.6, 3.6); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 52);
+            Qa.film(a + "4", v, -14, () -> crowd(15), () -> {
+                if (!own) along(-10.5, 3.4, 3.0, .6);
+                Qa.later(5, () -> staff(Bastao.LEAP));
+                blowsAt(58);
+            }, 4, 84);
+        }
+        boolean awake = Qa.want("film_bastaomovie_v_front") || Qa.want("film_bastaomovie_v_f5");
+        for (String v : new String[]{"side", "fp", "f5"}) for (String i : new String[]{"0", "1", "2", "3", "5", "6", "6t", "6e", "7"}) awake |= Qa.want("film_bastaomovie_b" + i + "_" + v);
+        if (!awake) return;
+        for (String v : new String[]{"f5", "front"}) if (Qa.want("film_bastaomovie_v_" + v)) {
+            Qa.film("bastaomovie_v", v, 4, () -> {}, () -> {
+                mc().options.hideGui = true;
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 122);
+            break;
+        }
+        enter(StyleId.BASTAO, StyleMode.AWAKENED);
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26); }, 4, 56);
+            Qa.film(b + "1", v, 4, () -> ring(), () -> { if (!own) beside(-8.6, 3.6, -2.6, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 58);
+            Qa.film(b + "2", v, 4, () -> gang(), () -> { if (!own) beside(-7.2, 3.2, -2.6, 4.6); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
+            Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.6, 2.8, -1.6, 4.0); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
+            Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-7.2, 2.9, -2.6, 4.6); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
+            Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-7.6, 3.4, -4.6, 2.6); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 52);
+            Qa.film(b + "6t", v, 76, () -> crowd(3.4), () -> { if (!own) beside(-17, 5.5, -7, 1); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
+            Qa.film(b + "6e", v, 4, () -> crowd(6), () -> {
+                if (!own) beside(-5.6, 2.4, -1.8, 2.4);
+                Qa.later(5, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); });
+                Qa.later(8, () -> me(p -> p.setShiftKeyDown(false)));
+                Qa.later(50, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); me(p -> p.setShiftKeyDown(false)); });
+            }, 4, 76);
+            Qa.film(b + "7", v, 4, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-19, 6.5, -5.0, 7.5); Qa.later(5, () -> staff(Bastao.COLUMN)); }, 4, 118);
         }
     }
 

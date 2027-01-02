@@ -90,6 +90,9 @@ public final class BastaoAnimation {
             case LEAP -> "leap";
             case DIVE -> "dive";
             case DIVE_LAND -> "dive_land";
+            case CATCH -> combo > 0 ? "catch_awake" : "catch";
+            // A tecla 6 tem um clipe para cada coisa que sobe do chao.
+            case BUILD -> combo == TOWER ? "skill6_torre" : combo == SHIELD ? "skill6_escudo" : "skill6";
             // As teclas 1 a 3 tem um clipe desperto. As outras so existem no Despertado.
             default -> "skill" + action + (awake && action <= 3 ? "_awake" : "");
         };
@@ -110,6 +113,15 @@ public final class BastaoAnimation {
         MOVES.remove(p);
     }
 
+    /** Clipes que mexem no corpo inteiro. O resto e so tronco e bracos. */
+    private static final java.util.Set<String> WHOLE = java.util.Set.of("skill1", "skill1_awake", "skill3", "skill3_awake", "skill6_torre", "skill7", "leap", "dive", "glide");
+
+    /** Caindo do salto ele gira o bastao em cima da cabeca e plana. */
+    static boolean gliding(AbstractClientPlayer p, double now) {
+        var move = MOVES.get(p);
+        return move != null && move.clip.equals("leap") && now - move.start > 9 && p.getY() < p.yo - .001 && !p.isShiftKeyDown() && !p.onGround();
+    }
+
     private static boolean awake(AbstractClientPlayer p) {
         var s = AnimationRenderer.STATES.get(p.getUUID());
         return s != null && s.mode() == fightingarts.StyleMode.AWAKENED;
@@ -122,7 +134,11 @@ public final class BastaoAnimation {
         if (move == null) return null;
         double t = (now - move.start) / 20;
         boolean held = move.clip.equals("leap") || move.clip.equals("dive");
-        return t < -.1 || !held && t >= CLIPS.get(move.clip).length() || t > 9 ? null : move;
+        if (gliding(p, now)) return new Move("glide", move.start);
+        var k = BastaoClient.state(p);
+        // O bastao esta voando: a mao espera aberta.
+        if (k != null && k.thrown() && (!move.clip.startsWith("skill2") || t >= CLIPS.get(move.clip).length())) return new Move("await", move.start);
+        return t < -.1 || !held && t >= CLIPS.get(move.clip).length() || t > 15 ? null : move;
     }
 
     private static Pose frame(AbstractClientPlayer p, StyleState s, float partial, boolean fp) {
@@ -175,12 +191,13 @@ public final class BastaoAnimation {
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
             // Golpe e tronco e bracos. As pernas ficam paradas ou andando por conta propria.
-            boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
+            boolean whole = WHOLE.contains(move.clip) || move.clip.equals("dive_land") && !moving, loop = move.clip.equals("glide") || move.clip.equals("await");
             if (fp) {
-                pose = CLIPS.get("fp_" + move.clip).sampleOnce(t);
+                pose = loop ? CLIPS.get("fp_" + move.clip).sample(t) : CLIPS.get("fp_" + move.clip).sampleOnce(t);
                 name = "fp_" + move.clip + "@" + move.start;
             } else {
-                over(pose, CLIPS.get(whole ? move.clip : move.clip + "_upper").sampleOnce(t), !whole, p.isCrouching() && !air, moving);
+                var track = CLIPS.getOrDefault(whole ? move.clip : move.clip + "_upper", CLIPS.get(move.clip));
+                over(pose, loop ? track.sample(t) : track.sampleOnce(t), !whole, p.isCrouching() && !air, moving);
                 name = move.clip + "@" + move.start + (whole ? "" : "|" + gait);
             }
         }
@@ -254,9 +271,8 @@ public final class BastaoAnimation {
         double t = (now - move.start) / 20;
         return switch (move.clip) {
             case "hit1", "hit2", "hit3" -> StyleService.strikeAimWeight(t, .5);
-            case "skill1" -> StyleService.strikeAimWeight(t - .15, .8);
-            case "skill1_awake" -> StyleService.strikeAimWeight(t - .15, 1.1);
-            case "skill2", "skill2_awake" -> StyleService.strikeAimWeight(t - .05, 1.1);
+            case "skill2", "skill2_awake" -> StyleService.strikeAimWeight(t - .15, .7);
+            case "skill5" -> StyleService.strikeAimWeight(t - .3, 2.5) * .7f;
             default -> 0;
         };
     }

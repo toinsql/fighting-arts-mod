@@ -1,5 +1,6 @@
 package fightingarts.client;
 
+import fightingarts.Bastao;
 import fightingarts.CombatFeedback;
 import fightingarts.CombatFeedback.Kind;
 import fightingarts.Diable;
@@ -74,7 +75,7 @@ final class CameraMoves {
             }
             case BASTAO -> {
                 var k = BastaoClient.state(me);
-                yield k == null || k.action() == 0 || k.action() == fightingarts.Bastao.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+                yield k == null || k.action() == 0 || k.action() == Bastao.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
             }
             case ESGRIMA -> {
                 var k = EsgrimaClient.state(me);
@@ -196,6 +197,7 @@ final class CameraMoves {
             }
             case HIGHWOOD -> {}
             case ESGRIMA -> { if (n == 3) b.sweep(1.6, RIGHT, 1.25); else b.thrust(1.2, n == 1 ? .9 : 1.1); }
+            case BASTAO -> { if (n == 1) b.sweep(3, LEFT, 1); else if (n == 2) b.sweep(3, RIGHT, 1.05); else b.chop(6, 1.15).slam(6.2, .8); }
             case SAQUE -> { if (n == 1) b.sweep(1.6, RIGHT, 1); else if (n == 2) b.sweep(1.6, RIGHT, .8).upper(1.6, .5); else b.chop(3.4, 1.1).sweep(7, RIGHT, .9); }
             case TEATRO -> { if (n == 3) b.thrust(4.6, 1.1).upper(4.6, .4); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, .9); }
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
@@ -293,6 +295,28 @@ final class CameraMoves {
                     case Esgrima.DIVE_LAND -> b.slam(0, .8);
                     case Esgrima.HUSH -> b.charge(2, Esgrima.HUSH_AT, .9).blast(Esgrima.HUSH_AT, 1);
                     case Esgrima.FINALE -> b.charge(4, Esgrima.FINALE_CLICK, 1.2);
+                    default -> {}
+                }
+            }
+            case BASTAO -> {
+                switch (a.key()) {
+                    case Bastao.POLE -> {
+                        b.slam(Bastao.POLE_PLANT, .5);
+                        for (int i = 0; i < Bastao.POLE_AT[w].length - 1; i++) b.sweep(Bastao.POLE_AT[w][i], LEFT, .8 + .15 * i);
+                        b.charge(Bastao.POLE_AT[w][Bastao.POLE_AT[w].length - 2] + 1, Bastao.POLE_AT[w][Bastao.POLE_AT[w].length - 1], .7);
+                    }
+                    case Bastao.SKIP -> b.shot(Bastao.SKIP_AT, .7);
+                    case Bastao.CATCH -> { if (a.step() > 0) b.charge(1, Bastao.CRUSH_AT, .7); else b.thrust(0, .5); }
+                    case Bastao.PILE -> { b.upper(Bastao.PILE_JUMP, .8).charge(Bastao.PILE_TOP - 2, Bastao.PILE_AT, .8); if (a.awake()) b.charge(Bastao.PILE_AT + 4, Bastao.PILE_ERUPT, .9); }
+                    case Bastao.LEAP -> b.upper(0, .9);
+                    case Bastao.DIVE_LAND -> b.slam(0, 1);
+                    case Bastao.QUARRY -> { for (int i = 0; i < 5; i++) b.sweep(Bastao.QUARRY_AT[i], i % 2 == 0 ? LEFT : RIGHT, .8 + .08 * i); b.charge(Bastao.QUARRY_AT[4] + 3, Bastao.QUARRY_AT[5], 1); }
+                    case Bastao.BUILD -> {
+                        if (a.step() == Bastao.WALL) b.charge(2, Bastao.WALL_AT, .7);
+                        else if (a.step() == Bastao.TOWER) b.slam(Bastao.TOWER_AT, .8).wide(Bastao.TOWER_AT, Bastao.TOWER_AT + Bastao.TOWER_HIGH, .8).slam(Bastao.TOWER_AT + Bastao.TOWER_HIGH, .6);
+                        else b.slam(Bastao.SHIELD_AT, .7);
+                    }
+                    case Bastao.COLUMN -> b.charge(4, Bastao.DRIVE_AT, 1).wide(Bastao.GROW_FROM, Bastao.AIM_TO + 6, 1.3).charge(Bastao.AIM_TO, Bastao.FALL_AT, 1.2);
                     default -> {}
                 }
             }

@@ -477,6 +477,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("bastao")) QaScenes.bastao();
+        if (want("film_bastaomovie")) QaScenes.bastaomovie();
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
         if (want("film_juice")) QaScenes.juice();
@@ -488,7 +489,7 @@ final class Qa {
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_bastaomovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

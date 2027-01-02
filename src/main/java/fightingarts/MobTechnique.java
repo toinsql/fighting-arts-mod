@@ -104,6 +104,12 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             move("terceira",3,45,260,11,4,8,Effect.BREAK),
             move("salto",4,20,120,9,8,6,Effect.LEAP));
 
+    /** Spins around the planted staff, bounces it off the floor and comes down with it. */
+    static final List<MobTechnique> STAFF = List.of(BASIC,
+            move("mastro",1,35,200,9,3.4,4,Effect.SPIN),
+            move("quique",2,24,120,12,11,11,Effect.PIERCE),
+            move("salto",4,20,130,9,8,6,Effect.LEAP));
+
     /** Only kicks: in with three, down from the sky with the heel, and more legs than anyone has. */
     static final List<MobTechnique> KICKS = List.of(BASIC,
             move("mouton",1,30,150,17,8,8,Effect.RUSH),
@@ -312,7 +318,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case HIGHWOOD -> ARCHER;
             case ESGRIMA -> RAPIER;
             case SAQUE -> SHEATHED;
-            case BASTAO -> STARTER;
+            case BASTAO -> STAFF;
             case DIABLE -> KICKS;
             case FLOWERY -> GARDEN;
             case TEATRO -> PAPER;

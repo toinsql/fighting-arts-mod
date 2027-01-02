@@ -74,6 +74,10 @@ final class BastaoCheck {
         require(Math.abs(took - swords) < .02, what + ": esperava " + swords + " e deu " + took);
     }
 
+    private static double sum(double[] powers) { return java.util.Arrays.stream(powers).sum(); }
+
+    private static void layers(ServerPlayer p, int n) { require(BastaoSkills.peek(p).layers() == n, "aneis: " + BastaoSkills.peek(p).layers() + " em vez de " + n); }
+
     private static void press(ServerPlayer p, int key) {
         int before = SantoryuSkills.energy(p);
         BastaoSkills.input(p, key);
@@ -129,56 +133,106 @@ final class BastaoCheck {
         then(40, "simples so tem o salto", p -> {
             active(p, StyleMode.SIMPLE);
             fresh(p, 2.2);
-            BastaoSkills.input(p, THRUST);
+            BastaoSkills.input(p, SKIP);
             require(!BastaoSkills.busy(p), "skill comum aberta no simples");
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
-        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
+        then(Bastao.duration("COMMON_DRAWING", StyleMode.COMMON) + 10, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
-        then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
-        then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
+        then(RECOVERY[2] + 1, "golpe 3", p -> { layers(p, 0); StyleService.attack(p, false); });
+        then(12, "combo inteiro", p -> { lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"); layers(p, 1); });
 
-        then(30, "tecla 1", p -> { fresh(p, 9); press(p, WAVE); });
-        then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
-        then(6, "tecla 2 acertou", p -> { lost(p, THRUST_POWER[0], "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
-        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
+        then(30, "tecla 1", p -> { fresh(p, 2.2); press(p, POLE); });
+        then(TICKS[1][0] + 2, "tecla 1 acertou", p -> lost(p, sum(POLE_POWER[0]), "tecla 1"));
+        then(10, "tecla 2", p -> { fresh(p, 7); press(p, SKIP); });
+        then(SKIP_AT + 3, "sem o bastao na mao", p -> {
+            require(BastaoSkills.peek(p).thrown() && !BastaoSkills.canBasic(p), "bateu sem o bastao");
+            BastaoSkills.input(p, POLE);
+            require(BastaoSkills.peek(p).action() == SKIP, "usou outra skill sem o bastao");
+        });
+        then(22, "tecla 2 voltou", p -> {
+            lost(p, SKIP_POWER, "tecla 2");
+            require(!BastaoSkills.peek(p).thrown(), "o bastao nao voltou");
+            require(other.getHealth() == 500, "so um alvo no comum");
+        });
+        then(20, "tecla 3", p -> { fresh(p, 5); press(p, PILE); });
+        then(PILE_AT - 2, "em cima do alvo", p -> require(p.getY() > BASE.y + 2.6 && p.distanceToSqr(target.getX(), p.getY(), target.getZ()) < 2, "nao ficou em cima: " + p.position().subtract(BASE)));
+        then(8, "tecla 3 acertou", p -> { lost(p, PILE_POWER[0], "tecla 3"); layers(p, 1); });
         then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
         then(12, "no alto", p -> { require(p.getY() > BASE.y + 3, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
-        then(30, "pousou", p -> {
+        then(36, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
             require(!BastaoSkills.busy(p), "o salto acabou");
         });
-        // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
-        then(20, "emendar 3 com 2", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 5, "3 virou 2", p -> press(p, THRUST));
-        then(THRUST_AT + 4, "3 e 2", p -> lost(p, BLAST_POWER[0] + THRUST_POWER[0] * chainShare(1), "tecla 3 e tecla 2"));
-        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
-        then(THRUST_AT + 4, "quem erra espera", p -> { BastaoSkills.input(p, BLAST); require(BastaoSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
+        then(20, "emendar 3 com 1", p -> { fresh(p, 3); press(p, PILE); });
+        then(leaveAt(PILE, 0, false) + 2, "3 virou 1", p -> press(p, POLE));
+        then(TICKS[1][0] + 3, "3 e 1", p -> lost(p, PILE_POWER[0] + sum(POLE_POWER[0]) * chainShare(1), "tecla 3 e tecla 1"));
+
+        // A Crosta: cada anel segura um golpe, e tres aneis viram uma skill Pesada.
+        then(20, "a crosta segura", p -> {
+            fresh(p, 2.2);
+            BastaoSkills.fill(p);
+            layers(p, CRUST);
+            p.setHealth(20);
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(target), 4);
+            require(Math.abs(20 - p.getHealth() - 4 * CRUST_HOLD) < .05, "segurou " + (20 - p.getHealth()));
+            layers(p, CRUST - 1);
+        });
+        then(20, "pesada", p -> { fresh(p, 2.2); p.setHealth(20); BastaoSkills.fill(p); press(p, POLE); layers(p, 0); });
+        then(TICKS[1][0] + 2, "pesada acertou", p -> lost(p, sum(POLE_POWER[0]) * HEAVY, "tecla 1 pesada"));
 
         then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Bastao.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 12); press(p, WAVE); });
-        then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, THRUST_POWER[1], "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
-        then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(FLURRY_AT[3] + 4, "tecla 5 acertou", p -> lost(p, java.util.Arrays.stream(FLURRY_POWER).sum(), "tecla 5"));
-        then(20, "tecla 6", p -> {
-            fresh(p, 4);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150);
-            target.setHealth(150);
-            press(p, CHANT);
+        then(Bastao.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); layers(p, CRUST); fresh(p, 2.4); press(p, POLE); });
+        then(TICKS[1][1] + 2, "tecla 1 desperta acertou", p -> lost(p, sum(POLE_POWER[1]), "tecla 1 desperta"));
+        then(10, "tecla 2 desperta", p -> { fresh(p, 7); other.setPos(BASE.add(4, 0, 9)); press(p, SKIP); });
+        then(26, "presos", p -> { lost(p, SKIP_MANY, "tecla 2 desperta"); require(SantoryuSkills.stunned(target), "a terra segura"); });
+        then(30, "esmagou", p -> {
+            lost(p, SKIP_MANY + CRUSH_POWER, "tecla 2 desperta inteira");
+            require(Math.abs((500 - other.getHealth()) / power(p) - SKIP_MANY - CRUSH_POWER) < .02, "o segundo alvo tambem");
         });
-        then(CHANT_AT[2] + 3, "tecla 6 atordoou", p -> { require(SantoryuSkills.stunned(target), "atordoado"); require(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "cura"); });
-        then(30, "tecla 7", p -> { fresh(p, 3); press(p, FINISH); });
-        then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(6, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
+        then(20, "tecla 3 desperta", p -> { fresh(p, 4); press(p, PILE); });
+        then(PILE_ERUPT + 4, "tecla 3 desperta acertou", p -> lost(p, PILE_POWER[1] + 2.1, "tecla 3 desperta"));
+        then(20, "tecla 5", p -> { fresh(p, 9); press(p, QUARRY); });
+        then(QUARRY_AT[5] + 9, "tecla 5 acertou", p -> lost(p, ROCK_POWER * 5 + BOULDER_POWER, "tecla 5"));
 
-        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
+        then(20, "paredao", p -> { fresh(p, 3.5); press(p, BUILD); });
+        then(WALL_AT + RISE + 3, "paredao de pe", p -> {
+            lost(p, WALL_POWER, "tecla 6");
+            int n = BastaoWorks.count(p.serverLevel());
+            System.out.println("[QA] bastao blocos do paredao: " + n);
+            require(n >= 35 && n <= 60, "blocos do paredao: " + n);
+            var end = BASE.add(1, 0, 3);
+            require(!p.level().getBlockState(BlockPos.containing(end)).isAir(), "o paredao fica a tres blocos");
+            p.gameMode.destroyBlock(BlockPos.containing(end));
+            require(!p.level().getBlockState(BlockPos.containing(end)).isAir(), "da para quebrar a obra");
+        });
+        then(BUILD_LIFE + 12, "paredao sumiu", p -> require(BastaoWorks.count(p.serverLevel()) == 0 && p.level().getBlockState(BlockPos.containing(BASE.add(1, 0, 3))).isAir(), "sobrou bloco"));
+        then(5, "torre", p -> { fresh(p, 3.5); p.setXRot(80); });
+        then(3, "torre sobe", p -> { p.setXRot(80); press(p, BUILD); require(BastaoSkills.peek(p).combo() == TOWER, "olhando para baixo e torre"); });
+        then(TOWER_AT + TOWER_HIGH + 12, "no topo", p -> {
+            System.out.println("[QA] bastao altura da torre: " + (p.getY() - BASE.y));
+            require(p.getY() > BASE.y + TOWER_HIGH - 1.2 && p.onGround(), "nao chegou no topo: " + (p.getY() - BASE.y));
+        });
+        then(BUILD_LIFE + 60, "desceu da torre", p -> require(p.onGround() && p.getHealth() == p.getMaxHealth() && BastaoWorks.count(p.serverLevel()) == 0, "caiu da torre com dano: " + p.getHealth()));
+        then(5, "escudo", p -> { fresh(p, 3.5); p.setShiftKeyDown(true); press(p, BUILD); });
+        then(SHIELD_AT + 3, "escudo de pe", p -> {
+            require(BastaoSkills.plates(p) == PLATES, "placas: " + BastaoSkills.plates(p));
+            p.setHealth(20);
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(target), 4);
+            require(Math.abs(20 - p.getHealth() - 4 * PLATE_HOLD) < .05 && BastaoSkills.plates(p) == PLATES - 1, "a placa segurou " + (20 - p.getHealth()));
+        });
+        then(20, "soltar as placas", p -> { p.setShiftKeyDown(true); BastaoSkills.input(p, BUILD); require(BastaoSkills.plates(p) == 0, "as placas ficaram"); });
+        then(14, "placas acertaram", p -> { p.setShiftKeyDown(false); lost(p, PLATE_POWER * (PLATES - 1), "placas"); });
+
+        then(30, "tecla 7", p -> { fresh(p, 9); press(p, COLUMN); });
+        then(GROW_TO + 4, "em cima da coluna", p -> require(p.getY() > BASE.y + COLUMN_HIGH - 1.5, "altura na coluna: " + (p.getY() - BASE.y)));
+        then(FALL_AT - GROW_TO - 6, "ainda caindo", p -> lost(p, 0, "tecla 7 cedo demais"));
+        then(5, "tecla 7 acertou", p -> lost(p, COLUMN_POWER, "tecla 7"));
+        then(30, "no chao sem dano", p -> require(p.onGround() && p.getHealth() == p.getMaxHealth() && !BastaoSkills.busy(p), "depois do tombo: " + p.getHealth()));
+
+        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, POLE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!BastaoSkills.busy(p), "a skill continua sem a arma");
             require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.BASTAO || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));

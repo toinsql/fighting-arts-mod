@@ -51,7 +51,7 @@ final class CombatHud {
         TEATRO(0xfffff5d0, 0xfff9c857, 0xffffe794, 0xff21140b),
         FLOWERY(0xfff2f7ff, 0xff7fa8ff, 0xffffe27a, 0xff0b0b16),
         DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a),
-        BASTAO(0xffefe9e0, 0xffbeac92, 0xff72eddc, 0xff1a1617);
+        BASTAO(0xfff7e3b4, 0xffd9a050, 0xff7fe9cf, 0xff1b1410);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;

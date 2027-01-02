@@ -27,6 +27,7 @@ import static fightingarts.Bastao.*;
 public final class BastaoClient {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/bastao_seals.png");
+    private static final ResourceLocation EXTRA = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/bastao_extra.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
     private static boolean leaping;
@@ -45,6 +46,11 @@ public final class BastaoClient {
             world();
             BastaoVfx.start(f);
         };
+        Bastao.works = w -> {
+            world();
+            BastaoStage.work(w);
+        };
+        BastaoStage.install();
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
@@ -59,12 +65,14 @@ public final class BastaoClient {
     }
 
     /** Cor do ceu no despertar (vermelho, verde, azul de 0 a 1), raio e borda em blocos. */
-    private static final AwakeningAtmosphere.Profile NIGHT = new AwakeningAtmosphere.Profile(new Vec3(0.04, 0.40, 0.42), 36, 9);
+    private static final AwakeningAtmosphere.Profile NIGHT = new AwakeningAtmosphere.Profile(new Vec3(0.20, 0.34, 0.26), 36, 9);
 
     private static void world() {
         if (level == MC.level) return;
         level = MC.level;
         STATES.clear();
+        BastaoModel.forget();
+        BastaoStage.forget();
         leaping = false;
     }
 
@@ -105,6 +113,19 @@ public final class BastaoClient {
         world();
         if (level == null || MC.player == null) return;
         if (leaping && (!equipped() || MC.screen != null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE"))) leaping = false;
+        glide();
+    }
+
+    /** Caindo do salto ele plana: desce devagar e vai para onde olha. Agachar solta a helice. */
+    private static void glide() {
+        var p = MC.player;
+        var k = state(p);
+        if (k == null || !equipped() || k.action() != LEAP || p.onGround() || p.isInWater() || p.isShiftKeyDown() || p.getAbilities().flying || level.getGameTime() - k.start() < 9) return;
+        Vec3 v = p.getDeltaMovement();
+        if (v.y >= 0) return;
+        Vec3 want = Vec3.directionFromRotation(0, p.getYRot()).scale(p.input.forwardImpulse < 0 ? .08 : .40);
+        p.setDeltaMovement(v.x + (want.x - v.x) * .10, Math.max(v.y, -.13), v.z + (want.z - v.z) * .10);
+        p.resetFallDistance();
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */
@@ -113,9 +134,10 @@ public final class BastaoClient {
         if (k == null || !equipped() || level == null) return false;
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
-            case THRUST -> age < 13;
-            case CHANT -> age < 40;
-            case FINISH -> age < 36;
+            case POLE -> age < 22;
+            case PILE -> age < PILE_AT + 4 || StyleClient.local().mode() == StyleMode.AWAKENED && age < PILE_ERUPT;
+            case BUILD -> k.combo() == WALL ? age < WALL_AT + 3 : k.combo() == TOWER && age < TOWER_AT + TOWER_HIGH;
+            case COLUMN -> age < FALL_AT + 4;
             default -> false;
         };
     }
@@ -151,10 +173,11 @@ public final class BastaoClient {
                 angle + 180 + Math.sin(t * 93) * shake * 2.1, Math.toDegrees(Math.atan2(rise, distance))};
     }
 
-    /** Folha de icones: 4 colunas e 2 linhas de 32 pixels. 0 a 6 sao as teclas 1 a 7 e 7 e o emblema. */
+    /** Folha de icones: 4 colunas e 2 linhas de 32 pixels. 0 a 6 sao as teclas 1 a 7, 7 e o emblema. Na outra folha, 8 a torre, 9 o escudo, 10 as placas voando e 11 o anel da Crosta. */
     private static void icon(GuiGraphics g, int cell, int x, int y, int size) {
         RenderSystem.enableBlend();
-        g.blit(SEALS, x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
+        if (cell < 8) g.blit(SEALS, x, y, size, size, cell % 4 * 32, cell / 4 * 32, 32, 32, 128, 64);
+        else g.blit(EXTRA, x, y, size, size, (cell - 8) * 32, 0, 32, 32, 128, 32);
     }
 
     /** Emblema e nome do estilo no fim da cena. */
@@ -183,14 +206,35 @@ public final class BastaoClient {
         boolean simple = style.mode() == StyleMode.SIMPLE;
         for (int key = 1; key <= 7; key++) {
             if (!enabled(style.mode(), key)) continue;
-            int cell = key - 1;
+            int cell = key == BUILD ? build(now) : key - 1;
             row.add(new CombatHud.Skill(key, (g, x, y, size) -> icon(g, cell, x - 2, y - 2, size + 4), Math.max(0, k.ready()[key] - now), move(key).cooldown(),
                     simple ? "" : Integer.toString(move(key).energy()), simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy(),
-                    k.action() == key || key == LEAP && k.action() == DIVE));
+                    k.action() == key || key == LEAP && k.action() == DIVE || key == SKIP && k.thrown()));
         }
         return row;
     }
 
-    /** Bolinhas extras do canto, para um recurso proprio do estilo. Vazio = nenhuma. Exemplo pronto em EsgrimaClient.tools. */
-    static void tools(List<CombatHud.Tool> tools, double now) {}
+    /** O desenho da tecla 6 muda com o jeito que ele esta, para mostrar antes o que vai subir. */
+    private static int build(double now) {
+        var shield = BastaoStage.shield(MC.player);
+        if (MC.player.isShiftKeyDown()) return shield != null && now < shield.start() + shield.duration() ? 10 : 9;
+        return MC.player.getXRot() > 42 && MC.player.onGround() ? 8 : 5;
+    }
+
+    /** A Crosta: quantos aneis ha no bastao, e quanto falta para eles cairem. */
+    static void tools(List<CombatHud.Tool> tools, double now) {
+        var k = state(MC.player);
+        if (k == null || StyleClient.local().mode() == StyleMode.SIMPLE && k.layers() == 0) return;
+        tools.add(new CombatHud.Tool((g, x, y, size) -> {
+            if (k.layers() == 0) icon(g, 11, x - 1, y - 1, size + 2);
+            else {
+                var item = net.minecraft.world.level.block.Block.stateById(k.earth()).getBlock().asItem().getDefaultInstance();
+                g.pose().pushPose();
+                g.pose().translate(x + size / 2f, y + size / 2f, 0);
+                g.pose().scale(size / 18f, size / 18f, 1);
+                g.renderItem(item, -8, -8);
+                g.pose().popPose();
+            }
+        }, k.layers() + "/" + CRUST, k.layers() == 0 ? 0 : Math.clamp((k.until() - now) / 500, 0, 1), k.layers() == CRUST, -1));
+    }
 }

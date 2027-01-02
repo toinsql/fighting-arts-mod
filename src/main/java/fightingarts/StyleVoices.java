@@ -50,6 +50,7 @@ final class StyleVoices {
                 case SAQUE -> awakening(p, age, Saque.IMPACT, CombatSounds.SAQUE_CHARGE, CombatSounds.SAQUE_AWAKEN);
                 case TEATRO -> awakening(p, age, Teatro.IMPACT, CombatSounds.TEATRO_CHARGE, CombatSounds.TEATRO_AWAKEN);
                 case FLOWERY -> awakening(p, age, Flowery.IMPACT, CombatSounds.FLOWERY_CHARGE, CombatSounds.FLOWERY_AWAKEN);
+                case BASTAO -> awakening(p, age, Bastao.IMPACT, CombatSounds.BASTAO_CHARGE, CombatSounds.BASTAO_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -160,6 +161,8 @@ final class StyleVoices {
             case "jarona" -> CombatSounds.JARONA;
             case "mouton", "concasse", "hachis", "mesa_festa" -> CombatSounds.SPIN_UP;
             case "voadora" -> CombatSounds.PAPER_KICK;
+            case "mastro" -> CombatSounds.POLE_PLANT;
+            case "quique" -> CombatSounds.STAFF_THROW;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -229,6 +232,12 @@ final class StyleVoices {
                 case 7 -> CombatSounds.HUSH_OPEN;
                 default -> CombatSounds.SWING_LIGHT;
             };
+            case BASTAO -> switch (slot) {
+                case 1 -> CombatSounds.POLE_KICK;
+                case 2 -> CombatSounds.STAFF_BOUNCE;
+                case 4 -> CombatSounds.STAFF_SLAM;
+                default -> CombatSounds.STAFF_SWING;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -241,6 +250,7 @@ final class StyleVoices {
             case ENXADA -> CombatSounds.ENXADA_AWAKEN;
             case MATERIA -> CombatSounds.MATERIA_AWAKEN;
             case KUNGFU -> CombatSounds.KUNGFU_AWAKEN;
+            case BASTAO -> CombatSounds.BASTAO_AWAKEN;
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
             default -> null;

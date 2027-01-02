@@ -117,6 +117,8 @@ public final class MobPresentation {
             case "espinheiro" -> "skill3";
             case "vitoria_regia" -> hit ? "dive_land" : "leap";
             case "amigos" -> "skill5";
+            case "mastro" -> f.empowered() ? "skill1_awake" : "skill1";
+            case "quique" -> "skill2";
             case "mouton" -> f.empowered() ? "skill1_awake" : "skill1";
             case "concasse" -> hit ? "skill2_land" : f.empowered() ? "skill2_awake" : "skill2";
             case "hachis" -> f.empowered() ? "skill3_awake" : "skill3";
