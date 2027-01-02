@@ -34,6 +34,8 @@ final class BoxeCheck {
     private static ServerPlayer actor;
     private static int at, left;
     private static Mob target, other;
+    /** O ponto mais alto de cada um desde o fresh: quem move o jogador e o cliente, que pode estar atrasado. */
+    private static double peak, lifted;
 
     private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
 
@@ -62,6 +64,7 @@ final class BoxeCheck {
         if (target != null) target.discard();
         if (other != null) other.discard();
         target = cow(p, 0, distance);
+        peak = lifted = 0;
         other = cow(p, 11, distance);
     }
 
@@ -99,7 +102,10 @@ final class BoxeCheck {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (actor == null || !ready || done) return;
             actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
-            if (actor == null || --left > 0) return;
+            if (actor == null) return;
+            peak = Math.max(peak, actor.getY() - BASE.y);
+            if (target != null) lifted = Math.max(lifted, target.getY() - BASE.y);
+            if (--left > 0) return;
             Step step = STEPS.get(at);
             System.out.println("[QA] boxe " + step.name);
             step.act.accept(actor);
@@ -149,12 +155,9 @@ final class BoxeCheck {
             p.hurt(p.damageSources().mobAttack(other), 6);
             require(p.getHealth() == p.getMaxHealth(), "a base do Shoryuken protege: " + p.getHealth());
         });
-        then(8, "tecla 1 subiu", p -> {
-            require(p.getY() > BASE.y + 2, "altura " + (p.getY() - BASE.y));
-            require(target.getY() > BASE.y + 1, "o alvo sobe junto: " + (target.getY() - BASE.y));
-            lost(p, tilt(RISE_POWER[0]), "tecla 1");
-        });
-        then(40, "tecla 1 pousou", p -> {
+        then(8, "tecla 1 acertou", p -> lost(p, tilt(RISE_POWER[0]), "tecla 1"));
+        then(50, "tecla 1 pousou", p -> {
+            require(peak > 2 && lifted > 1, "altura dele " + peak + ", do alvo " + lifted);
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
             require(!BoxeSkills.busy(p), "acabou");
         });
@@ -207,7 +210,7 @@ final class BoxeCheck {
         then(20, "tecla 6 empurra longe", p -> require(target.getZ() > BASE.z + 9, "empurrao: " + (target.getZ() - BASE.z)));
         then(60, "tecla 7", p -> { fresh(p, 6); press(p, PHOENIX); });
         then(BIRD_AT - 2, "tecla 7 ainda nasce", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(CLIMB_AT - BIRD_AT + 4, "tecla 7 levou para o alto", p -> { lost(p, BIRD_POWER, "tecla 7 agarrou"); require(target.getY() > BASE.y + 4, "altura do alvo " + (target.getY() - BASE.y)); });
+        then(CLIMB_AT - BIRD_AT + 4, "tecla 7 levou para o alto", p -> { lost(p, BIRD_POWER, "tecla 7 agarrou"); require(lifted > 4, "altura do alvo " + lifted); });
         then(CRASH_AT - CLIMB_AT + 2, "tecla 7 caiu", p -> lost(p, BIRD_POWER + CRASH_POWER, "tecla 7"));
         then(20, "renascer", p -> {
             require(BoxeSkills.peek(p).rebirth() > p.level().getGameTime(), "a bencao esta ligada");

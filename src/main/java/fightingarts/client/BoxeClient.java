@@ -108,7 +108,7 @@ public final class BoxeClient {
         if (s.phase().equals(StyleService.AWAKENING)) {
             double hit = timing("enter_mode_full").impact(), near = ease(t / (hit * .8)), after = ease((t - hit) / 1.1);
             angle += 40 - 70 * ease(t / hit) + 20 * after;
-            distance = 4.2 - 2.0 * near + 2.4 * after;
+            distance = 4.2 - 2.0 * near + 3.4 * after;
             focus = 1.0 + .15 * near;
             rise = .9 - .6 * near + .7 * after;
             if (t >= hit) shake = 1 - ease((t - hit) / .5);

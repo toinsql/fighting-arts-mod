@@ -43,8 +43,8 @@ CHIN_R, CHIN_L = ("t", 4.2, 24.6, -7.6), ("t", -4.2, 24.8, -7.8)        # punho 
 HIP_R, HIP_L = ("t", 7.6, 14.2, 2.5), ("t", -7.6, 14.2, 2.5)            # punho fechado na cintura
 FREE_R, FREE_L = ("t", 11.5, 17, 6), ("t", -11.5, 17, 6)                # braco que voa para tras, equilibrando
 # A guarda ortodoxa: ombro esquerdo na frente, queixo baixo, direita carregada no queixo, esquerda medindo a distancia.
-GUARD = P(root=((0, 0, 0), (0, -.9, 0)), body=((10, -27, 0), (0, 0, 0)), head=((-4, 25, 0), (0, 0, 0)), r=(3.4, 24.0, -7.4), l=(-3.2, 25.4, -12.2), sword=(0, .5, -1), **legs(20, -22, 5, -14))
-LOW = GUARD.but(root=((0, 0, 0), (0, -3.0, 1)), body=((24, -27, 0), (0, 0, 0)), head=((-16, 25, 0), (0, 0, 0)), r=(3.4, 20.4, -9.5), l=(-3.2, 21.4, -14), **legs(44, -42, 6, -12))
+GUARD = P(root=((0, 0, 0), (0, -.9, 0)), body=((10, -27, 0), (0, 0, 0)), head=((-4, 25, 0), (0, 0, 0)), r=(4.9, 21.6, -7.2), l=(-4.4, 22.6, -11.8), sword=(0, .5, -1), **legs(20, -22, 5, -14))
+LOW = GUARD.but(root=((0, 0, 0), (0, -3.0, 1)), body=((24, -27, 0), (0, 0, 0)), head=((-16, 25, 0), (0, 0, 0)), r=(4.6, 18.6, -9.3), l=(-4.2, 19.4, -13.6), **legs(44, -42, 6, -12))
 STAND = P(root=((0, 0, 0), (0, 0, 0)), body=((0, 0, 0), (0, 0, 0)), head=((0, 0, 0), (0, 0, 0)), r=(6.4, 12.7, -.8), l=(-6.4, 12.7, -.8), sword=(-.1, -.6, -1), **legs(0, 0, 1.5))
 
 
@@ -273,7 +273,15 @@ for _nome in "hit1 hit2 hit3 skill1 skill1_awake skill1_land skill2 skill2_awake
 
 # ---------------------------------------------------------------- primeira pessoa: um clipe fp_ para cada um dos de cima, com os MESMOS segundos
 # F(mao direita, mao esquerda): x para a direita, y para cima, z para LONGE do olho. A tela vai mais ou menos de x -12 a 12 e y -9 a 9 em z 12.
+# As luvas sao grandes: perto do olho elas tapavam a tela. away afasta quem esta perto, sem tirar do lugar na tela.
+def away(h):
+    push = 6.4 * min(1, max(0, (22 - h[2]) / 11))
+    grow = 1 + push * .052
+    return (h[0] * grow, h[1] * grow, h[2] + push)
+
+
 def F(r, l, **k):
+    r, l = away(r), away(l)
     return P(body=((0, 0, 0), (0, -6.5, 4)), r=(r[0], 28 + r[1], 3 - r[2]), sword=((0, .4, -1), k.get("edge", UP)), l=(l[0], 28 + l[1], 3 - l[2]), stretch=k.get("far", 9), junto=0)
 
 
@@ -310,7 +318,8 @@ VU0, VU1 = F((7.6, -14.5, 9), LG), F((2.2, 2.6, 13.5), (-10, -12, 9), far=12)
 fp("hit1", .55, [(0, FI), (.08, VJ0, "o"), (.1333, VJ, "i"), (.25, slip(VJ, 0, .5)), (.55, FI, "b")])
 fp("hit2", .68, [(0, FI), (.08, VC0, "o"), (.1333, VC, "i"), (.30, slip(VC, -.2, .5)), (.68, FI, "b")])
 fp("hit3", .95, [(0, FI), (.14, VU0, "o"), (.19, slip(VU0, -.8)), (.24, VU1, "i"), (.46, slip(VU1, 1.2)), (.95, FI, "s")])
-VR = F((3.6, 1.0, 12.5), (-10.5, -12, 9), far=12)
+VR = F((6.6, .2, 13.5), (-10.5, -12, 9), far=12)
+VRS = F((10.6, -2.6, 13.5), (-10.5, -10.5, 11), far=12)            # Fenix: o punho puxa pelo lado, o passaro fica a vista
 VO = F((11.5, -4.0, 11), (-11.5, -6.0, 11))
 VS = F((6.5, -12.5, 12), (-11.5, -8, 10))
 RISEN = [(0, FI), (.15, VU0, "o"), (.21, slip(VU0, -1.4)), (.27, VU1, "i"), (.45, VR, "s")]
@@ -356,7 +365,7 @@ VX0 = F((11.2, -5.8, 4), (-4.4, -5, 15))
 VX = F((1.0, -3.2, 23), (-10.5, -10.5, 9), far=15)
 VX2 = F((.6, -3.4, 29), (-12, -12, 8), far=19)
 fp("skill6", 2.0, [(0, FI), (.20, VX0, "s"), (.62, slip(VX0, -.6, -1.2)), (.6833, VX, "i"), (.75, slip(VX, .6, -.9), "o"), (.80, slip(VX, -.3)), (.85, slip(VX, .4, -.6)), (.92, slip(VX, 0, -2.4)), (.9833, VX2, "i"), (1.44, slip(VX2, -.1, .6)), (2.0, FI, "b")])
-fp("skill7", 3.3, [(0, FI), (.20, F((7, -1, 12), (-7, -1, 12)), "o"), (.36, F((4.5, -11, 13), (-8, -9.5, 11)), "i"), (.90, slip(F((4.5, -11, 13), (-8, -9.5, 11)), -.8)), (1.05, F((12, -1.5, 13), (-12, -1.5, 13)), "o"), (1.22, slip(F((12, -1.5, 13), (-12, -1.5, 13)), -.8)), (1.38, VX0, "s"), (1.43, slip(VX0, -.3, -.8)), (1.4833, VX2, "i"), (1.86, slip(VX2, -.1, .6)), (2.20, VR, "s"), (2.70, slip(VR, 1.0)), (2.7833, VS, "i"), (2.98, slip(VS)), (3.3, FI, "b")])
+fp("skill7", 3.3, [(0, FI), (.20, F((7, -1, 12), (-7, -1, 12)), "o"), (.36, F((4.5, -11, 13), (-8, -9.5, 11)), "i"), (.90, slip(F((4.5, -11, 13), (-8, -9.5, 11)), -.8)), (1.05, F((12, -1.5, 13), (-12, -1.5, 13)), "o"), (1.22, slip(F((12, -1.5, 13), (-12, -1.5, 13)), -.8)), (1.38, VX0, "s"), (1.43, slip(VX0, -.3, -.8)), (1.4833, VX2, "i"), (1.86, slip(VX2, -.1, .6)), (2.20, VRS, "s"), (2.70, slip(VRS, 1.0)), (2.7833, VS, "i"), (2.98, slip(VS)), (3.3, FI, "b")])
 AWAY = F((10, -18, 8), (-10, -18, 8))
 VM0, VM = F((7.5, -5.5, 12), (-7.5, -5.5, 12)), F((2.2, -5.4, 12), (-2.2, -5.4, 12), far=12)
 fp("enter_mode_simple", .9, [(0, AWAY), (.16, VM0, "o"), (.24, VM, "i"), (.36, VM0, "o"), (.45, VM, "i"), (.54, slip(VM)), (.9, FI, "b")])
