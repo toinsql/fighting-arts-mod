@@ -19,7 +19,7 @@ Uma missão libera **uma** parte do estilo. O despertar e a skill 7 nunca saem j
 
 No duelo, o chefe não usa a entrada longa do jogador: ele desperta numa explosão de 22 ticks (`MasterGoal.turned`), igual para todos os estilos. O fim dela conta pelo corpo do chefe, mesmo sem alvo, e `unstick` solta um golpe que o deixe parado. `MasterBossCheck` tira o alvo no meio do despertar para provar isso.
 
-A força total (`form` 1) tem duas vidas. O chefe desperta ainda na entrada, antes do primeiro golpe, e fica desperto até o fim. Quando a primeira vida acaba (`StyleBoss.turn`), uma cena curta enche a barra de novo e desperta também o jogador (`StyleService.empower`), sem custo e até o fim da luta; depois ele volta ao Comum. Os golpes de `BossArts` com fase 2 só aparecem na segunda vida. `MasterTrial.heat` aumenta o fogo na borda da arena a cada passo, e a segunda vida toca `music_final`.
+A força total (`form` 1) tem duas vidas. O chefe desperta ainda na entrada, antes do primeiro golpe, e fica desperto até o fim. Quando a primeira vida acaba (`StyleBoss.turn`), uma cena curta enche a barra de novo e desperta também o jogador (`StyleService.empower`), sem custo e até o fim da luta; depois ele volta ao Comum. Os golpes de `BossArts` com fase 2 só aparecem na segunda vida. `MasterTrial.heat` aumenta o fogo na borda da arena a cada passo (enquanto ele queima, `edge` segura chefe e jogador na areia), e a segunda vida toca `music_final`.
 
 Dificuldade: nenhum golpe do chefe tira mais de 36% da vida (42% na força total) em meio segundo, com qualquer armadura, e nenhum golpe do jogador tira mais de 3% da vida dele (6,5% com a postura quebrada). Vida e dano mudam em `bossHealth` e `bossDamage`.
 

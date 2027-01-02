@@ -1,5 +1,7 @@
 package fightingarts;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import java.util.TreeMap;
 import net.minecraft.client.CameraType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,11 +24,16 @@ final class MasterBossCheck {
     private static int asleep, unready, turns;
     private static float lost, worst;
     private static String by = "";
+    private static double far;
     private static long began, ended, fought;
 
     /** The awakening is short even if the master loses its prey in the middle, and nothing leaves it standing. */
     private static void lively(StyleBoss b, MasterGoal m, long now) {
         if (m == null) return;
+        if (FULL && b.acting() && b.getTarget() instanceof ServerPlayer p && MasterTrial.of(p) != null) {
+            Vec3 middle = MasterTrial.of(p).middle();
+            far = Math.max(far, Math.max(p.position().subtract(middle).horizontalDistance(), b.position().subtract(middle).horizontalDistance()));
+        }
         if (FULL && b.acting() && m.awakeUntil <= now) asleep++;
         if (b.state() == StyleBoss.TURNING) {
             turns |= 1;
@@ -87,7 +94,7 @@ final class MasterBossCheck {
                 StyleState own = StyleService.current(p);
                 if (FULL && b.phase() >= 2 && b.acting() && (own == null || own.mode() != StyleMode.AWAKENED)) unready++;
                 // Nobody falls in the film, but every wound stays visible for a while.
-                if (p.getHealth() < 14) p.setHealth(30);
+                if (p.getHealth() < 20) p.setHealth(36);
                 life = p.getHealth();
             }
             check(b != null || began == 0 || Mastery.ready(p, Mastery.active(p, STYLE)), "the player fell after " + (ended - began) / 20 + " s, lost " + lost + ", at most " + worst + " by " + by);
@@ -101,9 +108,10 @@ final class MasterBossCheck {
             check(SEEN.keySet().stream().filter(s -> s.startsWith("art:")).count() >= (FULL ? 5 : 3), "the master uses its great moves: " + SEEN);
             check(SEEN.keySet().stream().filter(s -> !s.startsWith("art:")).count() >= 5, "and the style of a player: " + SEEN);
             System.out.println("FA-MASTER awakening " + wakeTook + " ticks, longest stand " + longest + " in " + stillest);
-            System.out.println("FA-MASTER danger: lost " + Math.round(lost) + " life in " + (ended - began) / 20 + " s, at most " + worst + " at once by " + by + ", a player has 20");
+            System.out.println("FA-MASTER danger: lost " + Math.round(lost) + " life in " + (ended - began) / 20 + " s, at most " + worst + " at once by " + by + ", a player has 20, farthest " + far);
             if (FULL) {
                 check(asleep == 0, "the full strength is awake in every moment, " + asleep + " were not");
+                check(far < MasterTrial.RADIUS + 1.6, "the burning edge holds both, the farthest was " + far);
                 check(turns == 1, "it has a second life");
                 check(unready <= 2, "the player is awake in the second half, " + unready + " ticks were not");
             } else check(wakeTook > 0 && wakeTook <= 15, "the awakening is short: " + wakeTook);

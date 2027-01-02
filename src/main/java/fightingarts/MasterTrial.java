@@ -44,6 +44,7 @@ public final class MasterTrial {
 
     private final ServerLevel level;
     private final Vec3 middle;
+    private boolean burning;
     final StyleMaster master;
     final Masters.Mission mission;
     private final JsonObject rules;
@@ -171,6 +172,7 @@ public final class MasterTrial {
 
     /** The edge of the sand burns higher with every step of the fight. */
     void heat(int level) {
+        burning = true;
         MasterNetwork.fx(this.level, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.ARENA, master.style(), boss.getId(), middle, middle, (float) RADIUS, level, 20, false));
     }
 
@@ -330,6 +332,22 @@ public final class MasterTrial {
         }
     }
 
+    /** The burning edge holds both of them on the sand. Who is far outside (a pearl, a command) falls under the other rule. */
+    private void edge(LivingEntity who) {
+        Vec3 d = who.position().subtract(middle).multiply(1, 0, 1);
+        double r = d.length(), deep = r - (RADIUS - 1);
+        if (deep <= 0 || deep > 6 && who != boss) return;
+        Vec3 in = d.scale(-1 / r), move = who.getDeltaMovement();
+        double out = Math.max(0, -move.dot(in));
+        if (deep > 1) {
+            Vec3 to = middle.add(d.scale(RADIUS / r));
+            if (who instanceof ServerPlayer p) p.teleportTo(level, to.x, p.getY(), to.z, p.getYRot(), p.getXRot());
+            else who.setPos(to.x, who.getY(), to.z);
+        }
+        who.setDeltaMovement(move.add(in.scale(out + .22)));
+        who.hurtMarked = true;
+    }
+
     private void tick() {
         age++;
         if (master.isRemoved() && master.getRemovalReason() == Entity.RemovalReason.KILLED) { close(); return; }
@@ -365,6 +383,7 @@ public final class MasterTrial {
             if (pause == 46 && boss.form() == 1) boss.rise();
             wake();
             if (boss.isRemoved()) { close(); return; }
+            if (burning && (boss.acting() || boss.broken())) { edge(boss); fighters().forEach(this::edge); }
             if (boss.getTarget() == null || !(boss.getTarget() instanceof ServerPlayer p) || !fights(p) || age % 240 == 0) {
                 List<ServerPlayer> all = fighters();
                 if (!all.isEmpty()) boss.setTarget(all.get(level.random.nextInt(all.size())));
