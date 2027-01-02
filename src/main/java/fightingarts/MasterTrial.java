@@ -431,7 +431,7 @@ public final class MasterTrial {
 
     /**
      * Hard, but never over at once: within half a second a master takes at most this share of a whole life, whatever the
-     * armour is. Three mistakes end a duel, and a little more than two the full strength.
+     * armour is. Three mistakes end a fight, and at full strength the third needs no great blow.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void measure(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
@@ -439,7 +439,7 @@ public final class MasterTrial {
         long now = player.level().getGameTime();
         Sore old = SORE.get(player.getUUID());
         if (old == null || now - old.since > 10 || now < old.since) old = new Sore(now, 0);
-        float most = player.getMaxHealth() * (boss.form() == 0 ? .36f : .42f);
+        float most = player.getMaxHealth() * (boss.form() == 0 ? .4f : .48f);
         float dealt = Math.min(event.getNewDamage(), Math.max(0, most - old.sum));
         SORE.put(player.getUUID(), new Sore(old.since, old.sum + dealt));
         event.setNewDamage(dealt);

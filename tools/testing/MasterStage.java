@@ -27,7 +27,7 @@ final class MasterStage {
     /** What is left of the words without the style. */
     static final String REST = WORDS.equals(STYLE.id()) ? "" : WORDS.startsWith(STYLE.id() + "_") ? WORDS.substring(STYLE.id().length() + 1) : WORDS;
 
-    private static boolean word(String w) { return ("_" + WORDS + "_").contains("_" + w + "_"); }
+    static boolean word(String w) { return ("_" + WORDS + "_").contains("_" + w + "_"); }
 
     /** The mission that leads to this battle of the master. */
     static Masters.Mission battle(int form) {

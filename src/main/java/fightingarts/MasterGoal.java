@@ -98,9 +98,9 @@ final class MasterGoal extends FighterGoal {
     @Override int reaction() { return 2; }
     @Override double defense() {
         double tired = Math.min(.2, taken * .04);
-        return (boss.form() == 0 ? .6 : .66) - tired;
+        return (boss.form() == 0 ? .62 : .68) + .04 * boss.fury() - tired;
     }
-    @Override double precision() { return .24 + .1 * boss.phase() + .06 * boss.form(); }
+    @Override double precision() { return .24 + .1 * boss.phase() + .06 * boss.form() + .03 * boss.fury(); }
     @Override double awakeBelow() { return 0; }
     @Override int dashRest() { return 22; }
     @Override int chainLength() { return 3 + boss.form() + mob.getRandom().nextInt(boss.phase() + 2); }
@@ -232,14 +232,33 @@ final class MasterGoal extends FighterGoal {
         worth = 22;
         mob.setNoGravity(false);
         double pace = boss.form() == 1 ? boss.phase() > 1 ? .5 : .65 : boss.phase() > 1 ? .65 : .85;
+        pace *= 1 - .12 * boss.fury();
         nextArt = now + (long) ((38 + mob.getRandom().nextInt(44)) * pace);
         if (boss.beast()) nextArt = Math.max(quiet, now + 8 + mob.getRandom().nextInt(boss.phase() > 1 ? 10 : 20));
         // Sometimes the next great move grows out of the last one.
         if (hot() && mob.getRandom().nextDouble() < .16 + .12 * boss.form() * boss.phase()) nextArt = now + 4;
+        // In its anger the great moves follow each other, but the turn of the player stays the turn of the player.
+        if (streak > 0) { streak--; nextArt = Math.max(quiet, now + 3); }
         recover = now + 3 + mob.getRandom().nextInt(5);
         nextThink = now + 4;
         action = "idle";
         combo = 0;
+    }
+
+    private int streak;
+
+    /** A quarter of the life is gone: it throws the prey off and lets its great moves follow without a pause. */
+    void surge(long now) {
+        if (waking) return;
+        streak = 1 + boss.form() + (boss.fury() > 2 ? 1 : 0);
+        energy = SantoryuSkills.MAX_ENERGY;
+        taken = 0;
+        nextArt = Math.max(quiet, now);
+        if (art != null || hush(now)) return;
+        freeAt = now + 60;
+        forced = boss.beast() ? BossArts.THROW_OFF : BossArts.RIPOSTE;
+        cast = null;
+        recover = now;
     }
 
     /** Circles just outside the reach, in and out, and changes the side like somebody who thinks. */

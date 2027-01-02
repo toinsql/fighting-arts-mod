@@ -12,7 +12,7 @@ import static fightingarts.MasterStage.*;
 /** A real duel with hands on the keys. MasterBossCheck_full fights the full strength. */
 final class MasterBossCheck {
     /** FA_QUICK=1 plays at full speed with a picture now and then, for work on the fight itself. */
-    private static final boolean QUICK = System.getenv("FA_QUICK") != null;
+    private static final boolean QUICK = System.getenv("FA_QUICK") != null || word("quick");
     private static final TreeMap<String, Integer> SEEN = new TreeMap<>();
     private static int phases, touched;
     private static float life = -1;
@@ -60,7 +60,6 @@ final class MasterBossCheck {
         rate(40);
         build(FULL ? 13300 : 11600);
         run("dress", () -> {
-            Mastery.BOSS_HEALTH.set(FULL ? .35 : .5);
             me(p -> {
                 kit(p);
                 p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
@@ -78,7 +77,7 @@ final class MasterBossCheck {
         step("duel", () -> {
             rate(QUICK ? 20 : 3);
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (!QUICK) Qa.record(film, 3900);
+            if (!QUICK) Qa.record(film, 13000);
             hands = MasterStage::fight;
             me(p -> check(MasterTrial.begin(p, master(p), Mastery.active(p, STYLE), false), "the trial begins"));
         }, () -> ask(p -> {
@@ -98,7 +97,7 @@ final class MasterBossCheck {
             }
             check(b != null || began == 0 || Mastery.ready(p, Mastery.active(p, STYLE)), "the player fell after " + (ended - began) / 20 + " s, lost " + lost + ", at most " + worst + " by " + by);
             return b != null && b.state() == StyleBoss.YIELDED || Mastery.ready(p, Mastery.active(p, STYLE));
-        }), 3800);
+        }), 14000);
         pause(110);
         run("cut", () -> { hands = null; Qa.cut(); rate(60); });
         run("verdict", () -> {
@@ -109,6 +108,8 @@ final class MasterBossCheck {
             check(FULL && StyleBoss.beastly(STYLE) || SEEN.keySet().stream().filter(s -> !s.startsWith("art:")).count() >= 5, "and the style of a player: " + SEEN);
             System.out.println("FA-MASTER awakening " + wakeTook + " ticks, longest stand " + longest + " in " + stillest);
             System.out.println("FA-MASTER danger: lost " + Math.round(lost) + " life in " + (ended - began) / 20 + " s, at most " + worst + " at once by " + by + ", a player has 20, farthest " + far);
+            int seconds = (int) (ended - began) / 20, least = FULL ? 240 : 120;
+            check(seconds >= least, "the fight lasts " + least + " s and more, not " + seconds);
             if (FULL) {
                 check(asleep == 0, "the full strength is awake in every moment, " + asleep + " were not");
                 check(far < MasterTrial.RADIUS + 1.6, "the burning edge holds both, the farthest was " + far);

@@ -35,12 +35,17 @@ public class StyleBoss extends PathfinderMob {
     static final int BROKEN_TICKS = 62;
     /** The full strength comes up from the size of the duel within this time. */
     public static final int RISE_TICKS = 30;
-    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {330, 420}, TOUGH = {150, 230};
+    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {560, 520}, TOUGH = {190, 290};
+    /** A whole life should last about this many seconds, for the easiest and the hardest style, however strong the arm is. */
+    private static final double[][] PACE = {{120, 170}, {120, 170}};
 
     MasterTrial trial;
     private double power = 1;
     private long brokenUntil, calm, risen, turnedAt;
     private boolean awakeAtOnce;
+    private double hardness, breath = -1;
+    private long breathed;
+    private int fury;
     private float wanted = 1;
 
     public StyleBoss(EntityType<? extends StyleBoss> type, Level level) {
@@ -85,7 +90,8 @@ public class StyleBoss extends PathfinderMob {
             setCustomName(Component.translatable(master.beastName()));
             if (!master.beastTitle().isEmpty()) entityData.set(TITLE, Component.translatable(master.beastTitle()));
         }
-        power = .8 + master.difficulty() * .7;
+        hardness = master.difficulty();
+        power = .95 + hardness * .75;
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH[form] * (.75 + master.difficulty() * .9) * (1 + .5 * (players - 1)) * Mastery.BOSS_HEALTH.get());
         getAttribute(Attributes.SCALE).setBaseValue(SCALE[0]);
         setHealth(getMaxHealth());
@@ -95,6 +101,30 @@ public class StyleBoss extends PathfinderMob {
     double power() { return power * Mastery.BOSS_DAMAGE.get(); }
     MasterGoal mind() { return MobStyles.opponent(this) instanceof MasterGoal goal ? goal : null; }
     boolean broken() { return state() == BROKEN; }
+    /** 0 to 3: one more for each quarter of a life that is gone. */
+    int fury() { return fury; }
+
+    /**
+     * Blows that come faster than the fight should go count less, so that a strong arm cannot skip the fight. What is
+     * earned by breaking the stance or by waiting for the opening costs only half of it.
+     */
+    private float paced(float dealt, boolean earned) {
+        long now = level().getGameTime();
+        double most = getMaxHealth() * .1, second = getMaxHealth() / (PACE[form()][0] + (PACE[form()][1] - PACE[form()][0]) * hardness);
+        breath = breath < 0 ? most : Math.min(most, breath + (now - breathed) / 20. * second);
+        breathed = now;
+        double price = earned ? .5 : 1, free = Math.min(dealt, breath / price);
+        breath -= free * price;
+        return (float) (free + (dealt - free) * .3);
+    }
+
+    /** Every quarter of a life makes it angrier. */
+    private void rage() {
+        int next = Math.clamp((int) ((1 - getHealth() / getMaxHealth()) * 4), 0, 3);
+        if (next <= fury || state() != FIGHTING) return;
+        fury = next;
+        if (mind() != null) mind().surge(level().getGameTime());
+    }
     boolean acting() { return state() == FIGHTING || state() == LAST_STAND; }
 
     void rise() {
@@ -123,6 +153,7 @@ public class StyleBoss extends PathfinderMob {
             state(FIGHTING);
             entityData.set(STANCE, 0f);
             if (mind != null) mind.stoodUp(now);
+            rage();
         } else if (state() == FIGHTING && now > calm && stance() > 0) entityData.set(STANCE, Math.max(0, stance() - .0035f));
         if (form() == 0 && state() == FIGHTING && phase() == 1 && getHealth() < getMaxHealth() * .6f) {
             entityData.set(PHASE, 2);
@@ -169,8 +200,9 @@ public class StyleBoss extends PathfinderMob {
         // Who made the life shorter in the settings wants a shorter fight.
         // Who waited for the own turn strikes harder in it.
         boolean open = mind() != null && mind().hush(level().getGameTime());
-        float cap = getMaxHealth() * (broken() ? .065f : open ? .045f : .03f) / (float) Math.min(1, Mastery.BOSS_HEALTH.get());
+        float cap = getMaxHealth() * (broken() ? .045f : open ? .035f : .02f) / (float) Math.min(1, Mastery.BOSS_HEALTH.get());
         float dealt = Math.min(amount * (broken() || open ? 1.5f : mind() != null && mind().waking ? .25f : 1), cap);
+        dealt = paced(dealt, broken() || open);
         float before = getHealth();
         boolean last = form() == 1 && phase() == 2;
         if (last && before - dealt <= getMaxHealth() * .12f) dealt = Math.max(0, before - getMaxHealth() * .12f);
@@ -184,6 +216,7 @@ public class StyleBoss extends PathfinderMob {
             state(LAST_STAND);
             if (mind != null) mind.lastStand(level().getGameTime());
         } else if (getHealth() <= 1.5f || before - dealt <= 1) { if (form() == 1 && phase() == 1) turn(); else kneel(); }
+        else rage();
         return true;
     }
 
@@ -193,6 +226,8 @@ public class StyleBoss extends PathfinderMob {
         state(TURNING);
         entityData.set(STANCE, 0f);
         setHealth(1);
+        fury = 0;
+        breath = -1;
         turnedAt = level().getGameTime();
         if (mind() != null) mind().knelt(turnedAt, TURN_BURST - 12);
         if (trial != null) trial.turn();
