@@ -101,6 +101,15 @@ public final class CombatSounds {
             IFRIT_IGNITE = sound("ifrit_ignite"), IFRIT_GONE = sound("ifrit_gone"), IFRIT_PASS = sound("ifrit_pass"), IFRIT_BURST = sound("ifrit_burst"),
             HELL_ON = sound("hell_on"), HELL_OFF = sound("hell_off"), HELL_LOOP = sound("hell_loop"), EMBERS = sound("embers"), SKY_STEP = sound("sky_step"),
             SHOE_TAP = sound("shoe_tap"), DIABLE_AWAKEN = sound("diable_awaken"), DIABLE_CHARGE = sound("diable_charge");
+    /** Nunchaku: wood and chain in the hand, and what answers from the other side. */
+    public static final Supplier<SoundEvent> CHUCK_SWING = sound("chuck_swing"), CHUCK_HIT = sound("chuck_hit"),
+            CHUCK_RATTLE = sound("chuck_rattle"), CHUCK_MILL = sound("chuck_mill"), CHUCK_DISC = sound("chuck_disc"),
+            CHUCK_CYCLONE = sound("chuck_cyclone"), CHUCK_THROW = sound("chuck_throw"), CHUCK_SLAM = sound("chuck_slam"),
+            CHUCK_STOMP = sound("chuck_stomp"), CHUCK_COPTER = sound("chuck_copter"), ECHO_STORE = sound("echo_store"),
+            ECHO_STRIKE = sound("echo_strike"), GHOST_OUT = sound("ghost_out"), GHOST_POP = sound("ghost_pop"), PORTAL_OPEN = sound("portal_open"),
+            WORM_ROAR = sound("worm_roar"), WORM_BITE = sound("worm_bite"), WORM_CRASH = sound("worm_crash"), GIANT_FALL = sound("giant_fall"),
+            GIANT_STOMP = sound("giant_stomp"), LINK_JOIN = sound("link_join"), LINK_SWEEP = sound("link_sweep"), LINK_CRASH = sound("link_crash"),
+            NUNCHAKU_CHARGE = sound("nunchaku_charge"), NUNCHAKU_AWAKEN = sound("nunchaku_awaken");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -152,7 +161,7 @@ public final class CombatSounds {
     public static SoundEvent hit(StyleId style, boolean awakened) {
         return (switch (style) {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE;
-            case NUNCHAKU -> HIT_BLADE;
+            case NUNCHAKU -> CHUCK_HIT;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

@@ -12,6 +12,7 @@ import fightingarts.Saque;
 import fightingarts.StyleId;
 import fightingarts.StyleMode;
 import fightingarts.StyleState;
+import fightingarts.Nunchaku;
 import fightingarts.Teatro;
 import fightingarts.client.CombatCamera.Beat;
 import fightingarts.client.CombatCamera.Hold;
@@ -197,6 +198,7 @@ final class CameraMoves {
             case HIGHWOOD -> {}
             case ESGRIMA -> { if (n == 3) b.sweep(1.6, RIGHT, 1.25); else b.thrust(1.2, n == 1 ? .9 : 1.1); }
             case SAQUE -> { if (n == 1) b.sweep(1.6, RIGHT, 1); else if (n == 2) b.sweep(1.6, RIGHT, .8).upper(1.6, .5); else b.chop(3.4, 1.1).sweep(7, RIGHT, .9); }
+            case NUNCHAKU -> { if (n == 3) b.chop(3.8, 1.1); else b.sweep(1.8, n == 1 ? LEFT : RIGHT, .85); }
             case TEATRO -> { if (n == 3) b.thrust(4.6, 1.1).upper(4.6, .4); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, .9); }
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
             case DIABLE -> { if (n == 1) b.sweep(2.6, LEFT, 1); else if (n == 2) b.sweep(2.6, LEFT, .7).upper(2.6, .8); else b.sweep(4.5, LEFT, 1.5); }
@@ -311,6 +313,33 @@ final class CameraMoves {
                     case Saque.ZIGZAG -> b.wide(1, Saque.ZIG_CLICK, .7).flurry(Saque.ZIG_FROM, Saque.ZIG_EVERY, Saque.ZIGS + 1, 1).charge(18, Saque.ZIG_CLICK, .8);
                     case Saque.FANGS -> b.sweep(Saque.FANGS_AT, RIGHT, .9).charge(Saque.FANGS_AT + 2, Saque.BITE_AT, 1);
                     case Saque.LAND -> b.slam(0, .6);
+                    default -> {}
+                }
+            }
+            case NUNCHAKU -> {
+                switch (a.key()) {
+                    case Nunchaku.MILL -> b.flurry(2, Nunchaku.MILL_STEP, 12, .4);
+                    case Nunchaku.CYCLONE -> {
+                        b.wide(2, Nunchaku.CYCLONE_OUT[w], .8);
+                        if (a.awake()) for (int at : Nunchaku.DRAG_AT) b.slam(at, .8);
+                        b.blast(Nunchaku.CYCLONE_OUT[w], .7);
+                    }
+                    case Nunchaku.STOMP -> {
+                        b.chop(Nunchaku.STRIKE_AT, .8).slam(Nunchaku.STOMP_AT, 1);
+                        if (a.awake()) {
+                            for (int at : Nunchaku.ECHO_STOMPS) b.slam(at, .5);
+                            b.wide(Nunchaku.STOMP_AT + 2, Nunchaku.FOOT_AT + 12, .8).slam(Nunchaku.FOOT_AT, 1.7);
+                        }
+                    }
+                    case Nunchaku.LEAP -> b.upper(0, .7);
+                    case Nunchaku.WORM -> b.slam(Nunchaku.PORTAL_AT, .7).upper(Nunchaku.BITE_AT, .9).wide(Nunchaku.BITE_AT, 27, .5);
+                    case Nunchaku.CLONES -> b.charge(0, Nunchaku.VANISH_AT, .5).wide(Nunchaku.VANISH_AT, 17, .5);
+                    case Nunchaku.LINK -> {
+                        b.wide(4, 78, 1.6).upper(Nunchaku.LINK_JOIN, .9);
+                        for (int i = 0; i < 3; i++) b.sweep(Nunchaku.LINK_SWEEP[i], LEFT, 1);
+                        b.slam(Nunchaku.LINK_CRASH, 2);
+                    }
+                    case Nunchaku.DIVE_LAND -> b.slam(0, .8);
                     default -> {}
                 }
             }

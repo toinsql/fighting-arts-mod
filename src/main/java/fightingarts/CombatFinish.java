@@ -120,7 +120,7 @@ public final class CombatFinish {
     private static boolean others(ServerPlayer player, LivingEntity victim) {
         long now = player.level().getGameTime();
         for (var body : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(FAR, FAR / 2, FAR),
-                e -> e != victim && e != player && !(e instanceof PaperEntity) && CombatTargets.valid(player, e))) {
+                e -> e != victim && e != player && !(e instanceof PaperEntity) && !(e instanceof GhostEntity) && CombatTargets.valid(player, e))) {
             Struck s = STRUCK.get(body);
             boolean fought = s != null && s.by == player && now - s.tick <= FIGHT_TICKS;
             if (body instanceof Player) {

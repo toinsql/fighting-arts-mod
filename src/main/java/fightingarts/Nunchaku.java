@@ -9,11 +9,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,11 +34,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Nunchaku {
     // ---------------------------------------------------------------- a arma
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** TROCAR: dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
+    /** Rapido e leve: 6 de dano na mao e 2 golpes por segundo. */
     public static final DeferredItem<SwordItem> WEAPON = ITEMS.register("nunchaku_arma", () -> new SwordItem(Tiers.DIAMOND,
-            new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
+            new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 2, -2.0f))));
+    /** O clone da tecla 6. */
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FightingArts.MOD_ID);
+    public static final DeferredHolder<EntityType<?>, EntityType<GhostEntity>> GHOST = ENTITIES.register("nunchaku_ghost", () ->
+            EntityType.Builder.<GhostEntity>of(GhostEntity::new, MobCategory.MISC).sized(.6f, 1.8f).eyeHeight(1.62f).noSave().noSummon().fireImmune()
+                    .clientTrackingRange(6).updateInterval(2).build("fightingarts:nunchaku_ghost"));
 
-    /** Qual item abre o estilo. Para usar um item que ja existe, troque por: s.is(net.minecraft.world.item.Items.TRIDENT) */
+    /** Qual item abre o estilo. */
     public static boolean weapon(ItemStack s) { return s.is(WEAPON.get()); }
 
     /** O item que os testes e as fotos equipam. Tem que passar em weapon(). */
@@ -116,39 +125,75 @@ public final class Nunchaku {
     /** Energia (o jogador tem 200) e recarga em ticks (20 = 1 segundo). */
     public record Move(int energy, int cooldown) {}
 
-    public static final int WAVE = 1, THRUST = 2, BLAST = 3, LEAP = 4, FLURRY = 5, CHANT = 6, FINISH = 7;
-    /** Acoes que nao sao teclas. */
-    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
-    /** TROCAR: os numeros de cada tecla. A posicao 0 nao existe. */
-    private static final Move[] MOVES = {null, new Move(35, 150), new Move(50, 240), new Move(45, 200), new Move(20, 90),
-            new Move(80, 400), new Move(60, 440), new Move(150, 1500)};
+    /** Moinho (segura), Ciclone, Pisao, Helicoptero, Minhoca, Clones e O Ultimo Elo. */
+    public static final int MILL = 1, CYCLONE = 2, STOMP = 3, LEAP = 4, WORM = 5, CLONES = 6, LINK = 7;
+    /** Acoes que nao sao teclas. MILL_END = o floreio de quando solta a tecla 1. */
+    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, MILL_END = 13;
+    private static final Move[] MOVES = {null, new Move(20, 120), new Move(45, 200), new Move(45, 190), new Move(20, 120),
+            new Move(85, 420), new Move(60, 440), new Move(180, 1600)};
 
-    /** Quantos ticks cada golpe do combo trava o proximo. Posicao 0 nao existe. */
-    static final int[] RECOVERY = {0, 9, 10, 18};
+    /** Quantos ticks cada golpe do combo trava o proximo: os dois primeiros sao os mais rapidos do mod. Posicao 0 nao existe. */
+    static final int[] RECOVERY = {0, 5, 5, 9};
     /** Tick em que cada golpe do combo acerta. Tem que bater com o clipe hit1, hit2, hit3. */
-    static final int[] BLOW_AT = {0, 3, 3, 5};
-    /** Quanto dura cada skill em ticks: {normal, desperta}. O salto acaba no chao. */
-    static final int[][] TICKS = {{0, 0}, {16, 24}, {22, 22}, {22, 26}, {160, 160}, {40, 40}, {44, 44}, {44, 44}};
-    /** Em que ticks cada skill acerta. O clipe skillN chega no golpe no mesmo tick (tick / 20 = segundos). */
-    static final int[] WAVE_AT = {6, 10, 14}, FLURRY_AT = {8, 14, 20, 28}, CHANT_AT = {12, 22, 32};
-    static final int THRUST_AT = 11, BLAST_AT = 10, FINISH_AT = 26;
+    static final int[] BLOW_AT = {0, 2, 2, 4};
+    static final double[] BLOW_POWER = {0, .50, .50, .85};
 
-    /** Dano em vezes o dano da arma: {normal, desperto}. Compare com docs/estilos/guia/09-EQUILIBRIO-E-COMBOS.md antes de mudar. */
-    static final double[] WAVE_POWER = {2.4, 1.6}, THRUST_POWER = {3.6, 5}, BLAST_POWER = {2.6, 3.6}, FLURRY_POWER = {1, 1, 1.2, 3.2};
-    static final double[] BLOW_POWER = {0, .9, .95, 1.4};
-    static final double DIVE_POWER = 2.2, FINISH_POWER = 9;
-    /** Alcance em blocos. O desenho usa os mesmos numeros. */
-    public static final double WAVE_WIDE = 2.1, WAVE_SPEED = 1.7, BLAST_RADIUS = 3.6, CHANT_RADIUS = 9, FINISH_RADIUS = 7;
-    public static final double[] THRUST_REACH = {12, 20};
+    /** Um quarto do moinho, em ticks: direita, frente, esquerda, frente. Cada quarto cobra MILL_COST de energia. */
+    public static final int MILL_STEP = 4, MILL_MIN = 8, MILL_MAX = 48, MILL_COST = 5;
+    static final double MILL_POWER = .36, DISC_POWER = .26;
+    /** O corte circular que sai do moinho desperto: nasce pequeno e chega a este raio. */
+    public static final double DISC_FROM = .9, DISC_TO = 3.0, DISC_SPEED = .62;
+    public static final int DISC_LIFE = 12;
+
+    /** Quanto dura cada skill em ticks: {normal, desperta}. */
+    static final int[][] TICKS = {{0, 0}, {MILL_MAX, MILL_MAX}, {38, 47}, {25, 50}, {100, 100}, {28, 28}, {17, 17}, {80, 80}};
+
+    public static final int CYCLONE_IN = 4;
+    static final int[] CYCLONE_AT = {8, 14, 20, 26};
+    /** Desperto: os tres tombos no chao. Batem com skill2_awake. */
+    public static final int[] DRAG_AT = {8, 18, 28}, CYCLONE_OUT = {30, 38};
+    public static final double[] CYCLONE_RADIUS = {3.0, 5.5};
+    static final double CYCLONE_POWER = .35, CYCLONE_END = 1.3, DRAG_POWER = .5, DRAG_END = 1.6;
+
+    public static final int STRIKE_AT = 8, STOMP_AT = 14, FOOT_AT = 38;
+    /** Desperto: quando cada fantasma pisa. */
+    public static final int[] ECHO_STOMPS = {19, 24, 29};
+    static final double[] STRIKE_POWER = {.6, .4}, STOMP_POWER = {2.0, 1.0};
+    static final double ECHO_STOMP_POWER = .55, FOOT_POWER = 1.9;
+    public static final double STOMP_RADIUS = 5, ECHO_STOMP_RADIUS = 3.4, FOOT_RADIUS = 4.6, FOOT_AHEAD = 4, RING_SPEED = .85;
+
+    /** Helicoptero: sobe RISE ticks a LIFT blocos por tick e depois so desliza. */
+    public static final int RISE = 7;
+    public static final double LIFT = .34, GLIDE = .36;
+    static final double DIVE_POWER = 1.9;
+
+    /** Minhoca: o portal abre, ela sai, morde, mastiga no caminho, sobe e desaba. Ticks desde o comeco da skill. */
+    public static final int PORTAL_AT = 6, BITE_AT = 12, CLIMB_AT = 36, CRASH_AT = 44, WORM_LIFE = 62;
+    public static final int[] CHOMP_AT = {20, 28};
+    static final double BITE_POWER = 1.2, CHOMP_POWER = .7, CRASH_POWER = 3.4, WORM_SPEED = .46;
+    public static final double WORM_REACH = 12, CRASH_RADIUS = 2.8;
+
+    public static final int VANISH_AT = 8, VANISH = 22, GHOSTS = 4, GHOST_LIFE = 200;
+    static final double GHOST_POWER = .1;
+
+    /** O Ultimo Elo: portais, mordida nas pontas, tres voltas por cima e o tombo. */
+    public static final int LINK_PORTAL = 6, LINK_JOIN = 20, LINK_CRASH = 62, LINK_LIFE = 92;
+    public static final int[] LINK_SWEEP = {28, 38, 48};
+    public static final double LINK_RADIUS = 8.5, LINK_AHEAD = 5, LINK_BLAST = 5.5;
+    static final double SWEEP_POWER = 1.0, LINK_POWER = 6.2;
+
+    /** Ecos: cada clique que acerta guarda um fantasma, e a proxima skill solta todos para repetir o golpe. */
+    public static final int ECHOES = 3;
+    static final double ECHO_POWER = .35;
 
     public static Move move(int key) { return MOVES[key]; }
 
-    /** Simples: so o salto. Comum: 1 a 4. Despertado: 1 a 7. */
+    /** Simples: so o helicoptero. Comum: 1 a 4. Despertado: 1 a 7. */
     public static boolean enabled(StyleMode mode, int key) {
         return key >= 1 && key <= 7 && (key == LEAP || mode == StyleMode.AWAKENED || mode == StyleMode.COMMON && key <= 3);
     }
 
-    // ---------------------------------------------------------------- combos (nao precisa mexer)
+    // ---------------------------------------------------------------- combos
     static final int CHAIN_TICKS = 40, CHAIN_STUNS = 2, QUEUE_TICKS = 8, REPAID_BLOWS = 2;
 
     /** Cada skill diferente que ja pegou o mesmo alvo tira 12% da seguinte, ate um piso de 64%. */
@@ -158,17 +203,18 @@ public final class Nunchaku {
     static int leaveAt(int action, int combo, boolean awake) {
         return switch (action) {
             case BASIC -> BLOW_AT[combo] + 2;
-            case WAVE -> awake ? WAVE_AT[2] + 3 : WAVE_AT[0] + 3;
-            case THRUST -> THRUST_AT + 3;
-            case BLAST -> BLAST_AT + 4;
-            case FLURRY -> FLURRY_AT[3] + 3;
-            case CHANT -> CHANT_AT[2] + 2;
+            case MILL -> MILL_MIN;
+            case MILL_END -> 2;
+            case CYCLONE -> CYCLONE_OUT[awake ? 1 : 0] + 2;
+            case STOMP -> awake ? FOOT_AT + 3 : STOMP_AT + 4;
+            case WORM -> 18;
+            case CLONES -> VANISH_AT + 3;
             default -> Integer.MAX_VALUE;
         };
     }
 
-    /** Skills cujo golpe sai da mao e segue sozinho. Podem emendar mesmo sem acertar. */
-    static boolean fliesAlone(int action) { return action == WAVE || action == CHANT; }
+    /** Skills que seguem sozinhas. Podem emendar mesmo sem acertar. */
+    static boolean fliesAlone(int action) { return action == WORM || action == CLONES || action == MILL_END; }
 
     // ---------------------------------------------------------------- rede (nao precisa mexer)
     public static Consumer<Status> status = s -> {};
@@ -184,8 +230,8 @@ public final class Nunchaku {
         public Type<Input> type() { return TYPE; }
     }
 
-    /** O que todos precisam saber do lutador: acao atual, golpe do combo, quando comecou e quando cada skill volta. */
-    public record Status(UUID actor, int action, int combo, long start, long[] ready) implements CustomPacketPayload {
+    /** O que todos precisam saber do lutador: acao atual, golpe do combo, quando comecou, quando cada skill volta, ecos guardados e ate quando ele esta sumido. */
+    public record Status(UUID actor, int action, int combo, long start, long[] ready, int echoes, long gone) implements CustomPacketPayload {
         static final Type<Status> TYPE = id("state");
         static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((b, s) -> {
             b.writeUUID(s.actor);
@@ -193,12 +239,17 @@ public final class Nunchaku {
             b.writeByte(s.combo);
             b.writeLong(s.start);
             b.writeLongArray(s.ready);
-        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8)));
+            b.writeByte(s.echoes);
+            b.writeLong(s.gone);
+        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readByte(), b.readLong()));
         public Type<Status> type() { return TYPE; }
     }
 
     /** Efeitos que o servidor manda desenhar. Um nome novo entra aqui e ganha um case em NunchakuVfx.start. */
-    public enum Effect { SWING, WAVE, CHARGE, THRUST, BLAST, LAUNCH, LANDING, FLURRY, CHANT, GATHER, FINISH, READY, AWAKEN }
+    public enum Effect {
+        SWING, MILL, DISC, DEFLECT, CYCLONE, DRAG, THROW, STRIKE, STOMP, FOOT, LAUNCH, LANDING, PORTAL, WORM, CRASH,
+        VANISH, POP, LINK, LINK_CRASH, ECHO, GATHER, READY, AWAKEN
+    }
 
     /** @param n numero livre: qual golpe, qual repeticao. @param from e @param to lugares no mundo. */
     public record Fx(Effect kind, int actor, long start, int duration, boolean awake, int n, Vec3 from, Vec3 to) implements CustomPacketPayload {
@@ -218,20 +269,22 @@ public final class Nunchaku {
 
     /** O desenho do golpe de uma criatura que usa este estilo. slot = tecla, 0 = clique. A lista dela e STARTER, em MobTechnique. */
     static Fx mob(int slot, int actor, long now, boolean awake, int combo, Vec3 feet, Vec3 eye, Vec3 point) {
-        Effect kind = switch (slot) {
-            case 1 -> Effect.WAVE;
-            case 2 -> Effect.THRUST;
-            case 3 -> Effect.BLAST;
-            case 4 -> Effect.LANDING;
-            default -> Effect.SWING;
+        return switch (slot) {
+            case 1 -> new Fx(Effect.MILL, actor, now, 10, awake, 1, feet, point);
+            case 2 -> new Fx(Effect.CYCLONE, actor, now, 16, awake, 1, feet, new Vec3(CYCLONE_RADIUS[0], 0, 0));
+            case 3 -> new Fx(Effect.STOMP, actor, now, 22, awake, 0, feet, new Vec3(STOMP_RADIUS, 0, 0));
+            case 4 -> new Fx(Effect.LANDING, actor, now, 20, awake, 1, feet, Vec3.ZERO);
+            default -> new Fx(Effect.SWING, actor, now, 9, awake, combo + 1, feet, point);
         };
-        return new Fx(kind, actor, now, slot == 3 ? 24 : slot == 0 ? 9 : 14, awake, slot == 0 ? combo + 1 : slot == 4 ? 1 : 0, slot == 1 || slot == 2 ? eye : feet, slot == 3 ? new Vec3(3, 0, 0) : point);
     }
 
     public static void input(int key) { PacketDistributor.sendToServer(new Input(key)); }
 
     static void register(IEventBus bus) {
         ITEMS.register(bus);
+        ENTITIES.register(bus);
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(GHOST.get(), GhostEntity.attributes().build()));
+        NunchakuSkills.listen();
         bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(WEAPON);
         });

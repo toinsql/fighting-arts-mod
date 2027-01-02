@@ -21,6 +21,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import static fightingarts.Nunchaku.*;
 
 /** Teclas, camera das cenas, titulo e bolas da HUD. Nada aqui decide dano. */
@@ -29,7 +31,7 @@ public final class NunchakuClient {
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/nunchaku_seals.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
-    private static boolean leaping;
+    private static boolean milling;
 
     private NunchakuClient() {}
 
@@ -45,6 +47,7 @@ public final class NunchakuClient {
             world();
             NunchakuVfx.start(f);
         };
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre e) -> { if (gone(e.getEntity())) e.setCanceled(true); });
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
@@ -65,10 +68,17 @@ public final class NunchakuClient {
         if (level == MC.level) return;
         level = MC.level;
         STATES.clear();
-        leaping = false;
+        milling = false;
+        NunchakuWorm.clear();
     }
 
     static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
+
+    /** Sumido depois de deixar os clones: nem corpo, nem aura, nem placa. */
+    static boolean gone(Entity p) {
+        var k = state(p);
+        return k != null && level != null && level.getGameTime() < k.gone();
+    }
 
     static void changed(StyleState s) {
         if (s.style() == StyleId.NUNCHAKU && !s.phase().equals("OFF") && !s.phase().equals("SHEATHING")) return;
@@ -80,31 +90,46 @@ public final class NunchakuClient {
         return s != null && s.style() == StyleId.NUNCHAKU && !s.phase().equals("OFF");
     }
 
-    /** Teclas 1 a 9. O salto espera soltar, para dar tempo de mirar. */
+    /** Teclas 1 a 9. A tecla 1 avisa quando solta, porque o moinho roda enquanto ela fica apertada. */
     static void keys() {
         var s = StyleClient.local();
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
-            if (n == LEAP) leaping = true;
-            else input(n);
+            if (n == MILL) milling = true;
+            input(n);
         }
-        if (leaping && !slots[LEAP - 1].isDown()) {
-            leaping = false;
-            if (s.phase().equals("ACTIVE") && !DefenseClient.localGuarding()) input(LEAP);
-        }
+        if (milling && !slots[MILL - 1].isDown()) release();
     }
 
-    static boolean aiming() {
-        var k = state(MC.player);
-        return leaping && equipped() && k != null && k.action() == 0 && k.ready()[LEAP] <= level.getGameTime();
+    private static void release() {
+        milling = false;
+        input(-MILL);
     }
 
     static void tick() {
         world();
         if (level == null || MC.player == null) return;
-        if (leaping && (!equipped() || MC.screen != null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE"))) leaping = false;
+        NunchakuWorm.tick();
+        if (milling && (!equipped() || MC.screen != null || !MC.player.isAlive())) release();
+        hover();
+    }
+
+    /** O helicoptero: sobe um pouco, para no ar e so anda de lado. */
+    private static void hover() {
+        var k = state(MC.player);
+        if (k == null || k.action() != LEAP || !equipped()) return;
+        double age = level.getGameTime() - k.start();
+        var me = MC.player;
+        Vec3 look = Vec3.directionFromRotation(0, me.getYRot()), side = new Vec3(-look.z, 0, look.x);
+        Vec3 want = look.scale(me.input.forwardImpulse).add(side.scale(-me.input.leftImpulse));
+        if (want.lengthSqr() > 1) want = want.normalize();
+        Vec3 v = me.getDeltaMovement(), flat = new Vec3(v.x, 0, v.z).lerp(want.scale(GLIDE), .22);
+        // Parado ele balanca de leve no ar, sem ganhar nem perder altura.
+        double high = age < RISE ? LIFT * (1 - ease((age - RISE + 3) / 3) * .6) : .04 * Math.cos((age - RISE) * Math.TAU / 24);
+        me.setDeltaMovement(flat.x, high, flat.z);
+        me.fallDistance = 0;
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */
@@ -113,9 +138,8 @@ public final class NunchakuClient {
         if (k == null || !equipped() || level == null) return false;
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
-            case THRUST -> age < 13;
-            case CHANT -> age < 40;
-            case FINISH -> age < 36;
+            case STOMP -> age < (StyleClient.local().mode() == StyleMode.AWAKENED ? FOOT_AT + 4 : STOMP_AT + 2);
+            case LINK -> age < LINK_CRASH + 10;
             default -> false;
         };
     }
@@ -191,6 +215,12 @@ public final class NunchakuClient {
         return row;
     }
 
-    /** Bolinhas extras do canto, para um recurso proprio do estilo. Vazio = nenhuma. Exemplo pronto em EsgrimaClient.tools. */
-    static void tools(List<CombatHud.Tool> tools, double now) {}
+    /** Os tres ecos guardados, no canto da HUD. */
+    static void tools(List<CombatHud.Tool> tools, double now) {
+        var k = state(MC.player);
+        if (k != null) for (int i = 0; i < ECHOES; i++) {
+            boolean full = i < k.echoes();
+            tools.add(new CombatHud.Tool((g, x, y, size) -> icon(g, 5, x - 1, y - 1, size + 2), "", full ? 1 : 0, full, -1));
+        }
+    }
 }

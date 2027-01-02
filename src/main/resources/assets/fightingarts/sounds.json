@@ -1294,6 +1294,171 @@
    "fightingarts:materia_charge1"
   ]
  },
+ "chuck_swing": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_swing1",
+   "fightingarts:chuck_swing2",
+   "fightingarts:chuck_swing3"
+  ]
+ },
+ "chuck_hit": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_hit1",
+   "fightingarts:chuck_hit2",
+   "fightingarts:chuck_hit3",
+   "fightingarts:chuck_hit4"
+  ]
+ },
+ "chuck_rattle": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_rattle1",
+   "fightingarts:chuck_rattle2"
+  ]
+ },
+ "chuck_mill": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_mill1",
+   "fightingarts:chuck_mill2",
+   "fightingarts:chuck_mill3"
+  ]
+ },
+ "chuck_disc": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_disc1",
+   "fightingarts:chuck_disc2"
+  ]
+ },
+ "chuck_cyclone": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_cyclone1"
+  ]
+ },
+ "chuck_throw": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_throw1"
+  ]
+ },
+ "chuck_slam": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_slam1",
+   "fightingarts:chuck_slam2"
+  ]
+ },
+ "chuck_stomp": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_stomp1",
+   "fightingarts:chuck_stomp2"
+  ]
+ },
+ "chuck_copter": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:chuck_copter1"
+  ]
+ },
+ "echo_store": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:echo_store1"
+  ]
+ },
+ "echo_strike": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:echo_strike1",
+   "fightingarts:echo_strike2",
+   "fightingarts:echo_strike3"
+  ]
+ },
+ "ghost_out": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:ghost_out1"
+  ]
+ },
+ "ghost_pop": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:ghost_pop1",
+   "fightingarts:ghost_pop2"
+  ]
+ },
+ "portal_open": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:portal_open1"
+  ]
+ },
+ "worm_roar": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:worm_roar1"
+  ]
+ },
+ "worm_bite": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:worm_bite1",
+   "fightingarts:worm_bite2"
+  ]
+ },
+ "worm_crash": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:worm_crash1"
+  ]
+ },
+ "giant_fall": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:giant_fall1"
+  ]
+ },
+ "giant_stomp": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:giant_stomp1"
+  ]
+ },
+ "link_join": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:link_join1"
+  ]
+ },
+ "link_sweep": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:link_sweep1"
+  ]
+ },
+ "link_crash": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:link_crash1"
+  ]
+ },
+ "nunchaku_charge": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:nunchaku_charge1"
+  ]
+ },
+ "nunchaku_awaken": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:nunchaku_awaken1"
+  ]
+ },
  "frame_light_a": {
   "subtitle": "subtitles.fightingarts.frame",
   "sounds": [

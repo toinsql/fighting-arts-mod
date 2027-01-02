@@ -1447,32 +1447,67 @@ final class QaScenes {
     /** Fotos do estilo. [shots:nunchaku] tira todas, [shots:nunchaku_common] so as que comecam assim. */
     static void nunchaku() {
         kit(StyleId.NUNCHAKU);
+        run("day", () -> Qa.cmd("time set 3000"));
         enter(StyleId.NUNCHAKU, StyleMode.SIMPLE);
         hud("nunchaku_simple");
-        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_entry", 12, 24, 30, 36, 42, 50);
+        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_entry", 8, 16, 23, 29, 35, 41, 46, 54);
         hud("nunchaku_common");
-        for (String v : new String[]{"fp", "side"})
-            scene("nunchaku_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
-        for (String v : new String[]{"fp", "side"}) {
-            skill("nunchaku_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
-            skill("nunchaku_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
-            skill("nunchaku_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+        for (String v : new String[]{"fp", "close", "side"})
+            scene("nunchaku_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> blows(0, 7, 14), 24, 1, 2, 3, 5, 8, 9, 10, 12, 16, 17, 18, 20, 24);
+        for (String v : new String[]{"fp", "front", "side"}) {
+            skill("nunchaku_common", 1, v, 3, 2.2, 26, 1, 3, 6, 10, 14, 18, 27, 31);
+            skill("nunchaku_common", 2, v, 3, 2.2, 2, 3, 6, 10, 15, 21, 27, 31, 34, 38);
+            skill("nunchaku_common", 3, v, 3, 2.6, 2, 4, 7, 9, 12, 14, 16, 18, 22, 28);
         }
-        scene("nunchaku_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
-            me(p -> NunchakuSkills.input(p, Nunchaku.LEAP));
-            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
-        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
-        ceremony(StyleId.NUNCHAKU, StyleMode.AWAKENED, "nunchaku_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        for (String v : new String[]{"fp", "side"}) scene("nunchaku_common_4", v, v.equals("fp") ? 30 : -6, () -> husk(new Vec3(0, 0, 2.4)), () -> copter(44), 2, 2, 5, 9, 20, 36, 45, 48, 50, 53, 58);
+        ceremony(StyleId.NUNCHAKU, StyleMode.AWAKENED, "nunchaku_awaken", 8, 18, 28, 40, 50, 57, 60, 62, 66, 74, 84);
         hud("nunchaku_awakened");
-        for (String v : new String[]{"fp", "wide"}) {
-            skill("nunchaku_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
-            skill("nunchaku_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
-            skill("nunchaku_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
-            skill("nunchaku_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
-            skill("nunchaku_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
-            skill("nunchaku_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+        for (String v : new String[]{"fp", "side", "wide"}) {
+            skill("nunchaku_awakened", 1, v, 3, 5, 26, 2, 6, 10, 14, 18, 24, 30);
+            skill("nunchaku_awakened", 2, v, 3, 3.6, 2, 4, 7, 8, 11, 16, 18, 21, 28, 33, 39, 43);
+            skill("nunchaku_awakened", 3, v, 3, 3.6, 2, 8, 14, 17, 20, 25, 30, 34, 37, 39, 42, 48, 58);
+            skill("nunchaku_awakened", 5, v, 3, 5, 2, 7, 10, 12, 16, 22, 28, 35, 40, 44, 47, 54);
+            skill("nunchaku_awakened", 6, v, 3, 5, 2, 7, 9, 12, 18, 30, 50, 70);
+            skill("nunchaku_awakened", 7, v, 3, 4, 2, 7, 12, 16, 20, 24, 28, 33, 38, 44, 48, 54, 58, 61, 63, 67, 73, 78, 84, 90);
         }
     }
+
+    /** O helicoptero e, depois de tantos ticks, o mergulho. */
+    private static void copter(int dive) {
+        me(p -> NunchakuSkills.input(p, Nunchaku.LEAP));
+        Qa.later(dive, () -> me(p -> StyleService.attack(p, false)));
+    }
+
+    private static void chuck(int at, int key) { Qa.later(at, () -> me(p -> NunchakuSkills.input(p, key))); }
+
+    /** Um video por golpe: [shots:film_nunchakumovie]. a = comum, b = desperto. */
+    static void nunchakuFilm() {
+        kit(StyleId.NUNCHAKU);
+        run("day", () -> Qa.cmd("time set 3000"));
+        enter(StyleId.NUNCHAKU, StyleMode.COMMON);
+        for (String v : new String[]{"fp", "side"}) {
+            Qa.film("nunchakumovie_a0_cliques", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { blowsAt(4, 11, 18, 32, 39, 46); }, 2, 70);
+            Qa.film("nunchakumovie_a1_moinho", v, 4, () -> crowd(2.4), () -> { chuck(4, 1); chuck(40, -1); }, 2, 62);
+            Qa.film("nunchakumovie_a2_ciclone", v, 4, () -> crowd(2.4), () -> chuck(4, 2), 2, 62);
+            Qa.film("nunchakumovie_a3_pisao", v, 4, () -> crowd(2.6), () -> chuck(4, 3), 2, 50);
+            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> Qa.later(4, () -> copter(56)), 2, 92);
+            Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
+        }
+        Qa.film("nunchakumovie_b0_despertar", "f5", 4, () -> {}, () -> {
+            me(SantoryuSkills::debugFillAwakening);
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+        }, 4, 112);
+        enter(StyleId.NUNCHAKU, StyleMode.AWAKENED);
+        for (String v : new String[]{"fp", "wide"}) {
+            Qa.film("nunchakumovie_b1_moinho", v, 4, () -> crowd(4.6), () -> { chuck(4, 1); chuck(40, -1); }, 2, 66);
+            Qa.film("nunchakumovie_b2_ciclone", v, 4, () -> crowd(3.8), () -> chuck(4, 2), 2, 76);
+            Qa.film("nunchakumovie_b3_pisoes", v, 4, () -> crowd(3.8), () -> chuck(4, 3), 2, 84);
+            Qa.film("nunchakumovie_b5_minhoca", v, 4, () -> crowd(5), () -> chuck(4, 5), 2, 90);
+            Qa.film("nunchakumovie_b6_clones", v, 4, () -> crowd(5), () -> { chuck(4, 6); blowsAt(50, 57, 64); }, 2, 110);
+            Qa.film("nunchakumovie_b7_ultimo_elo", v, 4, () -> crowd(4.5), () -> chuck(4, 7), 2, 116);
+        }
+    }
+
 
     static void esgrima() {
         kit(StyleId.ESGRIMA);

@@ -50,6 +50,7 @@ final class StyleVoices {
                 case SAQUE -> awakening(p, age, Saque.IMPACT, CombatSounds.SAQUE_CHARGE, CombatSounds.SAQUE_AWAKEN);
                 case TEATRO -> awakening(p, age, Teatro.IMPACT, CombatSounds.TEATRO_CHARGE, CombatSounds.TEATRO_AWAKEN);
                 case FLOWERY -> awakening(p, age, Flowery.IMPACT, CombatSounds.FLOWERY_CHARGE, CombatSounds.FLOWERY_AWAKEN);
+                case NUNCHAKU -> awakening(p, age, Nunchaku.IMPACT, CombatSounds.NUNCHAKU_CHARGE, CombatSounds.NUNCHAKU_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -66,6 +67,7 @@ final class StyleVoices {
             case TEATRO -> { if (away && age == 6) say(p, CombatSounds.PAGE_FLIP, 1, pitch); }
             case FLOWERY -> { if (away && age == 6) say(p, CombatSounds.PETAL_SKIP, 1, pitch); }
             case DIABLE -> { if (away && age == 6) say(p, CombatSounds.SHOE_TAP, 1, pitch); }
+            case NUNCHAKU -> { if (away && age == 8) say(p, CombatSounds.CHUCK_RATTLE, 1, pitch); }
             default -> {}
         }
     }

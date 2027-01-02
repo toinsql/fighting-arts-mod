@@ -33,6 +33,7 @@ public final class StyleClient {
   bus.addListener((RegisterKeyMappingsEvent e)->e.register(AWAKEN));
   bus.addListener(SwordLayer::register);
   bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(fightingarts.Teatro.PAPER.get(),PaperRenderer::new));
+  bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(fightingarts.Nunchaku.GHOST.get(),GhostRenderer::new));
   bus.addListener((EntityRenderersEvent.AddLayers event)->MoonMarkLayer.register(event));
   bus.addListener(BlindSight::registerShader);
   SkillHud.install();

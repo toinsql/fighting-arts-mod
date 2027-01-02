@@ -124,63 +124,144 @@ final class NunchakuCheck {
         require(s != null && s.style() == StyleId.NUNCHAKU && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
     }
 
+    private static double sum(double[] hits) { return java.util.Arrays.stream(hits).sum(); }
+
+    private static List<GhostEntity> clones(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(GhostEntity.class, p.getBoundingBox().inflate(24)); }
+
+    private static double height, far;
+    private static float health;
+
     private static void script() {
         then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
-        then(40, "simples so tem o salto", p -> {
+        then(40, "simples so tem o helicoptero", p -> {
             active(p, StyleMode.SIMPLE);
-            fresh(p, 2.2);
-            NunchakuSkills.input(p, THRUST);
+            fresh(p, 2);
+            NunchakuSkills.input(p, CYCLONE);
             require(!NunchakuSkills.busy(p), "skill comum aberta no simples");
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
-        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
+        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2); StyleService.attack(p, false); });
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
-        then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
+        then(12, "combo inteiro guarda tres ecos", p -> {
+            lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo");
+            require(NunchakuSkills.peek(p).echoes() == ECHOES, "ecos: " + NunchakuSkills.peek(p).echoes());
+            SantoryuSkills.debugReset(p);
+            target.setHealth(500);
+            press(p, STOMP);
+        });
+        then(STRIKE_AT + 14, "a skill solta os ecos", p -> {
+            lost(p, STRIKE_POWER[0] + STOMP_POWER[0] + ECHOES * ECHO_POWER, "tecla 3 com ecos");
+            require(NunchakuSkills.peek(p).echoes() == 0, "sobrou eco");
+        });
+        then(20, "curto de verdade", p -> { fresh(p, 3.6); StyleService.attack(p, false); });
+        then(8, "nao alcanca longe", p -> { lost(p, 0, "golpe a 3,6 blocos"); fresh(p, 2); StyleService.attack(p, false); });
+        then(8, "apanhar custa um eco", p -> {
+            require(NunchakuSkills.peek(p).echoes() == 1, "um eco guardado");
+            health = p.getHealth();
+            p.hurt(p.damageSources().magic(), 2);
+            require(p.getHealth() < health && NunchakuSkills.peek(p).echoes() == 0, "o dano tira o eco");
+            p.setHealth(p.getMaxHealth());
+        });
 
-        then(30, "tecla 1", p -> { fresh(p, 9); press(p, WAVE); });
-        then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
-        then(6, "tecla 2 acertou", p -> { lost(p, THRUST_POWER[0], "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
-        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
-        then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
-        then(12, "no alto", p -> { require(p.getY() > BASE.y + 3, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
-        then(30, "pousou", p -> {
+        then(20, "tecla 1 segurada", p -> { fresh(p, 1.9); press(p, MILL); });
+        then(6 * MILL_STEP - 1, "soltar", p -> {
+            require(NunchakuSkills.peek(p).action() == MILL, "devia continuar girando");
+            NunchakuSkills.input(p, -MILL);
+        });
+        then(4, "tecla 1 acertou", p -> {
+            lost(p, MILL_POWER * 6, "tecla 1, seis quartos");
+            require(NunchakuSkills.peek(p).action() == MILL_END, "devia parar de girar");
+            require(SantoryuSkills.energy(p) < SantoryuSkills.MAX_ENERGY, "girar gasta energia");
+        });
+        then(20, "flecha no moinho", p -> {
+            fresh(p, 9);
+            press(p, MILL);
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(p.level(), BASE.x, BASE.y + 1.4, BASE.z + 9, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            arrow.setOwner(other);
+            arrow.setDeltaMovement(0, 0, -1.1);
+            p.level().addFreshEntity(arrow);
+            health = p.getHealth();
+        });
+        then(24, "a flecha volta", p -> {
+            require(p.getHealth() == health, "a flecha passou pelo giro");
+            var arrows = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, p.getBoundingBox().inflate(40));
+            require(target.getHealth() < 500 || arrows.stream().anyMatch(a -> a.getOwner() == p), "a flecha nao mudou de dono");
+            arrows.forEach(net.minecraft.world.entity.Entity::discard);
+            NunchakuSkills.input(p, -MILL);
+        });
+        then(20, "tecla 2", p -> { fresh(p, 2.4); press(p, CYCLONE); });
+        then(16, "gira em volta", p -> {
+            require(target.position().subtract(BASE).horizontalDistance() < 3.4, "devia girar perto: " + target.position().subtract(BASE));
+            require(other.getHealth() == 500, "so quem entrou");
+        });
+        then(CYCLONE_OUT[0] - 10, "tecla 2 acertou", p -> lost(p, CYCLONE_AT.length * CYCLONE_POWER + CYCLONE_END, "tecla 2"));
+        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, STOMP); });
+        then(STOMP_AT + 9, "tecla 3 acertou", p -> lost(p, STRIKE_POWER[0] + STOMP_POWER[0], "tecla 3"));
+        then(20, "tecla 3, pulando o anel", p -> { fresh(p, 3.4); target.setPos(BASE.add(0, 1.2, 3.4)); press(p, STOMP); });
+        then(STOMP_AT + 9, "quem esta no ar escapa", p -> lost(p, 0, "anel com o alvo no ar"));
+
+        then(20, "tecla 4", p -> { fresh(p, 2); press(p, LEAP); });
+        then(RISE + 6, "parou no ar", p -> {
+            height = p.getY();
+            require(height > BASE.y + 1 && height < BASE.y + 3.5, "altura " + (height - BASE.y));
+        });
+        then(40, "nem sobe nem desce", p -> {
+            require(Math.abs(p.getY() - height) < .35, "a altura mudou " + (p.getY() - height));
+            StyleService.attack(p, false);
+        });
+        then(24, "mergulho", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
-            require(!NunchakuSkills.busy(p), "o salto acabou");
+            require(target.getHealth() < 500, "o mergulho acerta");
+            require(!NunchakuSkills.busy(p) || NunchakuSkills.peek(p).action() == DIVE_LAND, "o voo acabou");
         });
         // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
-        then(20, "emendar 3 com 2", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 5, "3 virou 2", p -> press(p, THRUST));
-        then(THRUST_AT + 4, "3 e 2", p -> lost(p, BLAST_POWER[0] + THRUST_POWER[0] * chainShare(1), "tecla 3 e tecla 2"));
-        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
-        then(THRUST_AT + 4, "quem erra espera", p -> { NunchakuSkills.input(p, BLAST); require(NunchakuSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
+        then(30, "emendar 3 com 2", p -> { fresh(p, 2); press(p, STOMP); });
+        then(STOMP_AT + 7, "3 virou 2", p -> press(p, CYCLONE));
+        then(CYCLONE_OUT[0] + 4, "3 e 2", p -> lost(p, STRIKE_POWER[0] + STOMP_POWER[0] + (CYCLONE_AT.length * CYCLONE_POWER + CYCLONE_END) * chainShare(1), "tecla 3 e tecla 2"));
 
         then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Nunchaku.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 12); press(p, WAVE); });
-        then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, THRUST_POWER[1], "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
-        then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(FLURRY_AT[3] + 4, "tecla 5 acertou", p -> lost(p, java.util.Arrays.stream(FLURRY_POWER).sum(), "tecla 5"));
-        then(20, "tecla 6", p -> {
-            fresh(p, 4);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150);
-            target.setHealth(150);
-            press(p, CHANT);
+        then(Nunchaku.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta de longe", p -> { active(p, StyleMode.AWAKENED); fresh(p, 6); press(p, MILL); });
+        then(3 * MILL_STEP, "soltar", p -> NunchakuSkills.input(p, -MILL));
+        then(20, "o corte circular voa", p -> require(target.getHealth() < 500, "o disco nao chegou"));
+        then(20, "tecla 2 desperta", p -> { fresh(p, 4.6); press(p, CYCLONE); });
+        then(DRAG_AT[2] + 1, "puxou para o centro", p -> require(target.position().subtract(BASE).horizontalDistance() < 2.4, "devia estar perto do centro: " + target.position().subtract(BASE)));
+        then(CYCLONE_OUT[1] - DRAG_AT[2] + 3, "tecla 2 desperta acertou", p -> lost(p, DRAG_AT.length * DRAG_POWER + DRAG_END, "tecla 2 desperta"));
+        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, STOMP); });
+        then(FOOT_AT + 4, "tecla 3 desperta acertou", p -> lost(p, STRIKE_POWER[1] + STOMP_POWER[1] + ECHO_STOMPS.length * ECHO_STOMP_POWER + FOOT_POWER, "tecla 3 desperta"));
+        then(30, "tecla 5", p -> { fresh(p, 4); press(p, WORM); });
+        then(CLIMB_AT, "a minhoca leva", p -> {
+            far = target.position().subtract(BASE).horizontalDistance();
+            require(far > 9, "devia ter levado o alvo: " + far);
         });
-        then(CHANT_AT[2] + 3, "tecla 6 atordoou", p -> { require(SantoryuSkills.stunned(target), "atordoado"); require(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "cura"); });
-        then(30, "tecla 7", p -> { fresh(p, 3); press(p, FINISH); });
-        then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(6, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
+        then(CRASH_AT - CLIMB_AT + 3, "tecla 5 acertou", p -> lost(p, BITE_POWER + CHOMP_AT.length * CHOMP_POWER + CRASH_POWER, "tecla 5"));
+        then(30, "tecla 5, saindo do portal", p -> { fresh(p, 4); press(p, WORM); });
+        then(PORTAL_AT + 2, "sai de cima", p -> target.setPos(BASE.add(9, 0, 4)));
+        then(WORM_LIFE, "quem sai escapa", p -> lost(p, 0, "tecla 5 com o alvo fora"));
+        then(10, "tecla 6", p -> { fresh(p, 6); press(p, CLONES); });
+        then(VANISH_AT + 3, "sumiu e deixou clones", p -> {
+            require(clones(p).size() == GHOSTS, "clones: " + clones(p).size());
+            require(NunchakuSkills.peek(p).gone() > p.level().getGameTime(), "devia estar sumido");
+        });
+        then(60, "os clones batem fraquinho", p -> {
+            double took = (500 - target.getHealth()) / power(p);
+            require(took > .05 && took < 3, "dano dos clones: " + took);
+            clones(p).getFirst().hurt(p.damageSources().mobAttack(target), 1);
+        });
+        then(2, "qualquer dano desfaz", p -> {
+            require(clones(p).size() == GHOSTS - 1, "devia sumir com um golpe");
+            require(NunchakuSkills.peek(p).echoes() == 1, "quem cai na mentira da um eco");
+        });
+        then(GHOST_LIFE, "os clones acabam", p -> require(clones(p).isEmpty(), "clone eterno"));
+        then(10, "tecla 7", p -> { fresh(p, 4); press(p, LINK); });
+        then(LINK_CRASH - 2, "as voltas", p -> lost(p, LINK_SWEEP.length * SWEEP_POWER, "tecla 7 antes do tombo"));
+        then(6, "tecla 7 acertou", p -> lost(p, LINK_SWEEP.length * SWEEP_POWER + LINK_POWER, "tecla 7"));
 
-        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
+        then(40, "tirar a arma", p -> { fresh(p, 3); press(p, CLONES); });
+        then(VANISH_AT + 2, "com clones soltos", p -> StyleWeapons.of(p).setItem(0, ItemStack.EMPTY));
         then(8, "sem arma, sem estilo", p -> {
             require(!NunchakuSkills.busy(p), "a skill continua sem a arma");
+            require(clones(p).isEmpty(), "sobrou clone");
             require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.NUNCHAKU || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));
         });
     }
