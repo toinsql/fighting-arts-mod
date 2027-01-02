@@ -523,7 +523,7 @@ public final class YoyoSkills {
         p.fallDistance = 0;
         CombatSlide.aloft(p);
         // Quem balanca e o cliente. Parado na linha ele nao manda posicao nova, e o servidor somava a queda ate "encostar" no chao e soltar.
-        p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
+        p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1).add(0, -.08, 0));
         Vec3 here = p.position(), went = here.subtract(before);
         before = here;
         double speed = went.length();
