@@ -14,12 +14,12 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Nunchaku
 | 1 (segure) | Moinho | 20 + 5 por quarto de volta | 6 | Gira à direita, na frente, à esquerda e na frente. 0,36 por quarto, até 2,4 s, andando. Na frente, devolve flechas. Desperto: cada troca de lado solta um corte circular que cresce, 0,16 |
 | 2 | Ciclone | 45 | 10 | Quem encosta gira junto: 4 × 0,35, e 1,3 ao ser jogado longe. Desperto: 5,5 blocos, três tombos de 0,5 cada vez mais perto do centro, e 1,6 |
 | 3 | Pisão | 45 | 9,5 | Bastão no chão 0,6 e um anel que corre 5 blocos, 2,0. Pular escapa do anel. Desperto: três fantasmas pisam em volta e empurram para o meio, onde cai um pé gigante: até 4,95 em quem fica no meio |
-| 4 | Helicóptero | 5 por segundo | 6 | Sobe uns 2 blocos e fica parado no ar, só andando de lado, até o jogador parar ou a energia acabar. 4 de novo desce sem dano, e a energia acabando também. O clique mergulha: 1,9 |
+| 4 | Helicóptero | 10 por segundo | 6 | Sobe uns 2 blocos e fica parado no ar, só andando de lado, até o jogador parar ou a energia acabar. 4 de novo desce sem dano, e a energia acabando também. O clique mergulha: 1,9 |
 | 5 | Minhoca | 85 | 21 | Só desperto. Um portal abre embaixo do alvo, a minhoca morde e sai carregando para onde o jogador olha, mastiga duas vezes, sobe e joga no chão: 6,0. Sair de cima do portal escapa. Chefes levam a mordida e não são carregados |
 | 6 | Clones | 60 | 22 | Só desperto. Some por 1,1 s e deixa quatro clones com a pele, a roupa e o nome dele, por 10 s. Cada batida vale só 0,06. Qualquer dano desfaz, e quem caiu na mentira dá um eco ao dono |
 | 7 | O Último Elo | 180 | 80 | Só desperto. Duas minhocas mordem as pontas de uma corrente e viram um nunchaku do tamanho de uma casa: três voltas de 1,0 que arrastam todos para a frente e um tombo de 6,2. Depois a corrente quebra e cada uma volta para o seu portal |
 
-**Voo:** a tecla paga os 5 do primeiro segundo e não cobra nada a mais pela subida. Voando, a energia não volta sozinha, então a barra cheia dá 40 s no ar. No Simples não há energia: cada uma das cinco cargas segura 8 s, e elas também param de voltar durante o voo. A recarga conta desde a subida.
+**Voo:** a tecla paga os 10 do primeiro segundo e não cobra nada a mais pela subida. Voando, a energia não volta sozinha, então a barra cheia dá 20 s no ar. No Simples não há energia: cada uma das cinco cargas segura 4 s, e elas também param de voltar durante o voo. A recarga conta desde a subida.
 
 **Ecos:** até três, girando em volta do corpo e mostrados na HUD. 1, 2, 3 e o mergulho soltam todos no primeiro acerto, 0,35 cada. Levar dano tira um.
 

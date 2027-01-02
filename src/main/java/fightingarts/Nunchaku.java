@@ -129,7 +129,7 @@ public final class Nunchaku {
     public static final int MILL = 1, CYCLONE = 2, STOMP = 3, LEAP = 4, WORM = 5, CLONES = 6, LINK = 7;
     /** Acoes que nao sao teclas. MILL_END = o floreio de quando solta a tecla 1. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, MILL_END = 13;
-    private static final Move[] MOVES = {null, new Move(20, 120), new Move(45, 200), new Move(45, 190), new Move(5, 120),
+    private static final Move[] MOVES = {null, new Move(20, 120), new Move(45, 200), new Move(45, 190), new Move(10, 120),
             new Move(85, 420), new Move(60, 440), new Move(180, 1600)};
 
     /** Quantos ticks cada golpe do combo trava o proximo: os dois primeiros sao os mais rapidos do mod. Posicao 0 nao existe. */
@@ -167,7 +167,7 @@ public final class Nunchaku {
      * Gasta HOVER_COST de energia por segundo: a tecla paga o primeiro e dai em diante sai 1 a cada HOVER_TOLL ticks.
      * No Simples nao ha energia, e uma das cinco cargas vale HOVER_CHARGE ticks: as cinco duram o mesmo que a barra cheia.
      */
-    public static final int HOVER_COST = 5, HOVER_TOLL = 20 / HOVER_COST, HOVER_CHARGE = 20 * SantoryuSkills.MAX_ENERGY / HOVER_COST / SantoryuSkills.SIMPLE_CHARGES;
+    public static final int HOVER_COST = 10, HOVER_TOLL = 20 / HOVER_COST, HOVER_CHARGE = 20 * SantoryuSkills.MAX_ENERGY / HOVER_COST / SantoryuSkills.SIMPLE_CHARGES;
     public static final int RISE = 7;
     public static final double LIFT = .34, GLIDE = .36;
     static final double DIVE_POWER = 1.9;

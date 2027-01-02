@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import static fightingarts.Boxe.*;
@@ -583,6 +584,14 @@ public final class BoxeSkills {
         var k = ACTIVE.get(p);
         if (k == null) return;
         if (p.level().getGameTime() <= k.safeUntil || k.action == DASH && event.getSource().is(DamageTypeTags.IS_PROJECTILE)) event.setCanceled(true);
+    }
+
+    /** Num PC fraco a subida e a queda chegam juntas ao servidor, antes de a skill zerar a altura. Quem cai dentro da propria skill nao se machuca. */
+    @SubscribeEvent
+    public static void fell(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        var k = ACTIVE.get(p);
+        if (k != null && (k.action == RISE || k.action == PHOENIX)) event.setCanceled(true);
     }
 
     /** A Fenix nao deixa ele cair: uma vez, enquanto a chama dela esta acesa. */

@@ -244,7 +244,7 @@ final class NunchakuCheck {
             require(target.getHealth() < 500, "o mergulho acerta");
             require(!NunchakuSkills.busy(p) || NunchakuSkills.peek(p).action() == DIVE_LAND, "o voo acabou");
         });
-        // O voo dura enquanto o jogador quiser, e a barra desce 5 por segundo de verdade. Servidor comum expulsa quem "flutua" 4 s: aqui tambem.
+        // O voo dura enquanto o jogador quiser, e a barra desce 10 por segundo de verdade. Servidor comum expulsa quem "flutua" 4 s: aqui tambem.
         then(30, "voo longo", p -> {
             fresh(p, 6);
             p.getServer().setFlightAllowed(false);
