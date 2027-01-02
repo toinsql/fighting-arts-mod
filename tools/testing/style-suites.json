@@ -13,6 +13,7 @@
     "nunchaku": ["NunchakuCheck"],
     "boxe": ["BoxeCheck"],
     "pistolas": ["PistolasCheck"],
+    "bastao": ["BastaoCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

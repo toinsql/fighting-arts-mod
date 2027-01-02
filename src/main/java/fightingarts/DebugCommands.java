@@ -22,6 +22,7 @@ final class DebugCommands {
                             NunchakuSkills.reset(player);
                             BoxeSkills.reset(player);
                             PistolasSkills.reset(player);
+                            BastaoSkills.reset(player);
                             DiableSkills.reset(player);
                             FlowerySkills.reset(player);
                             TeatroSkills.reset(player);

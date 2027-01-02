@@ -51,7 +51,10 @@ final class BasicArea {
         BOXE_3(3.6, 60, 26, From.FRONT),
         PISTOLAS_1(3.2, 70, 18, From.RIGHT),
         PISTOLAS_2(3.2, 70, 18, From.LEFT),
-        PISTOLAS_3(3.6, 60, 26, From.FRONT);
+        PISTOLAS_3(3.6, 60, 26, From.FRONT),
+        BASTAO_1(4.1, 78, 14, From.RIGHT),
+        BASTAO_2(4.1, 78, 14, From.LEFT),
+        BASTAO_3(4.4, 26, 30, From.FRONT);
 
         final double reach, half, rise;
         private final From from;

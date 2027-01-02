@@ -254,5 +254,19 @@
   "death.attack.fightingarts.pistolas_5": "%1$s did not find the six bombs of %2$s in time",
   "death.attack.fightingarts.pistolas_6": "The snakes of %2$s squeezed %1$s",
   "death.attack.fightingarts.pistolas_7": "The Boiuna of %2$s swallowed %1$s",
-  "death.attack.fightingarts.pistolas_awakening": "%1$s stood too close to the awakening of %2$s"
+  "death.attack.fightingarts.pistolas_awakening": "%1$s stood too close to the awakening of %2$s",
+  "item.fightingarts.bastao_arma": "Mountain Staff",
+  "fightingarts.bastao.name": "Staff",
+  "fightingarts.bastao.awake": "Staff • Heart of the Mountain",
+  "death.attack.fightingarts.bastao_basic": "%1$s was clubbed by %2$s",
+  "death.attack.fightingarts.bastao_1": "%1$s stood too close to %2$s's pole",
+  "death.attack.fightingarts.bastao_2": "%2$s's staff bounced off %1$s",
+  "death.attack.fightingarts.bastao_3": "%2$s drove %1$s into the ground",
+  "death.attack.fightingarts.bastao_3b": "The ground gave %1$s back to %2$s",
+  "death.attack.fightingarts.bastao_5": "%1$s tried to catch %2$s's rocks",
+  "death.attack.fightingarts.bastao_6": "%1$s stood where %2$s wanted to build",
+  "death.attack.fightingarts.bastao_7": "%2$s's pillar fell on %1$s",
+  "death.attack.fightingarts.bastao_7a": "%1$s was under %2$s's pillar",
+  "death.attack.fightingarts.bastao_dive": "%2$s landed on %1$s",
+  "death.attack.fightingarts.bastao_awakening": "%1$s came too close to the awakening of %2$s"
 }

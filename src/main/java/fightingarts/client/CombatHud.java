@@ -53,7 +53,8 @@ final class CombatHud {
         DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a),
         BOXE(0xffffefc0, 0xffffa935, 0xffffa935, 0xff250c0a),
         NUNCHAKU(0xfff5f7ff, 0xffc9cff4, 0xff81e9cb, 0xff141522),
-        PISTOLAS(0xfffff5d0, 0xfff9c857, 0xffb9ef68, 0xff21140b);
+        PISTOLAS(0xfffff5d0, 0xfff9c857, 0xffb9ef68, 0xff21140b),
+        BASTAO(0xfff7e3b4, 0xffd9a050, 0xff7fe9cf, 0xff1b1410);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -77,6 +78,7 @@ final class CombatHud {
                 case NUNCHAKU -> NUNCHAKU;
                 case BOXE -> BOXE;
                 case PISTOLAS -> PISTOLAS;
+                case BASTAO -> BASTAO;
                 case DIABLE -> DIABLE;
                 case FLOWERY -> FLOWERY;
                 case TEATRO -> TEATRO;
@@ -126,6 +128,7 @@ final class CombatHud {
             case NUNCHAKU -> NunchakuClient.row(style, shared, now);
             case BOXE -> BoxeClient.row(style, shared, now);
             case PISTOLAS -> PistolasClient.row(style, shared, now);
+            case BASTAO -> BastaoClient.row(style, shared, now);
             case DIABLE -> DiableClient.row(style, shared, now);
             case FLOWERY -> FloweryClient.row(style, shared, now);
             case TEATRO -> TeatroClient.row(style, shared, now);
@@ -148,6 +151,7 @@ final class CombatHud {
             case NUNCHAKU -> NunchakuClient.tools(tools, now);
             case BOXE -> BoxeClient.tools(tools, now);
             case PISTOLAS -> PistolasClient.tools(tools, now);
+            case BASTAO -> BastaoClient.tools(tools, now);
             case DIABLE -> DiableClient.tools(tools, now);
             case FLOWERY -> FloweryClient.tools(tools, now);
             case TEATRO -> TeatroClient.tools(tools, now);

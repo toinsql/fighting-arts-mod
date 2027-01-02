@@ -53,6 +53,7 @@ public final class MobPresentation {
             case NUNCHAKU -> NunchakuAnimation.mobTrack(name);
             case BOXE -> BoxeAnimation.mobTrack(name);
             case PISTOLAS -> PistolasAnimation.mobTrack(name);
+            case BASTAO -> BastaoAnimation.mobTrack(name);
             case DIABLE -> DiableAnimation.mobTrack(name);
             case FLOWERY -> FloweryAnimation.mobTrack(name);
             case TEATRO -> TeatroAnimation.mobTrack(name);
@@ -73,6 +74,7 @@ public final class MobPresentation {
                 case NUNCHAKU -> "hit" + (f.combo()+1);
                 case BOXE -> "hit" + (f.combo()+1);
                 case PISTOLAS -> "hit" + (f.combo()+1);
+                case BASTAO -> "hit" + (f.combo()+1);
                 case DIABLE -> "hit" + (f.combo()+1);
                 case FLOWERY -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
@@ -129,6 +131,9 @@ public final class MobPresentation {
             case "espinheiro" -> "skill3";
             case "vitoria_regia" -> hit ? "dive_land" : "leap";
             case "amigos" -> "skill5";
+            case "mastro" -> f.empowered() ? "skill1_awake" : "skill1";
+            case "quique" -> "skill2";
+            case "estaca" -> "skill3";
             case "mouton" -> f.empowered() ? "skill1_awake" : "skill1";
             case "concasse" -> hit ? "skill2_land" : f.empowered() ? "skill2_awake" : "skill2";
             case "hachis" -> f.empowered() ? "skill3_awake" : "skill3";

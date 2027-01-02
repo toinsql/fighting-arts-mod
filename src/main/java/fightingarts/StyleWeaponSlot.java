@@ -40,6 +40,8 @@ public final class StyleWeaponSlot extends Slot {
         if (Boxe.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.pistolas() && position != 0) return false;
         if (Pistolas.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.bastao() && position != 0) return false;
+        if (Bastao.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.diable() && position != 0) return false;
         if (Diable.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.flowery() && position != 0) return false;

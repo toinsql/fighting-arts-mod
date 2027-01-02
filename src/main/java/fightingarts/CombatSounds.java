@@ -129,6 +129,18 @@ public final class CombatSounds {
             SNAKE_SQUEEZE = sound("snake_squeeze"), VIPER_SHOT = sound("viper_shot"), VIPER_STICK = sound("viper_stick"), BOIUNA_RISE = sound("boiuna_rise"),
             BOIUNA_CHARGE = sound("boiuna_charge"), BOIUNA_FIRE = sound("boiuna_fire"), BOIUNA_BITE = sound("boiuna_bite"), HIT_BULLET = sound("hit_bullet"),
             PISTOLAS_AWAKEN = sound("pistolas_awaken"), PISTOLAS_CHARGE = sound("pistolas_charge");
+    /** Bastao: a hollow staff that grows, blocks that leave the ground and a mountain that wakes. */
+    public static final Supplier<SoundEvent> STAFF_SWING = sound("staff_swing"), STAFF_SPIN = sound("staff_spin"), STAFF_OPEN = sound("staff_open"),
+            STAFF_CLOSE = sound("staff_close"), STAFF_CLICK = sound("staff_click"), STAFF_TOSS = sound("staff_toss"), STAFF_TAP = sound("staff_tap"),
+            STAFF_SLAM = sound("staff_slam"), STAFF_THROW = sound("staff_throw"), STAFF_BOUNCE = sound("staff_bounce"),
+            STAFF_CATCH = sound("staff_catch"), HIT_STAFF = sound("hit_staff"), CRUST_TAKE = sound("crust_take"), CRUST_LOCK = sound("crust_lock"),
+            CRUST_BREAK = sound("crust_break"), CRUST_HEAVY = sound("crust_heavy"), POLE_PLANT = sound("pole_plant"), POLE_KICK = sound("pole_kick"),
+            STONE_RISE = sound("stone_rise"), STONE_SINK = sound("stone_sink"), EARTH_GRAB = sound("earth_grab"), EARTH_CRUSH = sound("earth_crush"),
+            PILE_HIT = sound("pile_hit"), PILE_UNDER = sound("pile_under"), ERUPT = sound("erupt"), VAULT = sound("vault"), HELIX = sound("helix"),
+            BLOCK_POP = sound("block_pop"), BOULDER_POP = sound("boulder_pop"), BLOCK_BAT = sound("block_bat"), BLOCK_BURST = sound("block_burst"),
+            BOULDER_BURST = sound("boulder_burst"), WALL_RISE = sound("wall_rise"), TOWER_RISE = sound("tower_rise"), SHIELD_UP = sound("shield_up"),
+            SHIELD_FIRE = sound("shield_fire"), COLUMN_GROW = sound("column_grow"), COLUMN_FALL = sound("column_fall"),
+            COLUMN_HIT = sound("column_hit"), BASTAO_CHARGE = sound("bastao_charge"), BASTAO_AWAKEN = sound("bastao_awaken");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -169,6 +181,7 @@ public final class CombatSounds {
     public static SoundEvent swing(StyleId style) {
         return (switch (style) {
             case ENXADA -> SWING_HEAVY;
+            case BASTAO -> STAFF_SWING;
             case KUNGFU, FLOWERY, DIABLE -> SWING_KICK;
             case TEATRO -> SWING_PAPER;
             case ESGRIMA, PISTOLAS -> SWING_LIGHT;
@@ -184,6 +197,7 @@ public final class CombatSounds {
             case NUNCHAKU -> CHUCK_HIT;
             case BOXE -> awakened ? HIT_FIRE : HIT_GLOVE;
             case PISTOLAS -> HIT_BULLET;
+            case BASTAO -> HIT_STAFF;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

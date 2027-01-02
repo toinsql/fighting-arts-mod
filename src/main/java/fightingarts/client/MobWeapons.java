@@ -33,6 +33,7 @@ final class MobWeapons {
             case NUNCHAKU -> NunchakuModel.mob(stack,buffers,light,actor,parts,pose,Nunchaku.weapon(main) ? main : Nunchaku.sample());
             case BOXE -> BoxeModel.mob(stack,buffers,light,actor,parts,f,now);
             case PISTOLAS -> PistolasModel.mob(stack,buffers,light,actor,parts,pose,Pistolas.weapon(main) ? main : Pistolas.sample());
+            case BASTAO -> BastaoModel.mob(stack,buffers,light,actor,parts,pose,Bastao.weapon(main) ? main : Bastao.sample());
             case KUNGFU -> { }
             case TEATRO -> TeatroModel.mob(stack,buffers,light,parts,pose,f,now);
             case SANTORYU -> {

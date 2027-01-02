@@ -254,5 +254,19 @@
   "death.attack.fightingarts.pistolas_5": "%1$s não achou as seis bombas de %2$s a tempo",
   "death.attack.fightingarts.pistolas_6": "As cobras de %2$s apertaram %1$s",
   "death.attack.fightingarts.pistolas_7": "A Boiuna de %2$s engoliu %1$s",
-  "death.attack.fightingarts.pistolas_awakening": "%1$s chegou perto demais do despertar de %2$s"
+  "death.attack.fightingarts.pistolas_awakening": "%1$s chegou perto demais do despertar de %2$s",
+  "item.fightingarts.bastao_arma": "Bastão da Serra",
+  "fightingarts.bastao.name": "Bastão",
+  "fightingarts.bastao.awake": "Bastão • Coração da Serra",
+  "death.attack.fightingarts.bastao_basic": "%1$s levou uma bastonada de %2$s",
+  "death.attack.fightingarts.bastao_1": "%1$s ficou na roda do mastro de %2$s",
+  "death.attack.fightingarts.bastao_2": "O bastão de %2$s quicou em %1$s",
+  "death.attack.fightingarts.bastao_3": "%2$s bateu %1$s no chão como uma estaca",
+  "death.attack.fightingarts.bastao_3b": "A terra devolveu %1$s pra %2$s",
+  "death.attack.fightingarts.bastao_5": "%1$s tentou segurar as pedras de %2$s",
+  "death.attack.fightingarts.bastao_6": "%1$s estava onde %2$s quis construir",
+  "death.attack.fightingarts.bastao_7": "A coluna de %2$s tombou em cima de %1$s",
+  "death.attack.fightingarts.bastao_7a": "%1$s ficou embaixo da coluna de %2$s",
+  "death.attack.fightingarts.bastao_dive": "%2$s caiu em cima de %1$s",
+  "death.attack.fightingarts.bastao_awakening": "%1$s chegou perto demais do despertar de %2$s"
 }

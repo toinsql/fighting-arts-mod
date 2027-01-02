@@ -15,6 +15,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Jogar com o estilo Nunchaku | [Nunchaku](NUNCHAKU.md) |
 | Jogar com o estilo Boxe | [Boxe](BOXE.md) |
 | Jogar com o estilo Pistolas Duplas | [Pistolas Duplas](PISTOLAS.md) |
+| Jogar com o estilo Bastão | [Bastão](BASTAO.md) |
 | Jogar com o estilo Perna Negra | [Perna Negra](DIABLE.md) |
 | Jogar com o estilo Flowery | [Flowery](FLOWERY.md) |
 | Jogar com o Teatro de Papelão | [Teatro de Papelão](TEATRO.md) |

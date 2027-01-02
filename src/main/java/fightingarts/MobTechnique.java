@@ -111,6 +111,13 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             move("joelhada",3,45,260,Boxe.KNEE_AT,3.2,8,Effect.STUN),
             move("investida",4,20,150,9,9,6,Effect.RUSH));
 
+    /** Spins around the planted staff, bounces it off the floor and comes down with it. */
+    static final List<MobTechnique> STAFF = List.of(BASIC,
+            move("mastro",1,30,180,9,3.4,8,Effect.SPIN),
+            move("quique",2,24,120,12,11,11,Effect.PIERCE),
+            move("estaca",3,35,220,Bastao.PILE_AT,9,10,Effect.LEAP),
+            move("salto",4,20,130,9,8,6,Effect.LEAP));
+
     /** Only kicks: in with three, down from the sky with the heel, and more legs than anyone has. */
     static final List<MobTechnique> KICKS = List.of(BASIC,
             move("mouton",1,30,150,17,8,8,Effect.RUSH),
@@ -138,6 +145,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> Nunchaku.duration(phase,mode);
             case BOXE -> Boxe.duration(phase,mode);
             case PISTOLAS -> Pistolas.duration(phase,mode);
+            case BASTAO -> Bastao.duration(phase,mode);
             case DIABLE -> Diable.duration(phase,mode);
             case FLOWERY -> Flowery.duration(phase,mode);
             case TEATRO -> Teatro.duration(phase,mode);
@@ -159,6 +167,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> slot <= 4;
             case BOXE -> slot <= 4;
             case PISTOLAS -> slot <= 4;
+            case BASTAO -> slot <= 4;
             case DIABLE -> awake || slot <= Diable.LEAP;
             case FLOWERY -> awake || slot <= Flowery.LEAP;
             case TEATRO -> awake || slot <= Teatro.LEAP;
@@ -175,6 +184,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> Nunchaku.BLOW_AT[1+combo%3];
             case BOXE -> Boxe.BLOW_AT[1+combo%3];
             case PISTOLAS -> 4 + Pistolas.BLOW_AT[1+combo%3];
+            case BASTAO -> Bastao.BLOW_AT[1+combo%3];
             case DIABLE -> Diable.BLOW_AT[1+combo%3];
             case FLOWERY -> Flowery.BLOW_AT[1+combo%3];
             case TEATRO -> Teatro.BLOW_AT[1+combo%3];
@@ -209,6 +219,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> Nunchaku.RECOVERY[1+combo%3];
             case BOXE -> Boxe.RECOVERY[1+combo%3];
             case PISTOLAS -> 8 + Pistolas.RECOVERY[1+combo%3];
+            case BASTAO -> Bastao.RECOVERY[1+combo%3];
             case DIABLE -> Diable.RECOVERY[1+combo%3];
             case FLOWERY -> Flowery.RECOVERY[1+combo%3];
             case TEATRO -> Teatro.RECOVERY[1+combo%3];
@@ -307,6 +318,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> cost;
             case BOXE -> cost;
             case PISTOLAS -> cost;
+            case BASTAO -> cost;
             case DIABLE -> cost;
             case FLOWERY -> cost;
             case HIGHWOOD -> Highwood.COST[slot];
@@ -327,6 +339,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> cooldown;
             case BOXE -> cooldown;
             case PISTOLAS -> cooldown;
+            case BASTAO -> cooldown;
             case DIABLE -> cooldown;
             case FLOWERY -> cooldown;
             case ENXADA -> EnxadaSkills.COOLDOWN[slot-1];
@@ -348,6 +361,7 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
             case NUNCHAKU -> STARTER;
             case BOXE -> GLOVES;
             case PISTOLAS -> GUNNER;
+            case BASTAO -> STAFF;
             case DIABLE -> KICKS;
             case FLOWERY -> GARDEN;
             case TEATRO -> PAPER;

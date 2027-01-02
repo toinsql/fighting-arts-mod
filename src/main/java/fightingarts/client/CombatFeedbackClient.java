@@ -223,6 +223,7 @@ public final class CombatFeedbackClient {
                 case NUNCHAKU -> ParticleTypes.CRIT;
                 case BOXE -> ParticleTypes.CRIT;
                 case PISTOLAS -> ParticleTypes.CRIT;
+                case BASTAO -> ParticleTypes.CRIT;
                 case DIABLE -> ParticleTypes.CRIT;
                 case FLOWERY -> ParticleTypes.CRIT;
                 case TEATRO -> ParticleTypes.CRIT;

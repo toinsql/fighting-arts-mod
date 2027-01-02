@@ -53,6 +53,7 @@ final class StyleVoices {
                 case NUNCHAKU -> awakening(p, age, Nunchaku.IMPACT, CombatSounds.NUNCHAKU_CHARGE, CombatSounds.NUNCHAKU_AWAKEN);
                 case BOXE -> awakening(p, age, Boxe.IMPACT, CombatSounds.BOXE_CHARGE, CombatSounds.BOXE_AWAKEN);
                 case PISTOLAS -> awakening(p, age, Pistolas.IMPACT, CombatSounds.PISTOLAS_CHARGE, CombatSounds.PISTOLAS_AWAKEN);
+                case BASTAO -> awakening(p, age, Bastao.IMPACT, CombatSounds.BASTAO_CHARGE, CombatSounds.BASTAO_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -170,6 +171,9 @@ final class StyleVoices {
             case "investida" -> CombatSounds.DASH_LOW;
             case "tiro_duplo" -> CombatSounds.GUN_CHARGE;
             case "mini_uzi" -> CombatSounds.UZI_TURN;
+            case "mastro" -> CombatSounds.POLE_PLANT;
+            case "quique" -> CombatSounds.STAFF_THROW;
+            case "estaca" -> CombatSounds.LEAP;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -253,6 +257,13 @@ final class StyleVoices {
                 case 4 -> CombatSounds.GUN_RECOIL;
                 default -> CombatSounds.GUN_SHOT;
             };
+            case BASTAO -> switch (slot) {
+                case 1 -> CombatSounds.POLE_KICK;
+                case 2 -> CombatSounds.STAFF_BOUNCE;
+                case 3 -> CombatSounds.PILE_HIT;
+                case 4 -> CombatSounds.STAFF_SLAM;
+                default -> CombatSounds.STAFF_SWING;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -265,6 +276,7 @@ final class StyleVoices {
             case ENXADA -> CombatSounds.ENXADA_AWAKEN;
             case MATERIA -> CombatSounds.MATERIA_AWAKEN;
             case KUNGFU -> CombatSounds.KUNGFU_AWAKEN;
+            case BASTAO -> CombatSounds.BASTAO_AWAKEN;
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
             case BOXE -> CombatSounds.BOXE_AWAKEN;
