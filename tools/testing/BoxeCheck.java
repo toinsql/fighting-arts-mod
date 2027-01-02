@@ -158,7 +158,7 @@ final class BoxeCheck {
         then(8, "tecla 1 acertou", p -> lost(p, tilt(RISE_POWER[0]), "tecla 1"));
         then(50, "tecla 1 pousou", p -> {
             require(peak > 2 && lifted > 1, "altura dele " + peak + ", do alvo " + lifted);
-            require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
+            require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda: " + p.getHealth() + " de " + p.getMaxHealth() + " a " + (p.getY() - BASE.y) + " do chao");
             require(!BoxeSkills.busy(p), "acabou");
         });
         then(10, "tecla 2", p -> { fresh(p, 2.2); press(p, GATLING); });
