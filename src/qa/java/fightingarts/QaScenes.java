@@ -1573,6 +1573,8 @@ final class QaScenes {
         enter(StyleId.BOXE, StyleMode.COMMON);
         for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
             run("warm " + camera, () -> {
+                // No relogio do filme: um fotograma aberto no relogio do PC nunca acabaria no outro, e congelava os filmes em primeira pessoa.
+                Qa.filmClock();
                 Qa.rate(20);
                 Qa.own(camera);
                 me(BoxeSkills::reset);
