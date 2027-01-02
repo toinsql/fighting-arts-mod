@@ -3,6 +3,8 @@
   "name": "Professor Catavento",
   "title": "O Inventor do Parque que Voou",
   "difficulty": 0.7,
+  "duel_life": 0.95,
+  "full_life": 0.82,
   "voice": 1.05,
   "beast_name": "Zéfiro",
   "beast_title": "O Rei Grifo",

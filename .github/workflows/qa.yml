@@ -30,7 +30,7 @@ jobs:
   qa:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +81,7 @@ jobs:
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; case "$what" in Master*) limit=1800;; esac; [ $pack = 1 ] && [ $limit -lt 1200 ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; case "$what" in Master*) limit=1800;; esac; case "$JOB" in *MasterBossCheck*quick) ;; *MasterBossCheck*) limit=6600; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc;; esac; [ $pack = 1 ] && [ $limit -lt 1200 ] && limit=1200
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.
@@ -108,7 +108,7 @@ jobs:
               ffmpeg -v error -framerate 30 -pattern_type glob -i "run/qa/screenshots/film-$name-*.png" -c:v libx264 -preset medium -crf 20 -maxrate 6500k -bufsize 13M -pix_fmt yuv420p -movflags +faststart "out/$name.mp4"
               # A branch takes no file over 100 MB.
               if [ "$(stat -c %s "out/$name.mp4")" -gt 88000000 ]; then
-                ffmpeg -v error -y -i "out/$name.mp4" -c:v libx264 -preset medium -crf 26 -maxrate 3500k -bufsize 7M -pix_fmt yuv420p -movflags +faststart out/small.mp4 && mv out/small.mp4 "out/$name.mp4"
+                ffmpeg -v error -y -i "out/$name.mp4" -c:v libx264 -preset medium -crf 28 -maxrate 1900k -bufsize 4M -pix_fmt yuv420p -movflags +faststart out/small.mp4 && mv out/small.mp4 "out/$name.mp4"
               fi
             done
             if [ -f run/qa/film-sounds.tsv ]; then

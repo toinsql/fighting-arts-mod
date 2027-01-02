@@ -35,7 +35,7 @@ public class StyleBoss extends PathfinderMob {
     static final int BROKEN_TICKS = 62;
     /** The full strength comes up from the size of the duel within this time. */
     public static final int RISE_TICKS = 30;
-    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {560, 520}, TOUGH = {190, 290};
+    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {610, 560}, TOUGH = {190, 290};
     /** A whole life should last about this many seconds, for the easiest and the hardest style, however strong the arm is. */
     private static final double[][] PACE = {{120, 170}, {120, 170}};
 
@@ -92,7 +92,7 @@ public class StyleBoss extends PathfinderMob {
         }
         hardness = master.difficulty();
         power = .95 + hardness * .75;
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH[form] * (.75 + master.difficulty() * .9) * (1 + .5 * (players - 1)) * Mastery.BOSS_HEALTH.get());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH[form] * master.life(form) * (.75 + master.difficulty() * .9) * (1 + .5 * (players - 1)) * Mastery.BOSS_HEALTH.get());
         getAttribute(Attributes.SCALE).setBaseValue(SCALE[0]);
         setHealth(getMaxHealth());
         MobStyles.assign(this, master.style());

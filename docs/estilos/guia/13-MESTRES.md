@@ -42,7 +42,11 @@ No duelo, o chefe não usa a entrada longa do jogador: ele desperta numa explos�
 
 A força total (`form` 1) tem duas vidas. O chefe desperta ainda na entrada, antes do primeiro golpe, e fica desperto até o fim. Quando a primeira vida acaba (`StyleBoss.turn`), uma cena curta enche a barra de novo e desperta também o jogador (`StyleService.empower`), sem custo e até o fim da luta; depois ele volta ao Comum. Os golpes de `BossArts` com fase 2 só aparecem na segunda vida. `MasterTrial.heat` aumenta o fogo na borda da arena a cada passo (enquanto ele queima, `edge` segura chefe e jogador na areia), e a segunda vida toca `music_final`.
 
-Dificuldade: nenhum golpe do chefe tira mais de 36% da vida (42% na força total) em meio segundo, com qualquer armadura, e nenhum golpe do jogador tira mais de 3% da vida dele (6,5% com a postura quebrada). Vida e dano mudam em `bossHealth` e `bossDamage`.
+Duração: o duelo leva **2 minutos ou mais** e a força total **4 minutos ou mais**, com a vida normal do chefe. `StyleBoss.paced` faz valer só 30% o dano que vem mais rápido que esse ritmo, para um braço muito forte não pular a luta. O que se ganha quebrando a postura ou esperando a brecha gasta metade do ritmo. `MasterBossCheck` mede o tempo e reprova a luta curta (`MasterBossCheck_<estilo>_full_quick` joga em velocidade normal, só com fotos).
+
+Fúria: a cada quarto de vida perdido (`StyleBoss.rage`), o chefe afasta o jogador e emenda golpes grandes sem pausa (`MasterGoal.surge`). Ele também passa a atacar mais rápido e a defender melhor. A vez do jogador (`quiet`) continua valendo. Na virada da força total o jogador recupera a vida inteira.
+
+Dificuldade: nenhum golpe do chefe tira mais de 40% da vida (48% na força total) em meio segundo, com qualquer armadura, e nenhum golpe do jogador tira mais de 2% da vida dele (3,5% na brecha, 4,5% com a postura quebrada). Vida e dano mudam em `bossHealth` e `bossDamage`.
 
 As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`. Três estilos têm uma parte a mais: `orb` (Matéria), `fists` (Kung Fu) e `fountain` (Flowery).
 
@@ -81,7 +85,7 @@ A Primeira Flor usa turnos (`FloweryArts.Turn`): na vez dela o jogador fica numa
 
 ## Dificuldade
 
-`difficulty` na ficha do mestre vai de 0 a 1 e deve acompanhar a força do estilo. Ela muda a vida e o dano do chefe. Santoryu usa 0.45. Matéria e Flowery devem ficar perto de 1.
+`difficulty` na ficha do mestre vai de 0 a 1 e deve acompanhar a força do estilo. Ela muda a vida e o dano do chefe. Santoryu usa 0.45. Matéria e Flowery devem ficar perto de 1. `duel_life` e `full_life` (1 se faltarem) acertam só a vida: use menos que 1 em quem foge muito e mais em quem fica na frente do jogador, até o tempo da luta ficar certo.
 
 ## Missão
 

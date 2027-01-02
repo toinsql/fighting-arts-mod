@@ -3,6 +3,8 @@
   "name": "Maestro Valentim",
   "title": "O Que Regeu o Silêncio",
   "difficulty": 0.6,
+  "duel_life": 1.05,
+  "full_life": 1.15,
   "voice": 0.75,
   "greeting": [
     "Atrasado. O concerto começou há quarenta anos, %s. Por sorte, ainda estamos no primeiro movimento.",

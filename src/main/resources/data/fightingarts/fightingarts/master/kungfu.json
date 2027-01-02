@@ -3,6 +3,8 @@
   "name": "Mestre Tao",
   "title": "A Água Que Espera",
   "difficulty": 0.5,
+  "duel_life": 0.85,
+  "full_life": 1.05,
   "voice": 0.55,
   "greeting": [
     "Silêncio. Está ouvindo a cachoeira? Ela acabou de falar mal de você, %s. Entre mesmo assim.",

@@ -3,6 +3,7 @@
   "name": "Velho Bram",
   "title": "O Último Lavrador",
   "difficulty": 0.42,
+  "duel_life": 1.1,
   "voice": 0.5,
   "greeting": [
     "Se veio comprar abóbora, %s, pode levar. Se veio comprar briga, vai ter que plantar primeiro.",

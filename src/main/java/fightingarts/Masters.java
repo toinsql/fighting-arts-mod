@@ -48,7 +48,10 @@ public final class Masters {
     /** difficulty goes from 0 to 1 and follows the strength of the style. */
     public record Master(StyleId style, String name, String title, ResourceLocation skin, double difficulty, float voice,
                          List<String> greeting, List<String> between, List<String> mastered, List<String> defeat, List<Story> stories,
-                         String beastName, String beastTitle) {}
+                         String beastName, String beastTitle, double duelLife, double fullLife) {
+        /** Some are hard to hit, others stand in front of their prey: this evens out how long the fights last. */
+        double life(int form) { return form == 0 ? duelLife : fullLife; }
+    }
 
     private static final Map<StyleId, Master> MASTERS = new EnumMap<>(StyleId.class);
     private static final Map<StyleId, List<Mission>> MISSIONS = new EnumMap<>(StyleId.class);
@@ -100,7 +103,8 @@ public final class Masters {
                 ResourceLocation.parse(GsonHelper.getAsString(o, "skin", "fightingarts:textures/entity/master/" + style.id() + ".png")),
                 Math.clamp(GsonHelper.getAsDouble(o, "difficulty", .5), 0, 1), GsonHelper.getAsFloat(o, "voice", .7f),
                 lines(o, "greeting"), lines(o, "between"), lines(o, "mastered"), lines(o, "defeat"), List.copyOf(stories),
-                GsonHelper.getAsString(o, "beast_name", GsonHelper.getAsString(o, "name")), GsonHelper.getAsString(o, "beast_title", "")));
+                GsonHelper.getAsString(o, "beast_name", GsonHelper.getAsString(o, "name")), GsonHelper.getAsString(o, "beast_title", ""),
+                GsonHelper.getAsDouble(o, "duel_life", 1), GsonHelper.getAsDouble(o, "full_life", 1)));
     }
 
     private static void missions(Map<ResourceLocation, JsonObject> files) {

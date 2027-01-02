@@ -3,6 +3,8 @@
   "name": "Augusto Papelão",
   "title": "O Grande Mentiroso",
   "difficulty": 0.72,
+  "duel_life": 0.68,
+  "full_life": 0.7,
   "voice": 1.0,
   "greeting": [
     "Senhoras, senhores e %s! Você chegou atrasado. A peça começou quando você nasceu.",

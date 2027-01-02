@@ -3,6 +3,8 @@
   "name": "Ryūzan",
   "title": "O Primeiro Espadachim",
   "difficulty": 0.45,
+  "duel_life": 1.3,
+  "full_life": 1.1,
   "voice": 0.62,
   "greeting": [
     "Três espadas fincadas na terra, e você veio até aqui assim mesmo. Diga, %s: quantas mãos você acha que tem?",

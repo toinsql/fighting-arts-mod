@@ -3,6 +3,7 @@
   "name": "Araúna",
   "title": "A Sentinela da Copa",
   "difficulty": 0.5,
+  "duel_life": 0.65,
   "voice": 1.05,
   "greeting": [
     "Parado. Mais um passo e eu teria perdido uma flecha em você, %s. Flecha dá trabalho.",
