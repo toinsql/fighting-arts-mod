@@ -39,7 +39,7 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Bastao.j
 | 6 | Obra | 60 | 22 | Só desperto. Olhando para a frente, paredão de 7 por 5 com escada, e 0,9 em quem estiver ali. Olhando para baixo, torre de 16 blocos que sobe com ele e com quem estiver junto. Agachado, escudo de seis placas nele e três em cada aliado: cada placa segura 38% de um golpe. Apertar de novo agachado atira as placas, 0,5 cada |
 | 7 | Coluna do Mundo | 180 | 90 | Só desperto. O bastão cresce até 15 blocos com ele em cima, e tomba para onde ele olhar: 8,5 em toda a linha e em 4,6 blocos na ponta. Lá em cima ele leva 40% do dano |
 
-Os blocos da 6 duram 12 s, não caem como item, não quebram e voltam para o chão sozinhos, também depois de uma queda do servidor (`BastaoWorks`). Só entram onde havia ar ou mato, e respeitam área protegida.
+Os blocos da 6 duram 12 s, quebram na mão sem dar item e voltam para o chão sozinhos, também depois de uma queda do servidor (`BastaoWorks`). Quem estava em cima desce sem se machucar. Só entram onde havia ar ou mato, e respeitam área protegida.
 
 ## Combos
 
