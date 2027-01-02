@@ -141,6 +141,15 @@ public final class CombatSounds {
             BOULDER_BURST = sound("boulder_burst"), WALL_RISE = sound("wall_rise"), TOWER_RISE = sound("tower_rise"), SHIELD_UP = sound("shield_up"),
             SHIELD_FIRE = sound("shield_fire"), COLUMN_GROW = sound("column_grow"), COLUMN_FALL = sound("column_fall"),
             COLUMN_HIT = sound("column_hit"), BASTAO_CHARGE = sound("bastao_charge"), BASTAO_AWAKEN = sound("bastao_awaken");
+    /** Yo-yo: the disc hums, the string snaps, and the wind has wings. */
+    public static final Supplier<SoundEvent> YO_THROW = sound("yo_throw"), YO_CATCH = sound("yo_catch"), YO_HUM = sound("yo_hum"), YO_GRIND = sound("yo_grind"), YO_WHIRL = sound("yo_whirl"),
+            YO_DEFLECT = sound("yo_deflect"), YO_ROLL = sound("yo_roll"), YO_UP = sound("yo_up"), TORNADO = sound("tornado"), FUNNEL = sound("funnel"),
+            LASSO_THROW = sound("lasso_throw"), LASSO_WRAP = sound("lasso_wrap"), LASSO_TUG = sound("lasso_tug"), LASSO_HURL = sound("lasso_hurl"), SWAP_STICK = sound("swap_stick"),
+            BAR_THROW = sound("bar_throw"), BAR_STICK = sound("bar_stick"), BAR_DUD = sound("bar_dud"), HOOK_ON = sound("hook_on"), HOOK_OFF = sound("hook_off"),
+            GALE_UP = sound("gale_up"), MOON_UP = sound("moon_up"), MOON_FALL = sound("moon_fall"), MOON_LAND = sound("moon_land"), MOON_GRIND = sound("moon_grind"),
+            MOON_BURST = sound("moon_burst"), STORM_SPIN = sound("storm_spin"), STORM_END = sound("storm_end"), GRIFFIN_CALL = sound("griffin_call"), GRIFFIN_CRY = sound("griffin_cry"),
+            CUB_CRY = sound("cub_cry"), WING_BEAT = sound("wing_beat"), FEATHER_SHOT = sound("feather_shot"), GRIFFIN_DIVE = sound("griffin_dive"), GRIFFIN_CRASH = sound("griffin_crash"),
+            YOYO_CHARGE = sound("yoyo_charge"), YOYO_AWAKEN = sound("yoyo_awaken"), HIT_YOYO = sound("hit_yoyo");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -184,7 +193,7 @@ public final class CombatSounds {
             case BASTAO -> STAFF_SWING;
             case KUNGFU, FLOWERY, DIABLE -> SWING_KICK;
             case TEATRO -> SWING_PAPER;
-            case ESGRIMA, PISTOLAS -> SWING_LIGHT;
+            case ESGRIMA, PISTOLAS, YOYO -> SWING_LIGHT;
             case BOXE -> GLOVE_SWING;
             default -> SWING_BLADE;
         }).get();
@@ -198,6 +207,7 @@ public final class CombatSounds {
             case BOXE -> awakened ? HIT_FIRE : HIT_GLOVE;
             case PISTOLAS -> HIT_BULLET;
             case BASTAO -> HIT_STAFF;
+            case YOYO -> HIT_YOYO;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

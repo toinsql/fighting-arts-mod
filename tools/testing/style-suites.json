@@ -14,6 +14,7 @@
     "boxe": ["BoxeCheck"],
     "pistolas": ["PistolasCheck"],
     "bastao": ["BastaoCheck"],
+    "yoyo": ["YoyoCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

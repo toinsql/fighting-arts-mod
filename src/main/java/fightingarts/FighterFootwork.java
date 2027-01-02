@@ -13,6 +13,7 @@ final class FighterFootwork {
         double reach = switch (style) {
             case HIGHWOOD -> 10;
             case PISTOLAS -> 7.5;
+            case YOYO -> 4.6;
             case ESGRIMA -> 3.4;
             case SAQUE -> 3.2;
             case TEATRO -> 2.6;

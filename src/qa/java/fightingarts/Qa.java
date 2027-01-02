@@ -236,6 +236,7 @@ final class Qa {
             BoxeSkills.reset(p);
             PistolasSkills.reset(p);
             BastaoSkills.reset(p);
+            YoyoSkills.reset(p);
             DiableSkills.reset(p);
             FlowerySkills.reset(p);
             TeatroSkills.reset(p);
@@ -273,6 +274,7 @@ final class Qa {
                 case BOXE -> kit.setItem(0, Boxe.sample());
                 case PISTOLAS -> kit.setItem(0, Pistolas.sample());
                 case BASTAO -> kit.setItem(0, Bastao.sample());
+                case YOYO -> kit.setItem(0, Yoyo.sample());
                 case DIABLE -> kit.setItem(0, Diable.sample());
                 case FLOWERY -> kit.setItem(0, Flowery.sample());
                 case TEATRO -> kit.setItem(0, Teatro.sample());
@@ -410,7 +412,7 @@ final class Qa {
     private static final java.util.TreeMap<Long, Runnable> LATER = new java.util.TreeMap<>();
 
     static void later(int ticks, Runnable act) {
-        LATER.put(mc().level.getGameTime() + ticks, act);
+        LATER.merge(mc().level.getGameTime() + ticks, act, (a, b) -> () -> { a.run(); b.run(); });
     }
 
     static void running(String prefix, int slot, String view, double speed, int hold, int... ticks) {
@@ -488,6 +490,8 @@ final class Qa {
         if (want("film_pistolasmovie")) QaScenes.pistolasmovie();
         if (want("bastao")) QaScenes.bastao();
         if (want("film_bastaomovie")) QaScenes.bastaomovie();
+        if (want("yoyo")) QaScenes.yoyo();
+        if (want("film_yoyomovie")) QaScenes.yoyomovie();
         if (want("diable")) QaScenes.diable();
         if (want("film_nunchakumovie")) QaScenes.nunchakuFilm();
         if (want("film_diablemovie")) QaScenes.diablemovie();
@@ -501,7 +505,7 @@ final class Qa {
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_nunchakumovie") && !want("film_boxemovie") && !want("film_pistolasmovie") && !want("film_bastaomovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_nunchakumovie") && !want("film_boxemovie") && !want("film_pistolasmovie") && !want("film_bastaomovie") && !want("film_yoyomovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

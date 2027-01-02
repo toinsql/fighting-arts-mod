@@ -181,6 +181,7 @@ final class AwakenedSkillsCheck {
                     case BOXE -> "BoxeAnimation";
                     case PISTOLAS -> "PistolasAnimation";
                     case BASTAO -> "BastaoAnimation";
+                    case YOYO -> "YoyoAnimation";
                     case DIABLE -> "DiableAnimation";
                     case FLOWERY -> "FloweryAnimation";
                     case TEATRO -> "TeatroAnimation";
@@ -195,6 +196,7 @@ final class AwakenedSkillsCheck {
                     case BOXE -> "CYCLES";
                     case PISTOLAS -> "CYCLES";
                     case BASTAO -> "CYCLES";
+                    case YOYO -> "CYCLES";
                     case DIABLE -> "CYCLES";
                     case FLOWERY -> "CYCLES";
                     case TEATRO -> "CYCLES";

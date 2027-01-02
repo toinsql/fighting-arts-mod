@@ -281,6 +281,7 @@ public final class MatterClient {
             if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
             else if (KungFuClient.equipped()) fightingarts.KungFu.input(fightingarts.KungFu.SWITCH);
             else if (PistolasClient.equipped()) fightingarts.Pistolas.input(fightingarts.Pistolas.RELOAD);
+            else if (YoyoClient.equipped()) fightingarts.Yoyo.input(fightingarts.Yoyo.FORM);
         }
     }
 

@@ -23,6 +23,7 @@ final class DebugCommands {
                             BoxeSkills.reset(player);
                             PistolasSkills.reset(player);
                             BastaoSkills.reset(player);
+                            YoyoSkills.reset(player);
                             DiableSkills.reset(player);
                             FlowerySkills.reset(player);
                             TeatroSkills.reset(player);

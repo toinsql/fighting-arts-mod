@@ -14,6 +14,7 @@ import fightingarts.Pistolas;
 import fightingarts.Saque;
 import fightingarts.StyleId;
 import fightingarts.StyleMode;
+import fightingarts.Yoyo;
 import fightingarts.StyleState;
 import fightingarts.Nunchaku;
 import fightingarts.Teatro;
@@ -91,6 +92,10 @@ final class CameraMoves {
             case BASTAO -> {
                 var k = BastaoClient.state(me);
                 yield k == null || k.action() == 0 || k.action() == Bastao.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+            }
+            case YOYO -> {
+                var k = YoyoClient.state(me);
+                yield k == null || k.action() == 0 || k.action() == fightingarts.Yoyo.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
             }
             case ESGRIMA -> {
                 var k = EsgrimaClient.state(me);
@@ -219,6 +224,7 @@ final class CameraMoves {
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
             case BOXE -> { if (n == 1) b.thrust(2.8, .9).sweep(2.8, RIGHT, .3); else if (n == 2) b.sweep(2.8, LEFT, .9).thrust(2.8, .6); else b.upper(4.6, 1.3).sweep(4.6, LEFT, .3); }
             case PISTOLAS -> { if (n == 3) b.shot(3, 1.05); else b.shot(2, .6).beat(2, .5, 3, .6, 0, 0, n == 1 ? -1.2 : 1.2, 0, 0, 0, 0); }
+            case YOYO -> { if (n == 3) b.thrust(Yoyo.BLOW_AT[3], 1.15).beat(Yoyo.BACK_AT, .8, 3.5, .8, -1.2, .4, 1.6, 2.2, .16, 0, 0); else b.sweep(Yoyo.BLOW_AT[n], n == 1 ? LEFT : RIGHT, 1); }
             case DIABLE -> { if (n == 1) b.sweep(2.6, LEFT, 1); else if (n == 2) b.sweep(2.6, LEFT, .7).upper(2.6, .8); else b.sweep(4.5, LEFT, 1.5); }
             // A new style starts with this. Give it its own ticks when its blows have theirs.
             default -> { if (n == 3) b.chop(4.5, 1.2); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
@@ -455,6 +461,38 @@ final class CameraMoves {
                     case Pistolas.VIPERS -> { for (int i = 0; i < 6; i++) b.shot(Pistolas.VIPER_AT[i], .55 + .08 * i).beat(Pistolas.VIPER_AT[i], .5, 3, .6, i % 2 == 0 ? 1 : -1, 0, i % 2 == 0 ? -1.3 : 1.3, 0, 0, 0, 0); b.charge(28, Pistolas.BURST_AT, .5); }
                     case Pistolas.BROOD -> b.charge(1, Pistolas.BROOD_AT, 1.1).charge(Pistolas.BROOD_AT + 12, Pistolas.SQUEEZE_AT, .5).thrust(Pistolas.SQUEEZE_AT, .9);
                     case Pistolas.BOIUNA -> b.slam(1, .5).upper(7, .8).wide(Pistolas.RISE_AT, Pistolas.CHARGE_AT + 4, 1.1).charge(Pistolas.CHARGE_AT + 4, Pistolas.CANNON_AT, 1.4);
+                    default -> {}
+                }
+            }
+            case YOYO -> {
+                switch (a.key()) {
+                    case Yoyo.SLEEP -> b.charge(2, Yoyo.SLEEP_TICKS, .45);
+                    case Yoyo.RETURN -> b.beat(Yoyo.RETURN_AT, .8, 4, 1, .8, -.6, 1.2, 2.6, .22, 0, 0);
+                    case Yoyo.SHIELD -> { b.charge(1, Yoyo.SHIELD_TO, .6); for (int t = Yoyo.SHIELD_FROM, i = 0; t < Yoyo.SHIELD_TO; t += Yoyo.SHIELD_EVERY, i++) b.beat(t, .6, 3, .32, i % 2 == 0 ? .5 : -.5, 0, i % 2 == 0 ? 1.1 : -1.1, .5, 0, 0, 0); }
+                    case Yoyo.GUST -> { if (a.awake()) b.blast(Yoyo.GUST_AT, 1.1).upper(Yoyo.GUST_AT, .7); else b.shot(Yoyo.GUST_AT, 1); }
+                    case Yoyo.WALK -> b.chop(3, .8).charge(Yoyo.WALK_FROM, Yoyo.WALK_TO, .5);
+                    case Yoyo.UP -> b.upper(Yoyo.UP_AT, a.awake() ? 1.5 : 1.25);
+                    case Yoyo.LASSO -> { b.beat(2, 1.2, 3, .6, -1, -.4, 1, 0, .08, 0, 0).thrust(Yoyo.THROW_AT, 1); if (a.awake()) b.charge(1, Yoyo.THROW_AT, .9); }
+                    case Yoyo.HELD -> b.charge(0, Yoyo.HELD_TICKS, .6);
+                    case Yoyo.HURL -> { if (a.step() == 1) b.beat(Yoyo.HURL_AT, .7, 4, 1.2, 0, -.7, .6, 3.2, .32, 0, 0); else b.sweep(Yoyo.HURL_AT, RIGHT, 1.3).upper(Yoyo.HURL_AT, .5); }
+                    case Yoyo.PLANT -> b.sweep(Yoyo.PLANT_AT, RIGHT, .5);
+                    case Yoyo.HOOKED -> b.thrust(a.step(), .8);
+                    case Yoyo.LEAP -> b.upper(1, .7);
+                    case Yoyo.DIVE_LAND -> b.slam(0, 1);
+                    case Yoyo.MOON -> {
+                        b.upper(Yoyo.MOON_UP - 3, 1).wide(Yoyo.MOON_UP, Yoyo.MOON_BURST, .9).slam(Yoyo.MOON_AT, 1.9);
+                        for (int t = Yoyo.MOON_AT + Yoyo.MOON_EVERY, i = 0; t < Yoyo.MOON_BURST; t += Yoyo.MOON_EVERY, i++) b.beat(t, .5, 2.4, .4 + .08 * i, i % 2 == 0 ? .8 : -.8, .5, i % 2 == 0 ? 1 : -1, .4, 0, 0, 0);
+                        b.blast(Yoyo.MOON_BURST, 1.7);
+                    }
+                    case Yoyo.STORM -> {
+                        b.charge(1, Yoyo.STORM_FROM, .8).wide(Yoyo.STORM_FROM, Yoyo.STORM_END, 1);
+                        for (int i = 0; i < Yoyo.STORM_HITS; i++) b.sweep(Yoyo.STORM_FROM + i * Yoyo.STORM_EVERY, LEFT, .55 + .08 * i);
+                        b.blast(Yoyo.STORM_END, 1.5).upper(Yoyo.STORM_END, .9);
+                    }
+                    case Yoyo.GRIFFIN -> b.wide(4, Yoyo.MOUNT_AT, .8).upper(Yoyo.MOUNT_AT - 4, .8);
+                    case Yoyo.RIDE -> { for (int t = 4; t < Yoyo.RIDE_TICKS; t += 12) b.beat(t, 2, 6, .5, 0, -.8, 0, 1.2, .1, 0, .08); }
+                    case Yoyo.PLUNGE -> b.rush(0, Yoyo.PLUNGE_TICKS, 1.3);
+                    case Yoyo.CRASH -> b.slam(0, 2.2).blast(1, 1.5);
                     default -> {}
                 }
             }

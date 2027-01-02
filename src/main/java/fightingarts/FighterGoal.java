@@ -582,12 +582,12 @@ final class FighterGoal extends Goal {
             if (style == StyleId.TEATRO) amount *= (float)(1 + TeatroMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
             long guarded = StyleDefense.raised(enemy);
-            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS) && pulses>0) enemy.invulnerableTime=0;
+            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS || style==StyleId.YOYO) && pulses>0) enemy.invulnerableTime=0;
             if (Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount)) {
                 int before = energy;
                 reward(move.slot(),now);
                 // Many small cuts of one skill do not pay for it, as with the players.
-                if ((style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS) && pulses>1) energy=before;
+                if ((style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS || style==StyleId.YOYO) && pulses>1) energy=before;
                 if (style==StyleId.TEATRO) TeatroMob.landed(mob,enemy,move,strike,pulses);
                 if (style==StyleId.ESGRIMA) {
                     if (enemy!=noteTarget || now>noteEnd) notes=0;
@@ -610,7 +610,7 @@ final class FighterGoal extends Goal {
             }
         }
         int interval = move.interval(pulses,empowered);
-        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || move.id().equals("mini_uzi") || style==StyleId.SAQUE || move.id().equals("elenco")) && interval > 0 && !StyleDefense.disarmed(mob)) {
+        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || move.id().equals("mini_uzi") || move.id().equals("helice") || style==StyleId.SAQUE || move.id().equals("elenco")) && interval > 0 && !StyleDefense.disarmed(mob)) {
             pulses++;
             hitAt = now + interval;
             ends = Math.max(ends,hitAt+2);

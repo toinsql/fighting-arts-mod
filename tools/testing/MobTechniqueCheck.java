@@ -46,6 +46,7 @@ final class MobTechniqueCheck {
         Boxe.effects = Boxe.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Pistolas.effects = Pistolas.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Bastao.effects = Bastao.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
+        Yoyo.effects = Yoyo.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Diable.effects = Diable.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Flowery.effects = Flowery.effects.andThen(f -> hit.add(String.valueOf(clientAction)));
         Teatro.effects = Teatro.effects.andThen(f -> hit.add(String.valueOf(clientAction)));

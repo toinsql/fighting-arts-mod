@@ -28,6 +28,7 @@ public final class FightingArts {
         Boxe.register(modBus);
         Pistolas.register(modBus);
         Bastao.register(modBus);
+        Yoyo.register(modBus);
         Diable.register(modBus);
         Flowery.register(modBus);
         Teatro.register(modBus);
@@ -52,6 +53,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(FlowerySkills.class);
         NeoForge.EVENT_BUS.register(DiableSkills.class);
         NeoForge.EVENT_BUS.register(BoxeSkills.class);
+        NeoForge.EVENT_BUS.register(YoyoSkills.class);
         NeoForge.EVENT_BUS.register(FloweryGarden.class);
         NeoForge.EVENT_BUS.register(FloweryFountain.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);

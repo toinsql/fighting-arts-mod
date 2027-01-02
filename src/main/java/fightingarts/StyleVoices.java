@@ -54,6 +54,7 @@ final class StyleVoices {
                 case BOXE -> awakening(p, age, Boxe.IMPACT, CombatSounds.BOXE_CHARGE, CombatSounds.BOXE_AWAKEN);
                 case PISTOLAS -> awakening(p, age, Pistolas.IMPACT, CombatSounds.PISTOLAS_CHARGE, CombatSounds.PISTOLAS_AWAKEN);
                 case BASTAO -> awakening(p, age, Bastao.IMPACT, CombatSounds.BASTAO_CHARGE, CombatSounds.BASTAO_AWAKEN);
+                case YOYO -> awakening(p, age, Yoyo.IMPACT, CombatSounds.YOYO_CHARGE, CombatSounds.YOYO_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -174,6 +175,8 @@ final class StyleVoices {
             case "mastro" -> CombatSounds.POLE_PLANT;
             case "quique" -> CombatSounds.STAFF_THROW;
             case "estaca" -> CombatSounds.LEAP;
+            case "helice" -> CombatSounds.YO_WHIRL;
+            case "laco" -> CombatSounds.LASSO_THROW;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -264,6 +267,13 @@ final class StyleVoices {
                 case 4 -> CombatSounds.STAFF_SLAM;
                 default -> CombatSounds.STAFF_SWING;
             };
+            case YOYO -> switch (slot) {
+                case 1 -> CombatSounds.YO_GRIND;
+                case 2 -> CombatSounds.YO_UP;
+                case 3 -> CombatSounds.LASSO_TUG;
+                case 4 -> CombatSounds.SLAM;
+                default -> CombatSounds.YO_THROW;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -281,6 +291,7 @@ final class StyleVoices {
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
             case BOXE -> CombatSounds.BOXE_AWAKEN;
             case PISTOLAS -> CombatSounds.PISTOLAS_AWAKEN;
+            case YOYO -> CombatSounds.YOYO_AWAKEN;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 2, 1);

@@ -54,7 +54,13 @@ final class BasicArea {
         PISTOLAS_3(3.6, 60, 26, From.FRONT),
         BASTAO_1(4.1, 78, 14, From.RIGHT),
         BASTAO_2(4.1, 78, 14, From.LEFT),
-        BASTAO_3(4.4, 26, 30, From.FRONT);
+        BASTAO_3(4.4, 26, 30, From.FRONT),
+        YOYO_1(5.2, 62, 14, From.RIGHT),
+        YOYO_2(5.2, 62, 14, From.LEFT),
+        YOYO_3(7.2, 13, 12, From.FRONT),
+        YOYO_GALE_1(6.6, 66, 15, From.RIGHT),
+        YOYO_GALE_2(6.6, 66, 15, From.LEFT),
+        YOYO_GALE_3(9, 15, 12, From.FRONT);
 
         final double reach, half, rise;
         private final From from;
@@ -65,6 +71,10 @@ final class BasicArea {
             this.half = half;
             this.rise = Math.tan(Math.toRadians(rise));
             this.from = from;
+        }
+
+        static Blow yoyo(int combo, boolean gale) {
+            return values()[(gale ? YOYO_GALE_1 : YOYO_1).ordinal() + combo - 1];
         }
 
         static Blow sword(int combo) {
