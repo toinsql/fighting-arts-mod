@@ -334,21 +334,82 @@ final class MasterGoal extends FighterGoal {
         nextArt = now + 6;
     }
 
-    /** The second phase begins: this is where the style awakens. */
+    /** Ticks until the power bursts out, and until the master fights on. */
+    static final int BURST = 12, BURST_END = 22;
+    private long lively, stand;
+    private Vec3 stood = Vec3.ZERO;
+    private long stoodClip;
+
+    void gather(long now, int burst, int end) { animate("despertar", now, now + burst, now + end); }
+
+    /** The second phase begins: this is where the style awakens, in one short burst instead of the long entry of a player. */
     void turned(long now) {
         if (turned) return;
         turned = true;
         art = null;
         cast = null;
+        flight = null;
         forced = null;
         locked = false;
+        guardUntil = dashUntil = focus = 0;
         mob.setNoGravity(false);
         spent = true;
         waking = true;
-        hitAt = now + MobTechnique.awakening(style);
-        animate("awaken", now, hitAt, hitAt);
-        nextArt = hitAt + 10;
-        MasterNetwork.fx((net.minecraft.server.level.ServerLevel) mob.level(), new MasterNetwork.Fx(MasterNetwork.Fx.Kind.QUAKE, style, mob.getId(), mob.position(), mob.position(), 1, 1, 30, false));
+        hitAt = now + BURST;
+        gather(now, BURST, BURST_END);
+        fx(MasterNetwork.Fx.Kind.RISE, mob.position(), mob.position(), 6, 1, BURST, false);
+    }
+
+    /** The awakening ends by the clock of the body, whether there is somebody to look at or not. */
+    private void burst(long now) {
+        waking = false;
+        energy = SantoryuSkills.MAX_ENERGY;
+        awakeUntil = now + awakeTicks();
+        action = "idle";
+        animate("despertar", began, hitAt, began + BURST_END);
+        recover = began + BURST_END - 2;
+        nextArt = recover;
+        nextThink = recover;
+        StyleVoices.awakened(mob, style);
+        fx(MasterNetwork.Fx.Kind.QUAKE, mob.position(), mob.position(), 1, 1, 14, false);
+        // Whoever stands close is blown back, without a wound.
+        for (ServerPlayer p : boss.prey()) {
+            Vec3 away = p.position().subtract(mob.position()).multiply(1, 0, 1);
+            if (away.length() > 5 + extra()) continue;
+            away = away.lengthSqr() < 1e-4 ? boss.flat() : away.normalize();
+            p.setDeltaMovement(away.x * .9, .3, away.z * .9);
+            p.hurtMarked = true;
+        }
+    }
+
+    @Override void meters(long now) {
+        if (!waking) super.meters(now);
+    }
+
+    /** Nothing may leave the master standing: a move that never ends is thrown away. */
+    private void unstick(long now) {
+        if (boss.state() == StyleBoss.LAST_STAND) {
+            if (stand == 0) stand = now;
+            else if (now - stand > 600) { stand = 0; art = null; forced = null; locked = false; mob.setNoGravity(false); spentAll(); }
+            return;
+        }
+        stand = 0;
+        if (boss.state() != StyleBoss.FIGHTING || waking || began != stoodClip || now < ends || mob.position().distanceToSqr(stood) > .01 || art != null && age < 200) {
+            lively = now;
+            stood = mob.position();
+            stoodClip = began;
+        } else if (now - lively > 40) {
+            lively = now;
+            art = null;
+            cast = null;
+            flight = null;
+            locked = false;
+            guardUntil = dashUntil = focus = 0;
+            mob.setNoGravity(false);
+            action = "idle";
+            animate("idle", now, now, now);
+            recover = nextArt = nextThink = now;
+        }
     }
 
     void lastStand(long now) {
@@ -508,6 +569,10 @@ final class MasterGoal extends FighterGoal {
 
     /** Runs also while the master kneels or wakes. */
     void hazards(long now) {
+        if (waking && now >= hitAt) burst(now);
+        unstick(now);
+        // The client forgets a pose that nobody repeats.
+        if (now - lastSync >= 5) sync();
         List<Later> due = new ArrayList<>();
         later.removeIf(l -> { if (l.at > now) return false; due.add(l); return true; });
         if (boss.state() != StyleBoss.YIELDED) for (Later l : due) l.act.run();

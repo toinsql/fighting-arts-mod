@@ -32,7 +32,7 @@ public class StyleBoss extends PathfinderMob {
     public static final int WAITING = 0, FIGHTING = 1, BROKEN = 2, RISING = 3, LAST_STAND = 4, YIELDED = 5;
     static final int BROKEN_TICKS = 76;
     /** The full strength comes up from the size of the duel within this time. */
-    public static final int RISE_TICKS = 60;
+    public static final int RISE_TICKS = 30;
     private static final double[] SCALE = {1.5, 2.4}, HEALTH = {230, 380}, TOUGH = {100, 150};
 
     MasterTrial trial;
@@ -88,6 +88,7 @@ public class StyleBoss extends PathfinderMob {
     void rise() {
         state(RISING);
         risen = level().getGameTime();
+        if (mind() != null) mind().gather(risen, RISE_TICKS / 2, RISE_TICKS);
         if (level() instanceof ServerLevel world)
             MasterNetwork.fx(world, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.RISE, style(), getId(), position(), position(), 9, 1, RISE_TICKS, false));
     }
@@ -114,7 +115,7 @@ public class StyleBoss extends PathfinderMob {
     }
 
     void strain(double points) {
-        if (state() != FIGHTING) return;
+        if (state() != FIGHTING || mind() != null && mind().waking) return;
         calm = level().getGameTime() + 70;
         float next = (float) (stance() + points / TOUGH[form()]);
         entityData.set(STANCE, Math.min(1, next));
@@ -135,6 +136,7 @@ public class StyleBoss extends PathfinderMob {
     /** The prey turned the blade away. The great blows open more. */
     void parried(ServerPlayer player) {
         MasterGoal mind = mind();
+        if (mind != null && mind.waking) return;
         strain(mind == null ? 22 : mind.parryWorth());
         if (mind != null) mind.turnedAway(player);
     }

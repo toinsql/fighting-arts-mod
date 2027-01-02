@@ -17,6 +17,8 @@ As texturas são `textures/entity/master/<estilo>.png` e as variações `_duel`,
 
 Uma missão libera **uma** parte do estilo. O despertar e a skill 7 nunca saem juntos: o primeiro duelo libera o despertar, e a skill 7 só vem da segunda batalha, com o mestre em força total. `MasterCheck` reprova uma missão que quebre isso.
 
+No duelo, o chefe não usa a entrada longa do jogador: ele desperta numa explosão de 22 ticks (`MasterGoal.turned`), igual para todos os estilos. O fim dela conta pelo corpo do chefe, mesmo sem alvo, e `unstick` solta um golpe que o deixe parado. `MasterBossCheck` tira o alvo no meio do despertar para provar isso.
+
 As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`.
 
 ## Dificuldade

@@ -61,7 +61,7 @@ public final class MobPresentation {
     static String clip(MobFrame f, boolean hit) {
         return switch (f.action()) {
             case "fists" -> "idle2";
-            case "kicks","kneel","parried" -> "idle";
+            case "kicks","kneel","parried","despertar" -> "idle";
             case "guard","parry" -> hit ? "defend_loop" : "defend_start";
             case "dash","corrida" -> "run";
             case "awaken" -> f.style() == StyleId.MATERIA ? "enter_mode_full_matter" : "enter_mode_full";
@@ -311,6 +311,11 @@ public final class MobPresentation {
         if (f.action().equals("kneel")) {
             float k = (float)Math.clamp(Math.min(t/5,(f.end()-now)/6),0,1);
             MasterClient.kneel(m,k*k*(3-2*k),(float)Math.sin(now*.16));
+        } else if (f.action().equals("despertar")) {
+            double hit = f.contact()-f.start();
+            float in = (float)Math.clamp(t/Math.max(1,hit*.5),0,1), open = (float)Math.clamp((t-hit)/2.5,0,1);
+            float out = (float)Math.clamp((f.end()-now)/5,0,1);
+            MasterClient.burst(m,in*in*(3-2*in)*(1-open),open*out,(float)Math.sin(now*2.6));
         } else if (f.action().equals("parried")) {
             float k = (float)(Math.min(1,t/2)*Math.clamp((f.end()-now)/9,0,1));
             MasterClient.bend(m,-22*k);

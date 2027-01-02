@@ -356,6 +356,26 @@ public final class MasterClient {
         arm(m.leftArm, k, -52, 18, -6);
     }
 
+    /** All the strength is drawn in over bent knees and then thrown out with open arms. */
+    static void burst(PlayerModel<?> m, float gather, float open, float shiver) {
+        float drop = 2.2f * gather, k = Math.max(gather, open);
+        for (ModelPart p : new ModelPart[]{m.head, m.body, m.rightArm, m.leftArm}) p.y += drop;
+        m.rightLeg.xRot = Mth.lerp(k, m.rightLeg.xRot, (float) Math.toRadians(-26 * gather - 14 * open));
+        m.leftLeg.xRot = Mth.lerp(k, m.leftLeg.xRot, (float) Math.toRadians(24 * gather + 20 * open));
+        m.rightLeg.zRot += .2f * k;
+        m.leftLeg.zRot -= .2f * k;
+        bend(m, 34 * gather - 16 * open + 1.6f * shiver * gather);
+        m.head.xRot += .3f * gather - .45f * open;
+        if (gather > 0) {
+            arm(m.rightArm, gather, -62, -38, 6);
+            arm(m.leftArm, gather, -62, 38, -6);
+        }
+        if (open > 0) {
+            arm(m.rightArm, open, 24, 14, 82);
+            arm(m.leftArm, open, 24, -14, -82);
+        }
+    }
+
     static void copy(PlayerModel<?> m) {
         m.hat.copyFrom(m.head);
         m.jacket.copyFrom(m.body);
