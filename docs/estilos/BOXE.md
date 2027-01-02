@@ -11,9 +11,9 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Boxe.jav
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
 | Clique | Combo de três | 0 | | Jab 0,9, cruzado 0,95 e o soco para cima 1,4 |
-| 1 | Shoryuken | 35 | 8,5 | Soco girando que sobe 4 blocos e leva o alvo junto: 2,7. Nada o acerta na saída do chão. Errar custa 0,75 s parado na queda. Desperto: cinco golpes numa coluna de fogo, 3,8 |
-| 2 | Barragem | 50 | 12 | Sete socos pesados e o direto: 2,84 em 3,3 blocos. Ele anda devagar enquanto bate. Desperto: cada soco solta um corte de fogo que voa 14 blocos, 3,66 |
-| 3 | Joelhada | 45 | 11 | Segura a cabeça e sobe o joelho na cara: 2,9, atordoa 1,5 s e dá 9 s de náusea. Desperto: duas joelhadas, a palma encosta no peito e sai a Palma de Fogo, que atravessa 7 blocos. 4,1 |
+| 1 | Shoryuken | 35 | 8,5 | Soco girando que sobe 4 blocos e leva o alvo junto: 2,7. Nada o acerta na saída do chão. Errar custa 0,75 s parado na queda. Desperto: cinco golpes numa coluna de fogo, 3,75 |
+| 2 | Barragem | 50 | 12 | Sete socos pesados e o direto: 2,79 em 3,3 blocos. Ele anda devagar enquanto bate. Desperto: cada soco solta um corte de fogo que voa 14 blocos, 3,66 |
+| 3 | Joelhada | 45 | 11 | Segura a cabeça e sobe o joelho na cara: 2,8, atordoa 1,5 s e dá 9 s de náusea. Desperto: duas joelhadas, a palma encosta no peito e sai a Palma de Fogo, que atravessa 7 blocos. 3,9 |
 | 4 | Investida | 25 | 5,5 | Corre uns 10 blocos costurando de um lado para o outro. Projétil não o acerta. Encostou em alguém, sai o soco forte: 1,8. O clique no meio vira o gancho saltado: 2,1. Desperto: 2,3 e 2,6, e deixa um rastro que queima por 3 s |
 | 5 | Hadouken | 80 | 21 | Só desperto. A bola leva quem encontra, bate cinco vezes e estoura: 6,5 |
 | 6 | Soco no Ar | 90 | 24 | Só desperto. O punho racha o ar, tudo para, e 0,3 s depois o ar estoura: um feixe de 18 blocos que tira 4,4, nove brasas que quicam, um chão quente por 4 s, e quem estava a 4,5 blocos voa longe |
@@ -41,7 +41,7 @@ Ele ajoelha, apagado. Bate as luvas uma vez e sai faísca; duas, e elas pegam fo
 
 ## Combos
 
-1. **Comum:** 3, 2. A joelhada atordoa perto e a barragem emenda: 5,4 conferidos no teste.
+1. **Comum:** 3, 2. A joelhada atordoa perto e a barragem emenda: 5,26 conferidos no teste.
 2. **Comum:** 4, clique, clique, clique, 1. Fecha a distância e termina levando o alvo para cima.
 3. **Desperto:** 3, 5. A Palma empurra e a bola alcança quem saiu voando.
 4. **Desperto:** cinco brasas e depois 6, em chamas.

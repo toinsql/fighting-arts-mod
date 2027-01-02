@@ -305,7 +305,6 @@ public final class BoxeSkills {
             if (!strike(p, mark, awake ? KNEE_AWAKE : KNEE_POWER, "3")) { mark = null; return; }
             Vec3 face = mark.position().add(0, mark.getBbHeight() * .8, 0);
             fx(p, Effect.KNEE, 16, second ? 1 : 0, face, d);
-            land(p, mark, 2, UP.add(d.scale(.3)));
             sound(p, face, CombatSounds.KNEE_CRACK, 1.5f, second ? 1.08f : 1);
             if (!second) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, face, UP.add(d.scale(.6)).normalize());
             mark.addEffect(new MobEffectInstance(MobEffects.CONFUSION, DIZZY, 1, false, true, true));

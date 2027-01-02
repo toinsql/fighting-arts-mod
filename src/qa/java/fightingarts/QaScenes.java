@@ -1455,7 +1455,7 @@ final class QaScenes {
             scene("boxe_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 2, 3, 5, 12, 13, 15, 24, 26, 28, 32);
             skill("boxe_common", 1, v, 0, 1.9, 2, 3, 5, 7, 9, 12, 16, 24, 30);
             skill("boxe_common", 2, v, 3, 2.4, 2, 4, 6, 9, 15, 24, 29, 31, 34);
-            skill("boxe_common", 3, v, 3, 2.2, 2, 4, 6, 9, 11, 13, 17);
+            skill("boxe_common", 3, v, 3, 2.2, 2, 4, 6, 9, 11, 13, 15, 17, 20);
             skill("boxe_common", 4, v, 3, 9, 2, 2, 5, 9, 12, 14, 17);
             scene("boxe_common_hook", v, 3, () -> husk(new Vec3(0, 0, 7)), () -> { box(Boxe.DASH); Qa.later(7, () -> me(p -> StyleService.attack(p, false))); }, 2, 8, 11, 13, 16, 20);
         }

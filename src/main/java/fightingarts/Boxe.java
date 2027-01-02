@@ -133,18 +133,18 @@ public final class Boxe {
     /** Shoryuken: sai do chao, e os golpes da subida. Quem errou fica mais tempo parado quando cai. */
     public static final int RISE_AT = 5;
     static final int[][] RISE_HITS = {{5, 8, 12}, {5, 7, 9, 11, 14}};
-    static final double[][] RISE_POWER = {{.7, .5, 1.5}, {.5, .5, .5, .5, 1.8}};
+    static final double[][] RISE_POWER = {{.7, .5, 1.5}, {.5, .5, .5, .5, 1.75}};
     static final double[] RISE_LIFT = {.78, .96};
     static final int RISE_REST = 7, RISE_WHIFF = 15;
 
     /** Barragem: sete socos pesados, um a cada tres ticks, e o direto. Desperta, cada soco solta um tiro de fogo. */
     public static final int GATLING_AT = 5, GATLING_STEP = 3, GATLING_BLOWS = 7, GATLING_END = 30;
-    static final double[] GATLING_POWER = {.22, .28}, GATLING_LAST = {1.3, 1.7};
+    static final double[] GATLING_POWER = {.22, .28}, GATLING_LAST = {1.25, 1.7};
     public static final double GATLING_REACH = 3.3, BOLT_FAR = 14, BOLT_SPEED = 2.2;
 
     /** Joelhada: as maos fecham, o joelho sobe. Desperta: outro joelho e a Palma de Fogo encostada. */
     public static final int GRAB_AT = 5, KNEE_AT = 11, KNEE2_AT = 16, PALM_AT = 25;
-    static final double KNEE_POWER = 2.9, KNEE_AWAKE = .9, PALM_POWER = 2.3;
+    static final double KNEE_POWER = 2.8, KNEE_AWAKE = .9, PALM_POWER = 2.1;
     public static final double GRAB_REACH = 3.2, PALM_FAR = 7;
     static final int DIZZY = 180, KNEE_STUN = 30;
 
@@ -170,7 +170,7 @@ public final class Boxe {
     /** Fenix: nasce, sai com o soco, agarra quem encontra, sobe e despenca com todos. Depois disso a proxima morte nao vale. */
     public static final int WINGS_AT = 21, BIRD_AT = 30, CLIMB_AT = 46, FALL_AT = 51, CRASH_AT = 56, REBIRTH_TICKS = 240;
     static final double BIRD_POWER = 2.5, CRASH_POWER = 6.5, REBIRTH_LIFE = .4, REBIRTH_POWER = 2;
-    public static final double BIRD_FAR = 21, BIRD_SPEED = 1.5, BIRD_WIDE = 2.4, BIRD_HIGH = 8, CRASH_RADIUS = 6.5, REBIRTH_RADIUS = 5;
+    public static final double BIRD_FAR = 21, BIRD_SPEED = 2.1, BIRD_WIDE = 2.4, BIRD_HIGH = 8, CRASH_RADIUS = 6.5, REBIRTH_RADIUS = 5;
 
     // ---------------------------------------------------------------- Brasa, a mecanica do estilo
     /** Cada golpe que entra acende uma brasa. Com cinco, a proxima skill (menos a investida e a Fenix) sai em chamas: mais dano e o alvo queima. */

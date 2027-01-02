@@ -407,7 +407,8 @@ public final class BoxeFx {
     public static void knee(Pen p, Vec3 at, Vec3 way, int second, boolean fire, boolean own, double light, double t, double life, long seed) {
         Vec3 f = flat(way), s = side(f), u = UP.add(f.scale(.25)).normalize();
         double k = t / life;
-        contact(p, at, u, 2, fire, own, light, t, life, seed);
+        // O clarao nasce acima do joelho: a coxa levantada e o que se ve.
+        contact(p, at.add(u.scale(.35)), u, 1, fire, own, light, t, life, seed);
         ink(p, fire ? Ramp.FIRE : Ramp.WHITE, 1, ease((k - .2) / .7)).seed(seed + 2);
         for (int i = -2; i <= 2; i++) p.shaft(at.add(u.scale(.15)), at.add(u.scale((1.7 - .22 * i * i) * out(t / 3))).add(s.scale(.42 * i * out(t / 3))), .07 * (1 - .6 * k));
         // Estrelinhas de tontura em volta da cabeca.
@@ -975,12 +976,12 @@ public final class BoxeFx {
         phoenix(p, at, ahead, up, size * (1 + .15 * glide), glide > 0 ? .7 : beat, open, gone, seed);
         // O rastro: duas fitas saem das asas e uma do peito.
         for (int s = -1; s <= 1; s++) {
-            int n = 32;
+            int n = 56;
             Rib[] ribs = new Rib[n + 1];
             for (int j = 0; j <= n; j++) {
-                double w = t - (n - j) * .22, u = (double) j / n;
+                double w = t - (n - j) * .125, u = (double) j / n;
                 if (w < 0) w = 0;
-                Vec3 o = Boxe.bird(from, to, w, out), d = Boxe.bird(from, to, w + .5, out).subtract(Boxe.bird(from, to, w - .5, out)), side = side(level);
+                Vec3 o = Boxe.bird(from, to, w, out).add(Boxe.bird(from, to, w - .7, out)).add(Boxe.bird(from, to, Math.min(t, w + .7), out)).scale(1 / 3.0), d = Boxe.bird(from, to, w + .5, out).subtract(Boxe.bird(from, to, w - .5, out)), side = side(level);
                 o = o.add(side.scale(s * size * .62 * open)).subtract(ahead.scale(.2 * size));
                 Vec3 q = p.facing(d.lengthSqr() < 1e-5 ? level : d.normalize(), o).scale((s == 0 ? .34 : .16) * u);
                 ribs[j] = new Rib(o.subtract(q), o.add(q), 1, .75 * (1 - u) * (1 - u) + gone);

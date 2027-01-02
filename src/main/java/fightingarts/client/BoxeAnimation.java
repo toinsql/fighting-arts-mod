@@ -315,13 +315,13 @@ public final class BoxeAnimation {
     private static void knee(RenderHandEvent event, AbstractClientPlayer p, PlayerModel<?> model, StyleState state, double now) {
         var move = state.phase().equals("ACTIVE") ? current(p, now) : null;
         if (move == null || !move.clip.startsWith("skill3")) return;
-        double t = now - move.start, up = rise(t, KNEE_AT), two = move.clip.endsWith("_awake") ? rise(t, KNEE2_AT) : 0;
+        double t = now - move.start, up = rise(t, KNEE_AT, move.clip.endsWith("_awake") ? 2 : 6), two = move.clip.endsWith("_awake") ? rise(t, KNEE2_AT, 3) : 0;
         boolean left = two > up;
         double reach = Math.max(up, two);
         if (reach <= .02) return;
         var stack = event.getPoseStack();
         stack.pushPose();
-        stack.translate(left ? -.10 : .12, -1.05 + .55 * reach, -.35 - .25 * reach);
+        stack.translate(left ? -.10 : .12, -1.05 + .68 * reach, -.35 - .25 * reach);
         stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(left ? -7 : 7));
         stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (35 + 75 * reach)));
         stack.translate(0, -.62, 0);
@@ -332,5 +332,5 @@ public final class BoxeAnimation {
         stack.popPose();
     }
 
-    private static double rise(double t, int at) { return ease((t - at + 3) / 3) * (1 - ease((t - at - 2) / 4)); }
+    private static double rise(double t, int at, int hold) { return ease((t - at + 3) / 3) * (1 - ease((t - at - hold) / 4)); }
 }
