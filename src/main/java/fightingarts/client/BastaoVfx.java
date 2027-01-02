@@ -60,7 +60,7 @@ final class BastaoVfx {
             case BOUNCE -> FxStage.play(from, life, (p, t) -> BastaoFx.bounce(p, from, p.look.scale(-1).add(0, .4, 0), n > 0, awake, light, t, life, seed));
             case PIN -> {
                 if (MC.level.getEntity(n) instanceof LivingEntity e) FxStage.play(from, life, (p, t) -> {
-                    if (e.isAlive()) BastaoFx.pin(p, e.getPosition(p.partial()), to.x, to.y, light, t, life, seed);
+                    if (e.isAlive() && !BastaoStage.crushed(n, f.start())) BastaoFx.pin(p, e.getPosition(p.partial()), to.x, to.y, light, t, life, seed);
                 });
             }
             case CRUSH -> {
