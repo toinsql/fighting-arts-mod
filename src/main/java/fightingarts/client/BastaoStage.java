@@ -48,7 +48,7 @@ final class BastaoStage {
     private static final List<Show> SHOWS = new ArrayList<>();
     private static final Map<Integer, Plates> PLATED = new HashMap<>();
     private static final Map<Integer, Fx> GIANTS = new HashMap<>(), SUNK = new HashMap<>();
-    private static final Map<Integer, Long> TAKEN = new HashMap<>();
+    private static final Map<Integer, Long> TAKEN = new HashMap<>(), CRUSHED = new HashMap<>();
     private static final Map<Integer, Double> GONE = new HashMap<>();
     private static final List<Work> WORKS = new ArrayList<>();
     private static ClientLevel level;
@@ -76,6 +76,7 @@ final class BastaoStage {
         SUNK.clear();
         TAKEN.clear();
         GONE.clear();
+        CRUSHED.clear();
         WORKS.clear();
     }
 
@@ -95,7 +96,10 @@ final class BastaoStage {
             }
             case TAKE -> TAKEN.put(f.actor(), f.start());
             case SINK -> SUNK.put(f.n(), f);
-            case CRUSH -> SHOWS.removeIf(s -> s.f.kind() == Effect.PIN && s.f.n() == f.n());
+            case CRUSH -> {
+                CRUSHED.put(f.n(), f.start());
+                SHOWS.removeIf(s -> s.f.kind() == Effect.PIN && s.f.n() == f.n());
+            }
             case SPAN -> SHOWS.removeIf(s -> s.f.kind() == Effect.SPAN && s.f.actor() == f.actor());
             case BURST -> {
                 int id = f.n() >> 2;
@@ -120,6 +124,9 @@ final class BastaoStage {
     }
 
     /** O tick em que aquele bloco voador estourou, ou infinito. */
+    /** A prisao desse inimigo, aberta em since, ja estourou? */
+    static boolean crushed(int id, long since) { return CRUSHED.getOrDefault(id, -1L) >= since; }
+
     static double gone(int id) { return GONE.getOrDefault(id, Double.MAX_VALUE); }
 
     // ---------------------------------------------------------------- pecas
@@ -209,6 +216,7 @@ final class BastaoStage {
         WORKS.removeIf(w -> now - w.start() > w.ticks() + 8 || now < w.start() - 20);
         SUNK.values().removeIf(f -> now - f.start() > f.duration() + 2);
         GONE.values().removeIf(v -> now - v > 80);
+        CRUSHED.values().removeIf(v -> now - v > 120);
         for (var s : SHOWS) if (now >= s.f.start() && s.f.from().distanceToSqr(eye) < 90 * 90 | s.f.from().equals(Vec3.ZERO)) show(s, now - s.f.start(), now, partial);
         for (var w : WORKS) rise(w, now - w.start());
         plates(now, partial);
@@ -360,7 +368,9 @@ final class BastaoStage {
                 Vec3 d = to.subtract(from).normalize(), x = side(d);
                 double far = from.distanceTo(to);
                 int l = light(to.add(0, .5, 0));
-                for (int i = 0; i * 1.05 < far; i++) for (int way = -1; way <= 1; way += 2) {
+                // Em primeira pessoa ele esta bem na ponta: nenhuma laje nasce na cara dele.
+                double end = actor == MC.player && SkillEffects.firstPerson() ? far - 3.2 : far;
+                for (int i = 0; i * 1.05 < end; i++) for (int way = -1; way <= 1; way += 2) {
                     int j = i * 2 + (way + 1) / 2;
                     double own = .62 + .5 * chance(seed, j);
                     slab(b, from.add(d.scale(i * 1.05 + .4)).add(x.scale(way * (1.15 + .5 * chance(seed, j + 99)))), x.scale(way), .5 + .35 * chance(seed, j + 60), own, own * 1.35,

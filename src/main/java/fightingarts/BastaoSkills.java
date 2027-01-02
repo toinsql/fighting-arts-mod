@@ -712,6 +712,7 @@ public final class BastaoSkills {
             if (age == 13) sound(p, p.position(), CombatSounds.STAFF_TOSS, 1, 1);
             if (age == 26) sound(p, p.position(), CombatSounds.STAFF_CLICK, 1, 1);
             if (age == 29) sound(p, p.position(), CombatSounds.STAFF_OPEN, 1, 1.05f);
+            if (age == 30) k.fx(p, Effect.READY, 14, 0, p.position(), Vec3.ZERO);
             if (age == 32) sound(p, p.position(), CombatSounds.STAFF_SPIN, 1, 1);
             if (age == 44) k.stake(p);
         }

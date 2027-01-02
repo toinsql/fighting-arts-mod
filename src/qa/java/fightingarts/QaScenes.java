@@ -422,6 +422,13 @@ final class QaScenes {
         mc().options.hideGui = true;
     }
 
+    /** O mesmo que beside, olhando para uma altura escolhida. */
+    private static void beside(double x, double y, double z, double ahead, double high) {
+        beside(x, y, z, ahead);
+        Vec3 me = mc().player.position();
+        Qa.look(me.add(x, y, z), me.add(0, high, ahead));
+    }
+
     /** O mesmo que beside, mas a camera anda junto com o lutador. */
     private static void along(double x, double y, double z, double ahead) {
         beside(x, y, z, ahead);
@@ -1534,11 +1541,11 @@ final class QaScenes {
         for (String v : new String[]{"side", "fp", "f5"}) {
             boolean own = !v.equals("side");
             Qa.film(a + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26, 46, 56, 67); }, 4, 92);
-            Qa.film(a + "1", v, 4, () -> ring(), () -> { if (!own) beside(-5.2, 2.2, -1.6, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 46);
+            Qa.film(a + "1", v, 4, () -> ring(), () -> { if (!own) beside(-4.4, 4.0, -2.8, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 46);
             Qa.film(a + "2", v, 4, () -> gang(), () -> { if (!own) beside(-5.6, 2.2, -1.6, 4.0); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 42);
-            Qa.film(a + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-6.0, 2.4, -.6, 3.6); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 52);
-            Qa.film(a + "4", v, -14, () -> crowd(15), () -> {
-                if (!own) along(-10.5, 3.4, 3.0, .6);
+            Qa.film(a + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-6.4, 2.4, -.2, 3.4, 2.3); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 52);
+            Qa.film(a + "4", v, -14, () -> crowd(19), () -> {
+                if (!own) along(-6.2, 2.9, 2.6, .8);
                 Qa.later(5, () -> staff(Bastao.LEAP));
                 blowsAt(58);
             }, 4, 84);
@@ -1558,19 +1565,19 @@ final class QaScenes {
         for (String v : new String[]{"side", "fp", "f5"}) {
             boolean own = !v.equals("side");
             Qa.film(b + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26); }, 4, 56);
-            Qa.film(b + "1", v, 4, () -> ring(), () -> { if (!own) beside(-8.6, 3.6, -2.6, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 58);
-            Qa.film(b + "2", v, 4, () -> gang(), () -> { if (!own) beside(-7.2, 3.2, -2.6, 4.6); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
-            Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.6, 2.8, -1.6, 4.0); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
-            Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-7.2, 2.9, -2.6, 4.6); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
+            Qa.film(b + "1", v, 4, () -> ring(), () -> { if (!own) beside(-6.6, 6.6, -3.2, .8); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 58);
+            Qa.film(b + "2", v, 4, () -> gang(), () -> { if (!own) beside(-5.9, 2.7, -1.8, 4.2); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
+            Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.0, 2.6, -.8, 3.8, 2.5); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
+            Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-5.6, 2.5, -1.9, 3.9); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
             Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-7.6, 3.4, -4.6, 2.6); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 52);
-            Qa.film(b + "6t", v, 76, () -> crowd(3.4), () -> { if (!own) beside(-17, 5.5, -7, 1); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
+            Qa.film(b + "6t", v, 76, () -> crowd(3.4), () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
             Qa.film(b + "6e", v, 4, () -> crowd(6), () -> {
                 if (!own) beside(-5.6, 2.4, -1.8, 2.4);
                 Qa.later(5, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); });
                 Qa.later(8, () -> me(p -> p.setShiftKeyDown(false)));
                 Qa.later(50, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); me(p -> p.setShiftKeyDown(false)); });
             }, 4, 76);
-            Qa.film(b + "7", v, 4, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-19, 6.5, -5.0, 7.5); Qa.later(5, () -> staff(Bastao.COLUMN)); }, 4, 118);
+            Qa.film(b + "7", v, 4, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-16.5, 5.0, -1.5, 5.5, 6.2); Qa.later(5, () -> staff(Bastao.COLUMN)); }, 4, 118);
         }
     }
 
