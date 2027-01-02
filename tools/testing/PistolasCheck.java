@@ -32,7 +32,7 @@ final class PistolasCheck {
     private static volatile boolean ready, done;
     private static boolean reported;
     private static ServerPlayer actor;
-    private static int at, left;
+    private static int at, left, step;
     private static Mob target, other;
 
     private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
@@ -156,11 +156,11 @@ final class PistolasCheck {
         then(LOADED_AT + 2, "tambor cheio", p -> { require(rounds(p)[0] == ROUNDS && rounds(p)[1] == ROUNDS && rounds(p)[2] == 0, "encheu sem Presa"); fresh(p, 6); click(p); });
         then(12, "recarregar no ritmo", p -> PistolasSkills.input(p, RELOAD));
         then(GLINT[0][0] + 2, "clique no brilho", p -> click(p));
-        then(1, "Presa carregada", p -> { require(PistolasSkills.peek(p).action() == PERFECT && rounds(p)[2] == FANGS[0], "no ritmo: " + PistolasSkills.peek(p)); other.setPos(target.position().add(4, 0, 0)); click(p); });
+        then(1, "Presa carregada", p -> { require(PistolasSkills.peek(p).action() == PERFECT && rounds(p)[2] == FANGS[0], "no ritmo: " + PistolasSkills.peek(p)); other.setPos(target.position().add(4, 0, 0)); target.setHealth(500); click(p); step = PistolasSkills.peek(p).combo(); });
         then(8, "Presa pula para o outro", p -> {
-            lost(p, BLOW_POWER[1] * FANG, "Presa");
+            lost(p, BLOW_POWER[step] * FANG, "Presa");
             double took = (500 - other.getHealth()) / power(p);
-            require(Math.abs(took - BLOW_POWER[1] * FANG * FANG_BOUNCE) < .02, "o pulo deu " + took);
+            require(Math.abs(took - BLOW_POWER[step] * FANG * FANG_BOUNCE) < .02, "o pulo deu " + took);
         });
         then(20, "errar o ritmo", p -> { fresh(p, 6); click(p); });
         then(12, "recarga outra vez", p -> PistolasSkills.input(p, RELOAD));

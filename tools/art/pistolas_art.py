@@ -184,6 +184,36 @@ def selos():
     return folha.crop((96, 32, 128, 64))
 
 
+def enfeite(_):
+    """A cobra que fica do lado da fileira: o corpo vem de tras das bolas em curva e a cabeca olha para fora."""
+    im = np.zeros((20, 48, 4), np.uint8)
+    o, d, c, l, h = (rgb(v) for v in TOM)
+    for passo in range(2):
+        for x in range(9, 48):
+            y, g = 10 + 4.2 * math.sin((x - 9) * .21), 1.9 if x < 40 else 2.3
+            for k in range(20):
+                f = (k - y) / g
+                if passo == 0 and abs(f) <= 1.55:
+                    im[k, x] = (*o, 255)
+                if passo == 1 and abs(f) <= 1:
+                    im[k, x] = (*(h if f < -.55 else l if f < .2 else c if f < .75 else d), 255)
+        if passo == 1:
+            for x in range(13, 47, 6):
+                y = round(10 + 4.2 * math.sin((x - 9) * .21))
+                im[y, x:x + 2] = (*rgb(REALCE[3]), 255)
+    hud.stamp(im, """
+...ooooo...
+.oohhhhhoo.
+ohhlllllllo
+ollloAllllo
+occllllllco
+.odwcccdoo.
+..owoooo...
+..oo.......
+""", {"o": TOM[0], "h": TOM[4], "l": TOM[3], "c": TOM[2], "d": TOM[1], "A": REALCE[4], "w": 0xffffff}, 1, 6)
+    return im
+
+
 def folha_hud(crista):
     """A folha de 128 x 160 que CombatHud corta em pedacos. Os lugares de cada pedaco sao os mesmos em todos os estilos."""
     hud.STYLES[FORMATO] = dict(tone=TOM, accent=REALCE, extra=METAL)
@@ -196,6 +226,7 @@ def folha_hud(crista):
     pequeno = np.array(quadrado.resize((20, 20), Image.BOX))
     pequeno[..., 3] = np.where(pequeno[..., 3] > 150, 255, 0)
     hud.emblem = lambda estilo: pequeno
+    hud.flank = enfeite
     Image.fromarray(hud.style_sheet(FORMATO)).save(ROOT / "textures/gui/hud/pistolas.png")
 
 
