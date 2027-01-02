@@ -129,7 +129,7 @@ public final class Nunchaku {
     public static final int MILL = 1, CYCLONE = 2, STOMP = 3, LEAP = 4, WORM = 5, CLONES = 6, LINK = 7;
     /** Acoes que nao sao teclas. MILL_END = o floreio de quando solta a tecla 1. */
     public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12, MILL_END = 13;
-    private static final Move[] MOVES = {null, new Move(20, 120), new Move(45, 200), new Move(45, 190), new Move(20, 120),
+    private static final Move[] MOVES = {null, new Move(20, 120), new Move(45, 200), new Move(45, 190), new Move(5, 120),
             new Move(85, 420), new Move(60, 440), new Move(180, 1600)};
 
     /** Quantos ticks cada golpe do combo trava o proximo: os dois primeiros sao os mais rapidos do mod. Posicao 0 nao existe. */
@@ -146,7 +146,7 @@ public final class Nunchaku {
     public static final int DISC_LIFE = 12;
 
     /** Quanto dura cada skill em ticks: {normal, desperta}. */
-    static final int[][] TICKS = {{0, 0}, {MILL_MAX, MILL_MAX}, {38, 47}, {25, 50}, {100, 100}, {28, 28}, {17, 17}, {80, 80}};
+    static final int[][] TICKS = {{0, 0}, {MILL_MAX, MILL_MAX}, {38, 47}, {25, 50}, {Integer.MAX_VALUE, Integer.MAX_VALUE}, {28, 28}, {17, 17}, {80, 80}};
 
     public static final int CYCLONE_IN = 4;
     static final int[] CYCLONE_AT = {8, 14, 20, 26};
@@ -162,7 +162,12 @@ public final class Nunchaku {
     static final double ECHO_STOMP_POWER = .55, FOOT_POWER = 1.9;
     public static final double STOMP_RADIUS = 5, ECHO_STOMP_RADIUS = 3.9, FOOT_RADIUS = 4.6, FOOT_AHEAD = 4, RING_SPEED = .85;
 
-    /** Helicoptero: sobe RISE ticks a LIFT blocos por tick e depois so desliza. */
+    /**
+     * Helicoptero: sobe RISE ticks a LIFT blocos por tick e depois so desliza, ate o jogador parar ou a energia acabar.
+     * Gasta HOVER_COST de energia por segundo: a tecla paga o primeiro e dai em diante sai 1 a cada HOVER_TOLL ticks.
+     * No Simples nao ha energia, e uma das cinco cargas vale HOVER_CHARGE ticks: as cinco duram o mesmo que a barra cheia.
+     */
+    public static final int HOVER_COST = 5, HOVER_TOLL = 20 / HOVER_COST, HOVER_CHARGE = 20 * SantoryuSkills.MAX_ENERGY / HOVER_COST / SantoryuSkills.SIMPLE_CHARGES;
     public static final int RISE = 7;
     public static final double LIFT = .34, GLIDE = .36;
     static final double DIVE_POWER = 1.9;

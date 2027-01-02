@@ -498,6 +498,15 @@ public final class NunchakuSkills {
         CombatSounds.play(p, at, sound, volume, pitch);
     }
 
+    /** Voando, a energia e as cargas nao voltam sozinhas: senao o gasto por segundo seria menor do que o escrito. */
+    static boolean draining(ServerPlayer p) {
+        var k = ACTIVE.get(p);
+        return k != null && k.action == LEAP;
+    }
+
+    /** No ar e ja parado: a tecla 4 desce, o clique mergulha. */
+    private boolean flying(long now) { return action == LEAP && now - start >= RISE; }
+
     static boolean busy(ServerPlayer p) {
         var k = ACTIVE.get(p);
         return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE);
@@ -542,7 +551,7 @@ public final class NunchakuSkills {
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.NUNCHAKU) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
-        boolean flying = k.action == LEAP && now - k.start >= RISE;
+        boolean flying = k.flying(now);
         if (flying && key == LEAP) {
             k.soft = now + 80;
             k.end(p);
@@ -616,7 +625,7 @@ public final class NunchakuSkills {
         if (k.queued != 0) {
             int key = k.queued;
             if (now > k.queuedUntil) k.queued = 0;
-            else if (k.action == 0 || k.open(p)) {
+            else if (k.action == 0 || k.flying(now) || k.open(p)) {
                 k.queued = 0;
                 input(p, key);
             }
@@ -649,7 +658,8 @@ public final class NunchakuSkills {
                 p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
                 soft = now + 80;
                 if (age % 20 == 12) sound(p, p.position(), CombatSounds.CHUCK_COPTER, 1, 1.02f);
-                if (age > RISE + 2 && p.onGround()) end(p);
+                // Fica no ar enquanto puder pagar. Sem energia ele desce sem dano, igual a quem aperta 4.
+                if (age > RISE + 2 && p.onGround() || !hoverPaid(p, age, now)) end(p);
             }
             case DIVE -> {
                 p.fallDistance = 0;
@@ -659,6 +669,16 @@ public final class NunchakuSkills {
             }
             default -> {}
         }
+    }
+
+    /** Cobra o voo deste tick. A tecla ja pagou o primeiro segundo, ou a primeira carga no Simples. */
+    private boolean hoverPaid(ServerPlayer p, int age, long now) {
+        var s = StyleService.current(p);
+        if (s != null && s.mode() == StyleMode.SIMPLE) {
+            SantoryuSkills.holdStyleCharges(p, now);
+            return age == 0 || age % HOVER_CHARGE != 0 || SantoryuSkills.spendStyleCharge(p, now);
+        }
+        return age < 20 || age % HOVER_TOLL != 0 || SantoryuSkills.spendEnergy(p, 1);
     }
 
     private void crash(ServerPlayer p, double power) {

@@ -138,8 +138,14 @@ final class NunchakuCheck {
             fresh(p, 2);
             NunchakuSkills.input(p, CYCLONE);
             require(!NunchakuSkills.busy(p), "skill comum aberta no simples");
+            // Sobra uma carga so: ela segura o voo pelo tempo dela e mais nada.
+            for (int i = 1; i < SantoryuSkills.SIMPLE_CHARGES; i++) SantoryuSkills.spendStyleCharge(p, p.level().getGameTime());
+            NunchakuSkills.input(p, LEAP);
+            require(NunchakuSkills.peek(p).action() == LEAP && !SantoryuSkills.hasSimpleCharge(p, p.level().getGameTime()), "o voo do simples gasta uma carga");
         });
-        then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
+        then(HOVER_CHARGE - 8, "a carga segura o voo", p -> require(NunchakuSkills.peek(p).action() == LEAP, "caiu antes de a carga acabar"));
+        then(20, "sem carga ele desce", p -> require(NunchakuSkills.peek(p).action() != LEAP, "voou sem carga"));
+        then(40, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
         then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2); StyleService.attack(p, false); });
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
@@ -238,6 +244,42 @@ final class NunchakuCheck {
             require(target.getHealth() < 500, "o mergulho acerta");
             require(!NunchakuSkills.busy(p) || NunchakuSkills.peek(p).action() == DIVE_LAND, "o voo acabou");
         });
+        // O voo dura enquanto o jogador quiser, e a barra desce 5 por segundo de verdade. Servidor comum expulsa quem "flutua" 4 s: aqui tambem.
+        then(30, "voo longo", p -> {
+            fresh(p, 6);
+            p.getServer().setFlightAllowed(false);
+            press(p, LEAP);
+        });
+        then(200, "dez segundos no ar", p -> {
+            int spent = SantoryuSkills.MAX_ENERGY - SantoryuSkills.energy(p);
+            System.out.println("[QA] nunchaku voo de 10 s gastou " + spent);
+            require(NunchakuSkills.peek(p).action() == LEAP && p.getY() > BASE.y + 1, "devia continuar no ar");
+            require(Math.abs(spent - 10 * HOVER_COST) <= 2, "10 s de voo gastaram " + spent);
+        });
+        then(100, "quinze segundos, e ele decide parar", p -> {
+            require(NunchakuSkills.peek(p).action() == LEAP, "devia continuar no ar ate ele parar");
+            health = p.getHealth();
+            NunchakuSkills.input(p, LEAP);
+            require(NunchakuSkills.peek(p).action() == 0, "a tecla 4 para o voo");
+        });
+        then(30, "desceu inteiro", p -> {
+            require(p.onGround() && p.getHealth() >= health, "a descida machucou");
+            fresh(p, 6);
+            SantoryuSkills.spendEnergy(p, SantoryuSkills.energy(p) - 2 * HOVER_COST);
+            press(p, LEAP);
+        });
+        then(36, "ainda tem energia", p -> require(NunchakuSkills.peek(p).action() == LEAP, "caiu com " + SantoryuSkills.energy(p) + " de energia"));
+        then(12, "a energia acabou e ele desce", p -> {
+            require(NunchakuSkills.peek(p).action() != LEAP && SantoryuSkills.energy(p) <= 2, "voou sem energia");
+        });
+        then(30, "sem dano de queda", p -> {
+            require(p.onGround() && p.getHealth() >= health, "a descida sem energia machucou");
+            p.getServer().setFlightAllowed(true);
+        });
+        // Quem aperta 4 duas vezes seguidas quer descer logo: o segundo aperto espera a subida acabar.
+        then(10, "tecla 4 em seguida", p -> { fresh(p, 6); press(p, LEAP); });
+        then(3, "aperta de novo na subida", p -> NunchakuSkills.input(p, LEAP));
+        then(8, "desce assim que pode", p -> require(NunchakuSkills.peek(p).action() == 0, "o segundo aperto se perdeu"));
         // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
         then(30, "emendar 3 com 2", p -> { fresh(p, 2); press(p, STOMP); });
         then(STOMP_AT + 7, "3 virou 2", p -> press(p, CYCLONE));

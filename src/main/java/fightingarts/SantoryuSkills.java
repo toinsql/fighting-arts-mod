@@ -255,6 +255,14 @@ public final class SantoryuSkills {
         return true;
     }
 
+    /** One tick in which the spent charges of the Simple mode do not come back. */
+    static void holdStyleCharges(ServerPlayer player, long now) {
+        Combat state = combat(player);
+        for (int charge = 0; charge < state.guardReady.length; charge++) if (state.guardReady[charge] > now) state.guardReady[charge]++;
+        player.getPersistentData().putLongArray(GUARD_CHARGES, state.guardReady);
+        if (now % 5 == 0) sync(player, state);
+    }
+
     static boolean hasSimpleCharge(ServerPlayer player, long now) {
         return Arrays.stream(combat(player).guardReady).anyMatch(ready -> ready <= now);
     }
@@ -605,7 +613,7 @@ public final class SantoryuSkills {
         int recovery = recoveryTick && !MatterDomain.restricted(p) ? 1 : 0;
         if (style != null && style.style() == StyleId.MATERIA)
             recovery = MatterSkills.passiveRecovery(p, recovery, now);
-        if(recovery > 0 && !KungFuSkills.draining(p) && p.isAlive() && c.energy<MAX_ENERGY && !StyleDefense.guarding(p) && c.skill!=5 && c.visionStart<0) {
+        if(recovery > 0 && !KungFuSkills.draining(p) && !NunchakuSkills.draining(p) && p.isAlive() && c.energy<MAX_ENERGY && !StyleDefense.guarding(p) && c.skill!=5 && c.visionStart<0) {
             c.energy = Math.min(MAX_ENERGY, c.energy + recovery);
             sync(p,c);
         }

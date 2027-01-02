@@ -1495,6 +1495,14 @@ final class QaScenes {
             Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-5.2, 2.4, -0.4, .8); Qa.look(mc().player.position().add(-5.2, 2.4, -.4), mc().player.position().add(0, 2.5, .6)); Qa.later(4, () -> copter(56)); }, 2, 92);
             Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.8, 1.7, 0.1, 1.2); blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
         }
+        // O voo inteiro, com a barra de energia descendo, ate ele apertar 4 de novo.
+        for (String v : new String[]{"fp", "f5"}) Qa.film("nunchakumovie_a6_voo", v, v.equals("fp") ? 14 : 8, () -> crowd(5), () -> {
+            chuck(4, Nunchaku.LEAP);
+            for (int t = 24; t < 176; t++) Qa.later(t, () -> mc().player.setYRot(mc().player.getYRot() + 2.4f));
+            Qa.later(24, () -> Qa.key("key.forward").setDown(true));
+            Qa.later(176, () -> Qa.key("key.forward").setDown(false));
+            chuck(196, Nunchaku.LEAP);
+        }, 198, 222);
         Qa.film("nunchakumovie_b0_despertar", "f5", 4, () -> {}, () -> {
             me(SantoryuSkills::debugFillAwakening);
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));

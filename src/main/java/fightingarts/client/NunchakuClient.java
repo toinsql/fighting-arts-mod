@@ -208,8 +208,10 @@ public final class NunchakuClient {
         for (int key = 1; key <= 7; key++) {
             if (!enabled(style.mode(), key)) continue;
             int cell = key - 1;
-            row.add(new CombatHud.Skill(key, (g, x, y, size) -> icon(g, cell, x - 2, y - 2, size + 4), Math.max(0, k.ready()[key] - now), move(key).cooldown(),
-                    simple ? "" : Integer.toString(move(key).energy()), simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy(),
+            // Voando, a tecla 4 serve para descer: a bola fica acesa e sem contagem.
+            boolean flying = key == LEAP && k.action() == LEAP;
+            row.add(new CombatHud.Skill(key, (g, x, y, size) -> icon(g, cell, x - 2, y - 2, size + 4), flying ? 0 : Math.max(0, k.ready()[key] - now), move(key).cooldown(),
+                    simple ? "" : move(key).energy() + (key == LEAP ? "/s" : ""), flying || (simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy()),
                     k.action() == key || key == LEAP && k.action() == DIVE));
         }
         return row;
