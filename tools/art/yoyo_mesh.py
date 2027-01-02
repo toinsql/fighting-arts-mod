@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """O yo-yo, as barras e o grifo: caixas como num modelo do Blockbench, e a pintura de cada face.
 
-    python tools/art/yoyo_mesh.py            escreve os arquivos do jogo
-    python tools/art/yoyo_mesh.py --ver      tambem desenha build/grifo.png
+    python tools/art/yoyo_mesh.py
 
 Medidas em unidades (16 = um bloco), -z e a frente e y e para cima. A origem do grifo e onde o quadril de quem monta encosta nas costas
 dele. Cada parte tem um eixo (pivot) e um pai: quem mexe nelas e YoyoGriffin.java. Folhas de pena sao placas finas com a beirada recortada.
@@ -236,6 +235,36 @@ def toy():
     return im
 
 
+def moon():
+    """A face da Lua de Linha, 128 x 128: as tres penas do yo-yo viram mares de prata, com crateras na borda."""
+    size, out = 128, np.zeros((128, 128, 4))
+    rng = np.random.default_rng(7)
+    holes = [(rng.uniform(0, math.tau), rng.uniform(.28, .80), rng.uniform(.035, .095)) for _ in range(26)]
+    for y in range(size):
+        for x in range(size):
+            px, py = (x + .5) / 64 - 1, (y + .5) / 64 - 1
+            r, w = math.hypot(px, py), math.atan2(py, px)
+            if r > 1: continue
+            lit = .5 - .5 * math.sin(w + .8)
+            if r > .93: c = np.array((170, 108, 24)) * (.85 + .5 * lit)
+            elif r > .84: c = np.array((250, 196, 84)) * (.86 + .28 * lit)
+            elif r > .81: c = np.array((120, 84, 40), float)
+            else:
+                c = np.array((214, 226, 246)) * (1 - lit) + np.array((255, 255, 250)) * lit
+                for k in range(3):
+                    q, d = (w - k * math.tau / 3 - r * 2.4) % math.tau, (r - .17) / .6
+                    wide = .95 * math.sin(min(1, max(0, d)) * math.pi) ** .6 if 0 < d < 1 else 0
+                    if q < wide: c = np.array((150, 186, 232) if abs(q - wide * .5) > .05 else (226, 242, 255), float) * (1 - .10 * ((int(r * 40) + int(q * 9)) % 3 == 0))
+                for a, far, big in holes:
+                    hx, hy = px - math.cos(a) * far, py - math.sin(a) * far
+                    d = math.hypot(hx, hy) / big
+                    if d < 1: c = c * (.80 if hx + hy < 0 else .94)
+                    elif d < 1.28: c = c * .6 + np.array((255, 255, 255)) * .4
+                if r < .18: c = np.array((170, 108, 24) if r > .14 else (255, 236, 160), float)
+            out[y, x] = (*np.clip(c, 0, 255), 255)
+    return Image.fromarray(out.astype(np.uint8))
+
+
 if __name__ == "__main__":
     (ROOT / "textures/entity").mkdir(parents=True, exist_ok=True)
     (ROOT / "styles/yoyo_grifo.json").write_text(json.dumps(model(), separators=(",", ":")) + "\n")
@@ -243,4 +272,5 @@ if __name__ == "__main__":
     Image.fromarray(im).save(ROOT / "textures/entity/yoyo_grifo.png")
     Image.fromarray(glow).save(ROOT / "textures/entity/yoyo_grifo_brilho.png")
     toy().save(ROOT / "textures/entity/yoyo.png")
+    moon().save(ROOT / "textures/entity/yoyo_lua.png")
     print("yo-yo, barras e grifo escritos")

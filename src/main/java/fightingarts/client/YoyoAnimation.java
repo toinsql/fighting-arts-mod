@@ -82,14 +82,33 @@ public final class YoyoAnimation {
         CYCLES.computeIfAbsent(actor, p -> new LegCycle()).leadJump(right);
     }
 
+    /** Estes ficam rodando enquanto a acao durar. */
+    private static final java.util.Set<String> LOOPS = java.util.Set.of("held", "swing", "ride", "plunge");
+    /** Estes so acabam quando o servidor manda outra acao. */
+    private static final java.util.Set<String> KEPT = java.util.Set.of("leap", "dive", "held", "swing", "ride", "plunge");
+    /** O corpo inteiro e do clipe: pendurado, montado, ou plantado no chao por uma cena da skill. */
+    private static final java.util.Set<String> WHOLE = java.util.Set.of("leap", "dive", "swing", "flip", "ride", "plunge", "skill6", "skill7"), PLANTED = java.util.Set.of("dive_land", "skill5", "crash");
+
     /** Acao do servidor -> nome do clipe em tools/art/yoyo_poses.py. */
     static String clip(int action, int combo, boolean awake) {
         return switch (action) {
             case 0 -> null;
-            case BASIC -> "hit" + combo;
+            case BASIC -> "hit" + Math.clamp(combo, 1, 3);
             case LEAP -> "leap";
             case DIVE -> "dive";
             case DIVE_LAND -> "dive_land";
+            case SLEEP -> "sleep";
+            case RETURN -> "return";
+            case GUST -> awake ? "gust_awake" : "gust";
+            case UP -> awake ? "up_awake" : "up";
+            case HELD -> "held";
+            case HURL -> combo == 2 ? "hurl" : "tug";
+            case HOOKED -> "hook";
+            case PLANT -> "plant";
+            case SWAP -> "swap";
+            case RIDE -> "ride";
+            case PLUNGE -> "plunge";
+            case CRASH -> "crash";
             // As teclas 1 a 3 tem um clipe desperto. As outras so existem no Despertado.
             default -> "skill" + action + (awake && action <= 3 ? "_awake" : "");
         };
@@ -98,12 +117,12 @@ public final class YoyoAnimation {
     /** Guarda qual clipe o aviso do servidor comeca. */
     static void observe(AbstractClientPlayer p, Status s) {
         String clip = clip(s.action(), s.combo(), awake(p));
-        if (clip != null) MOVES.put(p, new Move(clip, s.start()));
-        else {
-            // O salto que pousa larga a pose na hora.
-            var last = MOVES.get(p);
-            if (last != null && (last.clip.equals("leap") || last.clip.equals("dive"))) MOVES.remove(p);
-        }
+        var last = MOVES.get(p);
+        if (clip != null) {
+            if (last == null || !last.clip.equals(clip) || last.start != s.start()) MOVES.put(p, new Move(clip, s.start()));
+        } else if (last != null && last.clip.equals("hook") && !p.onGround()) MOVES.put(p, new Move("flip", p.level().getGameTime()));
+        // Quem pousou, soltou ou desmontou larga a pose na hora.
+        else if (last != null && KEPT.contains(last.clip)) MOVES.remove(p);
     }
 
     static void forget(AbstractClientPlayer p) {
@@ -121,8 +140,70 @@ public final class YoyoAnimation {
         var move = MOVES.get(p);
         if (move == null) return null;
         double t = (now - move.start) / 20;
-        boolean held = move.clip.equals("leap") || move.clip.equals("dive");
-        return t < -.1 || !held && t >= CLIPS.get(move.clip).length() || t > 9 ? null : move;
+        boolean kept = KEPT.contains(move.clip) || move.clip.equals("hook");
+        if (move.clip.equals("flip") && p.onGround() && t > .15) return null;
+        if (t < -.1 || !kept && t >= CLIPS.get(move.clip).length() || t > (move.clip.equals("hook") ? 30 : 9)) return null;
+        var k = YoyoClient.state(p);
+        // A linha esticou: dai em diante ele balanca.
+        return move.clip.equals("hook") && k != null && now - k.start() >= k.combo() ? new Move("swing", move.start + k.combo()) : move;
+    }
+
+    private static Pose sample(String name, String clip, double t) {
+        var track = CLIPS.get(name);
+        return LOOPS.contains(clip) ? track.sample(t) : track.sampleOnce(t);
+    }
+
+    // ---------------------------------------------------------------- o corpo que acompanha a linha e o grifo
+
+    /** Gira o corpo inteiro em volta de um ponto dele. Graus; x positivo deita para tras, z positivo sobe o lado direito. */
+    private static void tip(Pose pose, double x, double y, double z, double high) {
+        float[] turn = {(float) x, (float) y, (float) z}, at = pose.transform("root");
+        var arm = new org.joml.Vector3f(0, (float) high - 12, 0);
+        var far = new Matrix4f().rotateZYX((float) Math.toRadians(z), (float) Math.toRadians(y), (float) Math.toRadians(x)).transformDirection(new org.joml.Vector3f(arm));
+        pose.rotation().put("root", turn);
+        pose.position().put("root", new float[]{at[0] + arm.x - far.x, at[1] + arm.y - far.y, at[2] + arm.z - far.z});
+    }
+
+    /** Um vetor do mundo visto pelo corpo: x = direita, y = cima, z = para tras. */
+    private static net.minecraft.world.phys.Vec3 seen(AbstractClientPlayer p, net.minecraft.world.phys.Vec3 v, float partial) {
+        return v.yRot((float) Math.toRadians(net.minecraft.util.Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot) + 180));
+    }
+
+    private static void carry(AbstractClientPlayer p, Pose pose, Move move, double now, float partial) {
+        var k = YoyoClient.state(p);
+        if (k == null) return;
+        double t = now - move.start, body = net.minecraft.util.Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
+        switch (move.clip) {
+            case "swing" -> {
+                if (k.action() != HOOKED) return;
+                var rope = seen(p, k.anchor().subtract(p.getPosition(partial).add(0, p.getBbHeight() * .78, 0)).normalize(), partial);
+                double in = ease(t / 3), x = Math.toDegrees(Math.asin(Math.clamp(rope.z, -1, 1))), z = Math.toDegrees(Math.atan2(-rope.x, rope.y));
+                // Acima da barra ele fica de cabeca para baixo: a volta do ginasta.
+                if (Math.abs(z) > 90) {
+                    x = 180 - x;
+                    z = z > 0 ? z - 180 : z + 180;
+                }
+                tip(pose, x * in, 0, z * in, 22);
+                // As pernas chegam depois do corpo: contra o caminho, e juntas quando ele vai depressa.
+                var v = seen(p, new net.minecraft.world.phys.Vec3(p.getX() - p.xo, p.getY() - p.yo, p.getZ() - p.zo), partial);
+                float lag = (float) Math.clamp(v.z * 34, -38, 38), aside = (float) Math.clamp(-v.x * 26, -26, 26);
+                for (String leg : LEGS) {
+                    float[] r = pose.transform(leg);
+                    pose.rotation().put(leg, new float[]{r[3] * (1 - Math.min(.6f, Math.abs(lag) / 60)) + lag, r[4], r[5] + aside});
+                }
+            }
+            case "ride", "plunge" -> {
+                double turn = net.minecraft.util.Mth.wrapDegrees(YoyoStage.yaw(p) - body);
+                tip(pose, YoyoStage.pitch(p) * (move.clip.equals("ride") ? .8 : .9), -turn, YoyoStage.roll(p), 12);
+            }
+            case "skill6" -> {
+                double w = YoyoModel.stormTurn(t), end = Math.ceil(YoyoModel.stormTurn(STORM_END) / Math.TAU) * Math.TAU;
+                if (t > STORM_END) w = w - (w - YoyoModel.stormTurn(STORM_END)) + (end - YoyoModel.stormTurn(STORM_END)) * (1 - Math.pow(1 - Math.min(1, (t - STORM_END) / 9), 2));
+                float[] root = pose.transform("root");
+                pose.rotation().put("root", new float[]{root[3], (float) -Math.toDegrees(w), root[5]});
+            }
+            default -> {}
+        }
     }
 
     private static Pose frame(AbstractClientPlayer p, StyleState s, float partial, boolean fp) {
@@ -146,7 +227,8 @@ public final class YoyoAnimation {
             stage = GAITS.get(p);
             if (stage == null || !name.equals(stage.name) || now < stage.start) GAITS.put(p, stage = new Stage(name, now));
         }
-        double time = fp ? (now - stage.start) / 20 : now / 20;
+        // A mao parada anda junto com o yo-yo que cai e sobe, entao as duas contam o mesmo relogio.
+        double time = fp && !name.equals("fp_idle") ? (now - stage.start) / 20 : now / 20;
         Pose pose = CLIPS.getOrDefault(name, CLIPS.get(fp ? "fp_idle" : "idle")).sample(time);
 
         if (!fp && (transition == null || AnimationRenderer.keepsLegMotion(s.phase()))) {
@@ -175,12 +257,13 @@ public final class YoyoAnimation {
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
             // Golpe e tronco e bracos. As pernas ficam paradas ou andando por conta propria.
-            boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
+            boolean whole = WHOLE.contains(move.clip) || PLANTED.contains(move.clip) && !moving && !air;
             if (fp) {
-                pose = CLIPS.get("fp_" + move.clip).sampleOnce(t);
+                pose = sample("fp_" + move.clip, move.clip, t);
                 name = "fp_" + move.clip + "@" + move.start;
             } else {
-                over(pose, CLIPS.get(whole ? move.clip : move.clip + "_upper").sampleOnce(t), !whole, p.isCrouching() && !air, moving);
+                over(pose, sample(whole ? move.clip : move.clip + "_upper", move.clip, t), !whole, p.isCrouching() && !air, moving && !whole);
+                carry(p, pose, move, now, partial);
                 name = move.clip + "@" + move.start + (whole ? "" : "|" + gait);
             }
         }
@@ -253,10 +336,15 @@ public final class YoyoAnimation {
         if (move == null) return 0;
         double t = (now - move.start) / 20;
         return switch (move.clip) {
-            case "hit1", "hit2", "hit3" -> StyleService.strikeAimWeight(t, .5);
-            case "skill1" -> StyleService.strikeAimWeight(t - .15, .8);
-            case "skill1_awake" -> StyleService.strikeAimWeight(t - .15, 1.1);
-            case "skill2", "skill2_awake" -> StyleService.strikeAimWeight(t - .05, 1.1);
+            case "hit1", "hit2" -> StyleService.strikeAimWeight(t, .45);
+            case "hit3" -> StyleService.strikeAimWeight(t - .08, .6);
+            case "sleep" -> (float) ease(t / .15);
+            case "return" -> (float) (1 - ease(t / .2));
+            case "skill1", "skill1_awake" -> (float) ease((t - .1) / .15);
+            case "gust", "gust_awake" -> (float) (1 - ease((t - .3) / .3));
+            case "skill3", "skill3_awake" -> StyleService.strikeAimWeight(t - .22, .7);
+            case "hurl" -> StyleService.strikeAimWeight(t - .05, .6);
+            case "plant" -> StyleService.strikeAimWeight(t, .4);
             default -> 0;
         };
     }

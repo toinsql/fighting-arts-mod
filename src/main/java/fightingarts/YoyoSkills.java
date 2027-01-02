@@ -137,7 +137,7 @@ public final class YoyoSkills {
         }
         if (age == (combo == 3 ? BACK_AT + 3 : hit + 4)) sound(p, p.position(), CombatSounds.YO_CATCH, .8f, 1);
         // Botao ainda apertado: ele fica girando la na ponta.
-        if (holding && age == hit + BLOW_SWEEP) nap(p);
+        if (holding && age >= hit + BLOW_SWEEP && age <= hit + BLOW_SWEEP + 3) nap(p);
     }
 
     private void strike(ServerPlayer p, double progress, double damage, double feed) {
@@ -470,21 +470,10 @@ public final class YoyoSkills {
         return bar;
     }
 
-    /** A barra que ele quer: a mais perto da mira, ou uma que esteja do lado dele. */
-    private Bar wanted(ServerPlayer p) {
-        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-        return bars.stream().filter(b -> b != held).filter(b -> {
-            Vec3 way = b.tip().subtract(eye);
-            double far = way.length();
-            return far < HOOK_RANGE && (way.scale(1 / Math.max(.01, far)).dot(look) > .86 || far < 4.5 && way.y > .5)
-                    && clip(p, eye, b.tip()).getType() == HitResult.Type.MISS;
-        }).max(Comparator.comparingDouble(b -> b.tip().subtract(eye).normalize().dot(look) - b.tip().distanceTo(eye) * .004)).orElse(null);
-    }
-
     /** Devolve true se ele agarrou alguma coisa. Sem barra na mira: no ar, ou com os bastoes na mao, ele crava uma e ja se pendura. */
     private boolean hook(ServerPlayer p, StyleState s, long now) {
         if (now < hookAt) return false;
-        var bar = wanted(p);
+        var bar = wanted(p, bars, held == null ? -1 : held.id());
         boolean fresh = bar == null && (sticks || !p.onGround() && !p.isInWater());
         if (bar == null && !fresh) return false;
         if (fresh) {

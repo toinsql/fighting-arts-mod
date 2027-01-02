@@ -25,6 +25,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -245,6 +247,23 @@ public final class Yoyo {
     public static boolean holds(net.minecraft.world.level.Level level, BlockPos at, Direction face) {
         var block = level.getBlockState(at);
         return !block.is(BlockTags.LEAVES) && block.isCollisionShapeFullBlock(level, at) && block.isFaceSturdy(level, at, face);
+    }
+
+    /** A barra que ele quer: a mais perto da mira, ou uma que esteja quase em cima dele. O servidor e a mira da tela usam a mesma conta. */
+    public static Bar wanted(Player p, List<Bar> bars, int but) {
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        Bar best = null;
+        double most = -9;
+        for (Bar b : bars) {
+            if (b.id == but) continue;
+            Vec3 way = b.tip().subtract(eye);
+            double far = way.length(), along = way.scale(1 / Math.max(.01, far)).dot(look), score = along - far * .004;
+            if (far >= HOOK_RANGE || score <= most || !(along > .86 || far < 4.5 && way.y > .5)) continue;
+            if (p.level().clip(new ClipContext(eye, b.tip(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
+            best = b;
+            most = score;
+        }
+        return best;
     }
 
     // ---------------------------------------------------------------- o balanco, que a maquina do jogador calcula e o servidor confere
