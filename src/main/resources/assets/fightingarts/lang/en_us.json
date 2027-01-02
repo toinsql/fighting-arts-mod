@@ -215,7 +215,7 @@
   "death.attack.fightingarts.diable_6": "%1$s was grilled by %2$s",
   "death.attack.fightingarts.diable_cuit": "%1$s was served well done by %2$s",
   "death.attack.fightingarts.diable_hell": "%1$s became one of the hell memories of %2$s",
-  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s"
+  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s",
   "item.fightingarts.nunchaku_arma": "Nunchaku",
   "fightingarts.nunchaku.name": "Nunchaku",
   "fightingarts.nunchaku.awake": "Nunchaku • Chain of Souls",
@@ -229,7 +229,7 @@
   "death.attack.fightingarts.nunchaku_7": "%2$s closed the last link on %1$s",
   "death.attack.fightingarts.nunchaku_dive": "%2$s dropped onto %1$s",
   "death.attack.fightingarts.nunchaku_echo": "%1$s was struck down by an echo of %2$s",
-  "death.attack.fightingarts.nunchaku_awakening": "%1$s stood too close to the awakening of %2$s"
+  "death.attack.fightingarts.nunchaku_awakening": "%1$s stood too close to the awakening of %2$s",
   "item.fightingarts.boxe_arma": "Boxing Gloves",
   "fightingarts.boxe.name": "Boxing",
   "fightingarts.boxe.awake": "Boxing • Phoenix Fist",
@@ -242,5 +242,5 @@
   "death.attack.fightingarts.boxe_6": "%2$s cracked the air in front of %1$s",
   "death.attack.fightingarts.boxe_7": "The phoenix of %2$s took %1$s up and did not bring them back",
   "death.attack.fightingarts.boxe_rebirth": "%1$s thought %2$s was finished",
-  "death.attack.fightingarts.boxe_awakening": "%1$s stood too close to the awakening of %2$s",,
+  "death.attack.fightingarts.boxe_awakening": "%1$s stood too close to the awakening of %2$s"
 }
