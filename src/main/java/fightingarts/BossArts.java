@@ -180,6 +180,11 @@ final class BossArts {
             case TEATRO -> "=hit3@" + Teatro.BLOW_AT[3];
             case FLOWERY -> "=hit3@" + Flowery.BLOW_AT[3];
             case DIABLE -> "=hit3@" + Diable.BLOW_AT[3];
+            case NUNCHAKU -> "=hit3@" + Nunchaku.BLOW_AT[3];
+            case BOXE -> "=hit3@" + Boxe.BLOW_AT[3];
+            case PISTOLAS -> "=hit3@" + Pistolas.BLOW_AT[3];
+            case BASTAO -> "=hit3@" + Bastao.BLOW_AT[3];
+            case YOYO -> "=hit3@" + Yoyo.BLOW_AT[3];
         };
     }
 
@@ -213,6 +218,11 @@ final class BossArts {
             case TEATRO -> CombatSounds.STAGE_BELL;
             case FLOWERY -> CombatSounds.PETAL_BELL;
             case DIABLE -> CombatSounds.SHOE_TAP;
+            case NUNCHAKU -> CombatSounds.CHUCK_RATTLE;
+            case BOXE -> CombatSounds.GLOVE_TAP;
+            case PISTOLAS -> CombatSounds.GUN_SPIN;
+            case BASTAO -> CombatSounds.STAFF_TAP;
+            case YOYO -> CombatSounds.YO_HUM;
         }).get();
     }
 
@@ -228,6 +238,11 @@ final class BossArts {
             case TEATRO -> CombatSounds.PAPER_KICK;
             case FLOWERY -> CombatSounds.PETAL_FAN;
             case DIABLE -> CombatSounds.FLAME_SLASH;
+            case NUNCHAKU -> CombatSounds.LINK_SWEEP;
+            case BOXE -> CombatSounds.GLOVE_BOOM;
+            case PISTOLAS -> CombatSounds.GUN_BOTH;
+            case BASTAO -> CombatSounds.STAFF_SLAM;
+            case YOYO -> CombatSounds.TORNADO;
         }).get();
     }
 

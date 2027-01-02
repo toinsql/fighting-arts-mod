@@ -33,6 +33,11 @@ class MasterLook {
             case TEATRO -> new TeatroLook();
             case FLOWERY -> new FloweryLook();
             case DIABLE -> new DiableLook();
+            case NUNCHAKU -> new MasterLook(Cell.SEAL_BLADES, Ramp.SOUL, Ramp.PEARL, Ramp.WHITE);
+            case BOXE -> new MasterLook(Cell.SEAL_BLADES, Ramp.FIRE, Ramp.GOLD, Ramp.BLAST);
+            case PISTOLAS -> new MasterLook(Cell.SEAL_EYE, Ramp.LIME, Ramp.GOLD, Ramp.INK);
+            case BASTAO -> new MasterLook(Cell.SEAL_ROOTS, Ramp.GOLD, Ramp.DUSTY, Ramp.BARK);
+            case YOYO -> new MasterLook(Cell.SEAL_COMPASS, Ramp.BREEZE, Ramp.WHITE, Ramp.GOLD);
         });
     }
 

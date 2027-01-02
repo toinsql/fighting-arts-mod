@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " CD",
+    " IC",
+    "E  "
+  ],
+  "key": {
+    "C": {"item": "minecraft:copper_ingot"},
+    "D": {"item": "minecraft:diamond"},
+    "E": {"item": "minecraft:emerald"},
+    "I": {"item": "minecraft:iron_sword"}
+  },
+  "result": {"id": "fightingarts:bastao_arma", "count": 1}
+}

@@ -50,7 +50,12 @@ final class CombatHud {
         SAQUE(0xffffe0d8, 0xffff4a45, 0xffee1230, 0xff120308),
         TEATRO(0xfffff5d0, 0xfff9c857, 0xffffe794, 0xff21140b),
         FLOWERY(0xfff2f7ff, 0xff7fa8ff, 0xffffe27a, 0xff0b0b16),
-        DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a);
+        DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a),
+        BOXE(0xffffefc0, 0xffffa935, 0xffffa935, 0xff250c0a),
+        NUNCHAKU(0xfff5f7ff, 0xffc9cff4, 0xff81e9cb, 0xff141522),
+        PISTOLAS(0xfffff5d0, 0xfff9c857, 0xffb9ef68, 0xff21140b),
+        BASTAO(0xfff7e3b4, 0xffd9a050, 0xff7fe9cf, 0xff1b1410),
+        YOYO(0xfff6feff, 0xffc8f0fd, 0xfff9c857, 0xff112130);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -71,6 +76,11 @@ final class CombatHud {
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
                 case ESGRIMA -> ESGRIMA;
+                case NUNCHAKU -> NUNCHAKU;
+                case BOXE -> BOXE;
+                case PISTOLAS -> PISTOLAS;
+                case BASTAO -> BASTAO;
+                case YOYO -> YOYO;
                 case DIABLE -> DIABLE;
                 case FLOWERY -> FLOWERY;
                 case TEATRO -> TEATRO;
@@ -117,6 +127,11 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.row(style, shared, now);
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
             case ESGRIMA -> EsgrimaClient.row(style, shared, now);
+            case NUNCHAKU -> NunchakuClient.row(style, shared, now);
+            case BOXE -> BoxeClient.row(style, shared, now);
+            case PISTOLAS -> PistolasClient.row(style, shared, now);
+            case BASTAO -> BastaoClient.row(style, shared, now);
+            case YOYO -> YoyoClient.row(style, shared, now);
             case DIABLE -> DiableClient.row(style, shared, now);
             case FLOWERY -> FloweryClient.row(style, shared, now);
             case TEATRO -> TeatroClient.row(style, shared, now);
@@ -136,6 +151,11 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.tools(tools);
             case HIGHWOOD -> HighwoodClient.tools(tools);
             case ESGRIMA -> EsgrimaClient.tools(tools, now);
+            case NUNCHAKU -> NunchakuClient.tools(tools, now);
+            case BOXE -> BoxeClient.tools(tools, now);
+            case PISTOLAS -> PistolasClient.tools(tools, now);
+            case BASTAO -> BastaoClient.tools(tools, now);
+            case YOYO -> YoyoClient.tools(tools, now);
             case DIABLE -> DiableClient.tools(tools, now);
             case FLOWERY -> FloweryClient.tools(tools, now);
             case TEATRO -> TeatroClient.tools(tools, now);

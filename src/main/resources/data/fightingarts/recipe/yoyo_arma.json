@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " FS",
+    "PDP",
+    " G "
+  ],
+  "key": {
+    "F": {"item": "minecraft:feather"},
+    "S": {"item": "minecraft:string"},
+    "P": {"tag": "minecraft:planks"},
+    "D": {"item": "minecraft:diamond"},
+    "G": {"item": "minecraft:gold_ingot"}
+  },
+  "result": {"id": "fightingarts:yoyo_arma", "count": 1}
+}

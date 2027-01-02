@@ -19,6 +19,11 @@ final class DebugCommands {
                             KungFuSkills.reset(player);
                             HighwoodSkills.reset(player);
                             EsgrimaSkills.reset(player);
+                            NunchakuSkills.reset(player);
+                            BoxeSkills.reset(player);
+                            PistolasSkills.reset(player);
+                            BastaoSkills.reset(player);
+                            YoyoSkills.reset(player);
                             DiableSkills.reset(player);
                             FlowerySkills.reset(player);
                             TeatroSkills.reset(player);

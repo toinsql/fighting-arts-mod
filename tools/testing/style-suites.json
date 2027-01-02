@@ -10,6 +10,11 @@
     "teatro": ["TeatroCheck"],
     "flowery": ["FloweryCheck", "FloweryKickCheck"],
     "diable": ["DiableCheck"],
+    "nunchaku": ["NunchakuCheck"],
+    "boxe": ["BoxeCheck"],
+    "pistolas": ["PistolasCheck"],
+    "bastao": ["BastaoCheck"],
+    "yoyo": ["YoyoCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck", "MasterCheck", "MasterWorldCheck", "MasterDojoCheck", "MasterBossCheck"]

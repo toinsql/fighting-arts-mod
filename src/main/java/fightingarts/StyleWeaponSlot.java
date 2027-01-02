@@ -34,6 +34,16 @@ public final class StyleWeaponSlot extends Slot {
         if (stack.is(Highwood.QUIVER.get())) return position == 1 && weapons.getItem(2).isEmpty()
                 && (weapons.getItem(0).isEmpty() || weapons.getItem(0).is(net.minecraft.world.item.Items.BOW));
         if (weapons.archery()) return false;
+        if (weapons.nunchaku() && position != 0) return false;
+        if (Nunchaku.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.boxe() && position != 0) return false;
+        if (Boxe.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.pistolas() && position != 0) return false;
+        if (Pistolas.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.bastao() && position != 0) return false;
+        if (Bastao.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
+        if (weapons.yoyo() && position != 0) return false;
+        if (Yoyo.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.diable() && position != 0) return false;
         if (Diable.weapon(stack)) return (position == 0 || extra && weapons.isEmpty()) && weapons.getItem(1).isEmpty() && weapons.getItem(2).isEmpty();
         if (weapons.flowery() && position != 0) return false;

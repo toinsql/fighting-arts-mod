@@ -104,6 +104,55 @@ public final class CombatSounds {
             IFRIT_IGNITE = sound("ifrit_ignite"), IFRIT_GONE = sound("ifrit_gone"), IFRIT_PASS = sound("ifrit_pass"), IFRIT_BURST = sound("ifrit_burst"),
             HELL_ON = sound("hell_on"), HELL_OFF = sound("hell_off"), HELL_LOOP = sound("hell_loop"), EMBERS = sound("embers"), SKY_STEP = sound("sky_step"),
             SHOE_TAP = sound("shoe_tap"), DIABLE_AWAKEN = sound("diable_awaken"), DIABLE_CHARGE = sound("diable_charge");
+    /** Nunchaku: wood and chain in the hand, and what answers from the other side. */
+    public static final Supplier<SoundEvent> CHUCK_SWING = sound("chuck_swing"), CHUCK_HIT = sound("chuck_hit"),
+            CHUCK_RATTLE = sound("chuck_rattle"), CHUCK_MILL = sound("chuck_mill"), CHUCK_DISC = sound("chuck_disc"),
+            CHUCK_CYCLONE = sound("chuck_cyclone"), CHUCK_THROW = sound("chuck_throw"), CHUCK_SLAM = sound("chuck_slam"),
+            CHUCK_STOMP = sound("chuck_stomp"), CHUCK_COPTER = sound("chuck_copter"), ECHO_STORE = sound("echo_store"),
+            ECHO_STRIKE = sound("echo_strike"), GHOST_OUT = sound("ghost_out"), GHOST_POP = sound("ghost_pop"), PORTAL_OPEN = sound("portal_open"),
+            WORM_ROAR = sound("worm_roar"), WORM_BITE = sound("worm_bite"), WORM_CRASH = sound("worm_crash"), GIANT_FALL = sound("giant_fall"),
+            GIANT_STOMP = sound("giant_stomp"), LINK_JOIN = sound("link_join"), LINK_SWEEP = sound("link_sweep"), LINK_CRASH = sound("link_crash"),
+            NUNCHAKU_CHARGE = sound("nunchaku_charge"), NUNCHAKU_AWAKEN = sound("nunchaku_awaken");
+    /** Boxe: leather, bone and a bird of fire. */
+    public static final Supplier<SoundEvent> GLOVE_SWING = sound("glove_swing"), GLOVE_HEAVY = sound("glove_heavy"), GLOVE_BOOM = sound("glove_boom"), GLOVE_TAP = sound("glove_tap"), HIT_GLOVE =
+            sound("hit_glove"), RISE = sound("boxe_rise"), RISE_FIRE = sound("rise_fire"), FIRE_BOLT = sound("fire_bolt"), GRAB = sound("head_grab"), KNEE_CRACK =
+            sound("knee_crack"), PALM_TOUCH = sound("palm_touch"), PALM_FIRE = sound("palm_fire"), DASH_LOW = sound("dash_low"), DASH_FIRE = sound("dash_fire"),
+            HADOU_CHARGE = sound("hadou_charge"), HADOU = sound("hadou"), HADOU_BOOM = sound("hadou_boom"), HEAT_RISE = sound("heat_rise"), AIR_CRACK =
+            sound("air_crack"), AIR_BREAK = sound("air_break"), CINDER_POP = sound("cinder_pop"), EMBER_FULL = sound("ember_full"), KINDLE =
+            sound("glove_kindle"), PHOENIX_KINDLE = sound("phoenix_kindle"), PHOENIX_CRY = sound("phoenix_cry"), PHOENIX_FLY = sound("phoenix_fly"), PHOENIX_CRASH
+            = sound("phoenix_crash"), REBIRTH = sound("phoenix_rebirth"), BOXE_AWAKEN = sound("boxe_awaken"), BOXE_CHARGE = sound("boxe_charge");
+    /** Pistolas: powder, brass and snakes. */
+    public static final Supplier<SoundEvent> GUN_SHOT = sound("gun_shot"), GUN_BOTH = sound("gun_both"), GUN_FANG = sound("gun_fang"),
+            GUN_UZI = sound("gun_uzi"), GUN_HEAVY = sound("gun_heavy"), GUN_RECOIL = sound("gun_recoil"), GUN_CHARGE = sound("gun_charge"),
+            GUN_BEAM = sound("gun_beam"), GUN_BURST = sound("gun_burst"), GUN_RICOCHET = sound("gun_ricochet"), GUN_EMPTY = sound("gun_empty"),
+            GUN_SPIN = sound("gun_spin"), GUN_COOL = sound("gun_cool"), HOLSTER = sound("holster"), SLIDE_RACK = sound("slide_rack"),
+            MAG_OUT = sound("mag_out"), MAG_IN = sound("mag_in"), RELOAD_CUE = sound("reload_cue"), RELOAD_PERFECT = sound("reload_perfect"),
+            UZI_TURN = sound("uzi_turn"), COIN_TOSS = sound("coin_toss"), COIN_HIT = sound("coin_hit"), SNAKE_MARK = sound("snake_mark"),
+            SNAKE_HISS = sound("snake_hiss"), SNAKE_RUSH = sound("snake_rush"), SNAKE_BITE = sound("snake_bite"), SNAKE_COIL = sound("snake_coil"),
+            SNAKE_SQUEEZE = sound("snake_squeeze"), VIPER_SHOT = sound("viper_shot"), VIPER_STICK = sound("viper_stick"), BOIUNA_RISE = sound("boiuna_rise"),
+            BOIUNA_CHARGE = sound("boiuna_charge"), BOIUNA_FIRE = sound("boiuna_fire"), BOIUNA_BITE = sound("boiuna_bite"), HIT_BULLET = sound("hit_bullet"),
+            PISTOLAS_AWAKEN = sound("pistolas_awaken"), PISTOLAS_CHARGE = sound("pistolas_charge");
+    /** Bastao: a hollow staff that grows, blocks that leave the ground and a mountain that wakes. */
+    public static final Supplier<SoundEvent> STAFF_SWING = sound("staff_swing"), STAFF_SPIN = sound("staff_spin"), STAFF_OPEN = sound("staff_open"),
+            STAFF_CLOSE = sound("staff_close"), STAFF_CLICK = sound("staff_click"), STAFF_TOSS = sound("staff_toss"), STAFF_TAP = sound("staff_tap"),
+            STAFF_SLAM = sound("staff_slam"), STAFF_THROW = sound("staff_throw"), STAFF_BOUNCE = sound("staff_bounce"),
+            STAFF_CATCH = sound("staff_catch"), HIT_STAFF = sound("hit_staff"), CRUST_TAKE = sound("crust_take"), CRUST_LOCK = sound("crust_lock"),
+            CRUST_BREAK = sound("crust_break"), CRUST_HEAVY = sound("crust_heavy"), POLE_PLANT = sound("pole_plant"), POLE_KICK = sound("pole_kick"),
+            STONE_RISE = sound("stone_rise"), STONE_SINK = sound("stone_sink"), EARTH_GRAB = sound("earth_grab"), EARTH_CRUSH = sound("earth_crush"),
+            PILE_HIT = sound("pile_hit"), PILE_UNDER = sound("pile_under"), ERUPT = sound("erupt"), VAULT = sound("vault"), HELIX = sound("helix"),
+            BLOCK_POP = sound("block_pop"), BOULDER_POP = sound("boulder_pop"), BLOCK_BAT = sound("block_bat"), BLOCK_BURST = sound("block_burst"),
+            BOULDER_BURST = sound("boulder_burst"), WALL_RISE = sound("wall_rise"), TOWER_RISE = sound("tower_rise"), SHIELD_UP = sound("shield_up"),
+            SHIELD_FIRE = sound("shield_fire"), COLUMN_GROW = sound("column_grow"), COLUMN_FALL = sound("column_fall"),
+            COLUMN_HIT = sound("column_hit"), BASTAO_CHARGE = sound("bastao_charge"), BASTAO_AWAKEN = sound("bastao_awaken");
+    /** Yo-yo: the disc hums, the string snaps, and the wind has wings. */
+    public static final Supplier<SoundEvent> YO_THROW = sound("yo_throw"), YO_CATCH = sound("yo_catch"), YO_HUM = sound("yo_hum"), YO_GRIND = sound("yo_grind"), YO_WHIRL = sound("yo_whirl"),
+            YO_DEFLECT = sound("yo_deflect"), YO_ROLL = sound("yo_roll"), YO_UP = sound("yo_up"), TORNADO = sound("tornado"), FUNNEL = sound("funnel"),
+            LASSO_THROW = sound("lasso_throw"), LASSO_WRAP = sound("lasso_wrap"), LASSO_TUG = sound("lasso_tug"), LASSO_HURL = sound("lasso_hurl"), SWAP_STICK = sound("swap_stick"),
+            BAR_THROW = sound("bar_throw"), BAR_STICK = sound("bar_stick"), BAR_DUD = sound("bar_dud"), HOOK_ON = sound("hook_on"), HOOK_OFF = sound("hook_off"),
+            GALE_UP = sound("gale_up"), MOON_UP = sound("moon_up"), MOON_FALL = sound("moon_fall"), MOON_LAND = sound("moon_land"), MOON_GRIND = sound("moon_grind"),
+            MOON_BURST = sound("moon_burst"), STORM_SPIN = sound("storm_spin"), STORM_END = sound("storm_end"), GRIFFIN_CALL = sound("griffin_call"), GRIFFIN_CRY = sound("griffin_cry"),
+            CUB_CRY = sound("cub_cry"), WING_BEAT = sound("wing_beat"), FEATHER_SHOT = sound("feather_shot"), GRIFFIN_DIVE = sound("griffin_dive"), GRIFFIN_CRASH = sound("griffin_crash"),
+            YOYO_CHARGE = sound("yoyo_charge"), YOYO_AWAKEN = sound("yoyo_awaken"), HIT_YOYO = sound("hit_yoyo");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -144,9 +193,11 @@ public final class CombatSounds {
     public static SoundEvent swing(StyleId style) {
         return (switch (style) {
             case ENXADA -> SWING_HEAVY;
+            case BASTAO -> STAFF_SWING;
             case KUNGFU, FLOWERY, DIABLE -> SWING_KICK;
             case TEATRO -> SWING_PAPER;
-            case ESGRIMA -> SWING_LIGHT;
+            case ESGRIMA, PISTOLAS, YOYO -> SWING_LIGHT;
+            case BOXE -> GLOVE_SWING;
             default -> SWING_BLADE;
         }).get();
     }
@@ -155,6 +206,11 @@ public final class CombatSounds {
     public static SoundEvent hit(StyleId style, boolean awakened) {
         return (switch (style) {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE;
+            case NUNCHAKU -> CHUCK_HIT;
+            case BOXE -> awakened ? HIT_FIRE : HIT_GLOVE;
+            case PISTOLAS -> HIT_BULLET;
+            case BASTAO -> HIT_STAFF;
+            case YOYO -> HIT_YOYO;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

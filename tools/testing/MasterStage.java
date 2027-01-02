@@ -125,6 +125,11 @@ final class MasterStage {
             case TEATRO -> kit.setItem(0, Teatro.sample());
             case FLOWERY -> kit.setItem(0, Flowery.sample());
             case DIABLE -> kit.setItem(0, Diable.sample());
+            case NUNCHAKU -> kit.setItem(0, Nunchaku.sample());
+            case BOXE -> kit.setItem(0, Boxe.sample());
+            case PISTOLAS -> kit.setItem(0, Pistolas.sample());
+            case BASTAO -> kit.setItem(0, Bastao.sample());
+            case YOYO -> kit.setItem(0, Yoyo.sample());
         }
         p.getInventory().selected = 8;
     }

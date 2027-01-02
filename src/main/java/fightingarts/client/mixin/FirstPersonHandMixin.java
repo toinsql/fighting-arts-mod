@@ -21,7 +21,7 @@ abstract class FirstPersonHandMixin {
         try {
             double recoil = fightingarts.client.CombatFeedbackClient.handRecoil();
             if (recoil > 0) pose.translate(0, -recoil * .45, recoil);
-            if (fightingarts.client.SaqueAnimation.hand(event) || fightingarts.client.TeatroAnimation.hand(event) || fightingarts.client.FloweryAnimation.hand(event) || fightingarts.client.DiableAnimation.hand(event) || fightingarts.client.EsgrimaAnimation.hand(event) || fightingarts.client.HighwoodAnimation.hand(event) || fightingarts.client.KungFuAnimation.hand(event) || fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
+            if (fightingarts.client.SaqueAnimation.hand(event) || fightingarts.client.TeatroAnimation.hand(event) || fightingarts.client.FloweryAnimation.hand(event) || fightingarts.client.DiableAnimation.hand(event) || fightingarts.client.NunchakuAnimation.hand(event) || fightingarts.client.BoxeAnimation.hand(event) || fightingarts.client.PistolasAnimation.hand(event) || fightingarts.client.BastaoAnimation.hand(event) || fightingarts.client.YoyoAnimation.hand(event) || fightingarts.client.EsgrimaAnimation.hand(event) || fightingarts.client.HighwoodAnimation.hand(event) || fightingarts.client.KungFuAnimation.hand(event) || fightingarts.client.MatterClient.renderHand(event) || EnxadaClient.renderHand(event)) cir.setReturnValue(true);
             else FirstPersonStyleRenderer.render(event, cir);
         } finally {
             pose.popPose();

@@ -11,7 +11,7 @@ final class CombatTargets {
 
     static boolean valid(Player attacker, LivingEntity target) {
         return target != attacker && target.isAlive() && target.isAttackable() && !target.isSpectator()
-                && !FloweryFountain.ally(attacker, target) && !attacker.isAlliedTo(target) && !(target instanceof PaperEntity paper && paper.owner() == attacker) && (!(target instanceof Player other) || attacker.canHarmPlayer(other));
+                && !FloweryFountain.ally(attacker, target) && !attacker.isAlliedTo(target) && !(target instanceof PaperEntity paper && paper.owner() == attacker) && !(target instanceof GhostEntity ghost && ghost.owner() == attacker) && (!(target instanceof Player other) || attacker.canHarmPlayer(other));
     }
 
     static boolean direct(ServerPlayer attacker, Entity target) {

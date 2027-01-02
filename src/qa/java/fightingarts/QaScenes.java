@@ -422,6 +422,15 @@ final class QaScenes {
         mc().options.hideGui = true;
     }
 
+    private static void raze() { me(p -> BastaoWorks.dismiss(p.serverLevel())); }
+
+    /** O mesmo que beside, olhando para uma altura escolhida. */
+    private static void beside(double x, double y, double z, double ahead, double high) {
+        beside(x, y, z, ahead);
+        Vec3 me = mc().player.position();
+        Qa.look(me.add(x, y, z), me.add(0, high, ahead));
+    }
+
     /** O mesmo que beside, mas a camera anda junto com o lutador. */
     private static void along(double x, double y, double z, double ahead) {
         beside(x, y, z, ahead);
@@ -1444,6 +1453,671 @@ final class QaScenes {
         Qa.film(b + "7", "f5", 6, () -> crowd(5), () -> { mc().options.hideGui = true; Qa.later(5, () -> kick(Diable.IFRIT)); }, 4, 104);
     }
 
+    /** Fotos do estilo. [shots:nunchaku] tira todas, [shots:nunchaku_common] so as que comecam assim. */
+    static void nunchaku() {
+        kit(StyleId.NUNCHAKU);
+        run("day", () -> Qa.cmd("time set 3000"));
+        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_entry", 10, 19, 22, 27, 33, 39, 43, 46, 49, 52, 56);
+        kit(StyleId.NUNCHAKU);
+        enter(StyleId.NUNCHAKU, StyleMode.SIMPLE);
+        hud("nunchaku_simple");
+        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_upgrade", 4, 10, 15, 19, 22, 25, 29);
+        hud("nunchaku_common");
+        for (String v : new String[]{"fp", "close", "side"})
+            scene("nunchaku_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> blows(0, 7, 14), 24, 1, 2, 3, 5, 8, 9, 10, 12, 16, 17, 18, 20, 24);
+        for (String v : new String[]{"fp", "front", "side"}) {
+            skill("nunchaku_common", 1, v, 3, 2.2, 26, 1, 3, 6, 10, 14, 18, 27, 31);
+            skill("nunchaku_common", 2, v, 3, 2.2, 2, 3, 6, 10, 15, 21, 27, 31, 34, 38);
+            skill("nunchaku_common", 3, v, 3, 2.6, 2, 4, 7, 9, 12, 14, 16, 18, 22, 28);
+        }
+        for (String v : new String[]{"fp", "far"}) scene("nunchaku_common_4", v, v.equals("fp") ? 30 : -6, () -> husk(new Vec3(0, 0, 2.4)), () -> copter(44), 2, 2, 5, 9, 20, 36, 45, 48, 50, 53, 58);
+        ceremony(StyleId.NUNCHAKU, StyleMode.AWAKENED, "nunchaku_awaken", 8, 18, 28, 40, 50, 57, 60, 62, 66, 74, 84);
+        hud("nunchaku_awakened");
+        for (String v : new String[]{"fp", "side", "wide"}) {
+            skill("nunchaku_awakened", 1, v, 3, 5, 26, 2, 6, 10, 14, 18, 24, 30);
+            skill("nunchaku_awakened", 2, v, 3, 3.6, 2, 4, 7, 8, 11, 16, 18, 21, 28, 33, 39, 43);
+            skill("nunchaku_awakened", 3, v, 3, 3.6, 2, 8, 14, 17, 20, 25, 30, 34, 37, 39, 42, 48, 58);
+            skill("nunchaku_awakened", 5, v, 3, 5, 2, 7, 10, 12, 16, 22, 28, 35, 40, 44, 47, 54);
+            skill("nunchaku_awakened", 6, v, 3, 5, 2, 7, 9, 12, 18, 30, 50, 70);
+            skill("nunchaku_awakened", 7, v, 3, 4, 2, 7, 12, 16, 20, 24, 28, 33, 38, 44, 48, 54, 58, 61, 63, 67, 73, 78, 84, 90);
+        }
+    }
+
+    /** O helicoptero e, depois de tantos ticks, o mergulho. */
+    private static void copter(int dive) {
+        me(p -> NunchakuSkills.input(p, Nunchaku.LEAP));
+        Qa.later(dive, () -> me(p -> StyleService.attack(p, false)));
+    }
+
+    private static void chuck(int at, int key) { Qa.later(at, () -> me(p -> NunchakuSkills.input(p, key))); }
+
+    /** Um video por golpe: [shots:film_nunchakumovie]. a = comum, b = desperto. */
+    static void nunchakuFilm() {
+        kit(StyleId.NUNCHAKU);
+        run("day", () -> Qa.cmd("time set 3000"));
+        enter(StyleId.NUNCHAKU, StyleMode.COMMON);
+        for (String v : new String[]{"fp", "side"}) {
+            Qa.film("nunchakumovie_a0_cliques", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.3, 1.5, 0.2, 1.1); blowsAt(4, 11, 18, 32, 39, 46); }, 2, 70);
+            Qa.film("nunchakumovie_a1_moinho", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-2.5, 1.6, 0.2, 1.1); chuck(4, 1); chuck(40, -1); }, 2, 62);
+            Qa.film("nunchakumovie_a2_ciclone", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-3.5, 2.3, -1.2, 0.6); chuck(4, 2); }, 2, 62);
+            Qa.film("nunchakumovie_a3_pisao", v, 4, () -> crowd(2.6), () -> { if (!v.equals("fp")) beside(-3.7, 2.0, -1.0, 1.3); chuck(4, 3); }, 2, 50);
+            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-5.2, 2.4, -0.4, .8); Qa.look(mc().player.position().add(-5.2, 2.4, -.4), mc().player.position().add(0, 2.5, .6)); Qa.later(4, () -> copter(56)); }, 2, 92);
+            Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.8, 1.7, 0.1, 1.2); blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
+        }
+        // O voo inteiro, com a barra de energia descendo, ate ele apertar 4 de novo.
+        for (String v : new String[]{"fp", "f5"}) Qa.film("nunchakumovie_a6_voo", v, v.equals("fp") ? 14 : 8, () -> crowd(5), () -> {
+            chuck(4, Nunchaku.LEAP);
+            for (int t = 24; t < 176; t++) Qa.later(t, () -> mc().player.setYRot(mc().player.getYRot() + 2.4f));
+            Qa.later(24, () -> Qa.key("key.forward").setDown(true));
+            Qa.later(176, () -> Qa.key("key.forward").setDown(false));
+            chuck(196, Nunchaku.LEAP);
+        }, 198, 222);
+        Qa.film("nunchakumovie_b0_despertar", "f5", 4, () -> {}, () -> {
+            me(SantoryuSkills::debugFillAwakening);
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+        }, 4, 112);
+        enter(StyleId.NUNCHAKU, StyleMode.AWAKENED);
+        for (String v : new String[]{"fp", "side"}) {
+            Qa.film("nunchakumovie_b1_moinho", v, 4, () -> crowd(4.6), () -> { if (!v.equals("fp")) beside(-4.2, 2.1, -1.0, 2.6); chuck(4, 1); chuck(40, -1); }, 2, 66);
+            Qa.film("nunchakumovie_b2_ciclone", v, 4, () -> crowd(3.8), () -> { if (!v.equals("fp")) beside(-4.9, 3.1, -1.7, 0.8); chuck(4, 2); }, 2, 76);
+            Qa.film("nunchakumovie_b3_pisoes", v, 4, () -> crowd(3.8), () -> { if (!v.equals("fp")) beside(-5.4, 3.0, -1.4, 2.4); chuck(4, 3); }, 2, 84);
+            Qa.film("nunchakumovie_b5_minhoca", v, 4, () -> crowd(5), () -> { if (!v.equals("fp")) beside(-5.0, 2.8, -0.4, 5.5); chuck(4, 5); }, 2, 90);
+            Qa.film("nunchakumovie_b6_clones", v, 4, () -> crowd(5), () -> { if (!v.equals("fp")) beside(-4.8, 2.5, -1.8, 2.4); chuck(4, 6); blowsAt(50, 57, 64); }, 2, 110);
+            Qa.film("nunchakumovie_b7_ultimo_elo", v, 4, () -> crowd(4.5), () -> { if (!v.equals("fp")) beside(-8.0, 4.6, -4.0, 3.0); chuck(4, 7); }, 2, 116);
+        }
+    }
+
+
+    /** Fotos do estilo. [shots:boxe] tira todas, [shots:boxe_common] so as que comecam assim. */
+    static void boxe() {
+        kit(StyleId.BOXE);
+        enter(StyleId.BOXE, StyleMode.SIMPLE);
+        hud("boxe_simple");
+        ceremony(StyleId.BOXE, StyleMode.COMMON, "boxe_entry", 8, 20, 24, 28, 33, 40, 46);
+        hud("boxe_common");
+        for (String v : new String[]{"fp", "side"}) {
+            scene("boxe_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 2, 3, 5, 12, 13, 15, 24, 26, 28, 32);
+            skill("boxe_common", 1, v, 0, 1.9, 2, 3, 5, 7, 9, 12, 16, 24, 30);
+            skill("boxe_common", 2, v, 3, 2.4, 2, 4, 6, 9, 15, 24, 29, 31, 34);
+            skill("boxe_common", 3, v, 3, 2.2, 2, 4, 6, 9, 11, 13, 15, 17, 20);
+            skill("boxe_common", 4, v, 3, 9, 2, 2, 5, 9, 12, 14, 17);
+            scene("boxe_common_hook", v, 3, () -> husk(new Vec3(0, 0, 7)), () -> { box(Boxe.DASH); Qa.later(7, () -> me(p -> StyleService.attack(p, false))); }, 2, 8, 11, 13, 16, 20);
+        }
+        scene("boxe_common_ember", "side", 3, () -> husk(new Vec3(0, 0, 2.2)), () -> { me(p -> BoxeSkills.debugEmbers(p, Boxe.EMBERS)); Qa.later(20, () -> box(Boxe.GATLING)); }, 2, 10, 30, 51, 54);
+        ceremony(StyleId.BOXE, StyleMode.AWAKENED, "boxe_awaken", 14, 25, 35, 46, 55, 59, 61, 64, 70, 78);
+        hud("boxe_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("boxe_awakened", 1, v, 0, 1.9, 2, 5, 8, 11, 14, 20, 28);
+            skill("boxe_awakened", 2, v, 3, 7, 2, 6, 10, 18, 27, 31, 33, 36);
+            skill("boxe_awakened", 3, v, 3, 2.2, 2, 8, 11, 16, 20, 25, 27, 30, 36);
+            skill("boxe_awakened", 4, v, 3, 11, 2, 4, 8, 13, 16, 22);
+            skill("boxe_awakened", 5, v, 3, 9, 2, 6, 12, 15, 17, 21, 28, 38, 43, 45, 49, 56);
+            skill("boxe_awakened", 6, v, 3, 3, 2, 6, 11, 14, 17, 20, 22, 25, 30, 40, 60);
+            skill("boxe_awakened", 7, v, 3, 7, 2, 10, 18, 22, 26, 30, 33, 38, 44, 48, 52, 55, 57, 60, 66, 76);
+        }
+        scene("boxe_awakened_rebirth", "wide", 3, () -> husk(new Vec3(0, 0, 3)), BOXE_DIE, 2, 60, 83, 88, 94, 102);
+    }
+
+    private static final Runnable BOXE_DIE = () -> {
+        box(Boxe.PHOENIX);
+        Qa.later(80, () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().magic(), 1000); }));
+    };
+
+    private static void box(int key) { me(p -> BoxeSkills.input(p, key)); }
+
+    /** Um video por golpe: [shots:film_boxemovie]. a = comum, b = desperto. */
+    static void boxemovie() {
+        kit(StyleId.BOXE);
+        run("day", () -> Qa.cmd("time set 12800"));
+        boolean entry = Qa.want("film_boxemovie_x_f5");
+        enter(StyleId.BOXE, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                // No relogio do filme: um fotograma aberto no relogio do PC nunca acabaria no outro, e congelava os filmes em primeira pessoa.
+                Qa.filmClock();
+                Qa.rate(20);
+                Qa.own(camera);
+                me(BoxeSkills::reset);
+                box(Boxe.GATLING);
+            });
+            Qa.pause(60);
+        }
+        String a = "boxemovie_a", b = "boxemovie_b";
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            Qa.film(a + "0", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-3.3, 1.7, .2, 1.6); blowsAt(5, 14, 24); }, 4, 46);
+            Qa.film(a + "1", v, own ? -6 : -12, () -> crowd(1.9), () -> { if (!own) beside(-5.6, 1.5, .6, 1.2); Qa.later(5, () -> box(Boxe.RISE)); }, 4, 54);
+            Qa.film(a + "2", v, 4, () -> crowd(2.4), () -> { if (!own) beside(-3.6, 1.8, .2, 1.8); Qa.later(5, () -> box(Boxe.GATLING)); }, 4, 54);
+            Qa.film(a + "3", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-3.3, 1.7, .2, 1.5); Qa.later(5, () -> box(Boxe.KNEE)); }, 4, 44);
+            Qa.film(a + "4", v, 4, () -> crowd(9), () -> { if (!own) beside(-7.0, 2.4, 2.6, 5.4); Qa.later(5, () -> box(Boxe.DASH)); }, 4, 44);
+            Qa.film(a + "5", v, 4, () -> crowd(7), () -> { if (!own) beside(-6.0, 2.2, 2.2, 5.0); Qa.later(5, () -> box(Boxe.DASH)); Qa.later(12, () -> me(p -> StyleService.attack(p, false))); }, 4, 44);
+        }
+        boolean fire = Qa.want("film_boxemovie_v_f5");
+        for (int i = 0; i < 9; i++) for (String v : new String[]{"side", "fp", "f5"}) fire |= Qa.want("film_" + b + i + "_" + v);
+        if (fire) {
+            Qa.film("boxemovie_v", "f5", 4, () -> {}, () -> {
+                mc().options.hideGui = true;
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 106);
+            enter(StyleId.BOXE, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp"}) {
+            boolean own = v.equals("fp");
+            Qa.film(b + "0", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-3.3, 1.7, .2, 1.6); blowsAt(5, 14, 24); }, 4, 48);
+            Qa.film(b + "1", v, own ? -6 : -12, () -> crowd(1.9), () -> { if (!own) beside(-7.2, 2.4, .6, 1.2); Qa.later(5, () -> box(Boxe.RISE)); }, 4, 62);
+            Qa.film(b + "2", v, 4, () -> crowd(7), () -> { if (!own) beside(-7.0, 2.6, .6, 4.6); Qa.later(5, () -> box(Boxe.GATLING)); }, 4, 58);
+            Qa.film(b + "3", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-5.2, 2.0, .8, 3.0); Qa.later(5, () -> box(Boxe.KNEE)); }, 4, 64);
+            Qa.film(b + "4", v, 4, () -> crowd(11), () -> { if (!own) beside(-8.4, 2.8, 2.6, 6.4); Qa.later(5, () -> box(Boxe.DASH)); }, 4, 70);
+            Qa.film(b + "5", v, 4, () -> crowd(9), () -> { if (!own) beside(-11.5, 4.0, 3.0, 9.0); Qa.later(5, () -> box(Boxe.HADOUKEN)); }, 4, 84);
+            Qa.film(b + "6", v, 4, () -> { crowd(3); crowd(11); }, () -> { if (!own) beside(-9.0, 3.4, 0, 6.0); Qa.later(5, () -> box(Boxe.QUAKE)); }, 4, 100);
+        }
+        Qa.film(b + "7", "side", 0, () -> crowd(7), () -> { beside(-12.5, 3.6, 4.5, 9.0); Qa.later(5, () -> box(Boxe.PHOENIX)); }, 4, 112);
+        for (String v : new String[]{"f5", "fp"}) Qa.film(b + "7", v, -4, () -> crowd(7), () -> { mc().options.hideGui = true; Qa.later(5, () -> box(Boxe.PHOENIX)); }, 4, 112);
+        Qa.film(b + "8", "f5", 4, () -> husk(new Vec3(0, 0, 3)), () -> { mc().options.hideGui = true; BOXE_DIE.run(); }, 76, 134);
+        if (entry) {
+            run("guardar", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+            Qa.pause(70);
+            Qa.film("boxemovie_x", "f5", 4, () -> {}, () -> { mc().options.hideGui = true; Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON))); }, 4, 64);
+        }
+    }
+
+    /** Fotos do estilo. [shots:pistolas] tira todas, [shots:pistolas_common] so as que comecam assim. */
+    static void pistolas() {
+        kit(StyleId.PISTOLAS);
+        enter(StyleId.PISTOLAS, StyleMode.SIMPLE);
+        hud("pistolas_simple");
+        ceremony(StyleId.PISTOLAS, StyleMode.COMMON, "pistolas_entry", 6, 14, 22, 26, 28, 31, 40, 46, 52, 60);
+        hud("pistolas_common");
+        for (String v : new String[]{"fp", "side", "front"})
+            scene("pistolas_common_basic", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> blows(0, 7, 14), 24, 1, 2, 3, 4, 8, 9, 10, 11, 16, 17, 18, 20, 24, 30);
+        for (String v : new String[]{"fp", "side"}) {
+            skill("pistolas_common", 1, v, 2, 7, 2, 4, 7, 9, 10, 12, 16, 22);
+            scene("pistolas_common_2", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.RICOCHET));
+                Qa.later(22, () -> me(p -> PistolasSkills.input(p, Pistolas.RICOCHET)));
+            }, 2, 3, 5, 7, 9, 11, 13, 18, 25, 26, 27, 29, 31, 34, 40);
+            scene("pistolas_common_3", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.UZI));
+                Qa.later(36, () -> me(p -> PistolasSkills.input(p, Pistolas.RELEASE)));
+            }, 2, 2, 4, 6, 8, 11, 18, 27, 35, 39, 43, 50);
+            scene("pistolas_common_reload", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> {
+                blows(0);
+                Qa.later(12, () -> me(p -> PistolasSkills.input(p, Pistolas.RELOAD)));
+                Qa.later(24, () -> me(p -> StyleService.attack(p, false)));
+                Qa.later(31, () -> me(p -> StyleService.attack(p, false)));
+            }, 2, 14, 17, 20, 23, 25, 27, 30, 33, 34, 36, 40);
+        }
+        scene("pistolas_common_4", "far", 8, () -> husk(new Vec3(0, 0, 4)), () -> {
+            me(p -> PistolasSkills.input(p, Pistolas.RECOIL));
+            Qa.later(12, () -> me(p -> StyleService.attack(p, false)));
+            Qa.later(19, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 1, 2, 3, 5, 7, 9, 11, 14, 16, 21, 26, 32);
+        ceremony(StyleId.PISTOLAS, StyleMode.AWAKENED, "pistolas_awaken", 14, 24, 34, 46, 56, 60, 62, 66, 72, 78, 88);
+        hud("pistolas_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("pistolas_awakened", 1, v, 2, 9, 2, 6, 12, 15, 20, 26, 31, 33, 36, 42);
+            scene("pistolas_awakened_2", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.RICOCHET));
+                Qa.later(26, () -> me(p -> PistolasSkills.input(p, Pistolas.RICOCHET)));
+            }, 2, 3, 6, 10, 13, 16, 20, 25, 29, 31, 33, 35, 37, 39, 42, 48);
+            scene("pistolas_awakened_3", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.UZI));
+                Qa.later(34, () -> me(p -> PistolasSkills.input(p, Pistolas.RELEASE)));
+            }, 2, 3, 6, 9, 16, 26, 33, 38, 40, 43, 47, 54);
+            scene("pistolas_awakened_5", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.VIPERS)), 2, 5, 9, 12, 15, 18, 21, 24, 30, 36, 41, 43, 45, 48, 53, 60);
+            scene("pistolas_awakened_6", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.BROOD)), 2, 5, 9, 13, 15, 17, 20, 23, 28, 34, 38, 40, 43, 50);
+            scene("pistolas_awakened_7", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.BOIUNA)), 2, 5, 10, 14, 19, 24, 30, 38, 44, 47, 50, 54, 58, 64, 70, 73, 75, 77, 80, 86, 95);
+        }
+    }
+
+    /** Um video por golpe: [shots:film_pistolasmovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void pistolasmovie() {
+        kit(StyleId.PISTOLAS);
+        // Sem o relogio do filme desde o comeco, o impact frame do aquecimento fica parado na tela.
+        run("day", () -> {
+            Qa.cmd("time set 11600");
+            Qa.filmClock();
+        });
+        Qa.film("pistolasmovie_e", "front", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 78);
+        enter(StyleId.PISTOLAS, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(PistolasSkills::reset);
+                gun(Pistolas.SHOT);
+            });
+            Qa.pause(60);
+        }
+        String a = "pistolasmovie_a", b = "pistolasmovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            // Combo inteiro, recarga no ritmo e as Presas.
+            Qa.film(a + "0", v, 4, () -> crowd(6), () -> {
+                if (!own) beside(-3.6, 1.8, -.8, 3.4);
+                blowsAt(5, 11, 17, 28, 34, 40);
+                Qa.later(52, () -> gun(Pistolas.RELOAD));
+                blowsAt(64, 72, 78, 84);
+            }, 4, 106);
+            Qa.film(a + "1", v, 4, () -> crowd(7), () -> { if (!own) beside(-4.0, 1.8, -1.0, 4.6); Qa.later(5, () -> gun(Pistolas.SHOT)); }, 4, 42);
+            Qa.film(a + "2", v, 4, () -> gang(), () -> { if (!own) beside(-4.6, 2.5, -1.6, 4.6); Qa.later(5, () -> gun(Pistolas.RICOCHET)); Qa.later(29, () -> gun(Pistolas.RICOCHET)); }, 4, 66);
+            Qa.film(a + "3", v, 4, () -> crowd(6), () -> { if (!own) beside(-3.4, 1.7, -.6, 3.0); Qa.later(5, () -> gun(Pistolas.UZI)); Qa.later(46, () -> gun(Pistolas.RELEASE)); }, 4, 72);
+        }
+        // Olhando para baixo ele sobe, atira de cima e repete o coice no ar.
+        for (String v : new String[]{"side", "fp"}) Qa.film(a + "4", v, 46, () -> crowd(2.6), () -> {
+            if (v.equals("side")) along(-7.6, 2.0, 1.2, .4);
+            Qa.later(5, () -> gun(Pistolas.RECOIL));
+            blowsAt(13);
+            Qa.later(19, () -> gun(Pistolas.RECOIL));
+            blowsAt(28, 34);
+        }, 4, 70);
+        if (wantsFang()) {
+            // Um despertar por vez: o segundo nao sai com a barra ja gasta.
+            for (String v : new String[]{"f5", "front"}) if (Qa.want("film_pistolasmovie_v_" + v)) {
+                Qa.film("pistolasmovie_v", v, 4, () -> {}, () -> {
+                    mc().options.hideGui = true;
+                    me(SantoryuSkills::debugFillAwakening);
+                    Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+                }, 4, 110);
+                break;
+            }
+            enter(StyleId.PISTOLAS, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 4, () -> crowd(6), () -> { if (!own) beside(-3.6, 1.8, -.8, 3.4); blowsAt(5, 11, 17, 28, 34, 40); }, 4, 56);
+            Qa.film(b + "1", v, 4, () -> { crowd(7); crowd(12); }, () -> { if (!own) beside(-6.4, 2.9, -2.4, 6.5); Qa.later(5, () -> gun(Pistolas.SHOT)); }, 4, 62);
+            Qa.film(b + "2", v, 0, () -> gang(), () -> { if (!own) beside(-6.4, 2.2, -2.6, 4.6); Qa.later(5, () -> gun(Pistolas.RICOCHET)); Qa.later(33, () -> gun(Pistolas.RICOCHET)); }, 4, 78);
+            Qa.film(b + "3", v, 4, () -> gang(), () -> { if (!own) beside(-4.4, 2.1, -1.4, 4.2); Qa.later(5, () -> gun(Pistolas.UZI)); Qa.later(46, () -> gun(Pistolas.RELEASE)); }, 4, 76);
+            Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-6.0, 2.8, -2.2, 4.8); Qa.later(5, () -> gun(Pistolas.VIPERS)); }, 4, 78);
+            Qa.film(b + "6", v, 4, () -> gang(), () -> { if (!own) beside(-5.4, 2.8, -1.2, 5.4); Qa.later(5, () -> gun(Pistolas.BROOD)); }, 4, 70);
+            Qa.film(b + "7", v, 4, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-10.5, 4.6, -4.0, 6.5); Qa.later(5, () -> gun(Pistolas.BOIUNA)); }, 4, 118);
+        }
+    }
+
+    private static boolean wantsFang() {
+        boolean any = Qa.want("film_pistolasmovie_v_front");
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            any |= Qa.want("film_pistolasmovie_v_" + v);
+            for (int i = 0; i < 8; i++) any |= Qa.want("film_pistolasmovie_b" + i + "_" + v);
+        }
+        return any;
+    }
+
+    private static void gun(int input) {
+        me(p -> PistolasSkills.input(p, input));
+    }
+
+    /** Cinco na frente, em leque. */
+    private static void gang() {
+        husk(new Vec3(0, 0, 6));
+        husk(new Vec3(2.2, 0, 6.6));
+        husk(new Vec3(-2.4, 0, 7));
+        husk(new Vec3(4.2, 0, 8.4));
+        husk(new Vec3(-.8, 0, 9.4));
+    }
+
+    /** Fotos do estilo. [shots:bastao] tira todas, [shots:bastao_common] so as que comecam assim. */
+    static void bastao() {
+        kit(StyleId.BASTAO);
+        enter(StyleId.BASTAO, StyleMode.SIMPLE);
+        hud("bastao_simple");
+        ceremony(StyleId.BASTAO, StyleMode.COMMON, "bastao_entry", 4, 9, 14, 20, 27, 30, 34, 40, 45, 52, 60);
+        hud("bastao_common");
+        for (String v : new String[]{"fp", "side", "front"})
+            scene("bastao_common_basic", v, 3, () -> husk(new Vec3(0, 0, 2.6)), () -> blows(0, 10, 21), 24, 1, 2, 3, 4, 6, 9, 12, 13, 14, 17, 23, 25, 26, 27, 28, 30, 33, 37);
+        for (String v : new String[]{"fp", "side"}) {
+            scene("bastao_common_1", v, 3, () -> ring(), () -> staff(Bastao.POLE), 2, 3, 5, 6, 8, 9, 10, 12, 14, 16, 19, 22, 23, 25, 29);
+            scene("bastao_common_2", v, 3, () -> staffGang(), () -> staff(Bastao.SKIP), 2, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19, 22);
+            scene("bastao_common_3", v, 3, () -> ring(), () -> staff(Bastao.PILE), 2, 2, 4, 6, 9, 12, 14, 15, 16, 17, 18, 20, 23, 28, 34);
+            scene("bastao_common_heavy", v, 3, () -> ring(), () -> {
+                me(BastaoSkills::fill);
+                Qa.later(16, () -> staff(Bastao.POLE));
+            }, 2, 4, 8, 11, 15, 17, 19, 22, 26, 39, 41);
+        }
+        for (String v : new String[]{"far", "fp"}) scene("bastao_common_4", v, -6, () -> husk(new Vec3(0, 0, 14)), () -> {
+            staff(Bastao.LEAP);
+            Qa.later(36, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 1, 3, 6, 9, 12, 16, 20, 25, 30, 35, 38, 41, 44, 46, 48, 52);
+        ceremony(StyleId.BASTAO, StyleMode.AWAKENED, "bastao_awaken", 6, 14, 22, 30, 40, 50, 56, 59, 60, 61, 63, 67, 74, 82, 90);
+        hud("bastao_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            scene("bastao_awakened_1", v, 3, () -> ring(), () -> staff(Bastao.POLE), 2, 5, 7, 9, 11, 14, 16, 19, 21, 24, 27, 29, 32, 38);
+            scene("bastao_awakened_2", v, 3, () -> staffGang(), () -> staff(Bastao.SKIP), 2, 4, 7, 10, 13, 16, 19, 22, 26, 30, 34, 38, 42, 46, 50, 56);
+            scene("bastao_awakened_3", v, 3, () -> ring(), () -> staff(Bastao.PILE), 2, 6, 12, 15, 16, 17, 20, 24, 28, 29, 30, 32, 35, 40, 48);
+            scene("bastao_awakened_5", v, 3, () -> staffGang(), () -> staff(Bastao.QUARRY), 2, 4, 6, 8, 10, 11, 13, 15, 16, 18, 22, 28, 34, 38, 42, 45, 46, 48, 50, 53, 58);
+            scene("bastao_awakened_6", v, 3, () -> staffGang(), () -> staff(Bastao.BUILD), 2, 3, 6, 8, 9, 10, 12, 14, 16, 20, 30, 60);
+            scene("bastao_awakened_6torre", v.equals("wide") ? "far" : v, 78, () -> staffGang(), () -> staff(Bastao.BUILD), 2, 3, 6, 8, 11, 15, 19, 22, 25, 30, 50);
+            scene("bastao_awakened_6escudo", v, 3, () -> staffGang(), () -> {
+                me(p -> p.setShiftKeyDown(true));
+                staff(Bastao.BUILD);
+                Qa.later(3, () -> me(p -> p.setShiftKeyDown(false)));
+                Qa.later(50, () -> {
+                    me(p -> p.setShiftKeyDown(true));
+                    staff(Bastao.BUILD);
+                    me(p -> p.setShiftKeyDown(false));
+                });
+            }, 2, 3, 7, 10, 12, 14, 17, 22, 30, 45, 51, 53, 55, 58);
+            scene("bastao_awakened_7", v.equals("wide") ? "far" : v, 3, () -> { staffGang(); husk(new Vec3(.6, 0, 14)); }, () -> staff(Bastao.COLUMN), 2, 4, 9, 13, 14, 15, 17, 20, 25, 32, 40, 46, 50, 53, 55, 56, 57, 59, 62, 66, 70, 80, 95);
+        }
+    }
+
+    private static void staff(int key) { me(p -> BastaoSkills.input(p, key)); }
+
+    /** Cinco em volta, bem perto. */
+    private static void ring() {
+        husk(new Vec3(0, 0, 2.6));
+        husk(new Vec3(2.4, 0, .9));
+        husk(new Vec3(-2.3, 0, 1.2));
+        husk(new Vec3(1.5, 0, -2.2));
+        husk(new Vec3(-1.6, 0, -2.0));
+    }
+
+    /** Cinco na frente, em leque. */
+    private static void staffGang() {
+        husk(new Vec3(0, 0, 6));
+        husk(new Vec3(2.2, 0, 6.6));
+        husk(new Vec3(-2.4, 0, 7));
+        husk(new Vec3(4.2, 0, 8.4));
+        husk(new Vec3(-.8, 0, 9.4));
+    }
+
+    /** Um video por golpe: [shots:film_bastaomovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void bastaomovie() {
+        kit(StyleId.BASTAO);
+        run("day", () -> {
+            Qa.cmd("time set 11600");
+            Qa.filmClock();
+        });
+        Qa.film("bastaomovie_e", "front", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 78);
+        enter(StyleId.BASTAO, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(BastaoSkills::reset);
+                staff(Bastao.POLE);
+            });
+            Qa.pause(60);
+        }
+        String a = "bastaomovie_a", b = "bastaomovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(a + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26, 46, 56, 67); }, 4, 92);
+            Qa.film(a + "1", v, 4, () -> ring(), () -> { if (!own) beside(-4.4, 4.0, -2.8, .6); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 46);
+            Qa.film(a + "2", v, 4, () -> staffGang(), () -> { if (!own) beside(-5.6, 2.2, -1.6, 4.0); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 42);
+            Qa.film(a + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-6.4, 2.4, -.2, 3.4, 2.3); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 52);
+            Qa.film(a + "4", v, -14, () -> crowd(19), () -> {
+                if (!own) along(-6.2, 2.9, 2.6, .8);
+                Qa.later(5, () -> staff(Bastao.LEAP));
+                blowsAt(58);
+            }, 4, 84);
+        }
+        boolean awake = Qa.want("film_bastaomovie_v_front") || Qa.want("film_bastaomovie_v_f5");
+        for (String v : new String[]{"side", "fp", "f5"}) for (String i : new String[]{"0", "1", "2", "3", "5", "6", "6t", "6e", "7"}) awake |= Qa.want("film_bastaomovie_b" + i + "_" + v);
+        if (!awake) return;
+        for (String v : new String[]{"f5", "front"}) if (Qa.want("film_bastaomovie_v_" + v)) {
+            Qa.film("bastaomovie_v", v, 4, () -> {}, () -> {
+                mc().options.hideGui = true;
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 122);
+            break;
+        }
+        enter(StyleId.BASTAO, StyleMode.AWAKENED);
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 4, () -> crowd(2.6), () -> { if (!own) beside(-4.2, 1.7, .2, 1.8); blowsAt(5, 15, 26); }, 4, 56);
+            Qa.film(b + "1", v, 4, () -> ring(), () -> { if (!own) beside(-6.6, 6.6, -3.2, .8); Qa.later(5, () -> staff(Bastao.POLE)); }, 4, 58);
+            Qa.film(b + "2", v, 4, () -> staffGang(), () -> { if (!own) beside(-5.9, 2.7, -1.8, 4.2); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
+            Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.0, 2.6, -.8, 3.8, 2.5); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
+            Qa.film(b + "5", v, 4, () -> staffGang(), () -> { if (!own) beside(-5.6, 2.5, -1.9, 3.9); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
+            Qa.film(b + "6", v, 4, () -> { raze(); crowd(4); }, () -> {
+                if (!own) beside(6.6, 4.4, -4.4, 2.6, 2.4);
+                Qa.later(5, () -> staff(Bastao.BUILD));
+                // Sobe a escada e para em cima do paredao.
+                Qa.later(34, () -> me(p -> p.connection.teleport(5.2, p.getY(), 2.5, 90, 0)));
+                // A camera de fora tira o passo do jogador, entao ela o empurra.
+                for (int i = 37; i < 68; i++) {
+                    int at = i;
+                    Qa.later(i, () -> {
+                        var me = mc().player;
+                        if (at == 62) me.setYRot(0);
+                        if (own) mc().options.keyUp.setDown(true);
+                        else me.setDeltaMovement(at < 62 ? -.21 : 0, me.getDeltaMovement().y, at < 62 ? 0 : .2);
+                    });
+                }
+            }, 68, 88);
+            Qa.film(b + "6t", v, 76, () -> { raze(); crowd(3.4); }, () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
+            Qa.film(b + "6e", v, 4, () -> { raze(); crowd(6); }, () -> {
+                if (!own) beside(-5.6, 2.4, -1.8, 2.4);
+                Qa.later(5, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); });
+                Qa.later(8, () -> me(p -> p.setShiftKeyDown(false)));
+                Qa.later(50, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); me(p -> p.setShiftKeyDown(false)); });
+            }, 4, 76);
+            Qa.film(b + "7", v, 4, () -> { staffGang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-16.5, 5.0, -1.5, 5.5, 6.2); Qa.later(5, () -> staff(Bastao.COLUMN)); }, 4, 118);
+        }
+    }
+
+    /** Fotos do estilo. [shots:yoyo] tira todas, [shots:yoyo_common] so as que comecam assim. */
+    static void yoyo() {
+        kit(StyleId.YOYO);
+        enter(StyleId.YOYO, StyleMode.SIMPLE);
+        hud("yoyo_simple");
+        ceremony(StyleId.YOYO, StyleMode.COMMON, "yoyo_entry", 6, 14, 20, 26, 32, 38, 42, 46, 50, 60);
+        hud("yoyo_common");
+        for (String v : new String[]{"fp", "side"}) {
+            scene("yoyo_common_basic", v, 3, () -> husk(new Vec3(0, 0, 4.6)), () -> blows(0, 10, 20), 24, 1, 2, 3, 4, 5, 8, 11, 12, 13, 14, 15, 18, 22, 24, 25, 26, 28, 30, 33, 37);
+            scene("yoyo_common_hold", v, 3, () -> husk(new Vec3(0, 0, 4.8)), () -> {
+                blows(0);
+                toy(1, Yoyo.HOLD_CLICK);
+                toy(36, Yoyo.LET_CLICK);
+            }, 2, 3, 6, 10, 18, 30, 38, 40, 42, 45);
+            skill("yoyo_common", 1, v, 3, 3.2, 34, 2, 5, 8, 12, 18, 26, 34, 37, 40, 44);
+            skill("yoyo_common", 2, v, 3, 7, 2, 2, 4, 6, 10, 15, 20, 24, 26, 28, 31, 36);
+            skill("yoyo_common", 3, v, 3, 8, 2, 3, 5, 7, 9, 11, 14, 20, 30, 40, 42, 44, 47, 52);
+            scene("yoyo_common_bar", v, -51, () -> { arches(); husk(new Vec3(1.5, 0, 6)); }, () -> {
+                toy(0, Yoyo.FORM);
+                blowsAt(12, 24);
+            }, 2, 3, 6, 9, 12, 14, 15, 16, 18, 20, 25, 27, 30, 36);
+            run("no arches " + v, QaScenes::flat);
+        }
+        scene("yoyo_common_4", "far", -52, () -> { arches(); husk(new Vec3(0, 0, 8)); }, () -> pilot(2, 90), 90, 4, 7, 10, 14, 18, 24, 30, 36, 42, 50, 58, 66, 74, 82);
+        scene("yoyo_common_4", "fp", -52, () -> arches(), () -> pilot(2, 90), 90, 4, 7, 10, 18, 26, 34, 42, 50, 58, 66);
+        run("no arches", QaScenes::flat);
+        ceremony(StyleId.YOYO, StyleMode.AWAKENED, "yoyo_awaken", 10, 20, 30, 42, 52, 60, 64, 67, 70, 74, 80, 88, 98);
+        hud("yoyo_awakened");
+        for (String v : new String[]{"fp", "wide"}) {
+            skill("yoyo_awakened", 1, v, 3, 5.5, 30, 2, 5, 8, 14, 20, 28, 32, 35, 38, 44, 52, 62);
+            skill("yoyo_awakened", 2, v, 3, 7, 2, 3, 5, 8, 12, 17, 22, 25, 27, 29, 33, 40);
+            skill("yoyo_awakened", 3, v, 3, 9, 2, 2, 5, 7, 9, 12, 15, 22, 32, 40, 43, 46, 52);
+            skill("yoyo_awakened", 5, v, 8, 7, 2, 3, 7, 12, 18, 21, 24, 26, 28, 32, 38, 44, 47, 50, 55, 62);
+            skill("yoyo_awakened", 6, v, 3, 4.5, 2, 4, 9, 12, 18, 24, 30, 36, 42, 46, 48, 51, 56, 64);
+            scene("yoyo_awakened_7", v.equals("fp") ? "fp" : "far", 3, () -> crowd(9), () -> flight(0), 2, 4, 9, 14, 19, 23, 26, 30, 36, 44, 52, 62, 72, 80, 84, 87, 89, 91, 94, 99, 108);
+        }
+    }
+
+    private static void toy(int after, int input) { Qa.later(after, () -> me(p -> YoyoSkills.input(p, input))); }
+
+    /** Tres arcos altos em fila, para balancar de um no outro. */
+    private static void arches() {
+        Qa.server(w -> {
+            var brick = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+            // Cada um mais alto que o outro: quem solta na subida chega por baixo do seguinte.
+            for (int i = 0; i < 3; i++) for (int x = -6; x <= 6; x++) for (int y = 0; y <= 13 + 3 * i; y++)
+                if (y >= 12 + 3 * i || Math.abs(x) == 6) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 16 * i), brick, 2);
+        });
+    }
+
+    private static void flat() {
+        Qa.server(w -> {
+            for (int i = 0; i < 3; i++) for (int x = -6; x <= 6; x++) for (int y = 0; y <= 13 + 3 * i; y++)
+                w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 16 * i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        });
+    }
+
+    private static int arch;
+    private static long flew;
+
+    /** Joga sozinho: agarra, balanca, solta na subida, mira o arco seguinte e agarra de novo. Depois do ultimo, mergulha. */
+    private static void pilot(int from, int until) {
+        arch = 0;
+        flew = 0;
+        // Do chao, a linha so sai com os bastoes na mao ou com uma barra na mira.
+        toy(from, Yoyo.FORM);
+        for (int t = from; t < until; t++) Qa.later(t, () -> {
+            var p = mc().player;
+            var k = fightingarts.client.YoyoClient.state(p);
+            if (k == null) return;
+            long now = mc().level.getGameTime();
+            Qa.slot(4).setDown(false);
+            mc().options.keyAttack.setDown(false);
+            if (k.action() == Yoyo.HOOKED) {
+                long age = now - k.start();
+                turn(p, Math.clamp(-20 - p.getDeltaMovement().y * 30, -50, 10), .2);
+                mc().options.keyUp.setDown(age > 4);
+                mc().options.keyJump.setDown(age > 16 && p.getDeltaMovement().y > .28 && p.getDeltaMovement().z > .25);
+                flew = now;
+                return;
+            }
+            mc().options.keyJump.setDown(false);
+            mc().options.keyUp.setDown(false);
+            while (arch < 3 && p.getZ() > 5 + 16 * arch) arch++;
+            if (arch == 3) {
+                turn(p, 24, .3);
+                if (now == flew + 12) Qa.tap(mc().options.keyAttack);
+                return;
+            }
+            Vec3 to = new Vec3(0, Qa.Y + 12.5 + 3 * arch, 9 + 16 * arch).subtract(p.getEyePosition());
+            double pitch = -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+            turn(p, pitch, .6);
+            if (now > flew + 4 && k.action() != Yoyo.SWAP && Math.abs(p.getXRot() - pitch) < 4 && now % 3 == 0) Qa.tap(Qa.slot(4));
+        });
+    }
+
+    private static void turn(net.minecraft.client.player.LocalPlayer p, double pitch, double quick) { p.setXRot((float) (p.getXRot() + (pitch - p.getXRot()) * quick)); }
+
+    /** O voo inteiro: monta, sobe, faz a curva, olha para baixo e mergulha em cima de quem esta na frente. */
+    private static void flight(int from) {
+        toy(from, Yoyo.GRIFFIN);
+        int up = from + Yoyo.MOUNT_AT;
+        for (int t = up; t < up + 58; t++) {
+            int age = t - up;
+            Qa.later(t, () -> {
+                var p = mc().player;
+                if (age < 22) turn(p, -34, .12);
+                else if (age < 44) { turn(p, 8, .1); p.setYRot(p.getYRot() + 180f / 22); }
+                else {
+                    // Mira no grupo antes de mergulhar.
+                    Vec3 to = new Vec3(0, Qa.Y + .6, 9.8).subtract(p.getEyePosition());
+                    turn(p, Math.toDegrees(-Math.atan2(to.y, Math.hypot(to.x, to.z))), .25);
+                    p.setYRot(p.getYRot() + .25f * net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - p.getYRot()));
+                }
+            });
+        }
+        Qa.later(up + 59, () -> me(p -> StyleService.attack(p, false)));
+    }
+
+    /** Um video por golpe: [shots:film_yoyomovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void yoyomovie() {
+        kit(StyleId.YOYO);
+        run("day", () -> {
+            Qa.cmd("time set 11200");
+            Qa.filmClock();
+        });
+        Qa.film("yoyomovie_e", "front", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 78);
+        enter(StyleId.YOYO, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(p -> { YoyoSkills.reset(p); YoyoSkills.input(p, Yoyo.WALK); });
+            });
+            Qa.pause(60);
+        }
+        String a = "yoyomovie_a", b = "yoyomovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            // Combo inteiro, e depois o clique segurado.
+            Qa.film(a + "0", v, 3, () -> crowd(4.4), () -> {
+                if (!own) beside(-4.4, 1.9, .2, 2.6);
+                blowsAt(5, 15, 25, 47);
+                toy(48, Yoyo.HOLD_CLICK);
+                toy(84, Yoyo.LET_CLICK);
+            }, 4, 102);
+            Qa.film(a + "1", v, 3, () -> crowd(3.2), () -> { if (!own) beside(-4.0, 1.8, .4, 2.0); toy(5, Yoyo.SHIELD); toy(48, Yoyo.LET_SHIELD); }, 4, 66);
+            Qa.film(a + "2", v, 3, () -> crowd(6), () -> { if (!own) beside(-9.6, 3.2, 3.4, 6.4); toy(5, Yoyo.WALK); }, 4, 58);
+            Qa.film(a + "3", v, 3, () -> crowd(8), () -> {
+                if (!own) beside(-6.8, 2.6, 2.2, 5.4);
+                toy(5, Yoyo.LASSO);
+                Qa.later(72, () -> me(p -> p.getPersistentData().remove("fightingarts_yoyo_3")));
+                toy(74, Yoyo.LASSO);
+                toy(94, Yoyo.LASSO);
+            }, 4, 124);
+            Qa.film(a + "4", v, -52, QaScenes::arches, () -> { if (!own) along(-10.5, 2.4, 2.0, 2.6); pilot(4, 130); }, 130, 134);
+        }
+        // As barras vistas de perto: R, duas cravadas, R.
+        for (String v : new String[]{"side", "fp"}) Qa.film(a + "5", v, -16, QaScenes::arches, () -> {
+            if (v.equals("side")) beside(-3.6, 1.7, 1.6, 1.4);
+            toy(5, Yoyo.FORM);
+            blowsAt(20, 32);
+            toy(48, Yoyo.FORM);
+        }, 4, 64);
+        run("no arches", QaScenes::flat);
+        if (wantsGriffin()) {
+            for (String v : new String[]{"f5", "front"}) if (Qa.want("film_yoyomovie_v_" + v)) {
+                Qa.film("yoyomovie_v", v, 4, () -> {}, () -> {
+                    mc().options.hideGui = true;
+                    me(SantoryuSkills::debugFillAwakening);
+                    Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+                }, 4, 116);
+                break;
+            }
+            enter(StyleId.YOYO, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 3, () -> crowd(5), () -> { if (!own) beside(-4.8, 2.0, .2, 3.0); me(p -> YoyoSkills.spin(p, 90)); blowsAt(5, 15, 25); }, 4, 50);
+            Qa.film(b + "1", v, 3, () -> gangOf(5), () -> { if (!own) beside(-8.4, 3.2, .6, 5.6); toy(5, Yoyo.SHIELD); toy(40, Yoyo.LET_SHIELD); }, 4, 90);
+            Qa.film(b + "2", v, 3, () -> gangOf(6), () -> { if (!own) beside(-10.4, 3.4, 3.6, 6.8); toy(5, Yoyo.WALK); }, 4, 62);
+            Qa.film(b + "3", v, 3, () -> gangOf(9), () -> { if (!own) beside(-8.0, 3.2, 2.0, 4.6); toy(5, Yoyo.LASSO); }, 4, 84);
+            Qa.film(b + "5", v, 8, () -> gangOf(6), () -> { if (!own) beside(-10.5, 4.4, -1.0, 6.4); toy(5, Yoyo.MOON); }, 4, 84);
+            Qa.film(b + "6", v, 3, () -> around(), () -> { if (!own) beside(-8.8, 4.2, -5.0, .8); toy(5, Yoyo.STORM); }, 4, 80);
+            Qa.film(b + "7", v, 3, () -> { crowd(6); crowd(-9); }, () -> { if (!own) along(-11, 3.6, -3.0, 2.0); flight(5); }, 4, 142);
+        }
+    }
+
+    private static boolean wantsGriffin() {
+        boolean any = Qa.want("film_yoyomovie_v_front");
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            any |= Qa.want("film_yoyomovie_v_" + v);
+            for (int i = 0; i < 8; i++) any |= Qa.want("film_yoyomovie_b" + i + "_" + v);
+        }
+        return any;
+    }
+
+    private static void gangOf(double z) {
+        husk(new Vec3(0, 0, z));
+        husk(new Vec3(2.0, 0, z + .8));
+        husk(new Vec3(-2.1, 0, z + 1.2));
+        husk(new Vec3(3.1, 0, z + 2.6));
+        husk(new Vec3(-1.0, 0, z + 3.0));
+    }
+
+    private static void around() {
+        for (int i = 0; i < 6; i++) husk(new Vec3(4.4 * Math.sin(i * 1.05 + .3), 0, 4.4 * Math.cos(i * 1.05 + .3)));
+    }
+
     static void esgrima() {
         kit(StyleId.ESGRIMA);
         enter(StyleId.ESGRIMA, StyleMode.SIMPLE);
@@ -1589,7 +2263,7 @@ final class QaScenes {
 
     /** Damage of every skill of every style on one enemy, counted in the game. */
     static void balance() {
-        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.FLOWERY, StyleId.DIABLE, StyleId.ESGRIMA}) {
+        for (StyleId style : new StyleId[]{StyleId.SANTORYU, StyleId.ENXADA, StyleId.MATERIA, StyleId.KUNGFU, StyleId.SAQUE, StyleId.TEATRO, StyleId.FLOWERY, StyleId.DIABLE, StyleId.NUNCHAKU, StyleId.BOXE, StyleId.PISTOLAS, StyleId.BASTAO, StyleId.YOYO, StyleId.ESGRIMA}) {
             if (!Qa.want("balance_" + style.id())) continue;
             kit(style);
             for (StyleMode mode : new StyleMode[]{StyleMode.COMMON, StyleMode.AWAKENED}) {

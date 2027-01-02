@@ -177,6 +177,11 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "MatterAnimation";
                     case KUNGFU -> "KungFuAnimation";
                     case ESGRIMA -> "EsgrimaAnimation";
+                    case NUNCHAKU -> "NunchakuAnimation";
+                    case BOXE -> "BoxeAnimation";
+                    case PISTOLAS -> "PistolasAnimation";
+                    case BASTAO -> "BastaoAnimation";
+                    case YOYO -> "YoyoAnimation";
                     case DIABLE -> "DiableAnimation";
                     case FLOWERY -> "FloweryAnimation";
                     case TEATRO -> "TeatroAnimation";
@@ -187,6 +192,11 @@ final class AwakenedSkillsCheck {
                     case MATERIA -> "ACTORS";
                     case KUNGFU -> "legs";
                     case ESGRIMA -> "CYCLES";
+                    case NUNCHAKU -> "CYCLES";
+                    case BOXE -> "CYCLES";
+                    case PISTOLAS -> "CYCLES";
+                    case BASTAO -> "CYCLES";
+                    case YOYO -> "CYCLES";
                     case DIABLE -> "CYCLES";
                     case FLOWERY -> "CYCLES";
                     case TEATRO -> "CYCLES";

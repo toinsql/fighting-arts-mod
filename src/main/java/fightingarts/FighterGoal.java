@@ -579,7 +579,7 @@ class FighterGoal extends Goal {
             Vec3 point = area ? aim : connects ? enemy.getBoundingBox().getCenter() : aim;
             MobEffectsBridge.impact(mob, enemy, style, move, empowered, point, now, pulses);
             switch (effect) {
-                case RECALL -> travel(FighterFootwork.route(mob,enemy,style == StyleId.HIGHWOOD ? 10 : 6,5,side,false),.2);
+                case RECALL -> travel(FighterFootwork.route(mob,enemy,style == StyleId.HIGHWOOD ? 10 : style == StyleId.PISTOLAS ? 9 : 6,5,side,false),style == StyleId.PISTOLAS ? .42 : .2);
                 case FOCUS -> focus = now + 160;
                 case GIANT -> giant = now + 160;
                 case MARK -> marked = now + 300;
@@ -610,14 +610,14 @@ class FighterGoal extends Goal {
             if (style == StyleId.TEATRO) amount *= (float)(1 + TeatroMob.toll(mob,enemy,move,strike,pulses));
             int previous = enemy.invulnerableTime;
             long guarded = StyleDefense.raised(enemy);
-            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO) && pulses>0) enemy.invulnerableTime=0;
+            if ((style==StyleId.KUNGFU || style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS || style==StyleId.YOYO) && pulses>0) enemy.invulnerableTime=0;
             boolean hurt = Bodies.hurt(enemy, mob.damageSources().mobAttack(mob), amount);
             resolved(move,true,hurt);
             if (hurt) {
                 int before = energy;
                 reward(move.slot(),now);
                 // Many small cuts of one skill do not pay for it, as with the players.
-                if ((style==StyleId.SAQUE || style==StyleId.TEATRO) && pulses>1) energy=before;
+                if ((style==StyleId.SAQUE || style==StyleId.TEATRO || style==StyleId.PISTOLAS || style==StyleId.YOYO) && pulses>1) energy=before;
                 if (style==StyleId.TEATRO) TeatroMob.landed(mob,enemy,move,strike,pulses);
                 if (style==StyleId.ESGRIMA) {
                     if (enemy!=noteTarget || now>noteEnd) notes=0;
@@ -640,7 +640,7 @@ class FighterGoal extends Goal {
             }
         } else if (move.damage() > 0) resolved(move,false,false);
         int interval = move.interval(pulses,empowered);
-        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || style==StyleId.SAQUE || move.id().equals("elenco")) && interval > 0 && !StyleDefense.disarmed(mob)) {
+        if ((connects || move.id().equals("giro") || move.id().equals("barragem") || move.id().equals("alma") || move.id().equals("mini_uzi") || move.id().equals("helice") || style==StyleId.SAQUE || move.id().equals("elenco")) && interval > 0 && !StyleDefense.disarmed(mob)) {
             pulses++;
             hitAt = now + interval;
             ends = Math.max(ends,hitAt+2);

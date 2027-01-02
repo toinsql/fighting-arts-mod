@@ -23,6 +23,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * moves creatures. A player moves on the own client, with the same curve.
  */
 public final class CombatSlide {
+    /** A skill holds him in the air. An ordinary server throws out whoever floats for four seconds, so call it every tick. */
+    static void aloft(ServerPlayer player) {
+        ((fightingarts.client.mixin.FloatingAccessor) player.connection).fightingarts$floating(0);
+    }
+
     /** Speed that is left when a body that was thrown touches the ground. */
     public static final double LANDING = .62;
     private static final double LEAST = .07;

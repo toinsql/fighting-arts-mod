@@ -50,6 +50,11 @@ final class StyleVoices {
                 case SAQUE -> awakening(p, age, Saque.IMPACT, CombatSounds.SAQUE_CHARGE, CombatSounds.SAQUE_AWAKEN);
                 case TEATRO -> awakening(p, age, Teatro.IMPACT, CombatSounds.TEATRO_CHARGE, CombatSounds.TEATRO_AWAKEN);
                 case FLOWERY -> awakening(p, age, Flowery.IMPACT, CombatSounds.FLOWERY_CHARGE, CombatSounds.FLOWERY_AWAKEN);
+                case NUNCHAKU -> awakening(p, age, Nunchaku.IMPACT, CombatSounds.NUNCHAKU_CHARGE, CombatSounds.NUNCHAKU_AWAKEN);
+                case BOXE -> awakening(p, age, Boxe.IMPACT, CombatSounds.BOXE_CHARGE, CombatSounds.BOXE_AWAKEN);
+                case PISTOLAS -> awakening(p, age, Pistolas.IMPACT, CombatSounds.PISTOLAS_CHARGE, CombatSounds.PISTOLAS_AWAKEN);
+                case BASTAO -> awakening(p, age, Bastao.IMPACT, CombatSounds.BASTAO_CHARGE, CombatSounds.BASTAO_AWAKEN);
+                case YOYO -> awakening(p, age, Yoyo.IMPACT, CombatSounds.YOYO_CHARGE, CombatSounds.YOYO_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -65,7 +70,10 @@ final class StyleVoices {
             case SAQUE -> { if (away && age == 8) say(p, CombatSounds.SHEATH_SNAP, 1, 1); }
             case TEATRO -> { if (away && age == 6) say(p, CombatSounds.PAGE_FLIP, 1, pitch); }
             case FLOWERY -> { if (away && age == 6) say(p, CombatSounds.PETAL_SKIP, 1, pitch); }
+            case BOXE -> { if (away && age == 6) say(p, CombatSounds.GLOVE_TAP, 1, pitch); }
             case DIABLE -> { if (away && age == 6) say(p, CombatSounds.SHOE_TAP, 1, pitch); }
+            case NUNCHAKU -> { if (away && age == 8) say(p, CombatSounds.CHUCK_RATTLE, 1, pitch); }
+            case PISTOLAS -> { if (away && age == 5) say(p, CombatSounds.GUN_SPIN, 1, 1); if (away && age == 17) say(p, CombatSounds.HOLSTER, 1, .9f); }
             default -> {}
         }
     }
@@ -160,6 +168,15 @@ final class StyleVoices {
             case "jarona" -> CombatSounds.JARONA;
             case "mouton", "concasse", "hachis", "mesa_festa" -> CombatSounds.SPIN_UP;
             case "voadora" -> CombatSounds.PAPER_KICK;
+            case "shoryuken", "joelhada" -> CombatSounds.GLOVE_HEAVY;
+            case "investida" -> CombatSounds.DASH_LOW;
+            case "tiro_duplo" -> CombatSounds.GUN_CHARGE;
+            case "mini_uzi" -> CombatSounds.UZI_TURN;
+            case "mastro" -> CombatSounds.POLE_PLANT;
+            case "quique" -> CombatSounds.STAFF_THROW;
+            case "estaca" -> CombatSounds.LEAP;
+            case "helice" -> CombatSounds.YO_WHIRL;
+            case "laco" -> CombatSounds.LASSO_THROW;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -229,6 +246,34 @@ final class StyleVoices {
                 case 7 -> CombatSounds.HUSH_OPEN;
                 default -> CombatSounds.SWING_LIGHT;
             };
+            case BOXE -> switch (slot) {
+                case 1 -> awake ? CombatSounds.RISE_FIRE : CombatSounds.RISE;
+                case 2 -> CombatSounds.GLOVE_SWING;
+                case 3 -> CombatSounds.KNEE_CRACK;
+                case 4 -> CombatSounds.GLOVE_BOOM;
+                default -> CombatSounds.GLOVE_SWING;
+            };
+            case PISTOLAS -> switch (slot) {
+                case 1 -> CombatSounds.GUN_HEAVY;
+                case 2 -> CombatSounds.GUN_RICOCHET;
+                case 3 -> CombatSounds.GUN_UZI;
+                case 4 -> CombatSounds.GUN_RECOIL;
+                default -> CombatSounds.GUN_SHOT;
+            };
+            case BASTAO -> switch (slot) {
+                case 1 -> CombatSounds.POLE_KICK;
+                case 2 -> CombatSounds.STAFF_BOUNCE;
+                case 3 -> CombatSounds.PILE_HIT;
+                case 4 -> CombatSounds.STAFF_SLAM;
+                default -> CombatSounds.STAFF_SWING;
+            };
+            case YOYO -> switch (slot) {
+                case 1 -> CombatSounds.YO_GRIND;
+                case 2 -> CombatSounds.YO_UP;
+                case 3 -> CombatSounds.LASSO_TUG;
+                case 4 -> CombatSounds.SLAM;
+                default -> CombatSounds.YO_THROW;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -241,8 +286,12 @@ final class StyleVoices {
             case ENXADA -> CombatSounds.ENXADA_AWAKEN;
             case MATERIA -> CombatSounds.MATERIA_AWAKEN;
             case KUNGFU -> CombatSounds.KUNGFU_AWAKEN;
+            case BASTAO -> CombatSounds.BASTAO_AWAKEN;
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
+            case BOXE -> CombatSounds.BOXE_AWAKEN;
+            case PISTOLAS -> CombatSounds.PISTOLAS_AWAKEN;
+            case YOYO -> CombatSounds.YOYO_AWAKEN;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 2, 1);
