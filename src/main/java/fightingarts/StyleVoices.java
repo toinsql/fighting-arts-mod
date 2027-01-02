@@ -163,6 +163,7 @@ final class StyleVoices {
             case "voadora" -> CombatSounds.PAPER_KICK;
             case "mastro" -> CombatSounds.POLE_PLANT;
             case "quique" -> CombatSounds.STAFF_THROW;
+            case "estaca" -> CombatSounds.LEAP;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);

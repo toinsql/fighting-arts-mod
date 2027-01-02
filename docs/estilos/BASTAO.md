@@ -49,7 +49,7 @@ Os blocos da 6 duram 12 s, quebram na mão sem dar item e voltam para o chão so
 
 ## Criaturas
 
-O saqueador pode nascer com ele. A lista é `STAFF`, em `MobTechnique.java`: bastonada, mastro, quique e salto.
+O saqueador pode nascer com ele. A lista é `STAFF`, em `MobTechnique.java`: bastonada, mastro, quique, estaca e salto.
 
 ## Autoria
 

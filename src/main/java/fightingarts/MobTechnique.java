@@ -106,8 +106,9 @@ record MobTechnique(String id, int slot, int cost, int cooldown, int windup, dou
 
     /** Spins around the planted staff, bounces it off the floor and comes down with it. */
     static final List<MobTechnique> STAFF = List.of(BASIC,
-            move("mastro",1,35,200,9,3.4,4,Effect.SPIN),
+            move("mastro",1,30,180,9,3.4,8,Effect.SPIN),
             move("quique",2,24,120,12,11,11,Effect.PIERCE),
+            move("estaca",3,35,220,Bastao.PILE_AT,9,10,Effect.LEAP),
             move("salto",4,20,130,9,8,6,Effect.LEAP));
 
     /** Only kicks: in with three, down from the sky with the heel, and more legs than anyone has. */

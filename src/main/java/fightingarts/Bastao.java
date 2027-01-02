@@ -285,6 +285,7 @@ public final class Bastao {
         return switch (slot) {
             case POLE -> new Fx(Effect.KICK, mob.getId(), now, 12, awake, 2, block, feet, new Vec3(3.2, 0, 0));
             case SKIP -> new Fx(Effect.BOUNCE, mob.getId(), now, 14, awake, 1, block, point, feet);
+            case PILE -> new Fx(Effect.PILE, mob.getId(), now, 26, awake, 0, block, feet, feet.add(0, 2.6, 0));
             case LEAP -> new Fx(Effect.LANDING, mob.getId(), now, 24, awake, 1, block, feet, Vec3.ZERO);
             default -> combo == 2 ? new Fx(Effect.SLAM, mob.getId(), now, 20, awake, 0, block, new Vec3(point.x, feet.y, point.z), new Vec3(1.6, 0, 0))
                     : new Fx(Effect.TAP, mob.getId(), now, 6, awake, 0, block, point, Vec3.ZERO);
