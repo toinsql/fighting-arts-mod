@@ -12,6 +12,7 @@ O Fighting Arts inclui Santoryu, Akker (Enxada), Lâminas de Matéria, Kung-Fu, 
 | Jogar desarmado e alternar Chute e Soco | [Kung-Fu](KUNG-FU.md) |
 | Jogar com arco e aljava | [Arco da Mata Alta](HIGHWOOD.md) |
 | Jogar com uma espada longa e leve e sua bainha | [Esgrima](ESGRIMA.md) |
+| Jogar com o estilo Yo-yo | [Yo-yo](YOYO.md) |
 | Jogar com o estilo Perna Negra | [Perna Negra](DIABLE.md) |
 | Jogar com o estilo Flowery | [Flowery](FLOWERY.md) |
 | Jogar com o Teatro de Papelão | [Teatro de Papelão](TEATRO.md) |

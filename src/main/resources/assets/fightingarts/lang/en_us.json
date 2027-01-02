@@ -215,5 +215,16 @@
   "death.attack.fightingarts.diable_6": "%1$s was grilled by %2$s",
   "death.attack.fightingarts.diable_cuit": "%1$s was served well done by %2$s",
   "death.attack.fightingarts.diable_hell": "%1$s became one of the hell memories of %2$s",
-  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s"
+  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s",
+  "item.fightingarts.yoyo_arma": "Yo-yo",
+  "fightingarts.yoyo.name": "Yo-yo",
+  "fightingarts.yoyo.awake": "Yo-yo • Breath of the Griffin",
+  "death.attack.fightingarts.yoyo_basic": "%1$s lost the fight against %2$s",
+  "death.attack.fightingarts.yoyo_1": "%1$s did not dodge the wave of %2$s",
+  "death.attack.fightingarts.yoyo_2": "%1$s was run through by %2$s",
+  "death.attack.fightingarts.yoyo_3": "%2$s broke the ground under %1$s",
+  "death.attack.fightingarts.yoyo_5": "%1$s could not stand the flurry of %2$s",
+  "death.attack.fightingarts.yoyo_7": "%1$s vanished in the last blow of %2$s",
+  "death.attack.fightingarts.yoyo_dive": "%2$s landed on %1$s",
+  "death.attack.fightingarts.yoyo_awakening": "%1$s stood too close to the awakening of %2$s"
 }

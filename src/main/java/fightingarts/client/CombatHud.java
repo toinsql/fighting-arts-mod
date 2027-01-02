@@ -50,7 +50,8 @@ final class CombatHud {
         SAQUE(0xffffe0d8, 0xffff4a45, 0xffee1230, 0xff120308),
         TEATRO(0xfffff5d0, 0xfff9c857, 0xffffe794, 0xff21140b),
         FLOWERY(0xfff2f7ff, 0xff7fa8ff, 0xffffe27a, 0xff0b0b16),
-        DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a);
+        DIABLE(0xffffefc0, 0xffffa935, 0xfffab466, 0xff250c0a),
+        YOYO(0xfff6feff, 0xffc8f0fd, 0xfff9c857, 0xff112130);
 
         final int glare, light, accent, dark;
         final ResourceLocation sheet;
@@ -71,6 +72,7 @@ final class CombatHud {
                 case KUNGFU -> KUNGFU;
                 case HIGHWOOD -> HIGHWOOD;
                 case ESGRIMA -> ESGRIMA;
+                case YOYO -> YOYO;
                 case DIABLE -> DIABLE;
                 case FLOWERY -> FLOWERY;
                 case TEATRO -> TEATRO;
@@ -117,6 +119,7 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.row(style, shared, now);
             case HIGHWOOD -> HighwoodClient.row(style, shared, now);
             case ESGRIMA -> EsgrimaClient.row(style, shared, now);
+            case YOYO -> YoyoClient.row(style, shared, now);
             case DIABLE -> DiableClient.row(style, shared, now);
             case FLOWERY -> FloweryClient.row(style, shared, now);
             case TEATRO -> TeatroClient.row(style, shared, now);
@@ -136,6 +139,7 @@ final class CombatHud {
             case KUNGFU -> KungFuClient.tools(tools);
             case HIGHWOOD -> HighwoodClient.tools(tools);
             case ESGRIMA -> EsgrimaClient.tools(tools, now);
+            case YOYO -> YoyoClient.tools(tools, now);
             case DIABLE -> DiableClient.tools(tools, now);
             case FLOWERY -> FloweryClient.tools(tools, now);
             case TEATRO -> TeatroClient.tools(tools, now);
