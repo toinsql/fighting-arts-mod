@@ -232,6 +232,7 @@ final class Qa {
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
             EsgrimaSkills.reset(p);
+            PistolasSkills.reset(p);
             DiableSkills.reset(p);
             FlowerySkills.reset(p);
             TeatroSkills.reset(p);
@@ -265,6 +266,7 @@ final class Qa {
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+                case PISTOLAS -> kit.setItem(0, Pistolas.sample());
                 case DIABLE -> kit.setItem(0, Diable.sample());
                 case FLOWERY -> kit.setItem(0, Flowery.sample());
                 case TEATRO -> kit.setItem(0, Teatro.sample());
@@ -474,6 +476,7 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
+        if (want("pistolas")) QaScenes.pistolas();
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
         if (want("film_juice")) QaScenes.juice();
