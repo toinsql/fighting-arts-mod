@@ -1529,12 +1529,14 @@ final class QaScenes {
             Qa.film(a + "2", v, 4, () -> gang(), () -> { if (!own) beside(-4.6, 2.5, -1.6, 4.6); Qa.later(5, () -> gun(Pistolas.RICOCHET)); Qa.later(29, () -> gun(Pistolas.RICOCHET)); }, 4, 66);
             Qa.film(a + "3", v, 4, () -> crowd(6), () -> { if (!own) beside(-3.4, 1.7, -.6, 3.0); Qa.later(5, () -> gun(Pistolas.UZI)); Qa.later(46, () -> gun(Pistolas.RELEASE)); }, 4, 72);
         }
-        for (String v : new String[]{"side", "fp"}) Qa.film(a + "4", v, 14, () -> crowd(3.6), () -> {
-            if (v.equals("side")) { Qa.look(mc().player.position().add(-11, 4.5, -2), mc().player.position().add(0, 2.6, -2.5)); mc().options.hideGui = true; }
+        // Olhando para baixo ele sobe, atira de cima e repete o coice no ar.
+        for (String v : new String[]{"side", "fp"}) Qa.film(a + "4", v, 46, () -> crowd(2.6), () -> {
+            if (v.equals("side")) along(-7.6, 2.0, 1.2, .4);
             Qa.later(5, () -> gun(Pistolas.RECOIL));
-            blowsAt(15, 21);
-            Qa.later(27, () -> gun(Pistolas.RECOIL));
-        }, 4, 62);
+            blowsAt(13);
+            Qa.later(19, () -> gun(Pistolas.RECOIL));
+            blowsAt(28, 34);
+        }, 4, 70);
         if (wantsFang()) {
             // Um despertar por vez: o segundo nao sai com a barra ja gasta.
             for (String v : new String[]{"f5", "front"}) if (Qa.want("film_pistolasmovie_v_" + v)) {
