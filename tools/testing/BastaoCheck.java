@@ -137,7 +137,7 @@ final class BastaoCheck {
             require(!BastaoSkills.busy(p), "skill comum aberta no simples");
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
-        then(Bastao.duration("COMMON_DRAWING", StyleMode.COMMON) + 10, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
+        then(Bastao.duration("DRAWING", StyleMode.COMMON) + 10, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
         then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> { layers(p, 0); StyleService.attack(p, false); });
         then(12, "combo inteiro", p -> { lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"); layers(p, 1); });

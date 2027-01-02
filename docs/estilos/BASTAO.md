@@ -1,8 +1,28 @@
 # Bastão · Coração da Serra
 
-A arma `fightingarts:bastao_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
+O Bastão da Serra (`fightingarts:bastao_arma`) vai sozinho no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias. O elemento é terra, e toda pedra que aparece é o bloco de verdade daquele chão.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+Ele bate um pouco mais longe que uma espada, vive no ar e levanta cobertura para os amigos. Sofre contra quem fica longe: fora a 2 e a 5, tudo dele é de perto.
+
+O bastão fechado cabe na mão. Ele abre, estica, fecha e engorda conforme o golpe, e isso está na trilha de cada clipe (`staff` em `styles/bastao_timing.json`).
+
+## A Crosta
+
+| O quê | Como |
+| --- | --- |
+| Ganhar | O terceiro clique, a 3 e o mergulho batem no chão e arrancam um **anel** dele. Cabem três. Desperto, o clique e o mergulho arrancam dois |
+| Segurar | Cada anel segura 26% de um golpe recebido e quebra |
+| Gastar | Com três anéis, a próxima skill (1, 2, 3, 5 ou 7) gasta todos e sai **Pesada**: 25% mais dano e o efeito daquele chão |
+| Perder | Os anéis caem depois de 25 s |
+
+| Chão | A skill Pesada também |
+| --- | --- |
+| Pedra e ardósia | joga mais alto e atordoa meio segundo |
+| Terra e grama | cura 1 coração dele e dos aliados por alvo |
+| Areia | cega e deixa lento |
+| Gelo e neve | quase para o alvo |
+| Madeira | devolve energia |
+| Nether | põe fogo |
 
 ## Controles e valores
 
@@ -10,20 +30,27 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Bastao.j
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
+| Clique | Um lado, o outro, e no chão | 0 | | 0,85, 0,9 e 1,4. Alcance 4,1 blocos, e 4,4 no terceiro |
+| 1 | Giro no Mastro | 40 | 9 | Finca o bastão e chuta girando em volta: 0,7, 0,7 e um coice de 1,3 que o lança para a frente. Agachado ele fica. Desperto: mais uma volta, cada uma com um anel de colunas mais longe, e o coice vale 1,6 |
+| 2 | Quique | 24 | 1,2, contados de quando o bastão volta | Joga no chão, quica no alvo e volta: 1,3. Sem o bastão ele não ataca. Desperto: passa por até cinco, 0,9 cada, e a terra segura todos até ele pegar o bastão. Aí a terra fecha: 1,5 |
+| 3 | Bate-Estaca | 45 | 10 | Pula em cima do alvo e abre o bastão nele: 2,7, e 1,2 em volta. Desperto: enterra o alvo, 1,5, e a terra explode embaixo, 2,1 |
+| 4 | Salto com Vara | 20 ou 1 carga | 4,5 | Na queda o bastão vira hélice e ele plana para onde olha. Agachar solta. O clique mergulha: 2,2. Dá para usar 2, 3 e 5 planando |
+| 5 | Pedreira | 85 | 20 | Só desperto. Seis blocos pulam do chão e ele rebate: cinco de 0,9 e um grande de 2,7 |
+| 6 | Obra | 60 | 22 | Só desperto. Olhando para a frente, paredão de 7 por 5 com escada, e 0,9 em quem estiver ali. Olhando para baixo, torre de 16 blocos que sobe com ele e com quem estiver junto. Agachado, escudo de seis placas nele e três em cada aliado: cada placa segura 38% de um golpe. Apertar de novo agachado atira as placas, 0,5 cada |
+| 7 | Coluna do Mundo | 180 | 90 | Só desperto. O bastão cresce até 15 blocos com ele em cima, e tomba para onde ele olhar: 8,5 em toda a linha e em 4,6 blocos na ponta. Lá em cima ele leva 40% do dano |
+
+Os blocos da 6 duram 12 s, não caem como item, não quebram e voltam para o chão sozinhos, também depois de uma queda do servidor (`BastaoWorks`). Só entram onde havia ar ou mato, e respeitam área protegida.
 
 ## Combos
 
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
+1. **Comum:** clique, clique, clique, 3, 1. A 3 deixa todo mundo perto e a 1 gira no meio deles.
+2. **No ar:** 4, plana, 2, clique. Joga o bastão de cima, pega de volta e mergulha.
+3. **Desperto:** três cliques, 3, e a 7 Pesada na linha de quem ainda está no ar.
+
+## Criaturas
+
+O saqueador pode nascer com ele. A lista é `STAFF`, em `MobTechnique.java`: bastonada, mastro, quique e salto.
 
 ## Autoria
 
-Poses em `tools/art/bastao_poses.py`, desenhos em `tools/art/bastao_art.py`, efeitos em `BastaoFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+As poses e a trilha do bastão em `tools/art/bastao_poses.py`, os ícones, o item e a pele do bastão em `tools/art/bastao_art.py`, os sons em `tools/art/sons/bastao.py`. No cliente: `BastaoModel` é o bastão, `BastaoStage` são as pedras, `BastaoFx` são as luzes e a poeira. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
