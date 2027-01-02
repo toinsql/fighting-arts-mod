@@ -31,7 +31,7 @@ import org.joml.Vector3f;
 final class NunchakuModel {
     private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/entity/nunchaku.png");
     private static final RenderType LAYER = RenderType.entityCutoutNoCull(SKIN), GLOW = RenderType.entityTranslucentEmissive(SKIN);
-    /** Unidades do modelo (16 por bloco): quanto o bastao sobra atras da mao, quanto vai a frente, a corrente e o bastao solto. Iguais a tools/art/nunchaku_ver.py. */
+    /** Em unidades de 1/16 de bloco: quanto o bastao sobra atras da mao, quanto vai a frente, a corrente e o bastao solto. Iguais a tools/art/nunchaku_ver.py. */
     private static final float BACK = 2.6f, FRONT = 7.2f, CHAIN = 3.2f, STICK = 9.6f, THICK = .86f;
     private static final int SIDES = 8, TRAIL = 15;
     /** Distancia no tempo entre duas amostras do rastro, em segundos. */

@@ -22,7 +22,6 @@ final class NunchakuVfx {
 
     static void start(Fx f) {
         if (MC.level == null) return;
-        if (f.kind() == Effect.WORM) { NunchakuWorm.move(f); return; }
         Entity actor = MC.level.getEntity(f.actor());
         if (actor == null) return;
         long seed = f.start() * 31 + f.actor() * 7L + f.kind().ordinal() + f.n();
@@ -47,6 +46,7 @@ final class NunchakuVfx {
             case FOOT -> FxStage.play(from, life, (p, t) -> NunchakuFx.foot(p, from, to, FOOT_RADIUS, n, light, t, life, seed));
             case LAUNCH -> FxStage.play(from, life, (p, t) -> NunchakuFx.launch(p, from, awake, light, t, seed));
             case LANDING -> FxStage.play(from, life + 4, (p, t) -> NunchakuFx.landing(p, from, n > 0, 3.2, RING_SPEED, awake, light, t, life + 4, seed));
+            case WORM -> NunchakuWorm.move(f);
             case PORTAL -> FxStage.play(from, n == 0 ? 30 : life, (p, t) -> NunchakuFx.portal(p, from, n == 0 ? 1.5 : 1.7, light, t, n == 0 ? 30 : life, seed));
             case CRASH -> FxStage.play(from, life, (p, t) -> NunchakuFx.crash(p, from, to.x, light, t, life, seed));
             case VANISH -> FxStage.play(from, life, (p, t) -> NunchakuFx.vanish(p, from, light, t, life, seed));

@@ -206,7 +206,8 @@ public final class NunchakuSkills {
             for (int n = 0; n < DRAG_AT.length; n++) if (age == DRAG_AT[n]) {
                 fx(p, Effect.DRAG, 18, n, p.position(), new Vec3(radius, 0, 0));
                 sound(p, p.position(), CombatSounds.CHUCK_SLAM, 1.5f, .94f + .06f * n);
-                CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.position().add(0, .4, 0), p.getLookAngle());
+                // So o ultimo tombo escurece a tela: tres claroes seguidos escondiam o proprio ciclone.
+                if (n == DRAG_AT.length - 1) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.position().add(0, .4, 0), p.getLookAngle());
                 for (var e : List.copyOf(caught.keySet())) {
                     hit(p, e, power * DRAG_POWER, "2");
                     SantoryuSkills.stunWithMomentum(e, 11);
@@ -638,6 +639,8 @@ public final class NunchakuSkills {
             case LINK -> link(p, age, power);
             case LEAP -> {
                 p.fallDistance = 0;
+                // Quem voa e o cliente. Sem isto o servidor soma a queda dos ticks parados no ar e "encosta" no chao 2 s depois.
+                p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
                 soft = now + 80;
                 if (age % 20 == 12) sound(p, p.position(), CombatSounds.CHUCK_COPTER, 1, 1.02f);
                 if (age > RISE + 2 && p.onGround()) end(p);
@@ -882,7 +885,7 @@ public final class NunchakuSkills {
      */
     private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id) {
         if (!valid(p, e)) return false;
-        boolean skill = !id.equals("basic") && !id.equals("6");
+        boolean skill = !id.equals("basic") && !id.equals("6") && !id.equals("echo");
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
         if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
         ItemStack weapon = StyleWeapons.of(p).getItem(0);

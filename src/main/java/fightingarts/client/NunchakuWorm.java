@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 final class NunchakuWorm {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Map<Integer, NunchakuWorm> ALIVE = new HashMap<>();
-    private static final double LENGTH = 7.5, THICK = .56;
+    private static final double LENGTH = 9, THICK = .84;
     /** Quanto ela ainda afunda depois do tombo. */
     private static final int SINK = 16;
 

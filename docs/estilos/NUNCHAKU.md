@@ -2,7 +2,7 @@
 
 A arma `fightingarts:nunchaku_arma` sozinha no primeiro encaixe de estilo. F abre o Simples, X o Comum e V desperta, com as mãos vazias.
 
-TROCAR: uma frase sobre o que o estilo tem de especial, e em que ele é bom e em que ele sofre.
+O estilo mais rápido e mais curto do mod. Não tem elemento: a força vem dos fantasmas. Cada clique que acerta guarda um, e a próxima skill solta todos para repetir o golpe de outros lados. É bom grudado no inimigo, contra grupos pequenos e para confundir. Sofre contra quem mantém distância: o clique alcança 2,7 blocos, e cada pancada que ele leva custa um fantasma.
 
 ## Controles e valores
 
@@ -10,20 +10,40 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Nunchaku
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Combo de três | 0 | | 0,9, 0,95 e 1,4 |
-| 1 | Onda | 35 | 7,5 | Corte que voa 19 blocos: 2,4. Desperto: três em leque de 1,6 |
-| 2 | Estocada | 50 | 12 | Carrega meio segundo e atravessa 12 blocos: 3,6. Desperto: 20 blocos, 5 |
-| 3 | Estouro | 45 | 10 | Em volta, 3,6 blocos: 2,6 e levanta. Desperto: dois estouros, 3,6 no total |
-| 4 | Salto | 20 ou 1 carga | 4,5 | No ar, o clique mergulha: 2,2 |
-| 5 | Rajada | 80 | 20 | Só desperto. Quatro golpes: 6,4 no total |
-| 6 | Apoio | 60 | 22 | Só desperto. Deixa lento, atordoa e cura |
-| 7 | Golpe final | 150 | 75 | Só desperto. Junta 1,3 s parado e estoura em 7 blocos: 9 |
+| Clique | Combo de três | 0 | | 0,5, 0,5 e 0,85. Direita, esquerda e um de cima com um fantasma cruzando. Cada acerto guarda um eco |
+| 1 (segure) | Moinho | 20 + 5 por quarto de volta | 6 | Gira à direita, na frente, à esquerda e na frente. 0,36 por quarto, até 2,4 s, andando. Na frente, devolve flechas. Desperto: cada troca de lado solta um corte circular que cresce, 0,26 |
+| 2 | Ciclone | 45 | 10 | Quem encosta gira junto: 4 × 0,35, e 1,3 ao ser jogado longe. Desperto: 5,5 blocos, três tombos de 0,5 cada vez mais perto do centro, e 1,6 |
+| 3 | Pisão | 45 | 9,5 | Bastão no chão 0,6 e um anel que corre 5 blocos, 2,0. Pular escapa do anel. Desperto: três fantasmas pisam em volta e empurram para o meio, onde cai um pé gigante: 4,35 no total |
+| 4 | Helicóptero | 20 ou 1 carga | 6 | Sobe uns 2 blocos e fica parado no ar até 5 s, só andando de lado. 4 de novo desce sem dano. O clique mergulha: 1,9 |
+| 5 | Minhoca | 85 | 21 | Só desperto. Um portal abre embaixo do alvo, a minhoca morde e sai carregando para onde o jogador olha, mastiga duas vezes, sobe e joga no chão: 6,0. Sair de cima do portal escapa. Chefes levam a mordida e não são carregados |
+| 6 | Clones | 60 | 22 | Só desperto. Some por 1,1 s e deixa quatro clones com a pele, a roupa e o nome dele, por 10 s. Batem de verdade só 0,1. Qualquer dano desfaz, e quem caiu na mentira dá um eco ao dono |
+| 7 | O Último Elo | 180 | 80 | Só desperto. Duas minhocas mordem as pontas de uma corrente e viram um nunchaku do tamanho de uma casa: três voltas de 1,0 que arrastam todos para a frente e um tombo de 6,2. Depois a corrente quebra e cada uma volta para o seu portal |
+
+**Ecos:** até três, girando em volta do corpo e mostrados na HUD. 1, 2, 3 e o mergulho soltam todos no primeiro acerto, 0,35 cada. Levar dano tira um.
 
 ## Combos
 
-1. **Comum:** clique, clique, 1, 2.
-2. **Desperto:** 1, 5, 2.
+1. **Comum:** clique, clique, clique, 3 (com três ecos), 2.
+2. **Desperto:** 2, clique três vezes, 5, e 1 quando o alvo cai.
+3. **Fuga:** 6 no meio da briga, sair andando sumido e voltar por trás com 3.
 
-## Autoria
+## Escolhas feitas na criação
 
-Poses em `tools/art/nunchaku_poses.py`, desenhos em `tools/art/nunchaku_art.py`, efeitos em `NunchakuFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+O pedido deixava pontos em aberto. Ficou assim:
+
+- **Cores:** pérola e aço no normal, verde de alma no desperto. O símbolo são dois elos presos com uma chama.
+- **Ecos:** mecânica nova, para os fantasmas existirem também nos cliques e no modo Comum.
+- **Flechas devolvidas no moinho, anel que dá para pular e portal que avisa:** um estilo curto precisa de um jeito de chegar perto, e quem apanha precisa de um jeito de escapar.
+- **3 desperto:** pisam os fantasmas e depois um pé gigante.
+- **6:** junta os dois quadros do caderno, "clones fantasmas que batem" e "sumir e deixar clone".
+- **7:** junta o nunchaku gigante do caderno com as minhocas. As minhocas são o nunchaku.
+- **Entrada:** termina na pose da lutadora do caderno, de pernas cruzadas, braço esticado e o bastão preso embaixo do outro.
+- **Mestre, missões e chefe** ficam para outra sessão.
+
+## Onde mexer
+
+- Poses: `tools/art/nunchaku_poses.py`. `solto(...)` é o bastão solto: uma direção por quadro, gravada no osso `flail_item`. `python3 tools/art/nunchaku_ver.py hit1` desenha um clipe com os dois bastões.
+- Arma em 3D, corrente e rastro: `NunchakuModel`. Textura em `tools/art/nunchaku_art.py`. O rastro é calculado das poses de instantes atrás.
+- Efeitos: `NunchakuFx`. Fantasmas com pose: `NunchakuGhost`. Minhoca em viagem: `NunchakuWorm`. Clones: `GhostEntity` e `GhostRenderer`.
+- Sons: `tools/art/sons/nunchaku.py`.
+- Teste: `tools/testing/NunchakuCheck.java`. Fotos `[shots:nunchaku]`, vídeos `[shots:film_nunchakumovie]`.

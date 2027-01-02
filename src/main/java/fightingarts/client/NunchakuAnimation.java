@@ -292,7 +292,7 @@ public final class NunchakuAnimation {
         return m.setTranslation(m.m30() / 16, m.m31() / 16, m.m32() / 16);
     }
 
-    /** Um osso no espaco do rig, em unidades do modelo. */
+    /** Um osso no espaco do rig, em unidades de um dezesseis avos de bloco. */
     static Matrix4f world(Pose pose, String bone) { return new Matrix4f(AnimationRenderer.world(bone, pose, new HashMap<>(), RIG)); }
 
     /** Para onde o bastao solto aponta, visto da mao que segura o outro. */

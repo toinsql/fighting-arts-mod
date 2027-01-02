@@ -1459,7 +1459,7 @@ final class QaScenes {
             skill("nunchaku_common", 2, v, 3, 2.2, 2, 3, 6, 10, 15, 21, 27, 31, 34, 38);
             skill("nunchaku_common", 3, v, 3, 2.6, 2, 4, 7, 9, 12, 14, 16, 18, 22, 28);
         }
-        for (String v : new String[]{"fp", "side"}) scene("nunchaku_common_4", v, v.equals("fp") ? 30 : -6, () -> husk(new Vec3(0, 0, 2.4)), () -> copter(44), 2, 2, 5, 9, 20, 36, 45, 48, 50, 53, 58);
+        for (String v : new String[]{"fp", "far"}) scene("nunchaku_common_4", v, v.equals("fp") ? 30 : -6, () -> husk(new Vec3(0, 0, 2.4)), () -> copter(44), 2, 2, 5, 9, 20, 36, 45, 48, 50, 53, 58);
         ceremony(StyleId.NUNCHAKU, StyleMode.AWAKENED, "nunchaku_awaken", 8, 18, 28, 40, 50, 57, 60, 62, 66, 74, 84);
         hud("nunchaku_awakened");
         for (String v : new String[]{"fp", "side", "wide"}) {
@@ -1486,25 +1486,25 @@ final class QaScenes {
         run("day", () -> Qa.cmd("time set 3000"));
         enter(StyleId.NUNCHAKU, StyleMode.COMMON);
         for (String v : new String[]{"fp", "side"}) {
-            Qa.film("nunchakumovie_a0_cliques", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { blowsAt(4, 11, 18, 32, 39, 46); }, 2, 70);
-            Qa.film("nunchakumovie_a1_moinho", v, 4, () -> crowd(2.4), () -> { chuck(4, 1); chuck(40, -1); }, 2, 62);
-            Qa.film("nunchakumovie_a2_ciclone", v, 4, () -> crowd(2.4), () -> chuck(4, 2), 2, 62);
-            Qa.film("nunchakumovie_a3_pisao", v, 4, () -> crowd(2.6), () -> chuck(4, 3), 2, 50);
-            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> Qa.later(4, () -> copter(56)), 2, 92);
-            Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
+            Qa.film("nunchakumovie_a0_cliques", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.3, 1.5, 0.2, 1.1); blowsAt(4, 11, 18, 32, 39, 46); }, 2, 70);
+            Qa.film("nunchakumovie_a1_moinho", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-2.5, 1.6, 0.2, 1.1); chuck(4, 1); chuck(40, -1); }, 2, 62);
+            Qa.film("nunchakumovie_a2_ciclone", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-3.5, 2.3, -1.2, 0.6); chuck(4, 2); }, 2, 62);
+            Qa.film("nunchakumovie_a3_pisao", v, 4, () -> crowd(2.6), () -> { if (!v.equals("fp")) beside(-3.7, 2.0, -1.0, 1.3); chuck(4, 3); }, 2, 50);
+            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-4.6, 2.3, -0.4, 1.0); Qa.later(4, () -> copter(56)); }, 2, 92);
+            Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.8, 1.7, 0.1, 1.2); blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
         }
         Qa.film("nunchakumovie_b0_despertar", "f5", 4, () -> {}, () -> {
             me(SantoryuSkills::debugFillAwakening);
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
         }, 4, 112);
         enter(StyleId.NUNCHAKU, StyleMode.AWAKENED);
-        for (String v : new String[]{"fp", "wide"}) {
-            Qa.film("nunchakumovie_b1_moinho", v, 4, () -> crowd(4.6), () -> { chuck(4, 1); chuck(40, -1); }, 2, 66);
-            Qa.film("nunchakumovie_b2_ciclone", v, 4, () -> crowd(3.8), () -> chuck(4, 2), 2, 76);
-            Qa.film("nunchakumovie_b3_pisoes", v, 4, () -> crowd(3.8), () -> chuck(4, 3), 2, 84);
-            Qa.film("nunchakumovie_b5_minhoca", v, 4, () -> crowd(5), () -> chuck(4, 5), 2, 90);
-            Qa.film("nunchakumovie_b6_clones", v, 4, () -> crowd(5), () -> { chuck(4, 6); blowsAt(50, 57, 64); }, 2, 110);
-            Qa.film("nunchakumovie_b7_ultimo_elo", v, 4, () -> crowd(4.5), () -> chuck(4, 7), 2, 116);
+        for (String v : new String[]{"fp", "side"}) {
+            Qa.film("nunchakumovie_b1_moinho", v, 4, () -> crowd(4.6), () -> { if (!v.equals("fp")) beside(-4.2, 2.1, -1.0, 2.6); chuck(4, 1); chuck(40, -1); }, 2, 66);
+            Qa.film("nunchakumovie_b2_ciclone", v, 4, () -> crowd(3.8), () -> { if (!v.equals("fp")) beside(-4.9, 3.1, -1.7, 0.8); chuck(4, 2); }, 2, 76);
+            Qa.film("nunchakumovie_b3_pisoes", v, 4, () -> crowd(3.8), () -> { if (!v.equals("fp")) beside(-5.4, 3.0, -1.4, 2.4); chuck(4, 3); }, 2, 84);
+            Qa.film("nunchakumovie_b5_minhoca", v, 4, () -> crowd(5), () -> { if (!v.equals("fp")) beside(-5.0, 2.8, -0.4, 5.5); chuck(4, 5); }, 2, 90);
+            Qa.film("nunchakumovie_b6_clones", v, 4, () -> crowd(5), () -> { if (!v.equals("fp")) beside(-4.8, 2.5, -1.8, 2.4); chuck(4, 6); blowsAt(50, 57, 64); }, 2, 110);
+            Qa.film("nunchakumovie_b7_ultimo_elo", v, 4, () -> crowd(4.5), () -> { if (!v.equals("fp")) beside(-8.0, 4.6, -4.0, 3.0); chuck(4, 7); }, 2, 116);
         }
     }
 

@@ -612,8 +612,8 @@ public final class NunchakuFx {
     /** Roda em cima do jogador: theta e o angulo, e o bastao solto passa rente ao chao la fora. */
     private static Giant wheel(Vec3 feet, double theta) {
         Vec3 d = polar(theta, 1, 0), late = polar(theta - .34, 1, 0);
-        Vec3 tail = feet.add(0, 2.7, 0).subtract(d.scale(.9)), head = feet.add(d.scale(2.6)).add(0, 6.6, 0), mouth = feet.add(late.scale(3.9)).add(0, 5.9, 0);
-        return new Giant(tail, head, mouth, feet.add(polar(theta - .5, 8.3, 1.0)));
+        Vec3 tail = feet.add(0, 2.6, 0).subtract(d.scale(.7)), head = feet.add(d.scale(3.7)).add(0, 5.3, 0), mouth = feet.add(late.scale(5.0)).add(0, 4.5, 0);
+        return new Giant(tail, head, mouth, feet.add(polar(theta - .5, 9.0, .9)));
     }
 
     /** No plano da frente: a e o angulo do bastao preso e b o do solto, em radianos a partir do chao a frente. */
@@ -631,10 +631,10 @@ public final class NunchakuFx {
         return keys[keys.length - 1][c];
     }
 
-    /** O angulo da roda: acelera, e cada volta cai num golpe. */
+    /** O angulo da roda: o bastao solto passa na frente do jogador no tick de cada golpe (28, 38 e 48), e e ali que ele corre mais. */
     private static double theta(double t) {
-        double k = Math.clamp((t - 20) / 33, 0, 1);
-        return Math.TAU * 3.5 * (k * .55 + .45 * k * k);
+        double x = (Math.clamp(t, 20, 53) - 28) / 10;
+        return Math.TAU * x + .5 * Math.sin(Math.TAU * x) + .5;
     }
 
     private static Giant giant(Vec3 feet, Vec3 f, double t) {
@@ -683,7 +683,7 @@ public final class NunchakuFx {
     public static void last(Pen p, Vec3 feet, Vec3 ahead, double join, double fall, boolean own, double light, double t, double life, long seed) {
         Vec3 f = flat(ahead), s = side(f);
         Giant first = giant(feet, f, join);
-        double r = .62;
+        double r = .72;
         if (t < join + 2) portal(p, feet.add(s.scale(4.2)), 1.3, light, t - 6, 20, seed);
         if (t < join + 2) portal(p, feet.add(s.scale(-4.2)), 1.3, light, t - 6, 20, seed + 1);
         seal(p, feet, 2.6 * out((t - 2) / 10), t * .05, true, .8, ease((t - fall) / 12), seed);

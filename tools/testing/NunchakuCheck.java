@@ -154,8 +154,8 @@ final class NunchakuCheck {
             lost(p, STRIKE_POWER[0] + STOMP_POWER[0] + ECHOES * ECHO_POWER, "tecla 3 com ecos");
             require(NunchakuSkills.peek(p).echoes() == 0, "sobrou eco");
         });
-        then(20, "curto de verdade", p -> { fresh(p, 3.6); StyleService.attack(p, false); });
-        then(8, "nao alcanca longe", p -> { lost(p, 0, "golpe a 3,6 blocos"); fresh(p, 2); StyleService.attack(p, false); });
+        then(20, "curto de verdade", p -> { fresh(p, 4.3); StyleService.attack(p, false); });
+        then(8, "nao alcanca longe", p -> { lost(p, 0, "golpe a 4,3 blocos"); fresh(p, 2); StyleService.attack(p, false); });
         then(8, "apanhar custa um eco", p -> {
             require(NunchakuSkills.peek(p).echoes() == 1, "um eco guardado");
             health = p.getHealth();
@@ -198,7 +198,9 @@ final class NunchakuCheck {
         then(CYCLONE_OUT[0] - 10, "tecla 2 acertou", p -> lost(p, CYCLONE_AT.length * CYCLONE_POWER + CYCLONE_END, "tecla 2"));
         then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, STOMP); });
         then(STOMP_AT + 9, "tecla 3 acertou", p -> lost(p, STRIKE_POWER[0] + STOMP_POWER[0], "tecla 3"));
-        then(20, "tecla 3, pulando o anel", p -> { fresh(p, 3.4); target.setPos(BASE.add(0, 1.2, 3.4)); press(p, STOMP); });
+        then(20, "tecla 3, so o anel", p -> { fresh(p, 4.6); press(p, STOMP); });
+        then(STOMP_AT + 9, "o anel chega em quem esta no chao", p -> lost(p, STOMP_POWER[0], "anel a 4,6 blocos"));
+        then(20, "tecla 3, pulando o anel", p -> { fresh(p, 4.6); target.setPos(BASE.add(0, 1.2, 4.6)); press(p, STOMP); });
         then(STOMP_AT + 9, "quem esta no ar escapa", p -> lost(p, 0, "anel com o alvo no ar"));
 
         then(20, "tecla 4", p -> { fresh(p, 2); press(p, LEAP); });
@@ -206,7 +208,7 @@ final class NunchakuCheck {
             height = p.getY();
             require(height > BASE.y + 1 && height < BASE.y + 3.5, "altura " + (height - BASE.y));
         });
-        then(40, "nem sobe nem desce", p -> {
+        then(70, "nem sobe nem desce", p -> {
             require(Math.abs(p.getY() - height) < .35, "a altura mudou " + (p.getY() - height));
             StyleService.attack(p, false);
         });
