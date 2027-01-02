@@ -37,7 +37,7 @@ O pedido deixava pontos em aberto. Ficou assim:
 - **3 desperto:** pisam os fantasmas e depois um pé gigante.
 - **6:** junta os dois quadros do caderno, "clones fantasmas que batem" e "sumir e deixar clone".
 - **7:** junta o nunchaku gigante do caderno com as minhocas. As minhocas são o nunchaku.
-- **Entrada:** termina na pose da lutadora do caderno, de pernas cruzadas, braço esticado e o bastão preso embaixo do outro.
+- **Entrada:** termina na pose da lutadora do caderno, de pernas cruzadas, braço esticado e o nunchaku escondido atrás das costas.
 - **Mestre, missões e chefe** ficam para outra sessão.
 
 ## Onde mexer
