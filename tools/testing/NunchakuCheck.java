@@ -229,7 +229,7 @@ final class NunchakuCheck {
         then(20, "tecla 2 desperta", p -> { fresh(p, 4.6); press(p, CYCLONE); });
         then(DRAG_AT[2] + 1, "puxou para o centro", p -> require(target.position().subtract(BASE).horizontalDistance() < 2.4, "devia estar perto do centro: " + target.position().subtract(BASE)));
         then(CYCLONE_OUT[1] - DRAG_AT[2] + 3, "tecla 2 desperta acertou", p -> lost(p, DRAG_AT.length * DRAG_POWER + DRAG_END, "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, STOMP); });
+        then(20, "tecla 3 desperta", p -> { fresh(p, 3.8); press(p, STOMP); });
         then(FOOT_AT + 4, "tecla 3 desperta acertou", p -> lost(p, STRIKE_POWER[1] + STOMP_POWER[1] + ECHO_STOMPS.length * ECHO_STOMP_POWER + FOOT_POWER, "tecla 3 desperta"));
         then(30, "tecla 5", p -> { fresh(p, 4); press(p, WORM); });
         then(CLIMB_AT, "a minhoca leva", p -> {

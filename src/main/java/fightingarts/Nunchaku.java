@@ -160,7 +160,7 @@ public final class Nunchaku {
     public static final int[] ECHO_STOMPS = {19, 24, 29};
     static final double[] STRIKE_POWER = {.6, .4}, STOMP_POWER = {2.0, 1.0};
     static final double ECHO_STOMP_POWER = .55, FOOT_POWER = 1.9;
-    public static final double STOMP_RADIUS = 5, ECHO_STOMP_RADIUS = 3.4, FOOT_RADIUS = 4.6, FOOT_AHEAD = 4, RING_SPEED = .85;
+    public static final double STOMP_RADIUS = 5, ECHO_STOMP_RADIUS = 3.9, FOOT_RADIUS = 4.6, FOOT_AHEAD = 4, RING_SPEED = .85;
 
     /** Helicoptero: sobe RISE ticks a LIFT blocos por tick e depois so desliza. */
     public static final int RISE = 7;
