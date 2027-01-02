@@ -94,7 +94,7 @@ final class MateriaDojo extends Dojo.Theme {
             if (!Dojo.inside(x + 3, z + 3) || !Dojo.inside(x - 1, z - 1)) continue;
             for (int q = 0; q < s; q++) for (int w = 0; w < s; w++) for (int e = 0; e < s; e++) if (d.free(x + q, y + w, z + e)) d.set(x + q, y + w, z + e, s == 1 ? Blocks.GOLD_BLOCK : i % 4 == 0 ? Blocks.BLACK_CONCRETE : Blocks.SMOOTH_QUARTZ);
         }
-        for (int i = 0; i < 70; i++) { int x = -33 + d.r.nextInt(68), z = -28 + d.r.nextInt(56); if (Dojo.inside(x, z) && d.get(x, -1, z).is(Blocks.CALCITE) && d.free(x, 0, z)) d.set(x, 0, z, d.r.nextInt(3) == 0 ? Blocks.AMETHYST_CLUSTER : d.r.nextBoolean() ? Blocks.QUARTZ_SLAB : Blocks.WHITE_CARPET); }
+        for (int i = 0; i < 70; i++) { int x = -33 + d.r.nextInt(68), z = -28 + d.r.nextInt(56); if (Math.hypot(x, z) > 20 && Dojo.inside(x, z) && d.get(x, -1, z).is(Blocks.CALCITE) && d.free(x, 0, z)) d.set(x, 0, z, d.r.nextInt(3) == 0 ? Blocks.AMETHYST_CLUSTER : d.r.nextBoolean() ? Blocks.QUARTZ_SLAB : Blocks.WHITE_CARPET); }
     }
 
     private static void obelisk(Dojo d, int x, int z, int h, boolean broken) {

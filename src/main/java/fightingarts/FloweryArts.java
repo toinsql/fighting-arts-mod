@@ -19,7 +19,7 @@ final class FloweryArts {
     /** Fields: the box, and the dark around it. */
     static final int BOX = 1;
     /** How long the prey may strike. */
-    static final int FREE = 130;
+    static final int FREE = 105;
 
     // ------------------------------------------------------------------ the gardener
 
@@ -169,16 +169,17 @@ final class FloweryArts {
                     // The white of the seventh fills everything: a blade in time, or a dash.
                     boolean white = d.wave() == 99;
                     g.worth = 60;
-                    if (g.hit(p, white ? 14 : 3.2 + 3 * FloweryTricks.POWER[play.key], !white, s.mid.add(0, 1, 0))) s.hurt.add(p.getUUID());
+                    if (g.hit(p, white ? 14 : 4.4 + 4 * FloweryTricks.POWER[play.key], !white, s.mid.add(0, 1, 0))) s.hurt.add(p.getUUID());
                 }
             }
             if (t < s.ends) return true;
             games.remove(g);
             g.sound(CombatSounds.TURN_BOX_OPEN.get(), 2.2f, 1);
             if (last()) return false;
-            g.quiet = g.now() + FREE;
+            int free = FREE - 25 * (g.boss.phase() - 1);
+            g.quiet = g.now() + free;
             g.call(2, 50);
-            g.pose("sua_vez", 0, 10, FREE);
+            g.pose("sua_vez", 0, 10, free);
             // Nobody was touched: that frightens it.
             if (s.hurt.isEmpty() && !g.boss.prey().isEmpty()) { g.later(14, () -> { g.call(6, 36); g.sound(CombatSounds.ONCE_MORE.get(), 2.4f, 1); }); g.boss.strain(70); }
             return false;

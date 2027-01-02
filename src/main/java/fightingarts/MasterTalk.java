@@ -202,6 +202,8 @@ public final class MasterTalk {
         }
     }
 
+    /** What a master shows after a lesson never harms anybody. */
+    @SubscribeEvent public static void shown(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) { if (e.getSource().getEntity() instanceof StyleMaster || e.getSource().getDirectEntity() instanceof StyleMaster) e.setCanceled(true); }
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post e) { if (e.getNewDamage() > 0 && e.getEntity() instanceof ServerPlayer p) close(p); }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) close(p); }
 }

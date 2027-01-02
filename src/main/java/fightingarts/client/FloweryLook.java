@@ -165,7 +165,7 @@ final class FloweryLook extends MasterLook {
             Vec3 o = from.add(d.scale((i + .5) * .85 / l)).add(side(d.normalize()).scale((chance(seed, i) - .5) * half));
             double h = (3.6 + 2 * chance(seed, i + 40)) * up;
             boolean blue = i % 5 == 2;
-            for (int k = 0; k < 4; k++) { ink(p, blue ? Ramp.VOLT : k % 2 == 0 ? Ramp.LEAFY : Ramp.LIME, light, seed + i); p.box(o.add(0, h * (k + .5) / 4, 0), new Vec3(.12, 0, 0), new Vec3(0, h / 8.6, 0), new Vec3(0, 0, .12)); }
+            for (int k = 0; k < 4; k++) { ink(p, blue ? Ramp.VOLT : k % 2 == 0 ? Ramp.WHITE : Ramp.PEARL, light, seed + i); p.box(o.add(0, h * (k + .5) / 4, 0), new Vec3(.12, 0, 0), new Vec3(0, h / 8.6, 0), new Vec3(0, 0, .12)); }
             p.ink(Ramp.LEAFY).seed(seed + i);
             p.board(Pen.Sink.LIGHT, Cell.LEAF, i & 3, o.add(.2, h * .8, .1), .24, i);
         }

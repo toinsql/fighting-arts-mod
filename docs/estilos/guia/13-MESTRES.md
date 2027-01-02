@@ -63,7 +63,7 @@ A pose aceita uma ação do kit ou um clipe cru: `=clipe@12` faz o tick 12 do cl
 
 `StyleBoss.beastly` diz quais estilos trocam de corpo na força total. A ficha leva `beast_name` e `beast_title`, `MasterLook.body` desenha o corpo e os golpes da força total (`forms` 2) são só dele. Esse chefe não usa o kit nem levanta guarda.
 
-A Primeira Flor usa turnos (`FloweryArts.Turn`): na vez dela o jogador fica numa caixa e os padrões são os mesmos da Fonte Escura (`FloweryTricks`). Depois `quiet` deixa a flor sem ação e sem defesa por 130 ticks. Uma vez inteira sem levar nada quebra parte da postura dela.
+A Primeira Flor usa turnos (`FloweryArts.Turn`): na vez dela o jogador fica numa caixa e os padrões são os mesmos da Fonte Escura (`FloweryTricks`). Depois `quiet` deixa a flor sem ação e sem defesa por 105 ticks (80 na segunda vida), e nesse tempo os golpes do jogador valem uma vez e meia. Uma vez inteira sem levar nada quebra parte da postura dela.
 
 ## O lugar
 

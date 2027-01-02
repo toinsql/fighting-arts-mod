@@ -167,8 +167,10 @@ public class StyleBoss extends PathfinderMob {
         if (state() == LAST_STAND) return false;
         // No single blow decides a duel.
         // Who made the life shorter in the settings wants a shorter fight.
-        float cap = getMaxHealth() * (broken() ? .065f : .03f) / (float) Math.min(1, Mastery.BOSS_HEALTH.get());
-        float dealt = Math.min(amount * (broken() ? 1.5f : mind() != null && mind().waking ? .25f : 1), cap);
+        // Who waited for the own turn strikes harder in it.
+        boolean open = mind() != null && mind().hush(level().getGameTime());
+        float cap = getMaxHealth() * (broken() ? .065f : open ? .045f : .03f) / (float) Math.min(1, Mastery.BOSS_HEALTH.get());
+        float dealt = Math.min(amount * (broken() || open ? 1.5f : mind() != null && mind().waking ? .25f : 1), cap);
         float before = getHealth();
         boolean last = form() == 1 && phase() == 2;
         if (last && before - dealt <= getMaxHealth() * .12f) dealt = Math.max(0, before - getMaxHealth() * .12f);
@@ -220,6 +222,7 @@ public class StyleBoss extends PathfinderMob {
     private void kneel() {
         if (state() == YIELDED) return;
         state(YIELDED);
+        clearFire();
         setHealth(1);
         if (mind() != null) mind().knelt(level().getGameTime(), 20000);
         if (trial != null) trial.bossFell();
