@@ -473,8 +473,8 @@ public final class BoxeFx {
             // A concha de ar que ele empurra com a guarda, larga e curta.
             for (int i = 0; i < 3; i++) {
                 double q = (t * .22 + i / 3.0) % 1;
-                ink(p, i == 0 ? Ramp.WHITE : fire ? Ramp.FIRE : Ramp.FLESH, .8 * Math.sin(Math.PI * q), Math.max(fade, q * .7)).seed(seed + i);
-                p.ring(body.add(d.scale(.9 - 1.3 * q)), x, UP, .35 + .75 * q, .18 * (1 - q) + .03, -.7);
+                ink(p, i == 0 ? Ramp.WHITE : fire ? Ramp.FIRE : Ramp.FLESH, .6 * Math.sin(Math.PI * q), Math.max(fade, q * .7)).seed(seed + i);
+                p.ring(body.add(d.scale(1.15 - 1.3 * q)), x, UP, .45 + .85 * q, .10 * (1 - q) + .02, -.5);
             }
         }
         for (int i = 0; i < 14; i++) {

@@ -294,7 +294,7 @@ public final class BoxeSkills {
         }
         if (mark != null && !valid(p, mark)) mark = null;
         if (mark != null && age < last) {
-            hold(p, mark, .85 + mark.getBbWidth() / 2);
+            hold(p, mark, .62 + mark.getBbWidth() / 2);
             SantoryuSkills.stunWithMomentum(mark, 3);
         }
         if (age == KNEE_AT || awake && age == KNEE2_AT) {
