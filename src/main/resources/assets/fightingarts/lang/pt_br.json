@@ -215,5 +215,16 @@
   "death.attack.fightingarts.diable_6": "%1$s foi grelhado por %2$s",
   "death.attack.fightingarts.diable_cuit": "%1$s ficou bem passado nas mãos de %2$s... ou melhor, nos pés",
   "death.attack.fightingarts.diable_hell": "%1$s virou uma lembrança do inferno de %2$s",
-  "death.attack.fightingarts.diable_awakening": "%1$s ficou perto demais do fogão de %2$s"
+  "death.attack.fightingarts.diable_awakening": "%1$s ficou perto demais do fogão de %2$s",
+  "item.fightingarts.nunchaku_arma": "Nunchaku",
+  "fightingarts.nunchaku.name": "Nunchaku",
+  "fightingarts.nunchaku.awake": "Nunchaku • Corrente das Almas",
+  "death.attack.fightingarts.nunchaku_basic": "%1$s perdeu a luta para %2$s",
+  "death.attack.fightingarts.nunchaku_1": "%1$s não desviou da onda de %2$s",
+  "death.attack.fightingarts.nunchaku_2": "%1$s foi atravessado por %2$s",
+  "death.attack.fightingarts.nunchaku_3": "%2$s abriu o chão embaixo de %1$s",
+  "death.attack.fightingarts.nunchaku_5": "%1$s não aguentou a rajada de %2$s",
+  "death.attack.fightingarts.nunchaku_7": "%1$s sumiu no golpe final de %2$s",
+  "death.attack.fightingarts.nunchaku_dive": "%2$s caiu em cima de %1$s",
+  "death.attack.fightingarts.nunchaku_awakening": "%1$s chegou perto demais do despertar de %2$s"
 }
