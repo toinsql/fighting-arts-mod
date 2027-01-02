@@ -1532,12 +1532,15 @@ final class QaScenes {
             Qa.later(27, () -> gun(Pistolas.RECOIL));
         }, 4, 62);
         if (wantsFang()) {
-            for (String v : new String[]{"side", "f5"}) Qa.film("pistolasmovie_v", v, 4, () -> me(p -> { if (StyleService.current(p).mode() == StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.COMMON); }), () -> {
-                if (v.equals("side")) beside(-3.0, 1.5, 4.2, 0);
-                mc().options.hideGui = true;
-                me(SantoryuSkills::debugFillAwakening);
-                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
-            }, 4, 100);
+            // Um despertar por vez: o segundo nao sai com a barra ja gasta.
+            for (String v : new String[]{"f5", "front"}) if (Qa.want("film_pistolasmovie_v_" + v)) {
+                Qa.film("pistolasmovie_v", v, 4, () -> {}, () -> {
+                    mc().options.hideGui = true;
+                    me(SantoryuSkills::debugFillAwakening);
+                    Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+                }, 4, 110);
+                break;
+            }
             enter(StyleId.PISTOLAS, StyleMode.AWAKENED);
         }
         for (String v : new String[]{"side", "fp", "f5"}) {

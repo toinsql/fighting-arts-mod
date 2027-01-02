@@ -224,7 +224,13 @@ final class PistolasCheck {
         then(30, "tecla 6", p -> { fresh(p, 8); other.setPos(target.position().add(4, 0, 0)); press(p, BROOD); });
         then(BROOD_AT + BITE_AFTER + 3, "as cobras morderam", p -> { lost(p, BROOD_POWER + BITE_POWER, "tecla 6, tiro e mordida"); require(SantoryuSkills.stunned(target) && SantoryuSkills.stunned(other), "presos"); });
         then(20, "apertaram", p -> { lost(p, BROOD_POWER + BITE_POWER + SQUEEZE_POWER, "tecla 6"); double o = (500 - other.getHealth()) / power(p); require(Math.abs(o - BITE_POWER - SQUEEZE_POWER) < .02, "o de lado: " + o); });
-        then(30, "tecla 7", p -> { fresh(p, 6); press(p, BOIUNA); });
+        then(30, "tecla 7", p -> {
+            fresh(p, 6);
+            // Bicho sem IA nao anda nem empurrado, e este precisa ser carregado.
+            target.setNoAi(false);
+            target.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            press(p, BOIUNA);
+        });
         then(CANNON_AT - 2, "tecla 7 ainda sobe", p -> lost(p, 0, "tecla 7 cedo demais"));
         then(FLIGHT, "a Boiuna levou", p -> { lost(p, DRAG_POWER, "tecla 7, arrasto"); require(target.getZ() > BASE.z + 9, "foi carregado: " + (target.getZ() - BASE.z)); });
         then(JAWS_AT - CANNON_AT - FLIGHT + 6, "e mordeu", p -> lost(p, DRAG_POWER + JAWS_POWER, "tecla 7"));
