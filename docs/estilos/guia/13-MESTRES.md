@@ -67,7 +67,7 @@ A Primeira Flor usa turnos (`FloweryArts.Turn`): na vez dela o jogador fica numa
 
 ## O lugar
 
-`Dojo` faz a base comum: planalto, arena de 18 blocos, tatame e cinco bonecos. Cada `Theme` troca `arena`, `hall`, `shed`, `gate`, `light` e `decorate`. Use fogueira e não fogo: fogo queima a madeira do dojo. No mundo normal, o dojo nasce depois da vegetação (`top_layer_modification`), e `Dojo.sweep` corta uma vez as copas que uma árvore vizinha deixou por cima. Por isso toda folha do dojo precisa de `PERSISTENT`.
+`Dojo` faz a base comum: planalto, arena de 18 blocos, tatame e cinco bonecos. Cada `Theme` troca `arena`, `hall`, `shed`, `gate`, `light` e `decorate`. Use fogueira e não fogo: fogo queima a madeira do dojo. No mundo normal, o dojo nasce depois da vegetação (`top_layer_modification`), e `Dojo.sweep` corta uma vez as copas que uma árvore vizinha deixou por cima. Por isso toda folha do dojo precisa de `PERSISTENT`. Todos os dojos dividem o mesmo sorteio (`structure_set/dojos.json`), com pelo menos 9 chunks entre um e outro. Um estilo novo entra nessa lista. Em um arquivo próprio, ele poderia nascer em cima de outro dojo.
 
 ## Dificuldade
 

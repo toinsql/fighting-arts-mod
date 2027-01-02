@@ -394,7 +394,7 @@ public final class Dojo {
             p.set(o.getX() + x, o.getY() + y, o.getZ() + z);
             BlockState s = w.getBlockState(p);
             boolean wild = s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
-            boolean trunk = x * x + z * z < 17 * 17 && (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.VINE) || s.is(Blocks.COCOA));
+            boolean trunk = x * x + z * z < 17 * 17 && (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.VINE) || s.is(Blocks.COCOA));
             if (wild || trunk) w.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         }
         return true;

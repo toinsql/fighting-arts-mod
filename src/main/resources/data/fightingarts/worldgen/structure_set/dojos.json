@@ -1,0 +1,50 @@
+{
+  "structures": [
+    {
+      "structure": "fightingarts:dojo_diable",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_enxada",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_esgrima",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_flowery",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_highwood",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_kungfu",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_materia",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_santoryu",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_saque",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_teatro",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 9,
+    "salt": 5230417
+  }
+}
