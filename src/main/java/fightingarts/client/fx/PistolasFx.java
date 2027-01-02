@@ -41,13 +41,13 @@ public final class PistolasFx {
             Vec3 s = side(d), n = s.cross(d);
             double u = (i + .5) / parts, w = r * Math.min(1, .16 + u * 3.2) * (1 - .28 * ease((u - .8) / .2)), melt = gone + .25 * (1 - u) * gone;
             Vec3 o = at[i].lerp(at[i + 1], .5), half = d.scale(l * .56);
-            p.ink(Ramp.INK, 1, melt).place(Math.min(.95, light + .12)).shade(i % 2 == 0 ? -.1 : .12).seed(seed + i);
+            p.ink(Ramp.INK, 1, melt).place(Math.min(.95, light + .28)).shade(i % 2 == 0 ? -.04 : .2).seed(seed + i);
             p.box(o, s.scale(w), n.scale(w * .82), half);
             if (shade) continue;
             // A barriga clara e um losango nas costas a cada duas caixas.
-            p.ink(Ramp.LIME, 1, melt).place(Math.min(.98, light + .35)).shade(.05).seed(seed + i + 90);
+            p.ink(Ramp.LIME, 1, melt).place(Math.min(.98, light + .5)).shade(.1).seed(seed + i + 90);
             p.box(o.subtract(n.scale(w * .62)), s.scale(w * .72), n.scale(w * .30), half.scale(.96));
-            if (i % 2 == 1) p.box(o.add(n.scale(w * .72)), s.scale(w * .46), n.scale(w * .18), half.scale(.62));
+            if (i % 2 == 1) p.box(o.add(n.scale(w * .72)), s.scale(w * .62), n.scale(w * .2), half.scale(.74));
         }
         Vec3 d = at[parts].subtract(at[parts - 1]);
         if (d.lengthSqr() > 1e-8) head(p, at[parts], d.normalize(), r, jaw, gone, light, shade, seed);
@@ -583,8 +583,8 @@ public final class PistolasFx {
             p.board(Cell.BURST_1, p.loop(Cell.BURST_1, 1, 0), o, .55, t);
         }
         for (int i = 0; i < spare; i++) {
-            double q = i * Math.TAU / 5, tail = Math.max(0, go - 3.2);
-            snake(p, u -> { double s = tail + (go - tail) * u; return a.add(d.scale(s)).add(turn(x, y, q + s * .8).scale(.55 + .02 * s)); }, .11, 12, .6, ease((t - far / 3 - 2) / 7), light, false, seed + i);
+            double q = i * Math.TAU / 5, tail = Math.max(0, go - 4.4);
+            snake(p, u -> { double s = tail + (go - tail) * u; return a.add(d.scale(s)).add(turn(x, y, q + s * .8).scale(.8 + .02 * s)); }, .19, 16, .8, ease((t - far / 3 - 3) / 8), light, false, seed + i);
         }
         for (int i = 0; i < 4; i++) {
             double age = (t - i * .9) / 10;
@@ -608,11 +608,13 @@ public final class PistolasFx {
         DoubleFunction<Vec3> body = u -> feet.add(polar(phase + u * Math.TAU * 2.1, r * (1 - .12 * u) * (1 - .25 * ease((u - .88) / .12)), .10 + high * .84 * u));
         if (wrap < 1) {
             Vec3 mouth = body.apply(0), x = side(look);
-            double go = ease(Math.min(1, (t + .6) / bite)), back = Math.max(0, go - .35);
-            DoubleFunction<Vec3> leap = u -> bend(from, from.add(look.scale(from.distanceTo(mouth) * .4)).add(x.scale((n - 2) * 1.1)).add(0, 1.2 + .4 * (n % 2), 0), mouth.add(0, 1.4, 0), mouth, u);
+            double go = ease(Math.min(1, (t + .6) / bite)), back = Math.max(0, go - .55);
+            Vec3 y = x.cross(look);
+            // As cinco saem juntas, torcidas em volta da bala, e cada uma abre para o seu lado antes do bote.
+            DoubleFunction<Vec3> leap = u -> from.lerp(mouth, u).add(turn(x, y, n * Math.TAU / 5 + u * 7.5).scale(.95 * Math.pow(Math.max(0, Math.sin(Math.PI * u)), .7))).add(0, .55 * Math.sin(Math.PI * u), 0);
             // Do pulo para o abraco: a cabeca continua subindo pelo corpo e a cauda chega depois.
-            snake(p, u -> { double s = u * (1 - back + wrap) + back; return s <= 1 || t < bite - 1 ? leap.apply(Math.min(go, s)) : body.apply(Math.min(1, (s - 1) / Math.max(.2, wrap) * wrap)); }, .12, 16, 1 - wrap, 0, light, false, seed);
-        } else snake(p, body, .13, 20, squeeze * (1 - gone), gone, light, false, seed);
+            snake(p, u -> { double s = u * (1 - back + wrap) + back; return s <= 1 || t < bite - 1 ? leap.apply(Math.min(go, s)) : body.apply(Math.min(1, (s - 1) / Math.max(.2, wrap) * wrap)); }, .20 - .05 * wrap, 20, 1 - wrap, 0, light, false, seed);
+        } else snake(p, body, .15, 22, squeeze * (1 - gone), gone, light, false, seed);
         if (t > bite && t < bite + 7) {
             double k = (t - bite) / 7;
             p.ink(Ramp.WHITE, 1, k).seed(seed);
@@ -641,8 +643,9 @@ public final class PistolasFx {
      * Ela sai do chao enrolada no dono e passa por cima do ombro dele. A boca abre e vira canhao.
      * @param ahead para onde ele olha, no chao. @param aim para onde ele mira. @param charge tick em que a luz comeca a juntar
      */
-    public static void serpent(Pen p, Vec3 feet, Vec3 ahead, Vec3 aim, double charge, double light, double t, double life, long seed) {
-        Vec3 right = side(ahead), head = feet.add(ahead.scale(1.25)).add(right.scale(1.05)).add(0, 2.55, 0);
+    public static void serpent(Pen p, Vec3 feet, Vec3 ahead, Vec3 aim, boolean own, double charge, double light, double t, double life, long seed) {
+        // Para quem olha pelos olhos dele, a cabeca passa mais longe: ela aparece inteira e nao tampa a mira.
+        Vec3 right = side(ahead), head = feet.add(ahead.scale(own ? 3.1 : 1.25)).add(right.scale(own ? 1.75 : 1.05)).add(0, own ? 2.7 : 2.55, 0);
         double grow = ease(t / (charge - 1)), load = Math.clamp((t - charge) / (life - charge), 0, 1), shakeBy = .05 * load * load;
         DoubleFunction<Vec3> body = q -> {
             Vec3 sway = polar(p.now * .16 + q * 9, .06 * (1 - q), 0);

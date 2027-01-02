@@ -176,7 +176,7 @@ final class PistolasVfx {
                 if (t > 8 && t < 22) PistolasFx.loaded(p, guns(actor, p), from, false, (t - 8) % 7, 8, seed);
             });
             case SERPENT -> FxStage.play(from, life, (p, t) -> PistolasFx.serpent(p, actor.getPosition(p.partial()), Pen.flat(actor.getViewVector(p.partial())), actor.getViewVector(p.partial()),
-                    CHARGE_AT - RISE_AT, light, t, life, seed));
+                    own, CHARGE_AT - RISE_AT, light, t, life, seed));
             case CANNON -> {
                 PistolasModel.fired(actor, BOTH, f.start());
                 FxStage.play(from.lerp(to, .3), life, (p, t) -> PistolasFx.cannon(p, from, to, own, FLIGHT, light, t, life, seed));

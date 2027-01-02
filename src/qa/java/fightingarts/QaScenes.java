@@ -1497,13 +1497,10 @@ final class QaScenes {
     static void pistolasmovie() {
         kit(StyleId.PISTOLAS);
         run("day", () -> Qa.cmd("time set 12800"));
-        for (String v : new String[]{"front", "side"}) Qa.film("pistolasmovie_e", v, 4, () -> {
-            me(p -> { if (StyleService.current(p).mode() == StyleMode.COMMON) StyleService.toggle(p, StyleMode.COMMON); });
-        }, () -> {
-            if (v.equals("side")) beside(-1.9, 1.5, 3.0, 0);
+        Qa.film("pistolasmovie_e", "front", 4, () -> {}, () -> {
             mc().options.hideGui = true;
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
-        }, 4, 62);
+        }, 4, 78);
         enter(StyleId.PISTOLAS, StyleMode.COMMON);
         for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
             run("warm " + camera, () -> {

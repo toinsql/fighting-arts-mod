@@ -153,7 +153,7 @@ public final class Pistolas {
     static final int[] RECOILS = {2, 3};
     public static final int[] VIPER_AT = {8, 11, 14, 17, 20, 23};
     public static final int BURST_AT = 42, BURST_STEP = 2;
-    public static final int BROOD_AT = 14, SNAKES = 5, BITE_AFTER = 7, SQUEEZE_AT = 38;
+    public static final int BROOD_AT = 14, SNAKES = 5, BITE_AFTER = 9, SQUEEZE_AT = 38;
     public static final int RISE_AT = 8, CHARGE_AT = 24, CANNON_AT = 46, FLIGHT = 20, JAWS_AT = 74;
 
     /** Dano em vezes o dano da arma: {normal, desperto}. */
