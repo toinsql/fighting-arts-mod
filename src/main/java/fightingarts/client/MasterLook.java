@@ -33,11 +33,11 @@ class MasterLook {
             case TEATRO -> new TeatroLook();
             case FLOWERY -> new FloweryLook();
             case DIABLE -> new DiableLook();
-            case NUNCHAKU -> new MasterLook(Cell.SEAL_BLADES, Ramp.SOUL, Ramp.PEARL, Ramp.WHITE);
-            case BOXE -> new MasterLook(Cell.SEAL_BLADES, Ramp.FIRE, Ramp.GOLD, Ramp.BLAST);
-            case PISTOLAS -> new MasterLook(Cell.SEAL_EYE, Ramp.LIME, Ramp.GOLD, Ramp.INK);
-            case BASTAO -> new MasterLook(Cell.SEAL_ROOTS, Ramp.GOLD, Ramp.DUSTY, Ramp.BARK);
-            case YOYO -> new MasterLook(Cell.SEAL_COMPASS, Ramp.BREEZE, Ramp.WHITE, Ramp.GOLD);
+            case NUNCHAKU -> new NunchakuLook();
+            case BOXE -> new BoxeLook();
+            case PISTOLAS -> new PistolasLook();
+            case BASTAO -> new BastaoLook();
+            case YOYO -> new YoyoLook();
         });
     }
 
@@ -158,6 +158,44 @@ class MasterLook {
         SantoryuFx.leaf(p, mid.add(0, .25, 0), d, turn(s, UP, .42), half * .82, .8, 1.1, .2, fade);
     }
 
+    /** One slice of the sand, {@code half} to each side of {@code angle}. Red is loaded, green is the empty one. */
+    void sector(Pen p, Vec3 at, double angle, double half, double r, boolean red, double t, double life, double light, long seed) {
+        double a = span(t, 0, 4) * (1 - span(t, life, life + 3)), k = span(t, 0, life), near = .9;
+        Ramp main = red ? life - t < 5 ? Ramp.WHITE : Ramp.CRIMSON : Ramp.LIME;
+        if (a > 0) {
+            Vec3 o = at.add(0, .07, 0);
+            p.ink(red ? Ramp.CRIMSON : Ramp.LIME, a).seed(seed);
+            for (int s = -1; s <= 1; s += 2) { double w = angle + s * (half - .012); p.scratch(o.add(polar(w, near, 0)), o.add(polar(w, r, 0)), polar(w + Math.PI / 2, .07, 0), red); }
+            int n = Math.max(6, (int) (half * 2 * r / 1.1));
+            // The slice fills from the middle. Full is fire.
+            double to = near + (r - near) * (red ? k : 1);
+            Rib[] ribs = new Rib[n + 1], edge = new Rib[n + 1];
+            for (int i = 0; i <= n; i++) {
+                double w = angle - half + 2 * half * i / n;
+                ribs[i] = new Rib(o.add(polar(w, near, 0)), o.add(polar(w, to, 0)), red ? .55 + .3 * k : .42, .25);
+                edge[i] = new Rib(o.add(polar(w, r - .2, .01)), o.add(polar(w, r, .01)), 1, 0);
+            }
+            p.ink(main, a * (red ? .45 + .4 * k : .5 + .2 * Math.sin(t * .4))).seed(seed + 1);
+            p.wake(ribs);
+            p.ink(main, a).seed(seed + 2);
+            p.wake(edge);
+        }
+        if (!red || t <= life) return;
+        double q = (t - life) / 20;
+        int n = (int) Math.clamp(half * r * r * .22, 5, 34);
+        for (int i = 0; i < n; i++) {
+            double w = angle + half * .92 * (2 * chance(seed, i) - 1), far = r * Math.sqrt((i + .5) / n), own = q * 1.25 - .25 * i / n;
+            if (own <= 0 || own >= 1) continue;
+            slice(p, at.add(polar(w, far, 0)), own, i, light, seed + i);
+        }
+    }
+
+    /** One of the many small blows that fill a slice. own runs from 0 to 1. */
+    void slice(Pen p, Vec3 at, double own, int i, double light, long seed) {
+        p.ink(ink[i % 3], 1, ease(own)).seed(seed);
+        p.streak(at, at.add(0, 2.6 * Math.sin(Math.PI * Math.min(1, own * 1.2)), 0), .22 * (1 - own));
+    }
+
     /** What falls from the sky of this style. */
     void bolt(Pen p, Vec3 at, double size, double t, double light, long seed) {
         SantoryuFx.strike(p, at.add(2 * chance(seed, 1) - 1, 14, 2 * chance(seed, 2) - 1), at.add(0, .15, 0), t, seed);
@@ -178,6 +216,9 @@ class MasterLook {
 
     /** The body of a master who is no longer a person. */
     void body(Pen p, StyleBoss boss, Vec3 feet, double now, double light, Act act) {}
+
+    /** The same for a body of blocks or of a model. The pose stands at the feet and looks to the south. */
+    void mesh(StyleBoss boss, double partial, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light, Act act) {}
 
     /** What stands around a master in the second life of the full strength. */
     void aura(Pen p, LivingEntity boss, Vec3 feet, double now, boolean weak) {}

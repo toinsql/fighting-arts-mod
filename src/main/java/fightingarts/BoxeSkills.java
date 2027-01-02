@@ -743,7 +743,9 @@ public final class BoxeSkills {
             return;
         }
         if (now < ready(p, key)) return;
+        if (!Mastery.mayUse(p, StyleId.BOXE, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.BOXE, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());

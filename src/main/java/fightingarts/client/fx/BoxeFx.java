@@ -41,7 +41,7 @@ public final class BoxeFx {
     }
 
     /** Chamas em pe numa roda. */
-    private static void fence(Pen p, Vec3 at, double r, int count, double high, double k, double spin, long seed) {
+    public static void fence(Pen p, Vec3 at, double r, int count, double high, double k, double spin, long seed) {
         if (k <= 0 || k >= 1) return;
         for (int i = 0; i < count; i++) {
             double w = i * Math.TAU / count + spin, q = .6 + .5 * chance(seed, i), own = Math.clamp(k * (1 + .4 * chance(seed, i + 30)), 0, 1);
@@ -76,7 +76,7 @@ public final class BoxeFx {
     }
 
     /** Uma fita que se enrola num caminho. */
-    private static void helix(Pen p, Vec3 from, Vec3 d, double far, double r0, double r1, double turns, double start, double tail, double head, double thick, double gone) {
+    public static void helix(Pen p, Vec3 from, Vec3 d, double far, double r0, double r1, double turns, double start, double tail, double head, double thick, double gone) {
         if (head - tail < .02) return;
         Vec3 x = side(d), y = x.cross(d);
         int n = Math.clamp((int) ((head - tail) * (turns * 22 + far * 2)), 10, 80);
@@ -103,14 +103,14 @@ public final class BoxeFx {
     }
 
     /** Anel que abre e afina. */
-    private static void pulse(Pen p, Ramp ink, Vec3 o, Vec3 x, Vec3 y, double r, double w, double slope, double q, long seed) {
+    static void pulse(Pen p, Ramp ink, Vec3 o, Vec3 x, Vec3 y, double r, double w, double slope, double q, long seed) {
         if (q <= 0 || q >= 1) return;
         ink(p, ink, 1, ease(q)).seed(seed);
         p.ring(o, x, y, r * out(q), w * (1 - q) + .015, slope * (1 - q));
     }
 
     /** O estalo branco no ponto do golpe. */
-    private static void star(Pen p, Vec3 at, double size, double t, double n, boolean fire, long seed) {
+    static void star(Pen p, Vec3 at, double size, double t, double n, boolean fire, long seed) {
         if (t < 0 || t >= n) return;
         Cell c = size > .8 ? Cell.BURST_BIG : size > .45 ? Cell.BURST_1 : Cell.BURST_0;
         ink(p, fire ? Ramp.SPARK : Ramp.WHITE).seed(seed);
@@ -577,7 +577,7 @@ public final class BoxeFx {
     }
 
     /** Uma esfera de fogo: miolo branco, casca laranja que gira, borda escura que lambe para tras. */
-    private static void ball(Pen p, Vec3 o, double r, double gone, double t, long seed) {
+    public static void ball(Pen p, Vec3 o, double r, double gone, double t, long seed) {
         ink(p, Ramp.FIRE, .85, gone).seed(seed);
         p.board(Cell.GLOW, 0, o, r * 2.3, 0);
         for (int i = 0; i < 14; i++) {
@@ -896,7 +896,7 @@ public final class BoxeFx {
     }
 
     /** A Fenix inteira. size = do peito a ponta da asa, em blocos. */
-    private static void phoenix(Pen p, Vec3 o, Vec3 ahead, Vec3 above, double size, double beat, double open, double gone, long seed) {
+    public static void phoenix(Pen p, Vec3 o, Vec3 ahead, Vec3 above, double size, double beat, double open, double gone, long seed) {
         if (gone >= 1) return;
         Vec3 f = ahead.normalize(), r = f.cross(above).lengthSqr() < 1e-4 ? side(f) : f.cross(above).normalize(), u = r.cross(f).normalize();
         double s = size;

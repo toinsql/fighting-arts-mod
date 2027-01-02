@@ -265,13 +265,13 @@ public final class Mastery {
         if (tag.equals("kungfu_rain")) return 6;
         return switch (tag.substring(tag.indexOf('_') + 1)) {
             case "basic" -> 0;
-            case "1", "fists", "kicks", "fan", "throw", "recall" -> 1;
+            case "1", "1b", "fists", "kicks", "fan", "throw", "recall" -> 1;
             case "2", "palm", "pierce", "blast", "ice", "shock", "smoke", "spider", "steam", "trail", "burn", "wind", "lightning" -> 2;
-            case "3", "heel", "surge", "cut", "bounce" -> 3;
+            case "3", "3b", "heel", "surge", "cut", "bounce" -> 3;
             case "4", "dive" -> 4;
             case "5", "drown", "pool", "requiem", "rain" -> 5;
-            case "6", "dragons" -> 6;
-            case "7", "supreme", "hush" -> 7;
+            case "6", "dragons", "echo" -> 6;
+            case "7", "7a", "rebirth", "supreme", "hush" -> 7;
             case "8" -> 8;
             default -> -1;
         };

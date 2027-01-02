@@ -908,8 +908,9 @@ public final class YoyoSkills {
         // Pendurado, qualquer skill solta a barra e sai dali mesmo.
         if (k.action == HOOKED && key != LEAP) k.unhook(p, false);
         boolean free = k.action == 0 || k.action == DIVE_LAND || k.action == PLANT || k.action == SWAP || k.open(p);
-        // De barra em barra, e no meio do salto.
-        if (key == LEAP && (free || k.action == LEAP || k.action == HOOKED) && k.hook(p, s, now)) return;
+        // De barra em barra, e no meio do salto. A barra e da mesma licao do salto.
+        if (key == LEAP && !Mastery.mayUse(p, StyleId.YOYO, LEAP)) return;
+        if (key == LEAP && (free || k.action == LEAP || k.action == HOOKED) && k.hook(p, s, now)) { Mastery.used(p, StyleId.YOYO, LEAP); return; }
         if (k.action == HOOKED && key == LEAP) return;
         if (!free) {
             // Tecla apertada um pouco antes espera a vez.
@@ -923,7 +924,9 @@ public final class YoyoSkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.YOYO, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.YOYO, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());

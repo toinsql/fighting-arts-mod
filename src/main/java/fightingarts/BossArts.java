@@ -530,6 +530,11 @@ final class BossArts {
             case SANTORYU -> new Moves(List.of(FEINT, FALL, THOUSAND, NINE_CUTS, BROKEN_MOON, CROSSING, DEMON_WIND, THREE_TIDES, SWORD_RAIN), DRAGON, BossArts::storm);
             case ENXADA -> EnxadaArts.MOVES;
             case DIABLE -> DiableArts.MOVES;
+            case NUNCHAKU -> NunchakuArts.MOVES;
+            case BOXE -> BoxeArts.MOVES;
+            case PISTOLAS -> PistolasArts.MOVES;
+            case BASTAO -> BastaoArts.MOVES;
+            case YOYO -> YoyoArts.MOVES;
             case KUNGFU -> KungFuArts.MOVES;
             case HIGHWOOD -> HighwoodArts.MOVES;
             case ESGRIMA -> EsgrimaArts.MOVES;
@@ -537,7 +542,6 @@ final class BossArts {
             case TEATRO -> TeatroArts.MOVES;
             case MATERIA -> MateriaArts.MOVES;
             case FLOWERY -> FloweryArts.MOVES;
-            default -> new Moves(List.of(FEINT, FALL, THOUSAND), FALL, BossArts::storm);
         });
     }
 

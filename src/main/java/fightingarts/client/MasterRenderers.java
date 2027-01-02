@@ -54,7 +54,12 @@ final class MasterRenderers {
             var boss = new Person<StyleBoss>(c) {
                 @Override public ResourceLocation getTextureLocation(StyleBoss b) { return skin(b.style(), b.form() == 1 && b.state() != StyleBoss.WAITING ? "_full" : "_duel"); }
                 @Override public void render(StyleBoss b, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-                    if (!b.beast()) super.render(b, yaw, partial, pose, buffers, light);
+                    if (!b.beast()) { super.render(b, yaw, partial, pose, buffers, light); return; }
+                    if (b.isInvisible()) return;
+                    pose.pushPose();
+                    pose.mulPose(Axis.YP.rotationDegrees(-b.getPreciseBodyRotation(partial)));
+                    MasterLook.of(b.style()).mesh(b, partial, pose, buffers, light, MasterLook.Act.of(b, b.level().getGameTime() + partial));
+                    pose.popPose();
                 }
             };
             boss.addLayer(new Spirits(boss));

@@ -814,7 +814,9 @@ public final class BastaoSkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.BASTAO, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.BASTAO, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         if (key == POLE || key == SKIP || key == PILE || key == QUARRY || key == COLUMN) k.weigh(p);

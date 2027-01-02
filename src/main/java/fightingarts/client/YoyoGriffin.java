@@ -219,4 +219,16 @@ final class YoyoGriffin {
         if (there <= .02) return;
         paint(buffers.getBuffer(RenderType.entityTranslucentEmissive(SKIN)), pose.last(), world(s), LightTexture.FULL_BRIGHT, (int) (Math.clamp(there, 0, 1) * 255) << 24 | color, false);
     }
+
+    /** Where a part is in this stance, for what it wears. */
+    static Matrix4f bone(Stance s, String part) { load(); return world(s).get(part); }
+
+    /** The top of the head, in blocks. */
+    static Vector3f crown() {
+        load();
+        float y = -99, z = 0, n = 0;
+        for (var f : PARTS.get("head").faces) for (var v : f.at) y = Math.max(y, v.y);
+        for (var f : PARTS.get("head").faces) for (var v : f.at) if (v.y > y - .1f) { z += v.z; n++; }
+        return new Vector3f(0, y, z / n);
+    }
 }

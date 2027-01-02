@@ -667,7 +667,7 @@ public final class NunchakuFx {
         p.tube(Sink.SOLID, Pen.SOLID, u -> o.add(along.scale(Math.cos(u * Math.TAU) * size * .8)).add(wide.scale(Math.sin(u * Math.TAU) * size * .5)), u -> size * .17, 16, 6, 0);
     }
 
-    private static void chain(Pen p, Vec3 a, Vec3 b, double gone, long seed) {
+    public static void chain(Pen p, Vec3 a, Vec3 b, double gone, long seed) {
         Vec3 d = b.subtract(a);
         double l = d.length();
         if (l < .1) return;

@@ -566,7 +566,9 @@ public final class NunchakuSkills {
             return;
         }
         if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
+        if (!Mastery.mayUse(p, StyleId.NUNCHAKU, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.NUNCHAKU, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());

@@ -171,7 +171,8 @@ public final class MasterNetwork {
             /** The body grows within a storm. */ RISE,
             /** The weapon goes around the body. */ SWEEP,
             /** A giant blade falls from the sky and stays in the floor. width is how long it stays. */ BLADE,
-            /** The edge of the sand burns. width is how hot, 1 to 3. */ ARENA
+            /** The edge of the sand burns. width is how hot, 1 to 3. */ ARENA,
+            /** A slice of the sand: to is its angle and half its opening. red burns at the end, the other one is the place to be. */ SECTOR
         }
         static final Type<Fx> TYPE = MasterNetwork.type("master_fx");
         static final StreamCodec<RegistryFriendlyByteBuf, Fx> CODEC = StreamCodec.of((b, f) -> {

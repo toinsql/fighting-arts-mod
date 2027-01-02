@@ -65,7 +65,7 @@ public class StyleBoss extends PathfinderMob {
     public int form() { return entityData.get(FORM); }
     public int phase() { return entityData.get(PHASE); }
     /** At full strength some masters leave their body behind: a scarecrow, an angel, a flower. */
-    static boolean beastly(StyleId style) { return style == StyleId.ENXADA || style == StyleId.MATERIA || style == StyleId.FLOWERY; }
+    static boolean beastly(StyleId style) { return style == StyleId.ENXADA || style == StyleId.MATERIA || style == StyleId.FLOWERY || style == StyleId.BASTAO || style == StyleId.YOYO; }
     public boolean beast() {
         return form() == 1 && beastly(style()) && state() != WAITING && state() != YIELDED && (state() != RISING || getScale() > (SCALE[0] + SCALE[1]) / 2);
     }

@@ -43,6 +43,9 @@ final class MasterFx {
     private static Ramp[] inks(StyleId style) { return MasterLook.of(style).ink; }
     private static Cell seal(StyleId style) { return MasterLook.of(style).seal; }
 
+    /** The middle of the sand, or null while nobody fights. */
+    static Vec3 middle() { return arena == null ? null : arena.fx.from(); }
+
     private static Entity actor(int id) { return MC.level == null ? null : MC.level.getEntity(id); }
 
     static void play(Fx f) {
@@ -159,6 +162,7 @@ final class MasterFx {
                 }
                 if (t > life) look.band(p, at, in, out, t - life, 22, light, seed);
             });
+            case SECTOR -> FxStage.play(at.add(polar(f.to().x, f.size() * .5, 0)), life + 21, (p, t) -> look.sector(p, at, f.to().x, f.to().y, f.size(), f.red(), t, life, light, seed));
             case FIELD -> FxStage.play(at, life, (p, t) -> look.field(p, (int) f.width(), at, f.size(), t, life, light, seed));
             case BEAM -> {
                 FxStage.play(at.lerp(f.to(), .5), life, (p, t) -> look.beam(p, (int) f.width(), at, f.to(), f.size(), t, life, light, seed));

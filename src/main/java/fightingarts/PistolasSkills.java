@@ -724,7 +724,9 @@ public final class PistolasSkills {
         boolean second = key == RICOCHET && k.answer >= now, again = key == RECOIL && k.again(p);
         if (!second && !again) {
             if (now < ready(p, key) || key == RECOIL && p.getAbilities().flying) return;
+            if (!Mastery.mayUse(p, StyleId.PISTOLAS, key)) return;
             if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+            Mastery.used(p, StyleId.PISTOLAS, key);
             p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
         }
         CombatBuffer.clear(p);

@@ -172,6 +172,31 @@ final class ArtKit {
         }
     }
 
+    /** The whole way over the sand that runs through this place. */
+    static Vec3[] chord(MasterGoal g, Vec3 at, Vec3 way) {
+        Vec3 mid = g.boss.trial.middle(), d = at.subtract(mid).multiply(1, 0, 1);
+        double along = d.dot(way), half = Math.sqrt(Math.max(1, 17.2 * 17.2 - d.lengthSqr() + along * along));
+        Vec3 foot = mid.add(d).subtract(way.scale(along));
+        return new Vec3[]{foot.subtract(way.scale(half)), foot.add(way.scale(half))};
+    }
+
+    /** Something comes up or down right here. What it is, the style draws. */
+    static void spot(MasterGoal g, Vec3 at, double r, int warn, double damage, int variant, int stay, java.util.function.Supplier<SoundEvent> sound) {
+        g.fx(Kind.CIRCLE, at, at, r, 1, warn, true);
+        g.prop(at, r, variant, warn, stay);
+        g.later(warn, () -> {
+            g.level.playSound(null, at.x, at.y, at.z, sound.get(), net.minecraft.sounds.SoundSource.HOSTILE, 2, .9f);
+            g.disc(at, r, damage, true, 3);
+        });
+    }
+
+    /** From a hand of the master to the chest of the prey. */
+    static Vec3 aim(MasterGoal g, Vec3 from, Vec3 at, double speed) { return at.add(0, 1, 0).subtract(from).normalize().scale(speed); }
+    static Vec3 hand(MasterGoal g, int side) {
+        Vec3 f = g.flat();
+        return g.mob.position().add(f.scale(.9)).add(new Vec3(-f.z, 0, f.x).scale(.4 * side)).add(0, g.mob.getBbHeight() * .68, 0);
+    }
+
     static void boom(MasterGoal g, float pitch) { g.sound(SoundEvents.GENERIC_EXPLODE.value(), 1.4f, pitch); }
 
     /** Rings of the floor, each in its turn: the cold one is the one that burnt last. */

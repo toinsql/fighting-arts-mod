@@ -704,6 +704,34 @@ final class MasterGoal extends FighterGoal {
         }
     }
 
+    /** Slices of the sand, like the chambers of a drum. Only the one that is left out is safe. */
+    void drum(Vec3 mid, double angle, int count, int safe, double radius, int warn, double damage) {
+        double half = Math.PI / count;
+        for (int i = 0; i < count; i++) fx(MasterNetwork.Fx.Kind.SECTOR, mid, new Vec3(angle + i * half * 2, half, 0), radius, i, warn, i != safe);
+        later(warn, () -> {
+            for (ServerPlayer p : boss.prey()) {
+                Vec3 d = p.position().subtract(mid).multiply(1, 0, 1);
+                double off = Math.IEEEremainder(Math.atan2(d.z, d.x) - angle - safe * half * 2, Math.TAU), r = d.length();
+                // A hand over the line is forgiven.
+                if (r > radius + .3 || (Math.abs(off) - half) * r < .35 && r > 1) continue;
+                hit(p, damage, true, mid.add(0, 1, 0));
+            }
+        });
+    }
+
+    /** What was done here is done again by somebody who is no longer alive. to is where he looks. */
+    void echo(Vec3 at, Vec3 way, double reach, double degrees, double damage, int wait, int variant) {
+        fx(MasterNetwork.Fx.Kind.BEAM, at, at.add(way), reach, variant, wait + 12, false);
+        later(wait, () -> {
+            for (ServerPlayer p : boss.prey()) {
+                Vec3 d = p.position().subtract(at).multiply(1, 0, 1);
+                if (d.length() > reach + .4 || Math.abs(p.getY() - at.y) > 2.5 || d.length() > .8 && Math.toDegrees(Math.acos(Math.clamp(d.normalize().dot(way), -1, 1))) > degrees / 2) continue;
+                worth = 10;
+                hit(p, damage, false, at.add(0, 1, 0));
+            }
+        });
+    }
+
     /** A light goes around the sand. It hurts to be out of it. */
     void spotlight(double angle, double speed, double orbit, double radius, int warn, int ticks, double damage) {
         Vec3 mid = boss.trial.middle();
