@@ -88,6 +88,13 @@ public final class YoyoClient {
         };
         YoyoStage.install();
         NeoForge.EVENT_BUS.addListener(YoyoClient::gauge);
+        // Montado no grifo a camera recua: cabem as duas asas e a cauda nao passa na frente.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent e) -> {
+            var k = state(MC.player);
+            if (k == null || level == null || k.action() != RIDE && k.action() != PLUNGE && k.action() != CRASH) return;
+            double t = level.getGameTime() + (double) SkillEffects.partial() - k.start();
+            e.setDistance(e.getDistance() * (float) (1 + .9 * (k.action() == RIDE ? ease(t / 12) : k.action() == PLUNGE ? 1 : 1 - ease((t - 14) / 16))));
+        });
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
@@ -375,7 +382,7 @@ public final class YoyoClient {
         if (s.phase().equals(StyleService.AWAKENING)) {
             double hit = timing("enter_mode_full").impact(), near = ease(t / (hit * .8)), after = ease((t - hit) / 1.1);
             angle += 40 - 70 * ease(t / hit) + 20 * after;
-            distance = 4.2 - 2.0 * near + 3.4 * after;
+            distance = 4.4 - 1.1 * near + 2.3 * after;
             focus = 1.0 + .15 * near;
             // Depois do estouro a camera recua e olha para cima: o grifo esta em pe atras dele.
             rise = .9 - .6 * near - .5 * after;

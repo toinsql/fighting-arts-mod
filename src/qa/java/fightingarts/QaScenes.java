@@ -1594,7 +1594,7 @@ final class QaScenes {
                 toy(84, Yoyo.LET_CLICK);
             }, 4, 102);
             Qa.film(a + "1", v, 3, () -> crowd(3.2), () -> { if (!own) beside(-4.0, 1.8, .4, 2.0); toy(5, Yoyo.SHIELD); toy(48, Yoyo.LET_SHIELD); }, 4, 66);
-            Qa.film(a + "2", v, 3, () -> crowd(6), () -> { if (!own) beside(-7.6, 2.6, 4.0, 8.0); toy(5, Yoyo.WALK); }, 4, 58);
+            Qa.film(a + "2", v, 3, () -> crowd(6), () -> { if (!own) beside(-9.6, 3.2, 3.4, 6.4); toy(5, Yoyo.WALK); }, 4, 58);
             Qa.film(a + "3", v, 3, () -> crowd(8), () -> {
                 if (!own) beside(-6.8, 2.6, 2.2, 5.4);
                 toy(5, Yoyo.LASSO);
@@ -1627,8 +1627,8 @@ final class QaScenes {
             boolean own = !v.equals("side");
             Qa.film(b + "0", v, 3, () -> crowd(5), () -> { if (!own) beside(-4.8, 2.0, .2, 3.0); me(p -> YoyoSkills.spin(p, 90)); blowsAt(5, 15, 25); }, 4, 50);
             Qa.film(b + "1", v, 3, () -> gangOf(5), () -> { if (!own) beside(-8.4, 3.2, .6, 5.6); toy(5, Yoyo.SHIELD); toy(40, Yoyo.LET_SHIELD); }, 4, 90);
-            Qa.film(b + "2", v, 3, () -> gangOf(6), () -> { if (!own) beside(-8.0, 2.8, 4.0, 8.0); toy(5, Yoyo.WALK); }, 4, 62);
-            Qa.film(b + "3", v, 3, () -> gangOf(9), () -> { if (!own) beside(-8.0, 3.2, 2.0, 6.4); toy(5, Yoyo.LASSO); toy(34, Yoyo.LASSO); }, 4, 64);
+            Qa.film(b + "2", v, 3, () -> gangOf(6), () -> { if (!own) beside(-10.4, 3.4, 3.6, 6.8); toy(5, Yoyo.WALK); }, 4, 62);
+            Qa.film(b + "3", v, 3, () -> gangOf(9), () -> { if (!own) beside(-8.0, 3.2, 2.0, 4.6); toy(5, Yoyo.LASSO); }, 4, 84);
             Qa.film(b + "5", v, 8, () -> gangOf(6), () -> { if (!own) beside(-10.5, 4.4, -1.0, 6.4); toy(5, Yoyo.MOON); }, 4, 84);
             Qa.film(b + "6", v, 3, () -> around(), () -> { if (!own) beside(-8.8, 4.2, -5.0, .8); toy(5, Yoyo.STORM); }, 4, 80);
             Qa.film(b + "7", v, 3, () -> { crowd(6); crowd(-9); }, () -> { if (!own) along(-11, 3.6, -3.0, 2.0); flight(5); }, 4, 142);

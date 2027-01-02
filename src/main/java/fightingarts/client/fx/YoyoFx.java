@@ -846,8 +846,9 @@ public final class YoyoFx {
             p.ink(i % 3 == 0 ? Ramp.WHITE : i % 3 == 1 ? Ramp.GOLD : Ramp.FOAM, Math.sin(Math.PI * q) * Math.min(1, t / 6));
             p.streak(feet.add(polar(w, 5 * (1 - q) + .7, .2 + 1.8 * q)), feet.add(polar(w + .14, 5 * Math.max(0, .92 - q) + .7, .3 + 1.9 * q)), .04);
         }
-        p.ink(Ramp.HOLY, .25 + .6 * in(k)).seed(seed);
-        p.board(Cell.GLOW, 0, feet.add(0, 1.1, 0), .8 + 1.5 * in(k), 0);
+        // So um brilho no peito, que cresce no fim: grande demais ele vira um bloco branco atras do corpo.
+        p.ink(Ramp.HOLY, .12 + .55 * in(in(k))).seed(seed);
+        p.board(Cell.GLOW, 0, feet.add(0, 1.1, 0), .5 + .9 * in(in(k)), 0);
     }
 
     /** O Sopro do Grifo: o casulo arrebenta e duas asas de vento se abrem nas costas dele. */
