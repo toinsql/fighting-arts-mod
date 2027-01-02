@@ -760,7 +760,7 @@ public final class YoyoSkills {
         var k = of(p);
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
-            if (age == 8) k.fx(p, Effect.COCOON, IMPACT - 8, 0, p.position(), Vec3.ZERO);
+            if (age == 8) k.fx(p, Effect.COCOON, IMPACT - 6, 0, p.position(), Vec3.ZERO);
             if (age == IMPACT) {
                 k.fx(p, Effect.AWAKEN, 50, 0, p.position(), flat(p));
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());

@@ -831,7 +831,8 @@ public final class YoyoFx {
 
     /** O casulo: a linha da voltas nele e o vento entra junto. */
     public static void cocoon(Pen p, Vec3 feet, double t, double life, long seed) {
-        double k = t / life;
+        // Os dois ultimos ticks passam por baixo do estouro: sem eles sobra um quadro vazio entre os dois.
+        double k = Math.min(1, t / (life - 2));
         p.ink(Ramp.GOLD, .9 * Math.min(1, t / 8)).place(.97).shade(-.2).seed(seed);
         p.floor(SIGN, 0, feet, 1.2 + 1.6 * out(k), -t * .06);
         for (int i = 0; i < 9; i++) {
