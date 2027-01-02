@@ -12,6 +12,7 @@
     "diable": ["DiableCheck"],
     "nunchaku": ["NunchakuCheck"],
     "boxe": ["BoxeCheck"],
+    "pistolas": ["PistolasCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

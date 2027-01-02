@@ -138,6 +138,7 @@ final class MobEffectsBridge {
             case TEATRO -> throw new IllegalStateException("drawn by TeatroMob");
             case NUNCHAKU -> Nunchaku.mob(slot,id,tick,awake,MobStyles.opponent(actor) == null ? 0 : MobStyles.opponent(actor).strike%3,feet,eye,point);
             case BOXE -> Boxe.mob(slot,id,tick,awake,MobStyles.opponent(actor) == null ? 0 : MobStyles.opponent(actor).strike%3,feet,eye,point);
+            case PISTOLAS -> Pistolas.mob(slot,id,tick,awake,MobStyles.opponent(actor) == null ? 0 : MobStyles.opponent(actor).strike%3,feet,eye,point);
             case DIABLE -> throw new IllegalStateException("drawn by DiableMob");
             case FLOWERY -> throw new IllegalStateException("drawn by FloweryMob");
             case SAQUE -> throw new IllegalStateException("drawn by SaqueMob");

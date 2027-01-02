@@ -222,6 +222,7 @@ public final class CombatFeedbackClient {
                 case SANTORYU, HIGHWOOD, ESGRIMA -> ParticleTypes.CRIT;
                 case NUNCHAKU -> ParticleTypes.CRIT;
                 case BOXE -> ParticleTypes.CRIT;
+                case PISTOLAS -> ParticleTypes.CRIT;
                 case DIABLE -> ParticleTypes.CRIT;
                 case FLOWERY -> ParticleTypes.CRIT;
                 case TEATRO -> ParticleTypes.CRIT;

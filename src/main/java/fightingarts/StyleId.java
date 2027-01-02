@@ -12,7 +12,8 @@ public enum StyleId {
     FLOWERY("flowery"),
     DIABLE("diable"),
     NUNCHAKU("nunchaku"),
-    BOXE("boxe");
+    BOXE("boxe"),
+    PISTOLAS("pistolas");
 
     private final String id;
 

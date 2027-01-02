@@ -242,5 +242,17 @@
   "death.attack.fightingarts.boxe_6": "%2$s rachou o ar na frente de %1$s",
   "death.attack.fightingarts.boxe_7": "A Fênix de %2$s levou %1$s para o alto e não trouxe de volta",
   "death.attack.fightingarts.boxe_rebirth": "%1$s achou que tinha derrubado %2$s",
-  "death.attack.fightingarts.boxe_awakening": "%1$s chegou perto demais do despertar de %2$s"
+  "death.attack.fightingarts.boxe_awakening": "%1$s chegou perto demais do despertar de %2$s",
+  "item.fightingarts.pistolas_arma": "Víboras Gêmeas",
+  "fightingarts.pistolas.name": "Pistolas Duplas",
+  "fightingarts.pistolas.awake": "Pistolas Duplas • Olho de Víbora",
+  "death.attack.fightingarts.pistolas_basic": "%1$s levou chumbo de %2$s",
+  "death.attack.fightingarts.pistolas_1": "%1$s ficou na frente dos dois canos de %2$s",
+  "death.attack.fightingarts.pistolas_2": "A bala de %2$s deu a volta e achou %1$s",
+  "death.attack.fightingarts.pistolas_3": "%2$s esvaziou a mini uzi em %1$s",
+  "death.attack.fightingarts.pistolas_4": "%1$s virou o trampolim de %2$s",
+  "death.attack.fightingarts.pistolas_5": "%1$s não achou as seis bombas de %2$s a tempo",
+  "death.attack.fightingarts.pistolas_6": "As cobras de %2$s apertaram %1$s",
+  "death.attack.fightingarts.pistolas_7": "A Boiuna de %2$s engoliu %1$s",
+  "death.attack.fightingarts.pistolas_awakening": "%1$s chegou perto demais do despertar de %2$s"
 }

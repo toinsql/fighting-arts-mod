@@ -26,6 +26,7 @@ public final class FightingArts {
         Esgrima.register(modBus);
         Nunchaku.register(modBus);
         Boxe.register(modBus);
+        Pistolas.register(modBus);
         Diable.register(modBus);
         Flowery.register(modBus);
         Teatro.register(modBus);

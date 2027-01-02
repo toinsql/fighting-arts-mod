@@ -242,5 +242,17 @@
   "death.attack.fightingarts.boxe_6": "%2$s cracked the air in front of %1$s",
   "death.attack.fightingarts.boxe_7": "The phoenix of %2$s took %1$s up and did not bring them back",
   "death.attack.fightingarts.boxe_rebirth": "%1$s thought %2$s was finished",
-  "death.attack.fightingarts.boxe_awakening": "%1$s stood too close to the awakening of %2$s"
+  "death.attack.fightingarts.boxe_awakening": "%1$s stood too close to the awakening of %2$s",
+  "item.fightingarts.pistolas_arma": "Twin Vipers",
+  "fightingarts.pistolas.name": "Twin Pistols",
+  "fightingarts.pistolas.awake": "Twin Pistols • Viper's Eye",
+  "death.attack.fightingarts.pistolas_basic": "%1$s was gunned down by %2$s",
+  "death.attack.fightingarts.pistolas_1": "%1$s stood in front of both barrels of %2$s",
+  "death.attack.fightingarts.pistolas_2": "%2$s's bullet went around and found %1$s",
+  "death.attack.fightingarts.pistolas_3": "%2$s emptied the mini uzi into %1$s",
+  "death.attack.fightingarts.pistolas_4": "%1$s became the springboard of %2$s",
+  "death.attack.fightingarts.pistolas_5": "%1$s did not find the six bombs of %2$s in time",
+  "death.attack.fightingarts.pistolas_6": "The snakes of %2$s squeezed %1$s",
+  "death.attack.fightingarts.pistolas_7": "The Boiuna of %2$s swallowed %1$s",
+  "death.attack.fightingarts.pistolas_awakening": "%1$s stood too close to the awakening of %2$s"
 }

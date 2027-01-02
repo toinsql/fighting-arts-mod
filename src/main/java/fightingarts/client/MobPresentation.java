@@ -52,6 +52,7 @@ public final class MobPresentation {
             case SAQUE -> SaqueAnimation.mobTrack(name);
             case NUNCHAKU -> NunchakuAnimation.mobTrack(name);
             case BOXE -> BoxeAnimation.mobTrack(name);
+            case PISTOLAS -> PistolasAnimation.mobTrack(name);
             case DIABLE -> DiableAnimation.mobTrack(name);
             case FLOWERY -> FloweryAnimation.mobTrack(name);
             case TEATRO -> TeatroAnimation.mobTrack(name);
@@ -71,6 +72,7 @@ public final class MobPresentation {
                 case ESGRIMA, SAQUE, TEATRO -> "hit" + (f.combo()+1);
                 case NUNCHAKU -> "hit" + (f.combo()+1);
                 case BOXE -> "hit" + (f.combo()+1);
+                case PISTOLAS -> "hit" + (f.combo()+1);
                 case DIABLE -> "hit" + (f.combo()+1);
                 case FLOWERY -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
@@ -108,6 +110,10 @@ public final class MobPresentation {
             case "primeira" -> "skill1";
             case "segunda" -> "skill2";
             case "terceira" -> "skill3";
+            case "tiro_duplo" -> "skill1";
+            case "ricochete_duplo" -> "skill2b";
+            case "mini_uzi" -> "skill3";
+            case "coice" -> "leap";
             case "alma" -> "requiem";
             case "cantiga" -> "lullaby";
             case "silencio" -> "hush";

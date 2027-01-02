@@ -12,6 +12,7 @@ final class FighterFootwork {
     static double spacing(StyleId style, boolean fist, boolean exposed, boolean punish) {
         double reach = switch (style) {
             case HIGHWOOD -> 10;
+            case PISTOLAS -> 7.5;
             case ESGRIMA -> 3.4;
             case SAQUE -> 3.2;
             case TEATRO -> 2.6;
@@ -21,7 +22,7 @@ final class FighterFootwork {
             case KUNGFU -> fist ? 3.6 : 2.1;
             default -> 2.25;
         };
-        return punish && style != StyleId.HIGHWOOD ? 2 : exposed ? Math.max(5.5,reach) : reach;
+        return punish && style != StyleId.HIGHWOOD && style != StyleId.PISTOLAS ? 2 : exposed ? Math.max(5.5,reach) : reach;
     }
 
     static Vec3 route(Mob actor, LivingEntity foe, double ideal, double travel, int side, boolean evade) {

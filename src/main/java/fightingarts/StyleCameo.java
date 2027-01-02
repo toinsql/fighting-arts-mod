@@ -41,6 +41,7 @@ public final class StyleCameo {
             case SAQUE -> Saque.sample();
             case NUNCHAKU -> Nunchaku.sample();
             case BOXE -> Boxe.sample();
+            case PISTOLAS -> Pistolas.sample();
             case DIABLE -> Diable.sample();
             default -> ItemStack.EMPTY;
         };

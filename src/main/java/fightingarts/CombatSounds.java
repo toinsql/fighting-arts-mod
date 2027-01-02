@@ -118,6 +118,17 @@ public final class CombatSounds {
             sound("air_crack"), AIR_BREAK = sound("air_break"), CINDER_POP = sound("cinder_pop"), EMBER_FULL = sound("ember_full"), KINDLE =
             sound("glove_kindle"), PHOENIX_KINDLE = sound("phoenix_kindle"), PHOENIX_CRY = sound("phoenix_cry"), PHOENIX_FLY = sound("phoenix_fly"), PHOENIX_CRASH
             = sound("phoenix_crash"), REBIRTH = sound("phoenix_rebirth"), BOXE_AWAKEN = sound("boxe_awaken"), BOXE_CHARGE = sound("boxe_charge");
+    /** Pistolas: powder, brass and snakes. */
+    public static final Supplier<SoundEvent> GUN_SHOT = sound("gun_shot"), GUN_BOTH = sound("gun_both"), GUN_FANG = sound("gun_fang"),
+            GUN_UZI = sound("gun_uzi"), GUN_HEAVY = sound("gun_heavy"), GUN_RECOIL = sound("gun_recoil"), GUN_CHARGE = sound("gun_charge"),
+            GUN_BEAM = sound("gun_beam"), GUN_BURST = sound("gun_burst"), GUN_RICOCHET = sound("gun_ricochet"), GUN_EMPTY = sound("gun_empty"),
+            GUN_SPIN = sound("gun_spin"), GUN_COOL = sound("gun_cool"), HOLSTER = sound("holster"), SLIDE_RACK = sound("slide_rack"),
+            MAG_OUT = sound("mag_out"), MAG_IN = sound("mag_in"), RELOAD_CUE = sound("reload_cue"), RELOAD_PERFECT = sound("reload_perfect"),
+            UZI_TURN = sound("uzi_turn"), COIN_TOSS = sound("coin_toss"), COIN_HIT = sound("coin_hit"), SNAKE_MARK = sound("snake_mark"),
+            SNAKE_HISS = sound("snake_hiss"), SNAKE_RUSH = sound("snake_rush"), SNAKE_BITE = sound("snake_bite"), SNAKE_COIL = sound("snake_coil"),
+            SNAKE_SQUEEZE = sound("snake_squeeze"), VIPER_SHOT = sound("viper_shot"), VIPER_STICK = sound("viper_stick"), BOIUNA_RISE = sound("boiuna_rise"),
+            BOIUNA_CHARGE = sound("boiuna_charge"), BOIUNA_FIRE = sound("boiuna_fire"), BOIUNA_BITE = sound("boiuna_bite"), HIT_BULLET = sound("hit_bullet"),
+            PISTOLAS_AWAKEN = sound("pistolas_awaken"), PISTOLAS_CHARGE = sound("pistolas_charge");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -160,7 +171,7 @@ public final class CombatSounds {
             case ENXADA -> SWING_HEAVY;
             case KUNGFU, FLOWERY, DIABLE -> SWING_KICK;
             case TEATRO -> SWING_PAPER;
-            case ESGRIMA -> SWING_LIGHT;
+            case ESGRIMA, PISTOLAS -> SWING_LIGHT;
             case BOXE -> GLOVE_SWING;
             default -> SWING_BLADE;
         }).get();
@@ -172,6 +183,7 @@ public final class CombatSounds {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE;
             case NUNCHAKU -> CHUCK_HIT;
             case BOXE -> awakened ? HIT_FIRE : HIT_GLOVE;
+            case PISTOLAS -> HIT_BULLET;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

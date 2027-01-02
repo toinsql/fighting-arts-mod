@@ -89,6 +89,7 @@ public final class FxStage {
         PAINTERS.add(EsgrimaVfx::paint);
         PAINTERS.add(NunchakuVfx::paint);
         PAINTERS.add(BoxeVfx::paint);
+        PAINTERS.add(PistolasVfx::paint);
         PAINTERS.add(DiableVfx::paint);
         PAINTERS.add(FloweryVfx::paint);
         PAINTERS.add(TeatroVfx::paint);

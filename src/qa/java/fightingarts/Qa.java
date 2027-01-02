@@ -234,6 +234,7 @@ final class Qa {
             EsgrimaSkills.reset(p);
             NunchakuSkills.reset(p);
             BoxeSkills.reset(p);
+            PistolasSkills.reset(p);
             DiableSkills.reset(p);
             FlowerySkills.reset(p);
             TeatroSkills.reset(p);
@@ -269,6 +270,7 @@ final class Qa {
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
                 case NUNCHAKU -> kit.setItem(0, Nunchaku.sample());
                 case BOXE -> kit.setItem(0, Boxe.sample());
+                case PISTOLAS -> kit.setItem(0, Pistolas.sample());
                 case DIABLE -> kit.setItem(0, Diable.sample());
                 case FLOWERY -> kit.setItem(0, Flowery.sample());
                 case TEATRO -> kit.setItem(0, Teatro.sample());
@@ -480,6 +482,8 @@ final class Qa {
         if (want("esgrima")) QaScenes.esgrima();
         if (want("nunchaku")) QaScenes.nunchaku();
         if (want("boxe")) QaScenes.boxe();
+        if (want("pistolas")) QaScenes.pistolas();
+        if (want("film_pistolasmovie")) QaScenes.pistolasmovie();
         if (want("diable")) QaScenes.diable();
         if (want("film_nunchakumovie")) QaScenes.nunchakuFilm();
         if (want("film_diablemovie")) QaScenes.diablemovie();
@@ -493,7 +497,7 @@ final class Qa {
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_nunchakumovie") && !want("film_boxemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_nunchakumovie") && !want("film_boxemovie") && !want("film_pistolasmovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

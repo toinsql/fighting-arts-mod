@@ -9,6 +9,7 @@ import fightingarts.Flowery;
 import fightingarts.Highwood;
 import fightingarts.KungFu;
 import fightingarts.MatterAnimationTiming;
+import fightingarts.Pistolas;
 import fightingarts.Saque;
 import fightingarts.StyleId;
 import fightingarts.StyleMode;
@@ -81,6 +82,10 @@ final class CameraMoves {
             case BOXE -> {
                 var k = BoxeClient.state(me);
                 yield k == null || k.action() == 0 || k.action() == fightingarts.Boxe.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+            }
+            case PISTOLAS -> {
+                var k = PistolasClient.state(me);
+                yield k == null || k.action() == 0 || k.action() == fightingarts.Pistolas.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
             }
             case ESGRIMA -> {
                 var k = EsgrimaClient.state(me);
@@ -207,6 +212,7 @@ final class CameraMoves {
             case TEATRO -> { if (n == 3) b.thrust(4.6, 1.1).upper(4.6, .4); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, .9); }
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
             case BOXE -> { if (n == 1) b.thrust(2.8, .9).sweep(2.8, RIGHT, .3); else if (n == 2) b.sweep(2.8, LEFT, .9).thrust(2.8, .6); else b.upper(4.6, 1.3).sweep(4.6, LEFT, .3); }
+            case PISTOLAS -> { if (n == 3) b.shot(3, 1.05); else b.shot(2, .6).beat(2, .5, 3, .6, 0, 0, n == 1 ? -1.2 : 1.2, 0, 0, 0, 0); }
             case DIABLE -> { if (n == 1) b.sweep(2.6, LEFT, 1); else if (n == 2) b.sweep(2.6, LEFT, .7).upper(2.6, .8); else b.sweep(4.5, LEFT, 1.5); }
             // A new style starts with this. Give it its own ticks when its blows have theirs.
             default -> { if (n == 3) b.chop(4.5, 1.2); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
@@ -405,6 +411,22 @@ final class CameraMoves {
                     case Boxe.HADOUKEN -> b.charge(2, Boxe.WAVE_AT, 1.2);
                     case Boxe.QUAKE -> b.charge(1, Boxe.CRACK_AT, 1.1).sweep(4, RIGHT, .5);
                     case Boxe.PHOENIX -> b.slam(5, .6).wide(8, 64, 1.2).upper(Boxe.WINGS_AT, 1.1).upper(44, .9).slam(Boxe.FALL_AT + 1, .8);
+                    default -> {}
+                }
+            }
+            case PISTOLAS -> {
+                switch (a.key()) {
+                    case Pistolas.SHOT -> { if (a.awake()) b.charge(1, Pistolas.BEAM_FROM, 1).shot(Pistolas.BEAM_FROM, 1.5).charge(Pistolas.BEAM_FROM + 2, Pistolas.BEAM_END, .5); else b.charge(1, Pistolas.SHOT_AT, .8); }
+                    case Pistolas.RICOCHET -> { b.sweep(5, LEFT, .9); if (a.awake()) b.sweep(10, RIGHT, .9).upper(15, .7); }
+                    case Pistolas.ANSWER -> { if (a.awake()) for (int i = 0; i < Pistolas.COINS; i++) b.upper(Pistolas.COIN_AT[i], .55 + .15 * i); else b.shot(Pistolas.ANSWER_AT, .9).sweep(Pistolas.ANSWER_AT + 2, RIGHT, .7); }
+                    case Pistolas.UZI -> { for (int t = Pistolas.UZI_FROM, i = 0; t <= Pistolas.UZI_TO; t += 2, i++) b.beat(t, .3, 1.5, .28 + .05 * w, (i % 3 - 1) * .8, -.7, i % 2 == 0 ? .7 : -.7, .5, .05, 0, 0); }
+                    case Pistolas.COOL -> { if (a.awake()) b.blast(Pistolas.STEAM_AT, .8); }
+                    case Pistolas.RECOIL -> b.shot(Pistolas.RECOIL_AT, 1.3).blast(Pistolas.RECOIL_AT, .5);
+                    case Pistolas.LAND -> b.slam(0, .6);
+                    case Pistolas.PERFECT -> b.thrust(1, .6);
+                    case Pistolas.VIPERS -> { for (int i = 0; i < 6; i++) b.shot(Pistolas.VIPER_AT[i], .55 + .08 * i).beat(Pistolas.VIPER_AT[i], .5, 3, .6, i % 2 == 0 ? 1 : -1, 0, i % 2 == 0 ? -1.3 : 1.3, 0, 0, 0, 0); b.charge(28, Pistolas.BURST_AT, .5); }
+                    case Pistolas.BROOD -> b.charge(1, Pistolas.BROOD_AT, 1.1).charge(Pistolas.BROOD_AT + 12, Pistolas.SQUEEZE_AT, .5).thrust(Pistolas.SQUEEZE_AT, .9);
+                    case Pistolas.BOIUNA -> b.slam(1, .5).upper(7, .8).wide(Pistolas.RISE_AT, Pistolas.CHARGE_AT + 4, 1.1).charge(Pistolas.CHARGE_AT + 4, Pistolas.CANNON_AT, 1.4);
                     default -> {}
                 }
             }

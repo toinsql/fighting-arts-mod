@@ -52,6 +52,7 @@ final class StyleVoices {
                 case FLOWERY -> awakening(p, age, Flowery.IMPACT, CombatSounds.FLOWERY_CHARGE, CombatSounds.FLOWERY_AWAKEN);
                 case NUNCHAKU -> awakening(p, age, Nunchaku.IMPACT, CombatSounds.NUNCHAKU_CHARGE, CombatSounds.NUNCHAKU_AWAKEN);
                 case BOXE -> awakening(p, age, Boxe.IMPACT, CombatSounds.BOXE_CHARGE, CombatSounds.BOXE_AWAKEN);
+                case PISTOLAS -> awakening(p, age, Pistolas.IMPACT, CombatSounds.PISTOLAS_CHARGE, CombatSounds.PISTOLAS_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -70,6 +71,7 @@ final class StyleVoices {
             case BOXE -> { if (away && age == 6) say(p, CombatSounds.GLOVE_TAP, 1, pitch); }
             case DIABLE -> { if (away && age == 6) say(p, CombatSounds.SHOE_TAP, 1, pitch); }
             case NUNCHAKU -> { if (away && age == 8) say(p, CombatSounds.CHUCK_RATTLE, 1, pitch); }
+            case PISTOLAS -> { if (away && age == 5) say(p, CombatSounds.GUN_SPIN, 1, 1); if (away && age == 17) say(p, CombatSounds.HOLSTER, 1, .9f); }
             default -> {}
         }
     }
@@ -166,6 +168,8 @@ final class StyleVoices {
             case "voadora" -> CombatSounds.PAPER_KICK;
             case "shoryuken", "joelhada" -> CombatSounds.GLOVE_HEAVY;
             case "investida" -> CombatSounds.DASH_LOW;
+            case "tiro_duplo" -> CombatSounds.GUN_CHARGE;
+            case "mini_uzi" -> CombatSounds.UZI_TURN;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -242,6 +246,13 @@ final class StyleVoices {
                 case 4 -> CombatSounds.GLOVE_BOOM;
                 default -> CombatSounds.GLOVE_SWING;
             };
+            case PISTOLAS -> switch (slot) {
+                case 1 -> CombatSounds.GUN_HEAVY;
+                case 2 -> CombatSounds.GUN_RICOCHET;
+                case 3 -> CombatSounds.GUN_UZI;
+                case 4 -> CombatSounds.GUN_RECOIL;
+                default -> CombatSounds.GUN_SHOT;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -257,6 +268,7 @@ final class StyleVoices {
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
             case BOXE -> CombatSounds.BOXE_AWAKEN;
+            case PISTOLAS -> CombatSounds.PISTOLAS_AWAKEN;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 2, 1);
