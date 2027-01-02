@@ -43,4 +43,4 @@ O saqueador pode nascer com ela. A lista é `GUNNER`, em `MobTechnique.java`: ti
 
 ## Autoria
 
-O modelo das pistolas em `tools/art/pistolas_gun.py`, as poses em `tools/art/pistolas_poses.py`, os ícones em `tools/art/pistolas_art.py`, os sons em `tools/art/sons/pistolas.py` e os efeitos em `PistolasFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+As pistolas em `tools/art/pistolas_gun.py`, as poses em `tools/art/pistolas_poses.py`, os ícones em `tools/art/pistolas_art.py`, os sons em `tools/art/sons/pistolas.py` e os efeitos em `PistolasFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).

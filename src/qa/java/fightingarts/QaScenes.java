@@ -1493,6 +1493,81 @@ final class QaScenes {
         }
     }
 
+    /** Um video por golpe: [shots:film_pistolasmovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void pistolasmovie() {
+        kit(StyleId.PISTOLAS);
+        run("day", () -> Qa.cmd("time set 12800"));
+        for (String v : new String[]{"front", "side"}) Qa.film("pistolasmovie_e", v, 4, () -> {
+            me(p -> { if (StyleService.current(p).mode() == StyleMode.COMMON) StyleService.toggle(p, StyleMode.COMMON); });
+        }, () -> {
+            if (v.equals("side")) beside(-1.9, 1.5, 3.0, 0);
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 62);
+        enter(StyleId.PISTOLAS, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(PistolasSkills::reset);
+                gun(Pistolas.SHOT);
+            });
+            Qa.pause(60);
+        }
+        String a = "pistolasmovie_a", b = "pistolasmovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            // Combo inteiro, recarga no ritmo e as Presas.
+            Qa.film(a + "0", v, 4, () -> crowd(6), () -> {
+                if (!own) beside(-3.6, 1.8, -.8, 3.4);
+                blowsAt(5, 11, 17, 28, 34, 40);
+                Qa.later(52, () -> gun(Pistolas.RELOAD));
+                blowsAt(64, 72, 78, 84);
+            }, 4, 106);
+            Qa.film(a + "1", v, 4, () -> crowd(7), () -> { if (!own) beside(-4.0, 1.8, -1.0, 4.6); Qa.later(5, () -> gun(Pistolas.SHOT)); }, 4, 42);
+            Qa.film(a + "2", v, 4, () -> gang(), () -> { if (!own) beside(-4.6, 2.5, -1.6, 4.6); Qa.later(5, () -> gun(Pistolas.RICOCHET)); Qa.later(29, () -> gun(Pistolas.RICOCHET)); }, 4, 66);
+            Qa.film(a + "3", v, 4, () -> crowd(6), () -> { if (!own) beside(-3.4, 1.7, -.6, 3.0); Qa.later(5, () -> gun(Pistolas.UZI)); Qa.later(46, () -> gun(Pistolas.RELEASE)); }, 4, 72);
+        }
+        for (String v : new String[]{"side", "fp"}) Qa.film(a + "4", v, 14, () -> crowd(3.6), () -> {
+            if (v.equals("side")) { Qa.look(mc().player.position().add(-11, 4.5, -2), mc().player.position().add(0, 2.6, -2.5)); mc().options.hideGui = true; }
+            Qa.later(5, () -> gun(Pistolas.RECOIL));
+            blowsAt(15, 21);
+            Qa.later(27, () -> gun(Pistolas.RECOIL));
+        }, 4, 62);
+        if (wantsFang()) {
+            for (String v : new String[]{"side", "f5"}) Qa.film("pistolasmovie_v", v, 4, () -> me(p -> { if (StyleService.current(p).mode() == StyleMode.AWAKENED) StyleService.toggle(p, StyleMode.COMMON); }), () -> {
+                if (v.equals("side")) beside(-3.0, 1.5, 4.2, 0);
+                mc().options.hideGui = true;
+                me(SantoryuSkills::debugFillAwakening);
+                Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            }, 4, 100);
+            enter(StyleId.PISTOLAS, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 4, () -> crowd(6), () -> { if (!own) beside(-3.6, 1.8, -.8, 3.4); blowsAt(5, 11, 17, 28, 34, 40); }, 4, 56);
+            Qa.film(b + "1", v, 4, () -> { crowd(7); crowd(12); }, () -> { if (!own) beside(-6.4, 2.9, -2.4, 6.5); Qa.later(5, () -> gun(Pistolas.SHOT)); }, 4, 62);
+            Qa.film(b + "2", v, 0, () -> gang(), () -> { if (!own) beside(-6.4, 2.2, -2.6, 4.6); Qa.later(5, () -> gun(Pistolas.RICOCHET)); Qa.later(33, () -> gun(Pistolas.RICOCHET)); }, 4, 78);
+            Qa.film(b + "3", v, 4, () -> gang(), () -> { if (!own) beside(-4.4, 2.1, -1.4, 4.2); Qa.later(5, () -> gun(Pistolas.UZI)); Qa.later(46, () -> gun(Pistolas.RELEASE)); }, 4, 76);
+            Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-6.0, 2.8, -2.2, 4.8); Qa.later(5, () -> gun(Pistolas.VIPERS)); }, 4, 78);
+            Qa.film(b + "6", v, 4, () -> gang(), () -> { if (!own) beside(-5.4, 2.8, -1.2, 5.4); Qa.later(5, () -> gun(Pistolas.BROOD)); }, 4, 70);
+            Qa.film(b + "7", v, 4, () -> { gang(); husk(new Vec3(.6, 0, 14)); }, () -> { if (!own) beside(-10.5, 4.6, -4.0, 6.5); Qa.later(5, () -> gun(Pistolas.BOIUNA)); }, 4, 118);
+        }
+    }
+
+    private static boolean wantsFang() {
+        boolean any = false;
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            any |= Qa.want("film_pistolasmovie_v_" + v);
+            for (int i = 0; i < 8; i++) any |= Qa.want("film_pistolasmovie_b" + i + "_" + v);
+        }
+        return any;
+    }
+
+    private static void gun(int input) {
+        me(p -> PistolasSkills.input(p, input));
+    }
+
     /** Cinco na frente, em leque. */
     private static void gang() {
         husk(new Vec3(0, 0, 6));
