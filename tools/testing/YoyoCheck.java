@@ -198,7 +198,8 @@ final class YoyoCheck {
         then(THROW_AT + LASSO_TICKS + 3, "no laco", p -> require(action(p) == HELD, "devia estar no laco: " + action(p)));
         then(HELD_TICKS + 24, "puxou, sem dano", p -> {
             lost(p, 0, "tecla 3");
-            require(target.distanceTo(p) < 6, "devia chegar perto: " + target.distanceTo(p));
+            double ahead = target.getZ() - p.getZ();
+            require(ahead > .9 && ahead < 4.8, "devia parar na frente dele: " + ahead);
         });
         then(30, "tecla 3 de novo", p -> { freshLoose(p, 9); p.setXRot(-8); target.setPos(BASE.add(0, .6, 9)); target.setNoGravity(true); press(p, LASSO); });
         then(THROW_AT + LASSO_TICKS + 4, "joga", p -> { require(action(p) == HELD, "devia estar no laco: " + action(p)); target.setNoGravity(false); YoyoSkills.input(p, LASSO); });

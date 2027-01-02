@@ -403,8 +403,16 @@ public final class YoyoSkills {
     }
 
     private void hurling(ServerPlayer p, int age) {
-        if (age != HURL_AT) return;
         Vec3 look = p.getLookAngle();
+        if (age > HURL_AT && combo == 1) {
+            // Quem vem puxado para na frente dele, na distancia da skill 1, e nao atravessa.
+            Vec3 flat = look.multiply(1, 0, 1).normalize();
+            for (var e : caught) if (valid(p, e) && e.position().subtract(p.position()).dot(flat) < 2.9) {
+                e.setDeltaMovement(e.getDeltaMovement().multiply(.15, 1, .15));
+                e.hurtMarked = true;
+            }
+        }
+        if (age != HURL_AT) return;
         sound(p, p.position(), combo == 1 ? CombatSounds.LASSO_TUG : CombatSounds.LASSO_HURL, 1.3f, 1);
         for (var e : caught) {
             if (!valid(p, e)) continue;
@@ -419,12 +427,13 @@ public final class YoyoSkills {
             if (combo == 2) e.setDeltaMovement(look.scale(1.55).add(0, .42, 0));
             else {
                 Vec3 way = p.position().add(look.multiply(1, 0, 1).normalize().scale(2.1)).subtract(e.position());
-                e.setDeltaMovement(way.multiply(.30, .12, .30).add(0, .22 + way.length() * .012, 0));
+                e.setDeltaMovement(way.multiply(.25, .12, .25).add(0, .22 + way.length() * .012, 0));
             }
             e.hurtMarked = true;
             stun(p, e, 16, true);
         }
-        caught.clear();
+        if (combo != 1) caught.clear();
+        caught.remove(tow);
         tow = null;
     }
 
