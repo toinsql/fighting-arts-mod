@@ -33,13 +33,13 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Yoyo.jav
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Direita, esquerda, ida e volta | 0 | | 0,75, 0,75 e 0,95, e o terceiro corta de novo na volta, 0,5 |
+| Clique | Direita, esquerda, ida e volta | 0 | | 0,75, 0,75 e 0,95, e o terceiro corta de novo na volta, 0,5. Desperto: 20% mais |
 | Clique segurado | O yo-yo dorme | 0 | | Fica girando na ponta da linha por até 3 s, moendo 0,2 por vez. Soltar traz de volta com 0,5 a 1,2, quanto mais dormiu mais forte |
-| 1 | Hélice | 35 | 8 | Segurar: até 2,5 s, bate 0,26 por vez em 3,6 blocos e devolve flechas. Desperto: vira a boca de um tornado deitado, 0,2 por vez em 9 blocos, e ao soltar o tornado sai andando em pé, 0,25 por vez |
+| 1 | Hélice | 35 | 8 | Segurar: até 2,5 s, bate 0,26 por vez em 3,6 blocos, prende nas pás quem encosta e devolve flechas. Ao soltar, joga para longe. Desperto: vira a boca de um tornado deitado, 0,2 por vez em 9 blocos, e ao soltar o tornado sai andando em pé, 0,25 por vez |
 | 2 | Passeio do Cachorro | 40 | 9 | O yo-yo corre no chão para onde ele olha, 0,8, leva junto e sobe de repente, 1,7. Desperto: quem corre é um filhote de grifo que puxa quem está perto, 0,8 e 2,1 |
 | 3 | Laço | 30 | 8,5 | Sem dano. Prende até 3 em 16 blocos. Apertar de novo joga para onde ele olha, esperar puxa. Chefe não sai do lugar: quem vai até ele é você. Desperto: um funil de vento leva todo mundo para a linha, até 6 em 20 blocos |
 | 4 | Salto ou barra | 20 ou 1 carga | 4,5 | Sem barra por perto é o salto. No ar, o clique mergulha: 2,2 |
-| 5 | Lua de Linha | 90 | 21 | Só desperto. O yo-yo sobe, a linha enrola nele até virar uma lua, e ela cai: 2,8. Mói o chão puxando todo mundo, 0,4 quatro vezes, e estoura: 2,8 |
+| 5 | Lua de Linha | 90 | 21 | Só desperto. O yo-yo sobe, a linha enrola nele até virar uma lua, e ela cai em quem está na mira, até 18 blocos: 2,8. Mói o chão puxando todo mundo, 0,4 quatro vezes, e estoura: 2,8 |
 | 6 | Olho do Furacão | 80 | 22 | Só desperto. Gira em volta de si, seis cortes que sobem, 0,5 cada, e no fim joga todos para cima, 2,2 |
 | 7 | Voo do Grifo | 180 | 90 | Só desperto. Assobia, o grifo passa por baixo e ele monta: 5,5 s voando para onde olha, soltando penas de 0,3. Clicar mergulha: as garras levam quem está no caminho, 0,8, e a queda bate 6,2 em 7 blocos |
 

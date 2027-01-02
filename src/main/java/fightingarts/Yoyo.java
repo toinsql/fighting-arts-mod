@@ -143,6 +143,8 @@ public final class Yoyo {
     private static final double SPIN_LOSS = .3;
     /** O clique com o Giro cheio bate isto a mais. Da Ventania para cima as skills batem GALE_BONUS a mais. */
     static final double SPIN_BONUS = .3, GALE_BONUS = .15;
+    /** O clique desperto. */
+    static final double AWAKE_BLOW = 1.2;
 
     /** O Giro agora, a partir do ultimo valor e de quando ele mudou. O servidor e a HUD fazem a mesma conta. */
     public static double spin(double value, long at, double now) { return Math.max(0, value - SPIN_LOSS * Math.max(0, now - at - SPIN_WAIT)); }

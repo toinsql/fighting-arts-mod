@@ -128,7 +128,7 @@ public final class YoyoSkills {
         int hit = BLOW_AT[combo];
         if (age == 0) sound(p, p.position(), CombatSounds.YO_THROW, 1, combo == 3 ? .9f : .98f + combo * .05f);
         if (age == hit - 1) fx(p, Effect.SWING, 10, combo + (gale ? 4 : 0), Vec3.ZERO, Vec3.ZERO);
-        double more = 1 + SPIN_BONUS * spin(p) / SPIN_MAX;
+        double more = (1 + SPIN_BONUS * spin(p) / SPIN_MAX) * (awake ? AWAKE_BLOW : 1);
         if (age >= hit && age <= hit + BLOW_SWEEP) strike(p, (age - hit + 1.0) / (BLOW_SWEEP + 1), power * BLOW_POWER[combo] * more, SPIN_BLOW);
         if (combo == 3 && age == BACK_AT) {
             done.clear();
@@ -218,9 +218,8 @@ public final class YoyoSkills {
             for (var e : cone(p, awake ? CONE_REACH : SHIELD_REACH, awake ? .80 : .55)) {
                 if (!hit(p, e, power * SHIELD_POWER[awake ? 1 : 0], "1")) continue;
                 if (age == SHIELD_FROM) stun(p, e, 10, true);
-                // No comum ele afasta de leve. Desperto o vento puxa para a boca da helice.
-                if (awake) gather(e, p.position().add(look.multiply(1, 0, 1).normalize().scale(3)));
-                else shove(e, look.multiply(1, 0, 1).normalize().scale(.10));
+                // Quem encosta fica preso nas pas. Desperto o vento ainda puxa quem esta longe.
+                gather(e, p.position().add(look.multiply(1, 0, 1).normalize().scale(awake ? 3 : 2.6)));
             }
         }
         if (age < SHIELD_TO + 2 && !(released && age >= SHIELD_FROM + 4)) return;
@@ -230,9 +229,14 @@ public final class YoyoSkills {
         if (!awake) sound(p, p.position(), CombatSounds.YO_CATCH, 1, 1);
     }
 
-    /** Soltou: a helice acaba. Desperta: o tornado fica em pe e sai andando. */
+    /** Soltou: a ultima volta joga para longe. Desperta: o tornado fica em pe e sai andando. */
     private void gust(ServerPlayer p, int age) {
-        if (!awake || age != GUST_AT) return;
+        if (age != GUST_AT) return;
+        if (!awake) {
+            for (var e : cone(p, SHIELD_REACH + .4, .55)) shove(e, flat(p).scale(.8).add(0, .3, 0));
+            fx(p, Effect.GUST, 16, 0, p.getEyePosition(), p.getLookAngle());
+            return;
+        }
         Vec3 way = flat(p), from = ground(p, p.position().add(way.scale(2.2)));
         twisters.add(new Twister(from, way));
         fx(p, Effect.TORNADO, TORNADO_TICKS + 10, 0, from, way);
@@ -568,6 +572,9 @@ public final class YoyoSkills {
         if (age == 0) {
             Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), to = clip(p, eye, eye.add(look.scale(MOON_RANGE))).getLocation();
             spot = clip(p, to.add(0, .4, 0).subtract(look.scale(.3)), to.subtract(0, 24, 0)).getLocation();
+            // Com alguem na mira a lua cai em cima dele, e nao no chao la atras.
+            var prey = line(p, eye, to, .5).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p)));
+            if (prey.isPresent()) spot = clip(p, prey.get().position().add(0, .5, 0), prey.get().position().subtract(0, 24, 0)).getLocation();
             fx(p, Effect.MOON, MOON_BURST + 14, 0, p.position(), spot);
             sound(p, p.position(), CombatSounds.MOON_UP, 2, 1);
         }
