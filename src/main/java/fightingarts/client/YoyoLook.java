@@ -211,8 +211,7 @@ final class YoyoLook extends MasterLook {
         Vec3 go = b.position().subtract(b.xOld, b.yOld, b.zOld);
         double hit = act.after() > 0 ? out(act.after() * 5) : 0, wind = ease(Math.min(1, act.wind() * 1.1));
         if (weak) {
-            stance = new YoyoGriffin.Stance().set("neck", -18, 0, 0).set("head", -14 + 4 * Math.sin(now * .1), 14, 10).both("wing", -6, -8, -16).both("wing_tip", 0, -6, -14).both("arm", 70, 0, 10).both("talon", -90, 0, 0).both("thigh", 60, 0, -14).both("shin", -96, 0, 0);
-            for (int i = 0; i < 6; i++) stance.both("quill" + i, 0, -8 + i * 11, 0);
+            stance = spent(now);
             high = -.62;
         } else switch (act.name()) {
             case "garra_d", "garra_e" -> {
@@ -222,6 +221,12 @@ final class YoyoLook extends MasterLook {
                 double up = hit > 0 ? 118 - 150 * hit : 20 + 98 * wind;
                 stance.set("arm" + n, up * (1 - back), 0, (right ? 1 : -1) * 16).set("talon" + n, hit > 0 ? -10 : -84, 0, 0).set("arm" + o, 24, 0, 0);
                 pitch = hit > 0 ? -16 * hit * (1 - back) : 20 * wind; ahead = hit * 1.1 * (1 - back); roll = (right ? 1 : -1) * 9 * (hit > 0 ? -hit : wind) * (1 - back);
+            }
+            case "ofegar" -> {
+                // Out of breath: the wings hang, the chest goes up and down.
+                double k = ease(Math.min(1, act.t() / 9)) * (1 - back);
+                stance = stand.mix(spent(now), .62 * k).set("neck", -14 * k + 7 * Math.sin(now * .42) * k, 0, 0);
+                high = -.3 * k + .07 * Math.sin(now * .42) * k;
             }
             case "esmagar" -> { stance = YoyoGriffin.rear(now * .3).mix(YoyoGriffin.dive(now), hit).mix(stand, back); if (hit == 0) stance = stand.mix(stance, wind); pitch = hit > 0 ? -20 * (1 - back) * (1 - .5 * hit) : 30 * wind; high = hit > 0 ? 1.5 * (1 - hit) : 1.5 * wind; ahead = hit * (1 - back); }
             case "bater" -> {
@@ -267,6 +272,13 @@ final class YoyoLook extends MasterLook {
             pose.popPose();
         }
         pose.popPose();
+    }
+
+    /** On the knees, with the wings on the floor. */
+    private static YoyoGriffin.Stance spent(double now) {
+        var stance = new YoyoGriffin.Stance().set("neck", -18, 0, 0).set("head", -14 + 4 * Math.sin(now * .1), 14, 10).both("wing", -6, -8, -16).both("wing_tip", 0, -6, -14).both("arm", 70, 0, 10).both("talon", -90, 0, 0).both("thigh", 60, 0, -14).both("shin", -96, 0, 0);
+        for (int i = 0; i < 6; i++) stance.both("quill" + i, 0, -8 + i * 11, 0);
+        return stance;
     }
 
     private static void piece(PoseStack pose, MultiBufferSource buffers, net.minecraft.world.level.block.state.BlockState s, float x, float y, float z, float w, float h, float d) {

@@ -125,7 +125,8 @@ final class YoyoArts {
             if (t == 54 || t == 90) g.pose(g.boss.beast() ? "empinar" : "=skill6@10", 0, 4, 44);
             if (t > 36 && t < 124 && t % (full ? 15 : 22) == 0) { Vec3 from = g.mob.position().add(0, 2, 0); for (int i = -1; i <= 1; i++) g.shot(from, ArtKit.aim(g, from, ahead(g, g.enemy, 6), .8).yRot(.35f * i), .3, 4, 30, full ? FEATHER : SPINNER, false); g.sound(CombatSounds.FEATHER_SHOT.get(), 1.6f, 1); }
             if (t % 24 == 0) g.sound(CombatSounds.STORM_SPIN.get(), 2, 1);
-            return t < 138;
+            if (t == 126) winded(g);
+            return t < 126;
         }
     }.reaches().stubborn();
 
@@ -139,6 +140,14 @@ final class YoyoArts {
             if (b.damage() > 7) { g.shock(g.mob.position(), 14, .62, 7); g.fx(Kind.QUAKE, g.mob.position(), g.mob.position(), 1, 1, 10, false); }
         }
     };
+
+    /** A king is heavy. After a great flight he needs air, and that is the time of the one on the ground: every blow counts for more. */
+    private static void winded(MasterGoal g) {
+        int free = 62 - 12 * (g.boss.phase() - 1);
+        g.quiet = g.now() + free;
+        g.pose("ofegar", 0, 8, free);
+        g.sound(CombatSounds.GRIFFIN_CRY.get(), 2, .55f);
+    }
 
     /** From one end of the sky to the other, and you are in the middle. */
     private static final BossArt DIVE = new BossArt("rasante", 0, 30, 12, 200, 2, 1) {
@@ -154,6 +163,7 @@ final class YoyoArts {
                 Vec3 at = g.from.lerp(g.mark, Math.min(1, k / 10.));
                 g.mob.setPos(at.x, at.y, at.z);
                 g.mob.setDeltaMovement(Vec3.ZERO);
+                if (k == 15) winded(g);
                 return k < 16;
             }
             if (k == 0) {
@@ -212,7 +222,8 @@ final class YoyoArts {
                 g.later(22, () -> g.sound(CombatSounds.TORNADO.get(), 2.4f, 1));
                 if (i > 0) g.pose("bater", i % 2, 20, 30);
             }
-            return t < n * each + 30;
+            if (t == n * each + 18) winded(g);
+            return t < n * each + 18;
         }
     }.reaches().stubborn();
 
