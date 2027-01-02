@@ -207,7 +207,7 @@ public final class PistolasClient {
      * Fica colado na mira porque e para la que o jogador olha.
      */
     private static void drum(RenderGuiEvent.Post e) {
-        if (MC.player == null || MC.level == null || MC.options.hideGui || !equipped() || !StyleClient.local().phase().equals("ACTIVE")) return;
+        if (MC.player == null || MC.level == null || MC.options.hideGui || MasterClient.staged() || !equipped() || !StyleClient.local().phase().equals("ACTIVE")) return;
         var k = state(MC.player);
         if (k == null) return;
         var g = e.getGuiGraphics();

@@ -479,7 +479,7 @@ public final class YoyoClient {
      * para la que o jogador olha. Vazio e sem barra por perto ele quase some.
      */
     private static void gauge(RenderGuiEvent.Post e) {
-        if (MC.player == null || level == null || MC.options.hideGui || !equipped() || !StyleClient.local().phase().equals("ACTIVE")) return;
+        if (MC.player == null || level == null || MC.options.hideGui || MasterClient.staged() || !equipped() || !StyleClient.local().phase().equals("ACTIVE")) return;
         var k = state(MC.player);
         if (k == null) return;
         var g = e.getGuiGraphics();
