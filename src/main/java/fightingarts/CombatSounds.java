@@ -110,6 +110,14 @@ public final class CombatSounds {
             WORM_ROAR = sound("worm_roar"), WORM_BITE = sound("worm_bite"), WORM_CRASH = sound("worm_crash"), GIANT_FALL = sound("giant_fall"),
             GIANT_STOMP = sound("giant_stomp"), LINK_JOIN = sound("link_join"), LINK_SWEEP = sound("link_sweep"), LINK_CRASH = sound("link_crash"),
             NUNCHAKU_CHARGE = sound("nunchaku_charge"), NUNCHAKU_AWAKEN = sound("nunchaku_awaken");
+    /** Boxe: leather, bone and a bird of fire. */
+    public static final Supplier<SoundEvent> GLOVE_SWING = sound("glove_swing"), GLOVE_HEAVY = sound("glove_heavy"), GLOVE_BOOM = sound("glove_boom"), GLOVE_TAP = sound("glove_tap"), HIT_GLOVE =
+            sound("hit_glove"), RISE = sound("boxe_rise"), RISE_FIRE = sound("rise_fire"), FIRE_BOLT = sound("fire_bolt"), GRAB = sound("head_grab"), KNEE_CRACK =
+            sound("knee_crack"), PALM_TOUCH = sound("palm_touch"), PALM_FIRE = sound("palm_fire"), DASH_LOW = sound("dash_low"), DASH_FIRE = sound("dash_fire"),
+            HADOU_CHARGE = sound("hadou_charge"), HADOU = sound("hadou"), HADOU_BOOM = sound("hadou_boom"), HEAT_RISE = sound("heat_rise"), AIR_CRACK =
+            sound("air_crack"), AIR_BREAK = sound("air_break"), CINDER_POP = sound("cinder_pop"), EMBER_FULL = sound("ember_full"), KINDLE =
+            sound("glove_kindle"), PHOENIX_KINDLE = sound("phoenix_kindle"), PHOENIX_CRY = sound("phoenix_cry"), PHOENIX_FLY = sound("phoenix_fly"), PHOENIX_CRASH
+            = sound("phoenix_crash"), REBIRTH = sound("phoenix_rebirth"), BOXE_AWAKEN = sound("boxe_awaken"), BOXE_CHARGE = sound("boxe_charge");
     // </sons>
 
     /** One for every series of ImpactFrames, cut at the times of its drawings. */
@@ -153,6 +161,7 @@ public final class CombatSounds {
             case KUNGFU, FLOWERY, DIABLE -> SWING_KICK;
             case TEATRO -> SWING_PAPER;
             case ESGRIMA -> SWING_LIGHT;
+            case BOXE -> GLOVE_SWING;
             default -> SWING_BLADE;
         }).get();
     }
@@ -162,6 +171,7 @@ public final class CombatSounds {
         return (switch (style) {
             case SANTORYU, ESGRIMA, SAQUE -> HIT_BLADE;
             case NUNCHAKU -> CHUCK_HIT;
+            case BOXE -> awakened ? HIT_FIRE : HIT_GLOVE;
             case ENXADA -> HIT_WOOD;
             case MATERIA -> HIT_CRYSTAL;
             case KUNGFU -> HIT_FIST;

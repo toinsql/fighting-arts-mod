@@ -148,6 +148,7 @@ public final class CombatContactWorld {
             case HIGHWOOD -> Ramp.GOLD;
             case ESGRIMA -> Ramp.THUNDER;
             case NUNCHAKU -> Ramp.PEARL;
+            case BOXE -> Ramp.FIRE;
             case DIABLE -> Ramp.FIRE;
             case FLOWERY -> Ramp.GUARD;
             case TEATRO -> Ramp.GOLD;

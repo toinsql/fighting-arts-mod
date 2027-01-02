@@ -1,5 +1,6 @@
 package fightingarts.client;
 
+import fightingarts.Boxe;
 import fightingarts.CombatFeedback;
 import fightingarts.CombatFeedback.Kind;
 import fightingarts.Diable;
@@ -76,6 +77,10 @@ final class CameraMoves {
             case NUNCHAKU -> {
                 var k = NunchakuClient.state(me);
                 yield k == null || k.action() == 0 || k.action() == fightingarts.Nunchaku.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
+            }
+            case BOXE -> {
+                var k = BoxeClient.state(me);
+                yield k == null || k.action() == 0 || k.action() == fightingarts.Boxe.BASIC ? Act.NONE : new Act(s.style(), k.action(), k.combo(), k.start(), awake, false);
             }
             case ESGRIMA -> {
                 var k = EsgrimaClient.state(me);
@@ -201,6 +206,7 @@ final class CameraMoves {
             case NUNCHAKU -> { if (n == 3) b.chop(3.8, 1.1); else b.sweep(1.8, n == 1 ? LEFT : RIGHT, .85); }
             case TEATRO -> { if (n == 3) b.thrust(4.6, 1.1).upper(4.6, .4); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, .9); }
             case FLOWERY -> { if (n == 3) b.rush(3, 3, .5).thrust(4.8, 1); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
+            case BOXE -> { if (n == 1) b.thrust(2.8, .9).sweep(2.8, RIGHT, .3); else if (n == 2) b.sweep(2.8, LEFT, .9).thrust(2.8, .6); else b.upper(4.6, 1.3).sweep(4.6, LEFT, .3); }
             case DIABLE -> { if (n == 1) b.sweep(2.6, LEFT, 1); else if (n == 2) b.sweep(2.6, LEFT, .7).upper(2.6, .8); else b.sweep(4.5, LEFT, 1.5); }
             // A new style starts with this. Give it its own ticks when its blows have theirs.
             default -> { if (n == 3) b.chop(4.5, 1.2); else b.sweep(2.6, n == 1 ? LEFT : RIGHT, 1); }
@@ -384,6 +390,21 @@ final class CameraMoves {
                     case Diable.WHEEL -> b.upper(Diable.WHEEL_UP, 1).flurry(Diable.WHEEL_AT, Diable.WHEEL_STEP, Diable.WHEEL_KICKS, .7).charge(19, Diable.GRILL_AT, .7);
                     case Diable.IFRIT -> { for (int i = 0; i < Diable.PASS_AT.length; i++) b.sweep(Diable.PASS_AT[i], i % 2 == 0 ? LEFT : RIGHT, 1.2 + .2 * i); }
                     case Diable.DIVE_LAND -> b.slam(0, .9);
+                    default -> {}
+                }
+            }
+            case BOXE -> {
+                switch (a.key()) {
+                    case Boxe.RISE -> b.slam(1, .5).upper(Boxe.RISE_AT, 1.7).sweep(Boxe.RISE_AT + 4, LEFT, .8).wide(Boxe.RISE_AT, 30, .7);
+                    case Boxe.RISE_LAND -> b.slam(0, .7);
+                    case Boxe.GATLING -> b.charge(1, Boxe.GATLING_END, .7).flurry(Boxe.GATLING_AT, Boxe.GATLING_STEP, Boxe.GATLING_BLOWS, .8).thrust(Boxe.GATLING_END, 1.5);
+                    case Boxe.KNEE -> { b.charge(1, Boxe.KNEE_AT, .7).slam(Boxe.GRAB_AT + 1, .6).upper(Boxe.KNEE_AT, 1.2); if (a.awake()) b.upper(Boxe.KNEE2_AT, 1).charge(Boxe.KNEE2_AT + 3, Boxe.PALM_AT, 1); }
+                    case Boxe.DASH -> b.slam(.5, .4).rush(1, 10, 1.1);
+                    case Boxe.SMASH -> b.thrust(Boxe.SMASH_AT, 1.2);
+                    case Boxe.GAZELLE -> b.upper(1, .6).sweep(Boxe.GAZELLE_AT, LEFT, 1.5);
+                    case Boxe.HADOUKEN -> b.charge(2, Boxe.WAVE_AT, 1.2);
+                    case Boxe.QUAKE -> b.charge(1, Boxe.CRACK_AT, 1.1).sweep(4, RIGHT, .5);
+                    case Boxe.PHOENIX -> b.slam(5, .6).wide(8, 64, 1.2).upper(Boxe.WINGS_AT, 1.1).upper(44, .9).slam(Boxe.FALL_AT + 1, .8);
                     default -> {}
                 }
             }

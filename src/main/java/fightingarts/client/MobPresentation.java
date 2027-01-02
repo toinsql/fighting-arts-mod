@@ -51,6 +51,7 @@ public final class MobPresentation {
             case ESGRIMA -> EsgrimaAnimation.mobTrack(name);
             case SAQUE -> SaqueAnimation.mobTrack(name);
             case NUNCHAKU -> NunchakuAnimation.mobTrack(name);
+            case BOXE -> BoxeAnimation.mobTrack(name);
             case DIABLE -> DiableAnimation.mobTrack(name);
             case FLOWERY -> FloweryAnimation.mobTrack(name);
             case TEATRO -> TeatroAnimation.mobTrack(name);
@@ -69,6 +70,7 @@ public final class MobPresentation {
             case "basic" -> switch (f.style()) {
                 case ESGRIMA, SAQUE, TEATRO -> "hit" + (f.combo()+1);
                 case NUNCHAKU -> "hit" + (f.combo()+1);
+                case BOXE -> "hit" + (f.combo()+1);
                 case DIABLE -> "hit" + (f.combo()+1);
                 case FLOWERY -> "hit" + (f.combo()+1);
                 case MATERIA -> "hit_combo" + (f.combo()+1) + (hit ? "_final" : "_inicio");
@@ -99,6 +101,10 @@ public final class MobPresentation {
             case "pauta" -> "pierce";
             case "nevoa" -> f.empowered() ? "cut_awake" : "cut";
             case "salto" -> "leap";
+            case "shoryuken" -> "skill1";
+            case "gatling" -> "skill2";
+            case "joelhada" -> "skill3";
+            case "investida" -> hit ? "dive" : "leap";
             case "primeira" -> "skill1";
             case "segunda" -> "skill2";
             case "terceira" -> "skill3";

@@ -45,7 +45,10 @@ final class BasicArea {
         DIABLE_3(3.5, 110, 24, From.RIGHT),
         NUNCHAKU_1(2.7, 75, 20, From.RIGHT),
         NUNCHAKU_2(2.7, 75, 20, From.LEFT),
-        NUNCHAKU_3(2.9, 60, 34, From.FRONT);
+        NUNCHAKU_3(2.9, 60, 34, From.FRONT),
+        BOXE_1(3.2, 70, 18, From.RIGHT),
+        BOXE_2(3.2, 70, 18, From.LEFT),
+        BOXE_3(3.6, 60, 26, From.FRONT);
 
         final double reach, half, rise;
         private final From from;

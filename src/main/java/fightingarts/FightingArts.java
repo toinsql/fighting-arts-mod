@@ -25,6 +25,7 @@ public final class FightingArts {
         Highwood.register(modBus);
         Esgrima.register(modBus);
         Nunchaku.register(modBus);
+        Boxe.register(modBus);
         Diable.register(modBus);
         Flowery.register(modBus);
         Teatro.register(modBus);
@@ -46,6 +47,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(PaperProps.class);
         NeoForge.EVENT_BUS.register(FlowerySkills.class);
         NeoForge.EVENT_BUS.register(DiableSkills.class);
+        NeoForge.EVENT_BUS.register(BoxeSkills.class);
         NeoForge.EVENT_BUS.register(FloweryGarden.class);
         NeoForge.EVENT_BUS.register(FloweryFountain.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);

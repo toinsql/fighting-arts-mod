@@ -221,6 +221,7 @@ public final class CombatFeedbackClient {
             var particle = switch (cue.style()) {
                 case SANTORYU, HIGHWOOD, ESGRIMA -> ParticleTypes.CRIT;
                 case NUNCHAKU -> ParticleTypes.CRIT;
+                case BOXE -> ParticleTypes.CRIT;
                 case DIABLE -> ParticleTypes.CRIT;
                 case FLOWERY -> ParticleTypes.CRIT;
                 case TEATRO -> ParticleTypes.CRIT;

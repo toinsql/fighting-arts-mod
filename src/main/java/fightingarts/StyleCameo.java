@@ -40,6 +40,7 @@ public final class StyleCameo {
             case ESGRIMA -> new ItemStack(Esgrima.CANE_SWORD.get());
             case SAQUE -> Saque.sample();
             case NUNCHAKU -> Nunchaku.sample();
+            case BOXE -> Boxe.sample();
             case DIABLE -> Diable.sample();
             default -> ItemStack.EMPTY;
         };

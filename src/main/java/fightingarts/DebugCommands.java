@@ -20,6 +20,7 @@ final class DebugCommands {
                             HighwoodSkills.reset(player);
                             EsgrimaSkills.reset(player);
                             NunchakuSkills.reset(player);
+                            BoxeSkills.reset(player);
                             DiableSkills.reset(player);
                             FlowerySkills.reset(player);
                             TeatroSkills.reset(player);
