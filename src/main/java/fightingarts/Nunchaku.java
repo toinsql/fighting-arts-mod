@@ -140,7 +140,7 @@ public final class Nunchaku {
 
     /** Um quarto do moinho, em ticks: direita, frente, esquerda, frente. Cada quarto cobra MILL_COST de energia. */
     public static final int MILL_STEP = 4, MILL_MIN = 8, MILL_MAX = 48, MILL_COST = 5;
-    static final double MILL_POWER = .36, DISC_POWER = .26;
+    static final double MILL_POWER = .36, DISC_POWER = .16;
     /** O corte circular que sai do moinho desperto: nasce pequeno e chega a este raio. */
     public static final double DISC_FROM = .9, DISC_TO = 3.0, DISC_SPEED = .62;
     public static final int DISC_LIFE = 12;

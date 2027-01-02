@@ -154,6 +154,27 @@ final class NunchakuCheck {
             lost(p, STRIKE_POWER[0] + STOMP_POWER[0] + ECHOES * ECHO_POWER, "tecla 3 com ecos");
             require(NunchakuSkills.peek(p).echoes() == 0, "sobrou eco");
         });
+        // A vaca das outras provas nao sai do lugar. Esta e empurrada como um inimigo de verdade.
+        then(20, "combo num alvo que e empurrado", p -> {
+            fresh(p, 2);
+            ((Mob) target).setNoAi(false);
+            target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            StyleService.attack(p, false);
+        });
+        then(RECOVERY[1] + 1, "empurrado, golpe 2", p -> StyleService.attack(p, false));
+        then(RECOVERY[2] + 1, "empurrado, golpe 3", p -> StyleService.attack(p, false));
+        then(12, "empurrado, pisao", p -> {
+            lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo num alvo solto");
+            far = target.distanceTo(p);
+            System.out.println("[QA] nunchaku o combo deixou o alvo a " + far);
+            require(far > 2.2 && far < 4.5, "o combo deixou o alvo a " + far);
+            target.setHealth(500);
+            press(p, STOMP);
+        });
+        then(STRIKE_AT + 14, "o anel alcanca o alvo empurrado", p -> {
+            double took = (500 - target.getHealth()) / power(p);
+            require(took > STOMP_POWER[0] + ECHOES * ECHO_POWER - .02 && NunchakuSkills.peek(p).echoes() == 0, "pisao depois do combo: " + took + " a " + target.distanceTo(p));
+        });
         then(20, "curto de verdade", p -> { fresh(p, 4.3); StyleService.attack(p, false); });
         then(8, "nao alcanca longe", p -> { lost(p, 0, "golpe a 4,3 blocos"); fresh(p, 2); StyleService.attack(p, false); });
         then(8, "apanhar custa um eco", p -> {

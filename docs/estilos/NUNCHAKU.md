@@ -11,7 +11,7 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Nunchaku
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
 | Clique | Combo de três | 0 | | 0,5, 0,5 e 0,85. Direita, esquerda e um de cima com um fantasma cruzando. Cada acerto guarda um eco |
-| 1 (segure) | Moinho | 20 + 5 por quarto de volta | 6 | Gira à direita, na frente, à esquerda e na frente. 0,36 por quarto, até 2,4 s, andando. Na frente, devolve flechas. Desperto: cada troca de lado solta um corte circular que cresce, 0,26 |
+| 1 (segure) | Moinho | 20 + 5 por quarto de volta | 6 | Gira à direita, na frente, à esquerda e na frente. 0,36 por quarto, até 2,4 s, andando. Na frente, devolve flechas. Desperto: cada troca de lado solta um corte circular que cresce, 0,16 |
 | 2 | Ciclone | 45 | 10 | Quem encosta gira junto: 4 × 0,35, e 1,3 ao ser jogado longe. Desperto: 5,5 blocos, três tombos de 0,5 cada vez mais perto do centro, e 1,6 |
 | 3 | Pisão | 45 | 9,5 | Bastão no chão 0,6 e um anel que corre 5 blocos, 2,0. Pular escapa do anel. Desperto: três fantasmas pisam em volta e empurram para o meio, onde cai um pé gigante: até 4,95 em quem fica no meio |
 | 4 | Helicóptero | 20 ou 1 carga | 6 | Sobe uns 2 blocos e fica parado no ar até 5 s, só andando de lado. 4 de novo desce sem dano. O clique mergulha: 1,9 |
@@ -39,6 +39,23 @@ O pedido deixava pontos em aberto. Ficou assim:
 - **7:** junta o nunchaku gigante do caderno com as minhocas. As minhocas são o nunchaku.
 - **Entrada:** termina na pose da lutadora do caderno, de pernas cruzadas, braço esticado e o nunchaku escondido atrás das costas.
 - **Mestre, missões e chefe** ficam para outra sessão.
+
+## Medido no jogo
+
+`balance_nunchaku`, com a espada que vale 5,9 por "arma", num inimigo que anda e é empurrado, em 2 de janeiro de 2027:
+
+| Peça | Comum | Desperto |
+| --- | ---: | ---: |
+| Cliques por 3 s | 15,9 | 18,9 |
+| 1 | 25,0 | 18,1 |
+| 2 | 15,8 | 19,3 |
+| 3 | 15,4 | 29,2 |
+| 5 | | 35,4 |
+| 6 | | 14,0 |
+| 7 | | 56,3 |
+
+- **6 tem dano, e a tabela do guia pede zero.** O pedido diz "clones que batem". A soma é pequena e some se alguém encostar neles.
+- **1 desperto mede menos que o comum** porque o corte circular empurra o alvo para fora do moinho. Encostado numa parede, rende mais.
 
 ## Onde mexer
 

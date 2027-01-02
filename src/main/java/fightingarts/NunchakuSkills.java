@@ -111,8 +111,11 @@ public final class NunchakuSkills {
             boolean first = done.isEmpty();
             done.add(e.getUUID());
             if (!hit(p, e, power * BLOW_POWER[combo], "basic")) continue;
-            // O alcance e curto: o alvo recua pouco, para o golpe seguinte e a proxima skill ainda pegarem.
-            soften(e, combo == 3 ? .5 : .25);
+            // Na base comum o ultimo golpe joga longe. Aqui o alcance e curto: o alvo recua so um pouco, para a proxima skill pegar.
+            if (combo == 3) {
+                CombatSlide.stop(e);
+                CombatSlide.push(e, e.position().subtract(p.position()), .2, .14);
+            }
             if (first) gain(p);
         }
     }
@@ -685,7 +688,8 @@ public final class NunchakuSkills {
             for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(d.at, d.at).inflate(r + 1, 1.4, r + 1), e -> valid(p, e) && !BasicArea.spared(p, e) && !d.hit.contains(e.getUUID())
                     && e.getBoundingBox().getCenter().subtract(d.at).horizontalDistance() <= r + e.getBbWidth() / 2 && clip(p, d.at, e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS)) {
                 d.hit.add(e.getUUID());
-                hit(p, e, power * DISC_POWER, "1");
+                // De perto o disco nao tira o alvo de dentro do moinho. De longe ele empurra.
+                if (hit(p, e, power * DISC_POWER, "1") && action == MILL && e.distanceTo(p) < 3.6) gather(e, p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(1.7)));
             }
             return d.age >= DISC_LIFE || wall.getType() != HitResult.Type.MISS;
         });
@@ -867,12 +871,6 @@ public final class NunchakuSkills {
         double hold = 1 - Math.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         if (hold <= 0) return;
         e.push(push.x * hold, push.y * hold, push.z * hold);
-        e.hurtMarked = true;
-    }
-
-    /** Deixa so uma parte do empurrao que o golpe acabou de dar. */
-    private static void soften(LivingEntity e, double share) {
-        e.setDeltaMovement(e.getDeltaMovement().scale(share));
         e.hurtMarked = true;
     }
 
