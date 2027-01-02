@@ -200,7 +200,8 @@ public final class BoxeSkills {
             sound(p, p.position(), awake ? CombatSounds.RISE_FIRE : CombatSounds.RISE, 1.5f, 1);
         }
         p.fallDistance = 0;
-        soft = now + 20;
+        // Num PC travado o servidor pode achar que ele ja pousou antes de a queda de verdade chegar.
+        soft = now + 40;
         for (int n = 0; n < RISE_HITS[a].length; n++) {
             if (age != RISE_HITS[a][n]) continue;
             boolean first = n == 0, end = n == RISE_HITS[a].length - 1;
@@ -227,8 +228,6 @@ public final class BoxeSkills {
             carry(e, new Vec3(to.x * .5, Math.clamp(to.y * .5 + p.getDeltaMovement().y, -.5, 1.3), to.z * .5));
         }
         if (age == top) lifted.clear();
-        // Quem cai e o cliente. Sem isto, num PC travado, o servidor faz a queda sozinho e acha que ele ja pousou.
-        if (age > top) p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
         if (p.getAbilities().flying && age > 26) { end(p); return; }
         // Com a internet lenta o cliente demora para sair do chao: so conta como queda depois de ter subido.
         if (p.getY() > spot.y + .8) lifting = true;
