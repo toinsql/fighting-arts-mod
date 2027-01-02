@@ -61,7 +61,7 @@ O yo-yo, as barras, a lua e o grifo em `tools/art/yoyo_mesh.py`, as poses em `to
 
 Professor Catavento, O Inventor do Parque que Voou, ensina este estilo (`difficulty` 0.7). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `YoyoArts`, o desenho em `client/YoyoLook` e o lugar em `YoyoDojo`.
 
-O duelo é com o professor, e todo golpe dele vai e **volta**. Na força total luta **Zéfiro, o Rei Grifo**, que usa o corpo de `YoyoGriffin` com coroa: garras, rasantes, rajadas de penas e o **olho do furacão**, em que só o meio é calmo.
+O duelo é com o professor, e todo golpe dele vai e **volta**. Na força total luta **Zéfiro, o Rei Grifo**, que usa o corpo de `YoyoGriffin` com coroa: garras, rasantes, rajadas de penas e o **olho do furacão**, em que só o meio é calmo. Depois do rasante, do vendaval e das cirandas ele pousa **ofegante** (`winded`): fica parado uns três segundos, e nesse tempo cada golpe do jogador vale uma vez e meia.
 
 | Missão | Libera | Prova |
 | --- | --- | --- |
