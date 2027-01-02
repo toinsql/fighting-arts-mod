@@ -1,0 +1,902 @@
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Configure project :animation-preview
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/fighting-arts-mod/fighting-arts-mod/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.02s
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.03s
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.02s
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.03s
+[1m*** Started working on [4mstripClient[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripClient[23;0m in 0.00s
+[1m*** Started working on [4mmergeMappings[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmergeMappings[23;0m in 0.00s
+[1m*** Started working on [4mextractServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mextractServer[23;0m in 0.00s
+[1m*** Started working on [4mstripServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripServer[23;0m in 0.00s
+[1m*** Started working on [4mmerge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmerge[23;0m in 0.00s
+[1m*** Started working on [4mrename[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mrename[23;0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryPatch[23;0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mcopyUnpatchedClasses[23;0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mapplyDevTransforms[23;0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryWithNeoForge[23;0m in 0.00s
+Total runtime: 0.75s
+
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileQaJava UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/fighting-arts-mod/fighting-arts-mod/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/d58c0e6c86f5a4303bf7b25844021c5c8daf00be/17.json
+
+> Task :writeQaLegacyClasspath
+> Task :prepareQaRun
+> Task :processQaResources NO-SOURCE
+> Task :qaClasses UP-TO-DATE
+
+> Task :runQa
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[03:49:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --username, Toin, --width, 1280, --height, 720]
+[03:49:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[03:49:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/fml.toml is not correct. Correcting
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [maxThreads] was corrected from null to -1
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [versionCheck] was corrected from null to true
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableOptimizedDFU] was corrected from null to true
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowProvider] was corrected from null to fmlearlywindow
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowWidth] was corrected from null to 854
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowHeight] was corrected from null to 480
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowFBScale] was corrected from null to 1
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowMaximized] was corrected from null to false
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[03:49:44] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because splash screen is disabled
+[03:49:44] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[03:49:44] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/fml.toml is not correct. Correcting
+[03:49:44] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 15 dependencies adding them to mods collection
+[03:49:44] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Architectury 13.0.12 (architectury)
+		Fighting Arts 0.0NONE (fightingarts)
+		Fzzy Config 0.7.7+fix1+1.21+neoforge (fzzy_config)
+		Kotlin For Forge 5.13.0 (kotlinforforge)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Simply Swords 1.70.2-1.21.1 (simplyswords)
+		Simply Tooltips 0.1.5 (simplytooltips)
+[03:49:45] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[03:49:45] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --username, Toin, --width, 1280, --height, 720]
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchymoves/client/PlayerAnimationEngine (java.lang.ClassNotFoundException: punchymoves.client.PlayerAnimationEngine)
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchymoves/client/animation/CreativeFlightState (java.lang.ClassNotFoundException: punchymoves.client.animation.CreativeFlightState)
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchymoves/client/face/FaceLayer (java.lang.ClassNotFoundException: punchymoves.client.face.FaceLayer)
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchymoves/client/face/FaceLayer$Out (java.lang.ClassNotFoundException: punchymoves.client.face.FaceLayer$Out)
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchymoves/client/camera/ShoulderCameraController (java.lang.ClassNotFoundException: punchymoves.client.camera.ShoulderCameraController)
+[03:49:45] [main/WARN] [mixin/]: Error loading class: punchy/client/render/PunchyArmRenderer (java.lang.ClassNotFoundException: punchy.client.render.PunchyArmRenderer)
+[03:49:46] [main/WARN] [mixin/]: Error loading class: net/bettercombat/network/ServerNetwork (java.lang.ClassNotFoundException: net.bettercombat.network.ServerNetwork)
+[03:49:46] [main/WARN] [mixin/]: Error loading class: noobanidus/mods/lootr/common/api/data/DefaultLootFiller (java.lang.ClassNotFoundException: noobanidus.mods.lootr.common.api.data.DefaultLootFiller)
+[03:49:46] [main/WARN] [mixin/]: Error loading class: net/spell_engine/client/input/SpellHotbar (java.lang.ClassNotFoundException: net.spell_engine.client.input.SpellHotbar)
+[03:49:47] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 265 milliseconds
+[03:49:47] [pool-6-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[03:49:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:49:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:49:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[03:49:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[03:49:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:49:52] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar%23182!/assets/.mcassetsroot' uses unexpected schema
+[03:49:52] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar%23182!/data/.mcassetsroot' uses unexpected schema
+[03:49:52] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[03:49:52] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Toin
+[03:49:52] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[03:49:54] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config fzzy_config:keybinds in 42ms
+[03:49:54] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[03:49:54] [modloading-worker-0/INFO] [th.ko.ne.te.KotlinForForge/]: Kotlin For Forge Enabled!
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplytooltips:config in 0ms
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:general in 1ms
+[03:49:55] [modloading-worker-0/INFO] [simplytooltips/]: SimplyTooltips config loaded: simplytooltips:config
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:gui in 0ms
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:gem_powers in 0ms
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:status_effects in 0ms
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:weapon_attributes in 4ms
+[03:49:55] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:unique_effects in 1ms
+[03:49:56] [modloading-worker-0/INFO] [fzzy_config/]: Loaded config simplyswords:compatibility in 1ms
+/home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config
+[03:49:57] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[03:49:57] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/classes/java/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/resources/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/classes/java/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/resources/main:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/fighting-arts-mod/fighting-arts-mod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[03:49:57] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/fightingarts, mod/kotlinforforge, mod/fzzy_config, mod/architectury, mod/simplyswords, mod/simplytooltips, mod/neoforge
+[03:49:57] [Worker-Main-1/INFO] [fzzy_config/]: Loaded config simplyswords:loot in 0ms
+[03:49:57] [Worker-Main-2/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[03:49:58] [Worker-Main-2/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[QA] fixture MasterBossCheck installed
+[03:50:00] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[03:50:00] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[03:50:00] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[03:50:00] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+Simply Swords: Adding axolotl shoulder feature to client
+Simply Swords: Adding axolotl shoulder feature to client
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[03:50:00] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[03:50:00] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[03:50:02] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 41 theme(s) (0 user)
+[03:50:02] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 119 item theme(s), 119 item badge override(s), 0 item border override(s), 0 item eligibility rule(s), 0 namespace eligibility rule(s), 0 tooltip component rule(s), 5 component entries, 27 tag entries
+[03:50:02] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 5 border definition(s)
+[03:50:02] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[03:50:04] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/fightingarts, mod/kotlinforforge, mod/fzzy_config, mod/architectury, mod/simplyswords, mod/simplytooltips, mod/neoforge
+[03:50:04] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[03:50:04] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[QA] 27 frames per second, slowest 351 ms
+[03:50:05] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[03:50:05] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[03:50:05] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[03:50:05] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+Simply Swords: Adding axolotl shoulder feature to client
+Simply Swords: Adding axolotl shoulder feature to client
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[03:50:05] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[03:50:05] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[03:50:05] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 41 theme(s) (0 user)
+[03:50:05] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 119 item theme(s), 119 item badge override(s), 0 item border override(s), 0 item eligibility rule(s), 0 namespace eligibility rule(s), 0 tooltip component rule(s), 5 component entries, 27 tag entries
+[03:50:05] [Render thread/INFO] [simplytooltips/]: [SimplyTooltips] Loaded 5 border definition(s)
+[03:50:05] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[03:50:08] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe simplyswords:mythicmetals_compat/adamantite/adamantite_twinblade
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: simplyswords:mythicmetals_compat/adamantite/adamantite_twinblade; Map entry 'X' : Failed to parse either. First: Not a json array: {"item":"mythicmetals:adamantite_ingot"}; Second: No key tag in MapLike[{"item":"mythicmetals:adamantite_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: mythicmetals:adamantite_ingot
+	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%23107!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:132) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.loadWorldDataBlocking(WorldOpenFlows.java:201) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.createFreshLevel(WorldOpenFlows.java:90) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.open(Qa.java:683) ~[%23189!/:?] {re:classloading}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.tick(Qa.java:602) ~[%23189!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23138!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23138!/:?] {}
+	at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077) ~[neoforge-21.1.268.jar%23183!/:?] {re:mixin,re:classloading,pl:mixin:APP:fightingarts.mixins.json:FirstPersonHandMixin from mod fightingarts,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1915) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1161) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[03:50:08] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe simplyswords:eldritch_end/dreadtide
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: simplyswords:dreadtide; Map entry '#' : Failed to parse either. First: Not a json array: {"item":"eldritch_end:aberration_heart"}; Second: No key tag in MapLike[{"item":"eldritch_end:aberration_heart"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: eldritch_end:aberration_heart
+	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%23107!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:132) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.loadWorldDataBlocking(WorldOpenFlows.java:201) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.createFreshLevel(WorldOpenFlows.java:90) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.open(Qa.java:683) ~[%23189!/:?] {re:classloading}
+	at TRANSFORMER/fightingarts@0.0NONE/fightingarts.Qa.tick(Qa.java:602) ~[%23189!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23138!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23138!/:?] {}
+	at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077) ~[neoforge-21.1.268.jar%23183!/:?] {re:mixin,re:classloading,pl:mixin:APP:fightingarts.mixins.json:FirstPersonHandMixin from mod fightingarts,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1915) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1161) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23182!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:fightingarts.mixins.json:EnxadaOutlineMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:MinecraftAttackMixin from mod fightingarts,pl:mixin:APP:fightingarts.mixins.json:CombatKeysMixin from mod fightingarts,pl:mixin:APP:architectury.mixins.json:MixinMinecraft from mod architectury,pl:mixin:APP:simplyswords-common.mixins.json:client.MinecraftClientMixin from mod simplyswords,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23182!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[03:50:08] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 1397 recipes
+[03:50:08] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1456 advancements
+[QA] 21 frames per second, slowest 1283 ms
+[03:50:09] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[03:50:09] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[03:50:09] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[03:50:10] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de nascimento: 2%
+[03:50:10] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[03:50:10] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 356 ms
+[03:50:10] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 6, from 10
+[03:50:10] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 6, from 0
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config general to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/general.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config status_effects to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/status_effects.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config loot to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/loot.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config config to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplytooltips/config.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config unique_effects to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/unique_effects.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config weapon_attributes to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/weapon_attributes.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config gem_powers to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/gem_powers.toml
+[03:50:11] [Render thread/INFO] [fzzy_config/]: Saved config compatibility to file /home/runner/work/fighting-arts-mod/fighting-arts-mod/run/qa/config/simplyswords/compatibility.toml
+[03:50:11] [Server thread/INFO] [minecraft/PlayerList]: Toin[local:E:b60cc343] logged in with entity id 1 at (0.5, -60.0, 7.5)
+[03:50:11] [Server thread/INFO] [minecraft/MinecraftServer]: Toin entrou no jogo
+[03:50:12] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+FA-MASTER closes net.minecraft.client.gui.screens.ReceivingLevelScreen
+[QA] 3 frames per second, slowest 1085 ms
+FA-MASTER step options
+[03:50:14] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 8, from 6
+FA-MASTER step dojo
+FA-MASTER step wait 60
+[QA] 14 frames per second, slowest 353 ms
+FA-MASTER step dress
+[03:50:17] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 9 advancements
+FA-MASTER step ready
+FA-MASTER step wait 20
+[QA] 23 frames per second, slowest 775 ms
+FA-MASTER step duel
+[QA] heard saque-duelo 0.02 minecraft:block.bell.resonate 0.70
+[QA] LATE skipped film-saque-duelo-00001
+[QA] LATE skipped film-saque-duelo-00002
+[QA] LATE skipped film-saque-duelo-00003
+[QA] LATE skipped film-saque-duelo-00004
+[QA] LATE skipped film-saque-duelo-00005
+[QA] LATE skipped film-saque-duelo-00006
+[QA] LATE skipped film-saque-duelo-00007
+[QA] LATE skipped film-saque-duelo-00008
+[QA] LATE skipped film-saque-duelo-00009
+[QA] LATE skipped film-saque-duelo-00010
+[QA] LATE skipped film-saque-duelo-00011
+[QA] LATE skipped film-saque-duelo-00012
+[QA] LATE skipped film-saque-duelo-00013
+[QA] LATE skipped film-saque-duelo-00014
+[QA] LATE skipped film-saque-duelo-00015
+[QA] LATE skipped film-saque-duelo-00016
+[QA] LATE skipped film-saque-duelo-00017
+[QA] 28 frames per second, slowest 124 ms
+[QA] 31 frames per second, slowest 49 ms
+[QA] 31 frames per second, slowest 65 ms
+[QA] heard saque-duelo 1.90 fightingarts:three_swords 1.00
+[QA] 35 frames per second, slowest 38 ms
+[QA] 39 frames per second, slowest 41 ms
+[QA] 38 frames per second, slowest 37 ms
+[QA] 39 frames per second, slowest 39 ms
+[QA] 39 frames per second, slowest 38 ms
+[QA] 38 frames per second, slowest 43 ms
+[QA] heard saque-duelo 4.71 fightingarts:coil 0.88
+[QA] heard saque-duelo 4.75 fightingarts:music_duel 0.01
+[QA] 36 frames per second, slowest 48 ms
+[QA] 23 frames per second, slowest 105 ms
+[QA] heard saque-duelo 5.36 fightingarts:blink_out 0.35
+[QA] heard saque-duelo 5.50 minecraft:block.stone.step 0.10
+[QA] 22 frames per second, slowest 67 ms
+[QA] heard saque-duelo 5.81 fightingarts:blink_out 0.51
+[QA] heard saque-duelo 5.81 minecraft:block.stone.step 0.09
+[QA] 22 frames per second, slowest 63 ms
+[QA] heard saque-duelo 6.26 fightingarts:blink_out 0.57
+[QA] heard saque-duelo 6.41 fightingarts:swing_blade 0.60
+[QA] heard saque-duelo 6.61 fightingarts:sheath_snap 0.62
+[QA] 23 frames per second, slowest 63 ms
+[QA] heard saque-duelo 6.71 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 7.00 minecraft:block.nether_bricks.step 0.09
+[QA] heard saque-duelo 7.06 fightingarts:sheath_snap 0.73
+[QA] 24 frames per second, slowest 59 ms
+[QA] LATE skipped film-saque-duelo-00225
+[QA] 23 frames per second, slowest 67 ms
+[QA] heard saque-duelo 7.95 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 8.06 fightingarts:coil 0.40
+[QA] 30 frames per second, slowest 61 ms
+[QA] heard saque-duelo 8.31 fightingarts:blink_in 0.45
+[QA] heard saque-duelo 8.40 minecraft:block.stone.step 0.14
+[QA] 26 frames per second, slowest 293 ms
+[QA] heard saque-duelo 8.61 fightingarts:blink_in 0.91
+[QA] heard saque-duelo 8.61 fightingarts:crater 0.91
+[QA] heard saque-duelo 8.61 fightingarts:guard 0.89
+[QA] heard saque-duelo 8.61 fightingarts:sheath_snap 0.91
+[QA] heard saque-duelo 8.61 fightingarts:knock 0.56
+[QA] heard saque-duelo 8.70 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 8.75 minecraft:block.stone.break 0.26
+[QA] heard saque-duelo 8.81 fightingarts:swing_blade 0.62
+[QA] heard saque-duelo 8.85 minecraft:block.stone.break 0.20
+[QA] heard saque-duelo 8.91 minecraft:entity.generic.hurt 0.50
+[QA] heard saque-duelo 8.91 fightingarts:hit_blade 0.67
+[QA] 22 frames per second, slowest 72 ms
+[QA] heard saque-duelo 8.95 minecraft:block.stone.break 0.15
+[QA] heard saque-duelo 9.01 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 9.06 minecraft:block.stone.break 0.11
+[QA] heard saque-duelo 9.16 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 9.16 fightingarts:coil 0.47
+[QA] heard saque-duelo 9.21 minecraft:entity.generic.hurt 0.47
+[QA] heard saque-duelo 9.21 fightingarts:hit_blade 0.64
+[QA] 20 frames per second, slowest 79 ms
+[QA] heard saque-duelo 9.41 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 9.51 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 9.61 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 9.61 fightingarts:hit_blade 0.48
+[QA] heard saque-duelo 9.61 fightingarts:blink_in 0.12
+[QA] heard saque-duelo 9.61 fightingarts:sheath_snap 0.12
+[QA] heard saque-duelo 9.81 fightingarts:swing_blade 0.64
+[QA] 20 frames per second, slowest 67 ms
+[QA] heard saque-duelo 9.95 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 10.06 fightingarts:sheath_snap 0.64
+[QA] 23 frames per second, slowest 63 ms
+[QA] heard saque-duelo 10.35 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 10.61 minecraft:block.stone.step 0.05
+[QA] 32 frames per second, slowest 57 ms
+[QA] heard saque-duelo 10.75 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 10.81 minecraft:block.nether_bricks.step 0.07
+[QA] heard saque-duelo 10.81 fightingarts:dash 0.63
+[QA] heard saque-duelo 10.91 fightingarts:swing_blade 0.59
+[QA] heard saque-duelo 11.05 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 11.21 fightingarts:swing_blade 0.57
+[QA] heard saque-duelo 11.21 minecraft:block.stone.step 0.07
+[QA] 21 frames per second, slowest 145 ms
+[QA] heard saque-duelo 11.31 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 11.61 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 11.61 minecraft:entity.generic.hurt 0.48
+[QA] heard saque-duelo 11.61 fightingarts:hit_blade 0.64
+[QA] 23 frames per second, slowest 59 ms
+[QA] heard saque-duelo 11.70 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 11.81 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 11.85 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 12.01 minecraft:entity.generic.hurt 0.50
+[QA] heard saque-duelo 12.01 fightingarts:hit_blade 0.66
+[QA] 22 frames per second, slowest 76 ms
+[QA] heard saque-duelo 12.10 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 12.10 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 12.26 fightingarts:swing_blade 0.62
+[QA] heard saque-duelo 12.46 fightingarts:rift 0.60
+[QA] heard saque-duelo 12.46 minecraft:entity.player.hurt 0.58
+[QA] heard saque-duelo 12.46 fightingarts:hit_blade 0.65
+[QA] heard saque-duelo 12.46 fightingarts:hit_blade 0.65
+[QA] heard saque-duelo 12.46 fightingarts:hit_heavy 0.59
+[QA] heard saque-duelo 12.46 minecraft:entity.generic.hurt 0.43
+[QA] heard saque-duelo 12.46 fightingarts:hit_blade 0.66
+[QA] heard saque-duelo 12.46 fightingarts:hit_heavy 0.63
+[QA] LATE skipped film-saque-duelo-00375
+[QA] heard saque-duelo 12.56 fightingarts:swing_blade 0.61
+[QA] heard saque-duelo 12.56 minecraft:entity.generic.hurt 0.43
+[QA] 22 frames per second, slowest 74 ms
+[QA] heard saque-duelo 12.76 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 12.80 fightingarts:sheath_snap 0.64
+[QA] heard saque-duelo 12.95 minecraft:block.stone.step 0.09
+[QA] 21 frames per second, slowest 70 ms
+[QA] heard saque-duelo 13.41 fightingarts:swing_blade 0.61
+[QA] heard saque-duelo 13.41 minecraft:entity.generic.hurt 0.46
+[QA] heard saque-duelo 13.41 fightingarts:hit_blade 0.64
+[QA] heard saque-duelo 13.51 fightingarts:guard 0.56
+[QA] 28 frames per second, slowest 80 ms
+[QA] heard saque-duelo 13.56 fightingarts:sheath_snap 0.59
+[QA] heard saque-duelo 13.81 fightingarts:swing_blade 0.60
+[QA] heard saque-duelo 13.91 minecraft:entity.generic.hurt 0.46
+[QA] heard saque-duelo 13.91 fightingarts:hit_blade 0.63
+[QA] heard saque-duelo 13.90 minecraft:block.stone.step 0.09
+[QA] 22 frames per second, slowest 81 ms
+[QA] heard saque-duelo 13.95 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 14.06 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 14.11 minecraft:block.stone.step 0.08
+[QA] heard saque-duelo 14.21 fightingarts:swing_blade 0.62
+[QA] heard saque-duelo 14.31 fightingarts:swing_heavy 0.60
+[QA] heard saque-duelo 14.31 minecraft:entity.player.hurt 0.65
+[QA] heard saque-duelo 14.31 fightingarts:hit_blade 0.70
+[QA] heard saque-duelo 14.31 fightingarts:hit_blade 0.69
+[QA] heard saque-duelo 14.31 fightingarts:hit_heavy 0.63
+[QA] heard saque-duelo 14.31 minecraft:entity.generic.hurt 0.53
+[QA] heard saque-duelo 14.31 fightingarts:hit_blade 0.70
+[QA] heard saque-duelo 14.31 fightingarts:hit_heavy 0.67
+[QA] 21 frames per second, slowest 69 ms
+[QA] heard saque-duelo 14.46 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 14.46 minecraft:entity.generic.hurt 0.49
+[QA] heard saque-duelo 14.61 fightingarts:sheath_snap 0.62
+[QA] heard saque-duelo 14.61 minecraft:block.stone.step 0.09
+[QA] 21 frames per second, slowest 70 ms
+[QA] heard saque-duelo 14.91 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 15.01 fightingarts:dash 0.49
+[QA] heard saque-duelo 15.01 fightingarts:dash 0.49
+[QA] heard saque-duelo 15.16 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 15.15 minecraft:block.stone.step 0.06
+[QA] heard saque-duelo 15.26 fightingarts:coil 0.39
+[QA] heard saque-duelo 15.26 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 15.25 minecraft:block.stone.step 0.09
+[QA] 25 frames per second, slowest 65 ms
+[QA] heard saque-duelo 15.41 minecraft:entity.generic.hurt 0.41
+[QA] heard saque-duelo 15.41 fightingarts:hit_blade 0.57
+[QA] heard saque-duelo 15.46 minecraft:block.stone.step 0.06
+[QA] heard saque-duelo 15.50 fightingarts:sheath_snap 0.63
+[QA] LATE skipped film-saque-duelo-00465
+[QA] heard saque-duelo 15.55 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 15.81 fightingarts:blink_in 0.67
+[QA] heard saque-duelo 15.81 fightingarts:rift 0.67
+[QA] heard saque-duelo 15.81 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 15.81 fightingarts:hit_blade 0.67
+[QA] heard saque-duelo 15.81 fightingarts:sheath_snap 0.67
+[QA] 26 frames per second, slowest 55 ms
+[QA] heard saque-duelo 16.01 fightingarts:swing_blade 0.58
+[QA] heard saque-duelo 16.21 minecraft:entity.generic.hurt 0.55
+[QA] heard saque-duelo 16.21 fightingarts:hit_blade 0.72
+[QA] heard saque-duelo 16.21 fightingarts:hit_heavy 0.69
+[QA] 21 frames per second, slowest 80 ms
+[QA] heard saque-duelo 16.31 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 16.31 minecraft:entity.generic.hurt 0.55
+[QA] heard saque-duelo 16.51 fightingarts:dash 0.54
+[QA] heard saque-duelo 16.51 fightingarts:dash 0.54
+[QA] heard saque-duelo 16.51 fightingarts:sheath_snap 0.63
+[QA] 20 frames per second, slowest 69 ms
+[QA] heard saque-duelo 16.71 minecraft:block.stone.step 0.07
+[QA] heard saque-duelo 16.76 fightingarts:coil 0.49
+[QA] heard saque-duelo 16.81 fightingarts:swing_blade 0.64
+[QA] heard saque-duelo 16.85 minecraft:entity.generic.hurt 0.48
+[QA] heard saque-duelo 16.85 fightingarts:hit_blade 0.62
+[QA] heard saque-duelo 17.06 fightingarts:sheath_snap 0.64
+[QA] 26 frames per second, slowest 57 ms
+[QA] heard saque-duelo 17.16 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 17.16 fightingarts:hit_blade 0.48
+[QA] heard saque-duelo 17.16 fightingarts:blink_in 0.12
+[QA] heard saque-duelo 17.16 fightingarts:sheath_snap 0.12
+[QA] LATE skipped film-saque-duelo-00525
+[QA] heard saque-duelo 17.55 minecraft:block.stone.step 0.09
+[QA] 23 frames per second, slowest 65 ms
+[QA] heard saque-duelo 17.90 minecraft:block.stone.step 0.09
+[QA] 27 frames per second, slowest 59 ms
+[QA] heard saque-duelo 18.11 fightingarts:blink_out 0.50
+[QA] heard saque-duelo 18.31 fightingarts:coil 0.63
+[QA] heard saque-duelo 18.46 fightingarts:blink_out 0.63
+[QA] heard saque-duelo 18.46 fightingarts:blink_in 0.10
+[QA] heard saque-duelo 18.46 fightingarts:rift 0.55
+[QA] heard saque-duelo 18.46 minecraft:entity.generic.hurt 0.38
+[QA] heard saque-duelo 18.46 fightingarts:hit_blade 0.58
+[QA] heard saque-duelo 18.46 fightingarts:hit_heavy 0.55
+[QA] heard saque-duelo 18.46 fightingarts:frame_medium_b 1.00
+[QA] 19 frames per second, slowest 612 ms
+[QA] LATE skipped film-saque-duelo-00554
+[QA] LATE skipped film-saque-duelo-00555
+[QA] heard saque-duelo 18.60 minecraft:block.gravel.step 0.01
+[QA] heard saque-duelo 18.81 fightingarts:sheath_snap 0.78
+[QA] LATE skipped despertar_8
+[QA] 65 frames per second, slowest 91 ms
+[QA] heard saque-duelo 18.96 minecraft:block.stone.step 0.00
+[QA] heard saque-duelo 18.95 minecraft:block.gravel.step 0.11
+[QA] heard saque-duelo 19.02 minecraft:block.stone.step 0.00
+[QA] heard saque-duelo 19.36 minecraft:block.stone.step 0.09
+[QA] 18 frames per second, slowest 114 ms
+[QA] heard saque-duelo 19.40 fightingarts:voyage 0.39
+[QA] heard saque-duelo 19.61 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 19.82 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 19.80 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 19.86 fightingarts:blink_out 0.69
+[QA] 19 frames per second, slowest 72 ms
+[QA] heard saque-duelo 19.91 minecraft:entity.generic.hurt 0.50
+[QA] heard saque-duelo 19.91 fightingarts:hit_blade 0.66
+[QA] heard saque-duelo 20.01 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 20.21 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 20.20 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 20.26 fightingarts:blink_in 0.89
+[QA] 21 frames per second, slowest 66 ms
+[QA] heard saque-duelo 20.41 minecraft:entity.generic.hurt 0.50
+[QA] heard saque-duelo 20.41 fightingarts:hit_blade 0.66
+[QA] heard saque-duelo 20.46 fightingarts:sheath_snap 0.64
+[QA] heard saque-duelo 20.61 fightingarts:swing_blade 0.62
+[QA] heard saque-duelo 20.71 minecraft:entity.generic.hurt 0.43
+[QA] heard saque-duelo 20.71 fightingarts:hit_blade 0.67
+[QA] heard saque-duelo 20.71 fightingarts:hit_heavy 0.63
+[QA] 23 frames per second, slowest 61 ms
+[QA] heard saque-duelo 20.86 fightingarts:sheath_snap 0.80
+[QA] heard saque-duelo 20.86 minecraft:entity.player.hurt 0.60
+[QA] heard saque-duelo 20.86 fightingarts:hit_blade 0.69
+[QA] heard saque-duelo 20.86 fightingarts:hit_blade 0.66
+[QA] heard saque-duelo 20.86 fightingarts:hit_heavy 0.60
+[QA] heard saque-duelo 20.86 fightingarts:swing_blade 0.62
+[QA] heard saque-duelo 20.86 minecraft:entity.generic.hurt 0.43
+[QA] heard saque-duelo 20.86 fightingarts:hit_blade 0.66
+[QA] heard saque-duelo 20.86 fightingarts:hit_heavy 0.62
+[QA] heard saque-duelo 21.11 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 21.16 fightingarts:blink_out 0.64
+[QA] heard saque-duelo 21.15 minecraft:block.stone.step 0.10
+[QA] 20 frames per second, slowest 68 ms
+[QA] heard saque-duelo 21.31 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 21.56 fightingarts:blink_in 0.76
+[QA] 24 frames per second, slowest 67 ms
+[QA] heard saque-duelo 21.71 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 21.81 fightingarts:swing_blade 0.61
+[QA] heard saque-duelo 21.81 minecraft:entity.generic.hurt 0.47
+[QA] heard saque-duelo 21.81 fightingarts:hit_blade 0.65
+[QA] heard saque-duelo 21.96 fightingarts:sheath_snap 0.59
+[QA] heard saque-duelo 22.06 fightingarts:dash 0.58
+[QA] 21 frames per second, slowest 66 ms
+[QA] heard saque-duelo 22.16 fightingarts:sheath_snap 0.79
+[QA] heard saque-duelo 22.31 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 22.35 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 22.40 fightingarts:blink_out 0.60
+[QA] 22 frames per second, slowest 65 ms
+[QA] heard saque-duelo 22.66 fightingarts:coil 0.64
+[QA] heard saque-duelo 22.76 fightingarts:swing_blade 0.64
+[QA] heard saque-duelo 22.81 fightingarts:blink_out 0.64
+[QA] heard saque-duelo 22.81 fightingarts:blink_in 0.84
+[QA] heard saque-duelo 22.86 fightingarts:blink_in 0.84
+[QA] heard saque-duelo 23.01 fightingarts:swing_blade 0.66
+[QA] 23 frames per second, slowest 64 ms
+[QA] heard saque-duelo 23.20 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 23.41 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 23.41 fightingarts:sheath_snap 0.78
+[QA] heard saque-duelo 23.41 minecraft:entity.player.hurt 0.64
+[QA] heard saque-duelo 23.41 fightingarts:hit_blade 0.72
+[QA] heard saque-duelo 23.41 fightingarts:hit_blade 0.68
+[QA] heard saque-duelo 23.41 fightingarts:hit_heavy 0.61
+[QA] 23 frames per second, slowest 59 ms
+[QA] heard saque-duelo 23.76 fightingarts:dash 0.62
+[QA] 21 frames per second, slowest 78 ms
+[QA] heard saque-duelo 23.90 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 23.96 minecraft:block.wart_block.step 0.10
+[QA] 23 frames per second, slowest 66 ms
+[QA] heard saque-duelo 24.61 fightingarts:coil 0.35
+[QA] heard saque-duelo 24.70 minecraft:block.nether_bricks.step 0.09
+[QA] 23 frames per second, slowest 75 ms
+[QA] heard saque-duelo 24.81 minecraft:block.nether_bricks.step 0.09
+[QA] heard saque-duelo 25.11 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 25.11 fightingarts:hit_blade 0.81
+[QA] 23 frames per second, slowest 61 ms
+[QA] heard saque-duelo 25.26 fightingarts:guard 0.62
+[QA] heard saque-duelo 25.26 fightingarts:knock 0.37
+[QA] heard saque-duelo 25.51 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 25.51 fightingarts:hit_blade 0.27
+[QA] heard saque-duelo 25.51 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 25.56 minecraft:block.stone.break 0.17
+[QA] LATE skipped film-saque-duelo-00765
+[QA] heard saque-duelo 25.66 minecraft:block.stone.break 0.13
+[QA] heard saque-duelo 25.75 minecraft:block.stone.break 0.10
+[QA] heard saque-duelo 25.76 minecraft:entity.player.hurt 0.64
+[QA] heard saque-duelo 25.76 fightingarts:hit_blade 0.25
+[QA] 19 frames per second, slowest 75 ms
+[QA] heard saque-duelo 25.95 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 25.95 fightingarts:hit_blade 0.24
+[QA] heard saque-duelo 25.95 fightingarts:sheath_snap 0.25
+[QA] heard saque-duelo 26.16 minecraft:block.stone.step 0.10
+[QA] 20 frames per second, slowest 70 ms
+[QA] heard saque-duelo 26.50 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 26.51 fightingarts:coil 0.22
+[QA] 21 frames per second, slowest 69 ms
+[QA] heard saque-duelo 26.90 minecraft:block.stone.step 0.09
+[QA] heard saque-duelo 27.01 fightingarts:blink_in 0.65
+[QA] heard saque-duelo 27.01 fightingarts:rift 0.65
+[QA] heard saque-duelo 27.01 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 27.01 fightingarts:hit_blade 0.65
+[QA] heard saque-duelo 27.01 fightingarts:sheath_snap 0.65
+[QA] 23 frames per second, slowest 57 ms
+[QA] heard saque-duelo 27.21 fightingarts:swing_blade 0.57
+[QA] heard saque-duelo 27.21 minecraft:entity.generic.hurt 0.50
+[QA] heard saque-duelo 27.21 fightingarts:hit_blade 0.70
+[QA] heard saque-duelo 27.36 fightingarts:sheath_snap 0.61
+[QA] heard saque-duelo 27.50 fightingarts:swing_blade 0.63
+[QA] LATE skipped film-saque-duelo-00825
+[QA] 19 frames per second, slowest 73 ms
+[QA] heard saque-duelo 27.66 minecraft:entity.generic.hurt 0.53
+[QA] heard saque-duelo 27.66 fightingarts:hit_blade 0.68
+[QA] heard saque-duelo 27.81 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 27.85 minecraft:block.nether_bricks.step 0.09
+[QA] heard saque-duelo 27.91 fightingarts:swing_blade 0.62
+[QA] 23 frames per second, slowest 63 ms
+[QA] heard saque-duelo 28.11 minecraft:entity.generic.hurt 0.53
+[QA] heard saque-duelo 28.11 fightingarts:hit_blade 0.71
+[QA] heard saque-duelo 28.11 fightingarts:hit_heavy 0.68
+[QA] heard saque-duelo 28.21 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 28.21 minecraft:entity.generic.hurt 0.53
+[QA] heard saque-duelo 28.21 fightingarts:swing_blade 0.65
+[QA] heard saque-duelo 28.21 minecraft:entity.player.hurt 0.64
+[QA] heard saque-duelo 28.21 fightingarts:hit_blade 0.72
+[QA] heard saque-duelo 28.21 fightingarts:hit_blade 0.69
+[QA] heard saque-duelo 28.21 fightingarts:hit_heavy 0.63
+[QA] heard saque-duelo 28.46 fightingarts:sheath_snap 0.62
+[QA] 18 frames per second, slowest 78 ms
+[QA] heard saque-duelo 28.51 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 28.51 minecraft:entity.player.hurt 0.61
+[QA] heard saque-duelo 28.51 fightingarts:hit_blade 0.68
+[QA] heard saque-duelo 28.51 fightingarts:hit_blade 0.67
+[QA] heard saque-duelo 28.51 fightingarts:hit_heavy 0.61
+[QA] heard saque-duelo 28.61 fightingarts:swing_blade 0.64
+[QA] heard saque-duelo 28.61 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 28.66 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 28.71 minecraft:entity.generic.hurt 0.46
+[QA] heard saque-duelo 28.71 fightingarts:hit_blade 0.63
+[QA] heard saque-duelo 28.86 fightingarts:sheath_snap 0.63
+[QA] 20 frames per second, slowest 64 ms
+[QA] heard saque-duelo 28.96 fightingarts:dash 0.63
+[QA] heard saque-duelo 29.31 minecraft:block.nether_bricks.step 0.05
+[QA] 20 frames per second, slowest 63 ms
+[QA] heard saque-duelo 29.51 minecraft:block.stone.step 0.07
+[QA] heard saque-duelo 29.51 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 29.55 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 29.76 fightingarts:rift 0.63
+[QA] heard saque-duelo 29.76 minecraft:entity.player.hurt 0.63
+[QA] heard saque-duelo 29.76 fightingarts:hit_blade 0.69
+[QA] heard saque-duelo 29.76 fightingarts:hit_blade 0.68
+[QA] heard saque-duelo 29.76 fightingarts:hit_heavy 0.61
+[QA] heard saque-duelo 29.76 minecraft:block.stone.step 0.08
+[QA] heard saque-duelo 29.81 fightingarts:swing_blade 0.63
+[QA] 23 frames per second, slowest 63 ms
+[QA] heard saque-duelo 29.91 minecraft:entity.generic.hurt 0.49
+[QA] heard saque-duelo 29.91 fightingarts:hit_blade 0.67
+[QA] heard saque-duelo 30.01 fightingarts:sheath_snap 0.61
+[QA] heard saque-duelo 30.15 minecraft:block.wart_block.step 0.09
+[QA] heard saque-duelo 30.21 fightingarts:swing_blade 0.63
+[QA] 22 frames per second, slowest 64 ms
+[QA] heard saque-duelo 30.30 minecraft:entity.generic.hurt 0.45
+[QA] heard saque-duelo 30.30 fightingarts:hit_blade 0.67
+[QA] heard saque-duelo 30.30 fightingarts:hit_heavy 0.64
+[QA] heard saque-duelo 30.46 fightingarts:swing_blade 0.61
+[QA] heard saque-duelo 30.46 minecraft:entity.generic.hurt 0.44
+[QA] LATE skipped film-saque-duelo-00915
+[QA] heard saque-duelo 30.71 fightingarts:dash 0.60
+[QA] heard saque-duelo 30.76 fightingarts:sheath_snap 0.60
+[QA] 21 frames per second, slowest 65 ms
+[QA] heard saque-duelo 30.85 minecraft:block.stone.step 0.10
+[QA] heard saque-duelo 30.91 fightingarts:coil 0.69
+[QA] heard saque-duelo 30.95 minecraft:block.nether_bricks.step 0.10
+[QA] heard saque-duelo 31.11 fightingarts:coil 0.63
+[QA] 23 frames per second, slowest 58 ms
+[QA] heard saque-duelo 31.21 fightingarts:blink_out 0.64
+[QA] heard saque-duelo 31.21 fightingarts:blink_in 0.49
+[QA] heard saque-duelo 31.21 fightingarts:rift 0.75
+[QA] heard saque-duelo 31.21 minecraft:entity.generic.hurt 0.38
+[QA] heard saque-duelo 31.21 fightingarts:parry 0.69
+[QA] heard saque-duelo 31.21 fightingarts:hit_blade 0.63
+[QA] heard saque-duelo 31.21 fightingarts:hit_heavy 0.61
+[QA] heard saque-duelo 31.21 fightingarts:frame_medium_a 1.00
+[QA] heard saque-duelo 31.56 fightingarts:swing_blade 0.61
+[QA] 90 frames per second, slowest 71 ms
+[QA] heard saque-duelo 31.61 minecraft:entity.generic.hurt 0.53
+[QA] heard saque-duelo 31.61 fightingarts:hit_blade 0.70
+[QA] heard saque-duelo 31.81 fightingarts:sheath_snap 0.62
+[QA] heard saque-duelo 31.86 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 31.95 minecraft:entity.generic.hurt 0.54
+[QA] heard saque-duelo 31.95 fightingarts:hit_blade 0.71
+[QA] 22 frames per second, slowest 64 ms
+[QA] heard saque-duelo 32.10 fightingarts:sheath_snap 0.63
+[QA] heard saque-duelo 32.26 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 32.46 minecraft:entity.generic.hurt 0.54
+[QA] heard saque-duelo 32.46 fightingarts:hit_blade 0.72
+[QA] heard saque-duelo 32.46 fightingarts:hit_heavy 0.69
+[QA] 23 frames per second, slowest 71 ms
+[QA] heard saque-duelo 32.56 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 32.56 minecraft:entity.generic.hurt 0.55
+[QA] heard saque-duelo 32.81 fightingarts:sheath_snap 0.63
+[QA] 21 frames per second, slowest 68 ms
+[QA] heard saque-duelo 33.06 fightingarts:swing_blade 0.63
+[QA] heard saque-duelo 33.16 minecraft:entity.generic.hurt 0.55
+[QA] heard saque-duelo 33.16 minecraft:block.bell.use 0.98
+[QA] heard saque-duelo 33.16 fightingarts:hit_blade 0.67
+FA-MASTER step wait 110
+[QA] heard saque-duelo 33.31 fightingarts:sheath_snap 0.63
+[QA] 25 frames per second, slowest 61 ms
+[QA] 26 frames per second, slowest 71 ms
+[QA] 26 frames per second, slowest 64 ms
+[QA] 28 frames per second, slowest 46 ms
+[QA] 28 frames per second, slowest 56 ms
+[QA] 28 frames per second, slowest 52 ms
+[QA] 27 frames per second, slowest 52 ms
+[QA] 28 frames per second, slowest 50 ms
+[QA] 27 frames per second, slowest 59 ms
+[QA] 27 frames per second, slowest 49 ms
+[QA] 29 frames per second, slowest 54 ms
+[QA] 44 frames per second, slowest 34 ms
+FA-MASTER step cut
+FA-MASTER step verdict
+FA-MASTER moves {art:atras=97, art:cruz=116, art:passos=69, art:pisada_rubra=9, art:resposta=23, dash=10, iai=50, idle=119, passos=40, pisada=23, pisada_rubra=12, recuo=51, ziguezague=38} phases 110 wounds 15
+FA-MASTER awakening 12 ticks, longest stand 7 in =hit3@4
+FA-MASTER danger: lost 127 life in 28 s, at most 14.355163 at once by cruz/=hit3@4, a player has 20, farthest 0.0
+FA-REVIEW PASS MasterBossCheck
+[03:54:35] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[03:54:35] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Toin lost connection: Desconectado
+[03:54:35] [Server thread/INFO] [minecraft/MinecraftServer]: Toin saiu do jogo
+[03:54:35] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[03:54:35] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[03:54:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[03:54:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[QA] 41 frames per second, slowest 163 ms
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:overworld
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/fightingarts:matter_domain
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:the_nether
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[qa]'/minecraft:the_end
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (qa1798861807804): All chunks are saved
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (matter_domain): All chunks are saved
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[03:54:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798861778610.json
+
+BUILD SUCCESSFUL in 4m 58s
+8 actionable tasks: 5 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
