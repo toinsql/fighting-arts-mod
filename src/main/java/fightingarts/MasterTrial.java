@@ -200,6 +200,8 @@ public final class MasterTrial {
         if (boss.form() != 1 || turnedAt < 0) return;
         int t = age - turnedAt;
         if (t == StyleBoss.TURN_PLAYER) for (ServerPlayer p : fighters()) {
+            // Two whole lives of the master: the second is met with a whole life, too.
+            p.setHealth(p.getMaxHealth());
             MasterNetwork.fx(level, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.RISE, StyleService.equippedStyle(p), p.getId(), p.position(), p.position(), 5, 1, 8, false));
             level.playSound(null, p.blockPosition(), CombatSounds.DRAGON_WAKE.get(), SoundSource.PLAYERS, 2, 1.25f);
         }
