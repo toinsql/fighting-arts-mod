@@ -1519,18 +1519,18 @@ final class QaScenes {
         for (String v : new String[]{"side", "fp"}) {
             boolean own = v.equals("fp");
             Qa.film(b + "0", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-3.3, 1.7, .2, 1.6); blowsAt(5, 14, 24); }, 4, 48);
-            Qa.film(b + "1", v, own ? -6 : -12, () -> crowd(1.9), () -> { if (!own) beside(-7.2, 1.7, .6, 1.2); Qa.later(5, () -> box(Boxe.RISE)); }, 4, 62);
+            Qa.film(b + "1", v, own ? -6 : -12, () -> crowd(1.9), () -> { if (!own) beside(-7.2, 2.4, .6, 1.2); Qa.later(5, () -> box(Boxe.RISE)); }, 4, 62);
             Qa.film(b + "2", v, 4, () -> crowd(7), () -> { if (!own) beside(-7.0, 2.6, .6, 4.6); Qa.later(5, () -> box(Boxe.GATLING)); }, 4, 58);
             Qa.film(b + "3", v, 4, () -> crowd(2.2), () -> { if (!own) beside(-5.2, 2.0, .8, 3.0); Qa.later(5, () -> box(Boxe.KNEE)); }, 4, 64);
             Qa.film(b + "4", v, 4, () -> crowd(11), () -> { if (!own) beside(-8.4, 2.8, 2.6, 6.4); Qa.later(5, () -> box(Boxe.DASH)); }, 4, 70);
             Qa.film(b + "5", v, 4, () -> crowd(9), () -> { if (!own) beside(-11.5, 4.0, 3.0, 9.0); Qa.later(5, () -> box(Boxe.HADOUKEN)); }, 4, 84);
             Qa.film(b + "6", v, 4, () -> { crowd(3); crowd(11); }, () -> { if (!own) beside(-9.0, 3.4, 0, 6.0); Qa.later(5, () -> box(Boxe.QUAKE)); }, 4, 100);
         }
-        Qa.film(b + "7", "side", 0, () -> crowd(7), () -> { beside(-17, 5.0, 4.0, 10.0); Qa.later(5, () -> box(Boxe.PHOENIX)); }, 4, 112);
+        Qa.film(b + "7", "side", 0, () -> crowd(7), () -> { beside(-12.5, 3.6, 4.5, 9.0); Qa.later(5, () -> box(Boxe.PHOENIX)); }, 4, 112);
         for (String v : new String[]{"f5", "fp"}) Qa.film(b + "7", v, -4, () -> crowd(7), () -> { mc().options.hideGui = true; Qa.later(5, () -> box(Boxe.PHOENIX)); }, 4, 112);
         Qa.film(b + "8", "f5", 4, () -> husk(new Vec3(0, 0, 3)), () -> { mc().options.hideGui = true; BOXE_DIE.run(); }, 76, 134);
         if (entry) {
-            run("guardar", () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+            run("guardar", () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
             Qa.pause(70);
             Qa.film("boxemovie_x", "f5", 4, () -> {}, () -> { mc().options.hideGui = true; Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON))); }, 4, 64);
         }

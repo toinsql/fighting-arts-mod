@@ -210,7 +210,7 @@ final class BoxeCheck {
         then(20, "tecla 6 empurra longe", p -> require(target.getZ() > BASE.z + 9, "empurrao: " + (target.getZ() - BASE.z)));
         then(60, "tecla 7", p -> { fresh(p, 6); press(p, PHOENIX); });
         then(BIRD_AT - 2, "tecla 7 ainda nasce", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(CLIMB_AT - BIRD_AT + 4, "tecla 7 levou para o alto", p -> { lost(p, BIRD_POWER, "tecla 7 agarrou"); require(lifted > 4, "altura do alvo " + lifted); });
+        then(CLIMB_AT - BIRD_AT + 4, "tecla 7 levou para o alto", p -> { lost(p, BIRD_POWER, "tecla 7 agarrou"); require(lifted > 4, "altura do alvo " + lifted); target.clearFire(); /* o fogo do agarrao nao entra na conta da queda */ });
         then(CRASH_AT - CLIMB_AT + 2, "tecla 7 caiu", p -> lost(p, BIRD_POWER + CRASH_POWER, "tecla 7"));
         then(20, "renascer", p -> {
             require(BoxeSkills.peek(p).rebirth() > p.level().getGameTime(), "a bencao esta ligada");

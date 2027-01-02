@@ -31,6 +31,8 @@ pendurar((-5.2, 13.2, -2.6), (.10, -.45, .89))
 # Nenhum clipe perde as pernas: todo soco nasce do pe. Andando, BoxeAnimation usa so tronco e bracos dos golpes que andam.
 # As joelhadas (skill3) tambem ficam fora: o corpo inteiro e do clipe.
 UPPER = set()
+# A perna da joelhada: o gerador recusa o clipe se ela subir pouco.
+KICKS = {"skill3": "right_leg", "skill3_awake": "right_leg"}
 
 
 def legs(front, back, spread=3, turn=0):

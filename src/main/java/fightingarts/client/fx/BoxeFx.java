@@ -345,23 +345,23 @@ public final class BoxeFx {
         if (far < .1) return;
         Vec3 d = way.scale(1 / far), x = side(d), y = x.cross(d);
         double end = far / speed, head = Math.min(far, t * speed), size = last ? 2.1 : 1, fade = ease((t - end) / 4);
-        Vec3 at = from.add(d.scale(head)), tail = from.add(d.scale(Math.max(own ? Math.min(head, 1.2) : 0, head - (last ? 4.6 : 2.8))));
+        Vec3 at = from.add(d.scale(head)), tail = from.add(d.scale(Math.max(own ? Math.min(head, 1.2) : 0, head - (last ? 4.6 : 1.7))));
         if (fade < 1) {
             ink(p, Ramp.CRIMSON, .9, fade).seed(seed);
-            p.shaft(tail, at, .30 * size);
+            p.shaft(tail, at, (last ? .30 : .17) * size);
             ink(p, Ramp.FIRE, 1, fade).seed(seed + 1);
-            p.shaft(tail.lerp(at, .25), at.add(d.scale(.1)), .21 * size);
+            p.shaft(tail.lerp(at, .25), at.add(d.scale(.1)), (last ? .21 : .11) * size);
             ink(p, Ramp.WHITE, 1, fade).seed(seed + 2);
-            p.shaft(tail.lerp(at, .6), at.add(d.scale(.16)), .09 * size);
+            p.shaft(tail.lerp(at, .6), at.add(d.scale(.16)), (last ? .09 : .05) * size);
         }
         // O corte: uma meia-lua de fogo, cada uma inclinada para um lado.
-        double lean = last ? 1.57 : (seed % 2 == 0 ? .55 : -.55) + .3 * (chance(seed, 5) - .5), grow = .5 + .5 * out(t / 2.5);
+        double lean = last ? 1.57 : (seed % 2 == 0 ? .55 : -.55) + .3 * (chance(seed, 5) - .5), grow = (last ? 1 : own ? 1.15 : 1.6) * (.5 + .5 * out(t / 2.5));
         Vec3 s = turn(x, y, lean);
         if (fade < 1) for (int layer = 0; layer < 3; layer++) {
             int n = 14;
             Rib[] ribs = new Rib[n + 1];
             for (int i = 0; i <= n; i++) {
-                double u = (double) i / n * 2 - 1, bow = 1 - u * u, thick = (layer == 2 ? .12 : .52 - .14 * layer) * (.08 + bow) * size;
+                double u = (double) i / n * 2 - 1, bow = 1 - u * u, thick = (layer == 2 ? .12 : .56 - .16 * layer) * (.05 + bow) * size * Math.max(1, grow * .8);
                 Vec3 edge = at.add(s.scale(u * .72 * size * grow)).add(d.scale((.52 * bow - .22) * size * grow));
                 ribs[i] = new Rib(edge.subtract(d.scale(thick)), edge, 1, fade + .15 * (1 - bow));
             }
@@ -975,12 +975,12 @@ public final class BoxeFx {
         phoenix(p, at, ahead, up, size * (1 + .15 * glide), glide > 0 ? .7 : beat, open, gone, seed);
         // O rastro: duas fitas saem das asas e uma do peito.
         for (int s = -1; s <= 1; s++) {
-            int n = 16;
+            int n = 32;
             Rib[] ribs = new Rib[n + 1];
             for (int j = 0; j <= n; j++) {
-                double w = t - (n - j) * .55, u = (double) j / n;
+                double w = t - (n - j) * .22, u = (double) j / n;
                 if (w < 0) w = 0;
-                Vec3 o = Boxe.bird(from, to, w, out), d = Boxe.bird(from, to, w + .5, out).subtract(Boxe.bird(from, to, w - .5, out)), side = d.lengthSqr() < 1e-5 ? side(level) : side(d.normalize());
+                Vec3 o = Boxe.bird(from, to, w, out), d = Boxe.bird(from, to, w + .5, out).subtract(Boxe.bird(from, to, w - .5, out)), side = side(level);
                 o = o.add(side.scale(s * size * .62 * open)).subtract(ahead.scale(.2 * size));
                 Vec3 q = p.facing(d.lengthSqr() < 1e-5 ? level : d.normalize(), o).scale((s == 0 ? .34 : .16) * u);
                 ribs[j] = new Rib(o.subtract(q), o.add(q), 1, .75 * (1 - u) * (1 - u) + gone);
@@ -1140,7 +1140,7 @@ public final class BoxeFx {
             p.streak(feet.add(polar(w, r * (1 - q) + .35, .1 + 2.0 * q * q * chance(seed, i + 40))), feet.add(polar(w - .12, r * Math.max(0, .93 - q) + .35, .12 + 2.2 * q * q * chance(seed, i + 40))), .034);
         }
         double flame = ease((t - 20) / 14);
-        fence(p, feet, 1.5 - .25 * k, 15, .5 + 1.5 * flame * k, (.1 + .28 * k) * Math.min(1, flame * 3) + .6 * fade, -t * .09, seed + 30);
+        fence(p, feet, 1.9 - .3 * k, 15, .35 + .75 * flame * k, (.1 + .28 * k) * Math.min(1, flame * 3) + .6 * fade, -t * .09, seed + 30);
         for (int i = 0; i < 3; i++) {
             ink(p, i == 0 ? Ramp.SPARK : heat(i + 1), flame).seed(seed + 50 + i);
             helix(p, feet, UP, 3.2 * flame + .1, 1.7, 1.1, 1.3, -i * 2.09 - t * .26, 0, flame, .35, .2 + fade);
@@ -1158,7 +1158,7 @@ public final class BoxeFx {
         ink(p, Ramp.FIRE, 1, k).seed(seed + 1);
         p.front(feet, r);
         for (int i = 0; i < 4; i++) pulse(p, i % 2 == 0 ? Ramp.WHITE : Ramp.FIRE, feet.add(0, .2 + .5 * i, 0), X, Z, r * (1 - .12 * i), .7, .3, (t - i * 1.5) / 16, seed + i);
-        fence(p, feet, 1.5 + r * .5 * out(t / 16), 28, 2.2, t / (life * .8), .02 * t, seed + 60);
+        fence(p, feet, 1.5 + 2.9 * out(t / 16), 24, 1.9, t / (life * .8), .02 * t, seed + 60);
         phoenix(p, feet.subtract(way.scale(.7)).add(0, 2.2 + 1.5 * out(t / 20), 0), way.add(0, .6, 0), UP, 5.2 * (.5 + .5 * out(t / 5)), .15 + .6 * Math.sin(t * .24), out(t / 5), .9 * ease((k - .45) / .5), seed + 500);
         for (int i = 0; i < 3; i++) {
             ink(p, i == 0 ? Ramp.WHITE : heat(i)).seed(seed + i);
