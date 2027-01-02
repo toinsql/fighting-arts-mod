@@ -141,7 +141,7 @@ public final class YoyoClient {
 
     // ---------------------------------------------------------------- o que o desenho pergunta
 
-    static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
+    public static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
 
     static boolean gale(Entity p) { return GALES.getOrDefault(p.getUUID(), false); }
 

@@ -1449,29 +1449,200 @@ final class QaScenes {
         kit(StyleId.YOYO);
         enter(StyleId.YOYO, StyleMode.SIMPLE);
         hud("yoyo_simple");
-        ceremony(StyleId.YOYO, StyleMode.COMMON, "yoyo_entry", 12, 24, 30, 36, 42, 50);
+        ceremony(StyleId.YOYO, StyleMode.COMMON, "yoyo_entry", 6, 14, 20, 26, 32, 38, 42, 46, 50, 60);
         hud("yoyo_common");
-        for (String v : new String[]{"fp", "side"})
-            scene("yoyo_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
         for (String v : new String[]{"fp", "side"}) {
-            skill("yoyo_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
-            skill("yoyo_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
-            skill("yoyo_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+            scene("yoyo_common_basic", v, 3, () -> husk(new Vec3(0, 0, 4.6)), () -> blows(0, 10, 20), 24, 1, 2, 3, 4, 5, 8, 11, 12, 13, 14, 15, 18, 22, 24, 25, 26, 28, 30, 33, 37);
+            scene("yoyo_common_hold", v, 3, () -> husk(new Vec3(0, 0, 4.8)), () -> {
+                blows(0);
+                toy(1, Yoyo.HOLD_CLICK);
+                toy(36, Yoyo.LET_CLICK);
+            }, 2, 3, 6, 10, 18, 30, 38, 40, 42, 45);
+            skill("yoyo_common", 1, v, 3, 3.2, 34, 2, 5, 8, 12, 18, 26, 34, 37, 40, 44);
+            skill("yoyo_common", 2, v, 3, 7, 2, 2, 4, 6, 10, 15, 20, 24, 26, 28, 31, 36);
+            skill("yoyo_common", 3, v, 3, 8, 2, 3, 5, 7, 9, 11, 14, 20, 30, 40, 42, 44, 47, 52);
+            scene("yoyo_common_bar", v, -14, () -> { arches(); husk(new Vec3(1.5, 0, 6)); }, () -> {
+                toy(0, Yoyo.FORM);
+                blowsAt(12, 24);
+            }, 2, 3, 6, 9, 12, 14, 16, 18, 20, 25, 27, 30, 36);
         }
-        scene("yoyo_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
-            me(p -> YoyoSkills.input(p, Yoyo.LEAP));
-            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
-        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
-        ceremony(StyleId.YOYO, StyleMode.AWAKENED, "yoyo_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        scene("yoyo_common_4", "far", -52, () -> { arches(); husk(new Vec3(0, 0, 8)); }, () -> pilot(2, 90), 90, 4, 7, 10, 14, 18, 24, 30, 36, 42, 50, 58, 66, 74, 82);
+        scene("yoyo_common_4", "fp", -52, () -> arches(), () -> pilot(2, 90), 90, 4, 7, 10, 18, 26, 34, 42, 50, 58, 66);
+        run("no arches", QaScenes::flat);
+        ceremony(StyleId.YOYO, StyleMode.AWAKENED, "yoyo_awaken", 10, 20, 30, 42, 52, 60, 64, 67, 70, 74, 80, 88, 98);
         hud("yoyo_awakened");
         for (String v : new String[]{"fp", "wide"}) {
-            skill("yoyo_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
-            skill("yoyo_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
-            skill("yoyo_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
-            skill("yoyo_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
-            skill("yoyo_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
-            skill("yoyo_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+            skill("yoyo_awakened", 1, v, 3, 5.5, 30, 2, 5, 8, 14, 20, 28, 32, 35, 38, 44, 52, 62);
+            skill("yoyo_awakened", 2, v, 3, 7, 2, 3, 5, 8, 12, 17, 22, 25, 27, 29, 33, 40);
+            skill("yoyo_awakened", 3, v, 3, 9, 2, 2, 5, 7, 9, 12, 15, 22, 32, 40, 43, 46, 52);
+            skill("yoyo_awakened", 5, v, 8, 7, 2, 3, 7, 12, 18, 21, 24, 26, 28, 32, 38, 44, 47, 50, 55, 62);
+            skill("yoyo_awakened", 6, v, 3, 4.5, 2, 4, 9, 12, 18, 24, 30, 36, 42, 46, 48, 51, 56, 64);
+            scene("yoyo_awakened_7", v.equals("fp") ? "fp" : "far", 3, () -> crowd(9), () -> flight(0), 2, 4, 9, 14, 19, 23, 26, 30, 36, 44, 52, 62, 72, 80, 84, 87, 89, 91, 94, 99, 108);
         }
+    }
+
+    private static void toy(int after, int input) { Qa.later(after, () -> me(p -> YoyoSkills.input(p, input))); }
+
+    /** Tres arcos altos em fila, para balancar de um no outro. */
+    private static void arches() {
+        Qa.server(w -> {
+            var brick = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+            for (int i = 0; i < 3; i++) for (int x = -5; x <= 5; x++) for (int y = 0; y <= 13; y++)
+                if (y >= 12 || Math.abs(x) == 5) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 15 * i), brick, 2);
+        });
+    }
+
+    private static void flat() {
+        Qa.server(w -> {
+            for (int i = 0; i < 3; i++) for (int x = -5; x <= 5; x++) for (int y = 0; y <= 13; y++)
+                w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 15 * i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        });
+    }
+
+    private static int arch;
+    private static long flew;
+
+    /** Joga sozinho: agarra, balanca, solta na subida, mira o arco seguinte e agarra de novo. Depois do ultimo, mergulha. */
+    private static void pilot(int from, int until) {
+        arch = 0;
+        flew = 0;
+        for (int t = from; t < until; t++) Qa.later(t, () -> {
+            var p = mc().player;
+            var k = fightingarts.client.YoyoClient.state(p);
+            if (k == null) return;
+            long now = mc().level.getGameTime();
+            if (k.action() == Yoyo.HOOKED) {
+                long age = now - k.start();
+                turn(p, Math.clamp(-20 - p.getDeltaMovement().y * 30, -50, 10), .2);
+                mc().options.keyUp.setDown(age > 4);
+                mc().options.keyJump.setDown(age > 16 && p.getDeltaMovement().y > .28 && p.getDeltaMovement().z > .25);
+                flew = now;
+                return;
+            }
+            mc().options.keyJump.setDown(false);
+            mc().options.keyUp.setDown(false);
+            while (arch < 3 && p.getZ() > 5 + 15 * arch) arch++;
+            if (arch == 3) {
+                turn(p, 24, .3);
+                if (now == flew + 12) Qa.tap(mc().options.keyAttack);
+                return;
+            }
+            Vec3 to = new Vec3(0, Qa.Y + 12, 9.5 + 15 * arch).subtract(p.getEyePosition());
+            double pitch = -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+            turn(p, pitch, .6);
+            if (now > flew + 4 && Math.abs(p.getXRot() - pitch) < 4 && now % 3 == 0) Qa.tap(Qa.slot(4));
+        });
+    }
+
+    private static void turn(net.minecraft.client.player.LocalPlayer p, double pitch, double quick) { p.setXRot((float) (p.getXRot() + (pitch - p.getXRot()) * quick)); }
+
+    /** O voo inteiro: monta, sobe, faz a curva, olha para baixo e mergulha em cima de quem esta na frente. */
+    private static void flight(int from) {
+        toy(from, Yoyo.GRIFFIN);
+        int up = from + Yoyo.MOUNT_AT;
+        for (int t = up; t < up + 58; t++) {
+            int age = t - up;
+            Qa.later(t, () -> {
+                var p = mc().player;
+                if (age < 22) turn(p, -34, .12);
+                else if (age < 44) { turn(p, 8, .1); p.setYRot(p.getYRot() + 180f / 22); }
+                else turn(p, 40, .16);
+            });
+        }
+        Qa.later(up + 59, () -> me(p -> StyleService.attack(p, false)));
+    }
+
+    /** Um video por golpe: [shots:film_yoyomovie]. a = comum, b = desperto, e = entrada, v = despertar. */
+    static void yoyomovie() {
+        kit(StyleId.YOYO);
+        run("day", () -> {
+            Qa.cmd("time set 11200");
+            Qa.filmClock();
+        });
+        Qa.film("yoyomovie_e", "front", 4, () -> {}, () -> {
+            mc().options.hideGui = true;
+            Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
+        }, 4, 78);
+        enter(StyleId.YOYO, StyleMode.COMMON);
+        for (var camera : new net.minecraft.client.CameraType[]{net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_BACK}) {
+            run("warm " + camera, () -> {
+                Qa.rate(20);
+                Qa.own(camera);
+                me(p -> { YoyoSkills.reset(p); YoyoSkills.input(p, Yoyo.WALK); });
+            });
+            Qa.pause(60);
+        }
+        String a = "yoyomovie_a", b = "yoyomovie_b";
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            // Combo inteiro, e depois o clique segurado.
+            Qa.film(a + "0", v, 3, () -> crowd(4.4), () -> {
+                if (!own) beside(-4.4, 1.9, .2, 2.6);
+                blowsAt(5, 15, 25, 47);
+                toy(48, Yoyo.HOLD_CLICK);
+                toy(84, Yoyo.LET_CLICK);
+            }, 4, 102);
+            Qa.film(a + "1", v, 3, () -> crowd(3.2), () -> { if (!own) beside(-4.0, 1.8, .4, 2.0); toy(5, Yoyo.SHIELD); toy(48, Yoyo.LET_SHIELD); }, 4, 66);
+            Qa.film(a + "2", v, 3, () -> crowd(6), () -> { if (!own) beside(-7.6, 2.6, 4.0, 8.0); toy(5, Yoyo.WALK); }, 4, 58);
+            Qa.film(a + "3", v, 3, () -> crowd(8), () -> {
+                if (!own) beside(-6.8, 2.6, 2.2, 5.4);
+                toy(5, Yoyo.LASSO);
+                Qa.later(72, () -> me(p -> p.getPersistentData().remove("fightingarts_yoyo_3")));
+                toy(74, Yoyo.LASSO);
+                toy(94, Yoyo.LASSO);
+            }, 4, 124);
+            Qa.film(a + "4", v, -52, QaScenes::arches, () -> { if (!own) along(-10.5, 2.4, 2.0, 2.6); pilot(4, 130); }, 130, 134);
+        }
+        // As barras vistas de perto: R, duas cravadas, R.
+        for (String v : new String[]{"side", "fp"}) Qa.film(a + "5", v, -16, QaScenes::arches, () -> {
+            if (v.equals("side")) beside(-3.6, 1.7, 1.6, 1.4);
+            toy(5, Yoyo.FORM);
+            blowsAt(20, 32);
+            toy(48, Yoyo.FORM);
+        }, 4, 64);
+        run("no arches", QaScenes::flat);
+        if (wantsGriffin()) {
+            for (String v : new String[]{"f5", "front"}) if (Qa.want("film_yoyomovie_v_" + v)) {
+                Qa.film("yoyomovie_v", v, 4, () -> {}, () -> {
+                    mc().options.hideGui = true;
+                    me(SantoryuSkills::debugFillAwakening);
+                    Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.AWAKENED)));
+                }, 4, 116);
+                break;
+            }
+            enter(StyleId.YOYO, StyleMode.AWAKENED);
+        }
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            boolean own = !v.equals("side");
+            Qa.film(b + "0", v, 3, () -> crowd(5), () -> { if (!own) beside(-4.8, 2.0, .2, 3.0); me(p -> YoyoSkills.spin(p, 90)); blowsAt(5, 15, 25); }, 4, 50);
+            Qa.film(b + "1", v, 3, () -> gangOf(5), () -> { if (!own) beside(-8.4, 3.2, .6, 5.6); toy(5, Yoyo.SHIELD); toy(40, Yoyo.LET_SHIELD); }, 4, 90);
+            Qa.film(b + "2", v, 3, () -> gangOf(6), () -> { if (!own) beside(-8.0, 2.8, 4.0, 8.0); toy(5, Yoyo.WALK); }, 4, 62);
+            Qa.film(b + "3", v, 3, () -> gangOf(9), () -> { if (!own) beside(-8.0, 3.2, 2.0, 6.4); toy(5, Yoyo.LASSO); toy(34, Yoyo.LASSO); }, 4, 64);
+            Qa.film(b + "5", v, 8, () -> gangOf(6), () -> { if (!own) beside(-10.5, 4.4, -1.0, 6.4); toy(5, Yoyo.MOON); }, 4, 84);
+            Qa.film(b + "6", v, 3, () -> around(), () -> { if (!own) beside(-8.8, 4.2, -5.0, .8); toy(5, Yoyo.STORM); }, 4, 80);
+            Qa.film(b + "7", v, 3, () -> { crowd(6); crowd(-9); }, () -> { if (!own) along(-11, 3.6, -3.0, 2.0); flight(5); }, 4, 142);
+        }
+    }
+
+    private static boolean wantsGriffin() {
+        boolean any = Qa.want("film_yoyomovie_v_front");
+        for (String v : new String[]{"side", "fp", "f5"}) {
+            any |= Qa.want("film_yoyomovie_v_" + v);
+            for (int i = 0; i < 8; i++) any |= Qa.want("film_yoyomovie_b" + i + "_" + v);
+        }
+        return any;
+    }
+
+    private static void gangOf(double z) {
+        husk(new Vec3(0, 0, z));
+        husk(new Vec3(2.0, 0, z + .8));
+        husk(new Vec3(-2.1, 0, z + 1.2));
+        husk(new Vec3(3.1, 0, z + 2.6));
+        husk(new Vec3(-1.0, 0, z + 3.0));
+    }
+
+    private static void around() {
+        for (int i = 0; i < 6; i++) husk(new Vec3(4.4 * Math.sin(i * 1.05 + .3), 0, 4.4 * Math.cos(i * 1.05 + .3)));
     }
 
     static void esgrima() {

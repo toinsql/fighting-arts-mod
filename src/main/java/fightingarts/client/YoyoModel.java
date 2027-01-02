@@ -43,7 +43,7 @@ import static fightingarts.client.fx.Pen.ease;
  */
 final class YoyoModel {
     private static final Minecraft MC = Minecraft.getInstance();
-    static final ResourceLocation SHEET = texture("yoyo"), MOON = texture("yoyo_lua");
+    static final ResourceLocation SHEET = texture("yoyo"), MOON_SHEET = texture("yoyo_lua");
     /** Raio do yo-yo e metade da largura, em blocos. E maior que um de verdade para se ler de longe. */
     static final double R = .17, W = .085;
     /** A volta da brincadeira parada, em ticks. Igual ao clipe idle em yoyo_poses.py: 3.2 segundos. */

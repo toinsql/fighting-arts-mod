@@ -124,61 +124,159 @@ final class YoyoCheck {
         require(s != null && s.style() == StyleId.YOYO && s.mode() == mode && s.phase().equals("ACTIVE"), "devia estar ativo em " + mode + ": " + s);
     }
 
+    /** Anda com o empurrao, mas nao sai sozinho do lugar. */
+    private static Mob loose(ServerPlayer p, double x, double z) {
+        var cow = cow(p, x, z);
+        cow.setNoAi(false);
+        cow.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        return cow;
+    }
+
+    private static void freshLoose(ServerPlayer p, double distance) {
+        fresh(p, distance);
+        target.discard();
+        target = loose(p, 0, distance);
+    }
+
+    /** Perdeu mais ou menos isto: o Giro aumenta um pouco cada clique. */
+    private static void about(ServerPlayer p, double swords, double slack, String what) {
+        double took = (500 - target.getHealth()) / power(p);
+        System.out.println(String.format(java.util.Locale.ROOT, "[QA] yoyo %s: %.2f armas, %.1f de dano", what, took, took * power(p)));
+        require(Math.abs(took - swords) <= slack, what + ": esperava perto de " + swords + " e deu " + took);
+    }
+
+    private static int action(ServerPlayer p) { return YoyoSkills.peek(p).action(); }
+
+    private static void fill(ServerPlayer p, int x1, int y1, int z1, int x2, int y2, int z2, net.minecraft.world.level.block.Block block) {
+        for (var b : BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2)) p.level().setBlockAndUpdate(b, block.defaultBlockState());
+    }
+
+    private static double y0;
+
     private static void script() {
         then(1, "simples", p -> StyleService.toggle(p, StyleMode.SIMPLE));
-        then(40, "simples so tem o salto", p -> {
+        then(40, "simples so tem o salto e as barras", p -> {
             active(p, StyleMode.SIMPLE);
-            fresh(p, 2.2);
-            YoyoSkills.input(p, THRUST);
+            fresh(p, 4);
+            YoyoSkills.input(p, WALK);
             require(!YoyoSkills.busy(p), "skill comum aberta no simples");
         });
         then(5, "comum", p -> StyleService.toggle(p, StyleMode.COMMON));
-        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 2.2); StyleService.attack(p, false); });
-        then(RECOVERY[1] + 1, "golpe 2", p -> { lost(p, BLOW_POWER[1], "golpe 1"); StyleService.attack(p, false); });
+        then(70, "golpe 1", p -> { active(p, StyleMode.COMMON); fresh(p, 4.6); StyleService.attack(p, false); });
+        then(RECOVERY[1] + 1, "golpe 2", p -> { about(p, BLOW_POWER[1], .03, "golpe 1"); StyleService.attack(p, false); });
         then(RECOVERY[2] + 1, "golpe 3", p -> StyleService.attack(p, false));
-        then(12, "combo inteiro", p -> lost(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3], "combo"));
+        then(15, "combo inteiro: o terceiro bate de novo na volta", p -> {
+            about(p, BLOW_POWER[1] + BLOW_POWER[2] + BLOW_POWER[3] + BACK_POWER, .25, "combo");
+            require(YoyoSkills.peek(p).spin() >= SPIN_BLOW * 3, "o Giro subiu: " + YoyoSkills.peek(p).spin());
+        });
+        then(20, "Ventania alcanca mais", p -> { fresh(p, 6.2); YoyoSkills.spin(p, SPIN_MAX); StyleService.attack(p, false); });
+        then(8, "acertou de longe", p -> about(p, BLOW_POWER[1] * (1 + SPIN_BONUS), .05, "golpe na Ventania"));
+        then(20, "clique segurado", p -> { fresh(p, 5); YoyoSkills.spin(p, 0); StyleService.attack(p, false); YoyoSkills.input(p, HOLD_CLICK); });
+        then(24, "ele dorme na ponta da linha", p -> { require(action(p) == SLEEP, "devia estar dormindo: " + action(p)); YoyoSkills.input(p, LET_CLICK); });
+        then(14, "e volta", p -> { require(action(p) == 0, "devia ter voltado: " + action(p)); about(p, 2, 1.1, "clique segurado"); });
 
-        then(30, "tecla 1", p -> { fresh(p, 9); press(p, WAVE); });
-        then(24, "tecla 1 acertou", p -> lost(p, WAVE_POWER[0], "tecla 1"));
-        then(10, "tecla 2", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT - 2, "tecla 2 ainda carrega", p -> lost(p, 0, "tecla 2 cedo demais"));
-        then(6, "tecla 2 acertou", p -> { lost(p, THRUST_POWER[0], "tecla 2"); require(other.getHealth() == 500, "so a linha"); });
-        then(20, "tecla 3", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 4, "tecla 3 acertou", p -> lost(p, BLAST_POWER[0], "tecla 3"));
-        then(20, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
+        then(20, "tecla 1", p -> { fresh(p, 3); press(p, SHIELD); });
+        then(20, "flecha na helice", p -> {
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(p.level(), BASE.x, BASE.y + 1.4, BASE.z + 9, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            arrow.setDeltaMovement(0, .05, -1.6);
+            arrow.setBaseDamage(8);
+            target.setPos(BASE.add(2, 0, 2.2));
+            p.level().addFreshEntity(arrow);
+        });
+        then(36, "tecla 1 inteira", p -> {
+            require(p.getHealth() == p.getMaxHealth(), "a helice devia segurar a flecha: vida " + p.getHealth());
+            about(p, SHIELD_POWER[0] * 10, .3, "tecla 1");
+        });
+        then(20, "tecla 2", p -> { freshLoose(p, 5); press(p, WALK); });
+        then(WALK_FROM + 14, "leva junto", p -> require(target.getZ() > BASE.z + 7, "devia ir junto: " + (target.getZ() - BASE.z)));
+        then(14, "tecla 2 sobe", p -> {
+            lost(p, WALK_POWER[0] + UP_POWER[0], "tecla 2");
+            require(target.getY() > BASE.y + 1, "devia estar no alto: " + (target.getY() - BASE.y));
+            require(other.getHealth() == 500, "so o caminho");
+        });
+        then(30, "tecla 3", p -> { freshLoose(p, 12); press(p, LASSO); });
+        then(THROW_AT + LASSO_TICKS + 3, "no laco", p -> require(action(p) == HELD, "devia estar no laco: " + action(p)));
+        then(HELD_TICKS + 24, "puxou, sem dano", p -> {
+            lost(p, 0, "tecla 3");
+            require(target.distanceTo(p) < 6, "devia chegar perto: " + target.distanceTo(p));
+        });
+        then(30, "tecla 3 de novo", p -> { freshLoose(p, 9); p.setXRot(-8); target.setPos(BASE.add(0, .6, 9)); target.setNoGravity(true); press(p, LASSO); });
+        then(THROW_AT + LASSO_TICKS + 4, "joga", p -> { require(action(p) == HELD, "devia estar no laco: " + action(p)); target.setNoGravity(false); YoyoSkills.input(p, LASSO); });
+        then(20, "jogou", p -> require(target.distanceTo(p) > 13, "devia ir longe: " + target.distanceTo(p)));
+
+        then(20, "R", p -> {
+            fresh(p, 3);
+            target.discard();
+            fill(p, 404, 104, -276, 419, 120, -276, Blocks.STONE);
+            fill(p, 404, 120, -290, 419, 120, -277, Blocks.STONE);
+            fill(p, 399, 105, -286, 399, 112, -284, Blocks.OAK_LEAVES);
+            YoyoSkills.input(p, FORM);
+            require(YoyoSkills.peek(p).sticks(), "R pega os bastoes");
+        });
+        then(12, "barra na parede", p -> { p.setXRot(-10); StyleService.attack(p, false); });
+        then(12, "cravou", p -> { require(YoyoSkills.bars(p).size() == 1, "uma barra na parede: " + YoyoSkills.bars(p).size()); });
+        then(4, "folha nao segura", p -> { p.setYRot(62); p.setXRot(-8); StyleService.attack(p, false); });
+        then(12, "so uma", p -> { require(YoyoSkills.bars(p).size() == 1, "folha segurou: " + YoyoSkills.bars(p).size()); p.setYRot(0); });
+        for (int i = 0; i < 7; i++) {
+            int n = i;
+            then(12, "mais uma", p -> { p.setYRot(-24 + 7 * n); p.setXRot(-10 - 5 * n); StyleService.attack(p, false); });
+        }
+        then(14, "seis no maximo", p -> {
+            require(YoyoSkills.bars(p).size() == BARS, "seis barras: " + YoyoSkills.bars(p).size());
+            YoyoSkills.input(p, FORM);
+            require(!YoyoSkills.peek(p).sticks(), "R devolve o yo-yo");
+        });
+        then(14, "o teto", p -> { YoyoSkills.input(p, FORM); p.setYRot(0); p.setXRot(-62); });
+        then(12, "barra no teto", p -> StyleService.attack(p, false));
+        then(14, "agarra", p -> {
+            YoyoSkills.input(p, FORM);
+            p.connection.teleport(BASE.x, BASE.y, BASE.z - 2, 0, -58);
+            y0 = BASE.y;
+        });
+        then(14, "tecla 4 na barra", p -> { int before = SantoryuSkills.energy(p); YoyoSkills.input(p, LEAP); require(action(p) == HOOKED, "devia pendurar: " + action(p)); require(before - SantoryuSkills.energy(p) == HOOK_ENERGY, "custo da linha"); });
+        for (int i = 0; i < 4; i++) then(8, "no balanco", p -> { System.out.println("[QA] balanco " + p.position().subtract(BASE) + " acao " + action(p)); y0 = Math.max(y0, p.getY()); });
+        then(1, "solta", p -> { require(y0 > BASE.y + .6, "devia sair do chao: " + (y0 - BASE.y)); YoyoSkills.input(p, JUMP_OFF); require(action(p) != HOOKED, "devia soltar"); });
+        then(50, "pousou inteiro", p -> { require(p.getHealth() == p.getMaxHealth(), "sem dano de queda: " + p.getHealth()); });
+        then(10, "quebra a parede", p -> { fresh(p, 3); fill(p, 404, 105, -276, 419, 120, -276, Blocks.AIR); fill(p, 404, 120, -290, 419, 120, -277, Blocks.AIR); });
+        then(12, "as barras caem", p -> require(YoyoSkills.bars(p).isEmpty(), "sobrou barra no ar: " + YoyoSkills.bars(p).size()));
+
+        then(10, "salto", p -> { fresh(p, 6); p.setXRot(-4); press(p, LEAP); });
         then(12, "no alto", p -> { require(p.getY() > BASE.y + 3, "altura " + (p.getY() - BASE.y)); StyleService.attack(p, false); });
         then(30, "pousou", p -> {
             require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda");
             require(!YoyoSkills.busy(p), "o salto acabou");
         });
-        // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
-        then(20, "emendar 3 com 2", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 5, "3 virou 2", p -> press(p, THRUST));
-        then(THRUST_AT + 4, "3 e 2", p -> lost(p, BLAST_POWER[0] + THRUST_POWER[0] * chainShare(1), "tecla 3 e tecla 2"));
-        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, THRUST); });
-        then(THRUST_AT + 4, "quem erra espera", p -> { YoyoSkills.input(p, BLAST); require(YoyoSkills.peek(p).action() == THRUST, "errou e ja trocou de skill"); });
+        then(20, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, WALK); });
+        then(8, "quem erra espera", p -> { YoyoSkills.input(p, LASSO); require(action(p) == WALK, "errou e ja trocou de skill: " + action(p)); });
 
-        then(30, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
-        then(Yoyo.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 12); press(p, WAVE); });
-        then(34, "tecla 1 desperta acertou", p -> lost(p, WAVE_POWER[1], "tecla 1 desperta"));
-        then(10, "tecla 2 desperta", p -> { fresh(p, 5); press(p, THRUST); });
-        then(THRUST_AT + 4, "tecla 2 desperta acertou", p -> lost(p, THRUST_POWER[1], "tecla 2 desperta"));
-        then(20, "tecla 3 desperta", p -> { fresh(p, 2.4); press(p, BLAST); });
-        then(BLAST_AT + 11, "tecla 3 desperta acertou", p -> lost(p, BLAST_POWER[1], "tecla 3 desperta"));
-        then(20, "tecla 5", p -> { fresh(p, 2.4); press(p, FLURRY); });
-        then(FLURRY_AT[3] + 4, "tecla 5 acertou", p -> lost(p, java.util.Arrays.stream(FLURRY_POWER).sum(), "tecla 5"));
-        then(20, "tecla 6", p -> {
-            fresh(p, 4);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(150);
-            target.setHealth(150);
-            press(p, CHANT);
+        then(50, "despertar", p -> { fresh(p, 3); SantoryuSkills.debugFillAwakening(p); StyleService.toggle(p, StyleMode.AWAKENED); });
+        then(Yoyo.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); fresh(p, 7); press(p, SHIELD); });
+        then(16, "solta o tornado", p -> YoyoSkills.input(p, LET_SHIELD));
+        then(44, "tornado", p -> about(p, .9, .75, "tecla 1 desperta, com o tornado passando"));
+        then(20, "tecla 2 desperta", p -> { freshLoose(p, 5); press(p, WALK); });
+        then(WALK_TO + 12, "filhote", p -> about(p, WALK_POWER[1] + UP_POWER[1] + CUB_POWER * 2, .5, "tecla 2 desperta"));
+        then(40, "tecla 3 desperta", p -> { freshLoose(p, 12); target.setPos(BASE.add(3.5, 0, 12)); press(p, LASSO); });
+        then(THROW_AT + LASSO_TICKS + 3, "o vento leva para o laco", p -> require(action(p) == HELD, "devia estar no laco: " + action(p)));
+        then(HELD_TICKS + 24, "sem dano", p -> lost(p, 0, "tecla 3 desperta"));
+        then(20, "tecla 5", p -> { fresh(p, 7); p.setXRot(12); press(p, MOON); });
+        then(MOON_AT - 2, "a lua ainda cai", p -> lost(p, 0, "tecla 5 cedo demais"));
+        then(MOON_BURST - MOON_AT + 6, "tecla 5 acertou", p -> about(p, MOON_POWER + GRIND_POWER * 4 + BURST_POWER, .1, "tecla 5"));
+        then(30, "tecla 6", p -> { fresh(p, 4); press(p, STORM); });
+        then(STORM_END + 4, "tecla 6 acertou", p -> about(p, STORM_POWER * STORM_HITS + STORM_LAST, .1, "tecla 6"));
+        then(30, "tecla 7", p -> { fresh(p, 9); press(p, GRIFFIN); });
+        then(MOUNT_AT + 24, "voando no grifo", p -> {
+            require(action(p) == RIDE, "devia estar montado: " + action(p));
+            System.out.println("[QA] grifo " + p.position().subtract(BASE) + " tirou " + (500 - target.getHealth()) / power(p));
+            require(p.getY() > BASE.y + 2, "devia estar no ar: " + (p.getY() - BASE.y));
         });
-        then(CHANT_AT[2] + 3, "tecla 6 atordoou", p -> { require(SantoryuSkills.stunned(target), "atordoado"); require(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "cura"); });
-        then(30, "tecla 7", p -> { fresh(p, 3); press(p, FINISH); });
-        then(FINISH_AT - 2, "tecla 7 ainda junta", p -> lost(p, 0, "tecla 7 cedo demais"));
-        then(6, "tecla 7 acertou", p -> lost(p, FINISH_POWER, "tecla 7"));
+        then(8, "mergulho", p -> { var c = target.position(); target.setPos(p.getX(), BASE.y, p.getZ() + 3); p.setXRot(70); StyleService.attack(p, false); require(action(p) == PLUNGE, "clique mergulha: " + action(p)); });
+        then(PLUNGE_TICKS + 24, "caiu com o grifo", p -> {
+            require(action(p) == 0, "devia ter acabado: " + action(p));
+            require(p.getHealth() == p.getMaxHealth(), "sem dano de queda: " + p.getHealth());
+            about(p, CRASH_POWER + 1.4, 1.6, "tecla 7");
+        });
 
-        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, WAVE); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
+        then(30, "tirar a arma", p -> { fresh(p, 3); press(p, SHIELD); StyleWeapons.of(p).setItem(0, ItemStack.EMPTY); });
         then(8, "sem arma, sem estilo", p -> {
             require(!YoyoSkills.busy(p), "a skill continua sem a arma");
             require(StyleService.current(p) == null || StyleService.current(p).style() != StyleId.YOYO || StyleService.current(p).phase().equals("OFF"), "ainda no estilo: " + StyleService.current(p));

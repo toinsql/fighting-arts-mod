@@ -370,9 +370,9 @@ final class CameraMoves {
                     case Yoyo.UP -> b.upper(Yoyo.UP_AT, a.awake() ? 1.5 : 1.25);
                     case Yoyo.LASSO -> { b.beat(2, 1.2, 3, .6, -1, -.4, 1, 0, .08, 0, 0).thrust(Yoyo.THROW_AT, 1); if (a.awake()) b.charge(1, Yoyo.THROW_AT, .9); }
                     case Yoyo.HELD -> b.charge(0, Yoyo.HELD_TICKS, .6);
-                    case Yoyo.HURL -> { if (a.combo() == 1) b.beat(Yoyo.HURL_AT, .7, 4, 1.2, 0, -.7, .6, 3.2, .32, 0, 0); else b.sweep(Yoyo.HURL_AT, RIGHT, 1.3).upper(Yoyo.HURL_AT, .5); }
+                    case Yoyo.HURL -> { if (a.step() == 1) b.beat(Yoyo.HURL_AT, .7, 4, 1.2, 0, -.7, .6, 3.2, .32, 0, 0); else b.sweep(Yoyo.HURL_AT, RIGHT, 1.3).upper(Yoyo.HURL_AT, .5); }
                     case Yoyo.PLANT -> b.sweep(Yoyo.PLANT_AT, RIGHT, .5);
-                    case Yoyo.HOOKED -> b.thrust(a.combo(), .8);
+                    case Yoyo.HOOKED -> b.thrust(a.step(), .8);
                     case Yoyo.LEAP -> b.upper(1, .7);
                     case Yoyo.DIVE_LAND -> b.slam(0, 1);
                     case Yoyo.MOON -> {

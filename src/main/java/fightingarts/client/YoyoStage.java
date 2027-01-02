@@ -154,7 +154,7 @@ final class YoyoStage {
         Vec3 from = p.getPosition(b.partial()), back = from.subtract(spot).multiply(1, 0, 1), face = back.lengthSqr() < .2 ? p.getLookAngle().multiply(-1, 0, -1) : back;
         Vec3 axis = face.normalize().yRot((float) (.35 + .25 * Math.sin(t * .16))), at = spot.add(0, r * .90 - dip + 38 * (1 - fall), 0);
         double turn = t < MOON_AT ? t * .3 : MOON_AT * .3 + grind * (.55 + .02 * grind);
-        var caps = b.buffers().getBuffer(RenderType.entityCutoutNoCull(YoyoModel.MOON));
+        var caps = b.buffers().getBuffer(RenderType.entityCutoutNoCull(YoyoModel.MOON_SHEET));
         YoyoModel.caps(caps, w -> w.subtract(b.eye()), at, axis, turn, r * (1 + swell), r * .42, true, true, LightTexture.FULL_BRIGHT);
         var rest = b.buffers().getBuffer(RenderType.entityCutoutNoCull(YoyoModel.SHEET));
         YoyoModel.rim(rest, w -> w.subtract(b.eye()), at, axis, turn, r * (1 + swell), r * .42, true, LightTexture.FULL_BRIGHT);

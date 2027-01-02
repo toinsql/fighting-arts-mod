@@ -404,7 +404,7 @@ final class Qa {
     private static final java.util.TreeMap<Long, Runnable> LATER = new java.util.TreeMap<>();
 
     static void later(int ticks, Runnable act) {
-        LATER.put(mc().level.getGameTime() + ticks, act);
+        LATER.merge(mc().level.getGameTime() + ticks, act, (a, b) -> () -> { a.run(); b.run(); });
     }
 
     static void running(String prefix, int slot, String view, double speed, int hold, int... ticks) {
@@ -477,6 +477,7 @@ final class Qa {
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
         if (want("yoyo")) QaScenes.yoyo();
+        if (want("film_yoyomovie")) QaScenes.yoyomovie();
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
         if (want("film_juice")) QaScenes.juice();
@@ -488,7 +489,7 @@ final class Qa {
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_yoyomovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();
