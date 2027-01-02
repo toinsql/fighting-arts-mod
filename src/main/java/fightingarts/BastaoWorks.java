@@ -130,8 +130,11 @@ public final class BastaoWorks extends SavedData {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void fell(LivingFallEvent event) {
-        Long until = LOWERED.remove(event.getEntity());
-        if (until != null && event.getEntity().level().getGameTime() <= until) event.setDamageMultiplier(0);
+        // O primeiro aviso pode ser so o ultimo passo no topo, entao ele vale ate o tempo acabar e nao uma vez so.
+        Long until = LOWERED.get(event.getEntity());
+        if (until == null) return;
+        if (event.getEntity().level().getGameTime() <= until) event.setCanceled(true);
+        else LOWERED.remove(event.getEntity());
     }
 
     /** Quebrar na mao funciona, mas nao da item. */
