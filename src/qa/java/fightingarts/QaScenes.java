@@ -1488,15 +1488,16 @@ final class QaScenes {
     private static void arches() {
         Qa.server(w -> {
             var brick = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
-            for (int i = 0; i < 3; i++) for (int x = -5; x <= 5; x++) for (int y = 0; y <= 13; y++)
-                if (y >= 12 || Math.abs(x) == 5) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 15 * i), brick, 2);
+            // Cada um mais alto que o outro: quem solta na subida chega por baixo do seguinte.
+            for (int i = 0; i < 3; i++) for (int x = -6; x <= 6; x++) for (int y = 0; y <= 13 + 3 * i; y++)
+                if (y >= 12 + 3 * i || Math.abs(x) == 6) w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 16 * i), brick, 2);
         });
     }
 
     private static void flat() {
         Qa.server(w -> {
-            for (int i = 0; i < 3; i++) for (int x = -5; x <= 5; x++) for (int y = 0; y <= 13; y++)
-                w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 15 * i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            for (int i = 0; i < 3; i++) for (int x = -6; x <= 6; x++) for (int y = 0; y <= 13 + 3 * i; y++)
+                w.setBlock(new net.minecraft.core.BlockPos(x, -60 + y, 9 + 16 * i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         });
     }
 
@@ -1526,13 +1527,13 @@ final class QaScenes {
             }
             mc().options.keyJump.setDown(false);
             mc().options.keyUp.setDown(false);
-            while (arch < 3 && p.getZ() > 5 + 15 * arch) arch++;
+            while (arch < 3 && p.getZ() > 5 + 16 * arch) arch++;
             if (arch == 3) {
                 turn(p, 24, .3);
                 if (now == flew + 12) Qa.tap(mc().options.keyAttack);
                 return;
             }
-            Vec3 to = new Vec3(0, Qa.Y + 12, 9.5 + 15 * arch).subtract(p.getEyePosition());
+            Vec3 to = new Vec3(0, Qa.Y + 12.5 + 3 * arch, 9 + 16 * arch).subtract(p.getEyePosition());
             double pitch = -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
             turn(p, pitch, .6);
             if (now > flew + 4 && k.action() != Yoyo.SWAP && Math.abs(p.getXRot() - pitch) < 4 && now % 3 == 0) Qa.tap(Qa.slot(4));

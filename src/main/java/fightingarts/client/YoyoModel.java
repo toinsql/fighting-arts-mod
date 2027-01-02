@@ -481,7 +481,8 @@ final class YoyoModel {
 
     private static boolean sticks(Entity e) {
         var k = YoyoClient.state(e);
-        return k != null && k.sticks();
+        // Pendurado, quem esta na mao e a linha.
+        return k != null && k.sticks() && k.action() != HOOKED;
     }
 
     /** O bastao acabou de sair da mao e o outro ainda nao chegou. */
