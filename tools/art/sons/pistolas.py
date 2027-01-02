@@ -1,7 +1,6 @@
 """Pistolas: polvora, latao e cobra.
 
-O tiro tem tres partes que o ouvido separa: o estalo (1 ms, agudo), o corpo (estouro curto, 300 a 2500 Hz) e a maquina (o
-ferrolho que volta). A cobra e sopro agudo com a lingua batendo, e o chocalho e madeira seca muito rapida."""
+O tiro e gravacao de arma de verdade: pistola .45 e 9 mm nos cliques, submetralhadora na mini uzi, calibre 12 nos pesados. A cobra e sopro agudo com a lingua batendo, e o chocalho e madeira seca muito rapida."""
 import numpy as np
 
 from base import flesh, metal, stones
@@ -18,15 +17,31 @@ def slide(v, semi=0):
     return mix((click(v, semi), 0), (click(v, semi + 4), -3, .052), (env(norm(bp(v.noise(.06), 2500, 9000)), (0, 0), (.03, 1), (.06, 0)), -15, .006))
 
 
-def shot(v, semi=0, size=.35): return v.room(mix((crack(v, 900, 11000, .022), 3), (crack(v, 350, 3200, .045), 0), (dec(body(v, 4 + semi), .07), 1), (v.sub(190, 62, .16, .04, 3), -9), (slide(v), -8, .035)), size, -15, 5200)
+# ---------------------------------------------------------------- tiro
+# O tiro e gravacao de arma de verdade (fontes/tiro*.flac). Gravado de perto ele e so um estalo: `fire` levanta o corpo e a
+# cauda que ja estao na gravacao, como faz a mesa de som de um filme, e `eco` e o mesmo tiro gravado de longe.
+def fire(name, semi=0, dur=.9, lift=.4, k=2, air=1.6):
+    x = norm(src(name, 0, dur, semi))
+    x = norm(bell(x, 900, -4, .8) + air * hp(x, 3200, 1))
+    e = np.maximum(np.abs(x), norm(signal.lfilter([1], [1, -np.exp(-1 / (SR * .012))], np.abs(x)))) + 1e-5
+    return fade(norm(np.tanh(x * np.minimum(e ** -lift, 9) * k)), dur * .35)
+
+
+def eco(v, semi=0, dur=1.1, dark=5200): return fade(lp(fire(v.pick('tiro_eco', 'tiro_eco2'), semi, dur, .3, 1.5), dark), dur * .5)
+
+
+def shot(v, near=None, semi=0, tail=-9):
+    """Uma pistola: o estalo do ouvido de quem atira, o estouro na boca do cano, o soco no peito, o eco no morro e o ferrolho."""
+    semi += v.near(.3)
+    return mix((fire(v.pick('tiro9', 'tiro9b'), semi), 0), (fire(near or v.pick('tiro45', 'tiro45b'), semi), -2), (v.sub(170, 58, .12, .03, 2.5), -17), (eco(v, semi), tail, .012), (slide(v), -21, .05))
 
 
 def gun_shot(v): return shot(v)
-def gun_both(v): return v.room(mix((shot(v, -2), 0), (shot(v, 1), -1, .014), (v.sub(150, 48, .3, .08, 3), -8)), .45, -16)
+def gun_both(v): return mix((shot(v, 'tiro45', -1), 0), (shot(v, 'tiro38', 1), -1, .021), (v.sub(140, 46, .24, .06, 3), -16))
 def gun_fang(v): return mix((hiss(v, .34, .12), 0), (v.ring([(1480, .12, 1), (2960, .07, .4)], .3), -12), (v.air(.3, 900, 8000, .2, 1.5), -4))
-def gun_uzi(v): return v.room(mix((crack(v, 1200, 11000, .014), 4), (crack(v, 400, 3600, .028), 0), (dec(body(v, 8, .25), .035), -1), (v.sub(210, 90, .08, .025, 3), -10), (click(v, 3), -6, .022)), .2, -18)
-def gun_heavy(v): return v.room(mix((crack(v, 500, 11000, .02), 0), (body(v, -5, .9), 1), (fade(src('estouro', 0, 1, 1), .6), -1, .004), (v.sub(140, 38, .6, .16, 3.2), -2), (v.air(.8, 250, 5000, .08, 1.3), -6), (slide(v, -4), -14, .12)), .9, -13)
-def gun_recoil(v): return v.room(mix((crack(v, 600, 10000, .03), 3), (body(v, -2, .7), 1), (v.sub(150, 46, .4, .1, 3), -6), (v.air(.5, 300, 5200, .3, 1.5), -3, .03)), .5, -15)
+def gun_uzi(v): return mix((fire(v.pick('tiro_rajada', 'tiro_rajada2', 'tiro_rajada3', 'tiro_rajada4'), v.near(.4), .28, .36), 0), (v.sub(190, 80, .07, .02, 2.5), -19), (eco(v, 3, .35), -15, .01), (click(v, 2), -18, .03))
+def gun_heavy(v): return mix((fire('tiro12', -2, 1.25, .46), 0), (fire('tiro9', -4, .9), 0, .001), (fire('tiro45', -5, .9), -3), (v.sub(125, 36, .4, .08, 3), -19), (eco(v, -3, 1.7), -10, .015), (slide(v, -4), -19, .16))
+def gun_recoil(v): return mix((fire('tiro12', 1, 1, .44), 0), (fire('tiro9b', -1), 0, .001), (v.sub(145, 44, .28, .06, 3), -20), (eco(v, -1, 1.3), -10, .012), (v.air(.45, 300, 5200, .3, 1.5), -14, .04))
 def gun_charge(v):
     d = .46
     return mix((env(v.air(d, 300, 7000, .93, 1.8), (0, .2), (d, 1)), 0), (env(v.ring([(620, 2, 1), (931, 2, .6), (1864, 2, .3)], d, .2), (0, .1), (d, 1)), -12), (slide(v, -3), -4, .02), (slide(v, -1), -6, .11))
@@ -37,7 +52,7 @@ def gun_beam(v):
     d = 1.05
     roar = norm(bp(drive(long('fogo', d, 2, 6), 3), 120, 6000))
     hum = drive(v.ring([(98, 9, 1), (147, 9, .8), (196, 9, .6), (392, 9, .3)], d, .03), 3) * (.75 + .25 * np.sin(2 * np.pi * 10 * t_(d)))
-    return v.room(mix((crack(v, 400, 11000, .05), 2), (body(v, -6, .9), 0), (env(hp(roar, 300), (0, 1), (.9, .9), (d, 0)), 2), (env(hum, (0, .6), (.1, 1), (.95, 1), (d, 0)), -8), (env(hiss(v, d, .5), (0, .5), (.9, 1), (d, 0)), -7)), .7, -14)
+    return v.room(mix((fire('tiro12', -4, 1.2, .46), 3), (fire('tiro9', -4, .9), 2, .001), (env(hp(roar, 300), (0, 1), (.9, .9), (d, 0)), 2), (env(hum, (0, .6), (.1, 1), (.95, 1), (d, 0)), -8), (env(hiss(v, d, .5), (0, .5), (.9, 1), (d, 0)), -7)), .7, -14)
 
 
 def gun_burst(v): return v.room(mix((fade(src('estouro', 0, 1.1, 0 + v.near(.6)), .6), 0), (crack(v, 400, 9000, .02), -3), (v.sub(125, 38, .6, .18, 3), -2), (v.air(.6, 200, 4500, .08, 1.3), -6), (stones(v, .7, 20, 3), -10, .06)), .7, -14)
@@ -107,7 +122,7 @@ def snake_rush(v): return v.room(mix((hiss(v, .6, .3), 0), (v.air(.6, 350, 6000,
 def snake_bite(v): return v.room(mix((flesh(v, 3), 0), (src('madeira2', 0, .09, -1), -1), (crack(v, 1800, 11000, .006), -5), (hiss(v, .3, .1), -7)), .2, -19)
 def snake_coil(v): return v.room(mix((env(norm(bp(long('serra', 1.1, -14, -9), 200, 4500)), (0, 0), (.3, 1), (1.1, 0)), -4), (stones(v, 1, 30, -2), -8), (hiss(v, 1.1, .4), -4), (rattle(v, 1, 20, 44), -9)), .5, -16)
 def snake_squeeze(v): return v.room(mix((env(norm(bp(bend(src('rangido2', 0, .35), -3, 5), 200, 5000)), (0, 0), (.25, 1), (.35, 0)), -5), (flesh(v, -1), 0, .1), (v.scatter([src('estalo2', 0, .03, -3), src('madeira', 0, .03, -4)], .16, 9), 1, .08), (v.sub(140, 50, .3, .08, 3), -9, .1)), .35, -17)
-def viper_shot(v): return v.room(mix((shot(v, 1, .3), 0), (hiss(v, .4, .2), -4, .02), (v.air(.38, 700, 8000, .35, 1.7), -5, .02)), .3, -18)
+def viper_shot(v): return mix((shot(v, semi=1), 0), (hiss(v, .4, .3), -14, .05), (v.air(.38, 700, 8000, .35, 1.7), -17, .04))
 def viper_stick(v): return mix((flesh(v, 5), -2), (click(v, 2), 0, .01), (v.ring([(1760, .05, 1)], .09), -9, .05), (v.ring([(1760, .05, 1)], .09), -11, .15))
 
 
@@ -126,7 +141,7 @@ def boiuna_charge(v):
 
 def boiuna_fire(v):
     """O canhao, e ela rugindo enquanto atravessa."""
-    return v.room(mix((crack(v, 300, 11000, .04), 0), (fade(src('estouro', 0, 1.2, -6), .5), 1), (fade(src('rojao', 0, .9, -8), .5), 0), (v.sub(105, 30, 1.3, .36, 3.2), 0), (env(growl(v, 1.5, 1), (0, 0), (.08, 1), (1.5, 0)), -1, .05), (v.air(1.3, 200, 6500, .15, 1.2), -2),
+    return v.room(mix((fire('tiro12', -7, 1.3, .46), 3), (fire('tiro9', -6, .9), 1, .002), (fade(src('estouro', 0, 1.2, -6), .5), 0), (fade(src('rojao', 0, .9, -8), .5), 0), (v.sub(105, 30, 1.3, .36, 3.2), 0), (env(growl(v, 1.5, 1), (0, 0), (.08, 1), (1.5, 0)), -1, .05), (v.air(1.3, 200, 6500, .15, 1.2), -2),
                       (hiss(v, 1.3, .1), -6, .05), (stones(v, 1.3, 40, -2), -10, .1)), 1.4, -12)
 
 
