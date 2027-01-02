@@ -124,6 +124,8 @@ final class YoyoStage {
         if (t < 0) {
             double whole = bar.lands() - bar.born(), u = Math.clamp(1 + t / Math.max(.5, whole), 0, 1);
             Vec3 at = bar.from().lerp(bar.at(), u), way = bar.at().subtract(bar.from()).normalize();
+            // Saindo da mao ela passa colada na camera e taparia a tela.
+            if (owner == MC.player && SkillEffects.firstPerson() && at.distanceToSqr(b.eye()) < 2.6) return;
             // Voa rodando e endireita na hora de cravar.
             double spin = (1 - u) * whole * 1.1;
             Vec3 d = way.scale(Math.cos(spin)).add(side(way).cross(way).scale(Math.sin(spin)));
