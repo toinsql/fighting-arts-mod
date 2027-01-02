@@ -251,7 +251,7 @@ final class YoyoModel {
                         yield new Place(hand.add(look.scale(Math.cos(w) * 1.15)).add(up.scale(Math.sin(w) * 1.15)), s, Vec3.ZERO, 1.25);
                     }
                     double far = t < 9 ? 1.15 + (reach - 1.15) * out((t - 3.2) / 2.5) : reach * (1 - in((t - 9) / 3.5));
-                    Vec3 end = open(e, eye, eye.add(look.scale(Math.max(.1, far))).add(up.scale(-.15)));
+                    Vec3 from = hand.lerp(eye, ease((far - 1.15) / 3)), end = open(e, eye, from.add(look.scale(Math.max(.1, far))).add(up.scale(-.15)));
                     double back = ease((t - 10.5) / 2);
                     yield new Place(end.lerp(hand, back), s, up.scale(t > 6 && t < 9 ? .12 * Math.sin(t * 5) : 0), 1.35);
                 }
@@ -299,7 +299,7 @@ final class YoyoModel {
                 Vec3 end = YoyoClient.thrown(e, eye.add(look.scale(LASSO_REACH[k.awake ? 1 : 0])));
                 double u = (t - THROW_AT) / LASSO_TICKS, home = in((u - 1) / .9);
                 if (home >= 1) yield null;
-                yield new Place(eye.lerp(end, Math.min(1, u)).lerp(hand, home), look, up.scale(.3 * Math.sin(u * 9) * (1 - Math.min(1, u))), 1.35);
+                yield new Place(hand.lerp(end, Math.min(1, u)).lerp(hand, home), look, up.scale(.3 * Math.sin(u * 9) * (1 - Math.min(1, u))), 1.35);
             }
             case HELD, HURL -> {
                 Entity first = null;

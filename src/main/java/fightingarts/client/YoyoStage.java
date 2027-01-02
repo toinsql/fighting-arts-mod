@@ -88,7 +88,7 @@ final class YoyoStage {
 
     private static void toy(Board b, LivingEntity e, boolean awake) {
         var place = YoyoModel.away(e, b.now(), b.partial());
-        if (place == null) return;
+        if (place == null || e == MC.player && SkillEffects.firstPerson() && place.at().distanceToSqr(b.eye()) < .8) return;
         Vec3 hand = YoyoModel.hand(e, 0, b.now(), b.partial());
         var k = YoyoClient.state(e);
         double gale = k == null ? 0 : ease((k.spin(b.now()) - GALE + 6) / 12);
@@ -263,10 +263,10 @@ final class YoyoStage {
 
     /** A sombra de vento atras dele no despertar. */
     static void shade(Board b, Vec3 feet, double yaw, double t, double life) {
-        double there = ease(t / 4) * (1 - ease((t - life * .45) / (life * .55))), size = 1.7 + .5 * out(t / 12);
+        double there = ease(t / 4) * (1 - ease((t - life * .45) / (life * .55))), size = 1.2 + .35 * out(t / 12);
         Vec3 ahead = Vec3.directionFromRotation(0, (float) yaw);
-        place(b, feet.subtract(ahead.scale(2.6)).add(0, 2.3 + 1.2 * out(t / 14), 0), yaw, 8, 0, size);
-        YoyoGriffin.ghost(b.pose(), b.buffers(), YoyoGriffin.dive(0).mix(YoyoGriffin.rear(t * .25), out(t / 9)), .62 * there, WIND);
+        place(b, feet.subtract(ahead.scale(3.2)).add(0, 1.3 + .9 * out(t / 14), 0), yaw, 8, 0, size);
+        YoyoGriffin.ghost(b.pose(), b.buffers(), YoyoGriffin.dive(0).mix(YoyoGriffin.rear(t * .25), out(t / 9)), .85 * there, WIND);
         b.pop();
     }
 }

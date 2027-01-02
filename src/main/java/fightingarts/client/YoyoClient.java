@@ -371,13 +371,15 @@ public final class YoyoClient {
     // ---------------------------------------------------------------- cenas
     /** Lugar da camera nas cenas de entrada: angulo em volta do jogador, distancia, altura. t em segundos. */
     static double[] camera(float heading, Vec3 feet, StyleState s, double t) {
-        double angle = heading, distance, focus, rise, shake = 0;
+        double angle = heading, distance, focus, rise, shake = 0, lift = 0;
         if (s.phase().equals(StyleService.AWAKENING)) {
             double hit = timing("enter_mode_full").impact(), near = ease(t / (hit * .8)), after = ease((t - hit) / 1.1);
             angle += 40 - 70 * ease(t / hit) + 20 * after;
-            distance = 4.2 - 2.0 * near + 2.4 * after;
+            distance = 4.2 - 2.0 * near + 5.4 * after;
             focus = 1.0 + .15 * near;
-            rise = .9 - .6 * near + .7 * after;
+            // Depois do estouro a camera recua e olha para cima: o grifo esta em pe atras dele.
+            rise = .9 - .6 * near - .5 * after;
+            lift = 2.1 * after;
             if (t >= hit) shake = 1 - ease((t - hit) / .5);
         } else if (s.phase().equals("UPGRADING")) {
             double k = ease(t / 1.2);
@@ -398,7 +400,7 @@ public final class YoyoClient {
         double yaw = Math.toRadians(angle);
         rise += Math.sin(t * 121) * shake * .10;
         return new double[]{feet.x - Math.sin(yaw) * distance, feet.y + focus + rise, feet.z + Math.cos(yaw) * distance,
-                angle + 180 + Math.sin(t * 93) * shake * 2.1, Math.toDegrees(Math.atan2(rise, distance))};
+                angle + 180 + Math.sin(t * 93) * shake * 2.1, Math.toDegrees(Math.atan2(rise - lift, distance))};
     }
 
     /** Folha de icones: 4 colunas e 2 linhas de 32 pixels. 0 a 6 sao as teclas 1 a 7 e 7 e o emblema. */
@@ -413,7 +415,7 @@ public final class YoyoClient {
         double length = seconds(s.phase(), s.mode()), end = wake ? timing("enter_mode_full").impact() + .12 : length - (s.phase().equals("UPGRADING") ? .35 : .75);
         float a = (float) (ease((t - end) / .18) * ease((length + (wake ? .6 : .9) - t) / .35));
         if (a < .04) return;
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 10 + 6, slide = (int) (7 * (1 - ease((t - end) / .25)));
+        int x = g.guiWidth() / 2, y = wake ? g.guiHeight() * 62 / 100 : g.guiHeight() / 10 + 6, slide = (int) (7 * (1 - ease((t - end) / .25)));
         var name = Component.translatable(wake ? "fightingarts.yoyo.awake" : "fightingarts.yoyo.name");
         int half = MC.font.width(name) / 2, light = CombatHud.light(StyleId.YOYO), accent = CombatHud.accent(StyleId.YOYO);
         g.setColor(1, 1, 1, a);
@@ -483,8 +485,8 @@ public final class YoyoClient {
             boolean full = part <= spin, mark = part >= GALE && part - SPIN_MAX / TICKS_SHOWN < GALE;
             // Cheio, o arco gira de leve: e o yo-yo que nao para.
             double wave = gale ? .5 + .5 * Math.sin(now * .55 - i * .6) : 0;
-            int alpha = full ? 215 + (int) (40 * wave) : spin > 0 || mark ? 64 : 36;
-            int color = full ? gale ? wave > .75 ? 0xffffff : accent : awake ? accent : light : 0x0a1824;
+            int alpha = full ? 215 + (int) (40 * wave) : mark ? 110 : spin > 0 ? 54 : 42;
+            int color = full ? gale ? wave > .75 ? 0xffffff : accent : awake ? accent : light : 0x9fc0d4;
             pose.pushPose();
             pose.translate(cx, cy, 0);
             pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) (112 - 224.0 * i / (TICKS_SHOWN - 1) + 180)));

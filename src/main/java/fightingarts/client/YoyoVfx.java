@@ -170,12 +170,17 @@ final class YoyoVfx {
             case BASIC -> {
                 if (t < 1.5 || t > 14) return;
                 boolean line = k.combo() == 3;
-                YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, line ? 2.6 : 3.4, 18), line ? hand.add(0, -.6, 0) : hand, line ? .10 : .34, .22, k.awake(), k.gale(), line && t > 9 ? ease((t - 9) / 3) : ease((t - 6) / 4), seed);
+                // Na altura dos olhos o corte seria so um risco: em primeira pessoa ele deita para baixo e da para ver.
+                Vec3 lean = hand.add(0, line ? -.6 : own(e) ? -2.4 : 0, 0);
+                YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, line ? 2.6 : 3.4, 40), lean, line ? .10 : .28, .10, k.awake(), k.gale(), line && t > 9 ? ease((t - 9) / 3) : ease((t - 6) / 4), seed);
             }
-            case RETURN -> YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, 2.6, 12), hand.add(0, 1, 0), .06, .18, k.awake(), k.gale(), ease((t - 6) / 3), seed);
+            case RETURN -> YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, 2.6, 20), hand.add(0, 1, 0), .06, .10, k.awake(), k.gale(), ease((t - 6) / 3), seed);
             case GUST, UP, STORM, LASSO, RIDE -> {
                 double deep = k.action() == STORM ? .22 : k.action() == LASSO && t < THROW_AT ? .4 : .05;
-                YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, k.action() == STORM ? 4.2 : 2.6, 20), hand, deep, .16, k.awake(), false, .05, seed);
+                double back = k.action() == STORM ? 4.2 : 2.6;
+                // A roda em cima da cabeca e o arremesso sao dois cortes, e nao um so com quina.
+                if (k.action() == LASSO && t >= THROW_AT) back = Math.min(back, t - THROW_AT);
+                YoyoFx.trail(p, YoyoModel.trail(e, p.now, partial, back, 30), hand, deep, .10, k.awake(), false, .05, seed);
             }
             default -> {}
         }

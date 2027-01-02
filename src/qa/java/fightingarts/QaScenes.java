@@ -1461,10 +1461,11 @@ final class QaScenes {
             skill("yoyo_common", 1, v, 3, 3.2, 34, 2, 5, 8, 12, 18, 26, 34, 37, 40, 44);
             skill("yoyo_common", 2, v, 3, 7, 2, 2, 4, 6, 10, 15, 20, 24, 26, 28, 31, 36);
             skill("yoyo_common", 3, v, 3, 8, 2, 3, 5, 7, 9, 11, 14, 20, 30, 40, 42, 44, 47, 52);
-            scene("yoyo_common_bar", v, -14, () -> { arches(); husk(new Vec3(1.5, 0, 6)); }, () -> {
+            scene("yoyo_common_bar", v, -51, () -> { arches(); husk(new Vec3(1.5, 0, 6)); }, () -> {
                 toy(0, Yoyo.FORM);
                 blowsAt(12, 24);
-            }, 2, 3, 6, 9, 12, 14, 16, 18, 20, 25, 27, 30, 36);
+            }, 2, 3, 6, 9, 12, 14, 15, 16, 18, 20, 25, 27, 30, 36);
+            run("no arches " + v, QaScenes::flat);
         }
         scene("yoyo_common_4", "far", -52, () -> { arches(); husk(new Vec3(0, 0, 8)); }, () -> pilot(2, 90), 90, 4, 7, 10, 14, 18, 24, 30, 36, 42, 50, 58, 66, 74, 82);
         scene("yoyo_common_4", "fp", -52, () -> arches(), () -> pilot(2, 90), 90, 4, 7, 10, 18, 26, 34, 42, 50, 58, 66);
@@ -1506,11 +1507,15 @@ final class QaScenes {
     private static void pilot(int from, int until) {
         arch = 0;
         flew = 0;
+        // Do chao, a linha so sai com os bastoes na mao ou com uma barra na mira.
+        toy(from, Yoyo.FORM);
         for (int t = from; t < until; t++) Qa.later(t, () -> {
             var p = mc().player;
             var k = fightingarts.client.YoyoClient.state(p);
             if (k == null) return;
             long now = mc().level.getGameTime();
+            Qa.slot(4).setDown(false);
+            mc().options.keyAttack.setDown(false);
             if (k.action() == Yoyo.HOOKED) {
                 long age = now - k.start();
                 turn(p, Math.clamp(-20 - p.getDeltaMovement().y * 30, -50, 10), .2);
@@ -1530,7 +1535,7 @@ final class QaScenes {
             Vec3 to = new Vec3(0, Qa.Y + 12, 9.5 + 15 * arch).subtract(p.getEyePosition());
             double pitch = -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
             turn(p, pitch, .6);
-            if (now > flew + 4 && Math.abs(p.getXRot() - pitch) < 4 && now % 3 == 0) Qa.tap(Qa.slot(4));
+            if (now > flew + 4 && k.action() != Yoyo.SWAP && Math.abs(p.getXRot() - pitch) < 4 && now % 3 == 0) Qa.tap(Qa.slot(4));
         });
     }
 

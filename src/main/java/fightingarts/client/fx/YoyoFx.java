@@ -121,7 +121,7 @@ public final class YoyoFx {
         if (k >= 1) return;
         p.ink(Ramp.WHITE, 1 - k, k * .6).seed(seed);
         p.streak(from.lerp(hand, in(k) * .8), from.lerp(hand, Math.min(1, .25 + k)), .05 * (1 - k) + .01);
-        if (k > .7) star(p, hand, .22, t - life * .7, 4, main(awake), seed);
+        if (k > .7) star(p, hand, hand.distanceToSqr(p.eye) < 2.5 ? .05 : .22, t - life * .7, 4, main(awake), seed);
     }
 
     // ================================================================ TECLA 1
@@ -857,8 +857,8 @@ public final class YoyoFx {
         double open = out(t / 7), gone = ease((t - 20) / (life - 20));
         wing(p, back, s, f, 1, open, gone, 3.6, t, seed);
         wing(p, back, s, f, -1, open, gone, 3.6, t, seed + 50);
-        p.ink(Ramp.HOLY, 1, ease(t / 18)).seed(seed);
-        if (t < 18) p.shaft(feet, feet.add(0, 24, 0), .9 * (1 - t / 18));
+        p.ink(Ramp.HOLY, 1, ease(t / 9)).seed(seed);
+        if (t < 9) p.shaft(feet, feet.add(0, 24, 0), .9 * (1 - t / 9));
     }
 
     /** Uma asa feita de sopro: sete penas longas, abertas em leque, cada uma atrasada da anterior. */
