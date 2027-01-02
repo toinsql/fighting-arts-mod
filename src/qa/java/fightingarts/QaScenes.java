@@ -1571,7 +1571,15 @@ final class QaScenes {
             Qa.film(b + "2", v, 4, () -> gang(), () -> { if (!own) beside(-5.9, 2.7, -1.8, 4.2); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
             Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.0, 2.6, -.8, 3.8, 2.5); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
             Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-5.6, 2.5, -1.9, 3.9); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
-            Qa.film(b + "6", v, 4, () -> { raze(); crowd(4); }, () -> { if (!own) beside(-3.4, 4.6, -5.2, 2.6, 1.9); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 52);
+            Qa.film(b + "6", v, 4, () -> { raze(); crowd(4); }, () -> {
+                if (!own) beside(6.6, 4.4, -4.4, 2.6, 2.4);
+                Qa.later(5, () -> staff(Bastao.BUILD));
+                // Sobe a escada e para em cima do paredao.
+                Qa.later(34, () -> me(p -> p.connection.teleport(5.2, p.getY(), 2.5, 90, 0)));
+                Qa.later(37, () -> mc().options.keyUp.setDown(true));
+                Qa.later(63, () -> mc().player.setYRot(0));
+                Qa.later(67, () -> mc().options.keyUp.setDown(false));
+            }, 4, 88);
             Qa.film(b + "6t", v, 76, () -> { raze(); crowd(3.4); }, () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
             Qa.film(b + "6e", v, 4, () -> { raze(); crowd(6); }, () -> {
                 if (!own) beside(-5.6, 2.4, -1.8, 2.4);
