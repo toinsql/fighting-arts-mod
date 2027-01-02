@@ -521,6 +521,7 @@ public final class YoyoSkills {
 
     private void hanging(ServerPlayer p, int age, double power) {
         p.fallDistance = 0;
+        CombatSlide.aloft(p);
         Vec3 here = p.position(), went = here.subtract(before);
         before = here;
         double speed = went.length();

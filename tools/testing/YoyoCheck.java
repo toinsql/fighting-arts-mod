@@ -236,6 +236,9 @@ final class YoyoCheck {
         });
         then(14, "tecla 4 na barra", p -> { int before = SantoryuSkills.energy(p); YoyoSkills.input(p, LEAP); require(action(p) == HOOKED, "devia pendurar: " + action(p)); require(before - SantoryuSkills.energy(p) == HOOK_ENERGY, "custo da linha"); });
         for (int i = 0; i < 4; i++) then(8, "no balanco", p -> { System.out.println("[QA] balanco " + p.position().subtract(BASE) + " acao " + action(p)); y0 = Math.max(y0, p.getY()); });
+        // Pendurado e parado: um servidor comum expulsa quem fica 4 s no ar sem poder voar.
+        then(1, "pendurado num servidor comum", p -> p.getServer().setFlightAllowed(false));
+        then(110, "continua pendurado", p -> { require(action(p) == HOOKED, "devia continuar na barra: " + action(p)); p.getServer().setFlightAllowed(true); });
         then(1, "solta", p -> { require(y0 > BASE.y + .6, "devia sair do chao: " + (y0 - BASE.y)); YoyoSkills.input(p, JUMP_OFF); require(action(p) != HOOKED, "devia soltar"); });
         then(50, "pousou inteiro", p -> { require(p.getHealth() == p.getMaxHealth(), "sem dano de queda: " + p.getHealth()); });
         then(10, "quebra a parede", p -> { fresh(p, 3); fill(p, 404, 105, -276, 419, 120, -276, Blocks.AIR); fill(p, 404, 120, -290, 419, 120, -277, Blocks.AIR); });

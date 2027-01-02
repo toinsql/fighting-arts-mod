@@ -654,6 +654,7 @@ public final class NunchakuSkills {
             case LINK -> link(p, age, power);
             case LEAP -> {
                 p.fallDistance = 0;
+                CombatSlide.aloft(p);
                 // Quem voa e o cliente. Sem isto o servidor soma a queda dos ticks parados no ar e "encosta" no chao 2 s depois.
                 p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
                 soft = now + 80;
