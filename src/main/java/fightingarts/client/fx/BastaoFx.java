@@ -479,7 +479,7 @@ public final class BastaoFx {
         p.ring(foot.add(f.scale(high)).add(0, .08, 0), X, Z, 4.6, .10);
     }
 
-    public static void fallen(Pen p, Vec3 foot, Vec3 tip, double r, boolean own, double light, double t, double life, long seed) {
+    public static void fallen(Pen p, Vec3 foot, Vec3 tip, double r, boolean inside, double light, double t, double life, long seed) {
         Vec3 f = flat(tip.subtract(foot)), x = side(f);
         double far = foot.distanceTo(tip);
         ground(p, tip, r, true, light, t, life, seed);
@@ -519,7 +519,7 @@ public final class BastaoFx {
         }
         p.ink(Ramp.DUSTY).place(light);
         // Em primeira pessoa ele cai dentro desta fumaca, entao ela fica so em volta.
-        if (!own) p.smoke(tip, r * .8, 3.2, 14, 1.2, t / 38, seed);
+        if (!inside) p.smoke(tip, r * .8, 3.2, 14, 1.2, t / 38, seed);
         p.ink(Ramp.SPARK);
         p.sparks(tip.add(0, .5, 0), UP, 1.3, 36, 8, t, 20, .045, seed);
     }
