@@ -186,8 +186,8 @@ final class BastaoCheck {
         then(Bastao.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); layers(p, CRUST); fresh(p, 2.4); press(p, POLE); });
         then(TICKS[1][1] + 2, "tecla 1 desperta acertou", p -> lost(p, sum(POLE_POWER[1]), "tecla 1 desperta"));
         then(10, "tecla 2 desperta", p -> { fresh(p, 7); other.setPos(BASE.add(4, 0, 9)); press(p, SKIP); });
-        then(26, "presos", p -> { lost(p, SKIP_MANY, "tecla 2 desperta"); require(SantoryuSkills.stunned(target), "a terra segura"); });
-        then(30, "esmagou", p -> {
+        then(16, "presos", p -> { lost(p, SKIP_MANY, "tecla 2 desperta"); require(SantoryuSkills.stunned(target), "a terra segura"); });
+        then(40, "esmagou", p -> {
             lost(p, SKIP_MANY + CRUSH_POWER, "tecla 2 desperta inteira");
             require(Math.abs((500 - other.getHealth()) / power(p) - SKIP_MANY - CRUSH_POWER) < .02, "o segundo alvo tambem");
         });

@@ -243,7 +243,7 @@ public final class BastaoSkills {
                 if (!hit(p, e, power * POLE_POWER[w][n], "1")) continue;
                 Vec3 out = away(p, e);
                 // Quem esta na roda gira junto: o empurrao e de lado, e so o coice joga longe.
-                if (end) shove(e, out.scale(1.05).add(0, .38, 0));
+                if (end) fling(e, out.scale(1.05).add(0, .38, 0));
                 else {
                     gather(e, p.position().add(out.scale(2.3)));
                     shove(e, new Vec3(out.z, 0, -out.x).scale(.34));
@@ -268,6 +268,7 @@ public final class BastaoSkills {
         var floor = floor(p, far, 2.5, 7);
         send(p, hand, floor == null ? eye.add(look.scale(5)) : floor.getLocation().add(0, .15, 0), 0, 2.1);
         sound(p, p.position(), CombatSounds.STAFF_THROW, 1, 1);
+        sync(p);
     }
 
     private void send(ServerPlayer p, Vec3 from, Vec3 to, int leg, double speed) {
@@ -311,7 +312,7 @@ public final class BastaoSkills {
                     fx(p, Effect.PIN, 80, e.getId(), e.position(), new Vec3(e.getBbWidth(), e.getBbHeight(), 0));
                     sound(p, e.position(), CombatSounds.EARTH_GRAB, 1, 1);
                 } else {
-                    shove(e, new Vec3(0, .30, 0));
+                    fling(e, new Vec3(0, .30, 0));
                     stun(p, e, 10, true);
                 }
             }
@@ -360,7 +361,7 @@ public final class BastaoSkills {
             if (!valid(p, e) || e.distanceTo(p) > 40) continue;
             fx(p, Effect.CRUSH, 20, e.getId(), e.position(), new Vec3(e.getBbWidth(), e.getBbHeight(), 0));
             sound(p, e.position(), CombatSounds.EARTH_CRUSH, 1, 1);
-            if (hit(p, e, power * CRUSH_POWER, "2")) shove(e, new Vec3(0, .45, 0));
+            if (hit(p, e, power * CRUSH_POWER, "2")) fling(e, new Vec3(0, .45, 0));
         }
         heavy = false;
     }
@@ -411,7 +412,7 @@ public final class BastaoSkills {
                         fx(p, Effect.SINK, PILE_ERUPT - PILE_AT, e.getId(), e.position(), Vec3.ZERO);
                     } else stun(p, e, 26, false);
                 } else {
-                    shove(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(awake ? .1 : .42).add(0, .26, 0));
+                    fling(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(awake ? .1 : .42).add(0, .26, 0));
                     stun(p, e, 12, true);
                 }
             }
@@ -425,7 +426,7 @@ public final class BastaoSkills {
             CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, spot.add(0, 1, 0), new Vec3(0, 1, 0));
             for (var e : around(p, spot, ERUPT_RADIUS)) {
                 if (!hit(p, e, power * 2.1, "3b")) continue;
-                shove(e, e.position().subtract(spot).multiply(1, 0, 1).scale(.05).add(0, .92, 0));
+                fling(e, e.position().subtract(spot).multiply(1, 0, 1).scale(.05).add(0, .92, 0));
                 stun(p, e, 16, true);
             }
             propel(p, flat(p).scale(-.30).add(0, .62, 0));
@@ -485,7 +486,7 @@ public final class BastaoSkills {
                 for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(spot, spot).inflate(5, 4, 5), x -> valid(p, x) && !BasicArea.spared(p, x))) {
                     Vec3 to = e.position().subtract(spot);
                     if (Math.abs(to.dot(heading)) > 1.5 + e.getBbWidth() / 2 || Math.abs(to.dot(new Vec3(heading.z, 0, -heading.x))) > WALL_WIDE + 1) continue;
-                    if (hit(p, e, power * WALL_POWER, "6")) shove(e, heading.scale(1.05).add(0, .42, 0));
+                    if (hit(p, e, power * WALL_POWER, "6")) fling(e, heading.scale(1.05).add(0, .42, 0));
                 }
             }
             if (age == WALL_AT + RISE) settle(p, now);
@@ -639,7 +640,7 @@ public final class BastaoSkills {
             fx(p, Effect.COLUMN, 90, 0, spot, new Vec3(high, 0, 0));
             sound(p, spot, CombatSounds.COLUMN_GROW, 2, 1);
             CombatFeedback.frame(p, CombatFeedback.Kind.CHOP, spot, new Vec3(0, -1, 0));
-            for (var e : around(p, spot, 3.2)) if (hit(p, e, power * .5, "7a")) shove(e, away(p, e).scale(.5).add(0, .5, 0));
+            for (var e : around(p, spot, 3.2)) if (hit(p, e, power * .5, "7a")) fling(e, away(p, e).scale(.5).add(0, .5, 0));
         }
         if (age >= DRIVE_AT && age < FALL_AT) {
             Vec3 now_ = riding(age), next = riding(age + 1);
@@ -664,7 +665,7 @@ public final class BastaoSkills {
             double along = to.dot(heading), wide = Math.abs(to.dot(across)) - e.getBbWidth() / 2;
             boolean line = along > -1 && along < high + 1.5 && wide < COLUMN_WIDE, end = e.position().subtract(tip).horizontalDistance() < COLUMN_TIP + e.getBbWidth() / 2;
             if (!line && !end || !hit(p, e, power * COLUMN_POWER, "7")) continue;
-            shove(e, across.scale(to.dot(across) >= 0 ? .55 : -.55).add(heading.scale(.25)).add(0, .62, 0));
+            fling(e, across.scale(to.dot(across) >= 0 ? .55 : -.55).add(heading.scale(.25)).add(0, .62, 0));
             stun(p, e, 24, true);
         }
     }
@@ -965,7 +966,7 @@ public final class BastaoSkills {
                 && e.getBoundingBox().inflate(rock.radius * .6).contains(at))) {
             if (!hit(p, e, power(p) * rock.power, rock.move)) continue;
             if (rock.big) {
-                shove(e, way.scale(.95).add(0, .45, 0));
+                fling(e, way.scale(.95).add(0, .45, 0));
                 stun(p, e, 16, true);
             } else {
                 // O alvo fica onde esta, senao os proximos erram.
@@ -1056,6 +1057,12 @@ public final class BastaoSkills {
         if (hold <= 0) return;
         e.push(push.x * hold, push.y * hold, push.z * hold);
         e.hurtMarked = true;
+    }
+
+    /** Joga para longe: esquece o empurrao do dano, senao os dois se somam e o corpo some no ceu. */
+    private static void fling(LivingEntity e, Vec3 push) {
+        if (e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1) e.setDeltaMovement(Vec3.ZERO);
+        shove(e, push);
     }
 
     /** Segura quem vai levar mais golpes: tira o empurrao do dano e puxa de leve para um lugar. */

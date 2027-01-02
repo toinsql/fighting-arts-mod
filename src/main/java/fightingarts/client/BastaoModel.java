@@ -141,11 +141,11 @@ final class BastaoModel {
     static int glow(boolean awake) { return awake ? 0xffffffff : 0xb0c8f0e8; }
 
     /** Os aneis da Crosta: blocos daquele chao espetados perto das pontas. */
-    private static void rings(PoseStack pose, MultiBufferSource buffers, int light, int layers, BlockState block, double length, double grip, double born) {
+    private static void rings(PoseStack pose, MultiBufferSource buffers, int light, int layers, BlockState block, double length, double grip, double born, double fat) {
         if (layers <= 0 || length < 20) return;
         double[] spot = {-grip - length / 2 + 4.4, -grip + length / 2 - 4.4, -grip - length / 2 + 9.4};
         for (int i = 0; i < Math.min(3, layers); i++) {
-            double size = (i == 0 ? 5.6 : i == 1 ? 5.0 : 4.4) * (i == layers - 1 ? born : 1);
+            double size = fat * (i == 0 ? 5.6 : i == 1 ? 5.0 : 4.4) * (i == layers - 1 ? born : 1);
             pose.pushPose();
             pose.translate(0, 0, spot[i] / 16);
             pose.mulPose(Axis.ZP.rotationDegrees(20 + i * 37));
@@ -210,10 +210,10 @@ final class BastaoModel {
         return new Matrix4f(pose.last().pose()).mul(BastaoAnimation.inside(frame, "right_item", "right_arm"));
     }
 
-    private static void crust(PoseStack pose, MultiBufferSource buffers, int light, Entity p, double[] h, double now) {
+    private static void crust(PoseStack pose, MultiBufferSource buffers, int light, Entity p, double[] h, double now, double fat) {
         var k = BastaoClient.state(p);
         if (k == null || k.layers() == 0) return;
-        rings(pose, buffers, light, k.layers(), Block.stateById(k.earth()), h[0], h[1], BastaoStage.taken(p, now));
+        rings(pose, buffers, light, k.layers(), Block.stateById(k.earth()), h[0], h[1], BastaoStage.taken(p, now), fat);
     }
 
     static void player(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<?> m, StyleState s, float partial) {
@@ -239,7 +239,7 @@ final class BastaoModel {
         pose.mulPose(bone(m, p, frame));
         pose.mulPose(Axis.XP.rotationDegrees((float) h[2]));
         staff(pose, buffers, light, h[0], h[1], glow(awake));
-        if (active) crust(pose, buffers, light, p, h, now);
+        if (active) crust(pose, buffers, light, p, h, now, 1);
         var at = pose.last().pose();
         Vec3 eye = MC.gameRenderer.getMainCamera().getPosition();
         note(p.getId(), world(at, -h[1] - h[0] / 2, eye), world(at, -h[1] + h[0] / 2, eye), now);
@@ -256,7 +256,7 @@ final class BastaoModel {
         pose.mulPose(new Matrix4f(right).translate(SwordModel.slimHandOffset(p, false) / 16, 0, 0).mul(BastaoAnimation.inside(frame, "right_item", "right_arm")));
         pose.mulPose(Axis.XP.rotationDegrees((float) h[2]));
         staff(pose, buffers, light, h[0], h[1], glow(s.mode() == StyleMode.AWAKENED));
-        if (s.phase().equals("ACTIVE")) crust(pose, buffers, light, p, h, now);
+        if (s.phase().equals("ACTIVE")) crust(pose, buffers, light, p, h, now, .74);
         var camera = MC.gameRenderer.getMainCamera();
         Vec3 eye = camera.getPosition(), ahead = new Vec3(camera.getLookVector()), up = new Vec3(camera.getUpVector()), across = new Vec3(camera.getLeftVector()).scale(-1);
         // A mao e desenhada com uma lente de 70 graus, o mundo com a do jogador. Isto poe o rastro em cima da ponta nas duas.
