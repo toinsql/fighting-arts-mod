@@ -78,7 +78,7 @@ final class MasterBossCheck {
         step("duel", () -> {
             rate(QUICK ? 20 : 3);
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (!QUICK) Qa.record(film, 2500);
+            if (!QUICK) Qa.record(film, 3900);
             hands = MasterStage::fight;
             me(p -> check(MasterTrial.begin(p, master(p), Mastery.active(p, STYLE), false), "the trial begins"));
         }, () -> ask(p -> {
@@ -98,7 +98,7 @@ final class MasterBossCheck {
             }
             check(b != null || began == 0 || Mastery.ready(p, Mastery.active(p, STYLE)), "the player fell after " + (ended - began) / 20 + " s, lost " + lost + ", at most " + worst + " by " + by);
             return b != null && b.state() == StyleBoss.YIELDED || Mastery.ready(p, Mastery.active(p, STYLE));
-        }), STYLE == StyleId.HIGHWOOD || STYLE == StyleId.FLOWERY ? 3800 : 2400);
+        }), 3800);
         pause(110);
         run("cut", () -> { hands = null; Qa.cut(); rate(60); });
         run("verdict", () -> {

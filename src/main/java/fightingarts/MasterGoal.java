@@ -757,13 +757,20 @@ final class MasterGoal extends FighterGoal {
 
     /** Runs also while the master kneels or wakes. */
     void hazards(long now) {
+        // For a moment the master may look at nobody. What was already sent still needs somebody to fall on.
+        net.minecraft.world.entity.LivingEntity seen = enemy;
+        if (enemy == null) enemy = boss.prey().stream().findFirst().orElse(null);
+        try { dangers(now); } finally { enemy = seen; }
+    }
+
+    private void dangers(long now) {
         if (waking && now >= hitAt) burst(now);
         unstick(now);
         // The client forgets a pose that nobody repeats.
         if (now - lastSync >= 5) sync();
         List<Later> due = new ArrayList<>();
         later.removeIf(l -> { if (l.at > now) return false; due.add(l); return true; });
-        if (boss.state() != StyleBoss.YIELDED) for (Later l : due) l.act.run();
+        if (boss.state() != StyleBoss.YIELDED && enemy != null) for (Later l : due) l.act.run();
         flying.removeIf(f -> {
             Vec3 to = f.at.add(f.way);
             Vec3 dir = f.way.normalize(), side = new Vec3(-dir.z, 0, dir.x);
@@ -803,6 +810,6 @@ final class MasterGoal extends FighterGoal {
         }
         shots.removeAll(over);
         for (Shot s : over) if (s.end != null) s.end.accept(s.at);
-        if (boss.form() == 1 && boss.phase() >= 2 && boss.state() == StyleBoss.FIGHTING && !waking && now % 38 == 0) BossArts.weather(this);
+        if (enemy != null && boss.form() == 1 && boss.phase() >= 2 && boss.state() == StyleBoss.FIGHTING && !waking && now % 38 == 0) BossArts.weather(this);
     }
 }
