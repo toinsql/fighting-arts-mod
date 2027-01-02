@@ -114,7 +114,8 @@ final class MasterCheck {
                 check(before - boss.getHealth() <= boss.getMaxHealth() * .0901f, "no blow takes more than its share");
                 return false;
             }
-            for (Mob foe : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(60), e -> !(e instanceof StyleMaster) && !(e instanceof TrainingDummy)))
+            for (Mob foe : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(60), e -> !(e instanceof StyleMaster) && !(e instanceof TrainingDummy)
+                    && e.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)))
                 if (foe.isAlive()) foe.hurt(p.damageSources().playerAttack(p), 900);
             return false;
         });
