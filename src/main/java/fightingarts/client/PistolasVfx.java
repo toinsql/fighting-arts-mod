@@ -197,7 +197,7 @@ final class PistolasVfx {
                     });
                 }
             }
-            case LOADED -> FxStage.play(here, life, (p, t) -> PistolasFx.loaded(p, guns(actor, p), actor.getPosition(p.partial()).add(0, own ? .7 : 1.2, 0).add(own ? actor.getViewVector(p.partial()).scale(2.2) : Vec3.ZERO), n > 0, t, life, seed));
+            case LOADED -> FxStage.play(here, life, (p, t) -> PistolasFx.loaded(p, guns(actor, p), own ? p.eye.add(p.look.scale(4)).add(p.up.scale(1.75)).add(0, -1.35, 0) : actor.getPosition(p.partial()).add(0, 1.2, 0), n > 0, t, life, seed));
             case READY -> FxStage.play(here, life, (p, t) -> PistolasFx.ready(p, guns(actor, p), actor.getPosition(p.partial()), awake, light, t, life, seed));
             case SHED -> FxStage.play(here, life, (p, t) -> PistolasFx.shed(p, actor.getPosition(p.partial()), light, t, life, seed));
             case AWAKEN -> FxStage.play(from, life, (p, t) -> PistolasFx.awaken(p, from, p.look.multiply(1, 0, 1).normalize(), to.x, light, t, life, seed));

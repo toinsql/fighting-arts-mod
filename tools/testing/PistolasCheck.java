@@ -218,7 +218,7 @@ final class PistolasCheck {
             System.out.println("[QA] pistolas tecla 3 desperta inteira: " + took);
             require(took > 3 && took <= 58 * UZI_POWER[1] + STEAM_POWER + .05, "tecla 3 desperta: " + took);
         });
-        then(30, "tecla 5", p -> { fresh(p, 8); press(p, VIPERS); });
+        then(30, "tecla 5", p -> { fresh(p, 8); other.discard(); press(p, VIPERS); });
         then(BURST_AT - 2, "seis presas no alvo", p -> lost(p, VIPER_POWER * 6, "tecla 5, seis mordidas"));
         then(18, "seis explosoes", p -> lost(p, (VIPER_POWER + BURST_POWER) * 6, "tecla 5"));
         then(30, "tecla 6", p -> { fresh(p, 8); other.setPos(target.position().add(4, 0, 0)); press(p, BROOD); });

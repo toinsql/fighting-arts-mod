@@ -325,7 +325,9 @@ final class PistolasModel {
             float[][] from = {{0, 2.5f, look.uzi > .5 ? -16.5f : -10.4f}, {0, 2.5f, 0}, {1, 2.5f, 0}};
             for (int i = 0; i < 3; i++) {
                 var v = at.transformPosition(new Vector3f(from[i][0] / 16, from[i][1] / 16, from[i][2] / 16));
-                spot[i] = eye.add(across.scale(v.x * lens)).add(up.scale(v.y * lens)).add(ahead.scale(-v.z));
+                // A pilha da mao ja vem virada para o mundo: so a lente muda.
+                var w = new Vec3(v.x, v.y, v.z);
+                spot[i] = eye.add(across.scale(w.dot(across) * lens)).add(up.scale(w.dot(up) * lens)).add(ahead.scale(w.dot(ahead)));
             }
             note(p, hand, spot[0], spot[1], spot[2], now);
             pose.popPose();
