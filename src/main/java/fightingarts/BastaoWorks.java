@@ -60,6 +60,12 @@ public final class BastaoWorks extends SavedData {
         return data == null ? 0 : data.bricks.size();
     }
 
+    /** Acaba agora com todas as obras, para os testes e os videos. */
+    static void dismiss(ServerLevel level) {
+        var data = known(level);
+        if (data != null) for (BlockPos pos : List.copyOf(data.bricks.keySet())) data.clear(level, pos, false);
+    }
+
     /** Cabe um bloco aqui? So onde ja nao havia nada que alguem tenha posto. */
     static boolean free(ServerPlayer p, BlockPos pos) {
         ServerLevel level = p.serverLevel();
