@@ -262,6 +262,7 @@ public final class StyleClient {
  private static void lockMovement(MovementInputUpdateEvent event) {
   if (event.getEntity()==MC.player) HighwoodClient.movement(event);
   if (event.getEntity()==MC.player) EsgrimaClient.movement(event);
+  if (event.getEntity()==MC.player) YoyoClient.movement(event);
   if (event.getEntity()==MC.player) SaqueClient.movement();
   if (event.getEntity() == MC.player && (MatterClient.movement(event) || EnxadaClient.movement(event))) return;
   if(event.getEntity()==MC.player && SkillHud.autoRunning()){

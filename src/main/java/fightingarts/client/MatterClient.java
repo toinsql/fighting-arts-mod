@@ -280,6 +280,7 @@ public final class MatterClient {
         while (FORM.consumeClick()) {
             if (equipped()) MatterNetwork.input(MatterNetwork.VARIANT, 0);
             else if (KungFuClient.equipped()) fightingarts.KungFu.input(fightingarts.KungFu.SWITCH);
+            else if (YoyoClient.equipped()) fightingarts.Yoyo.input(fightingarts.Yoyo.FORM);
         }
     }
 

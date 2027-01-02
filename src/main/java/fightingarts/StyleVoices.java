@@ -50,6 +50,7 @@ final class StyleVoices {
                 case SAQUE -> awakening(p, age, Saque.IMPACT, CombatSounds.SAQUE_CHARGE, CombatSounds.SAQUE_AWAKEN);
                 case TEATRO -> awakening(p, age, Teatro.IMPACT, CombatSounds.TEATRO_CHARGE, CombatSounds.TEATRO_AWAKEN);
                 case FLOWERY -> awakening(p, age, Flowery.IMPACT, CombatSounds.FLOWERY_CHARGE, CombatSounds.FLOWERY_AWAKEN);
+                case YOYO -> awakening(p, age, Yoyo.IMPACT, CombatSounds.YOYO_CHARGE, CombatSounds.YOYO_AWAKEN);
                 case DIABLE -> awakening(p, age, Diable.IMPACT, CombatSounds.DIABLE_CHARGE, CombatSounds.DIABLE_AWAKEN);
             }
             return;
@@ -160,6 +161,8 @@ final class StyleVoices {
             case "jarona" -> CombatSounds.JARONA;
             case "mouton", "concasse", "hachis", "mesa_festa" -> CombatSounds.SPIN_UP;
             case "voadora" -> CombatSounds.PAPER_KICK;
+            case "helice" -> CombatSounds.YO_WHIRL;
+            case "laco" -> CombatSounds.LASSO_THROW;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 1, 1);
@@ -229,6 +232,13 @@ final class StyleVoices {
                 case 7 -> CombatSounds.HUSH_OPEN;
                 default -> CombatSounds.SWING_LIGHT;
             };
+            case YOYO -> switch (slot) {
+                case 1 -> CombatSounds.YO_GRIND;
+                case 2 -> CombatSounds.YO_UP;
+                case 3 -> CombatSounds.LASSO_TUG;
+                case 4 -> CombatSounds.SLAM;
+                default -> CombatSounds.YO_THROW;
+            };
             // Their own classes say it.
             default -> null;
         };
@@ -243,6 +253,7 @@ final class StyleVoices {
             case KUNGFU -> CombatSounds.KUNGFU_AWAKEN;
             case HIGHWOOD -> CombatSounds.HIGHWOOD_AWAKEN;
             case ESGRIMA -> CombatSounds.ESGRIMA_AWAKEN;
+            case YOYO -> CombatSounds.YOYO_AWAKEN;
             default -> null;
         };
         if (sound != null) CombatSounds.play(mob, mob.position(), sound, 2, 1);

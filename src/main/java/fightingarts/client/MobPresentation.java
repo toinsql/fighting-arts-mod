@@ -112,6 +112,9 @@ public final class MobPresentation {
             case "ziguezague" -> "skill5";
             case "boca" -> "skill6";
             case "corte_rubro" -> hit ? "skill7" : "aim";
+            case "helice" -> "skill1";
+            case "cachorro" -> "up";
+            case "laco" -> "tug";
             case "jarona" -> hit ? "skill1_hit" : "skill1";
             case "bambuzal" -> "skill2";
             case "espinheiro" -> "skill3";
