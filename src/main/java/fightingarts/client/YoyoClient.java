@@ -101,7 +101,7 @@ public final class YoyoClient {
         });
     }
 
-    /** O que o modelo precisa lembrar de cada aviso. */
+    /** O que o desenho do yo-yo precisa lembrar de cada aviso. */
     private static void note(Fx f) {
         switch (f.kind()) {
             case LASSO -> {

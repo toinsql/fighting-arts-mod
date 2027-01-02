@@ -129,7 +129,8 @@ final class YoyoVfx {
                 double yaw = Math.toDegrees(Math.atan2(-to.x, to.z));
                 PaperStage.play(life, (b, t) -> YoyoStage.shade(b, from, yaw, t, life));
             }
-            default -> {}
+            // YoyoModel e YoyoStage desenham estes: sao o proprio yo-yo e as barras.
+            case NAP, DOG, DROPPED, PLUNGE -> {}
         }
     }
 
