@@ -870,6 +870,8 @@ public final class NunchakuSkills {
     private static void shove(LivingEntity e, Vec3 push) {
         double hold = 1 - Math.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         if (hold <= 0) return;
+        // O escorregao de um clique anterior nao briga com este empurrao.
+        CombatSlide.stop(e);
         e.push(push.x * hold, push.y * hold, push.z * hold);
         e.hurtMarked = true;
     }
@@ -905,7 +907,8 @@ public final class NunchakuSkills {
         var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(weapon)), "nunchaku_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
         e.invulnerableTime = 0;
-        if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, skill, List.of(weapon))) {
+        // So o clique e golpe basico. Um eco ou um clone contado assim ganharia o empurrao do ultimo golpe do combo.
+        if (!SantoryuSkills.hitWithWeapon(p, e, source, (float) damage, !id.equals("basic"), List.of(weapon))) {
             e.invulnerableTime = old;
             return false;
         }

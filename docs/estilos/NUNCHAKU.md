@@ -46,16 +46,16 @@ O pedido deixava pontos em aberto. Ficou assim:
 
 | Peça | Comum | Desperto |
 | --- | ---: | ---: |
-| Cliques por 3 s | 15,9 | 18,9 |
-| 1 | 25,0 | 18,1 |
+| Cliques por 3 s | 26,8 | 26,8 |
+| 1 | 25,0 | 35,8 |
 | 2 | 15,8 | 19,3 |
 | 3 | 15,4 | 29,2 |
 | 5 | | 35,4 |
-| 6 | | 14,0 |
+| 6 | | 14,4 a 23,4 |
 | 7 | | 56,3 |
 
 - **6 tem dano, e a tabela do guia pede zero.** O pedido diz "clones que batem". A soma é pequena e some se alguém encostar neles.
-- **1 desperto mede menos que o comum** porque o corte circular empurra o alvo para fora do moinho. Encostado numa parede, rende mais.
+- **O último clique não joga longe**, como nos outros estilos. O alvo recua até uns 3,7 blocos, para o pisão alcançar.
 
 ## Onde mexer
 
