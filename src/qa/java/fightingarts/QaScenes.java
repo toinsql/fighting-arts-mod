@@ -1552,7 +1552,12 @@ final class QaScenes {
                 var p = mc().player;
                 if (age < 22) turn(p, -34, .12);
                 else if (age < 44) { turn(p, 8, .1); p.setYRot(p.getYRot() + 180f / 22); }
-                else turn(p, 40, .16);
+                else {
+                    // Mira no grupo antes de mergulhar.
+                    Vec3 to = new Vec3(0, Qa.Y + .6, 9.8).subtract(p.getEyePosition());
+                    turn(p, Math.toDegrees(-Math.atan2(to.y, Math.hypot(to.x, to.z))), .25);
+                    p.setYRot(p.getYRot() + .25f * net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - p.getYRot()));
+                }
             });
         }
         Qa.later(up + 59, () -> me(p -> StyleService.attack(p, false)));

@@ -33,7 +33,7 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Yoyo.jav
 
 | Tecla | Técnica | Energia | Recarga | Resultado |
 | --- | --- | ---: | ---: | --- |
-| Clique | Direita, esquerda, ida e volta | 0 | | 0,75, 0,75 e 0,95, e o terceiro corta de novo na volta, 0,5. Desperto: 20% mais |
+| Clique | Direita, esquerda, ida e volta | 0 | | 0,75, 0,75 e 0,95, e o terceiro corta de novo na volta, 0,5. Desperto: 10% mais |
 | Clique segurado | O yo-yo dorme | 0 | | Fica girando na ponta da linha por até 3 s, moendo 0,2 por vez. Soltar traz de volta com 0,5 a 1,2, quanto mais dormiu mais forte |
 | 1 | Hélice | 35 | 8 | Segurar: até 2,5 s, bate 0,26 por vez em 3,6 blocos, prende nas pás quem encosta e devolve flechas. Ao soltar, joga para longe. Desperto: vira a boca de um tornado deitado, 0,2 por vez em 9 blocos, e ao soltar o tornado sai andando em pé, 0,25 por vez |
 | 2 | Passeio do Cachorro | 40 | 9 | O yo-yo corre no chão para onde ele olha, 0,8, leva junto e sobe de repente, 1,7. Desperto: quem corre é um filhote de grifo que puxa quem está perto, 0,8 e 2,1 |
