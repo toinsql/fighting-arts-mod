@@ -1,0 +1,57 @@
+{
+  "id": "caca",
+  "order": 70,
+  "title": "Procura-se, no Mar",
+  "theme": "Caçada",
+  "icon": "minecraft:map",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Três cartazes na parede, e a mesma recompensa: eu paro de reclamar.",
+    "Quatro aranhas, que detesto. Quatro creepers, de longe, por favor. E o Ricochete em doze, pra treinar geometria."
+  ],
+  "remind": "Os cartazes ainda estão na parede.",
+  "complete": [
+    "Rasguei os três. Que barulho bom.",
+    "Você mereceu a pequena. Mini Uzi. Segura o gatilho e rebola no sentido contrário."
+  ],
+  "demo": "mini_uzi",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote guardas ou saqueadores",
+      "target": [
+        "minecraft:pillager",
+        "minecraft:vindicator",
+        "tpirateswg:guarda"
+      ]
+    },
+    {
+      "type": "kill",
+      "count": 4,
+      "text": "Derrote criaturas do fundo",
+      "target": [
+        "#minecraft:aquatic",
+        "minecraft:drowned",
+        "sableseas:tubarao",
+        "sableseas:tamarutaca",
+        "sableseas:breu"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Ricochete",
+      "skill": 2
+    }
+  ],
+  "reward": {
+    "xp": 100
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

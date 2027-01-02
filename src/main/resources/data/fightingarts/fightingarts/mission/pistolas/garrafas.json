@@ -1,0 +1,31 @@
+{
+  "id": "garrafas",
+  "order": 20,
+  "title": "Garrafas na Cerca",
+  "theme": "Pontaria",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Todo mundo começa nas garrafas. Como bebi as garrafas, temos bonecos.",
+    "Direita, esquerda, as duas. Vinte acertos. De longe, hein? De perto é falta de educação."
+  ],
+  "remind": "Ainda estão de pé, e estão rindo.",
+  "complete": [
+    "Ele levou um tiro no nó da gravata. Nem tem gravata. Amei.",
+    "Agora cruza as pistolas na frente do rosto. Serve de escudo e de retrato."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 20,
+      "text": "Acerte tiros nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

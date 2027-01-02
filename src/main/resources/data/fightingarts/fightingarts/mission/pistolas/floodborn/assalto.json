@@ -1,0 +1,76 @@
+{
+  "id": "assalto",
+  "order": 60,
+  "title": "Abordagem ao Saloon",
+  "theme": "Muitos ao mesmo tempo",
+  "icon": "minecraft:gold_ingot",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Chegou recado: vêm buscar o cofre hoje. Não tenho cofre. Mas não quero estragar a viagem deles.",
+    "Atravessa cinco com o Tiro Duplo, e recebe as três visitas. Dois minutos e meio. Não quebra o espelho."
+  ],
+  "remind": "Ouvi cavalo. Cadê você?",
+  "complete": [
+    "O espelho tá inteiro. O resto a gente varre.",
+    "Ricochete. Cinco balas marcam, uma cobra. Me perguntaram se é trapaça. É."
+  ],
+  "demo": "ricochete_duplo",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com o Tiro Duplo",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Defenda o saloon das três visitas"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:pillager",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:pillager",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 2
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 85
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

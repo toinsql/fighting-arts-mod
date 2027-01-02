@@ -1,0 +1,35 @@
+{
+  "id": "grande_numero",
+  "order": 80,
+  "title": "O Grande Número",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:firework_rocket",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Senhoras e senhores! No centro do picadeiro, sem rede, sem ensaio e sem juízo: NÓS DOIS!",
+    "O meu vai e volta, então não comemore cedo. O cachorro corre em linha, sai do tapete. E se a lua cair, não faça pedido, CORRA.",
+    "Me faça perder o chapéu. Ninguém nunca viu o que tem embaixo."
+  ],
+  "remind": "Os tambores estão rufando há uma hora. Meu braço dói.",
+  "complete": [
+    "Ha! Ha ha! Caiu o chapéu! Era só cabelo. Que anticlímax maravilhoso!",
+    "Opa. Você sentiu? O vento mudou pra você. V! Abra os braços!"
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença o Professor Catavento no picadeiro"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 300
+  }
+}

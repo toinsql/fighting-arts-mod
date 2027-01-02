@@ -1,0 +1,44 @@
+{
+  "style": "yoyo",
+  "name": "Professor Catavento",
+  "title": "O Inventor do Parque que Voou",
+  "difficulty": 0.7,
+  "voice": 1.05,
+  "beast_name": "Zéfiro",
+  "beast_title": "O Rei Grifo",
+  "greeting": [
+    "Respeitável público! ...Ah, é só você, %s. Melhor! Plateia pequena cabe no meu chapéu.",
+    "Cuidado com a corda, com o balde e com o degrau que ainda não inventei."
+  ],
+  "between": [
+    "Testei o moinho novo hoje. O telhado velho está em algum lugar ao norte.",
+    "Quer bolo? Hoje não é aniversário de ninguém. Por isso mesmo.",
+    "O Rei passou aqui ontem. Levou três salsichas e deixou uma pena. Negócio justo."
+  ],
+  "mastered": [
+    "Você pode desmontar qualquer coisa aqui. É o maior elogio que um inventor sabe fazer.",
+    "Ele só pousa pra duas pessoas. Uma está ficando velha. A outra está lendo isso com a boca aberta."
+  ],
+  "defeat": [
+    "Não foi queda, foi ensaio! A estreia é a próxima.",
+    "O yo-yo vai e VOLTA. Metade das pessoas esquece a segunda metade. É a metade que dói.",
+    "Vento tem um meio calmo. Sempre. Corre pra dentro, não pra fora!",
+    "Sombra de asa é convite pra sair de baixo. Aceite convites."
+  ],
+  "stories": [
+    {
+      "ask": "O parque voou mesmo?",
+      "lines": [
+        "Com roda-gigante e tudo! Errei uma vírgula no cálculo da pipoca. Subimos dois quilômetros.",
+        "Ficamos nove dias lá em cima. Ninguém quis descer. Foi lá que ele nos achou."
+      ]
+    },
+    {
+      "ask": "Por que um yo-yo?",
+      "lines": [
+        "Porque é a única arma que ensina a voltar. Espada, flecha, bala: tudo vai embora.",
+        "Minha filha também foi. E voltou, olha! Com dois netos e reclamando do telhado."
+      ]
+    }
+  ]
+}

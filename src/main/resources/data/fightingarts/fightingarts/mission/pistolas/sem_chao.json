@@ -1,0 +1,37 @@
+{
+  "id": "sem_chao",
+  "order": 40,
+  "title": "Dança sem Chão",
+  "theme": "Atirar no ar",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "A rua fica linda vista de cima. E ninguém olha pra cima, é impressionante.",
+    "Sobe com o Coice seis vezes, e acerta doze tiros antes do pé encostar."
+  ],
+  "remind": "Pé no chão de novo? Que decepção.",
+  "complete": [
+    "Cabelo no lugar e tudo. Nota dez.",
+    "X. E escuta o tambor: quando a faixa ficar verde, clica. Recarregar no ritmo é a única reza que eu sei."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 6,
+      "text": "Suba com o Coice",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte tiros no ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

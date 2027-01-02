@@ -1,0 +1,38 @@
+{
+  "id": "calo",
+  "order": 30,
+  "title": "Mão de Couro",
+  "theme": "Aguentar pancada",
+  "icon": "minecraft:shield",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Campeão é quem apanha melhor. Bater, qualquer porta bate.",
+    "Vai lá fora e deixa os monstros baterem na tua guarda. Doze vezes. E derruba seis, pra eles não ficarem mal acostumados."
+  ],
+  "remind": "Ainda tá com cara de quem nunca levou um soco.",
+  "complete": [
+    "Olha aí, o antebraço já tá da cor certa.",
+    "Quem aguenta pode chegar perto. E chegar perto tem jeito: costurando."
+  ],
+  "demo": "investida",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 12,
+      "text": "Bloqueie golpes"
+    },
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote monstros no estilo",
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 40
+  }
+}

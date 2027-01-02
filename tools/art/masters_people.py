@@ -641,6 +641,405 @@ def flowery():
         s.save("flowery_disciple" + ("_1" if n else ""))
 
 
+# ------------------------------------------------------------------ the champion who did not fall
+
+def champion(name, duel=False, full=False):
+    s = Skin(121)
+    man(s, "deep", "grey", 0xffb03a if full else 0x3a2416, glow=full, scar=False)
+    beard(s, "white", 1)
+    # A nose that was broken three times, and a plaster that became a habit.
+    s.art("head", "front", 2, 4, [".pp.", "nnnn"], {"p": ("bone", 2), "n": ("deep", 1)})
+    s.px("head", "front", 2, 2, 0x2a130e)
+    s.row("hat", 2, "red", 2)
+    s.row("hat", 1, "red", 3)
+    s.art("hat", "back", 3, 3, ["rr", "r.", ".r"], {"r": ("red", 2)})
+    s.fill("body", "deep", folds=.35, bias=.1)
+    s.art("body", "front", 0, 1, [".HHddHH.", "HHHddHHH", ".HHddHH.", "...dd...", ".hhddhh.", "...dd...", ".hhddhh."], {"H": ("deep", 3), "h": ("deep", 2), "d": ("deep", 0)})
+    limbs(s, "deep")
+    for p in ("arm_r", "arm_l"):
+        for y in range(7, 12):
+            s.row(p, y, "red", 2 + (y % 2 == 0) - (y == 7))
+        s.row(p, 7, "white", 3)
+    s.fill("leg_r", "red", folds=.3); s.fill("leg_l", "red", folds=.3)
+    for p in ("leg_r", "leg_l"):
+        s.fill(p, "deep", y0=6, y1=8)
+        s.fill(p, "black", y0=8)
+        s.row(p, 8, "white", 3)
+        s.art(p, "front", 1, 9, ["ww", "..", "ww"], {"w": ("white", 2)})
+        for y in range(6):
+            s.px(p, "right" if p == "leg_r" else "left", 1, y, "gold", 3)
+            s.px(p, "right" if p == "leg_r" else "left", 2, y, "gold", 2)
+    # The belt he defended for twenty two years.
+    for y in (9, 10):
+        s.row("jacket", y, "gold", 2 + (y == 9))
+    s.art("jacket", "front", 2, 8, ["gGGg", "GrRG", "GRrG", "gGGg"], {"g": ("gold", 1), "G": ("gold", 3), "r": ("red", 2), "R": ("orange", 3)})
+    if not duel:
+        coat(s, "crimson", "gold", mark=mark_of([".o..o.", "ooOOoo", "oOYYOo", ".oYYo.", "..OO..", ".o..o."], {"o": ("orange", 1), "O": ("orange", 3), "Y": ("gold", 3)}))
+        s.fill("hat", "crimson", sides="back left right", y0=4, bias=-.2)
+    if full:
+        for part, cells in (("body", [(1, 2), (2, 3), (2, 4), (5, 1), (6, 2), (5, 3), (4, 5), (3, 6)]), ("arm_r", [(1, 1), (2, 2), (2, 3), (1, 4)]), ("arm_l", [(2, 1), (1, 2), (1, 3), (2, 4)])):
+            for x, y in cells:
+                s.px(part, "front", x, y, "orange", 3)
+        s.art("body", "back", 1, 1, ["o....o", "oo..oo", ".oYYo.", "..YY..", ".o..o."], {"o": ("orange", 2), "Y": ("gold", 3)})
+    s.save(name)
+
+
+@style
+def boxe():
+    champion("boxe")
+    champion("boxe_duel", duel=True)
+    champion("boxe_full", duel=True, full=True)
+    for n, (skin, hair, short) in enumerate((("tan", "hair", "navy"), ("fair", "orange", "teal"))):
+        s = Skin(124 + n)
+        man(s, skin, hair, 0x2c3a5a, old=False, scar=False)
+        for side in "front back left right".split():
+            s.fill("hat", short, sides=side, y0=0, y1=3, bias=.2)
+        for side, x in (("left", 2), ("right", 3)):
+            s.fill("hat", short, sides=side, y0=3, x0=x, x1=x + 3)
+        s.fill("body", "grey" if n else "white", folds=.3)
+        limbs(s, skin)
+        for p in ("arm_r", "arm_l"):
+            s.fill(p, short, y0=8)
+            s.row(p, 8, "white", 3)
+        for p in ("leg_r", "leg_l"):
+            s.fill(p, short, folds=.3)
+            s.fill(p, skin, y0=6, y1=9)
+            s.fill(p, "black", y0=9)
+        sash(s, "body", 10, "white", 1)
+        s.save("boxe_disciple" + ("_1" if n else ""))
+
+
+# ------------------------------------------------------------------ the queen of the last bullet
+
+def queen(name, duel=False, full=False):
+    s = Skin(131)
+    man(s, "skin", "hair", 0xa8ff4a if full else 0x4f9a2e, old=False, scar=False, glow=full)
+    # A woman: long lashes, painted lips, a beauty spot, black hair to the waist with one green lock.
+    s.art("head", "front", 0, 3, ["........", "kW....Wk", "........", "...lL.s.", "........"], {"k": 0x14101a, "W": 0xf6f2ea, "l": 0xc22c46, "L": 0x8e1a34, "s": 0x3a2018})
+    s.art("head", "front", 2, 4, ["e..e"], {"e": 0xa8ff4a if full else 0x4f9a2e})
+    s.art("head", "front", 1, 3, ["bb..bb"], {"b": 0x1a1620})
+    s.art("head", "front", 1, 5, ["r....r"], {"r": 0xd98a72})
+    long_hair(s, "hair", 9)
+    for y in range(8):
+        s.px("jacket", "back", 2, y, "leaf", 3)
+    for side, xs in (("left", (0, 1)), ("right", (6, 7))):
+        for x in xs:
+            for y in range(1, 8):
+                s.px("hat", side, x, y, "hair", 2 - y // 4)
+    s.art("hat", "front", 0, 0, ["hHhhhHHh", "h.....Hh", "h......g", "g......g", "h......h", "h......h"], {"h": ("hair", 1), "H": ("hair", 3), "g": ("leaf", 3)})
+    if not duel:
+        # The hat has a snakeskin band. Nobody asked the snake.
+        s.fill("hat", "black", sides="top", bias=.5)
+        s.fill("hat", "black", sides="front back left right", y0=0, y1=2, bias=.5)
+        for side in "front back left right".split():
+            for x in range(8):
+                s.px("hat", side, x, 2, "leaf", 3 if x % 2 else 1)
+    # White shirt, corset of scales, short jacket.
+    s.fill("body", "white", bias=.2, folds=.3)
+    s.art("body", "front", 2, 0, ["SSSS", ".SS.", ".Ss."], {"S": ("skin", 2), "s": ("skin", 1)})
+    for side in "front back left right".split():
+        for y in range(4, 10):
+            for x in range(8):
+                s.px("body", side, x, y, "leaf", 0 if (x + y) % 2 else 1 + (y % 3 == 0))
+    s.art("body", "front", 3, 4, ["gg", "..", "gg", "..", "gg"], {"g": ("gold", 3)})
+    for x in (0, 7):
+        for y in range(5, 9):
+            s.px("body", "front", x, y, "black", 0)
+    limbs(s, "white")
+    for p in ("arm_r", "arm_l"):
+        s.fill(p, "skin", y0=8 if not duel else 3)
+        s.fill(p, "black", y0=10)
+        s.row(p, 9, "gold", 3)
+    s.fill("jacket", "crimson", sides="left right", y1=6, folds=.3)
+    for y in range(6):
+        for x in (0, 1, 6, 7):
+            s.px("jacket", "front", x, y, "crimson", 2 - (x in (1, 6)))
+    if not duel:
+        for p in ("sleeve_r", "sleeve_l"):
+            s.fill(p, "crimson", sides="front back left right top", y1=7, folds=.4)
+            s.row(p, 6, "gold", 2)
+    else:
+        # On the arm: one snake that goes around three times.
+        for p in ("arm_r", "arm_l"):
+            for k, side in enumerate(("front", "left", "back", "right")):
+                for x in range(4):
+                    for turn in range(2):
+                        s.px(p, side, x, 3 + turn * 3 + (k * 4 + x) // 6, "lime" if full else "leaf", 2)
+    # Gun belt low on the hip, tight trousers, tall boots with spurs.
+    for p in ("leg_r", "leg_l"):
+        s.fill(p, "black", folds=.3)
+        s.fill(p, "brown", y0=6, bias=.3)
+        s.row(p, 6, "gold", 2)
+        s.px(p, "back", 1, 10, "gold", 3)
+        s.px(p, "back", 2, 10, "gold", 3)
+    for side in "front back left right".split():
+        for x in range(8):
+            s.px("jacket", side, x, 10, "brown", 2)
+            s.px("jacket", side, x, 11, "gold" if x % 2 else "brown", 3 if x % 2 else 1)
+    s.art("jacket", "front", 3, 10, ["GG", "GG"], {"G": ("gold", 3)})
+    for p, side in (("pants_r", "right"), ("pants_l", "left")):
+        s.fill(p, "brown", sides=side, y0=0, y1=5, x0=1, x1=3)
+        s.row(p, 4, "gold", 2, sides=side, x0=1, x1=3)
+    if full:
+        for x, y in ((1, 5), (6, 5), (1, 6), (6, 6)):
+            s.px("head", "front", x, y, "lime", 2)
+    s.save(name)
+
+
+@style
+def pistolas():
+    queen("pistolas")
+    queen("pistolas_duel", duel=True)
+    queen("pistolas_full", duel=True, full=True)
+    for n, (skin, hair, vest) in enumerate((("tan", "brown", "leaf"), ("deep", "hair", "gold"))):
+        s = Skin(134 + n)
+        man(s, skin, hair, 0x3a2a1c, old=False, scar=False)
+        cap(s, "brown", vest, 2)
+        s.art("head", "front", 0, 5, ["vVvvVvvV", "VvVVvVVv", ".vVvvVv."], {"v": (vest, 1), "V": (vest, 2)})
+        shirt(s, "cream" if n else "grey", "white" if not n else None, 10)
+        for side in ("back", "left", "right"):
+            s.fill("jacket", "brown", sides=side, y1=9, folds=.3)
+        for y in range(9):
+            for x in (0, 1, 6, 7):
+                s.px("jacket", "front", x, y, "brown", 2 - (x in (1, 6)))
+        for p in ("arm_r", "arm_l"):
+            s.fill(p, skin, y0=10)
+        legs(s, "denim", "brown", 8)
+        sash(s, "body", 10, "black", 1)
+        s.px("body", "front", 3, 10, "gold", 3)
+        s.px("body", "front", 4, 10, "gold", 3)
+        s.save("pistolas_disciple" + ("_1" if n else ""))
+
+
+# ------------------------------------------------------------------ she who talks with the dead
+
+def keeper(name, duel=False, full=False):
+    s = Skin(141)
+    man(s, "fair", "white", 0x8ef0ff if full else 0x5a6a8a, old=False, scar=False, glow=full)
+    # Small glasses, deep lines, a bun with two sticks.
+    s.art("head", "front", 1, 5, ["w....w", ".w..w.", "..mm.."], {"w": ("fair", 1), "m": 0xb0605a})
+    s.art("hat", "front", 0, 4, ["ggg..ggg" if not duel else "........"], {"g": ("gold", 2)})
+    s.fill("hat", "white", sides="top", bias=.1)
+    s.fill("hat", "white", sides="back", y0=0, y1=5, x0=1, x1=7, bias=.4, folds=.5)
+    s.art("hat", "back", 0, 1, ["t......t", ".t.ww.t.", "..wWWw..", ".twWWwt.", "t..ww..t"], {"t": ("red", 3), "w": ("white", 1), "W": ("white", 3)})
+    s.row("hat", 0, "white", 3)
+    # A kimono the colour of the morning, with cranes.
+    s.fill("body", "teal", folds=.3)
+    s.art("body", "front", 1, 0, ["wSSSSw", "ww.Sww", ".wwww.", "..ww..", "...w.."], {"w": ("white", 3), "S": ("fair", 2)})
+    limbs(s, "fair")
+    for p in ("sleeve_r", "sleeve_l"):
+        s.fill(p, "teal", sides="front back left right top", y1=9 if not duel else 5, folds=.4)
+        s.row(p, 8 if not duel else 4, "ice", 3)
+        for x, y in ((1, 2), (2, 3), (2, 2), (0, 5), (1, 5)):
+            s.px(p, "front", x, y, "white", 3)
+    if duel:
+        for p in ("arm_r", "arm_l"):
+            for y in range(6, 11):
+                s.row(p, y, "white", 3 if y % 2 else 1)
+        # The cord that ties the sleeves back.
+        for i in range(6):
+            s.px("jacket", "front", 1 + i, i, "red", 2); s.px("jacket", "front", 6 - i, i, "red", 3)
+            s.px("jacket", "back", 1 + i, i, "red", 2); s.px("jacket", "back", 6 - i, i, "red", 3)
+    for y in range(7, 11):
+        s.row("body", y, "ice", 1 + (y % 2) + (y == 7))
+    s.art("body", "front", 3, 8, ["gg", "gg"], {"g": ("gold", 3)})
+    s.art("jacket", "back", 2, 7, ["iIIi", "IiiI", "iIIi", ".II."], {"i": ("ice", 1), "I": ("ice", 3)})
+    for a, b in (("leg_r", "pants_r"), ("leg_l", "pants_l")):
+        s.fill(a, "white", folds=.2)
+        s.fill(a, "brown", y0=11)
+        s.fill(b, "teal", sides="front back left right", y0=0, y1=9 if not duel else 7, folds=.6)
+        s.row(b, 8 if not duel else 6, "ice", 2)
+        for x, y in ((1, 4), (2, 5), (1, 6), (2, 4)):
+            s.px(b, "front", x, y, "white", 3)
+    if full:
+        for part in ("body", "jacket"):
+            for x, y in ((0, 4), (7, 3), (1, 6), (6, 5)):
+                s.px(part, "front", x, y, "ice", 3)
+        for p in ("arm_r", "arm_l"):
+            s.fill(p, "ice", y0=9, bias=.5)
+    s.save(name)
+
+
+@style
+def nunchaku():
+    keeper("nunchaku")
+    keeper("nunchaku_duel", duel=True)
+    keeper("nunchaku_full", duel=True, full=True)
+    for n, (skin, hair, cloth) in enumerate((("skin", "hair", "white"), ("tan", "brown", "ice"))):
+        s = Skin(144 + n)
+        man(s, skin, hair, 0x2c4a5a, old=False, scar=False)
+        s.row("hat", 2, "teal", 3)
+        s.art("hat", "back", 3, 3, ["tt", "t.", "t."], {"t": ("teal", 2)})
+        if n:
+            # The mask of a small ghost, pushed to the side.
+            s.art("hat", "left", 1, 1, ["wwww", "wkwk", "wwww", ".ww."], {"w": ("white", 3), "k": 0x14202a})
+        s.fill("body", cloth, folds=.4)
+        s.art("body", "front", 1, 0, ["t.SS.t", "tt.Stt", ".tttt.", "..tt..", "...t.."], {"t": ("teal", 2), "S": (skin, 2)})
+        limbs(s, skin)
+        for p in ("sleeve_r", "sleeve_l"):
+            s.fill(p, cloth, sides="front back left right top", y1=6, folds=.4)
+            s.row(p, 5, "teal", 2)
+        trousers(s, "teal" if not n else "navy")
+        sash(s, "body", 9, "black")
+        s.save("nunchaku_disciple" + ("_1" if n else ""))
+
+
+# ------------------------------------------------------------------ the hermit
+
+def hermit(name, duel=False, full=False):
+    s = Skin(151)
+    man(s, "tan", "brown", 0xffc83a if full else 0x6a4a22, old=False, scar=False, glow=full)
+    # More beard than man, with a leaf in it.
+    s.art("head", "front", 0, 5, ["h......h", "hhhMMhhh", "hHhhhhHh"], {"h": ("brown", 2), "H": ("brown", 3), "M": ("brown", 0)})
+    s.art("hat", "front", 0, 5, ["h......h", "hHh..hHh", "hhHHHHhh"], {"h": ("brown", 1), "H": ("brown", 3)})
+    for y in range(6):
+        s.art("jacket", "front", 1 + y // 3, y, ["hHhhHh"[: 6 - 2 * (y // 3)]], {"h": ("brown", 2), "H": ("brown", 3)})
+    s.px("jacket", "front", 5, 3, "leaf", 3); s.px("jacket", "front", 5, 2, "leaf", 2)
+    long_hair(s, "brown", 7)
+    s.row("hat", 1, "gold", 2)
+    s.fill("body", "tan", folds=.3)
+    s.fill("jacket", "sack", sides="back left right", y0=0, folds=.5)
+    for y in range(12):
+        s.px("jacket", "front", 0, y, "sack", 2); s.px("jacket", "front", 7, y, "sack", 1)
+    if duel:
+        for side in "back left right".split():
+            for y in range(12):
+                for x in range(8):
+                    if y < 8:
+                        s.px("jacket", side, x, y, None)
+        for i in range(8):
+            s.px("body", "front", i, 1 + i, "rope", 2); s.px("body", "back", 7 - i, 1 + i, "rope", 2)
+    limbs(s, "tan")
+    for p in ("arm_r", "arm_l"):
+        for y in range(7, 11):
+            s.row(p, y, "rope", 3 if y % 2 else 1)
+        s.fill(p, "iron", y0=11, bias=.4)
+    if not duel:
+        for p in ("sleeve_r", "sleeve_l"):
+            s.fill(p, "sack", sides="front back left right top", y1=5, folds=.6)
+    s.fill("leg_r", "moss", folds=.5); s.fill("leg_l", "moss", folds=.5)
+    for p in ("leg_r", "leg_l"):
+        s.fill(p, "tan", y0=7)
+        for y in (8, 10):
+            s.row(p, y, "rope", 1)
+        s.row(p, 11, "brown", 1)
+    for y in (9, 10):
+        s.row("jacket", y, "rope", 3 - (y == 10))
+    s.art("jacket", "front", 3, 9, ["gg", "gg", "r.", "r."], {"g": ("gold", 3), "r": ("rope", 2)})
+    if full:
+        for part in ("arm_r", "arm_l"):
+            s.fill(part, "iron", y0=4, bias=.5)
+            for x, y in ((0, 4), (1, 5), (2, 6), (1, 8), (2, 9)):
+                s.px(part, "front", x, y, "gold", 3)
+    s.save(name)
+
+
+@style
+def bastao():
+    hermit("bastao")
+    hermit("bastao_duel", duel=True)
+    hermit("bastao_full", duel=True, full=True)
+    for n, (skin, hair, cloth) in enumerate((("skin", "brown", "orange"), ("deep", "hair", "gold"))):
+        s = Skin(154 + n)
+        man(s, skin, hair, 0x3a2a1c, old=False, scar=False)
+        if n:
+            s.fill("hat", "straw", sides="top", bias=.3)
+            s.fill("hat", "straw", sides="front back left right", y0=0, y1=3, folds=.5)
+        s.row("hat", 3 if n else 2, "gold", 2)
+        s.fill("body", cloth, folds=.5)
+        s.art("body", "front", 0, 0, ["..SSSS..", "....SSS.", ".....SSS"], {"S": (skin, 2)})
+        limbs(s, skin)
+        for p in ("arm_r", "arm_l"):
+            s.row(p, 9, "iron", 3); s.row(p, 10, "iron", 1)
+        s.fill("sleeve_l", cloth, sides="front back left right top", y1=6, folds=.5)
+        trousers(s, "sack", "brown")
+        sash(s, "body", 9, "brown", 2)
+        s.save("bastao_disciple" + ("_1" if n else ""))
+
+
+# ------------------------------------------------------------------ the professor of toys
+
+def professor(name, duel=False, full=False):
+    s = Skin(161)
+    man(s, "fair", "ice", 0xfff08a if full else 0x3a8ac8, old=False, scar=False, glow=full)
+    # A moustache with two curls, round pink cheeks, hair blown to one side.
+    s.art("head", "front", 0, 5, ["wp....pw", ".wWWWWw.", "...mm..."], {"w": ("white", 1), "W": ("white", 3), "p": 0xe89a86, "m": 0x9a4a44})
+    s.art("hat", "front", 0, 5, ["W......W", ".WW..WW."], {"W": ("white", 3)})
+    s.art("hat", "front", 0, 0, ["iIiIIiII", ".iI.iIiI", ".....iIi", "......iI"], {"i": ("ice", 1), "I": ("ice", 3)})
+    s.fill("hat", "ice", sides="back left right", y0=0, y1=5, folds=.7)
+    if not duel:
+        # Top hat with a propeller. It works.
+        s.fill("hat", "navy", sides="top", bias=.5)
+        s.fill("hat", "navy", sides="front back left right", y0=0, y1=3, bias=.5)
+        s.row("hat", 2, "gold", 3)
+        s.art("hat", "top", 1, 3, ["rrRYYbBB", "rR.YY.bB"][:1], {"r": ("red", 2), "R": ("red", 3), "Y": ("gold", 3), "b": ("ice", 1), "B": ("ice", 3)})
+    s.fill("body", "white", bias=.2)
+    for side in "front back left right".split():
+        for x in range(8):
+            for y in range(12):
+                if x % 2 == 0:
+                    s.px("body", side, x, y, "ice", 2 - y // 8)
+    s.art("body", "front", 2, 0, ["rRRr", ".rr."], {"r": ("red", 2), "R": ("red", 3)})
+    for p in ("arm_r", "arm_l"):
+        s.fill(p, "white", bias=.2)
+        for side in "front back left right".split():
+            for x in range(4):
+                for y in range(9):
+                    if y % 2 == 0:
+                        s.px(p, side, x, y, "ice", 2)
+        s.fill(p, "white", y0=10, bias=.6)
+        s.row(p, 9, "gold", 3)
+    # Braces, and under them a waistcoat with a watch that is late.
+    s.fill("jacket", "gold", sides="front", y0=4, y1=10, x0=1, x1=7, folds=.2)
+    s.fill("jacket", "gold", sides="back left right", y0=4, y1=10, folds=.2)
+    for y in range(4):
+        for x in (1, 6):
+            s.px("jacket", "front", x, y, "gold", 2); s.px("jacket", "back", x, y, "gold", 1)
+    s.art("jacket", "front", 3, 4, ["nn", "..", "nn", "..", "nn"], {"n": ("navy", 1)})
+    s.art("jacket", "front", 4, 7, ["ww", ".w"], {"w": ("white", 3)})
+    if not duel:
+        for p in ("pants_r", "pants_l"):
+            s.fill(p, "navy", sides="back", y0=0, y1=7, folds=.4)
+    for p in ("leg_r", "leg_l"):
+        s.fill(p, "navy", folds=.3)
+        for side in "front back left right".split():
+            for y in range(7, 10):
+                s.row(p, y, "white" if y % 2 else "red", 3 if y % 2 else 2, sides=side)
+        s.fill(p, "brown", y0=10, bias=.4)
+    if full:
+        s.fill("hat", "white", sides="front", y0=0, y1=1, bias=1)
+        for p in ("arm_r", "arm_l"):
+            s.art(p, "front", 0, 1, ["Y..Y", ".YY.", "Y..Y"], {"Y": ("gold", 3)})
+        s.art("jacket", "back", 0, 1, ["W......W", "WW....WW", "wWW..WWw", ".wWWWWw.", "..wWWw.."], {"w": ("ice", 2), "W": ("white", 3)})
+    s.save(name)
+
+
+@style
+def yoyo():
+    professor("yoyo")
+    professor("yoyo_duel", duel=True)
+    professor("yoyo_full", duel=True, full=True)
+    for n, (skin, hair, cloth) in enumerate((("tan", "hair", "gold"), ("fair", "orange", "ice"))):
+        s = Skin(164 + n)
+        man(s, skin, hair, 0x2c5a8a, old=False, scar=False)
+        cap(s, "red" if n else "navy", "gold", 2)
+        s.art("hat", "top", 1, 3, ["YYrrYY"], {"Y": ("gold", 3), "r": ("red", 3)})
+        s.art("head", "front", 1, 5, ["pp..pp"], {"p": 0xe09a80 if n else 0xb0684c})
+        shirt(s, "white", None, 7)
+        for side in "front back left right".split():
+            for y in range(0, 12, 2):
+                s.row("body", y, cloth, 2, sides=side)
+        for p in ("arm_r", "arm_l"):
+            s.fill(p, skin, y0=5)
+        for y in range(10):
+            for x in (1, 6):
+                s.px("jacket", "front", x, y, "red", 2); s.px("jacket", "back", x, y, "red", 1)
+        legs(s, "navy" if n else "brown", "red" if not n else "brown", 9)
+        for p in ("leg_r", "leg_l"):
+            s.fill(p, skin, y0=6, y1=8)
+        s.save("yoyo_disciple" + ("_1" if n else ""))
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

@@ -1,0 +1,38 @@
+{
+  "id": "poker",
+  "order": 30,
+  "title": "Mão de Pôquer",
+  "theme": "Esquivar antes do tiro",
+  "icon": "minecraft:paper",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Blefe, meu bem. Deixe que eles atirem onde você estava.",
+    "Oito esquivas limpas. E seis corpos no chão, pra mesa não achar que você só sabe fugir."
+  ],
+  "remind": "Você ainda não virou nenhuma carta.",
+  "complete": [
+    "Ninguém viu a sua mão. Nem a carta na manga.",
+    "Agora atira no chão e deixa a pistola te levar. O coice é meio de transporte."
+  ],
+  "demo": "coice",
+  "objectives": [
+    {
+      "type": "dodge",
+      "count": 8,
+      "text": "Esquive de golpes no último instante"
+    },
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote monstros no estilo",
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 40
+  }
+}

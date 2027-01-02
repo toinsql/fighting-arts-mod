@@ -58,6 +58,11 @@ public final class Dojo {
         THEMES.put(StyleId.TEATRO, new TeatroDojo());
         THEMES.put(StyleId.MATERIA, new MateriaDojo());
         THEMES.put(StyleId.FLOWERY, new FloweryDojo());
+        THEMES.put(StyleId.BOXE, new BoxeDojo());
+        THEMES.put(StyleId.PISTOLAS, new PistolasDojo());
+        THEMES.put(StyleId.NUNCHAKU, new NunchakuDojo());
+        THEMES.put(StyleId.BASTAO, new BastaoDojo());
+        THEMES.put(StyleId.YOYO, new YoyoDojo());
     }
 
     static boolean exists(StyleId style) { return THEMES.containsKey(style); }

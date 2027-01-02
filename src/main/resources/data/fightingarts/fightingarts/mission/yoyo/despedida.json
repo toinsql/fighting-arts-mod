@@ -1,0 +1,57 @@
+{
+  "id": "despedida",
+  "order": 120,
+  "title": "Última Sessão",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:jukebox",
+  "unlock": [],
+  "offer": [
+    "Todo artista precisa de uma turnê de despedida. Eu já fiz seis.",
+    "Três voos no Rei. Quatro furacões. E doze seguidos sem um amassado no figurino. Com vocês..."
+  ],
+  "remind": "O holofote está aceso em cima de ninguém.",
+  "complete": [
+    "De pé! De pé, todos! Até os bonecos, que já estavam.",
+    "O parque é seu. O bolo também. A dívida da pipoca fica comigo."
+  ],
+  "objectives": [
+    {
+      "type": "use",
+      "count": 3,
+      "text": "Voe com o Grifo",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com o Olho do Furacão",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 440,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:firework_rocket",
+        "count": 32
+      },
+      {
+        "id": "minecraft:cake",
+        "count": 2
+      }
+    ]
+  }
+}

@@ -39,6 +39,26 @@
     {
       "structure": "fightingarts:dojo_teatro",
       "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_boxe",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_pistolas",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_nunchaku",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_bastao",
+      "weight": 1
+    },
+    {
+      "structure": "fightingarts:dojo_yoyo",
+      "weight": 1
     }
   ],
   "placement": {

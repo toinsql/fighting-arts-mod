@@ -1,0 +1,37 @@
+{
+  "id": "gaviao",
+  "order": 40,
+  "title": "O Gavião não Bate Asa",
+  "theme": "Planar e cair",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Lá em cima, gira o bastão sobre a cabeça. Não luta com o vento, pede carona.",
+    "Sobe seis vezes. E oito precisam descobrir que você estava lá em cima. Tarde."
+  ],
+  "remind": "O gavião já deu três voltas. E você?",
+  "complete": [
+    "Você caiu como fruta madura. Na hora.",
+    "X. Dessa vez a casca que vem é de verdade: junta três anéis, e o próximo golpe leva a serra junto."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 6,
+      "text": "Suba com o Salto com Vara",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte golpes no ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

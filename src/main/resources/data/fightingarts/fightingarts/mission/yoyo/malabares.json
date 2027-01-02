@@ -1,0 +1,39 @@
+{
+  "id": "malabares",
+  "order": 50,
+  "title": "Número de Dupla",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:bell",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Meu assistente precisa de parceiro. O último virou contador. Uma tragédia.",
+    "Ele joga, você segura cinco. Ele joga de novo, você devolve quatro. Isso se chama malabarismo. Ou briga, depende do figurino."
+  ],
+  "remind": "Ele está fazendo malabares com três e um pão.",
+  "complete": [
+    "Sincronia perfeita! Até o erro foi junto.",
+    "Hélice! Gira na frente, e nada passa. Serve de ventilador no verão."
+  ],
+  "demo": "helice",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 5,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

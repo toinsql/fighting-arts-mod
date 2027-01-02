@@ -1,0 +1,60 @@
+{
+  "id": "cinturao",
+  "order": 120,
+  "title": "O Cinturão",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:golden_helmet",
+  "unlock": [],
+  "offer": [
+    "Cinturão não se ganha de mim. Se ganha do mundo.",
+    "A Fênix três vezes. O Soco no Ar cinco. E dez seguidos sem deixar ninguém encostar a mão em você."
+  ],
+  "remind": "O gancho na parede continua vazio.",
+  "complete": [
+    "Foi. Acabou. Não sobe mais ninguém essa noite.",
+    "Vem cá. Levanta o braço. ...O vencedor, minha gente."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com o Voo da Fênix",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com o Soco no Ar",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:tubarao"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 420,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:golden_apple",
+        "count": 3
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

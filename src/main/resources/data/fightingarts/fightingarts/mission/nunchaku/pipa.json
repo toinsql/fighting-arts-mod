@@ -1,0 +1,37 @@
+{
+  "id": "pipa",
+  "order": 40,
+  "title": "Como uma Pipa",
+  "theme": "Lutar de cima",
+  "icon": "minecraft:string",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "De cima a gente vê quem está triste. E quem está de calvície, mas não conta que fui eu.",
+    "Sobe cinco vezes. E cai em cima de oito. Com carinho, mas com força."
+  ],
+  "remind": "Ainda no chão? O vento está ótimo.",
+  "complete": [
+    "Você subiu rindo! Eu ouvi. Eles também.",
+    "X. Agora eles batem junto com você. Guarda três, e solta todos de uma vez."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 5,
+      "text": "Suba com o Helicóptero",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte mergulhando do ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

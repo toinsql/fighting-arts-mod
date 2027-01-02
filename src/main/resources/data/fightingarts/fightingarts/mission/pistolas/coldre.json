@@ -1,0 +1,30 @@
+{
+  "id": "coldre",
+  "order": 10,
+  "title": "Duas Irmãs",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:leather_boots",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "São duas, mas vêm juntas. Separou, emburram.",
+    "Víboras Gêmeas no espaço de arma e mãos livres. A mão livre é a parte elegante."
+  ],
+  "remind": "Cinto vazio fica feio em qualquer um.",
+  "complete": [
+    "Olha só. Nasceu uma pose.",
+    "F pra sacar. E quando sacar, saque bonito. Metade do medo é estilo."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Ponha as Víboras Gêmeas no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

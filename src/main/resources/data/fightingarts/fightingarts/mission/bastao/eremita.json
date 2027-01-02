@@ -1,0 +1,35 @@
+{
+  "id": "eremita",
+  "order": 80,
+  "title": "O Silêncio Acaba",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:stripped_spruce_log",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Dez anos sem levantar a voz. Hoje vou levantar o bastão.",
+    "Ele gira em volta de mim: pula a varrida baixa. Ele quica: conta os quiques, no terceiro ele te procura. E as colunas são suas também, põe uma entre nós.",
+    "Não se segure por eu ser velho. A serra é mais."
+  ],
+  "remind": "Já varri a areia. Quando quiser.",
+  "complete": [
+    "Ah... faz tempo que não deito olhando o céu por motivo justo.",
+    "Põe a mão no peito. Agora na pedra. Mesmo compasso, não é? V. Deixa bater."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Gonçalo Serra num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 290
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "material",
+  "order": 30,
+  "title": "Lista do Inventor",
+  "theme": "Juntar peças",
+  "icon": "minecraft:crafting_table",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Estou construindo uma coisa. Não sei o quê. É assim que se descobre!",
+    "Doze linhas, seis penas e quatro açúcares. O açúcar é pra mim, mas é indispensável."
+  ],
+  "remind": "Sem açúcar a ciência para.",
+  "complete": [
+    "Agora é um... é um chapéu? Não. É um trampolim! Era óbvio.",
+    "Testa aí. Laça o ar, puxa, e vai junto."
+  ],
+  "demo": "salto",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga linhas",
+      "item": "minecraft:string"
+    },
+    {
+      "type": "bring",
+      "count": 6,
+      "text": "Traga penas",
+      "item": "minecraft:feather"
+    },
+    {
+      "type": "bring",
+      "count": 4,
+      "text": "Traga açúcar",
+      "item": "minecraft:sugar"
+    }
+  ],
+  "reward": {
+    "xp": 40
+  }
+}

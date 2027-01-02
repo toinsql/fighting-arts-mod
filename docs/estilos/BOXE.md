@@ -50,7 +50,6 @@ Uma técnica que **acertou** pode virar outra. A que **errou** vai até o fim. C
 
 ## Criaturas
 
-Usam shoryuken, gatling, joelhada e investida, nos mesmos tempos dos clipes do jogador. Mestre, missões e chefe ficam para depois.
 
 ## Autoria
 
@@ -61,3 +60,24 @@ A inspiração é o jeito de lutar do Ryu, de Street Fighter. Forma, texturas, s
 ## Verificação
 
 `BoxeCheck` confere custo, dano e tempo de cada tecla, a altura do Shoryuken, a proteção na saída, o projétil na investida, o gancho, as brasas, a troca de skill, o erro, a Fênix, o renascimento e a perda das luvas. Fotos: `[shots:boxe]`. Vídeos: `[shots:film_boxemovie]`.
+
+## Mestre
+
+Seu Tião Brasa, O Campeão Que Não Caiu, ensina este estilo (`difficulty` 0.58). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `BoxeArts`, o desenho em `client/BoxeLook` e o lugar em `BoxeDojo`.
+
+No duelo e na força total quem luta é ele. O que é só dele: a **contagem** (o sino toca, os números aparecem na tela e no dez o chão inteiro bate) e a fênix, que na segunda vida fica de pé atrás dele e luta junto.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Enfaixa Essa Mão | o estado Simples | |
+| Dez Assaltos com o Saco | a defesa | |
+| Mão de Couro | skill 4 | |
+| Correr na Escada | o estado Comum | |
+| Três Assaltos | skill 1 | discípulo |
+| Noite de Casa Cheia | skill 2 | ondas |
+| Peso Pesado | skill 3 | |
+| Os Dez Segundos | o despertar | batalha |
+| Cinco Brasas | skill 5 | |
+| Apagar a Vela | skill 6 | |
+| O Décimo Assalto | skill 7 | batalha |
+| O Cinturão | o título de mestre | |

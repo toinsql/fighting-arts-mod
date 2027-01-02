@@ -1,0 +1,31 @@
+{
+  "id": "pilao",
+  "order": 20,
+  "title": "Socar o Pilão",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "De um lado, do outro, e no chão. O terceiro é o que importa: ali você está batendo na porta dela.",
+    "Dez vezes nos bonecos. Se cair uma casca de pedra em volta de você, não se assuste. É abraço."
+  ],
+  "remind": "Não ouvi ninguém bater na porta.",
+  "complete": [
+    "Ela ouviu. Te emprestou um pedaço da casca.",
+    "Bastão atravessado, joelho macio. Pedra que dobra não quebra."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 10,
+      "text": "Termine o combo com o golpe no chão",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

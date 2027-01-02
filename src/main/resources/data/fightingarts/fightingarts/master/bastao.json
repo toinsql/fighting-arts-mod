@@ -1,0 +1,44 @@
+{
+  "style": "bastao",
+  "name": "Gonçalo Serra",
+  "title": "O Eremita da Montanha",
+  "difficulty": 0.66,
+  "voice": 0.6,
+  "beast_name": "A Serra",
+  "beast_title": "O Coração Que Bate sob a Pedra",
+  "greeting": [
+    "Shh. ...Pronto. Ela virou de lado. Pode falar, %s. Baixo.",
+    "Você subiu a pé? Bom. Quem chega voando nunca entende a montanha."
+  ],
+  "between": [
+    "Encosta a mão na pedra. Sentiu? Um. ...Dois. Ela sonha devagar.",
+    "O vento levou meu chapéu faz seis anos. Espero que esteja bem.",
+    "Não empilhei essas pedras. Só parei de derrubar."
+  ],
+  "mastered": [
+    "Ela bateu duas vezes seguidas quando você chegou. Nunca fez isso por mim.",
+    "Vou descer um pouco. Ver o mar. Você cuida dela?"
+  ],
+  "defeat": [
+    "A montanha não te odeia. Ela não sabe que você está aí. Faça ela saber.",
+    "Escuta o coração. Entre uma batida e outra dá pra correr. Em cima da batida, pula.",
+    "Quando a mão sobe, o lugar mais seguro é embaixo do pulso. Parece loucura. É geometria.",
+    "Coluna de pedra é ruim de levar, e ótima de se esconder atrás."
+  ],
+  "stories": [
+    {
+      "ask": "Faz quanto tempo que o senhor mora aqui?",
+      "lines": [
+        "Vim passar uma tarde. Tinha um filho pequeno e uma dor grande.",
+        "Ele hoje é mais alto que eu e me traz sal. A dor ficou do tamanho de uma pedra dessas. Dá pra carregar."
+      ]
+    },
+    {
+      "ask": "Essas mãos de pedra, quem fez?",
+      "lines": [
+        "Ninguém fez. Ela pôs aí. Estava segurando alguma coisa quando pegou no sono.",
+        "Gosto de pensar que era a gente."
+      ]
+    }
+  ]
+}

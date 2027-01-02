@@ -1,0 +1,35 @@
+{
+  "id": "dez_segundos",
+  "order": 80,
+  "title": "Os Dez Segundos",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:clock",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Vou fazer com você o que meu treinador fez comigo. Subir nessa lona e não ter pena.",
+    "Meu direto vem reto, sai de lado. O gancho roda, fica fora do círculo. E se eu te derrubar a contagem começa: levanta antes do dez ou a noite acabou.",
+    "Me põe de joelho uma vez. Uma. Ninguém põe desde que a fornalha foi acesa."
+  ],
+  "remind": "O sino tá polido. É só você dizer.",
+  "complete": [
+    "...Sete. Oito. Ajuda aqui, que o joelho é velho.",
+    "Escuta. Esse barulho no seu peito não é o coração, é a fornalha. V. E não apaga nunca mais."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Ponha Seu Tião Brasa de joelhos"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 280
+  }
+}

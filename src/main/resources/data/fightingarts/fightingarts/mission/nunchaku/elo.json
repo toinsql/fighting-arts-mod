@@ -1,0 +1,36 @@
+{
+  "id": "elo",
+  "order": 110,
+  "title": "O Último Elo",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:soul_campfire",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Já te disse que morri numa terça. Tinha uma corrente lá. Grande como rua. Segurava os que iam e os que ficavam.",
+    "Eu trouxe um pedaço. Hoje vou usar inteira, com todos eles de pé em volta, vendo.",
+    "Fica perto de mim quando ela abrir, e longe quando ela fechar. Os ecos vêm em cinco, conta nos dedos.",
+    "E quando eu levantar de novo, acende. Porque aí não sou só eu."
+  ],
+  "remind": "Vesti a roupa boa. Não demora, que ela amarrota.",
+  "complete": [
+    "...Que silêncio bom. Eles foram embora felizes, sabe? Todos.",
+    "Menos um. O Anselmo ficou. Disse que o último elo agora é seu. Segura firme. E sem firmeza demais."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva a Vó Zulmira e aos mil ecos"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 650
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "fugitivos",
+  "order": 70,
+  "title": "Os Balões Fugiram",
+  "theme": "Trazer de volta",
+  "icon": "minecraft:slime_ball",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Estourou a corda dos balões! E no susto soltei também umas aranhas. Não pergunte o que elas faziam.",
+    "Seis aranhas de volta pro chão. E doze no Passeio, pra elas verem quem manda na coleira."
+  ],
+  "remind": "Tem uma aranha no meu chapéu, não tem?",
+  "complete": [
+    "Todas! E uma a mais. De quem é essa?",
+    "Laço! Prende até três e joga. É como pescar, só que o peixe se ofende."
+  ],
+  "demo": "laco",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote aranhas",
+      "target": [
+        "minecraft:spider",
+        "minecraft:cave_spider"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Passeio do Cachorro",
+      "skill": 2
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

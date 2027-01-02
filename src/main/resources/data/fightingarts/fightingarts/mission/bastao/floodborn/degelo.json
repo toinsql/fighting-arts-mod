@@ -1,0 +1,72 @@
+{
+  "id": "degelo",
+  "order": 60,
+  "title": "Maré Alta",
+  "theme": "Muitos ao mesmo tempo",
+  "icon": "minecraft:snowball",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "A neve derrete e solta o que estava dormindo embaixo. Todo ano. Nunca acordam de bom humor.",
+    "Cinco no Giro. E três descidas de bicho. Dois minutos e meio. Fica de costas pra pedra, que ela não deixa ninguém vir por trás."
+  ],
+  "remind": "Tem coisa andando embaixo do branco.",
+  "complete": [
+    "Voltaram a dormir. Cobri o último com folha.",
+    "Joga o bastão. Joga! Ele volta. Coisa amada sempre volta. Quique."
+  ],
+  "demo": "quique",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com o Giro no Mastro",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Segure as três descidas"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:spider",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 85
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

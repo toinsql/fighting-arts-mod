@@ -1,0 +1,37 @@
+{
+  "id": "estaca",
+  "order": 70,
+  "title": "Uma Cerca para Ninguém",
+  "theme": "Bater no lugar certo",
+  "icon": "minecraft:oak_fence",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Construo uma cerca por ano. Não prende nada. É que eu gosto do barulho da estaca entrando.",
+    "Acerta doze com o Quique, que afina a mira. E dezesseis troncos de abeto. A cerca desse ano vai ser boba e comprida."
+  ],
+  "remind": "Cadê o barulho bom?",
+  "complete": [
+    "Ficou torta e feliz. Igual à do ano passado.",
+    "Agora em você mesmo que falta a estaca: sobe no ombro dele, abre o bastão. Bate-Estaca."
+  ],
+  "demo": "estaca",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Quique",
+      "skill": 2
+    },
+    {
+      "type": "bring",
+      "count": 16,
+      "text": "Traga troncos de abeto",
+      "item": "minecraft:spruce_log"
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

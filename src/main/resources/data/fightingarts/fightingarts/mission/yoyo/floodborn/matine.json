@@ -1,0 +1,72 @@
+{
+  "id": "matine",
+  "order": 60,
+  "title": "A Matinê no Convés",
+  "theme": "Muitos ao mesmo tempo",
+  "icon": "minecraft:cake",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Domingo, três da tarde, ingressos esgotados. Ninguém pagou. E trouxeram machados.",
+    "Seis na Hélice. Três atos, dois minutos e meio. O espetáculo não pode parar. Sério, tem um botão, e não funciona."
+  ],
+  "remind": "A cortina abriu! Cadê o artista?",
+  "complete": [
+    "Pediram bis! Eu disse não. Eles correram.",
+    "Merece passear com o cachorro. Ele corre no chão e traz as visitas. Não morde. Mói."
+  ],
+  "demo": "cachorro",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 6,
+      "text": "Acerte com a Hélice",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Apresente os três atos da matinê"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 85
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

@@ -1,0 +1,30 @@
+{
+  "id": "galho",
+  "order": 10,
+  "title": "Um Pau É um Pau",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:stick",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Parece um galho. Era um galho. Aí a serra respirou nele uns trezentos anos.",
+    "Espaço de arma, mãos vazias. Ele cabe na palma e cresce quando você precisa. Como coragem."
+  ],
+  "remind": "Ele está encostado na porta. Não morde.",
+  "complete": [
+    "Leve, não é? Espera ele gostar de você. Aí pesa.",
+    "F. Gira devagar. O vento tem que passar, não fugir."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Ponha o Bastão da Serra no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

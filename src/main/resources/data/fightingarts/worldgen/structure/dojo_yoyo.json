@@ -1,0 +1,13 @@
+{
+  "type": "fightingarts:dojo",
+  "style": "yoyo",
+  "biomes": "#fightingarts:has_structure/dojo_yoyo",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "beard_thin"
+}

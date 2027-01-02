@@ -1,0 +1,36 @@
+{
+  "id": "nono_assalto",
+  "order": 110,
+  "title": "O Décimo Assalto",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:gold_block",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Eu te contei que caí nove vezes. Não contei o que tinha embaixo.",
+    "Tinha ela. Um pássaro de fogo do tamanho da fundição, sentado, me esperando desistir. Não desisti, e ela veio comigo.",
+    "Hoje subo com ela acesa desde o primeiro sino. E quando eu cair, não comemora. Você vai ver por que o pássaro tá lá fora.",
+    "Nessa hora acende também, ou nem sobe."
+  ],
+  "remind": "A fornalha tá branca. Sobe quando o coração mandar.",
+  "complete": [
+    "Dez! ...Dez. Contaram até dez. Ha! Então é assim que é.",
+    "Ela tá olhando pra você, garoto. Não pra mim. Voo da Fênix. Pode cair quantas vezes quiser agora."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao décimo assalto"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 620
+  }
+}

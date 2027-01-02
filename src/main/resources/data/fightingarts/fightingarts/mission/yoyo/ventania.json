@@ -1,0 +1,41 @@
+{
+  "id": "ventania",
+  "order": 90,
+  "title": "Previsão: Ventania",
+  "theme": "Lutar com o vento",
+  "icon": "minecraft:wind_charge",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Meteorologia é pedir ao céu e anotar a resposta.",
+    "Doze despertos. E laça dez com o funil aberto. Anote tudo! Não anote, vai voar."
+  ],
+  "remind": "O cata-vento parou. Isso não é bom.",
+  "complete": [
+    "Vento de você pra norte, forte, com risos.",
+    "Enrola linha. Mais. MAIS. Agora parece a lua, não parece? Agora solta. Lua de Linha!"
+  ],
+  "demo": "helice",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Laço desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}

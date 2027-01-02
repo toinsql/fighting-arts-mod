@@ -1,0 +1,36 @@
+{
+  "id": "serra_acorda",
+  "order": 110,
+  "title": "Quando a Serra Acorda",
+  "theme": "Batalha final, contra a montanha",
+  "icon": "minecraft:shroomlight",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Eu menti pra você numa coisa. Não sou o mestre. Sou o zelador.",
+    "O mestre está embaixo dos seus pés e dorme há mil anos. Ontem perguntou o seu nome. Não com boca.",
+    "Ela vai levantar. Vai arrancar o chão. O coração fica aceso no peito, e cada batida atravessa tudo: pula junto.",
+    "No fim o peito abre. Aí, se você ainda estiver de pé, desperte também, e mostre que alguém aqui embaixo bate de volta."
+  ],
+  "remind": "Sente? Já não está mais dormindo.",
+  "complete": [
+    "Ela ajoelhou. Você viu? A montanha ajoelhou.",
+    "Não foi derrota. Foi pra te ver de perto. Ela te deixou o osso do mundo: Coluna do Mundo. Ergue com respeito."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Faça a Serra ouvir o seu coração"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 660
+  }
+}

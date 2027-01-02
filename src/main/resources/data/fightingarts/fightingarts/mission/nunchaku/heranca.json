@@ -1,0 +1,30 @@
+{
+  "id": "heranca",
+  "order": 10,
+  "title": "O Nunchaku do Anselmo",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:chain",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Esse aqui foi do meu primeiro marido. Ele deixou pra você. Não, não te conhece. Ele é assim.",
+    "Espaço de arma, mãos livres. E agradece a ele. À esquerda. Mais à esquerda."
+  ],
+  "remind": "O Anselmo perguntou se você não gostou.",
+  "complete": [
+    "Ele disse que ficou melhor em você. Cá entre nós, ficou mesmo.",
+    "F, e deixa girar. Quem segura firme demais leva na testa."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Ponha o Nunchaku no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

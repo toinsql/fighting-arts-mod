@@ -1,0 +1,47 @@
+{
+  "id": "veneno",
+  "order": 90,
+  "title": "Chá de Cobra",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:fermented_spider_eye",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Com ela acordada, cada bala tem opinião própria. Aprende a ouvir.",
+    "Doze caídos, desperta ou desperto. E doze com a Mini Uzi de mãos cheias. Traz dois olhos de aranha fermentados. Pro chá. Não é pra você, calma."
+  ],
+  "remind": "O chá esfriou e ela tá de mau humor.",
+  "complete": [
+    "Ela bebeu tudo e arrotou. Somos família.",
+    "Seis Víboras. Uma por câmara. Elas mordem, esperam, e estouram em ordem. Educadíssimas."
+  ],
+  "demo": "tiro_duplo",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com a Mini Uzi desperto",
+      "skill": 3,
+      "awakened": true
+    },
+    {
+      "type": "bring",
+      "count": 2,
+      "text": "Traga olhos de aranha fermentados",
+      "item": "minecraft:fermented_spider_eye"
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}

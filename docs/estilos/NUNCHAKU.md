@@ -40,7 +40,6 @@ O pedido deixava pontos em aberto. Ficou assim:
 - **6:** junta os dois quadros do caderno, "clones fantasmas que batem" e "sumir e deixar clone".
 - **7:** junta o nunchaku gigante do caderno com as minhocas. As minhocas são o nunchaku.
 - **Entrada:** termina na pose da lutadora do caderno, de pernas cruzadas, braço esticado e o nunchaku escondido atrás das costas.
-- **Mestre, missões e chefe** ficam para outra sessão.
 
 ## Medido no jogo
 
@@ -66,3 +65,24 @@ O pedido deixava pontos em aberto. Ficou assim:
 - Efeitos: `NunchakuFx`. Fantasmas com pose: `NunchakuGhost`. Minhoca em viagem: `NunchakuWorm`. Clones: `GhostEntity` e `GhostRenderer`.
 - Sons: `tools/art/sons/nunchaku.py`.
 - Teste: `tools/testing/NunchakuCheck.java`. Fotos `[shots:nunchaku]`, vídeos `[shots:film_nunchakumovie]`.
+
+## Mestre
+
+Vó Zulmira, A Guardiã dos Ecos, ensina este estilo (`difficulty` 0.7). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `NunchakuArts`, o desenho em `client/NunchakuLook` e o lugar em `NunchakuDojo`.
+
+Cada golpe dela volta um tempo depois, feito por um **eco** (`MasterGoal.echo`). Quando some, só a verdadeira tem sombra. Na segunda vida os fantasmas ficam em volta da arena, vendo.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| O Nunchaku do Anselmo | o estado Simples | |
+| Cuidado com a Testa | a defesa | |
+| Flores pra Quem Ficou | skill 4 | |
+| Como uma Pipa | o estado Comum | |
+| Visita do Neto | skill 1 | discípulo |
+| A Procissão | skill 2 | ondas |
+| O Que os Ossos Contam | skill 3 | |
+| A Quarta Xícara | o despertar | batalha |
+| Ensaio do Coro | skill 5 | |
+| Cinco no Espelho | skill 6 | |
+| O Último Elo | skill 7 | batalha |
+| Guardar o Portão | o título de mestre | |

@@ -1,0 +1,39 @@
+{
+  "id": "escada",
+  "order": 40,
+  "title": "Correr na Escada",
+  "theme": "Fechar a distância",
+  "icon": "minecraft:rabbit_foot",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Todo lutador corre na escada. O meu corre no meio de flecha.",
+    "Entra com a Investida oito vezes, e pega cinco esqueletos. Esqueleto adora distância. Tira isso dele."
+  ],
+  "remind": "A escada continua no mesmo lugar.",
+  "complete": [
+    "Nem viram você chegar. Viram você já chegado.",
+    "X. O fogo entra na luva. Cinco brasas acesas e o próximo golpe sai pegando."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com a Investida",
+      "skill": 4
+    },
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Derrote esqueletos no estilo",
+      "target": [
+        "#minecraft:skeletons"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

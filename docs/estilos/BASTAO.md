@@ -54,3 +54,24 @@ O saqueador pode nascer com ele. A lista é `STAFF`, em `MobTechnique.java`: bas
 ## Autoria
 
 As poses e a trilha do bastão em `tools/art/bastao_poses.py`, os ícones, o item e a pele do bastão em `tools/art/bastao_art.py`, os sons em `tools/art/sons/bastao.py`. No cliente: `BastaoModel` é o bastão, `BastaoStage` são as pedras, `BastaoFx` são as luzes e a poeira. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Mestre
+
+Gonçalo Serra, O Eremita da Montanha, ensina este estilo (`difficulty` 0.66). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `BastaoArts`, o desenho em `client/BastaoLook` e o lugar em `BastaoDojo`.
+
+O duelo é com o eremita. Na força total luta **a Serra**, um colosso de blocos de verdade montado em `BastaoLook`: arranca o chão, joga pedras e varre a arena com o braço. O coração aceso no peito bate, e cada **batida** é um anel que se pula. As colunas que ela ergue servem de abrigo.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Um Pau É um Pau | o estado Simples | |
+| Socar o Pilão | a defesa | |
+| Carregar Pedra | skill 4 | |
+| O Gavião não Bate Asa | o estado Comum | |
+| A Ponte Estreita | skill 1 | discípulo |
+| Degelo | skill 2 | ondas |
+| Uma Cerca para Ninguém | skill 3 | |
+| O Silêncio Acaba | o despertar | batalha |
+| No Compasso | skill 5 | |
+| Um Teto na Chuva | skill 6 | |
+| Quando a Serra Acorda | skill 7 | batalha |
+| O Novo Zelador | o título de mestre | |

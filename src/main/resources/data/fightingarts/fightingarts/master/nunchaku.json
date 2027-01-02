@@ -1,0 +1,42 @@
+{
+  "style": "nunchaku",
+  "name": "Vó Zulmira",
+  "title": "A Guardiã dos Ecos",
+  "difficulty": 0.7,
+  "voice": 1.2,
+  "greeting": [
+    "Entra, %s, entra. Não pisa nesse pedaço, que é o meu marido. Nesse também não, que é o outro.",
+    "Aceita um chá? São quatro xícaras. Uma é sua, uma é minha. As outras não pergunte."
+  ],
+  "between": [
+    "Eles gostaram de você. O Anselmo disse que você bate torto, mas ele diz isso de todo mundo.",
+    "Barulho de noite é só visita. Eu deixo bolacha.",
+    "Devagar, meu filho. A pressa é coisa de quem ainda tem prazo."
+  ],
+  "mastered": [
+    "Quando eu for, não precisa chorar. É só vir tomar chá na outra xícara.",
+    "Você já ouve eles sem eu traduzir. Que alegria me dá isso."
+  ],
+  "defeat": [
+    "Opa. Quase que você ficava pra sempre. Tem vaga, mas não é hora.",
+    "O golpe passa e volta. O eco vem depois. Espera os dois, menino.",
+    "Some todo mundo e sobra um com sombra. A sombra é a minha.",
+    "Quando os dois bastões abrem, fica dentro. O meio é onde a corrente não alcança."
+  ],
+  "stories": [
+    {
+      "ask": "Com quem a senhora fala?",
+      "lines": [
+        "Com quem ficou. Gente que morreu no meio de uma frase e quer terminar.",
+        "Nunchaku é isso, sabia? Dois pedaços de pau que não querem se separar. A corrente sou eu."
+      ]
+    },
+    {
+      "ask": "Quantos anos a senhora tem?",
+      "lines": [
+        "Que pergunta! Noventa e um. Mas parei de contar num ano bom e fiquei nele.",
+        "Já morri uma vez, terça à tarde. Achei o lugar bonito, mas o chá era fraco, então voltei."
+      ]
+    }
+  ]
+}

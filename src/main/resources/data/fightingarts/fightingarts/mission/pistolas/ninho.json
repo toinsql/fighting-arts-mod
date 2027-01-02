@@ -1,0 +1,37 @@
+{
+  "id": "ninho",
+  "order": 100,
+  "title": "Ninho na Parede",
+  "theme": "Prender antes de atirar",
+  "icon": "minecraft:turtle_egg",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Achei ovos atrás do piano. Não mexe. Não mexe. Mexeu.",
+    "As Seis Víboras em doze. E me traz dez ovos de galinha pra elas comerem outra coisa que não seja o pianista."
+  ],
+  "remind": "O pianista subiu no piano.",
+  "complete": [
+    "Nasceram cinco. Dei o seu nome pra mais feia, com carinho.",
+    "Ninhada. Elas saem junto com o tiro, abraçam, e apertam. Amor de mãe."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com as Seis Víboras",
+      "skill": 5
+    },
+    {
+      "type": "bring",
+      "count": 10,
+      "text": "Traga ovos",
+      "item": "minecraft:egg"
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

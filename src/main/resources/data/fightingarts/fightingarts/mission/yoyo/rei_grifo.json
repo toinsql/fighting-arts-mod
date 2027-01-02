@@ -1,0 +1,36 @@
+{
+  "id": "rei_grifo",
+  "order": 110,
+  "title": "O Rei Não Usa Coleira",
+  "theme": "Batalha final, contra o Rei Grifo",
+  "icon": "minecraft:golden_helmet",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Chegou a hora de você conhecer meu amigo. Não é meu bicho. Eu é que sou o velho dele.",
+    "Zéfiro é o rei de todo lugar onde não tem chão. Coroei eu mesmo, com papel dourado. Ele levou a sério.",
+    "Ele sobe, ele mergulha, ele roda as penas. Quando as asas baterem, procura o meio. Quando o céu apagar, não olha pra cima: olha a sombra.",
+    "E quando ele abrir as asas pela segunda vez, abre as suas. Rei só conversa com quem também voa."
+  ],
+  "remind": "Escuta o assobio. Não fui eu que assobiei.",
+  "complete": [
+    "Ele baixou a cabeça. Ele BAIXOU A CABEÇA! Nem pra mim, e fui eu quem fez a coroa!",
+    "Assobia. Vai, dois dedos. ...Ele vem. Voo do Grifo. Volta pro jantar, está bem?"
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva a Zéfiro, o Rei Grifo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 670
+  }
+}

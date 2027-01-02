@@ -1,0 +1,68 @@
+{
+  "id": "torcida",
+  "order": 60,
+  "title": "Noite de Casa Cheia",
+  "theme": "Muitos ao mesmo tempo",
+  "icon": "minecraft:torch",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Hoje a torcida desceu da arquibancada. Não gostaram do resultado.",
+    "Levanta quatro com o Shoryuken. Depois três levas, dois minutos e meio. Costas na corda, nunca no canto."
+  ],
+  "remind": "A torcida tá cantando o seu nome. Não é elogio.",
+  "complete": [
+    "E ainda pediram autógrafo.",
+    "Barragem. Sete e mais um. No quinto eles desistem, no sexto você também quer, no sétimo é que se ganha."
+  ],
+  "demo": "gatling",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 4,
+      "text": "Acerte com o Shoryuken",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Aguente as três levas da torcida"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 85
+  }
+}

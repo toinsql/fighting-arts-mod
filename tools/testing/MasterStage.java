@@ -181,7 +181,7 @@ final class MasterStage {
             long left = m.cast != null ? m.hitAt - b.level().getGameTime() : 99;
             return new long[]{left, m.artName().isEmpty() ? 0 : 1};
         });
-        boolean archer = STYLE == StyleId.HIGHWOOD, near = d < (archer ? 9 : 2.4), soon = blow[0] >= 0 && blow[0] <= 4 && d < 6;
+        boolean archer = STYLE == StyleId.HIGHWOOD, gun = STYLE == StyleId.PISTOLAS, near = d < (archer || gun ? 9 : 2.4), soon = blow[0] >= 0 && blow[0] <= 4 && d < 6;
         o.keyUp.setDown(!near && !soon);
         KeyMapping raise = archer ? java.util.Arrays.stream(o.keyMappings).filter(k -> k.getName().endsWith("highwood_guard")).findFirst().orElseThrow() : o.keyUse;
         raise.setDown(soon || guardHeld-- > 0);
@@ -193,13 +193,14 @@ final class MasterStage {
             o.keyAttack.setDown(!soon && pull < 18);
             if (pull == 22) tap(o.keyAttack);
         }
+        if (gun) o.keyDown.setDown(!soon && d < 4);
         o.keyJump.setDown(blow[1] == 1 && time % 24 < 2);
         o.keyLeft.setDown(blow[1] == 1 && time / 40 % 2 == 0);
         o.keyRight.setDown(blow[1] == 1 && time / 40 % 2 == 1);
         if (soon) return;
         if (blow[1] == 1 && ++dashed % 34 == 0) me(p -> CombatDash.request(p, 0, MC.level.getGameTime() / 40 % 2 == 0 ? 1 : -1));
         if (!archer && near && time % 4 == 0) tap(o.keyAttack);
-        if (d < (archer ? 12 : 7) && ++skilled % 70 == 0) tap(o.keyHotbarSlots[skilled / 70 % 3]);
+        if (d < (archer || gun ? 12 : 7) && ++skilled % 70 == 0) tap(o.keyHotbarSlots[skilled / 70 % 3]);
     }
 
     static LivingEntity local() { return MC.player; }

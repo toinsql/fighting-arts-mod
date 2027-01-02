@@ -1,0 +1,31 @@
+{
+  "id": "testa",
+  "order": 20,
+  "title": "Cuidado com a Testa",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Direita, esquerda, e por cima. Todo mundo acerta a própria cabeça na primeira semana. Eu já pus gelo no congelador.",
+    "Doze voltas completas nos bonecos. Cada acerto chama um amigo."
+  ],
+  "remind": "O gelo ainda está esperando.",
+  "complete": [
+    "Só dois galos! Recorde da casa.",
+    "Agora estica a corrente entre as mãos. Serve pra segurar espada e pra secar roupa."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 12,
+      "text": "Termine o combo com o golpe de cima nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

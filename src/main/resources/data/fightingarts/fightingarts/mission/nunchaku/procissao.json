@@ -1,0 +1,72 @@
+{
+  "id": "procissao",
+  "order": 60,
+  "title": "A Procissão",
+  "theme": "Muitos ao mesmo tempo",
+  "icon": "minecraft:soul_lantern",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Uma noite por ano os que não têm nome saem andando. Passam por aqui, e estão com raiva. Com razão.",
+    "Mostra o Moinho pra seis. E acompanha as três filas até o fim. Dois minutos e meio. Ninguém deveria andar sozinho."
+  ],
+  "remind": "As lanternas já se acenderam sozinhas.",
+  "complete": [
+    "Foram todos. Um deles voltou pra dizer obrigado.",
+    "Agora chama todo mundo pra dançar em roda: Ciclone. Quem entra gira junto."
+  ],
+  "demo": "segunda",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 6,
+      "text": "Acerte com o Moinho",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Acompanhe as três filas até o fim"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 7
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:skeleton",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:stray",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:zombie",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 2
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 90
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "bandagem",
+  "order": 10,
+  "title": "Enfaixa Essa Mão",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:leather",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Com a mão pelada você quebra um dedo no primeiro dia e chora no meu ouvido o resto da semana.",
+    "Luva no espaço de arma, mão vazia. Ela calça sozinha. Milagre da costura."
+  ],
+  "remind": "Cadê a luva? Não vou repetir.",
+  "complete": [
+    "Serviu. Foi minha, essa. Não ligue pro cheiro.",
+    "F pra subir a guarda. Queixo pra baixo, sempre."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Calce as Luvas de Boxe no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

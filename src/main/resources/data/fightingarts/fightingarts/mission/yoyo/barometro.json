@@ -1,0 +1,38 @@
+{
+  "id": "barometro",
+  "order": 100,
+  "title": "O Barômetro Quebrou",
+  "theme": "Achar o lugar calmo",
+  "icon": "minecraft:clock",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Quebrou apontando pra TUDO. Então há um furacão vindo de dentro daqui. De você, acho.",
+    "Derruba a Lua em oito. E acerta três de uma vez, cinco vezes, pra eu calibrar o ponteiro."
+  ],
+  "remind": "O ponteiro está girando sozinho. Fascinante. Corra.",
+  "complete": [
+    "Consertou! Agora aponta pra você. Só pra você.",
+    "Fica no meio e gira. O mundo passa em volta, e no meio é silêncio. Olho do Furacão."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com a Lua de Linha",
+      "skill": 5
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte três inimigos no mesmo ataque, desperto",
+      "together": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

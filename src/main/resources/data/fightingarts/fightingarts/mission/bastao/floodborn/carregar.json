@@ -1,0 +1,45 @@
+{
+  "id": "carregar",
+  "order": 30,
+  "title": "Carregar Pedra do Cais",
+  "theme": "Paciência",
+  "icon": "minecraft:cobblestone",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Não tem segredo nesta aqui. Sessenta e quatro pedras. Morro acima.",
+    "E oito pães, porque carregar pedra dá fome e eu também moro aqui."
+  ],
+  "remind": "Ainda escuto você pensando em atalho.",
+  "complete": [
+    "Não perguntou pra que serve. Muito bem. Não serve.",
+    "Agora que você sabe o peso do chão, pode sair dele. Crava, entorta, e deixa o bastão te jogar."
+  ],
+  "demo": "salto",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 64,
+      "text": "Traga pedregulho",
+      "item": "minecraft:cobblestone"
+    },
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Abra o caminho: derrote quem ronda o cais",
+      "target": [
+        "minecraft:drowned",
+        "@monster",
+        "tpirateswg:guarda"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 45
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

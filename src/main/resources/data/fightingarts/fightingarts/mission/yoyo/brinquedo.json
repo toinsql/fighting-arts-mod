@@ -1,0 +1,30 @@
+{
+  "id": "brinquedo",
+  "order": 10,
+  "title": "Isto Não É um Brinquedo",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:string",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Certo, é um brinquedo. Mas é o MELHOR brinquedo.",
+    "Espaço de arma, mãos vazias, laço no dedo. Se ele te bater na testa, é carinho."
+  ],
+  "remind": "Ele está rodando sozinho na gaveta. Ansioso.",
+  "complete": [
+    "Ele já dorme na sua mão! O meu levou um mês.",
+    "F! E sorria. O yo-yo sente."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Ponha o Yo-yo no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

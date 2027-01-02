@@ -2,7 +2,7 @@
 
 Cada estilo pode ter um mestre. Quem tem mestre só se aprende com ele, missão por missão. Estilo sem mestre continua aberto como sempre foi.
 
-Os dez estilos têm mestre:
+Os quinze estilos têm mestre:
 
 | Estilo | Mestre | Lugar | Força total |
 | --- | --- | --- | --- |
@@ -16,6 +16,11 @@ Os dez estilos têm mestre:
 | Teatro | Augusto Papelão | palco de papelão | ele mesmo |
 | Matéria | Ezequiel | templo dos anéis | **Ofanim**, o anjo de rodas e olhos |
 | Flowery | Narciso | jardim dourado | **A Primeira Flor**, luta por turnos numa caixa |
+| Boxe | Seu Tião Brasa | ringue dentro de uma fundição | ele mesmo, com a Fênix |
+| Pistolas Duplas | Serafina Jararaca | saloon cercado pelo esqueleto de uma cobra | ela mesma, com a Boiuna |
+| Nunchaku | Vó Zulmira | cemitério de lanternas e um sino gigante | ela mesma, com os ecos |
+| Bastão | Gonçalo Serra | topo de montanha com mãos de pedra | **A Serra**, um colosso de blocos |
+| Yo-yo | Professor Catavento | parque que voou | **Zéfiro**, o Rei Grifo |
 
 O Santoryu é o modelo. Um mestre novo precisa de quatro coisas:
 
@@ -55,11 +60,16 @@ As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`.
 | `spotlight`, `reap` | só um lugar é seguro | ficar na luz |
 | `stillness` | quem se mexe apanha | parar |
 | `field`, `prop` | efeito no chão e objeto do estilo | |
+| `drum` | fatias da arena, como as câmaras de um revólver: uma acende e bate | sair da fatia |
+| `echo` | o mesmo golpe de novo, um tempo depois | contar os dois |
+| `ArtKit.spot` / `ArtKit.hand` | um ponto certo da arena / a mão do chefe | |
 | `call` | aviso grande na tela (`gui.fightingarts.master.call.N`) | |
 
 A pose aceita uma ação do kit ou um clipe cru: `=clipe@12` faz o tick 12 do clipe cair no golpe e `=clipe~` repete o clipe.
 
 ## Chefe que não é gente
+
+`MasterLook.mesh` desenha um corpo feito de peças (blocos ou modelo), já no lugar e virado para a frente; `body` desenha o resto com a tinta do mod.
 
 `StyleBoss.beastly` diz quais estilos trocam de corpo na força total. A ficha leva `beast_name` e `beast_title`, `MasterLook.body` desenha o corpo e os golpes da força total (`forms` 2) são só dele. Esse chefe não usa o kit nem levanta guarda.
 

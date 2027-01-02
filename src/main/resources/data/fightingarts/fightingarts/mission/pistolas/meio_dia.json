@@ -1,0 +1,39 @@
+{
+  "id": "meio_dia",
+  "order": 50,
+  "title": "Meio-Dia em Ponto",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:clock",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Aquele de lenço acha que é mais rápido que você. Falou alto, no meu bar.",
+    "Rua. Segura quatro balas dele e devolve quatro na hora certa. Espera o sino, pelo amor de Deus."
+  ],
+  "remind": "Ele tá no meio da rua. O sol tá quente pra ele também.",
+  "complete": [
+    "Ele pagou a bebida. De todo mundo.",
+    "Juntos, agora. Os dois canos, o mesmo lugar, a mesma hora. Tiro Duplo. Segura a saia."
+  ],
+  "demo": "tiro_duplo",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 4,
+      "text": "Bloqueie tiros do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

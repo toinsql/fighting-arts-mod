@@ -1,0 +1,37 @@
+{
+  "id": "abrigo",
+  "order": 100,
+  "title": "Um Teto na Chuva",
+  "theme": "Proteger quem está junto",
+  "icon": "minecraft:stone_bricks",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Meu filho perguntou uma vez: pra que tanta força? Eu estava segurando o guarda-chuva dele.",
+    "Rebate pedra em dez. E faz comigo um abrigo: trinta e dois tijolos de pedra. Alguém vai precisar num dia que não é hoje."
+  ],
+  "remind": "Está armando tempo ruim.",
+  "complete": [
+    "Ficou bom. Cabe uma família e um cachorro.",
+    "Agora levanta isso só com o bastão. Parede, escada, teto. Obra. A força é pra isso."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com a Pedreira",
+      "skill": 5
+    },
+    {
+      "type": "bring",
+      "count": 32,
+      "text": "Traga tijolos de pedra",
+      "item": "minecraft:stone_bricks"
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

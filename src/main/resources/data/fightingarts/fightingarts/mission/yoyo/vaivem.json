@@ -1,0 +1,31 @@
+{
+  "id": "vaivem",
+  "order": 20,
+  "title": "Vai e Volta",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Regra número um: ele volta. Regra número dois: você ainda tem que estar lá.",
+    "Dez números completos com os bonecos. São a plateia mais educada que existe."
+  ],
+  "remind": "A plateia aguarda o grand finale.",
+  "complete": [
+    "Bravo! O do meio quase bateu palma. Não tem mão, mas a intenção...",
+    "Agora a linha esticada entre as mãos. Parece cama de gato. Segura machado."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 10,
+      "text": "Termine o combo nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

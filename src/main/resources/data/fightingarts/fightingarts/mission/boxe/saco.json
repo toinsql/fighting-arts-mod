@@ -1,0 +1,31 @@
+{
+  "id": "saco",
+  "order": 20,
+  "title": "Dez Assaltos com o Saco",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Jab, cruzado, e o de baixo. O jab pergunta, o cruzado responde, o de baixo encerra o assunto.",
+    "Dez conversas completas com os bonecos. Não deixa nenhuma pela metade."
+  ],
+  "remind": "O boneco disse que você parou no cruzado.",
+  "complete": [
+    "Conversa bonita. Ele ficou sem argumento.",
+    "Agora a parte chata, que é a que salva: a guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 10,
+      "text": "Termine o combo com o soco para cima",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

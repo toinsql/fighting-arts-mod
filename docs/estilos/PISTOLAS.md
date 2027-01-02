@@ -50,3 +50,24 @@ O saqueador pode nascer com ela. A lista é `GUNNER`, em `MobTechnique.java`: ti
 ## Autoria
 
 As pistolas em `tools/art/pistolas_gun.py`, as poses em `tools/art/pistolas_poses.py`, os ícones em `tools/art/pistolas_art.py`, os sons em `tools/art/sons/pistolas.py` e os efeitos em `PistolasFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Mestre
+
+Serafina Jararaca, A Rainha da Última Bala, ensina este estilo (`difficulty` 0.68). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `PistolasArts`, o desenho em `client/PistolasLook` e o lugar em `PistolasDojo`.
+
+É uma mulher, e luta de longe. O que é só dela: o **saque** (a rua cala, a linha encontra o jogador e só vale se mexer depois da palavra), o **tambor** (a arena vira as seis câmaras do revólver e uma acende) e a Boiuna, que na segunda vida dá a volta na arena. Depois de seis tiros ela recarrega: é a abertura.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Duas Irmãs | o estado Simples | |
+| Garrafas na Cerca | a defesa | |
+| Mão de Pôquer | skill 4 | |
+| Dança sem Chão | o estado Comum | |
+| Meio-Dia em Ponto | skill 1 | discípulo |
+| Assalto ao Saloon | skill 2 | ondas |
+| Cabeça a Prêmio | skill 3 | |
+| A Rua Inteira pra Nós | o despertar | batalha |
+| Chá de Cobra | skill 5 | |
+| Ninho na Parede | skill 6 | |
+| Nove Dias | skill 7 | batalha |
+| A Última Bala | o título de mestre | |

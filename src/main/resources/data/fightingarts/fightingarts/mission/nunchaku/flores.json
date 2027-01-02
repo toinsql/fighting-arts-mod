@@ -1,0 +1,45 @@
+{
+  "id": "flores",
+  "order": 30,
+  "title": "Flores pra Quem Ficou",
+  "theme": "Cuidar dos mortos",
+  "icon": "minecraft:lily_of_the_valley",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Hoje é dia de visita, e as jarras estão vazias.",
+    "Oito papoulas, oito dentes-de-leão. E os zumbis da estrada, dez deles: não são maus, só não acharam a cama. Ajuda eles a deitar."
+  ],
+  "remind": "A dona Cida reclamou da jarra. De novo.",
+  "complete": [
+    "Ficou lindo. Olha, até o rabugento do fundo sorriu. Não dá pra ver daí.",
+    "Eles querem te levar pra passear. Gira por cima da cabeça e confia. Helicóptero, o Anselmo chama. Ele é moderno."
+  ],
+  "demo": "terceira",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 8,
+      "text": "Traga papoulas",
+      "item": "minecraft:poppy"
+    },
+    {
+      "type": "bring",
+      "count": 8,
+      "text": "Traga dentes-de-leão",
+      "item": "minecraft:dandelion"
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Ponha zumbis para dormir",
+      "target": [
+        "#minecraft:zombies"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

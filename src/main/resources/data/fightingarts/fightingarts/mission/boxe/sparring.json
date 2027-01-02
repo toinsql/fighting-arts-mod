@@ -1,0 +1,39 @@
+{
+  "id": "sparring",
+  "order": 50,
+  "title": "Três Assaltos",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:bell",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "O menino ali quer o meu cinturão. Fala isso todo dia, na minha cara. Um amor.",
+    "Sobe na lona com ele. Segura cinco, apara quatro. Aparar é dizer não antes de ele terminar a frase."
+  ],
+  "remind": "O menino tá pulando corda e te esperando.",
+  "complete": [
+    "Ele disse que escorregou. Todos escorregam.",
+    "Esse aqui me deu o cinturão: Shoryuken. Nasce no calcanhar. Só não erra, que o chão é longe."
+  ],
+  "demo": "shoryuken",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 5,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "cha_fantasma",
+  "order": 80,
+  "title": "A Quarta Xícara",
+  "theme": "Primeira batalha contra a mestra",
+  "icon": "minecraft:decorated_pot",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Senta. Não, na outra. Essa quarta xícara era pra hoje.",
+    "Eu vou lutar com você, e eles vão repetir tudo o que eu fizer, um tempinho depois. Esquivou de mim? Ainda não acabou.",
+    "Quando eu sumir, procura a minha sombra. Morto não faz. É como sei que ainda não fui."
+  ],
+  "remind": "A água está quase fervendo, meu filho.",
+  "complete": [
+    "Ai, minhas costas. Anselmo, para de rir!",
+    "Você ouviu a risada? Ouviu? Então pronto. Com V eles aparecem pra todo mundo."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Vó Zulmira num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 300
+  }
+}

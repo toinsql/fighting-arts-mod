@@ -1,0 +1,38 @@
+{
+  "id": "apagar_vela",
+  "order": 100,
+  "title": "Apagar a Vela",
+  "theme": "Acertar sem encostar",
+  "icon": "minecraft:candle",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Exercício velho: apagar uma vela com o vento do soco. Levei onze anos. Aí acertei a vela, a parede e o vizinho.",
+    "Dez com o Hadouken. E quero ver três caindo no mesmo golpe, cinco vezes."
+  ],
+  "remind": "A vela tá rindo de você.",
+  "complete": [
+    "Apagou a vela. E o dia, por um segundo.",
+    "Então soca o ar. Ele racha. Espera. Ele se ofende e responde por você: Soco no Ar."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Hadouken",
+      "skill": 5
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte três inimigos no mesmo ataque, desperto",
+      "together": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

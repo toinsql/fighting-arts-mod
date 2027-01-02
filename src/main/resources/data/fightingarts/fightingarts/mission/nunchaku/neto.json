@@ -1,0 +1,39 @@
+{
+  "id": "neto",
+  "order": 50,
+  "title": "Visita do Neto",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:bell",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Meu neto veio treinar. É bom menino, mas bate como quem pede licença. Hoje pedi pra ele não pedir.",
+    "Segura cinco, apara quatro. Aparar é ouvir: a corrente canta antes de chegar."
+  ],
+  "remind": "Ele já comeu a bolacha toda te esperando.",
+  "complete": [
+    "Ele te chamou de tio. Vai se acostumando.",
+    "Moinho. Gira pros lados e segura. Nem flecha entra. Nem visita chata."
+  ],
+  "demo": "primeira",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 5,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

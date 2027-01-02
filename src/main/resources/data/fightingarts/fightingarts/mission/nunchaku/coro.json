@@ -1,0 +1,41 @@
+{
+  "id": "coro",
+  "order": 90,
+  "title": "Ensaio do Coro",
+  "theme": "Lutar com todos",
+  "icon": "minecraft:note_block",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Eles querem cantar e cada um puxa pra um lado. Você rege.",
+    "Doze caídos, com eles à vista. E o Pisão desperto em dez: eles pisam primeiro, você pisa por último. Entendeu o compasso?"
+  ],
+  "remind": "O coro está desafinando sem você.",
+  "complete": [
+    "Afinaram! Trinta anos tentando.",
+    "Agora desce um degrau. Embaixo do chão mora a minhoca. Ela é um doce. Não mostre medo que ela se magoa."
+  ],
+  "demo": "terceira",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Pisão desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}

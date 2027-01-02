@@ -1,0 +1,41 @@
+{
+  "id": "brasa",
+  "order": 90,
+  "title": "Cinco Brasas",
+  "theme": "Lutar em chamas",
+  "icon": "minecraft:blaze_powder",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Fogo sem direção é incêndio. Fogo na ponta da luva é ofício.",
+    "Acende e derruba doze. E solta a Palma: joelho, joelho, mão no peito. Dez vezes."
+  ],
+  "remind": "Ainda tá morno.",
+  "complete": [
+    "Dá pra fritar ovo em você. Parabéns.",
+    "Junta as duas mãos do lado do corpo, puxa o ar, e devolve tudo de uma vez. Meu avô chamava de Hadouken. Não sei de onde ele tirou isso."
+  ],
+  "demo": "shoryuken",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte a Joelhada desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "style": "pistolas",
+  "name": "Serafina Jararaca",
+  "title": "A Rainha da Última Bala",
+  "difficulty": 0.68,
+  "voice": 1.15,
+  "greeting": [
+    "Devagar com essa mão, %s. Ontem um moço coçou a orelha rápido demais. Era coceira mesmo, coitado.",
+    "O balcão é pra beber, a rua é pra resolver. Os ossos lá fora são decoração. Agora são."
+  ],
+  "between": [
+    "Conta comigo: seis na direita, seis na esquerda. Quem esquece a conta paga com juros.",
+    "A cobra dormiu bem. Você tem sorte, ela acorda com fome.",
+    "Postura, meu bem. Errar acontece. Errar feio é escolha."
+  ],
+  "mastered": [
+    "A mesa do canto é sua. Aquela de costas pra parede. Você sabe por quê.",
+    "Dizem por aí que tem alguém mais rápido que eu. Espalhei o boato eu mesma."
+  ],
+  "defeat": [
+    "Você olhou pro cano. Olha pro ombro, amor. O ombro conta antes.",
+    "Contei até três e você correu no dois. Espera a linha ficar branca.",
+    "Seis tiros, e aí eu recarrego. Essa é a sua hora. Dança comigo nessa hora.",
+    "A cobra não persegue quem corre. Ela fecha a roda. Passa pela boca antes de ela fechar."
+  ],
+  "stories": [
+    {
+      "ask": "Por que Rainha da Última Bala?",
+      "lines": [
+        "Porque um dia só sobrou uma. Onze homens na rua e uma bala no tambor.",
+        "Atirei na corda do sino. Sentaram todos pra rezar. Saí andando. A última bala ainda é a que mais trabalha."
+      ]
+    },
+    {
+      "ask": "De quem é esse esqueleto?",
+      "lines": [
+        "Dela. Boiuna. Comeu três rios e uma cidade, e veio comer a minha. Ficamos nove dias nos encarando.",
+        "No décimo ela morreu, e fiquei com saudade. Pelo visto ela também. Anda no meu ombro desde então."
+      ]
+    }
+  ]
+}

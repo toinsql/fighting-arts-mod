@@ -1,0 +1,36 @@
+{
+  "id": "boiuna",
+  "order": 110,
+  "title": "Nove Dias",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:ender_eye",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Te contei que ela morreu no décimo dia. Não contei como ficou a rua.",
+    "Hoje vou com ela acordada desde a primeira bala. Ela dá a volta na cidade e fecha. Passa pela abertura, sempre tem uma: é a boca.",
+    "O chão é um tambor. Seis câmaras, e uma tá carregada. A que acende é a que mata.",
+    "E quando eu levantar de novo, meu bem, levanta também. Acesa a última vela, só dança quem brilha."
+  ],
+  "remind": "Ela tá com os olhos abertos lá fora. Veste a melhor roupa.",
+  "complete": [
+    "Acabaram as minhas balas. Acabaram mesmo. Que sensação estranha.",
+    "Ela tá no seu ombro. Não grita, ela é tímida. Boiuna. Quando ela abrir a boca, aponta pra longe de mim."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva à Rainha e à Boiuna"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 640
+  }
+}

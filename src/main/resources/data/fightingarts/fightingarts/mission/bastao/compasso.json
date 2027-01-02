@@ -1,0 +1,47 @@
+{
+  "id": "compasso",
+  "order": 90,
+  "title": "No Compasso",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:raw_gold",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Com o coração dela no seu, todo golpe tem eco embaixo. Não corra na frente dele.",
+    "Doze, despertos. O Bate-Estaca em oito: enterra, espera, ela devolve. E ouro bruto, doze. É do que o coração dela é feito."
+  ],
+  "remind": "Você está meio tempo adiantado.",
+  "complete": [
+    "Um. ...Dois. Isso. Agora não sei qual é o seu.",
+    "Chama as pedras pelo nome. Elas pulam. Você rebate. Pedreira. É o único esporte daqui."
+  ],
+  "demo": "estaca",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com o Bate-Estaca desperto",
+      "skill": 3,
+      "awakened": true
+    },
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga ouro bruto",
+      "item": "minecraft:raw_gold"
+    }
+  ],
+  "reward": {
+    "xp": 160
+  }
+}

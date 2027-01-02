@@ -1,0 +1,37 @@
+{
+  "id": "segredo",
+  "order": 70,
+  "title": "O Que os Ossos Contam",
+  "theme": "Ouvir antes de bater",
+  "icon": "minecraft:bone",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Osso é carta. Só que ninguém lê o endereço.",
+    "Junta doze ossos pra eu mandar de volta. E gira dez no Ciclone, pra ver se alguém solta a língua."
+  ],
+  "remind": "Tem carta atrasada aqui.",
+  "complete": [
+    "Esse era carteiro! Olha que coisa.",
+    "Ele ensinou uma pra você. Bate o bastão no chão, e o chão repassa o recado. Pisão."
+  ],
+  "demo": "terceira",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga ossos",
+      "item": "minecraft:bone"
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Ciclone",
+      "skill": 2
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

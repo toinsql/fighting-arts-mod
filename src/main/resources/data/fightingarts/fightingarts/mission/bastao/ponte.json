@@ -1,0 +1,39 @@
+{
+  "id": "ponte",
+  "order": 50,
+  "title": "A Ponte Estreita",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:spruce_fence",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Meu aluno jura que a ponte é dele. Só passa um por vez, e ele é teimoso. Ensinei bem demais.",
+    "Não empurra. Recebe cinco, devolve quatro. Água não empurra pedra, e mesmo assim passa."
+  ],
+  "remind": "Ele ainda está no meio da ponte. Comendo.",
+  "complete": [
+    "Ele saiu do caminho e te deu a maçã. É um tratado de paz.",
+    "Finca o bastão e corre em volta dele, com os pés na cara de quem chegar. Giro no Mastro."
+  ],
+  "demo": "mastro",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 5,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

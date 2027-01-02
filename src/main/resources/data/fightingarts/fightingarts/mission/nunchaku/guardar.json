@@ -1,0 +1,53 @@
+{
+  "id": "guardar",
+  "order": 120,
+  "title": "Guardar o Portão",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:lantern",
+  "unlock": [],
+  "offer": [
+    "Alguém tem que ficar aqui nas terças. Vai que eu resolvo tirar folga.",
+    "O Último Elo três vezes. Os Clones quatro. E doze em seguida, sem se machucar. Não quero você do lado de lá antes da hora."
+  ],
+  "remind": "O portão está entreaberto. Sinto o vento.",
+  "complete": [
+    "Fechou direitinho. E trancou. Que orgulho, meu Deus.",
+    "Fica com a chave. E com a quarta xícara."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com O Último Elo",
+      "skill": 7
+    },
+    {
+      "type": "use",
+      "count": 4,
+      "text": "Use os Clones",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 430,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:totem_of_undying",
+        "count": 1
+      }
+    ]
+  }
+}

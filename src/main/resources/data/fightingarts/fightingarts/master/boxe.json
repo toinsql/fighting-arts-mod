@@ -1,0 +1,42 @@
+{
+  "style": "boxe",
+  "name": "Seu Tião Brasa",
+  "title": "O Campeão Que Não Caiu",
+  "difficulty": 0.58,
+  "voice": 0.7,
+  "greeting": [
+    "Limpa o pé, %s. Isso aí embaixo é lona, não é capacho. Muita gente boa já dormiu nela.",
+    "Aqui só tem três coisas: o sino, a lona e a verdade. A verdade é a que dói."
+  ],
+  "between": [
+    "Tá suando. Gosto. Suor é o corpo pedindo desculpa pela preguiça.",
+    "A fornalha não apagou essa noite. Nem eu.",
+    "Mão pra cima enquanto conversa comigo. Hábito é hábito."
+  ],
+  "mastered": [
+    "O cinturão fica aqui. Mas pode passar a mão nele quando quiser.",
+    "Um dia alguém vai entrar por aquela porta pedindo pra aprender. Aí você vai me entender."
+  ],
+  "defeat": [
+    "Caiu, e daí? Eu contei até oito. Levanta no nove.",
+    "Quando eu recuo o ombro, a mão vem de longe. Entra, não foge.",
+    "Você ouviu o sino e relaxou. Erro de amador. O sino é quando eu começo.",
+    "Passou a luta olhando pra minha mão. Olha pro meu pé. O pé nunca mente."
+  ],
+  "stories": [
+    {
+      "ask": "É verdade que você nunca caiu?",
+      "lines": [
+        "Mentira. Caí nove vezes. Numa noite só, aliás.",
+        "O que ninguém conta é que levantei dez. A conta não fecha, eu sei. Até hoje o juiz não me explicou."
+      ]
+    },
+    {
+      "ask": "Por que um ringue dentro de uma fundição?",
+      "lines": [
+        "Porque meu pai fundia sino e minha mãe não aguentava mais eu batendo no portão. Ela mandou: bate no ferro, que o ferro não reclama.",
+        "O pássaro lá fora foi o último molde dele. Derreteu o teto, mas saiu lindo."
+      ]
+    }
+  ]
+}

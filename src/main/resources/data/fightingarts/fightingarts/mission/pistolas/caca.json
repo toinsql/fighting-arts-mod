@@ -1,0 +1,48 @@
+{
+  "id": "caca",
+  "order": 70,
+  "title": "Cabeça a Prêmio",
+  "theme": "Caçada",
+  "icon": "minecraft:map",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Três cartazes na parede, e a mesma recompensa: eu paro de reclamar.",
+    "Quatro aranhas, que detesto. Quatro creepers, de longe, por favor. E o Ricochete em doze, pra treinar geometria."
+  ],
+  "remind": "Os cartazes ainda estão na parede.",
+  "complete": [
+    "Rasguei os três. Que barulho bom.",
+    "Você mereceu a pequena. Mini Uzi. Segura o gatilho e rebola no sentido contrário."
+  ],
+  "demo": "mini_uzi",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 4,
+      "text": "Derrote aranhas",
+      "target": [
+        "minecraft:spider",
+        "minecraft:cave_spider"
+      ]
+    },
+    {
+      "type": "kill",
+      "count": 4,
+      "text": "Derrote creepers",
+      "target": [
+        "minecraft:creeper"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Ricochete",
+      "skill": 2
+    }
+  ],
+  "reward": {
+    "xp": 100
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "duelo_rua",
+  "order": 80,
+  "title": "A Rua Inteira pra Nós",
+  "theme": "Primeira batalha contra a mestra",
+  "icon": "minecraft:crossbow",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Eu não queria. Mentira, tô esperando isso desde que você limpou a bota na entrada.",
+    "Quando a mão descer pro coldre, a rua fica quieta e uma linha te encontra. Não corra cedo. Espera eu dizer a palavra.",
+    "Seis tiros e eu giro o tambor. Ali eu sou só uma mulher bonita com duas armas vazias. Aproveita."
+  ],
+  "remind": "Mandei fechar as janelas. Não me deixa esperando no sol.",
+  "complete": [
+    "Um joelho no chão e o chapéu do outro lado da rua. Uau.",
+    "Olha o seu olho no espelho. Ficou com a pupila em pé. Ela gostou de você. V, e ela desce do ombro."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Serafina Jararaca num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 300
+  }
+}

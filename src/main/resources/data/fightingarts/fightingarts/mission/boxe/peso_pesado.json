@@ -1,0 +1,37 @@
+{
+  "id": "peso_pesado",
+  "order": 70,
+  "title": "Peso Pesado",
+  "theme": "Um alvo que não cai",
+  "icon": "minecraft:iron_block",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Quero te ver com alguém do seu tamanho vezes três.",
+    "Golem de ferro não serve, é funcionário público. Traz ferro pra consertar o sino, e bate a Barragem em doze corpos diferentes, até o braço pedir arrego."
+  ],
+  "remind": "Braço inteiro? Então ainda não foi.",
+  "complete": [
+    "Ouvi o barulho daqui. Parecia chuva no telhado.",
+    "Quando ele estiver tonto, abraça. Cabeça pra baixo, joelho pra cima. Não é bonito. Funciona."
+  ],
+  "demo": "joelhada",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com a Barragem",
+      "skill": 2
+    },
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga barras de ferro",
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

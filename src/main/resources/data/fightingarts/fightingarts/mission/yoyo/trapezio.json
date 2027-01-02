@@ -1,0 +1,37 @@
+{
+  "id": "trapezio",
+  "order": 40,
+  "title": "Sem Rede",
+  "theme": "Lutar no ar",
+  "icon": "minecraft:cobweb",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "A rede está lavando. E convenhamos, a rede era a parte chata.",
+    "Salta seis vezes. E oito golpes antes de encostar. O público paga pra ver o pé não tocar no chão!"
+  ],
+  "remind": "Ouço um tambor rufando e ninguém pulando.",
+  "complete": [
+    "Ninguém respirou! Eu também não. Preciso sentar.",
+    "X! Agora entram os números de verdade. E o vento, que trabalha de graça."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 6,
+      "text": "Use o Salto",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte golpes no ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

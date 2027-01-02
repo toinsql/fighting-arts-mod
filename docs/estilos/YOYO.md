@@ -56,3 +56,24 @@ Quem nasce com ele luta a uns 5 blocos. A lista é `SPINNER`, em `MobTechnique.j
 ## Autoria
 
 O yo-yo, as barras, a lua e o grifo em `tools/art/yoyo_mesh.py`, as poses em `tools/art/yoyo_poses.py`, os ícones em `tools/art/yoyo_art.py`, os sons em `tools/art/sons/yoyo.py` e os efeitos em `YoyoFx`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Mestre
+
+Professor Catavento, O Inventor do Parque que Voou, ensina este estilo (`difficulty` 0.7). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `YoyoArts`, o desenho em `client/YoyoLook` e o lugar em `YoyoDojo`.
+
+O duelo é com o professor, e todo golpe dele vai e **volta**. Na força total luta **Zéfiro, o Rei Grifo**, que usa o corpo de `YoyoGriffin` com coroa: garras, rasantes, rajadas de penas e o **olho do furacão**, em que só o meio é calmo.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Isto Não É um Brinquedo | o estado Simples | |
+| Vai e Volta | a defesa | |
+| Lista do Inventor | skill 4 | |
+| Sem Rede | o estado Comum | |
+| Número de Dupla | skill 1 | discípulo |
+| A Matinê | skill 2 | ondas |
+| Os Balões Fugiram | skill 3 | |
+| O Grande Número | o despertar | batalha |
+| Previsão: Ventania | skill 5 | |
+| O Barômetro Quebrou | skill 6 | |
+| O Rei Não Usa Coleira | skill 7 | batalha |
+| Última Sessão | o título de mestre | |
