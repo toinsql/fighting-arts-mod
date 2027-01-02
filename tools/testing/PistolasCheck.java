@@ -199,6 +199,10 @@ final class PistolasCheck {
         then(20, "emendar 4 com 1", p -> { fresh(p, 4); press(p, RECOIL); });
         then(8, "4 virou 1 no ar", p -> { target.setPos(p.position().add(0, 0, 6)); target.setNoGravity(true); press(p, SHOT); });
         then(SHOT_AT + 2, "4 e 1", p -> { double took = (500 - target.getHealth()) / power(p); require(took > RECOIL_POWER, "o tiro no ar acertou: " + took); });
+        then(30, "combo 2, 2, 1", p -> { fresh(p, 2.9); press(p, RICOCHET); });
+        then(17, "a resposta no combo", p -> PistolasSkills.input(p, RICOCHET));
+        then(ANSWER_AT + 5, "o tiro duplo fecha", p -> { target.setPos(BASE.add(0, 0, 2.9)); press(p, SHOT); require(PistolasSkills.peek(p).action() == SHOT, "a resposta abre para a tecla 1: " + PistolasSkills.peek(p)); });
+        then(SHOT_AT + 4, "2, 2, 1", p -> { double took = (500 - target.getHealth()) / power(p); System.out.println("[QA] pistolas combo 2, 2, 1: " + took); require(took > 4, "o combo inteiro acertou: " + took); });
         then(30, "errar trava", p -> { fresh(p, 5); target.setPos(BASE.add(-9, 0, 5)); press(p, SHOT); });
         then(SHOT_AT + 4, "quem erra espera", p -> { PistolasSkills.input(p, RICOCHET); require(PistolasSkills.peek(p).action() == SHOT, "errou e ja trocou de skill"); });
 
@@ -224,6 +228,9 @@ final class PistolasCheck {
         then(30, "tecla 6", p -> { fresh(p, 8); other.setPos(target.position().add(4, 0, 0)); press(p, BROOD); });
         then(BROOD_AT + BITE_AFTER + 3, "as cobras morderam", p -> { lost(p, BROOD_POWER + BITE_POWER, "tecla 6, tiro e mordida"); require(SantoryuSkills.stunned(target) && SantoryuSkills.stunned(other), "presos"); });
         then(20, "apertaram", p -> { lost(p, BROOD_POWER + BITE_POWER + SQUEEZE_POWER, "tecla 6"); double o = (500 - other.getHealth()) / power(p); require(Math.abs(o - BITE_POWER - SQUEEZE_POWER) < .02, "o de lado: " + o); });
+        then(30, "combo 6 e 5", p -> { fresh(p, 8); other.discard(); press(p, BROOD); });
+        then(BROOD_AT + 6, "6 virou 5", p -> { press(p, VIPERS); require(PistolasSkills.peek(p).action() == VIPERS, "a ninhada abre para a 5: " + PistolasSkills.peek(p)); });
+        then(BURST_AT + 16, "6 e 5", p -> { double took = (500 - target.getHealth()) / power(p); System.out.println("[QA] pistolas combo 6 e 5: " + took); require(took > 8, "o combo inteiro acertou: " + took); });
         then(30, "tecla 7", p -> {
             fresh(p, 6);
             // Bicho sem IA nao anda nem empurrado, e este precisa ser carregado.
