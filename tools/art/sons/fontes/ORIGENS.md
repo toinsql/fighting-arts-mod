@@ -121,3 +121,15 @@ As que têm endereço do freesound chegaram recortadas por duas coleções abert
 | `pizz_la` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_A3_f_RR1 | https://github.com/sgossner/VSCO-2-CE |
 | `pizz_mi` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_E4_f_RR1 | https://github.com/sgossner/VSCO-2-CE |
 | `pizz_do` | VS Chamber Orchestra Community Edition, Strings/Solo Violin/Pizz/LLVln_Pizz_C5_p_RR1 | https://github.com/sgossner/VSCO-2-CE |
+| `tiro45` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: 1911 (.45), perto, A_42P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro45b` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: 1911 (.45), perto, A_42P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro9` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: Walther PPQ (9 mm), de quem atira, X_40 | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro9b` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: Walther PPQ (9 mm), de quem atira, X_40 | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro38` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: Smith & Wesson 642 (.38), perto, V_27P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro12` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: Benelli Nova (calibre 12), perto, O_21P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_rajada` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: PPSh (submetralhadora), perto, P_30P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_rajada2` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: PPSh (submetralhadora), perto, P_30P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_rajada3` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: PPSh (submetralhadora), perto, P_30P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_rajada4` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: PPSh (submetralhadora), perto, P_30P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_eco` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: 1911 (.45), meia distância, A_34P | https://opengameart.org/content/the-free-firearm-sound-library |
+| `tiro_eco2` | The Free Firearm Sound Library, de Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney: 1911 (.45), meia distância, A_34P | https://opengameart.org/content/the-free-firearm-sound-library |
