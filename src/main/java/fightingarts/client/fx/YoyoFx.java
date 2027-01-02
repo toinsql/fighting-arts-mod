@@ -810,8 +810,8 @@ public final class YoyoFx {
         for (int i = 0; i < 4; i++) {
             double k = (t - i * 1.6) / 13;
             if (k <= 0 || k >= 1) continue;
-            p.ink(tone(i, awake), own ? .6 : 1, ease(k)).seed(seed + i);
-            p.ring(feet.add(0, .1 + 2.1 * out(k), 0), X, Z, .95 - .25 * k, .20 * (1 - k) + .02, .5);
+            p.ink(i % 2 == 0 ? main(awake) : soft(awake), own ? .5 : .85, .22 + .78 * ease(k)).seed(seed + i);
+            p.ring(feet.add(0, .1 + 2.1 * out(k), 0), X, Z, .95 - .25 * k, .11 * (1 - k) + .015, .35);
         }
         plumes(p, feet.add(0, .6, 0), Pen.UP, 9, 1.3, .12, awake, t, life, seed);
     }

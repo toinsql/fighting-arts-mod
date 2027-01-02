@@ -8,7 +8,7 @@ Ele luta a cinco passos de distância e anda pelo teto. O que ele tem de só del
 
 | O quê | Como |
 | --- | --- |
-| Sobe | Cada clique que acerta dá 8, cada skill que acerta dá 6 (até 24), dormir em cima de alguém dá 3 por mordida, e balançar numa barra enche sozinho |
+| Sobe | Cada clique que acerta dá 8, cada skill que acerta dá 6 (até 24), dormir dá 3 por volta (6 em cima de alguém), e balançar numa barra enche sozinho |
 | Cai | Três segundos sem nada e ele perde 6 por segundo. Apanhar tira 20 |
 | Clique | Com o Giro cheio o clique bate 30% mais |
 | **Ventania** | De 60 para cima: o clique alcança mais (5,2 vira 6,6 blocos, e o terceiro 7,2 vira 9) e as skills batem 15% mais |

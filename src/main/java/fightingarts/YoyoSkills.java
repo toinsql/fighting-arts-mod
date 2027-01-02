@@ -172,7 +172,8 @@ public final class YoyoSkills {
             boolean any = false;
             for (var e : near(p, spot, SLEEP_RADIUS)) if (hit(p, e, power * SLEEP_POWER * (1 + SPIN_BONUS * spin(p) / SPIN_MAX), "basic")) {
                 any = true;
-                if (e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1) e.setDeltaMovement(e.getDeltaMovement().multiply(.25, 1, .25));
+                // A linha segura quem esta nela: sem isto o primeiro corte ja jogaria ele para fora.
+                gather(e, spot);
                 slow(e, 8, 1);
             }
             if (any) {
