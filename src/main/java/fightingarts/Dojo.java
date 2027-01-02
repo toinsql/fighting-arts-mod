@@ -395,7 +395,9 @@ public final class Dojo {
             BlockState s = w.getBlockState(p);
             boolean wild = s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
             boolean trunk = x * x + z * z < 17 * 17 && (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.VINE) || s.is(Blocks.COCOA));
-            if (wild || trunk) w.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+            // Boulders and the like: over the sand a dojo has nothing that stops a step.
+            boolean solid = y < 6 && x * x + z * z < 17 * 17 && !s.getCollisionShape(w, p).isEmpty();
+            if (wild || trunk || solid) w.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         }
         return true;
     }

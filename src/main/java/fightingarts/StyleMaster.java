@@ -120,7 +120,8 @@ public class StyleMaster extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         StyleId style = Masters.style(tag.getString("Style"));
-        swept = tag.getBoolean("Swept");
+        // A dojo from before this rule may already hold what players built.
+        swept = !tag.contains("Swept") || tag.getBoolean("Swept");
         if (style != null) teach(style);
         if (tag.contains("Arena")) arena = BlockPos.of(tag.getLong("Arena"));
         if (tag.contains("HomeX")) {
