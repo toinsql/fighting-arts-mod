@@ -10,6 +10,7 @@
     "teatro": ["TeatroCheck"],
     "flowery": ["FloweryCheck", "FloweryKickCheck"],
     "diable": ["DiableCheck"],
+    "bastao": ["BastaoCheck"],
     "esgrima": ["EsgrimaCheck"]
   },
   "extended": ["MobDuelCheck", "AwakeningCheck", "DefenseCheck", "SlideCheck", "HitAreaCheck", "ConsumablesCheck", "StyleWeaponCheck", "WaterSightCheck"]

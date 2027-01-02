@@ -220,6 +220,7 @@ public final class CombatFeedbackClient {
         if (cue.kind() == Kind.PERIODIC) {
             var particle = switch (cue.style()) {
                 case SANTORYU, HIGHWOOD, ESGRIMA -> ParticleTypes.CRIT;
+                case BASTAO -> ParticleTypes.CRIT;
                 case DIABLE -> ParticleTypes.CRIT;
                 case FLOWERY -> ParticleTypes.CRIT;
                 case TEATRO -> ParticleTypes.CRIT;
