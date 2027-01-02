@@ -32,7 +32,7 @@ final class BastaoCheck {
     private static volatile boolean ready, done;
     private static boolean reported;
     private static ServerPlayer actor;
-    private static int at, left;
+    private static int at, left, failed;
     private static Mob target, other;
 
     private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
@@ -106,7 +106,13 @@ final class BastaoCheck {
             if (actor == null || --left > 0) return;
             Step step = STEPS.get(at);
             System.out.println("[QA] bastao " + step.name);
-            step.act.accept(actor);
+            // Um passo errado nao esconde os outros.
+            try {
+                step.act.accept(actor);
+            } catch (AssertionError x) {
+                failed++;
+                System.out.println(x.getMessage() + " [" + step.name + "]");
+            }
             if (++at == STEPS.size()) done = true;
             else left = STEPS.get(at).after;
         });
@@ -117,7 +123,7 @@ final class BastaoCheck {
             if (MC.screen != null && !MC.player.isDeadOrDying()) MC.setScreen(null);
             if (done && !reported) {
                 reported = true;
-                System.out.println("FA-REVIEW PASS Bastao " + STEPS.size() + " steps");
+                System.out.println(failed == 0 ? "FA-REVIEW PASS Bastao " + STEPS.size() + " steps" : "FA-BASTAO FAIL em " + failed + " passos");
                 MC.stop();
             }
         });
@@ -186,7 +192,7 @@ final class BastaoCheck {
         then(Bastao.duration(StyleService.AWAKENING, StyleMode.AWAKENED) + 6, "tecla 1 desperta", p -> { active(p, StyleMode.AWAKENED); layers(p, CRUST); fresh(p, 2.4); press(p, POLE); });
         then(TICKS[1][1] + 2, "tecla 1 desperta acertou", p -> lost(p, sum(POLE_POWER[1]), "tecla 1 desperta"));
         then(10, "tecla 2 desperta", p -> { fresh(p, 7); other.setPos(BASE.add(4, 0, 9)); press(p, SKIP); });
-        then(16, "presos", p -> { lost(p, SKIP_MANY, "tecla 2 desperta"); require(SantoryuSkills.stunned(target), "a terra segura"); });
+        then(16, "presos", p -> { lost(p, SKIP_MANY, "tecla 2 desperta"); require(target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "a terra segura (quem tem mais de 200 de vida so fica lento)"); });
         then(40, "esmagou", p -> {
             lost(p, SKIP_MANY + CRUSH_POWER, "tecla 2 desperta inteira");
             require(Math.abs((500 - other.getHealth()) / power(p) - SKIP_MANY - CRUSH_POWER) < .02, "o segundo alvo tambem");
