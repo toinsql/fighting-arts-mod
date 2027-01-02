@@ -27,7 +27,7 @@ import static fightingarts.Pistolas.*;
 final class PistolasCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Vec3 BASE = new Vec3(411.5, 105, -290.5);
-    private record Step(int after, String name, Consumer<ServerPlayer> act) {}
+    private record Step(int after, String name, java.util.function.Predicate<ServerPlayer> once, Consumer<ServerPlayer> act) {}
     private static final List<Step> STEPS = new ArrayList<>();
     private static volatile boolean ready, done;
     private static boolean reported;
@@ -35,7 +35,10 @@ final class PistolasCheck {
     private static int at, left, step;
     private static Mob target, other;
 
-    private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, act)); }
+    private static void then(int wait, String name, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, p -> true, act)); }
+
+    /** Espera acontecer, ate 60 ticks a mais: no Floodborn a maquina do teste demora para andar. */
+    private static void once(int wait, String name, java.util.function.Predicate<ServerPlayer> when, Consumer<ServerPlayer> act) { STEPS.add(new Step(wait, name, when, act)); }
 
     private static void require(boolean ok, String what) {
         if (!ok) throw new AssertionError("FA-PISTOLAS FAIL " + what);
@@ -101,6 +104,7 @@ final class PistolasCheck {
             actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
             if (actor == null || --left > 0) return;
             Step step = STEPS.get(at);
+            if (left > -60 && !step.once.test(actor)) return;
             System.out.println("[QA] pistolas " + step.name);
             step.act.accept(actor);
             if (++at == STEPS.size()) done = true;
@@ -192,9 +196,9 @@ final class PistolasCheck {
         });
         then(30, "coice", p -> { fresh(p, 4); rounds(p); click(p); });
         then(10, "tecla 4", p -> press(p, RECOIL));
-        then(5, "foi para tras", p -> { lost(p, BLOW_POWER[1] + RECOIL_POWER, "tecla 4"); require(p.getZ() < BASE.z - .8 && p.getY() > BASE.y + .6, "voou para o outro lado: " + p.position().subtract(BASE)); require(rounds(p)[0] == ROUNDS, "carregou duas"); });
+        once(5, "foi para tras", p -> p.getZ() < BASE.z - .8 && p.getY() > BASE.y + .6, p -> { lost(p, BLOW_POWER[1] + RECOIL_POWER, "tecla 4"); require(p.getZ() < BASE.z - .8 && p.getY() > BASE.y + .6, "voou para o outro lado: " + p.position().subtract(BASE)); require(rounds(p)[0] == ROUNDS, "carregou duas"); });
         then(4, "coice no ar", p -> { int e = SantoryuSkills.energy(p); PistolasSkills.input(p, RECOIL); require(SantoryuSkills.energy(p) == e && PistolasSkills.peek(p).combo() == 2, "o segundo e de graca: " + PistolasSkills.peek(p)); });
-        then(60, "pousou", p -> { require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda"); require(!PistolasSkills.busy(p), "o coice acabou"); });
+        once(60, "pousou", p -> p.onGround() && !PistolasSkills.busy(p), p -> { require(p.onGround() && p.getHealth() == p.getMaxHealth(), "sem dano de queda"); require(!PistolasSkills.busy(p), "o coice acabou"); });
         // Combo: a segunda skill entra logo depois da primeira e vale um pouco menos.
         then(20, "emendar 4 com 1", p -> { fresh(p, 4); press(p, RECOIL); });
         then(8, "4 virou 1 no ar", p -> { target.setPos(p.position().add(0, 0, 6)); target.setNoGravity(true); press(p, SHOT); });

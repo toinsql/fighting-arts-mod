@@ -50,7 +50,8 @@ public final class PistolasSkills {
     private final List<Vec3> coins = new ArrayList<>();
     /** Quantas vezes cada um ja levou bala do leque que esta saindo. */
     private final Map<UUID, Integer> pelted = new HashMap<>();
-    private boolean released, soft;
+    /** soft: o coice amacia esta queda. flew: a maquina dele ja disse que saiu do chao, e com internet ruim isso demora. */
+    private boolean released, soft, flew;
     private int recoils;
     private long aloft;
     private List<LivingEntity> prey = List.of();
@@ -371,11 +372,14 @@ public final class PistolasSkills {
             propel(p, new Vec3(-look.x * force, Math.clamp(-look.y * force, .44, awake ? 1.15 : .98), -look.z * force));
             for (int i = 0; i < 2; i++) rounds[i] = Math.min(ROUNDS, rounds[i] + 2);
             soft = true;
+            flew = false;
             aloft = p.level().getGameTime();
             sync(p);
         }
-        if (age > RECOIL_AT + 3 && (p.onGround() || p.isInWater())) touch(p);
+        if (age > RECOIL_AT + 3 && grounded(p)) touch(p);
     }
+
+    private boolean grounded(ServerPlayer p) { return p.isInWater() || p.onGround() && (flew || p.level().getGameTime() - aloft > 16); }
 
     private void touch(ServerPlayer p) {
         fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO, -1);
@@ -784,7 +788,8 @@ public final class PistolasSkills {
         // O tiro que o jogou para cima tambem amacia a queda, mesmo que no ar ele ja esteja atirando.
         if (k.soft) {
             p.fallDistance = 0;
-            if (k.action != RECOIL && now - k.aloft > 4 && (p.onGround() || p.isInWater())) {
+            k.flew |= now - k.aloft > 1 && !p.onGround();
+            if (k.action != RECOIL && now - k.aloft > 4 && k.grounded(p)) {
                 k.soft = false;
                 k.recoils = 0;
                 sync(p);
