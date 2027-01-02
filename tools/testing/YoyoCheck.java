@@ -241,7 +241,8 @@ final class YoyoCheck {
         // Pendurado e quase parado: um servidor comum expulsa quem fica 4 s no ar sem poder voar.
         then(20, "embaixo da barra", p -> { Vec3 tip = YoyoSkills.bars(p).getLast().tip(); p.connection.teleport(tip.x, BASE.y, tip.z, 0, -88); });
         then(14, "pendurado num servidor comum", p -> { p.getServer().setFlightAllowed(false); YoyoSkills.input(p, LEAP); require(action(p) == HOOKED, "devia pendurar: " + action(p)); });
-        then(130, "continua pendurado", p -> {
+        for (int i = 0; i < 12; i++) then(10, "pendurado", p -> System.out.println("[QA] pendurado " + p.position().subtract(BASE) + " acao " + action(p) + " chao " + p.onGround() + " barras " + YoyoSkills.bars(p).size()));
+        then(10, "continua pendurado", p -> {
             require(action(p) == HOOKED && p.getY() > BASE.y + .6, "devia continuar na barra: " + action(p) + " " + p.position().subtract(BASE));
             YoyoSkills.input(p, JUMP_OFF);
         });
