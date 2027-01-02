@@ -31,6 +31,12 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Pistolas
 | 6 | Ninhada | 70 | 22 | Só desperto. Tiro forte, 2, com cinco cobras em volta. Cada cobra morde alguém, 0,4, prende e aperta, 1,6 |
 | 7 | Boiuna | 180 | 90 | Só desperto. A cobra grande sobe enrolada nele, abre a boca em cima do ombro e é disparada: leva junto quem está no caminho, 0,8, e no fim dá o bote, 6,5 em 5,5 blocos |
 
+## Medido no jogo
+
+Dano num inimigo que anda e é empurrado, com a arma do teste: clique por 3 s 19 (desperto 28), 1 = 18 (24), 3 = 23 (26), 5 = 45, 6 = 28, 7 = 54. A 2 deu 5 (8) só no primeiro aperto; num alvo parado os dois apertos dão 3 vezes a arma. Medido com `[shots:balance_pistolas]`.
+
+**Fraqueza:** colada no alvo ela bate menos, a recarga abre uma janela de 0,9 s, e as skills fortes prendem os pés até o tiro sair.
+
 ## Combos
 
 1. **Comum:** 2, 2, 1. O leque segura, a resposta joga para cima e o Tiro Duplo fecha.

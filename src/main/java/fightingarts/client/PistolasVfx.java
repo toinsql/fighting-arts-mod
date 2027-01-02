@@ -72,7 +72,7 @@ final class PistolasVfx {
             case MUZZLE -> FxStage.play(here, life, (p, t) -> {
                 for (int hand = 0; hand < 2; hand++) if ((n & 1 << hand) != 0) PistolasFx.loaded(p, new Vec3[]{barrel(actor, hand, p)[0]}, here, false, t, life, seed + hand);
             });
-            case CHARGE -> FxStage.play(here, life, (p, t) -> PistolasFx.charge(p, middle(actor, p), actor.getViewVector(p.partial()), awake, t, life, seed));
+            case CHARGE -> FxStage.play(here, life, (p, t) -> PistolasFx.charge(p, middle(actor, p).add(own ? p.look.scale(1.1) : Vec3.ZERO), actor.getViewVector(p.partial()), awake, t, life, seed));
             case DOUBLE -> {
                 PistolasModel.fired(actor, BOTH, f.start());
                 Vec3[] at = new Vec3[1];
