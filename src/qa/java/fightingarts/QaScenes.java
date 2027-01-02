@@ -1576,10 +1576,17 @@ final class QaScenes {
                 Qa.later(5, () -> staff(Bastao.BUILD));
                 // Sobe a escada e para em cima do paredao.
                 Qa.later(34, () -> me(p -> p.connection.teleport(5.2, p.getY(), 2.5, 90, 0)));
-                Qa.later(37, () -> mc().options.keyUp.setDown(true));
-                Qa.later(63, () -> mc().player.setYRot(0));
-                Qa.later(67, () -> mc().options.keyUp.setDown(false));
-            }, 4, 88);
+                // A camera de fora tira o passo do jogador, entao ela o empurra.
+                for (int i = 37; i < 68; i++) {
+                    int at = i;
+                    Qa.later(i, () -> {
+                        var me = mc().player;
+                        if (at == 62) me.setYRot(0);
+                        if (own) mc().options.keyUp.setDown(true);
+                        else me.setDeltaMovement(at < 62 ? -.21 : 0, me.getDeltaMovement().y, at < 62 ? 0 : .2);
+                    });
+                }
+            }, 68, 88);
             Qa.film(b + "6t", v, 76, () -> { raze(); crowd(3.4); }, () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
             Qa.film(b + "6e", v, 4, () -> { raze(); crowd(6); }, () -> {
                 if (!own) beside(-5.6, 2.4, -1.8, 2.4);
