@@ -56,6 +56,7 @@ final class BastaoCheck {
         p.connection.teleport(BASE.x, BASE.y, BASE.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
+        p.setHealth(p.getMaxHealth());
         BastaoSkills.reset(p);
         SantoryuSkills.debugReset(p);
         p.removeAllEffects();
@@ -211,7 +212,8 @@ final class BastaoCheck {
             var end = BASE.add(1, 0, 3);
             require(!p.level().getBlockState(BlockPos.containing(end)).isAir(), "o paredao fica a tres blocos");
             p.gameMode.destroyBlock(BlockPos.containing(end));
-            require(!p.level().getBlockState(BlockPos.containing(end)).isAir(), "da para quebrar a obra");
+            require(p.level().getBlockState(BlockPos.containing(end)).isAir(), "da para quebrar a obra");
+            require(p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(BASE, BASE).inflate(9)).isEmpty(), "a obra nao da item");
         });
         then(BUILD_LIFE + 12, "paredao sumiu", p -> require(BastaoWorks.count(p.serverLevel()) == 0 && p.level().getBlockState(BlockPos.containing(BASE.add(1, 0, 3))).isAir(), "sobrou bloco"));
         then(5, "torre", p -> { fresh(p, 3.5); p.setXRot(80); });

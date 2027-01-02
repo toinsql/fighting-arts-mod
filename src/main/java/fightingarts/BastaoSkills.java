@@ -1090,9 +1090,11 @@ public final class BastaoSkills {
     private boolean hit(ServerPlayer p, LivingEntity e, double damage, String id) {
         if (!valid(p, e)) return false;
         boolean skill = !id.equals("basic");
+        // "3" e "3b" sao duas batidas da mesma tecla: uma nao enfraquece a outra.
+        String move = id.length() == 2 ? id.substring(0, 1) : id;
         var chain = skill ? chains.computeIfAbsent(e, x -> new Chain()) : chains.get(e);
         if (heavy && skill && !id.equals("5")) damage *= HEAVY;
-        if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(id) ? 1 : 0));
+        if (skill) damage *= chainShare(chain.moves.size() - (chain.moves.contains(move) ? 1 : 0));
         ItemStack weapon = StyleWeapons.of(p).getItem(0);
         var source = StyleDeathMessage.source(StyleWeaponEffects.source(p.damageSources().playerAttack(p), List.of(weapon)), "bastao_" + id);
         int old = e.invulnerableTime, energy = SantoryuSkills.energy(p);
@@ -1106,7 +1108,7 @@ public final class BastaoSkills {
         landed = true;
         if (heavy && skill && weighed.add(e.getUUID())) ground(p, e);
         if (chain != null) {
-            if (skill) chain.moves.add(id);
+            if (skill) chain.moves.add(move);
             chain.until = p.level().getGameTime() + CHAIN_TICKS;
         }
         return true;

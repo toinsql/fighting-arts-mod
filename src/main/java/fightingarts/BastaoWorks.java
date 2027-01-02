@@ -21,6 +21,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
@@ -42,6 +43,8 @@ public final class BastaoWorks extends SavedData {
 
     private final Map<BlockPos, Brick> bricks = new HashMap<>();
     private int works;
+    /** Quem estava em cima de uma obra que voltou para o chao desce sem se machucar ate este tick. */
+    private static final Map<LivingEntity, Long> LOWERED = new java.util.WeakHashMap<>();
 
     private static BastaoWorks of(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY, KEY); }
 
@@ -106,6 +109,9 @@ public final class BastaoWorks extends SavedData {
         });
         for (var cells : due.values()) {
             int low = cells.stream().mapToInt(BlockPos::getY).min().orElse(0), high = cells.stream().mapToInt(BlockPos::getY).max().orElse(0) - low + 1;
+            var all = new AABB(cells.getFirst());
+            for (BlockPos pos : cells) all = all.minmax(new AABB(pos));
+            for (var e : level.getEntitiesOfClass(LivingEntity.class, all.inflate(.3, 0, .3).expandTowards(0, 2.5, 0))) LOWERED.put(e, now + 60);
             var gone = new ArrayList<BlockPos>();
             var states = new ArrayList<Integer>();
             for (BlockPos pos : cells) {
@@ -120,6 +126,12 @@ public final class BastaoWorks extends SavedData {
                     new Bastao.Work(now, Math.max(SINK, high), true, high, gone, states.stream().mapToInt(Integer::intValue).toArray()));
             level.playSound(null, middle.getX(), low, middle.getZ(), CombatSounds.STONE_SINK.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void fell(LivingFallEvent event) {
+        Long until = LOWERED.remove(event.getEntity());
+        if (until != null && event.getEntity().level().getGameTime() <= until) event.setDamageMultiplier(0);
     }
 
     /** Quebrar na mao funciona, mas nao da item. */
