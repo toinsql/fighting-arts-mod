@@ -63,6 +63,8 @@ public final class BoxeSkills {
     /** Brasas acesas e ate quando. hot = a skill de agora gastou as cinco. lit = esta acao ja acendeu a sua. */
     private int embers;
     private long emberEnd, rebirth, safeUntil;
+    /** Ate quando ele cai sem se machucar. */
+    private long soft;
     private boolean hot, lit, lifting;
     /** Quem sobe junto com o Shoryuken. */
     private final List<LivingEntity> lifted = new ArrayList<>();
@@ -198,6 +200,7 @@ public final class BoxeSkills {
             sound(p, p.position(), awake ? CombatSounds.RISE_FIRE : CombatSounds.RISE, 1.5f, 1);
         }
         p.fallDistance = 0;
+        soft = now + 20;
         for (int n = 0; n < RISE_HITS[a].length; n++) {
             if (age != RISE_HITS[a][n]) continue;
             boolean first = n == 0, end = n == RISE_HITS[a].length - 1;
@@ -224,6 +227,8 @@ public final class BoxeSkills {
             carry(e, new Vec3(to.x * .5, Math.clamp(to.y * .5 + p.getDeltaMovement().y, -.5, 1.3), to.z * .5));
         }
         if (age == top) lifted.clear();
+        // Quem cai e o cliente. Sem isto, num PC travado, o servidor faz a queda sozinho e acha que ele ja pousou.
+        if (age > top) p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
         if (p.getAbilities().flying && age > 26) { end(p); return; }
         // Com a internet lenta o cliente demora para sair do chao: so conta como queda depois de ter subido.
         if (p.getY() > spot.y + .8) lifting = true;
@@ -586,12 +591,12 @@ public final class BoxeSkills {
         if (p.level().getGameTime() <= k.safeUntil || k.action == DASH && event.getSource().is(DamageTypeTags.IS_PROJECTILE)) event.setCanceled(true);
     }
 
-    /** Num PC fraco a subida e a queda chegam juntas ao servidor, antes de a skill zerar a altura. Quem cai dentro da propria skill nao se machuca. */
+    /** Num PC fraco a subida e a queda chegam juntas ao servidor, antes de a skill zerar a altura. Quem cai da propria skill nao se machuca. */
     @SubscribeEvent
     public static void fell(LivingFallEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var k = ACTIVE.get(p);
-        if (k != null && (k.action == RISE || k.action == PHOENIX)) event.setCanceled(true);
+        if (k != null && (p.level().getGameTime() <= k.soft || k.action == PHOENIX)) event.setCanceled(true);
     }
 
     /** A Fenix nao deixa ele cair: uma vez, enquanto a chama dela esta acesa. */

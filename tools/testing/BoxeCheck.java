@@ -99,6 +99,9 @@ final class BoxeCheck {
             actor = p;
             left = 40;
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
+            if (e.getEntity() == actor) System.out.println("[QA] boxe o lutador levou " + e.getNewDamage() + " de " + e.getSource().getMsgId() + " a " + (actor.getY() - BASE.y) + " do chao, acao " + BoxeSkills.peek(actor).action());
+        });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (actor == null || !ready || done) return;
             actor = e.getServer().getPlayerList().getPlayer(actor.getUUID());
