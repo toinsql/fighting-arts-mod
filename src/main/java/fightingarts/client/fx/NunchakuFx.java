@@ -891,7 +891,7 @@ public final class NunchakuFx {
     public static void echoes(Pen p, Vec3 feet, int count, boolean awake, double partialLife, long seed) {
         for (int i = 0; i < count; i++) {
             double w = p.now * .11 + i * Math.TAU / Math.max(1, count) + seed;
-            Vec3 at = feet.add(polar(w, .78, 1.25 + .28 * Math.sin(p.now * .09 + i * 2)));
+            Vec3 at = feet.add(polar(w, .92, .78 + .22 * Math.sin(p.now * .09 + i * 2)));
             wisp(p, at, polar(w + Math.PI / 2, 1, .12 * Math.cos(p.now * .09 + i * 2)), .105, true, .95, 0, seed + i);
         }
     }

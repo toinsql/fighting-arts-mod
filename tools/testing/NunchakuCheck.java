@@ -247,7 +247,7 @@ final class NunchakuCheck {
         });
         then(60, "os clones batem fraquinho", p -> {
             double took = (500 - target.getHealth()) / power(p);
-            require(took > .05 && took < 3, "dano dos clones: " + took);
+            require(took > .05 && took < 2, "dano dos clones: " + took);
             clones(p).getFirst().hurt(p.damageSources().mobAttack(target), 1);
         });
         then(2, "qualquer dano desfaz", p -> {

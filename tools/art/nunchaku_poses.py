@@ -286,11 +286,11 @@ solto("enter_mode_simple", Giro(BAIXO).para(.30, BAIXO).roda(.52, (.3, 0, 1), 25
 BOWED = STAND.but(body=((20, 0, 0), (0, 0, 0)), head=((20, 0, 0), (0, 0, 0)), r=(5.6, 13, -3.4), l=("t", -5.6, 13, -3.4))
 # Comum: cumprimenta, saca, moinho de um lado, do outro, passa pela nuca e prende embaixo do braco.
 # A pose do caderno: pernas cruzadas em pe, braco esquerdo esticado para o lado e o bastao preso embaixo do outro.
-CADERNO = AXILA.but(root=((0, 0, 0), (0, -.25, 0)), body=((-4, -10, 3), (0, 0, 0)), head=((2, 12, -4), (0, 0, 0)), l=("t", -17, 21.5, -1.5), right_leg=((5, 0, -11), (0, 0, .8)), left_leg=((-9, 0, 11), (0, 0, -1.4)))
+CADERNO = AXILA.but(root=((0, 0, 0), (0, -.25, 0)), body=((-4, -10, 3), (0, 0, 0)), head=((2, 12, -4), (0, 0, 0)), l=("t", -17, 21.5, -1.5), right_leg=((7, 0, -19), (0, 0, .6)), left_leg=((-11, 0, 18), (0, 0, -1.6)))
 clip("enter_mode_common", 2.8, [(0, STAND), (.32, BOWED, "s"), (.62, BOWED), (.84, GRIPPED.but(**legs(0, 0, 1.5)), "s"), (.94, GRIPPED.but(**legs(0, 0, 1.5))), (1.04, OUT, "o"), (1.16, MR, "o"), (1.34, after(MR)), (1.44, ML, "o"), (1.60, after(ML)), (1.74, NUCA, "s"), (1.90, NUCA),
                                 (2.02, TO_RIGHT, "o"), (2.14, after(TO_RIGHT)), (2.24, CADERNO, "o"), (2.60, after(CADERNO, .2)), (2.8, GUARD)])
 solto("enter_mode_common", Giro(BAIXO).para(.96, BAIXO).roda(1.10, (.3, 0, 1), 180, "o").roda(1.36, X, -720, "l").roda(1.46, Z, 180).roda(1.66, X, -540, "l").para(1.76, (-1, -.1, .2), "o").para(1.90, (-.9, -.5, .2)).roda(2.04, Y, -260, "i").roda(2.14, Y, -40, "o").para(2.24, (-.05, -.2, 1), "o").para(2.56, (-.05, -.2, 1)).para(2.8, BAIXO, "i"))
-clip("enter_mode_common2", 1.5, [(0, GUARD), (.12, MR, "o"), (.30, after(MR)), (.40, ML, "o"), (.58, after(ML)), (.72, TO_RIGHT, "o"), (.84, after(TO_RIGHT)), (.94, AXILA, "o"), (1.24, after(AXILA, .2)), (1.5, GUARD)])
+clip("enter_mode_common2", 1.5, [(0, GUARD), (.12, MR, "o"), (.30, after(MR)), (.40, ML, "o"), (.58, after(ML)), (.72, TO_RIGHT, "o"), (.84, after(TO_RIGHT)), (.94, CADERNO, "o"), (1.26, after(CADERNO, .2)), (1.5, GUARD)])
 solto("enter_mode_common2", Giro(BAIXO).roda(.34, X, -900, "l").roda(.62, X, -720, "l").roda(.84, Y, -300, "s").para(.94, (-.05, -.2, 1), "o").para(1.24, (-.05, -.2, 1)).para(1.5, BAIXO, "i"))
 # Despertar: ajoelha com o nunchaku nas duas maos (calma), treme e os fantasmas saem dele (tensao), gira ate virar um borrao,
 # estoura em 3.0 com os fantasmas voltando para dentro, e termina com o bastao preso embaixo do braco.
@@ -299,7 +299,7 @@ ERGUIDO = GIRA_ALTO.but(root=((0, 0, 0), (0, -.4, 0)), **legs(-14, 12, 7, 0))
 ESTOURA = P(root=((0, 0, 0), (0, -3.4, 0)), body=((16, 0, 0), (0, 0, -1)), head=((-14, 0, 0), (0, 0, 0)), r=(14.5, 16, -4), sword=((.95, -.15, -.3), UP), l=("t", -14.5, 16.5, -3), stretch=5, **legs(40, -40, 12, 0))
 clip("enter_mode_full", 4.4, [(0, GUARD), (.45, REZA, "s"), (1.05, REZA.but(body=((25, 0, 0), (0, 0, 0)))), (1.20, REZA.but(body=((26, 2, 1.5), (0, 0, 0)))), (1.32, REZA.but(body=((25, -2, -1.5), (0, 0, 0)))), (1.44, REZA.but(body=((27, 0, 0), (0, 0, 0)))),
                               (1.66, ERGUIDO, "o"), (1.95, ERGUIDO.but(body=((-12, 8, 5), (0, 0, .6)), r=(7, 32.5, 0))), (2.25, ERGUIDO.but(body=((-8, -8, -5), (0, 0, .6)), r=(3.4, 32.5, -3))), (2.55, ERGUIDO.but(body=((-14, 6, 4), (0, 0, .6)), r=(7, 33, -1))), (2.84, ERGUIDO.but(root=((0, 0, 0), (0, 1.4, 0)), body=((-20, 0, 0), (0, 0, 1)), r=(5.4, 33.5, 0))),
-                              (3.0, ESTOURA, "i"), (3.34, after(ESTOURA)), (3.52, TO_RIGHT.but(root=((0, 0, 0), (0, -2, 0))), "s"), (3.66, AXILA.but(root=((0, 0, 0), (0, -1.8, 0))), "o"), (4.12, after(AXILA.but(root=((0, 0, 0), (0, -1.8, 0))), .2)), (4.4, GUARD)])
+                              (3.0, ESTOURA, "i"), (3.34, after(ESTOURA)), (3.52, TO_RIGHT.but(root=((0, 0, 0), (0, -2, 0))), "s"), (3.66, CADERNO, "o"), (4.14, after(CADERNO, .2)), (4.4, GUARD)])
 solto("enter_mode_full", Giro(BAIXO).para(.38, ESQUERDA, "o").para(1.44, ESQUERDA).para(1.60, (1, .1, 0), "o").roda(2.1, Y, 720, "i").roda(2.88, Y, 2160, "l").para(3.0, (.9, -.3, -.2), "i").para(3.34, (.8, -.55, -.1), "o").roda(3.56, Y, -330, "s").para(3.66, (-.05, -.2, 1), "o").para(4.12, (-.05, -.2, 1)).para(4.4, BAIXO, "i"))
 clip("exit_mode_simple", 1.0, [(0, GUARD), (.20, TURN, "s"), (.42, guardar(0), "s"), (.60, guardar(1), "i"), (.74, guardar(1)), (1.0, STAND)])
 solto("exit_mode_simple", Giro(BAIXO).roda(.30, X, -330, "s").para(.44, CIMA, "s").para(.58, tuple(PONTA), "i").para(1.0, BAIXO))

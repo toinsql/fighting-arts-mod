@@ -174,7 +174,7 @@ public final class Nunchaku {
     public static final double WORM_REACH = 12, CRASH_RADIUS = 2.8;
 
     public static final int VANISH_AT = 8, VANISH = 22, GHOSTS = 4, GHOST_LIFE = 200;
-    static final double GHOST_POWER = .1;
+    static final double GHOST_POWER = .06;
 
     /** O Ultimo Elo: portais, mordida nas pontas, tres voltas por cima e o tombo. */
     public static final int LINK_PORTAL = 6, LINK_JOIN = 20, LINK_CRASH = 62, LINK_LIFE = 92;

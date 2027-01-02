@@ -16,7 +16,7 @@ Dano em vezes o dano da arma. Tempos em segundos. Os números moram em `Nunchaku
 | 3 | Pisão | 45 | 9,5 | Bastão no chão 0,6 e um anel que corre 5 blocos, 2,0. Pular escapa do anel. Desperto: três fantasmas pisam em volta e empurram para o meio, onde cai um pé gigante: até 4,95 em quem fica no meio |
 | 4 | Helicóptero | 20 ou 1 carga | 6 | Sobe uns 2 blocos e fica parado no ar até 5 s, só andando de lado. 4 de novo desce sem dano. O clique mergulha: 1,9 |
 | 5 | Minhoca | 85 | 21 | Só desperto. Um portal abre embaixo do alvo, a minhoca morde e sai carregando para onde o jogador olha, mastiga duas vezes, sobe e joga no chão: 6,0. Sair de cima do portal escapa. Chefes levam a mordida e não são carregados |
-| 6 | Clones | 60 | 22 | Só desperto. Some por 1,1 s e deixa quatro clones com a pele, a roupa e o nome dele, por 10 s. Batem de verdade só 0,1. Qualquer dano desfaz, e quem caiu na mentira dá um eco ao dono |
+| 6 | Clones | 60 | 22 | Só desperto. Some por 1,1 s e deixa quatro clones com a pele, a roupa e o nome dele, por 10 s. Cada batida vale só 0,06. Qualquer dano desfaz, e quem caiu na mentira dá um eco ao dono |
 | 7 | O Último Elo | 180 | 80 | Só desperto. Duas minhocas mordem as pontas de uma corrente e viram um nunchaku do tamanho de uma casa: três voltas de 1,0 que arrastam todos para a frente e um tombo de 6,2. Depois a corrente quebra e cada uma volta para o seu portal |
 
 **Ecos:** até três, girando em volta do corpo e mostrados na HUD. 1, 2, 3 e o mergulho soltam todos no primeiro acerto, 0,35 cada. Levar dano tira um.

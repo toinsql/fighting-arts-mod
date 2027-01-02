@@ -110,7 +110,10 @@ public final class NunchakuSkills {
         for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 2.0, done)) {
             boolean first = done.isEmpty();
             done.add(e.getUUID());
-            if (hit(p, e, power * BLOW_POWER[combo], "basic") && first) gain(p);
+            if (!hit(p, e, power * BLOW_POWER[combo], "basic")) continue;
+            // O alcance e curto: o alvo recua pouco, para o golpe seguinte e a proxima skill ainda pegarem.
+            soften(e, combo == 3 ? .5 : .25);
+            if (first) gain(p);
         }
     }
 
@@ -660,7 +663,8 @@ public final class NunchakuSkills {
         sound(p, p.position(), CombatSounds.CHUCK_STOMP, 1.5f, 1.06f);
         CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.position().add(0, .3, 0), p.getLookAngle());
         for (var e : around(p, p.position(), 3.2)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
+            e.setDeltaMovement(Vec3.ZERO);
+            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .46, 0));
             stun(p, e, 14, true);
         }
         action = DIVE_LAND;
@@ -694,7 +698,8 @@ public final class NunchakuSkills {
                     gather(e, ring.pull);
                     SantoryuSkills.stunWithMomentum(e, 8);
                 } else {
-                    shove(e, e.position().subtract(ring.center).multiply(1, 0, 1).normalize().scale(.24).add(0, .36, 0));
+                    e.setDeltaMovement(Vec3.ZERO);
+                    shove(e, e.position().subtract(ring.center).multiply(1, 0, 1).normalize().scale(.18).add(0, .44, 0));
                     stun(p, e, 14, true);
                 }
             }
@@ -706,7 +711,11 @@ public final class NunchakuSkills {
             ghosts.remove(echo);
             if (!valid(p, echo.target) || echo.target.distanceTo(p) > 16) continue;
             sound(p, echo.target.position(), CombatSounds.ECHO_STRIKE, .8f, .94f + .08f * echo.n);
-            hit(p, echo.target, power * ECHO_POWER, "echo");
+            Vec3 before = echo.target.getDeltaMovement();
+            if (hit(p, echo.target, power * ECHO_POWER, "echo")) {
+                echo.target.setDeltaMovement(before);
+                echo.target.hurtMarked = true;
+            }
         }
         if (worm != null) crawl(p, worm, now, power);
     }
@@ -858,6 +867,12 @@ public final class NunchakuSkills {
         double hold = 1 - Math.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         if (hold <= 0) return;
         e.push(push.x * hold, push.y * hold, push.z * hold);
+        e.hurtMarked = true;
+    }
+
+    /** Deixa so uma parte do empurrao que o golpe acabou de dar. */
+    private static void soften(LivingEntity e, double share) {
+        e.setDeltaMovement(e.getDeltaMovement().scale(share));
         e.hurtMarked = true;
     }
 

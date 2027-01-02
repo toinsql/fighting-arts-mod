@@ -1448,9 +1448,11 @@ final class QaScenes {
     static void nunchaku() {
         kit(StyleId.NUNCHAKU);
         run("day", () -> Qa.cmd("time set 3000"));
+        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_entry", 10, 19, 22, 27, 33, 39, 43, 46, 49, 52, 56);
+        kit(StyleId.NUNCHAKU);
         enter(StyleId.NUNCHAKU, StyleMode.SIMPLE);
         hud("nunchaku_simple");
-        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_entry", 8, 16, 23, 29, 35, 41, 46, 54);
+        ceremony(StyleId.NUNCHAKU, StyleMode.COMMON, "nunchaku_upgrade", 4, 10, 15, 19, 22, 25, 29);
         hud("nunchaku_common");
         for (String v : new String[]{"fp", "close", "side"})
             scene("nunchaku_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> blows(0, 7, 14), 24, 1, 2, 3, 5, 8, 9, 10, 12, 16, 17, 18, 20, 24);
@@ -1490,7 +1492,7 @@ final class QaScenes {
             Qa.film("nunchakumovie_a1_moinho", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-2.5, 1.6, 0.2, 1.1); chuck(4, 1); chuck(40, -1); }, 2, 62);
             Qa.film("nunchakumovie_a2_ciclone", v, 4, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-3.5, 2.3, -1.2, 0.6); chuck(4, 2); }, 2, 62);
             Qa.film("nunchakumovie_a3_pisao", v, 4, () -> crowd(2.6), () -> { if (!v.equals("fp")) beside(-3.7, 2.0, -1.0, 1.3); chuck(4, 3); }, 2, 50);
-            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-4.6, 2.3, -0.4, 1.0); Qa.later(4, () -> copter(56)); }, 2, 92);
+            Qa.film("nunchakumovie_a4_helicoptero", v, v.equals("fp") ? 24 : 0, () -> crowd(2.4), () -> { if (!v.equals("fp")) beside(-5.2, 2.4, -0.4, .8); Qa.look(mc().player.position().add(-5.2, 2.4, -.4), mc().player.position().add(0, 2.5, .6)); Qa.later(4, () -> copter(56)); }, 2, 92);
             Qa.film("nunchakumovie_a5_ecos", v, 4, () -> husk(new Vec3(0, 0, 2.0)), () -> { if (!v.equals("fp")) beside(-2.8, 1.7, 0.1, 1.2); blowsAt(4, 11, 18); chuck(32, 3); }, 2, 76);
         }
         Qa.film("nunchakumovie_b0_despertar", "f5", 4, () -> {}, () -> {
