@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Uma Tarde de Trabalho",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:diamond_hoe",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Faz quarenta anos que ninguém me ajuda a virar essa terra. Hoje você ajuda.",
+    "Eu bato, você bate, e no fim o chão está pronto. Brilho dourado dá pra aparar. Terra vermelha, sai de cima. Se eu sumir dentro do chão, não fica parado.",
+    "Me bota de joelho, se conseguir."
+  ],
+  "remind": "A terra está seca. Vem quando quiser.",
+  "complete": [
+    "Ai, minhas costas. De joelho no meu próprio canteiro.",
+    "Sentiu no fim? Aquele cheiro de chuva? É a terra falando com você. Com V você responde. Chamam de Despertar."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença o Velho Bram num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 250
+  }
+}

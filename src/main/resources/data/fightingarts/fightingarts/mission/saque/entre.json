@@ -1,0 +1,37 @@
+{
+  "id": "entre",
+  "order": 40,
+  "title": "Entre Dois Lugares",
+  "theme": "Viajar e cortar",
+  "icon": "minecraft:ender_pearl",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Andar é pros que têm caminho.",
+    "Viaje dez vezes. E traga pérolas: gosto de ver pra onde elas iam."
+  ],
+  "remind": "Você ainda chega andando.",
+  "complete": [
+    "Essas pérolas foram parar no mesmo lugar que você. Curioso.",
+    "X. Agora a sério."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 10,
+      "text": "Use a Viagem",
+      "skill": 4
+    },
+    {
+      "type": "bring",
+      "count": 6,
+      "text": "Traga pérolas do fim",
+      "item": "minecraft:ender_pearl"
+    }
+  ],
+  "reward": {
+    "xp": 60
+  }
+}

@@ -132,7 +132,7 @@ def sash(s, part, y, ramp, high=2):
     s.art(part, "front", 5, y, ["kk", "kK", ".k", ".k"], {"k": (ramp, 3), "K": (ramp, 1)})
 
 
-def coat(s, ramp, trim, sleeves=True):
+def coat(s, ramp, trim, sleeves=True, mark=None):
     """A wide coat that stays open in front."""
     s.fill("jacket", ramp, sides="back left right", folds=.5)
     s.fill("jacket", ramp, sides="front", x0=0, x1=2, folds=.3)
@@ -141,9 +141,12 @@ def coat(s, ramp, trim, sleeves=True):
         s.px("jacket", "front", 2, y, trim, 2 - (y > 7))
         s.px("jacket", "front", 5, y, trim, 2 - (y > 7))
     s.row("jacket", 11, trim, 1, sides="back left right")
-    # Three strokes on the back: one for each sword.
-    s.art("jacket", "back", 1, 2, ["w....w", ".w..w.", "..ww..", ".w..w.", "w.ww.w", "..ww.."], {"w": ("white", 3)})
-    s.art("jacket", "back", 3, 1, ["ww"], {"w": ("white", 2)})
+    if mark is None:
+        # Three strokes on the back: one for each sword.
+        s.art("jacket", "back", 1, 2, ["w....w", ".w..w.", "..ww..", ".w..w.", "w.ww.w", "..ww.."], {"w": ("white", 3)})
+        s.art("jacket", "back", 3, 1, ["ww"], {"w": ("white", 2)})
+    else:
+        mark(s)
     if sleeves:
         for p in ("sleeve_r", "sleeve_l"):
             s.fill(p, ramp, sides="front back left right top", y1=8, folds=.4)
@@ -395,8 +398,9 @@ def items():
         dict(o=0x2a1d22, W=wh[3], w=wh[0], r=re[1], R=re[2], E=re[3]))
 
 
-santoryu()
-disciples()
-dummy()
-gui()
-items()
+if __name__ == "__main__":
+    santoryu()
+    disciples()
+    dummy()
+    gui()
+    items()

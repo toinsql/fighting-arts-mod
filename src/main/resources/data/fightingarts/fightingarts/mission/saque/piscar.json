@@ -1,0 +1,34 @@
+{
+  "id": "piscar",
+  "order": 30,
+  "title": "Um Piscar",
+  "theme": "Aparar antes de ver",
+  "icon": "minecraft:ender_eye",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Meu discípulo ataca rápido. Você vai querer reagir. Não reaja. Chegue antes.",
+    "Cinco aparos. De olhos fechados, se tiver coragem."
+  ],
+  "remind": "Você piscou. Ele não.",
+  "complete": [
+    "Da última vez você aparou antes de ele decidir. Isso assusta as pessoas.",
+    "Segure o 4. O corpo fica pra trás. Viagem."
+  ],
+  "demo": "viagem",
+  "objectives": [
+    {
+      "type": "parry",
+      "count": 5,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 55
+  }
+}

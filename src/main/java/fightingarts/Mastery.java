@@ -107,6 +107,11 @@ public final class Mastery {
         return knows(player, style, "skill" + skill) || refuse(player, style, "skill" + skill);
     }
 
+    /** Parts that only one style has: the sphere of Matter, the fists of Kung Fu, the fountain of Flowery. */
+    static boolean may(ServerPlayer player, StyleId style, String token) {
+        return knows(player, style, token) || refuse(player, style, token);
+    }
+
     static boolean mayGuard(ServerPlayer player) {
         StyleState state = StyleService.current(player);
         return state == null || knows(player, state.style(), "guard") || refuse(player, state.style(), "guard");
@@ -254,15 +259,40 @@ public final class Mastery {
 
     // ------------------------------------------------------------------ what counts
 
+    /** The key behind the name that a blow carries. */
+    private static int slot(String tag) {
+        if (tag.equals("kungfu_throw")) return 2;
+        if (tag.equals("kungfu_rain")) return 6;
+        return switch (tag.substring(tag.indexOf('_') + 1)) {
+            case "basic" -> 0;
+            case "1", "fists", "kicks", "fan", "throw", "recall" -> 1;
+            case "2", "palm", "pierce", "blast", "ice", "shock", "smoke", "spider", "steam", "trail", "burn", "wind", "lightning" -> 2;
+            case "3", "heel", "surge", "cut", "bounce" -> 3;
+            case "4", "dive" -> 4;
+            case "5", "drown", "pool", "requiem", "rain" -> 5;
+            case "6", "dragons" -> 6;
+            case "7", "supreme", "hush" -> 7;
+            case "8" -> 8;
+            default -> -1;
+        };
+    }
+
+    /** A technique began. Some of them never strike anybody. */
+    static void used(ServerPlayer player, StyleId style, int skill) {
+        if (!root(player).contains(style.id())) return;
+        StyleState state = StyleService.current(player);
+        each(player, (m, i, o) -> {
+            if (o.type().equals("use") && m.style() == style && (!o.data().has("skill") || o.number("skill", 0) == skill)
+                    && (!o.flag("awakened") || state != null && state.mode() == StyleMode.AWAKENED)) step(player, m, i, 1);
+        });
+    }
+
     /** Every confirmed blow of a style comes through here. */
     static void struck(ServerPlayer player, LivingEntity target, DamageSource source, boolean basic, boolean ambient) {
         StyleState state = StyleService.current(player);
         if (state == null || ambient || !root(player).contains(state.style().id())) return;
         String tag = StyleDeathMessage.attack(source);
-        int skill = 0;
-        if (!basic && tag != null) try {
-            skill = Integer.parseInt(tag.substring(tag.lastIndexOf('_') + 1));
-        } catch (NumberFormatException ignored) { skill = -1; }
+        int skill = basic || tag == null ? 0 : slot(tag);
         long now = player.level().getGameTime();
         Swing swing = SWINGS.get(player.getUUID());
         if (swing == null || now - swing.tick > 6) SWINGS.put(player.getUUID(), swing = new Swing(now, new HashSet<>(), new HashSet<>()));

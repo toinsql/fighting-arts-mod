@@ -1,0 +1,31 @@
+{
+  "id": "gota",
+  "order": 20,
+  "title": "A Gota e a Pedra",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Uma gota não quebra pedra. Duas também não. O segredo está em a segunda cair onde a primeira caiu.",
+    "Dois chutes, sempre dois. Nos bonecos. Doze vezes."
+  ],
+  "remind": "Uma gota sozinha só molha.",
+  "complete": [
+    "A pedra ainda está inteira, mas agora ela respeita você.",
+    "Aprenda o outro lado da água: o que não sai do lugar. Botão direito, guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 12,
+      "text": "Complete os dois chutes nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

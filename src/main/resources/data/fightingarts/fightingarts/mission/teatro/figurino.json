@@ -1,0 +1,30 @@
+{
+  "id": "figurino",
+  "order": 10,
+  "title": "O Figurino",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:leather_chestplate",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Ninguém sobe no palco sem figurino.",
+    "O Kit de Teatro, sozinho no espaço de arma, mãos vazias. Mãos vazias aplaudem melhor."
+  ],
+  "remind": "Você ainda está vestido de você mesmo. Que horror.",
+  "complete": [
+    "Ma-ra-vi-lho-so. Não, sério. Quase não dá pra ver que é você.",
+    "F. E sorria. O público morde."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe o Kit de Teatro no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

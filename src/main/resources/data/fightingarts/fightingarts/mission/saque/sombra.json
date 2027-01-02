@@ -1,0 +1,39 @@
+{
+  "id": "sombra",
+  "order": 70,
+  "title": "A Sombra Que Ficou",
+  "theme": "Não estar lá",
+  "icon": "minecraft:black_dye",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Quem bate em você bate onde você esteve. É triste pra eles.",
+    "Acerte dez com o Recuo. E derrube seis que também sabem sumir."
+  ],
+  "remind": "Ainda tem gente alta me olhando de longe.",
+  "complete": [
+    "O último te procurou por um bom tempo, não foi?",
+    "De cima, então. Pisada. O chão lembra por mais tempo que as pessoas."
+  ],
+  "demo": "pisada",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Recuo",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Derrote endermen, no estilo",
+      "target": [
+        "minecraft:enderman"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 120
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "terra_dura",
+  "order": 20,
+  "title": "Terra Dura",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Terra dura não se abre com força. Um golpe de lado pra soltar, um de cima pra afundar. Nessa ordem.",
+    "Os bonecos ali são de palha boa. Abra o canteiro neles."
+  ],
+  "remind": "De lado, depois de cima. Quem bate só de lado está varrendo.",
+  "complete": [
+    "Olha aí. Dava pra plantar batata nesse boneco.",
+    "Agora o resto: o cabo também segura pancada. Levante a guarda com o botão direito."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 10,
+      "text": "Complete o golpe de lado e o de cima nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "banquete",
+  "order": 100,
+  "title": "Banquete",
+  "theme": "Muitos no mesmo fogo",
+  "icon": "minecraft:cooked_beef",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Um banquete se mede pela quantidade de gente que sai rolando.",
+    "Acerte pelo menos três com o mesmo ataque, em chamas, cinco vezes. E bata seu recorde na Mesa de Festa."
+  ],
+  "remind": "Ainda tem lugar vazio na mesa.",
+  "complete": [
+    "Não sobrou nem osso. Nem a mesa, aliás.",
+    "Falta a frigideira. Pedala até ela ficar branca, e frita quem estiver junto."
+  ],
+  "demo": "mesa_festa",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte três inimigos no mesmo ataque, desperto",
+      "together": 3,
+      "awakened": true
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com a Party Table Kick Course",
+      "skill": 5
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

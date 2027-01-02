@@ -1,0 +1,30 @@
+{
+  "id": "corda",
+  "order": 10,
+  "title": "Corda e Couro",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:bow",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Sem arco você é só alguém perdido no mato.",
+    "Um arco no espaço de arma, a aljava no de baixo. Encha a aljava. Aljava vazia é mochila feia."
+  ],
+  "remind": "Falta o arco, a aljava ou a vergonha.",
+  "complete": [
+    "Serve. O arco vai reclamar das suas mãos por uns dias.",
+    "F pra puxar a corda."
+  ],
+  "demo": "bow",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe um arco e a aljava com flechas"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

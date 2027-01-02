@@ -110,21 +110,24 @@ final class HighwoodSkills {
             s.length=key-LENGTH;
             p.getPersistentData().putInt("fa_highwood_rope",s.length);
         } else if(key>=ELEMENT && key<=CLEAR && mode.hasSkills()) {
+            if(key!=CLEAR && !Mastery.mayUse(p,StyleId.HIGHWOOD,2)) return;
             if(key==CLEAR) s.order=0;
             else if(s.ready[key-ELEMENT+8]<=now) s.order=toggle(s.order,key-ELEMENT+1);
         } else {
-            if(!mode.allowsSkill(key) || s.ready[key]>now || CombatDash.moving(p)) return;
+            if(!mode.allowsSkill(key) || s.ready[key]>now || CombatDash.moving(p) || !Mastery.mayUse(p,StyleId.HIGHWOOD,key)) return;
             switch(key) {
                 case 1 -> s.fan=!s.fan;
                 case 3 -> s.bounce=!s.bounce;
                 case 4 -> {
                     if(mode==StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p,now) : !SantoryuSkills.spendEnergy(p,15)) return;
                     s.ready[4]=now+20;
+                    Mastery.used(p,StyleId.HIGHWOOD,4);
                     HighwoodRopes.launch(p,s.length,full,s.mark>now);
                     sound(p,CombatSounds.ROPE_SHOT,1);
                 }
                 case 5 -> {
                     if(!SantoryuSkills.spendEnergy(p,75)) return;
+                    Mastery.used(p,StyleId.HIGHWOOD,5);
                     s.held=false;
                     s.pose(5,now);
                     sound(p,CombatSounds.GALE_CHARGE,1.3f);
@@ -134,12 +137,14 @@ final class HighwoodSkills {
                 }
                 case 6 -> {
                     if(!SantoryuSkills.spendEnergy(p,100)) return;
+                    Mastery.used(p,StyleId.HIGHWOOD,6);
                     s.mark=now+600;
                     s.ready[6]=s.mark+1200;
                     sound(p,CombatSounds.HAWK_MARK,1);
                 }
                 case 7 -> {
                     if(!SantoryuSkills.spendEnergy(p,125)) return;
+                    Mastery.used(p,StyleId.HIGHWOOD,7);
                     s.held=false; s.pose(7,now);
                     s.ready[7]=now+60+600;
                     sound(p,CombatSounds.GALE_CHARGE,1);
@@ -194,6 +199,9 @@ final class HighwoodSkills {
         bag.set(DataComponents.CONTAINER,load.remaining());
         bow.hurtAndBreak(1,p.serverLevel(),p,item -> sound(p,() -> SoundEvents.ITEM_BREAK,1));
         kit.setChanged();
+        if(s.fan) Mastery.used(p,StyleId.HIGHWOOD,1);
+        if(used!=0) Mastery.used(p,StyleId.HIGHWOOD,2);
+        if(s.bounce) Mastery.used(p,StyleId.HIGHWOOD,3);
         if(s.fan) s.ready[1]=now+300;
         if(s.bounce) s.ready[3]=now+160;
         for(int i=0;i<6;i++) if((used & 1<<i)!=0) s.ready[i+8]=now+240;

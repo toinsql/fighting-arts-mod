@@ -1,0 +1,40 @@
+{
+  "id": "represa",
+  "order": 70,
+  "title": "A Represa",
+  "theme": "Segurar e soltar",
+  "icon": "minecraft:prismarine_bricks",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "A represa não odeia o rio. Ela só espera a hora certa.",
+    "Apare quatro golpes de meu aluno no instante em que eles chegam. Depois acerte vinte vezes com a Barragem. Primeiro segura, depois solta."
+  ],
+  "remind": "Ainda está vazando.",
+  "complete": [
+    "Segurou. Soltou. A aldeia agradece.",
+    "Abrace o inimigo e gire como o redemoinho. Chave da Maré. Com os punhos, ela vira Palma de Ferro."
+  ],
+  "demo": "chave",
+  "objectives": [
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    },
+    {
+      "type": "hit",
+      "count": 20,
+      "text": "Acerte com a Barragem",
+      "skill": 1
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 85
+  }
+}

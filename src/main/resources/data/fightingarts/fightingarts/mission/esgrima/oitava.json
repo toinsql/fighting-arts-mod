@@ -1,0 +1,37 @@
+{
+  "id": "oitava",
+  "order": 40,
+  "title": "Uma Oitava Acima",
+  "theme": "Atacar do alto",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Nota alta assusta quem canta pouco.",
+    "Seis ataques no ar. E traga fragmentos de ametista: as taças do lustre estão desafinadas."
+  ],
+  "remind": "O lustre continua fora do tom.",
+  "complete": [
+    "Ouviu? Lá, quatrocentos e quarenta. Perfeito.",
+    "X. A peça inteira, sem partitura."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte ataques no ar",
+      "air": true
+    },
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga fragmentos de ametista",
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "reward": {
+    "xp": 55
+  }
+}

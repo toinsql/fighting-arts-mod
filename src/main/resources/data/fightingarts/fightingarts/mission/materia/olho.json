@@ -1,0 +1,36 @@
+{
+  "id": "olho",
+  "order": 120,
+  "title": "Não Temas",
+  "theme": "Batalha final, contra o que vive no círculo",
+  "icon": "minecraft:nether_star",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Chegou a hora em que eu saio do caminho.",
+    "Ele vai descer. Rodas dentro de rodas, e em cada roda, olhos. Não procure o rosto.",
+    "O chão vai virar uma grade: fique nas casas claras. O olhar gira: atravesse. As penas douradas se cortam. E quando o mundo parar e Ele disser 'não temas'... não se mexa. Nem respire torto.",
+    "Ele vai cair e vai levantar. Na segunda vez, abra as suas asas também. Você vai precisar."
+  ],
+  "remind": "O círculo continua aberto. Ele continua olhando.",
+  "complete": [
+    "...Ele fechou os olhos. Todos. Ao mesmo tempo. Ele confia em você.",
+    "O lugar onde Ele mora chama-se Domínio. Agora tem duas portas. Uma é sua."
+  ],
+  "demo": "dominio",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao Ofanim"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 1100
+  }
+}

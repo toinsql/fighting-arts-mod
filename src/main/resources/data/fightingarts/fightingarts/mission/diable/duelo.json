@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Ponto da Casa",
+  "theme": "Primeira batalha contra a mestra",
+  "icon": "minecraft:campfire",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Tem um prato que eu não ensino. Eu sirvo.",
+    "Mesa pra dois, na areia. Vou aumentar o fogo devagar, e quero ver até onde você aguenta sem levantar da cadeira.",
+    "Grelha acesa no chão, saia. Calcanhar dourado, apare. Se me fizer tirar uma mão do bolso, eu já considero um elogio. Me ponha de joelhos e a sobremesa é por minha conta."
+  ],
+  "remind": "A mesa está posta. Não deixe esfriar.",
+  "complete": [
+    "Ha! As duas mãos no chão. Faz dez anos.",
+    "Está vendo a sua perna? Não está queimando: está no ponto. Isso é Diable Jambe. Com V você acende."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Madame Flambard num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 280
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "redemoinho",
+  "order": 80,
+  "title": "Redemoinho",
+  "theme": "Agarrar e derrubar",
+  "icon": "minecraft:heart_of_the_sea",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Ninguém briga com um redemoinho. Entra, gira, e sai de outro jeito.",
+    "Seis com a Chave ou com a Palma. E me traga quatro conchas de náutilo ou, se o mar estiver longe, prove sua paciência com a vara."
+  ],
+  "remind": "Seis giros. Ou seis palmas. A água não faz questão.",
+  "complete": [
+    "Um deles saiu achando que era barco.",
+    "O calcanhar agora. De cima, curto, no ponto exato. Calcanhar da Maré. Nos punhos, a Onda Azul."
+  ],
+  "demo": "calcanhar",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 6,
+      "text": "Acerte com a Chave da Maré ou a Palma de Ferro",
+      "skill": 2
+    },
+    {
+      "type": "bring",
+      "count": 6,
+      "text": "Traga bacalhau cru",
+      "item": "minecraft:cod"
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

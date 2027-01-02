@@ -666,7 +666,9 @@ public final class DiableSkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.DIABLE, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.DIABLE, key);
         CombatBuffer.clear(p);
         int kicks = above ? k.combo : 0;
         k.begin(p, s, key, now);

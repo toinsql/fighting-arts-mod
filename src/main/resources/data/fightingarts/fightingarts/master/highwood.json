@@ -1,0 +1,41 @@
+{
+  "style": "highwood",
+  "name": "Araúna",
+  "title": "A Sentinela da Copa",
+  "difficulty": 0.5,
+  "voice": 1.05,
+  "greeting": [
+    "Parado. Mais um passo e eu teria perdido uma flecha em você, %s. Flecha dá trabalho.",
+    "Você pisa como um javali. A floresta inteira já sabe que chegou."
+  ],
+  "between": [
+    "O vento mudou. Bom pra quem presta atenção.",
+    "Recolha as flechas que errou. Foram muitas.",
+    "Sobe. De baixo só se vê tronco."
+  ],
+  "mastered": [
+    "A floresta já não avisa quando você chega. Nem pra mim.",
+    "Fique com o galho do norte. O do sul é meu."
+  ],
+  "defeat": [
+    "Você olhou pra flecha. Olhe pro arco.",
+    "Chão marcado é chão que já morreu. Saia.",
+    "Quando os raios passarem, tem sempre um espaço entre dois galhos. Fique nele."
+  ],
+  "stories": [
+    {
+      "ask": "Quem plantou essa árvore?",
+      "lines": [
+        "Ninguém. Ela já estava aqui, e o chão cresceu em volta.",
+        "Quando eu caí dela, aos seis anos, um galho me pegou. Desde então eu pago."
+      ]
+    },
+    {
+      "ask": "Do que você está de guarda?",
+      "lines": [
+        "Do que vem de fora.",
+        "E, às vezes, do que mora dentro dela. As duas coisas usam o mesmo caminho."
+      ]
+    }
+  ]
+}

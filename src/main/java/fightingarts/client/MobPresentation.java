@@ -59,6 +59,7 @@ public final class MobPresentation {
     }
 
     static String clip(MobFrame f, boolean hit) {
+        if (f.action().startsWith("=")) return StyleBoss.raw(f.action());
         return switch (f.action()) {
             case "fists" -> "idle2";
             case "kicks","kneel","parried","despertar" -> "idle";
@@ -193,7 +194,7 @@ public final class MobPresentation {
             double age = held(actor,f,Math.max(0,now-f.start()));
             String name = clip(f,hit);
             double time = age / 20.;
-            boolean loop = false;
+            boolean loop = f.action().endsWith("~");
             switch (f.action()) {
                 case "presas","colheita" -> {
                     if (hit) time = (now-f.contact()) / 20.;
@@ -299,6 +300,7 @@ public final class MobPresentation {
     private static double held(LivingEntity actor, MobFrame f, double age) {
         if (!(actor instanceof StyleBoss) || f.action().equals("presas") || f.action().equals("garca") || f.action().equals("awaken")) return age;
         double contact = f.contact()-f.start(), own = StyleBoss.natural(f.style(),f.action(),f.combo());
+        if (f.action().startsWith("=") && own > 0 && contact < own) return age < contact ? age*own/Math.max(1,contact) : own+age-contact;
         if (own <= 0 || contact <= own+.5) return age;
         double top = own*.55, drop = own-top;
         if (age < top*1.6) return age/1.6;

@@ -1,0 +1,33 @@
+{
+  "id": "praga",
+  "order": 30,
+  "title": "Praga na Lavoura",
+  "theme": "Limpar o terreno",
+  "icon": "minecraft:spider_eye",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Ouviu esse barulho de perninha? Praga. Comeu metade da minha cevada e agora está olhando pro celeiro.",
+    "Vá pela redondeza e acabe com os bichos de muitas pernas. Com a enxada, senão não conta."
+  ],
+  "remind": "Ainda tem perna demais andando por aí.",
+  "complete": [
+    "Silêncio. Faz tempo que eu não ouvia isso.",
+    "Pra chegar nelas a tempo, eu não corro. Eu deslizo no sulco. Presta atenção no pé."
+  ],
+  "demo": "deslize",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Acabe com aranhas, traças e outros bichos de muitas pernas, no estilo",
+      "target": [
+        "#minecraft:arthropod"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

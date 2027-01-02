@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "A Prova da Forma",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:netherite_ingot",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Vou medir você. Não existe aprovação. Existe o que sobra.",
+    "O fio vai e volta: são dois golpes, não um. Quando o chão desenhar uma cruz, saia dos braços dela. O brilho dourado aceita a sua lâmina.",
+    "Ele vai assistir. Não acene."
+  ],
+  "remind": "A medida ficou pela metade. Venha.",
+  "complete": [
+    "Sobrou mais do que eu trouxe.",
+    "Estenda as mãos. Isto não é meu. V, e o que você é aparece em volta."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Passe na prova de Ezequiel"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 480
+  }
+}

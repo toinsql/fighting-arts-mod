@@ -1,0 +1,40 @@
+{
+  "id": "duble",
+  "order": 70,
+  "title": "Quem Era Aquele?",
+  "theme": "Enganar com o Dublê",
+  "icon": "minecraft:armor_stand",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "A plateia olha pra onde tem barulho. O golpe vem de onde não tem.",
+    "Solte o Dublê dez vezes. E derrote oito seguidos sem levar um arranhão. Quem apanha é o papelão."
+  ],
+  "remind": "Apanhou você ou o dublê? ...Foi você.",
+  "complete": [
+    "Eu te elogiei por cinco minutos agora há pouco. Era o dublê. Viu? Perfeito.",
+    "Cenário! Parede de Papelão. Protege da frente e cai pra frente."
+  ],
+  "demo": "papelao",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 10,
+      "text": "Use o Dublê",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 120
+  }
+}

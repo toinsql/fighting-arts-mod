@@ -248,6 +248,7 @@ final class MatterSkills {
                 s.selectReady = now + 4;
                 sync(player);
             } else if (style.mode() == StyleMode.COMMON && now >= s.selectReady) {
+                if (!Mastery.may(player, StyleId.MATERIA, "orb")) return;
                 s.selected = !s.selected;
                 s.selectReady = now + 4;
                 sync(player);
@@ -276,6 +277,7 @@ final class MatterSkills {
         StyleMode mode = style.mode();
         boolean transformed = mode == StyleMode.AWAKENED && matter(player);
         if (!mode.allowsSkill(key)) return;
+        if (!Mastery.mayUse(player, StyleId.MATERIA, key)) return;
         if (key == 4 && !transformed) {
             startGrapple(player, s, mode, now);
             return;
@@ -302,6 +304,7 @@ final class MatterSkills {
         int cost = spec.sustained() ? drainForTick(spec.cost(), 0) : spec.cost();
         if (mode == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(player, now) : !SantoryuSkills.spendEnergy(player, cost)) return;
         CombatBuffer.clear(player);
+        Mastery.used(player, StyleId.MATERIA, key);
         if (!(key == 4 && transformed)) cooldown(player, s, key, now, spec.cooldownSeconds());
         if (s.strike != null) {
             s.strike = null;
@@ -668,6 +671,7 @@ final class MatterSkills {
             s.controls = 0;
             s.controlsAt = now;
         }
+        Mastery.used(player, StyleId.MATERIA, 4);
         var hook = new Hook(now, target, aim, bladeHand(player, aim, arm == 1));
         action.hooks[arm] = hook;
         action.blade(arm, hook.launch);

@@ -1,0 +1,31 @@
+{
+  "id": "amaciar",
+  "order": 20,
+  "title": "Amaciar a Carne",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Carne dura? Direita, direita alta, e gira com a esquerda. O giro é que amacia.",
+    "Os bonecos são a carne. Não me traga carne mastigada, me traga carne macia."
+  ],
+  "remind": "Três chutes. Sem o giro não conta.",
+  "complete": [
+    "Macio. Cortaria com colher.",
+    "Mesma perna, outro serviço: levante a guarda. Canela de cozinheiro é mais dura que frigideira."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 8,
+      "text": "Termine o combo com o giro nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

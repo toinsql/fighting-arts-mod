@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Sob a Lua Partida",
+  "theme": "Primeira batalha contra a mestra",
+  "icon": "minecraft:netherite_sword",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Vou tirar a venda. Peço desculpas desde já.",
+    "Você não vai ver a maioria dos cortes. Vai ver onde eles vão abrir: a linha escura, a borda em brasa. No clique, não esteja lá. O brilho dourado é pra você: apare.",
+    "Se durar até eu sorrir, acabou."
+  ],
+  "remind": "Ela está alta. Vem.",
+  "complete": [
+    "...Eu sorri. Viu?",
+    "Seu olho. O esquerdo. Está vermelho. Não dói, só mostra. V, e ele abre."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Tsukiha num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 350
+  }
+}

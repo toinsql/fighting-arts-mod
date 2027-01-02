@@ -1,0 +1,40 @@
+{
+  "id": "voo",
+  "order": 60,
+  "title": "Sem Cabos",
+  "theme": "Voar na cara deles",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "O segredo de voar em cena é não ter cabo. O segredo de não ter cabo é não contar pro seguro.",
+    "Doze Voadoras que acertem. Cinco delas precisam derrubar gente."
+  ],
+  "remind": "Eu ouvi um 'ai' seu. O 'ai' tem que ser deles.",
+  "complete": [
+    "Dez! Nota dez! Do jurado que eu inventei!",
+    "Você está pronto pro seu melhor colega de elenco: você. Dublê. Ele apanha, você recebe."
+  ],
+  "demo": "duble",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com a Voadora",
+      "skill": 1
+    },
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Derrote inimigos com a Voadora",
+      "skill": 1,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 90
+  }
+}

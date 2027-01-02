@@ -129,7 +129,8 @@ public final class FlowerySkills {
         var k = of(p);
         var s = StyleService.current(p);
         if (k.dark < DARK_FULL || s == null || s.mode() != StyleMode.AWAKENED || !p.onGround() || FloweryFountain.of(p) != null
-                || k.action != 0 && k.action != CONDUCT && !k.open(p) && k.action != BASIC || !StyleService.canAct(p, StyleId.FLOWERY)) return false;
+                || k.action != 0 && k.action != CONDUCT && !k.open(p) && k.action != BASIC || !StyleService.canAct(p, StyleId.FLOWERY)
+                || !Mastery.may(p, StyleId.FLOWERY, "fountain")) return false;
         long now = p.level().getGameTime();
         k.begin(p, s, PLUNGE, now);
         k.dark = 0;
@@ -516,7 +517,9 @@ public final class FlowerySkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.FLOWERY, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.FLOWERY, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         // As sete cores acesas: esta skill sai Omega e gasta todas.

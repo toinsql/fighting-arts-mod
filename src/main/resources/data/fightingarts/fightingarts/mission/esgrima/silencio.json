@@ -1,0 +1,37 @@
+{
+  "id": "silencio",
+  "order": 110,
+  "title": "O Último Movimento",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:music_disc_13",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Esta é a peça daquela noite. Nunca a toquei de novo.",
+    "Ela tem pausas. Você vai vê-las escritas na tela e no ar. Quando o silêncio cair, fique imóvel: eu corto tudo o que se move.",
+    "As cordas cruzam o palco, baixas. A Alma varre: pule. E o finale... o finale não tem onde se esconder. Só tem a hora certa de aparar.",
+    "Se eu esquecer de parar, por favor, me pare."
+  ],
+  "remind": "A orquestra está sentada. Falta você.",
+  "complete": [
+    "...",
+    "Ouviu? Nada. Nem eco. Foi a primeira vez que o silêncio saiu perfeito, e ninguém morreu.",
+    "Leve-o. Silêncio. Use pouco."
+  ],
+  "demo": "silencio",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao último movimento"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 700
+  }
+}

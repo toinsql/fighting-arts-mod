@@ -1,0 +1,43 @@
+{
+  "style": "flowery",
+  "name": "Narciso",
+  "title": "O Jardineiro Dourado",
+  "difficulty": 1.0,
+  "voice": 1.05,
+  "greeting": [
+    "Oi, %s! Eu sou o Narciso! Este jardim é seu amigo. Quase todo.",
+    "Pode pisar na grama! Só não pise naquela ali. Ela conta."
+  ],
+  "between": [
+    "Suas flores cresceram! Eu converso com elas sobre você.",
+    "Dormiu bem? As flores não dormem. Elas ficaram falando."
+  ],
+  "mastered": [
+    "Você já sabe tudo que eu sei. Quer um chá?",
+    "A fonte está quietinha desde aquele dia. Obrigado."
+  ],
+  "defeat": [
+    "Na vez dela, não ataque: desvie. Na sua vez, ataque: ela não desvia!",
+    "Dentro da caixa, procure sempre o vão. Ela é má, mas joga limpo.",
+    "Pisque quando ela piscar. Branco é agora!",
+    "Se você passar uma vez inteira sem levar nada, ela se assusta. De verdade."
+  ],
+  "stories": [
+    {
+      "ask": "O que tem naquela fonte preta?",
+      "lines": [
+        "Ah! Ali foi onde eu plantei a primeira.",
+        "Eu estava triste no dia. Não se planta triste. Ela cresceu do jeito que eu estava."
+      ]
+    },
+    {
+      "ask": "Por que uma luta de turnos?",
+      "lines": [
+        "Porque é mais educado! Uma vez de cada um.",
+        "Ela inventou as regras. Ela acha que sempre ganha. Não conte que eu te contei do vão."
+      ]
+    }
+  ],
+  "beast_name": "A Primeira Flor",
+  "beast_title": "Aquela Que Ele Plantou Triste"
+}

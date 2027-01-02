@@ -1,0 +1,41 @@
+{
+  "id": "picadinho",
+  "order": 70,
+  "title": "Picadinho",
+  "theme": "Muitos golpes num alvo só",
+  "icon": "minecraft:iron_axe",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Cebola, cenoura, salsão. O segredo do picadinho não é a força, é não parar.",
+    "Amasse uns doze com o Concassé, e derrube oito que usem armadura natural: esqueleto, aranha, o que tiver casca."
+  ],
+  "remind": "Ainda está em pedaços grandes demais.",
+  "complete": [
+    "Uniforme. Brilhante. Chorei, e não foi da cebola.",
+    "Extra Hachis: as duas pernas ao mesmo tempo, até o alvo esquecer o que era."
+  ],
+  "demo": "hachis",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Concassé",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote esqueletos ou aranhas, no estilo",
+      "target": [
+        "#minecraft:skeletons",
+        "minecraft:spider",
+        "minecraft:cave_spider"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 95
+  }
+}

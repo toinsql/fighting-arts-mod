@@ -1,0 +1,37 @@
+{
+  "id": "contraponto",
+  "order": 70,
+  "title": "Contraponto",
+  "theme": "Duas vozes ao mesmo tempo",
+  "icon": "minecraft:note_block",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Uma voz é canto. Duas é conversa. Três é contraponto, e contraponto exige precisão.",
+    "Atravesse oito com o Círculo da Pauta. Três deles de uma vez, duas vezes."
+  ],
+  "remind": "Ainda ouço só uma voz.",
+  "complete": [
+    "Três gargantas no mesmo acorde. Bach teria saído da sala.",
+    "Deixe a nota virar fumaça: Corte da Névoa. Ela viaja."
+  ],
+  "demo": "nevoa",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com o Círculo da Pauta",
+      "skill": 2
+    },
+    {
+      "type": "hit",
+      "count": 2,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    }
+  ],
+  "reward": {
+    "xp": 105
+  }
+}

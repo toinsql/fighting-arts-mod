@@ -192,6 +192,7 @@ final class MasterHud {
         introduction(g, partial);
         if (!MasterClient.staged()) {
             bossBar(g, partial);
+            calls(g, partial);
             mission(g);
         }
         if (banner != null) banner(g, partial);
@@ -221,6 +222,28 @@ final class MasterHud {
     /** The one on the sand, while the fight runs. */
     static StyleBoss boss() { return boss != null && boss.isAlive() && boss.state() != StyleBoss.WAITING && boss.state() != StyleBoss.YIELDED ? boss : null; }
 
+    private static int callWhich = -1, callTicks;
+    private static long callAt;
+    /** What the prey has to do right now, in the middle of the screen. */
+    static void call(int which, int ticks) { callWhich = which; callTicks = ticks; callAt = MC.level.getGameTime(); }
+
+    private static void calls(GuiGraphics g, float partial) {
+        if (callWhich < 0 || MC.level == null || boss() == null) return;
+        float t = MC.level.getGameTime() - callAt + partial;
+        if (t < 0 || t > callTicks + 6) { callWhich = -1; return; }
+        Component text = Component.translatable("gui.fightingarts.master.call." + callWhich);
+        float in = Math.clamp(t / 4, 0, 1), a = in * Math.clamp((callTicks + 6 - t) / 6, 0, 1), scale = 2 + 1.2f * (1 - in);
+        int light = CombatHud.light(boss().style()), w = Math.round(MC.font.width(text) * 2), cx = g.guiWidth() / 2, y = g.guiHeight() / 4;
+        g.pose().pushPose();
+        g.pose().translate(cx - MC.font.width(text) * scale / 2, y, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(MC.font, text, 0, 0, alpha(CREAM, a), true);
+        g.pose().popPose();
+        int half = Math.round((w / 2f + 12) * Math.clamp(1 - t / callTicks, 0, 1));
+        g.fill(cx - half, y + 21, cx + half, y + 23, alpha(light, a));
+        RenderSystem.enableBlend();
+    }
+
     private static void bossBar(GuiGraphics g, float partial) {
         if (boss == null || bossIn <= 0) return;
         float a = out(bossIn);
@@ -228,7 +251,13 @@ final class MasterHud {
         Font font = MC.font;
         Component name = boss.getCustomName() == null ? boss.getName() : boss.getCustomName();
         g.drawString(font, name, x + 8, y, alpha(CREAM, a), true);
-        g.drawString(font, boss.title(), x + w - 8 - font.width(boss.title()), y, alpha(light, a), true);
+        // A long name leaves less room for the title.
+        float fit = Math.min(1, (w - 42f - font.width(name)) / Math.max(1, font.width(boss.title())));
+        g.pose().pushPose();
+        g.pose().translate(x + w - 8 - font.width(boss.title()) * fit, y + 4 * (1 - fit), 0);
+        g.pose().scale(fit, fit, 1);
+        g.drawString(font, boss.title(), 0, 0, alpha(light, a), true);
+        g.pose().popPose();
         y += 11;
         RenderSystem.enableBlend();
         var tex = art("boss_bar");

@@ -1,0 +1,39 @@
+{
+  "id": "esfera",
+  "order": 100,
+  "title": "A Esfera Negra",
+  "theme": "O que não tem forma",
+  "icon": "minecraft:ender_eye",
+  "unlock": [
+    "orb"
+  ],
+  "offer": [
+    "Falta a peça do meio. Ela não é feita de nada, e não é fácil achar nada.",
+    "Oito endermen: eles carregam um pouco. E doze acertos com o Retorno, pra abrir o lugar onde ela entra."
+  ],
+  "remind": "O meio continua cheio de alguma coisa.",
+  "complete": [
+    "Aí está. Não aperte. Ela não está ali.",
+    "R acende o orbe. Com ele você escolhe do que a matéria é feita."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote endermen, no estilo",
+      "target": [
+        "minecraft:enderman"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Retorno",
+      "skill": 5
+    }
+  ],
+  "reward": {
+    "xp": 280
+  }
+}

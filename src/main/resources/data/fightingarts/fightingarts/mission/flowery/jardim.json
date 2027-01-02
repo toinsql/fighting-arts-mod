@@ -1,0 +1,53 @@
+{
+  "id": "jardim",
+  "order": 130,
+  "title": "O Jardim Inteiro",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:sunflower",
+  "unlock": [],
+  "offer": [
+    "Última coisa! Depois disso a gente só toma chá.",
+    "Quatro Cópias em dez. Os Amigos em trinta. E vinte derrotados seguidos sem perder uma pétala."
+  ],
+  "remind": "Falta regar o finzinho.",
+  "complete": [
+    "Olha em volta. Não tem um cantinho sem cor.",
+    "A primeira abriu hoje de manhã. Amarela. Ela perguntou de você."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com as Quatro Cópias",
+      "skill": 6
+    },
+    {
+      "type": "hit",
+      "count": 30,
+      "text": "Acerte com os Amigos",
+      "skill": 5
+    },
+    {
+      "type": "kill",
+      "count": 20,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 800,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 3
+      },
+      {
+        "id": "minecraft:enchanted_golden_apple",
+        "count": 2
+      }
+    ]
+  }
+}

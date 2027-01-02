@@ -1,0 +1,62 @@
+{
+  "id": "plateia",
+  "order": 50,
+  "title": "Plateia Mal-Educada",
+  "theme": "Vários inimigos",
+  "icon": "minecraft:bell",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Tossiram no adágio. Conversaram no adágio. Um deles COMEU no adágio.",
+    "Retire todos da sala, em três levas. Discretamente, se possível. Dois minutos e meio: depois disso começa a abertura."
+  ],
+  "remind": "Ainda há gente em pé no corredor.",
+  "complete": [
+    "Silêncio. Que delícia.",
+    "A bainha vazia também serve: Arremesso da Bainha. Busque depois, ela é sentimental."
+  ],
+  "demo": "bainha",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Esvazie a plateia antes da abertura"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 80
+  }
+}

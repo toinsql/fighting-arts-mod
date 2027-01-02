@@ -1,0 +1,39 @@
+{
+  "id": "orbita",
+  "order": 70,
+  "title": "Órbita",
+  "theme": "Ser o centro",
+  "icon": "minecraft:compass",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Tudo gira em volta de alguma coisa. Hoje é você.",
+    "Quinze presos pela Corrente. E derrote quatro blazes: eles também acham que são o centro."
+  ],
+  "remind": "Você ainda orbita os outros.",
+  "complete": [
+    "Sentiu? O mundo deu meia volta e você não.",
+    "Giro. Fique no meio e deixe acontecer."
+  ],
+  "demo": "giro",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 15,
+      "text": "Acerte com a Corrente",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 4,
+      "text": "Derrote blazes, no estilo",
+      "target": [
+        "minecraft:blaze"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 190
+  }
+}

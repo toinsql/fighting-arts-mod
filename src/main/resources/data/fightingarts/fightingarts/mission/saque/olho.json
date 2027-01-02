@@ -1,0 +1,41 @@
+{
+  "id": "olho",
+  "order": 90,
+  "title": "Olho Aberto",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:redstone_torch",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Com o olho aberto tudo parece devagar. Não confie. É você que está longe.",
+    "Quinze, desperto. Dez Pisadas desperto."
+  ],
+  "remind": "O olho ainda está semicerrado.",
+  "complete": [
+    "Viu as linhas em todas as coisas? Não corte as das árvores. Por favor.",
+    "Seis delas de uma vez: Zigue-zague. Só abre no clique."
+  ],
+  "demo": "ziguezague",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 15,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com a Pisada, desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 190
+  }
+}

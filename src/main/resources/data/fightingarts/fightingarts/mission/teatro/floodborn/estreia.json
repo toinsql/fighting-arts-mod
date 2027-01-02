@@ -1,0 +1,66 @@
+{
+  "id": "estreia",
+  "order": 50,
+  "title": "Estreia no Convés",
+  "theme": "Plateia difícil",
+  "icon": "minecraft:torch",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Abram as cortinas! A plateia de hoje é hostil, faminta e em boa parte morta.",
+    "Três atos. Dois minutos e meio. Se alguém vaiar, chute."
+  ],
+  "remind": "O público está ficando inquieto. E verde.",
+  "complete": [
+    "Flores! Jogaram flores! E um braço.",
+    "Agora o número que lota a casa: Voadora. Acerte a primeira e a câmera te ama."
+  ],
+  "demo": "voadora",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva aos três atos"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:pillager",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        }
+      ],
+      [
+        {
+          "entity": "tpirateswg:guarda",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 120
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

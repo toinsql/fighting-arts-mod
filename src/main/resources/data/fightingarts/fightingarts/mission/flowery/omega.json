@@ -1,0 +1,41 @@
+{
+  "id": "omega",
+  "order": 90,
+  "title": "Todas as Cores",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:amethyst_shard",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Omega quer dizer 'até o fim'. Eu achei a palavra num livro e gostei do desenho.",
+    "Vinte e cinco derrotados em Omega. E quinze com o Espinheiro em Omega, que vira caracol!"
+  ],
+  "remind": "Você apagou! Acende!",
+  "complete": [
+    "Você está de sete cores até no cabelo!",
+    "Você merece amigos. Seis. Eles moram na flor e são ótimos de briga."
+  ],
+  "demo": "amigos",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 25,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 15,
+      "text": "Acerte com o Espinheiro, desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 280
+  }
+}

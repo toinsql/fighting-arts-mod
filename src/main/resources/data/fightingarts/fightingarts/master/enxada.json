@@ -1,0 +1,44 @@
+{
+  "style": "enxada",
+  "name": "Velho Bram",
+  "title": "O Último Lavrador",
+  "difficulty": 0.42,
+  "voice": 0.5,
+  "greeting": [
+    "Se veio comprar abóbora, %s, pode levar. Se veio comprar briga, vai ter que plantar primeiro.",
+    "Cuidado com o trigo. E não encare o espantalho por muito tempo. Ele gosta."
+  ],
+  "between": [
+    "A terra aceitou você mais um dia. Vamos ao próximo canteiro.",
+    "Suas mãos já têm calo no lugar certo. Continua.",
+    "Choveu de noite. Bom sinal. Pra você, não sei."
+  ],
+  "mastered": [
+    "Não tenho mais nada pra te ensinar. Mas a cerca do fundo ainda precisa de conserto.",
+    "Ele acena pra você agora, reparou? O de palha."
+  ],
+  "defeat": [
+    "A terra te pegou. Ela pega todo mundo que fica parado.",
+    "Chão rachando é aviso. Sai de cima.",
+    "Quando a foice vem rasteira, pula. Milho não pula, por isso vira pão.",
+    "Corvo se acerta na hora em que ele chega, não antes."
+  ],
+  "stories": [
+    {
+      "ask": "Quem é o espantalho gigante?",
+      "lines": [
+        "Já estava aqui quando meu avô comprou o terreno. Meu avô dizia que foi o terreno que comprou a gente.",
+        "Nunca tirei do lugar. Toda manhã ele está um palmo mais perto da casa. Eu faço de conta que não vi."
+      ]
+    },
+    {
+      "ask": "Dá mesmo pra lutar com uma enxada?",
+      "lines": [
+        "Espada corta uma coisa por vez. Enxada abre a terra, arranca a raiz e fecha a cova. É o serviço completo.",
+        "E ninguém te para na estrada por andar com uma."
+      ]
+    }
+  ],
+  "beast_name": "O Espantalho",
+  "beast_title": "Aquele Que Ficou no Campo"
+}

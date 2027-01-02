@@ -529,7 +529,9 @@ public final class TeatroSkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.TEATRO, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.TEATRO, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());

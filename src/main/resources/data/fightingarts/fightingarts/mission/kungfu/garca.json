@@ -1,0 +1,37 @@
+{
+  "id": "garca",
+  "order": 40,
+  "title": "A Garça Não Pousa",
+  "theme": "Lutar do alto",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "A garça vê o peixe de cima. O peixe acha que é nuvem.",
+    "Salte cinco vezes com a acrobacia e acerte oito golpes antes de pousar. Se pousar rápido demais, eu finjo que não vi."
+  ],
+  "remind": "Ainda ouço seus pés no chão.",
+  "complete": [
+    "A nuvem acertou o peixe.",
+    "Com X, a postura inteira. Chega de meia água."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 5,
+      "text": "Use o Salto Acrobático",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte golpes no ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

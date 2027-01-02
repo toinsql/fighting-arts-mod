@@ -20,7 +20,21 @@ import net.neoforged.neoforge.common.NeoForge;
 final class MasterStage {
     static final Minecraft MC = Minecraft.getInstance();
     static final BlockPos MIDDLE = new BlockPos(0, -60, 0);
-    static final StyleId STYLE = StyleId.SANTORYU;
+    /** FA_STYLE is made of words: a style, full, floodborn or the name of a mission, as in enxada_full or enxada_floodborn. */
+    private static final String WORDS = System.getenv("FA_STYLE") == null ? "" : System.getenv("FA_STYLE");
+    static final StyleId STYLE = java.util.Arrays.stream(StyleId.values()).filter(s -> word(s.id())).findFirst().orElse(StyleId.SANTORYU);
+    static final boolean FULL = word("full");
+    /** What is left of the words without the style. */
+    static final String REST = WORDS.equals(STYLE.id()) ? "" : WORDS.startsWith(STYLE.id() + "_") ? WORDS.substring(STYLE.id().length() + 1) : WORDS;
+
+    private static boolean word(String w) { return ("_" + WORDS + "_").contains("_" + w + "_"); }
+
+    /** The mission that leads to this battle of the master. */
+    static Masters.Mission battle(int form) {
+        for (Masters.Mission m : Masters.missions(STYLE))
+            if (m.trial() != null && m.trial().get("kind").getAsString().equals("boss") && (m.trial().has("form") ? m.trial().get("form").getAsInt() : 0) == form) return m;
+        throw new AssertionError("FA-MASTER no battle of form " + form);
+    }
 
     private record Step(String name, Runnable start, BooleanSupplier done, int limit) {}
     private static final Deque<Step> STEPS = new ArrayDeque<>();
@@ -95,7 +109,23 @@ final class MasterStage {
 
     static void kit(ServerPlayer p) {
         var kit = StyleWeapons.of(p);
-        for (int i = 0; i < 3; i++) kit.setItem(i, new ItemStack(Items.DIAMOND_SWORD));
+        switch (STYLE) {
+            case SANTORYU -> { for (int i = 0; i < 3; i++) kit.setItem(i, new ItemStack(Items.DIAMOND_SWORD)); }
+            case ENXADA -> kit.setItem(0, new ItemStack(Items.IRON_HOE));
+            case MATERIA -> { kit.setItem(0, MatterItems.blade()); kit.setItem(1, MatterItems.blade()); }
+            case KUNGFU -> kit.setItem(0, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fightingarts", "kungfu_scroll"))));
+            case HIGHWOOD -> {
+                kit.setItem(0, new ItemStack(Items.BOW));
+                var bag = new ItemStack(Highwood.QUIVER.get());
+                for (int i = 0; i < 6; i++) HighwoodQuiver.insert(bag, new ItemStack(Items.ARROW, 64));
+                kit.setItem(1, bag);
+            }
+            case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+            case SAQUE -> kit.setItem(0, Saque.sample());
+            case TEATRO -> kit.setItem(0, Teatro.sample());
+            case FLOWERY -> kit.setItem(0, Flowery.sample());
+            case DIABLE -> kit.setItem(0, Diable.sample());
+        }
         p.getInventory().selected = 8;
     }
 

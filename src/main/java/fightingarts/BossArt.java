@@ -10,6 +10,8 @@ abstract class BossArt {
     boolean breaks, slow, reaches;
     /** A parry does not end it. */
     boolean stubborn;
+    /** Nothing reaches the body while it runs. */
+    boolean away;
 
     /** forms: 1 duel, 2 full strength, 3 both. phase: the first in which it is used. */
     BossArt(String id, double min, double max, double weight, int rest, int forms, int phase) {

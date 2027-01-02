@@ -1,0 +1,39 @@
+{
+  "id": "fogo_gelo",
+  "order": 70,
+  "title": "Folha Seca, Folha Molhada",
+  "theme": "Usar os elementos",
+  "icon": "minecraft:magma_cream",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Fogo sobre gelo faz nuvem. Raio dentro da nuvem faz silêncio.",
+    "Acerte dezesseis flechas elementais. Depois derrube oito que atiram de volta. Arqueiro de osso é vaidoso: nunca sai do lugar."
+  ],
+  "remind": "Mais elemento. E menos arqueiro.",
+  "complete": [
+    "A clareira cheira a tempestade.",
+    "Agora faça a flecha bater e voltar. Ricochete: a árvore ajuda, se você pedir direito."
+  ],
+  "demo": "ricochete",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 16,
+      "text": "Acerte com Flechas Elementais",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote esqueletos de qualquer tipo, no estilo",
+      "target": [
+        "#minecraft:skeletons"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 100
+  }
+}

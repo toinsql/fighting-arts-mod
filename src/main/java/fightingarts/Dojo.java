@@ -30,6 +30,12 @@ public final class Dojo {
                 roof = Blocks.DEEPSLATE_TILES, ridge = Blocks.POLISHED_DEEPSLATE, trim = Blocks.SPRUCE_PLANKS, steps = Blocks.STONE_BRICK_STAIRS,
                 fence = Blocks.DARK_OAK_FENCE, lamp = Blocks.LANTERN, cloth = Blocks.GREEN_WOOL;
         abstract void decorate(Dojo d);
+        /** What stands behind the master. A style with a house of its own builds it here. */
+        void hall(Dojo d) { d.hall(); }
+        /** One of the twelve lights around the sand. */
+        void light(Dojo d, int x, int z) { d.stoneLamp(x, z); }
+        /** What keeps the rain from the dummies. */
+        void shed(Dojo d) { d.shed(); }
         void gate(Dojo d) { d.torii(0, 26, Blocks.STRIPPED_MANGROVE_LOG, Blocks.MANGROVE_PLANKS, Blocks.DEEPSLATE_TILE_SLAB); }
     }
 
@@ -43,6 +49,15 @@ public final class Dojo {
     private static final Map<StyleId, Theme> THEMES = new EnumMap<>(StyleId.class);
     static {
         THEMES.put(StyleId.SANTORYU, new SantoryuDojo());
+        THEMES.put(StyleId.ENXADA, new EnxadaDojo());
+        THEMES.put(StyleId.DIABLE, new DiableDojo());
+        THEMES.put(StyleId.KUNGFU, new KungFuDojo());
+        THEMES.put(StyleId.HIGHWOOD, new HighwoodDojo());
+        THEMES.put(StyleId.ESGRIMA, new EsgrimaDojo());
+        THEMES.put(StyleId.SAQUE, new SaqueDojo());
+        THEMES.put(StyleId.TEATRO, new TeatroDojo());
+        THEMES.put(StyleId.MATERIA, new MateriaDojo());
+        THEMES.put(StyleId.FLOWERY, new FloweryDojo());
     }
 
     static boolean exists(StyleId style) { return THEMES.containsKey(style); }
@@ -52,8 +67,10 @@ public final class Dojo {
         theme = THEMES.getOrDefault(style, THEMES.get(StyleId.SANTORYU));
         plateau();
         arena();
-        hall();
+        theme.hall(this);
+        seat();
         yard();
+        theme.shed(this);
         theme.gate(this);
         theme.decorate(this);
         lights();
@@ -102,6 +119,18 @@ public final class Dojo {
             Vec3 p = a.lerp(b, i / (double) n);
             for (int x = (int) Math.round(p.x - half); x <= Math.round(p.x + half); x++) for (int z = (int) Math.round(p.z - half); z <= Math.round(p.z + half); z++)
                 for (int y = (int) Math.round(p.y - half * .5); y <= Math.round(p.y + half * .5); y++) set(x, y, z, with.get());
+        }
+    }
+
+    void hang(int x, int y, int z, Block l) { set(x, y, z, l.defaultBlockState().setValue(LanternBlock.HANGING, true)); }
+
+    /** A wheel that stands upright and looks south: what it is made of depends on how far from the middle and where. */
+    void wheel(double cx, double cy, int z, double radius, java.util.function.DoubleBinaryOperator pick, Block... of) {
+        for (int x = (int) Math.floor(cx - radius); x <= cx + radius; x++) for (int y = (int) Math.floor(cy - radius); y <= cy + radius; y++) {
+            double d = Math.hypot(x - cx, y - cy);
+            if (d > radius) continue;
+            int i = (int) pick.applyAsDouble(d, Math.atan2(y - cy, x - cx));
+            if (i >= 0) set(x, y, z, of[i]);
         }
     }
 
@@ -200,7 +229,7 @@ public final class Dojo {
         for (int i = 0; i < 12; i++) {
             double a = Math.TAU * (i + .5) / 12;
             int x = (int) Math.round(Math.cos(a) * (ARENA + 3)), z = (int) Math.round(Math.sin(a) * (ARENA + 3));
-            stoneLamp(x, z);
+            theme.light(this, x, z);
         }
     }
 
@@ -238,15 +267,28 @@ public final class Dojo {
         for (int x = -9; x <= 9; x += 6) set(x, 5, -35, theme.lamp.defaultBlockState().setValue(LanternBlock.HANGING, true));
         for (int x = -9; x <= 9; x += 6) set(x, 6, -35, theme.pillar);
         for (int s = -1; s <= 1; s += 2) { set(s * 4, 1, z1 + 2, Blocks.BOOKSHELF); set(s * 5, 1, z1 + 2, Blocks.BARREL); set(s * 9, 1, z1 + 2, Blocks.FLOWERING_AZALEA); }
-        // The place from which the master sees the sand.
+    }
+
+    /** The place from which the master sees the sand. */
+    private void seat() {
         fill(-2, -1, -22, 2, -1, -20, theme.cloth);
         for (int s = -1; s <= 1; s += 2) { post(s * 4, -22, 0, 3, theme.pillar); set(s * 4, 4, -22, theme.lamp); }
     }
 
-    /** A roofed row for the dummies, east of the sand. */
+    private static final int YARD_W = 25, YARD_E = 33, YARD_N = -13, YARD_S = 13;
+
+    /** Five dummies in a row, east of the sand. */
     private void yard() {
-        int x1 = 25, x2 = 33, z1 = -13, z2 = 13;
-        fill(x1, -1, z1, x2, -1, z2, theme.mat);
+        fill(YARD_W, -1, YARD_N, YARD_E, -1, YARD_S, theme.mat);
+        for (int i = 0; i < 5; i++) {
+            int z = -10 + i * 5;
+            dummies.add(new BlockPos(30, 0, z));
+            fill(29, -1, z - 1, 31, -1, z + 1, theme.trim);
+        }
+    }
+
+    private void shed() {
+        int x1 = YARD_W, x2 = YARD_E, z1 = YARD_N, z2 = YARD_S;
         for (int z = z1; z <= z2; z += 13) for (int x : new int[]{x1, x2}) post(x, z, 0, 5, theme.pillar);
         for (int x : new int[]{x1, x2}) beam(x, 5, z1 - 1, x, z2 + 1, theme.pillar);
         for (int z = z1; z <= z2; z += 13) beam(x1, 5, z, x2, z, theme.pillar);
@@ -258,8 +300,6 @@ public final class Dojo {
         for (int z = z1 - 2; z <= z2 + 2; z++) set(29, 10, z, theme.roof);
         for (int i = 0; i < 5; i++) {
             int z = -10 + i * 5;
-            dummies.add(new BlockPos(30, 0, z));
-            fill(29, -1, z - 1, 31, -1, z + 1, theme.trim);
             set(27, 4, z, theme.lamp.defaultBlockState().setValue(LanternBlock.HANGING, true));
             set(27, 5, z, theme.pillar);
         }

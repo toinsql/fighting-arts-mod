@@ -1,0 +1,81 @@
+{
+  "id": "canteiro",
+  "order": 50,
+  "title": "O Canteiro Invadido",
+  "theme": "Quatro ondas no jardim",
+  "icon": "minecraft:shears",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Eles vieram de novo! Os que não gostam de cor!",
+    "São quatro levas e o jardim só aguenta dois minutos e quarenta. Não deixe chegarem nas amarelas!"
+  ],
+  "remind": "Ouvi uma pétala cair. Foi alta.",
+  "complete": [
+    "Nenhuma flor pisada! Só uma. Ela disse que tudo bem.",
+    "Agora a especial! Pisca branco e sai voando: Jarona! Aperte de novo no branco. No BRANCO!"
+  ],
+  "demo": "jarona",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Proteja o canteiro das quatro levas"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 7
+        },
+        {
+          "entity": "minecraft:spider",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:skeleton",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:creeper",
+          "count": 2
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:witch",
+          "count": 1
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:ravager",
+          "count": 1,
+          "health": 90
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 5
+        }
+      ]
+    ],
+    "time": 160
+  },
+  "reward": {
+    "xp": 140
+  }
+}

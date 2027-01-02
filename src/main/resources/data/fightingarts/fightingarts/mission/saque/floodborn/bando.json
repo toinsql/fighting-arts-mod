@@ -1,0 +1,66 @@
+{
+  "id": "bando",
+  "order": 50,
+  "title": "Lua de Maré",
+  "theme": "Entrar e sair",
+  "icon": "minecraft:bone",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Eles uivam pra metade que falta. Dá pena. Dá barulho, também.",
+    "Três levas no campo. Não fique parado entre eles. Dois minutos: a lua está baixa."
+  ],
+  "remind": "Estão uivando de novo.",
+  "complete": [
+    "Silêncio. Ela agradece.",
+    "Agora, um passo que corta. Saque. Nove blocos e um clique."
+  ],
+  "demo": "iai",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Cale o campo antes da lua baixar"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:pillager",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 4
+        }
+      ]
+    ],
+    "time": 120
+  },
+  "reward": {
+    "xp": 120
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

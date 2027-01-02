@@ -1,0 +1,53 @@
+{
+  "id": "criacao",
+  "order": 130,
+  "title": "O Sétimo Dia",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:beacon",
+  "unlock": [],
+  "offer": [
+    "Falta descansar. Ninguém descansa antes de terminar.",
+    "Um Domínio que alcance cinco. Dez Cortes Diagonais. E vinte derrotados seguidos, sem que nada no mundo te encoste."
+  ],
+  "remind": "Ainda há barulho.",
+  "complete": [
+    "Escute. Nada. Foi você que fez isso.",
+    "Eu desenhava pra não ficar sozinho. Obrigado."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com o Domínio",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Corte Diagonal",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 20,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 800,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 3
+      },
+      {
+        "id": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ]
+  }
+}

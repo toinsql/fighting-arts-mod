@@ -1,0 +1,47 @@
+{
+  "id": "flambar",
+  "order": 90,
+  "title": "Flambar",
+  "theme": "Lutar em chamas",
+  "icon": "minecraft:blaze_powder",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Fogo na perna assusta quem olha e quem tem. Cozinheiro não pode ter medo do próprio fogão.",
+    "Acenda e sirva doze. Use o Extra Hachis aceso: o som muda, você vai gostar. E traga pó de blaze, que o meu acabou."
+  ],
+  "remind": "Doze pratos flambados. E o pó.",
+  "complete": [
+    "Cheiro de açúcar queimado. O melhor cheiro do mundo.",
+    "De ponta-cabeça agora. Party Table Kick Course: a mesa de festa inteira, servida de uma vez."
+  ],
+  "demo": "mesa_festa",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte o Extra Hachis desperto",
+      "skill": 3,
+      "awakened": true
+    },
+    {
+      "type": "bring",
+      "count": 4,
+      "text": "Traga pó de blaze",
+      "item": "minecraft:blaze_powder"
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}

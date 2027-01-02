@@ -1,0 +1,42 @@
+{
+  "style": "diable",
+  "name": "Madame Flambard",
+  "title": "A Chef do Mar Negro",
+  "difficulty": 0.65,
+  "voice": 0.95,
+  "greeting": [
+    "A cozinha fecha às dez, %s. Você está atrasado e está pingando no meu chão limpo. Senta. Já comeu hoje?",
+    "Aqui dentro existem duas regras. Ninguém passa fome, e ninguém luta com as mãos. Mão é pra cozinhar."
+  ],
+  "between": [
+    "Limpou o prato. Gosto disso. Próximo pedido.",
+    "O fogo está baixo e eu estou de bom humor. Aproveita.",
+    "Seu sapato já tem marca de uso. Agora sim parece da casa."
+  ],
+  "mastered": [
+    "A faca do canto é sua agora. A de cozinha. Nunca a use em gente.",
+    "Cozinheiro não se aposenta. Só troca de panela."
+  ],
+  "defeat": [
+    "Queimou por fora e ficou cru por dentro. De novo.",
+    "Grelha no chão é aviso, não decoração. Pula pro lado frio.",
+    "Chute dourado dá pra aparar. O vermelho você deixa passar e come depois.",
+    "Você parou pra admirar o fogo. Acontece com todo mundo uma vez."
+  ],
+  "stories": [
+    {
+      "ask": "Por que não usar as mãos?",
+      "lines": [
+        "Um cozinheiro vive dessas dez coisas aqui. Já vi chefs brilhantes perderem dois dedos numa briga boba de bar e nunca mais acertarem um molho.",
+        "Perna, todo mundo tem sobrando."
+      ]
+    },
+    {
+      "ask": "O restaurante já foi um navio?",
+      "lines": [
+        "A metade da frente ainda é. Encalhou numa tempestade com cento e vinte pessoas a bordo e nenhuma delas dormiu com fome.",
+        "Achei que não fazia sentido sair depois disso."
+      ]
+    }
+  ]
+}

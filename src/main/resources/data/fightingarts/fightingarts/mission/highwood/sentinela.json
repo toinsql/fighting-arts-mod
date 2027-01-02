@@ -1,0 +1,53 @@
+{
+  "id": "sentinela",
+  "order": 120,
+  "title": "A Outra Sentinela",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:arrow",
+  "unlock": [],
+  "offer": [
+    "Falta uma noite de guarda. Sozinho.",
+    "Três flechas supremas que acertem. Uma marca em quem merece, três vezes. E doze que nunca cheguem perto o bastante pra encostar em você."
+  ],
+  "remind": "A noite ainda não acabou.",
+  "complete": [
+    "Amanheceu. Pode dormir. Eu fico.",
+    "Não, não é tristeza. Entrou um galho no olho."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com a Flecha Suprema",
+      "skill": 7
+    },
+    {
+      "type": "use",
+      "count": 3,
+      "text": "Use a Marca do Caçador",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 420,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:spectral_arrow",
+        "count": 32
+      }
+    ]
+  }
+}

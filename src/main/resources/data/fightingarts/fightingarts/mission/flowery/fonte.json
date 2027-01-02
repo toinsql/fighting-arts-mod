@@ -1,0 +1,39 @@
+{
+  "id": "fonte",
+  "order": 120,
+  "title": "A Fonte Escura",
+  "theme": "O segundo despertar",
+  "icon": "minecraft:black_dye",
+  "unlock": [
+    "fountain"
+  ],
+  "offer": [
+    "Ela não precisa mais da fonte. Alguém tem que cuidar. Eu pensei em você!",
+    "Mostre que o escuro não te assusta: dez com a Última Jarona. E dez esqueletos negros, onde não cresce nada."
+  ],
+  "remind": "A fonte está fazendo bolhinhas.",
+  "complete": [
+    "Agora ela te conhece. Ela até ficou mais azulzinha!",
+    "Em Omega, encha a segunda barra e aperte V outra vez. O jogo vira seu: a caixa, as vezes, as regras. Jogue limpo!"
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com a Última Jarona",
+      "skill": 7
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote esqueletos wither, no estilo",
+      "target": [
+        "minecraft:wither_skeleton"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 500
+  }
+}

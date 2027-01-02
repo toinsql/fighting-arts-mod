@@ -1,0 +1,35 @@
+{
+  "id": "coracao",
+  "order": 110,
+  "title": "O Coração da Árvore",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:oak_sapling",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Hoje ela acorda. Eu vou estar dentro do arco, e ela vai estar dentro de mim.",
+    "Quando o céu escurecer de flecha, procure os círculos de luz entre as folhas: ali não cai nada. Quando os raios cruzarem a clareira, conte os vãos.",
+    "Raiz agarra. Fogo, gelo e trovão vêm em fila. Se eu sumir pra cima, não olhe pra cima. Corra."
+  ],
+  "remind": "Ela está acordada. Dá pra ouvir respirar.",
+  "complete": [
+    "...Ela deixou você ficar de pé. Eu não deixaria.",
+    "A última flecha não sai do arco, sai da árvore. Suprema. Puxe até doer, e tenha certeza."
+  ],
+  "demo": "suprema",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença a sentinela e a árvore"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 620
+  }
+}

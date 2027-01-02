@@ -1,0 +1,43 @@
+{
+  "id": "asas",
+  "order": 90,
+  "title": "Asas Emprestadas",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Não são asas. São as contas de como seria ter asas. Funcionam do mesmo jeito.",
+    "Vinte e cinco derrotados, desperto. Cinco deles, um atrás do outro, sem que nada te toque."
+  ],
+  "remind": "Você ainda pisa como quem pesa.",
+  "complete": [
+    "Você esqueceu do chão por nove segundos. Ele sentiu falta.",
+    "Retorno. Tudo que saiu, volta. Ao mesmo tempo. Por onde estiver alguém."
+  ],
+  "demo": "retorno",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 25,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 280
+  }
+}

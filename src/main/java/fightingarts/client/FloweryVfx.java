@@ -75,7 +75,8 @@ final class FloweryVfx {
         var skin = actor instanceof AbstractClientPlayer p ? p : null;
         switch (f.kind()) {
             case PLUNGE -> FloweryDark.plunge(f, actor);
-            case TRICK -> FloweryDark.trick(f, skin);
+            // The flower of the masters throws shadows of whoever plays against it.
+            case TRICK -> FloweryDark.trick(f, skin == null && MC.player instanceof AbstractClientPlayer me ? me : skin);
             case STUNG -> FloweryDark.stung(f);
             case RECRUIT -> FloweryDark.recruit(f, actor);
             case AGAIN -> FloweryDark.again(f, actor);

@@ -1,0 +1,39 @@
+{
+  "id": "sementes",
+  "order": 40,
+  "title": "Sementes do Sol",
+  "theme": "Preparar a terra",
+  "icon": "minecraft:sunflower",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Hoje a gente planta! Preciso de dezesseis girassóis e de uma terra sem monstro.",
+    "Quinze monstros, no estilo. Eles pisam nas mudas e nem pedem desculpa."
+  ],
+  "remind": "A terra está fofinha esperando.",
+  "complete": [
+    "Uma fileira inteira! Elas já estão olhando pra você.",
+    "X! Agora a flor abre de verdade."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 16,
+      "text": "Traga girassóis",
+      "item": "minecraft:sunflower"
+    },
+    {
+      "type": "kill",
+      "count": 15,
+      "text": "Derrote monstros, no estilo",
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 100
+  }
+}

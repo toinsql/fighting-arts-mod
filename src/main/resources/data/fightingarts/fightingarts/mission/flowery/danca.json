@@ -1,0 +1,31 @@
+{
+  "id": "danca",
+  "order": 20,
+  "title": "Um, Dois, Três!",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "De frente! Girando! Voando! É uma dança que por acaso dói.",
+    "Vinte danças inteiras nos bonecos. Eles adoram!"
+  ],
+  "remind": "Falta a parte do voando!",
+  "complete": [
+    "Que lindo! Aquele boneco chorou palha!",
+    "Quando for a vez do outro dançar: guarda. Com educação."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 20,
+      "text": "Complete a dança nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

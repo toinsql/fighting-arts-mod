@@ -1,0 +1,41 @@
+{
+  "style": "kungfu",
+  "name": "Mestre Tao",
+  "title": "A Água Que Espera",
+  "difficulty": 0.5,
+  "voice": 0.55,
+  "greeting": [
+    "Silêncio. Está ouvindo a cachoeira? Ela acabou de falar mal de você, %s. Entre mesmo assim.",
+    "Suba. Os degraus são trezentos. Eu contei porque não tinha com quem conversar."
+  ],
+  "between": [
+    "A água gasta a pedra sem pressa. Você está indo mais rápido que ela. Não se gabe.",
+    "Chá? Não tem. Mas tem treino.",
+    "Seu pé esquerdo ainda faz barulho. O direito já aprendeu."
+  ],
+  "mastered": [
+    "Não há mais degraus. Agora você é quem conta.",
+    "Os dragões perguntaram de você hoje. Em bolhas."
+  ],
+  "defeat": [
+    "A maré sempre volta. Você também pode.",
+    "Quando a onda vier no chão, pule. Quando vier do alto, saia. Quando vier de mim, apare.",
+    "Você lutou contra a correnteza. Nade com ela da próxima vez."
+  ],
+  "stories": [
+    {
+      "ask": "Por que treinar embaixo d'água?",
+      "lines": [
+        "Porque debaixo dela ninguém consegue mentir. O golpe fraco não chega. O golpe com raiva também não.",
+        "No primeiro dia, aguentei um sopro. Hoje a água é que precisa de ar quando eu entro."
+      ]
+    },
+    {
+      "ask": "Existem mesmo três dragões?",
+      "lines": [
+        "Um é o que você faz. Outro é o que você segura. O terceiro é o que você deixa passar.",
+        "O terceiro é o mais forte. É também o que mais ronca."
+      ]
+    }
+  ]
+}

@@ -53,6 +53,9 @@ final class MasterRenderers {
         e.registerEntityRenderer(MasterContent.BOSS.get(), c -> {
             var boss = new Person<StyleBoss>(c) {
                 @Override public ResourceLocation getTextureLocation(StyleBoss b) { return skin(b.style(), b.form() == 1 && b.state() != StyleBoss.WAITING ? "_full" : "_duel"); }
+                @Override public void render(StyleBoss b, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+                    if (!b.beast()) super.render(b, yaw, partial, pose, buffers, light);
+                }
             };
             boss.addLayer(new Spirits(boss));
             return boss;
@@ -128,7 +131,8 @@ final class MasterRenderers {
         Spirits(RenderLayerParent<StyleBoss, PlayerModel<StyleBoss>> parent) { super(parent); }
 
         @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StyleBoss b, float swing, float amount, float partial, float age, float yaw, float pitch) {
-            if (b.form() == 0 || b.phase() < 2 || b.state() == StyleBoss.YIELDED || b.isInvisible()) return;
+            int tint = MasterLook.of(b.style()).spirits();
+            if (tint < 0 || b.form() == 0 || b.phase() < 2 || b.state() == StyleBoss.YIELDED || b.isInvisible()) return;
             MobFrame f = MobPresentation.current(b);
             if (f == null || f.awakeUntil() < b.level().getGameTime()) return;
             var model = getParentModel();
@@ -143,7 +147,7 @@ final class MasterRenderers {
                 pose.translate(s * .3, -.06 - .03 * pulse, .16);
                 pose.mulPose(Axis.YP.rotationDegrees(s * 46));
                 pose.mulPose(Axis.ZP.rotationDegrees(s * 9));
-                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(skin)), 0xf000f0, OverlayTexture.NO_OVERLAY, alpha << 24 | 0x7dffb0);
+                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(skin)), 0xf000f0, OverlayTexture.NO_OVERLAY, alpha << 24 | tint);
                 if (!weak) MobPresentation.again(b, model, pose, buffers, 0xf000f0, partial);
                 pose.popPose();
             }

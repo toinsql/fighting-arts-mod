@@ -1,0 +1,41 @@
+{
+  "style": "saque",
+  "name": "Tsukiha",
+  "title": "A Lâmina Que Sobrou da Lua",
+  "difficulty": 0.7,
+  "voice": 0.95,
+  "greeting": [
+    "Você já foi cortado três vezes desde que entrou, %s. Fui gentil. Não embainhei.",
+    "Não fale alto. A lua aqui é nova. Ela se assusta."
+  ],
+  "between": [
+    "O corte acontece antes. O clique só conta pra você.",
+    "Sua mão aperta o cabo. O cabo não fugiu.",
+    "Hoje você demorou meio piscar. Ontem foi um inteiro."
+  ],
+  "mastered": [
+    "Não tenho mais clique pra te ensinar.",
+    "Ela gosta de você. Está quase cheia."
+  ],
+  "defeat": [
+    "Você viu a lâmina. Então já era tarde.",
+    "Quando a linha vermelha cruzar o mundo, saia dela. Ela não erra a linha. Só erra quem não está nela.",
+    "Ouça o clique. O golpe é no clique."
+  ],
+  "stories": [
+    {
+      "ask": "O que houve com a lua?",
+      "lines": [
+        "Eu estava treinando.",
+        "Não foi de propósito. Procurei o outro pedaço por nove anos. Está no meu quintal."
+      ]
+    },
+    {
+      "ask": "Por que a venda?",
+      "lines": [
+        "Porque eu corto o que vejo.",
+        "E eu gosto daqui."
+      ]
+    }
+  ]
+}

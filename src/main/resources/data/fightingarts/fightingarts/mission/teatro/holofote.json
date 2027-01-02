@@ -1,0 +1,41 @@
+{
+  "id": "holofote",
+  "order": 90,
+  "title": "Sob o Holofote",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:glowstone_dust",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Agora eles só olham pra você. É delicioso. É insuportável. É delicioso!",
+    "Quinze derrotados desperto, com todo mundo vendo. E seis Paredes erguidas pelo caminho."
+  ],
+  "remind": "A luz está em você e você está parado!",
+  "complete": [
+    "Que presença! Que suor!",
+    "Você merece um elenco. Sete pessoas que cabem numa pasta."
+  ],
+  "demo": "elenco",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 15,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "use",
+      "count": 6,
+      "text": "Use a Parede de Papelão, desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 190
+  }
+}

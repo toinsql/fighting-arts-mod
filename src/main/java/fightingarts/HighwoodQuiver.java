@@ -45,7 +45,7 @@ public final class HighwoodQuiver extends Item {
         }
         return true;
     }
-    private static void insert(ItemStack bag,ItemStack cursor) {
+    static void insert(ItemStack bag,ItemStack cursor) {
         var stacks=contents(bag);
         for(var stack:stacks) {
             if(ItemStack.isSameItemSameComponents(stack,cursor))

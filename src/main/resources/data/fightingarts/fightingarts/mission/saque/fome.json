@@ -1,0 +1,39 @@
+{
+  "id": "fome",
+  "order": 100,
+  "title": "A Fome da Lâmina",
+  "theme": "Alimentar a sombra",
+  "icon": "minecraft:wither_rose",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Cortei uma coisa grande uma vez. A boca dela ficou na minha sombra. Ela pede.",
+    "Dê a ela: seis esqueletos negros, desses que moram no fogo. E vinte cortes de Zigue-zague."
+  ],
+  "remind": "Ela está batendo os dentes. Ouviu?",
+  "complete": [
+    "Satisfeita. Por hoje.",
+    "Empreste a boca. Ela sai do chão onde você olhar, e fecha."
+  ],
+  "demo": "boca",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote esqueletos wither, no estilo",
+      "target": [
+        "minecraft:wither_skeleton"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 20,
+      "text": "Acerte com o Zigue-zague",
+      "skill": 5
+    }
+  ],
+  "reward": {
+    "xp": 230
+  }
+}

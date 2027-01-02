@@ -1,0 +1,80 @@
+{
+  "id": "vigilia",
+  "order": 50,
+  "title": "A Vigília do Mar",
+  "theme": "Quatro ondas antes do sinal",
+  "icon": "minecraft:soul_lantern",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "À noite as coisas sem forma sobem pra pedir uma.",
+    "Quatro levas. Dois minutos e quarenta. Eu vou ficar aqui, contando. Não por você."
+  ],
+  "remind": "Eles ainda estão com fome de contorno.",
+  "complete": [
+    "Cento e sessenta segundos. Você usou quase todos.",
+    "Solte a mão. A lâmina volta. Isso se chama Arremesso e também se chama fé."
+  ],
+  "demo": "faisca",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Aguente as quatro levas da vigília"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 7
+        },
+        {
+          "entity": "minecraft:stray",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:pillager",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:wither_skeleton",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:evoker",
+          "count": 1
+        }
+      ],
+      [
+        {
+          "entity": "tpirateswg:guarda",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:piglin_brute",
+          "count": 2
+        }
+      ]
+    ],
+    "time": 160
+  },
+  "reward": {
+    "xp": 190
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

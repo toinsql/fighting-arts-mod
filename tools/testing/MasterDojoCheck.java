@@ -41,19 +41,19 @@ final class MasterDojoCheck {
         pause(30);
         step("talk", () -> {
             rate(3);
-            Qa.record("mestre-conversa", 760);
+            Qa.record((STYLE == StyleId.SANTORYU ? "mestre" : STYLE.id()) + "-conversa", 760);
             for (var e : MC.level.entitiesForRendering()) if (e instanceof StyleMaster m) MC.gameMode.interact(MC.player, m, InteractionHand.MAIN_HAND);
         }, () -> {
             answer();
-            return Qa.recorded() || ask(p -> Mastery.done(p, STYLE, "tres_bainhas") && !MasterTalk.talking(p));
+            return Qa.recorded() || ask(p -> Mastery.done(p, STYLE, Masters.missions(STYLE).get(0).id()) && !MasterTalk.talking(p));
         }, 800);
         pause(40);
         run("cut", Qa::cut);
-        step("learnt", () -> rate(60), () -> ask(p -> Mastery.done(p, STYLE, "tres_bainhas")), 300);
+        step("learnt", () -> rate(60), () -> ask(p -> Mastery.done(p, STYLE, Masters.missions(STYLE).get(0).id())), 300);
         run("train", () -> {
             me(p -> {
                 MasterTalk.close(p);
-                Mastery.skipTo(p, STYLE, "um_folego");
+                Mastery.skipTo(p, STYLE, Masters.missions(STYLE).get(1).id());
                 Mastery.accept(p, Mastery.next(p, STYLE));
                 p.teleportTo(p.serverLevel(), 27.6, -60, .5, -90, 0);
                 StyleService.toggle(p, StyleMode.SIMPLE);
@@ -63,7 +63,7 @@ final class MasterDojoCheck {
         step("dummy", () -> {
             rate(3);
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            Qa.record("mestre-boneco", 150);
+            Qa.record((STYLE == StyleId.SANTORYU ? "mestre" : STYLE.id()) + "-boneco", 150);
         }, () -> {
             TrainingDummy near = null;
             for (var e : MC.level.entitiesForRendering()) if (e instanceof TrainingDummy d && (near == null || d.distanceTo(MC.player) < near.distanceTo(MC.player))) near = d;
@@ -76,7 +76,7 @@ final class MasterDojoCheck {
         }, 200);
         run("counted", () -> {
             MC.options.keyUp.setDown(false);
-            check(ask(p -> Mastery.count(p, STYLE, 0)) >= 2, "three cuts on a dummy count");
+            check(ask(p -> Mastery.count(p, STYLE, 0)) >= 1, "the row of blows on a dummy counts");
         });
     }
 

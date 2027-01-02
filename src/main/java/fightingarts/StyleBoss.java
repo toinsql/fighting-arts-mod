@@ -64,6 +64,11 @@ public class StyleBoss extends PathfinderMob {
     public StyleId style() { StyleId s = Masters.style(entityData.get(STYLE)); return s == null ? StyleId.SANTORYU : s; }
     public int form() { return entityData.get(FORM); }
     public int phase() { return entityData.get(PHASE); }
+    /** At full strength some masters leave their body behind: a scarecrow, an angel, a flower. */
+    static boolean beastly(StyleId style) { return style == StyleId.ENXADA || style == StyleId.MATERIA || style == StyleId.FLOWERY; }
+    public boolean beast() {
+        return form() == 1 && beastly(style()) && state() != WAITING && state() != YIELDED && (state() != RISING || getScale() > (SCALE[0] + SCALE[1]) / 2);
+    }
     public int state() { return entityData.get(STATE); }
     /** How worn out the stance is, 0 to 1. */
     public float stance() { return entityData.get(STANCE); }
@@ -76,6 +81,10 @@ public class StyleBoss extends PathfinderMob {
         entityData.set(FORM, form);
         entityData.set(TITLE, Component.translatable(form == 0 ? "gui.fightingarts.master.duel" : "gui.fightingarts.master.full", Component.translatable(master.title())));
         setCustomName(Component.translatable(master.name()));
+        if (form == 1 && beastly(master.style())) {
+            setCustomName(Component.translatable(master.beastName()));
+            if (!master.beastTitle().isEmpty()) entityData.set(TITLE, Component.translatable(master.beastTitle()));
+        }
         power = .8 + master.difficulty() * .7;
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH[form] * (.75 + master.difficulty() * .9) * (1 + .5 * (players - 1)) * Mastery.BOSS_HEALTH.get());
         getAttribute(Attributes.SCALE).setBaseValue(SCALE[0]);
@@ -231,7 +240,17 @@ public class StyleBoss extends PathfinderMob {
     @Override protected boolean shouldDropLoot() { return false; }
     @Override public boolean shouldShowName() { return false; }
     /** When the clip of this move strikes by itself, or 0. */
+    /**
+     * A master may use every clip of its style: "=name" plays it as it is, "=name@9" strikes with its ninth tick in the
+     * moment of the blow and "=name~" goes round.
+     */
+    public static String raw(String action) {
+        int end = action.indexOf('@');
+        return action.substring(1, end > 0 ? end : action.endsWith("~") ? action.length() - 1 : action.length());
+    }
+
     public static int natural(StyleId style, String action, int combo) {
+        if (action.startsWith("=")) return action.indexOf('@') > 0 ? Integer.parseInt(action.substring(action.indexOf('@') + 1)) : 0;
         for (MobTechnique t : MobTechnique.kit(style)) if (t.id().equals(action)) return t.contactTick(style, combo);
         return 0;
     }

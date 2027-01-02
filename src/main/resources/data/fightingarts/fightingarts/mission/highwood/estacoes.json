@@ -1,0 +1,43 @@
+{
+  "id": "estacoes",
+  "order": 60,
+  "title": "As Quatro Estações",
+  "theme": "Juntar os elementos",
+  "icon": "minecraft:blaze_powder",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Uma flecha de madeira só sabe ser madeira. Ensine outras coisas a ela.",
+    "Traga pó de blaze pro verão e bolas de neve pro inverno. E acerte três de uma vez com a Salva, pra eu saber que a mão está aberta."
+  ],
+  "remind": "Falta estação nesse ano.",
+  "complete": [
+    "Verão, inverno... o vento e o raio eu já tinha guardado.",
+    "Segure o 2 e escolha. Ou escolha mais de uma. O resultado é problema de quem estiver na frente."
+  ],
+  "demo": "elemental",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 4,
+      "text": "Traga pó de blaze",
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "type": "bring",
+      "count": 16,
+      "text": "Traga bolas de neve",
+      "item": "minecraft:snowball"
+    },
+    {
+      "type": "hit",
+      "count": 4,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    }
+  ],
+  "reward": {
+    "xp": 90
+  }
+}

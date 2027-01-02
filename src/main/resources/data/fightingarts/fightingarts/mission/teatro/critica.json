@@ -1,0 +1,39 @@
+{
+  "id": "critica",
+  "order": 30,
+  "title": "A Crítica Chegou",
+  "theme": "Aguentar e devolver",
+  "icon": "minecraft:rotten_flesh",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Meu aprendiz não gostou da sua atuação. Ele joga tomates com o punho.",
+    "Aguente seis críticas. E responda quatro na hora exata em que ele abrir a boca."
+  ],
+  "remind": "Crítica ruim ainda é ingresso vendido.",
+  "complete": [
+    "Você calou um crítico! Isso nunca foi feito!",
+    "Merece altura. Segure o 4: a nuvem é de papelão, mas o pulo é seu."
+  ],
+  "demo": "nuvem",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 6,
+      "text": "Bloqueie golpes do aprendiz"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 50
+  }
+}

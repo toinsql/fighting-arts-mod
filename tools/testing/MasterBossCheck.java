@@ -11,7 +11,6 @@ import static fightingarts.MasterStage.*;
 
 /** A real duel with hands on the keys. MasterBossCheck_full fights the full strength. */
 final class MasterBossCheck {
-    private static final boolean FULL = "full".equals(System.getenv("FA_STYLE"));
     /** FA_QUICK=1 plays at full speed with a picture now and then, for work on the fight itself. */
     private static final boolean QUICK = System.getenv("FA_QUICK") != null;
     private static final TreeMap<String, Integer> SEEN = new TreeMap<>();
@@ -57,7 +56,7 @@ final class MasterBossCheck {
     static void install() { MasterStage.install("MasterBossCheck", MasterBossCheck::script); }
 
     private static void script() {
-        String mission = FULL ? "tres_mares" : "duelo", film = FULL ? "mestre-forca-total" : "mestre-duelo";
+        String mission = battle(FULL ? 1 : 0).id(), film = (STYLE == StyleId.SANTORYU ? "mestre" : STYLE.id()) + (FULL ? "-forca-total" : "-duelo");
         rate(40);
         build(FULL ? 13300 : 11600);
         run("dress", () -> {
@@ -105,8 +104,9 @@ final class MasterBossCheck {
         run("verdict", () -> {
             System.out.println("FA-MASTER moves " + SEEN + " phases " + Integer.toBinaryString(phases) + " wounds " + touched);
             check(ask(p -> Mastery.ready(p, Mastery.active(p, STYLE))), "the victory counts");
-            check(SEEN.keySet().stream().filter(s -> s.startsWith("art:")).count() >= (FULL ? 5 : 3), "the master uses its great moves: " + SEEN);
-            check(SEEN.keySet().stream().filter(s -> !s.startsWith("art:")).count() >= 5, "and the style of a player: " + SEEN);
+            // The turns of the flower are long, and each holds three patterns.
+            check(SEEN.keySet().stream().filter(s -> s.startsWith("art:")).count() >= (FULL ? STYLE == StyleId.FLOWERY ? 4 : 5 : 3), "the master uses its great moves: " + SEEN);
+            check(FULL && StyleBoss.beastly(STYLE) || SEEN.keySet().stream().filter(s -> !s.startsWith("art:")).count() >= 5, "and the style of a player: " + SEEN);
             System.out.println("FA-MASTER awakening " + wakeTook + " ticks, longest stand " + longest + " in " + stillest);
             System.out.println("FA-MASTER danger: lost " + Math.round(lost) + " life in " + (ended - began) / 20 + " s, at most " + worst + " at once by " + by + ", a player has 20, farthest " + far);
             if (FULL) {

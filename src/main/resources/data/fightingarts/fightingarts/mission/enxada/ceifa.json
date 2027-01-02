@@ -1,0 +1,49 @@
+{
+  "id": "ceifa",
+  "order": 60,
+  "title": "Tempo de Ceifa",
+  "theme": "Cortar muitos de uma vez",
+  "icon": "minecraft:wheat",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Ninguém colhe uma espiga por vez. Passa a lâmina e cai a fileira.",
+    "Traga trigo de verdade, colhido. E me mostre que sabe derrubar três de uma vez também quando a fileira reclama."
+  ],
+  "remind": "Trinta e dois trigos e quatro fileiras derrubadas.",
+  "complete": [
+    "Trigo bom. E pelo jeito a outra colheita também foi boa.",
+    "Agora o nome do gesto: Corte da Ceifa. Ele pega tudo o que estiver na frente."
+  ],
+  "demo": "ceifa",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 32,
+      "text": "Traga trigo",
+      "item": "minecraft:wheat"
+    },
+    {
+      "type": "hit",
+      "count": 4,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    },
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Arraste alguém com a Corrida do Arado",
+      "skill": 1
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "items": [
+      {
+        "id": "minecraft:bread",
+        "count": 16
+      }
+    ]
+  }
+}

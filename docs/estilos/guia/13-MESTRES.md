@@ -2,13 +2,29 @@
 
 Cada estilo pode ter um mestre. Quem tem mestre só se aprende com ele, missão por missão. Estilo sem mestre continua aberto como sempre foi.
 
-O Santoryu (Ryūzan, "O Primeiro Espadachim") é o modelo. Um mestre novo precisa de quatro coisas:
+Os dez estilos têm mestre:
+
+| Estilo | Mestre | Lugar | Força total |
+| --- | --- | --- | --- |
+| Santoryu | Ryūzan | templo e espadas no chão | ele mesmo |
+| Enxada | Velho Bram | celeiro e lavoura | **O Espantalho** |
+| Diable | Madame Flambard | cozinha | ela mesma |
+| Kung Fu | Mestre Tao | mosteiro entre cachoeiras | ele mesmo |
+| Highwood | Araúna | dentro de uma árvore | ela mesma |
+| Esgrima | Maestro Valentim | sala de concerto congelada | ele mesmo |
+| Saque | Tsukiha | sob a lua partida | ela mesma |
+| Teatro | Augusto Papelão | palco de papelão | ele mesmo |
+| Matéria | Ezequiel | templo dos anéis | **Ofanim**, o anjo de rodas e olhos |
+| Flowery | Narciso | jardim dourado | **A Primeira Flor**, luta por turnos numa caixa |
+
+O Santoryu é o modelo. Um mestre novo precisa de quatro coisas:
 
 | O quê | Onde | Obrigatório |
 | --- | --- | --- |
 | Ficha do mestre | `data/<mod>/fightingarts/master/<estilo>.json` | sim |
 | Missões | `data/<mod>/fightingarts/mission/<estilo>/*.json` | sim |
-| Golpes de chefe | `BossArts.of` | não, sem eles o chefe usa só o kit do estilo |
+| Golpes de chefe | uma classe `<Estilo>Arts` ligada em `BossArts.moves` | não, sem eles o chefe usa só o kit do estilo |
+| Desenho dos golpes | uma `MasterLook` em `client/<Estilo>Look.java` | não, sem ela só mudam as cores |
 | Dojo | uma classe `Dojo.Theme`, como `SantoryuDojo` | sim |
 
 As texturas são `textures/entity/master/<estilo>.png` e as variações `_duel`, `_full`, `_disciple` e `_disciple_1`. Quem não tem textura usa a do Santoryu.
@@ -23,7 +39,35 @@ A força total (`form` 1) tem duas vidas. O chefe desperta ainda na entrada, ant
 
 Dificuldade: nenhum golpe do chefe tira mais de 36% da vida (42% na força total) em meio segundo, com qualquer armadura, e nenhum golpe do jogador tira mais de 3% da vida dele (6,5% com a postura quebrada). Vida e dano mudam em `bossHealth` e `bossDamage`.
 
-As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`.
+As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`. Três estilos têm uma parte a mais: `orb` (Matéria), `fists` (Kung Fu) e `fountain` (Flowery).
+
+## Golpes de chefe
+
+`ArtKit` tem as formas que se repetem: `Row` (sequência de golpes dourados), `Dash` (atravessa a arena), `Hops` (salta em cima) e `Volley` (rajada). `MasterGoal` tem as peças soltas:
+
+| Peça | O que faz | Resposta do jogador |
+| --- | --- | --- |
+| `cut`, `crescent`, `shot`, `hunt` | golpe ou projétil dourado | aparar |
+| `beam`, `lane`, `disc`, `bolt` | área vermelha com aviso no chão | sair |
+| `shock`, `arm` baixo | anel ou braço rente ao chão | pular |
+| `band`, `ArtKit.rings` | anéis do chão, um de cada vez | trocar de anel |
+| `wall` | parede que cruza a arena, com um vão | ir ao vão (ou pular, com vão 0) |
+| `spotlight`, `reap` | só um lugar é seguro | ficar na luz |
+| `stillness` | quem se mexe apanha | parar |
+| `field`, `prop` | efeito no chão e objeto do estilo | |
+| `call` | aviso grande na tela (`gui.fightingarts.master.call.N`) | |
+
+A pose aceita uma ação do kit ou um clipe cru: `=clipe@12` faz o tick 12 do clipe cair no golpe e `=clipe~` repete o clipe.
+
+## Chefe que não é gente
+
+`StyleBoss.beastly` diz quais estilos trocam de corpo na força total. A ficha leva `beast_name` e `beast_title`, `MasterLook.body` desenha o corpo e os golpes da força total (`forms` 2) são só dele. Esse chefe não usa o kit nem levanta guarda.
+
+A Primeira Flor usa turnos (`FloweryArts.Turn`): na vez dela o jogador fica numa caixa e os padrões são os mesmos da Fonte Escura (`FloweryTricks`). Depois `quiet` deixa a flor sem ação e sem defesa por 130 ticks. Uma vez inteira sem levar nada quebra parte da postura dela.
+
+## O lugar
+
+`Dojo` faz a base comum: planalto, arena de 18 blocos, tatame e cinco bonecos. Cada `Theme` troca `arena`, `hall`, `shed`, `gate`, `light` e `decorate`. Use fogueira e não fogo: fogo queima a madeira do dojo.
 
 ## Dificuldade
 
@@ -52,6 +96,7 @@ As partes são `simple`, `common`, `awakened`, `guard` e `skill1` até `skill7`.
 | --- | --- |
 | `kit` | o equipamento do estilo está completo |
 | `bring` | o jogador traz `item` (com `keep`, não entrega) |
+| `use` | uma skill é usada, mesmo sem acertar ninguém (`skill`) |
 | `combo` | um combo básico termina |
 | `hit` | um golpe acerta. Filtros: `skill`, `basic`, `air`, `together`, `awakened` |
 | `kill` | um inimigo cai com o estilo em uso |
@@ -91,6 +136,8 @@ Por código, `MasteryEvent.Start`, `Progress`, `Complete` e `Mastered` saem no b
 | `MasterWorldCheck` | o dojo que nasce sozinho num mundo normal |
 | `MasterDojoCheck` | fotos do dojo, filme da primeira conversa e do boneco |
 | `MasterBossCheck` e `MasterBossCheck_full` | filme dos duelos, jogados pelas teclas |
+
+Para outro estilo, ponha o nome depois do teste: `MasterCheck_enxada`, `MasterBossCheck_materia_full`, `MasterCheck_flowery_floodborn`. Sem nome, o teste usa o Santoryu.
 
 `FA_QUICK=1` roda os duelos na velocidade normal, com fotos em vez de filme.
 

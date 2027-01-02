@@ -1,0 +1,39 @@
+{
+  "id": "correnteza",
+  "order": 30,
+  "title": "Contra a Correnteza",
+  "theme": "Não ser tocado",
+  "icon": "minecraft:water_bucket",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Peixe morto desce o rio. Peixe vivo sobe. Peixe esperto pula.",
+    "Meus dois alunos vão tentar acertar você. Não bloqueie tudo. Saia da frente cinco vezes, e segure só o que não der."
+  ],
+  "remind": "Meus alunos ainda não erraram o bastante.",
+  "complete": [
+    "Eles reclamaram que você escorrega. Excelente.",
+    "Suba a escada mais curta que existe: o ar. Salto Acrobático."
+  ],
+  "demo": "acrobacia",
+  "objectives": [
+    {
+      "type": "dodge",
+      "count": 5,
+      "text": "Esquive de golpes dos alunos"
+    },
+    {
+      "type": "block",
+      "count": 4,
+      "text": "Bloqueie golpes dos alunos"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 2
+  },
+  "reward": {
+    "xp": 45
+  }
+}

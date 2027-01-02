@@ -1,0 +1,53 @@
+{
+  "id": "bis",
+  "order": 120,
+  "title": "Bis",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:nether_star",
+  "unlock": [],
+  "offer": [
+    "Pediram bis. Eu ouvi. Você não? Acostume-se.",
+    "Um Silêncio que corte três vezes. Uma Cantiga, duas vezes. E doze notas sem errar: derrube doze sem levar um arranhão."
+  ],
+  "remind": "O público continua de pé.",
+  "complete": [
+    "Eles se levantaram. Todos eles. Para você.",
+    "A batuta é sua. Eu fico com o lugar na primeira fila."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte dentro do Silêncio",
+      "skill": 7
+    },
+    {
+      "type": "use",
+      "count": 2,
+      "text": "Toque a Cantiga",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos seguidos sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 460,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:music_disc_otherside",
+        "count": 1
+      }
+    ]
+  }
+}

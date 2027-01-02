@@ -1,0 +1,37 @@
+{
+  "id": "linha",
+  "order": 60,
+  "title": "Uma Linha Só",
+  "theme": "Cortar vários de uma vez",
+  "icon": "minecraft:redstone",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Três pessoas em fila são uma pessoa comprida.",
+    "Corte três no mesmo passo, três vezes. E doze Saques que encontrem carne."
+  ],
+  "remind": "A fila ainda está torta.",
+  "complete": [
+    "Uma linha. Três quedas. Um som.",
+    "Ir é metade. Recuo: corta na frente, some pra trás, corta quem te seguiu."
+  ],
+  "demo": "recuo",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Saque",
+      "skill": 1
+    }
+  ],
+  "reward": {
+    "xp": 100
+  }
+}

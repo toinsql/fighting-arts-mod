@@ -1,0 +1,37 @@
+{
+  "id": "fios",
+  "order": 40,
+  "title": "Linhas no Ar",
+  "theme": "Mover-se com o gancho",
+  "icon": "minecraft:lead",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Dois pontos fazem uma linha. Uma linha faz um caminho.",
+    "Vinte ganchos. E traga quatro lágrimas de ghast: o que chora no ar sabe ficar nele."
+  ],
+  "remind": "O ar ainda está vazio de linhas.",
+  "complete": [
+    "Você parou de olhar pro chão. Quando foi isso?",
+    "X. Deixe as correntes escolherem o comprimento."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 20,
+      "text": "Use o Gancho",
+      "skill": 4
+    },
+    {
+      "type": "bring",
+      "count": 4,
+      "text": "Traga lágrimas de ghast",
+      "item": "minecraft:ghast_tear"
+    }
+  ],
+  "reward": {
+    "xp": 100
+  }
+}

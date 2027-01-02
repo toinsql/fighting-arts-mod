@@ -1,0 +1,35 @@
+{
+  "id": "tres_dragoes",
+  "order": 110,
+  "title": "Os Três Dragões",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:dragon_head",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Chamei os três. Eles vieram de longe, então seja educado: não morra logo.",
+    "O lago vai transbordar. Os dragões de água nadam em linha; saia da linha. A onda grande tem um buraco no meio; fique nele. E o redemoinho puxa: corra para fora, não para longe.",
+    "No fim eu vou fechar os olhos. Não é cansaço."
+  ],
+  "remind": "Os três estão dando voltas. Estão ficando com fome.",
+  "complete": [
+    "...A água parou. Nunca tinha parado.",
+    "Eles escolheram. Agora são seus, os três. Nos punhos eles caem como chuva. Cuide da alimentação."
+  ],
+  "demo": "dragoes",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença o mestre e os três dragões"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 640
+  }
+}

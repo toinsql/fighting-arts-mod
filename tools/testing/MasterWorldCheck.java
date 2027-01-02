@@ -26,7 +26,7 @@ final class MasterWorldCheck {
     private static void script() {
         run("find", () -> me(p -> {
             var level = p.serverLevel();
-            var key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("fightingarts", "dojo_santoryu"));
+            var key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("fightingarts", "dojo_" + STYLE.id()));
             var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
                     HolderSet.direct(level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(key)), p.blockPosition(), 60, false);
             check(found != null, "the world has a dojo");

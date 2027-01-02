@@ -1,0 +1,60 @@
+{
+  "id": "nascente",
+  "order": 120,
+  "title": "A Nascente",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:conduit",
+  "unlock": [],
+  "offer": [
+    "Toda água desce. Só um lugar no mundo ela sobe: a nascente. É para lá que você vai.",
+    "Solte os dragões ou a chuva dez vezes, com acerto. Mude dez inimigos para a outra margem sem que toquem em você. E termine com vinte golpes desperto."
+  ],
+  "remind": "A nascente fica no fim da subida. Claro que fica.",
+  "complete": [
+    "Pronto. Agora é de você que o rio sai.",
+    "Eu? Vou descer. Quero ver onde isso tudo foi parar."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com os Três Dragões ou a Chuva de Punhos",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:tubarao"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 20,
+      "text": "Acerte golpes desperto",
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 420,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:heart_of_the_sea",
+        "count": 1
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

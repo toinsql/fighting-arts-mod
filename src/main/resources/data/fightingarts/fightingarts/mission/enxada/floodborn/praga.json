@@ -1,0 +1,40 @@
+{
+  "id": "praga",
+  "order": 30,
+  "title": "Praga do Mangue",
+  "theme": "Limpar o terreno",
+  "icon": "minecraft:spider_eye",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "A maré entrou no meu campo e trouxe inseto do tamanho de porco.",
+    "Vá e acabe com o que tem perna demais ou água demais no corpo. Com a enxada."
+  ],
+  "remind": "Ainda tem perna demais andando por aí.",
+  "complete": [
+    "Silêncio. Faz tempo que eu não ouvia isso.",
+    "Pra chegar nelas a tempo, eu não corro. Eu deslizo no sulco. Presta atenção no pé."
+  ],
+  "demo": "deslize",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Acabe com pragas da terra e da maré, no estilo",
+      "target": [
+        "#minecraft:arthropod",
+        "#minecraft:aquatic",
+        "sableseas:tamarutaca",
+        "sableseas:breu"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 45
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

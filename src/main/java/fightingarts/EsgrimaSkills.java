@@ -222,7 +222,9 @@ public final class EsgrimaSkills {
             leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
             if (leap == null) return;
         }
+        if (!Mastery.mayUse(p, StyleId.ESGRIMA, key)) return;
         if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+        Mastery.used(p, StyleId.ESGRIMA, key);
         CombatBuffer.clear(p);
         k.begin(p, s, key, now);
         cooldown(p, key);

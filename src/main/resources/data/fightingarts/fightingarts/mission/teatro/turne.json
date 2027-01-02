@@ -1,0 +1,42 @@
+{
+  "id": "turne",
+  "order": 100,
+  "title": "A Turnê Mundial",
+  "theme": "Levar o elenco à estrada",
+  "icon": "minecraft:minecart",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "O Nether é uma praça difícil. Público quente. Literalmente.",
+    "Leve o Elenco: quinze acertos. E apresente-se pra oito piglins. Eles pagam em ouro ou em machadada."
+  ],
+  "remind": "O Nether ligou. Perguntaram quando é o segundo ato.",
+  "complete": [
+    "Bis! Pediram bis! E um deles pediu a sua perna!",
+    "Morrer em cena é fácil. Difícil é voltar pro bis. Vida Infinita. Mentira: são três."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 15,
+      "text": "Acerte com o Elenco",
+      "skill": 5
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote piglins ou hoglins, no estilo",
+      "target": [
+        "minecraft:piglin",
+        "minecraft:zombified_piglin",
+        "minecraft:piglin_brute",
+        "minecraft:hoglin"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 220
+  }
+}

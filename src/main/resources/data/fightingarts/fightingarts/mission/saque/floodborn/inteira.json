@@ -1,0 +1,56 @@
+{
+  "id": "inteira",
+  "order": 120,
+  "title": "A Lua Inteira",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:ghast_tear",
+  "unlock": [],
+  "offer": [
+    "Ajude-me a colar o que eu quebrei. Cola de lua é feita de coisas que não erram.",
+    "Um Corte do Mundo que acerte três vezes. Dez mordidas. E quinze quedas sem uma gota do seu sangue."
+  ],
+  "remind": "Ainda falta uma lasca.",
+  "complete": [
+    "Olhe pra cima.",
+    "...Está torta. Mas está inteira. Obrigada."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com o Corte do Mundo",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com a Boca",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 15,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:tubarao"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 520,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 2
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

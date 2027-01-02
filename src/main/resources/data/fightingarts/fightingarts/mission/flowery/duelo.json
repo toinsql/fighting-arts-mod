@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Brincar de Lutar",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:golden_apple",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Vamos brincar? Mas de verdade! Eu prometo que não fico triste se perder.",
+    "Três Jaronas seguidas, cada uma numa hora. Bambu onde você pisa. E eu sou quatro quando quero. O branco é a hora do aparo!",
+    "Um, dois, três, valendo!"
+  ],
+  "remind": "Mais uma? Mais uma! Mais umaaa!",
+  "complete": [
+    "Perdi! Perdi e não fiquei triste! Olha!",
+    "Toma a minha cor favorita. São todas. V: Omega!"
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença a brincadeira de Narciso"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 480
+  }
+}

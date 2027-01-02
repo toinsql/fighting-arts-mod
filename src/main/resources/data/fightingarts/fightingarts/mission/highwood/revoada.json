@@ -1,0 +1,70 @@
+{
+  "id": "revoada",
+  "order": 50,
+  "title": "A Revoada",
+  "theme": "Muitos de uma vez",
+  "icon": "minecraft:feather",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Estão vindo pelo norte. Não um. Um bando.",
+    "Segure a clareira por três levas. Ninguém pode encostar na raiz. Três minutos até o sol entrar pela copa."
+  ],
+  "remind": "Eles já estão na beira da clareira.",
+  "complete": [
+    "Nenhum tocou na raiz. Eu estava com a flecha pronta, mas não precisei.",
+    "Bando se responde com bando. Salva em Leque."
+  ],
+  "demo": "leque",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Segure a clareira contra três levas"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:spider",
+          "count": 2
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:skeleton",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:zombie",
+          "count": 4
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:stray",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 1
+        }
+      ]
+    ],
+    "time": 180
+  },
+  "reward": {
+    "xp": 75
+  }
+}

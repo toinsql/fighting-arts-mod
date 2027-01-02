@@ -1,0 +1,72 @@
+{
+  "id": "hora_do_rush",
+  "order": 60,
+  "title": "Hora do Rush no Convés",
+  "theme": "Muitos pedidos ao mesmo tempo",
+  "icon": "minecraft:furnace",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Sábado, oito da noite, salão cheio. Você não atende um de cada vez, você atende a mesa.",
+    "Use o Mouton Shot pra abrir caminho. Depois aguente as três ondas do jantar. Dois minutos e meio, que a cozinha fecha."
+  ],
+  "remind": "O salão está cheio e ninguém foi servido!",
+  "complete": [
+    "Todos servidos. Alguns até na parede.",
+    "Você merece ver como se amassa pimenta: Concassé. Sobe girando e desce o calcanhar."
+  ],
+  "demo": "concasse",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 4,
+      "text": "Acerte com o Mouton Shot",
+      "skill": 1
+    },
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Atenda as três ondas antes de fechar"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:drowned",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 115
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

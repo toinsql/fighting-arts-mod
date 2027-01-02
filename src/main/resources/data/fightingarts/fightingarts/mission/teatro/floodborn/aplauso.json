@@ -1,0 +1,60 @@
+{
+  "id": "aplauso",
+  "order": 120,
+  "title": "O Último Aplauso",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:gold_block",
+  "unlock": [],
+  "offer": [
+    "Falta só uma coisa: a crítica definitiva.",
+    "Um Palco que acerte três. Doze do Elenco. E doze derrotados seguidos, sem um amassado no papelão."
+  ],
+  "remind": "O crítico está de caneta na mão.",
+  "complete": [
+    "'Inesquecível', diz aqui. 'Chorei', diz aqui. Assinado: eu.",
+    "Obrigado. Essa parte não é do texto."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com o Palco",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com o Elenco",
+      "skill": 5
+    },
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:tubarao"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 520,
+    "items": [
+      {
+        "id": "minecraft:gold_block",
+        "count": 6
+      },
+      {
+        "id": "minecraft:totem_of_undying",
+        "count": 1
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

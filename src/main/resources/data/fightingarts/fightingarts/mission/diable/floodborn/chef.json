@@ -1,0 +1,61 @@
+{
+  "id": "chef",
+  "order": 120,
+  "title": "Chef da Casa",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:cake",
+  "unlock": [],
+  "offer": [
+    "Falta o menu degustação: três serviços, tudo seu.",
+    "O azul três vezes. A frigideira cinco. E dez clientes seguidos sem derramar uma gota em você.",
+    "Se sobreviver, eu lavo a louça."
+  ],
+  "remind": "O menu, na ordem que quiser. Mas inteiro.",
+  "complete": [
+    "Vou lavar a louça. Nunca conte isso a ninguém.",
+    "Toma, o chapéu alto. É desconfortável e esquenta a orelha. Combina com você."
+  ],
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte com o Ifrit Jambe",
+      "skill": 7
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte com a Pedalada",
+      "skill": 6
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:tubarao"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 420,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:cake",
+        "count": 3
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

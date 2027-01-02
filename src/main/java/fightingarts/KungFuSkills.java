@@ -103,6 +103,7 @@ final class KungFuSkills {
         if (!StyleService.canAct(p,StyleId.KUNGFU) || StyleDefense.disarmed(p) || StyleDefense.guarding(p)
                 || CombatConsumables.using(p) || k.action!=0 && k.action!=4 || p.containerMenu!=p.inventoryMenu) return;
         if (key==SWITCH && k.action==0) {
+            if (!Mastery.may(p,StyleId.KUNGFU,"fists")) return;
             k.fist=!k.fist;
             p.getPersistentData().putBoolean(PREFIX+"fist",k.fist);
             CombatBuffer.clear(p);
@@ -111,6 +112,7 @@ final class KungFuSkills {
             return;
         }
         if (!enabled(s.mode(),key) || now<k.ready(p,key) || key==4 && p.getAbilities().flying) return;
+        if (!Mastery.mayUse(p,StyleId.KUNGFU,key)) return;
         var lock = key==6 && !k.fist ? aim(p,24,.8) : null;
         if (key==6 && !k.fist && lock==null) return;
         Vec3 floor = key==5 && k.fist ? poolFloor(p) : null;
@@ -118,6 +120,7 @@ final class KungFuSkills {
         if (s.mode()==StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p,now)
                 : !SantoryuSkills.spendEnergy(p,key==1 ? MatterSkills.drainForTick(move(k.fist,1).energy(),0) : move(k.fist,key).energy())) return;
         CombatBuffer.clear(p);
+        Mastery.used(p,StyleId.KUNGFU,key);
         k.begin(p,s,key);
         k.target=lock;
         if (!k.channel()) k.cooldown(p,key);

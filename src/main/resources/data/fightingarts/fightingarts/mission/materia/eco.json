@@ -1,0 +1,34 @@
+{
+  "id": "eco",
+  "order": 30,
+  "title": "O Instante Zero",
+  "theme": "Aparar o inevitável",
+  "icon": "minecraft:clock",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Entre o golpe e a dor existe um instante sem nada. More nele.",
+    "Oito aparos contra o meu acólito. Ele bate como cai uma pedra: sem raiva e sem atraso."
+  ],
+  "remind": "Você chegou no instante um. Já era tarde.",
+  "complete": [
+    "Oito vezes em que nada aconteceu. Isso é poder.",
+    "Segure o 4. O gancho não te leva até o lugar. Traz o lugar até você."
+  ],
+  "demo": "gancho",
+  "objectives": [
+    {
+      "type": "parry",
+      "count": 8,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 75
+  }
+}

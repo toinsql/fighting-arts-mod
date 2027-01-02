@@ -1,0 +1,41 @@
+{
+  "id": "profundezas",
+  "order": 100,
+  "title": "Onde a Luz Não Chega",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:sea_lantern",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Desperto, você vai ouvir a água em tudo: nas folhas, nas pedras, nas pessoas. Não se assuste.",
+    "Derrube doze desperto. E acerte cinco vezes o Calcanhar ou a Onda nesse estado, para sentir o peso."
+  ],
+  "remind": "A superfície ainda está segurando você.",
+  "complete": [
+    "Você ficou lá embaixo bastante tempo. Trouxe alguma coisa no olhar.",
+    "Agora convide os outros. Afogamento. Com os punhos, a Poça do Dragão."
+  ],
+  "demo": "afogamento",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte o Calcanhar ou a Onda Azul desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 160
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "maos_vazias",
+  "order": 10,
+  "title": "O Pergaminho em Branco",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:paper",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Todos chegam aqui com alguma coisa na mão. Espada, escudo, desculpa. Largue.",
+    "Pegue o pergaminho, ponha no espaço de arma, sozinho, e esvazie as duas mãos. Está em branco de propósito."
+  ],
+  "remind": "Ainda tem coisa na sua mão. Nem que seja medo.",
+  "complete": [
+    "Mãos vazias. Agora cabe alguma coisa nelas.",
+    "Com F você abre a postura. O pergaminho vai se escrevendo sozinho."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe o pergaminho e deixe as mãos livres"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "diagonal",
+  "order": 110,
+  "title": "O Corte que Não Estava Lá",
+  "theme": "Abrir o céu",
+  "icon": "minecraft:amethyst_shard",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "O mundo só tem linhas retas porque ninguém insistiu o bastante.",
+    "Dez esqueletos do fogo negro. E um Evocador: ele acha que as asas dele contam."
+  ],
+  "remind": "O céu ainda fecha direito.",
+  "complete": [
+    "Viu o risco? Ele não cicatriza. Não olhe muito.",
+    "Corte Diagonal. E se Ele deixar, o Anjo."
+  ],
+  "demo": "diagonal",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote esqueletos wither, no estilo",
+      "target": [
+        "minecraft:wither_skeleton"
+      ]
+    },
+    {
+      "type": "kill",
+      "count": 1,
+      "text": "Derrote um evocador, no estilo",
+      "target": [
+        "minecraft:evoker"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 340
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "sombras",
+  "order": 30,
+  "title": "O Que Se Move Entre os Troncos",
+  "theme": "Alvos vivos",
+  "icon": "minecraft:string",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Boneco não desvia. Aranha desvia, sobe na árvore e fica com raiva.",
+    "Oito delas, ou qualquer coisa de muitas pernas. E me traga linha. Corda boa começa nojenta."
+  ],
+  "remind": "Oito. E a linha.",
+  "complete": [
+    "Boa linha. Essa aguenta uma pessoa. Duas, se magras.",
+    "Amarre na flecha e voe. Flecha Gancho."
+  ],
+  "demo": "corda",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote aranhas e outros artrópodes, no estilo",
+      "target": [
+        "#minecraft:arthropod"
+      ]
+    },
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga linha",
+      "item": "minecraft:string"
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

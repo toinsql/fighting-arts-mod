@@ -1,0 +1,36 @@
+{
+  "id": "primeira",
+  "order": 110,
+  "title": "A Primeira Flor",
+  "theme": "Batalha final, contra a flor da fonte",
+  "icon": "minecraft:nether_star",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Preciso te pedir uma coisa. É sobre a fonte. ...É sobre a primeira.",
+    "Ela luta por turnos. Na vez dela você fica numa caixa e só pode desviar. Procure o vão. Quando a caixa abrir, é a sua vez: bata com tudo, que ela não se defende.",
+    "Se você passar por uma vez dela sem levar nada, ela se assusta e perde o equilíbrio. Na segunda vida ela solta dois jogos juntos. E fica escuro. Aí você precisa estar Omega.",
+    "Não odeie ela, tá? Fui eu que plantei triste."
+  ],
+  "remind": "Ela ainda está cantando lá embaixo.",
+  "complete": [
+    "Ela... ela virou pro sol. Você viu? Pela primeira vez.",
+    "Ela pediu pra te dar isto. Sete passagens, sete cores, e um branco do tamanho do mundo. A Última Jarona."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença a Primeira Flor no jogo dela"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 1200
+  }
+}

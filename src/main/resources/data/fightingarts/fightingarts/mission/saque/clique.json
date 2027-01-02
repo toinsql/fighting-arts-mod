@@ -1,0 +1,31 @@
+{
+  "id": "clique",
+  "order": 20,
+  "title": "O Som do Clique",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Um corte. Outro. Uma cruz. A espada volta pra casa todas as vezes.",
+    "Quinze cruzes nos bonecos. Ouça o clique. Ele é o golpe."
+  ],
+  "remind": "Ainda ouço metal arrastando.",
+  "complete": [
+    "Limpo. O boneco só caiu depois que você virou as costas. Como deve ser.",
+    "Antes de ensinar a sumir, ensino a ficar: guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 15,
+      "text": "Complete a cruz nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 35
+  }
+}

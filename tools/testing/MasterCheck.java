@@ -7,7 +7,7 @@ import static fightingarts.MasterStage.*;
 
 /** The whole way of one style on the server: every talk, every mission, every lock, both duels and a defeat. */
 final class MasterCheck {
-    private static final List<String> TOKENS = List.of("simple", "common", "awakened", "guard", "skill1", "skill2", "skill3", "skill4", "skill5", "skill6", "skill7");
+    private static List<String> tokens;
     private static final Set<String> KNOWN = new TreeSet<>();
     private static int seenPhases;
     private static boolean broken;
@@ -15,7 +15,15 @@ final class MasterCheck {
     static void install() { MasterStage.install("MasterCheck", MasterCheck::script); }
 
     private static Set<String> known() {
-        return ask(p -> { Set<String> s = new TreeSet<>(); for (String t : TOKENS) if (Mastery.knows(p, STYLE, t)) s.add(t); return s; });
+        return ask(p -> { Set<String> s = new TreeSet<>(); for (String t : tokens) if (Mastery.knows(p, STYLE, t)) s.add(t); return s; });
+    }
+
+    private static List<String> names(Masters.Objective o) {
+        List<String> all = new ArrayList<>();
+        var t = o.data().get("target");
+        if (t != null && t.isJsonArray()) t.getAsJsonArray().forEach(e -> all.add(e.getAsString()));
+        else if (t != null) all.add(t.getAsString());
+        return all;
     }
 
     /** Says yes to everything the master asks, in the order a person reads. */
@@ -27,6 +35,22 @@ final class MasterCheck {
     }
 
     private static void script() {
+        // Every part of the style that exists, once each.
+        List<String> all = new ArrayList<>();
+        for (Masters.Mission m : Masters.missions(STYLE)) all.addAll(m.unlock());
+        tokens = all;
+        check(new HashSet<>(all).size() == all.size(), "nothing is taught twice: " + all);
+        for (String t : List.of("simple", "common", "awakened", "guard")) check(all.contains(t), "somebody teaches " + t);
+        for (int i = 1; i <= (STYLE == StyleId.ENXADA ? 8 : STYLE == StyleId.KUNGFU ? 6 : 7); i++) check(all.contains("skill" + i), "somebody teaches skill" + i);
+        check(battle(0).unlock().equals(List.of("awakened")), "the duel opens the awakening and nothing else");
+        check(battle(1).unlock().equals(List.of(STYLE == StyleId.KUNGFU ? "skill6" : "skill7")), "the full strength opens the last technique");
+        for (Masters.Mission m : Masters.missions(STYLE)) for (Masters.Objective o : m.objectives()) for (String t : names(o)) {
+            if (t.startsWith("@")) continue;
+            var id = net.minecraft.resources.ResourceLocation.parse(t.startsWith("#") ? t.substring(1) : t);
+            if (!net.neoforged.fml.ModList.get().isLoaded(id.getNamespace())) continue;
+            var types = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
+            check(t.startsWith("#") ? types.getTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, id)).isPresent() : types.containsKey(id), m.id() + " looks for something that does not exist: " + t);
+        }
         rate(100);
         build(6000);
         run("place", () -> me(p -> {
@@ -48,12 +72,12 @@ final class MasterCheck {
         });
         for (Masters.Mission m : ask(p -> Masters.missions(STYLE))) mission(m);
         run("end", () -> {
-            check(known().containsAll(TOKENS), "everything is known: " + known());
+            check(known().containsAll(tokens), "everything is known: " + known());
             me(p -> {
                 check(Mastery.mastered(p, STYLE), "mastered");
                 check(Mastery.next(p, STYLE) == null, "no mission is left");
                 var saved = p.saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString();
-                check(saved.contains("mestre_das_tres") && saved.contains("skill7"), "the way is saved with the player");
+                check(saved.contains(Masters.missions(STYLE).getLast().id()) && saved.contains(tokens.getLast()), "the way is saved with the player");
             });
         });
         defeat();
@@ -93,11 +117,17 @@ final class MasterCheck {
     }
 
     /** Goals that need hands are counted by the same doors that the game uses; fights are fought. */
+    private static final Set<String> carried = new java.util.HashSet<>();
     private static boolean work(Masters.Mission m) {
         return ask(p -> {
             if (Mastery.done(p, STYLE, m.id()) || Mastery.active(p, STYLE) != null && Mastery.ready(p, Mastery.active(p, STYLE)) && MasterTrial.of(p) == null) return true;
             p.setHealth(p.getMaxHealth());
             for (Masters.Objective o : m.objectives()) if (!Set.of("trial", "kit", "bring").contains(o.type())) Mastery.advance(p, o.type(), 1);
+            // What the master asks for is carried here.
+            for (Masters.Objective o : m.objectives()) if (o.type().equals("bring") && Mastery.active(p, STYLE) == m && carried.add(m.id() + o.text()))
+                for (int left = o.count(); left > 0; left -= 16)
+                    p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                            net.minecraft.resources.ResourceLocation.parse(o.data().get("item").getAsString())), Math.min(16, left)));
             MasterTrial trial = MasterTrial.of(p);
             if (trial == null) {
                 if (m.trial() != null && !MasterTalk.talking(p) && !Mastery.ready(p, m)) MasterTalk.open(p, near(p));
@@ -124,7 +154,7 @@ final class MasterCheck {
     private static void defeat() {
         run("phases", () -> check((seenPhases & 0b1110) == 0b1110 && broken, "the duels showed three phases and a broken stance: " + seenPhases + " " + broken));
         step("rematch", () -> me(p -> MasterTalk.open(p, near(p))), () -> {
-            me(p -> { if (MasterTalk.offers(p, "re_duelo")) MasterTalk.pick(p, "re_duelo"); });
+            me(p -> { if (MasterTalk.offers(p, "re_" + battle(0).id())) MasterTalk.pick(p, "re_" + battle(0).id()); });
             return ask(p -> boss(p) != null && boss(p).acting());
         }, 400);
         step("fall", () -> me(p -> { p.invulnerableTime = 0; 
@@ -137,7 +167,7 @@ final class MasterCheck {
         run("spared", () -> me(p -> {
             check(p.getHealth() > 1, "who falls in a trial gets up again");
             check(p.serverLevel().getEntitiesOfClass(StyleBoss.class, p.getBoundingBox().inflate(90)).isEmpty(), "the fight is cleaned up");
-            check(Mastery.knows(p, STYLE, "skill7"), "a defeat takes nothing away");
+            check(Mastery.knows(p, STYLE, tokens.getLast()), "a defeat takes nothing away");
         }));
     }
 }

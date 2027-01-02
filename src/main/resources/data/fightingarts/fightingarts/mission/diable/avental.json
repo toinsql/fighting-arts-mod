@@ -1,0 +1,30 @@
+{
+  "id": "avental",
+  "order": 10,
+  "title": "Sapato de Serviço",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:leather_boots",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Com esse pé descalço você não entra na minha cozinha.",
+    "Calce o sapato do estilo: ponha no espaço de arma e deixe as mãos vazias. Mão no bolso. É postura, não é frescura."
+  ],
+  "remind": "Sapato no espaço de arma. Mãos no bolso.",
+  "complete": [
+    "Engraxado, amarrado, e você não caiu. Contratado, por uma semana.",
+    "F pra ficar na postura da casa."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Calce o sapato do estilo no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

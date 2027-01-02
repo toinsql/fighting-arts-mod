@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Caça e Caçador",
+  "theme": "Primeira batalha contra a sentinela",
+  "icon": "minecraft:crossbow",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Tem uma lei antiga. Quem quer o arco da copa tem que tirar ele da mão de quem está lá.",
+    "Não vou ficar parada pra você mirar. Flecha dourada se apara. Sombra no chão é chuva. Eu também sei bater de perto, antes que pergunte.",
+    "Um de nós caça. Vamos ver qual."
+  ],
+  "remind": "Estou num desses galhos. Comece.",
+  "complete": [
+    "...Me acertou. No joelho. Que falta de classe.",
+    "Olhe o arco. Tem folha nascendo nele. A árvore ouviu você. V, e ela responde."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Araúna num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 280
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "medida",
+  "order": 20,
+  "title": "A Primeira Medida",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Toda coisa tem uma distância em que é fraca. Ache essa distância.",
+    "Vinte sequências inteiras nos bonecos. Inteiras. Metade de um número não é resposta."
+  ],
+  "remind": "Faltam números.",
+  "complete": [
+    "Exato. Nem um fio a mais.",
+    "Agora a distância zero: quando vem até você. Guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 20,
+      "text": "Complete a sequência nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 45
+  }
+}

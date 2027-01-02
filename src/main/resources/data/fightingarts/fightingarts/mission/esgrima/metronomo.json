@@ -1,0 +1,39 @@
+{
+  "id": "metronomo",
+  "order": 30,
+  "title": "O Metrônomo",
+  "theme": "Entrar na hora exata",
+  "icon": "minecraft:clock",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Meu assistente bate como um relógio. É o elogio e a crítica que tenho para ele.",
+    "Três aparos no tempo exato. E três esquivas quando o compasso mudar."
+  ],
+  "remind": "O metrônomo continua ligado. Irritante, não?",
+  "complete": [
+    "No tempo. Três vezes. Comecei a ter esperança, o que é perigoso.",
+    "Suba uma oitava: Salto. De cima, a ponta desce sozinha."
+  ],
+  "demo": "salto",
+  "objectives": [
+    {
+      "type": "parry",
+      "count": 3,
+      "text": "Apare golpes no instante certo"
+    },
+    {
+      "type": "dodge",
+      "count": 3,
+      "text": "Esquive de golpes do assistente"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 50
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "estreia",
+  "order": 50,
+  "title": "Noite de Estreia",
+  "theme": "Plateia difícil",
+  "icon": "minecraft:torch",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Abram as cortinas! A plateia de hoje é hostil, faminta e em boa parte morta.",
+    "Três atos. Dois minutos e meio. Se alguém vaiar, chute."
+  ],
+  "remind": "O público está ficando inquieto. E verde.",
+  "complete": [
+    "Flores! Jogaram flores! E um braço.",
+    "Agora o número que lota a casa: Voadora. Acerte a primeira e a câmera te ama."
+  ],
+  "demo": "voadora",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva aos três atos"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 6
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:skeleton",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:zombie",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:creeper",
+          "count": 1
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:witch",
+          "count": 1
+        }
+      ]
+    ],
+    "time": 150
+  },
+  "reward": {
+    "xp": 85
+  }
+}

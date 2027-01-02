@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 90,
+  "title": "O Espelho do Lago",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:blue_orchid",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Há um lago no alto da montanha. Quem olha nele vê quem é. A maioria desce correndo.",
+    "Hoje o lago sou eu. Mostre quem você é. O que brilhar dourado, apare. O chão que ficar vermelho, deixe para mim.",
+    "Não precisa ter pressa. Eu não tenho."
+  ],
+  "remind": "O lago está calmo. Ainda.",
+  "complete": [
+    "Ha... Meus joelhos. Faz sessenta anos que eles não viam o chão tão de perto.",
+    "Viu as gotas em volta de você? Elas subiram sozinhas. Com V, a água inteira sobe. É o Despertar."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Mestre Tao num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 280
+  }
+}

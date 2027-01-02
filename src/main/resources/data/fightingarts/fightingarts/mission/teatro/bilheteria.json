@@ -1,0 +1,39 @@
+{
+  "id": "bilheteria",
+  "order": 40,
+  "title": "Casa Cheia",
+  "theme": "Juntar público",
+  "icon": "minecraft:paper",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Cada um da plateia precisa de um ingresso, e cada ingresso precisa de papel. Economia básica.",
+    "Traga doze papéis. E derrote dez curiosos que tentaram entrar sem pagar."
+  ],
+  "remind": "A fila dobra a esquina. A esquina também é de papelão.",
+  "complete": [
+    "Esgotado! Pela primeira vez! Pela primeira vez hoje!",
+    "X. Esse é o traje de gala."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 12,
+      "text": "Traga papel",
+      "item": "minecraft:paper"
+    },
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote monstros, no estilo",
+      "target": [
+        "@monster"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 60
+  }
+}

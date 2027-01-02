@@ -1,0 +1,39 @@
+{
+  "id": "cerca",
+  "order": 40,
+  "title": "A Cerca Aguenta",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:oak_fence",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Cerca boa não é a que nunca leva coice. É a que leva e continua em pé.",
+    "Meu ajudante vai te bater. Segura primeiro. Depois, levanta a guarda só na hora do coice, e vê o que acontece com a perna dele."
+  ],
+  "remind": "Meu ajudante está lá, coçando a mão.",
+  "complete": [
+    "Ele vai mancar uma semana. Bom trabalho.",
+    "Chega de brincadeira de quintal. Com X você pega na enxada a sério."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 6,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 3,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 45
+  }
+}

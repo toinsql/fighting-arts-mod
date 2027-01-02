@@ -1,0 +1,30 @@
+{
+  "id": "bainha",
+  "order": 10,
+  "title": "Uma Lâmina na Bainha",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:iron_sword",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Espada desembainhada é ameaça. Embainhada é promessa.",
+    "Uma katana, sozinha no espaço de arma. Não tire ainda. Você vai querer. Não tire."
+  ],
+  "remind": "Falta a lâmina. Ou sobra outra coisa.",
+  "complete": [
+    "Boa. Ela dorme bem.",
+    "F. Acorde devagar."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe uma katana no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

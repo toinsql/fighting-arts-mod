@@ -1,0 +1,39 @@
+{
+  "id": "amigos",
+  "order": 100,
+  "title": "Seis Amigos",
+  "theme": "Não lutar sozinho",
+  "icon": "minecraft:cake",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "A flor triste cresceu triste porque cresceu sozinha. Eu demorei pra entender.",
+    "Quarenta acertos dos Amigos. E leve a flor pra ver o escuro: seis endermen."
+  ],
+  "remind": "Eles perguntaram de você. Os seis.",
+  "complete": [
+    "Eles fizeram um desenho seu! Você está voando.",
+    "E se um amigo faltar, seja quatro. Quatro Cópias!"
+  ],
+  "demo": "amigos",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 40,
+      "text": "Acerte com os Amigos",
+      "skill": 5
+    },
+    {
+      "type": "kill",
+      "count": 6,
+      "text": "Derrote endermen, no estilo",
+      "target": [
+        "minecraft:enderman"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 340
+  }
+}

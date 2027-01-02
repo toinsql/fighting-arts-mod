@@ -1,0 +1,30 @@
+{
+  "id": "ferramenta",
+  "order": 10,
+  "title": "A Ferramenta Certa",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:iron_hoe",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Todo mundo sobe aqui com espada, machado, lança. Espada não planta nada.",
+    "Arranje uma enxada, qualquer uma, e ponha no espaço de arma do inventário. Deixe a outra mão livre. Você vai precisar dela pra tirar lama do olho."
+  ],
+  "remind": "Ainda sem enxada? O trigo cresceu esperando você.",
+  "complete": [
+    "Hm. O cabo está verde e a lâmina está cega. Igual a você. Vai dar certo.",
+    "Com F você pega nela sem compromisso."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe uma enxada no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

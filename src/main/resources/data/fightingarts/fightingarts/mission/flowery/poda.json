@@ -1,0 +1,42 @@
+{
+  "id": "poda",
+  "order": 70,
+  "title": "Poda Radical",
+  "theme": "Levantar e cortar",
+  "icon": "minecraft:bamboo",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Flor boa cresce onde a gente abre espaço. Hoje é dia de abrir espaço!",
+    "Vinte com o Bambuzal. E oito bruxas ou saqueadores: eles arrancam flor pra fazer poção. Pra POÇÃO!"
+  ],
+  "remind": "Ainda tem gente com a minha flor no bolso.",
+  "complete": [
+    "Ufa! O jardim respirou.",
+    "E pra quem foge: Espinheiro. Nasce atrás e empurra até você. Abraço pontudo!"
+  ],
+  "demo": "espinheiro",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 20,
+      "text": "Acerte com o Bambuzal",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote bruxas ou saqueadores, no estilo",
+      "target": [
+        "minecraft:witch",
+        "minecraft:pillager",
+        "minecraft:vindicator",
+        "minecraft:evoker"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 190
+  }
+}

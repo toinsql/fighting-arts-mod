@@ -1,0 +1,39 @@
+{
+  "id": "punho",
+  "order": 50,
+  "title": "A Outra Margem",
+  "theme": "A postura dos punhos",
+  "icon": "minecraft:leather",
+  "unlock": [
+    "fists"
+  ],
+  "offer": [
+    "Todo rio tem duas margens. Você só conhece a dos pés.",
+    "Derrube dez mortos que andam, com as mãos fechadas ou abertas, tanto faz. Eles erraram o caminho de casa. E traga bambu: vou remendar a ponte entre as margens."
+  ],
+  "remind": "A ponte ainda está quebrada.",
+  "complete": [
+    "Agora há caminho dos dois lados.",
+    "Com R você troca de margem: chute e soco, soco e chute. Cada técnica tem as duas formas."
+  ],
+  "demo": "barragem",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote mortos-vivos no estilo",
+      "target": [
+        "#minecraft:undead"
+      ]
+    },
+    {
+      "type": "bring",
+      "count": 32,
+      "text": "Traga bambu",
+      "item": "minecraft:bamboo"
+    }
+  ],
+  "reward": {
+    "xp": 60
+  }
+}

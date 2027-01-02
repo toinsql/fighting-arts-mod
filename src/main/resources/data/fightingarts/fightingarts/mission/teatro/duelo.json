@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "O Papel Principal",
+  "theme": "Primeira batalha contra o mestre",
+  "icon": "minecraft:blaze_powder",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Só cabe um protagonista no cartaz. E o cartaz já foi impresso. Com a minha cara.",
+    "Eu minto com os ombros, com os dublês e com o preço do ingresso. O brilho dourado é a única coisa honesta em mim. Apare nele.",
+    "Luzes! Câmera! Ai meu Deus, você veio mesmo!"
+  ],
+  "remind": "O papel ainda é meu! Meu!",
+  "complete": [
+    "...Ouviu isso? Aplauso. De verdade. Eu não mandei.",
+    "Toma. É o sol do cenário. Aperta contra o peito. V. Brilha, meu filho."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Tome o papel principal de Augusto"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 340
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "compras",
+  "order": 30,
+  "title": "Lista de Compras",
+  "theme": "Ingredientes frescos",
+  "icon": "minecraft:cod",
+  "unlock": [
+    "skill4"
+  ],
+  "offer": [
+    "Meia-noite e a despensa está vazia. Preciso de peixe, batata assada e açúcar.",
+    "Não compre de ninguém com cara triste. E volte antes que a manteiga derreta."
+  ],
+  "remind": "Peixe, batata assada, açúcar. A manteiga está olhando pra mim.",
+  "complete": [
+    "O peixe ainda tem opinião. Perfeito.",
+    "Você veio correndo pelo chão, que é o caminho dos ratos. Cozinheiro com pressa vai pelo ar: chuta ele que ele segura."
+  ],
+  "demo": "passo_ceu",
+  "objectives": [
+    {
+      "type": "bring",
+      "count": 8,
+      "text": "Traga bacalhau ou peixe cru",
+      "item": "minecraft:cod"
+    },
+    {
+      "type": "bring",
+      "count": 8,
+      "text": "Traga batatas assadas",
+      "item": "minecraft:baked_potato"
+    },
+    {
+      "type": "bring",
+      "count": 8,
+      "text": "Traga açúcar",
+      "item": "minecraft:sugar"
+    }
+  ],
+  "reward": {
+    "xp": 45,
+    "items": [
+      {
+        "id": "minecraft:cake",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "partitura",
+  "order": 60,
+  "title": "A Partitura Perdida",
+  "theme": "Escrever no ar",
+  "icon": "minecraft:writable_book",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Roubaram a minha partitura. Ossos, todos eles. Querem tocar a própria marcha fúnebre, suponho.",
+    "Derrube oito. E crave a bainha em seis para virar a página."
+  ],
+  "remind": "Continua faltando o segundo movimento.",
+  "complete": [
+    "Aqui está... manchada, mas legível.",
+    "Agora escreva no ar. Cinco linhas em círculo, e a ponta atravessa. Círculo da Pauta."
+  ],
+  "demo": "pauta",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote esqueletos de qualquer tipo, no estilo",
+      "target": [
+        "#minecraft:skeletons"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 6,
+      "text": "Acerte com o Arremesso da Bainha",
+      "skill": 1
+    }
+  ],
+  "reward": {
+    "xp": 90
+  }
+}

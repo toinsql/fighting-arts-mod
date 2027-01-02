@@ -1,0 +1,62 @@
+{
+  "id": "chuva",
+  "order": 60,
+  "title": "Chuva no Telhado",
+  "theme": "Não parar de bater",
+  "icon": "minecraft:pointed_dripstone",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Uma gota incomoda. Mil gotas mudam a casa de lugar.",
+    "Entre no pátio e enfrente três levas. Troque de postura no meio, para eu ver. Dois minutos. Depois disso o chá esfria."
+  ],
+  "remind": "O pátio está cheio. De gente, não de água.",
+  "complete": [
+    "Você ouviu? O telhado parou para escutar.",
+    "Agora segure o 1, e não solte enquanto houver parede. Barragem."
+  ],
+  "demo": "barragem",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Resista às três levas no pátio"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:husk",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:zombified_piglin",
+          "count": 4
+        }
+      ]
+    ],
+    "time": 120
+  },
+  "reward": {
+    "xp": 75
+  }
+}

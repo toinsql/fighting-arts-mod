@@ -1,0 +1,41 @@
+{
+  "style": "esgrima",
+  "name": "Maestro Valentim",
+  "title": "O Que Regeu o Silêncio",
+  "difficulty": 0.6,
+  "voice": 0.75,
+  "greeting": [
+    "Atrasado. O concerto começou há quarenta anos, %s. Por sorte, ainda estamos no primeiro movimento.",
+    "Limpe os pés. O eco desta sala guarda tudo, inclusive lama."
+  ],
+  "between": [
+    "Da capo. Do começo, para os que não falam a língua dos anjos.",
+    "Você entrou meio tempo antes. Ninguém percebeu, exceto eu e os mortos.",
+    "O silêncio também é uma nota. A mais difícil de afinar."
+  ],
+  "mastered": [
+    "Nada a corrigir. É a frase mais assustadora que já disse.",
+    "A primeira fila está vazia. Sente-se, desta vez."
+  ],
+  "defeat": [
+    "Você se mexeu na pausa. Numa pausa, não se respira.",
+    "Dourado é deixa: apare. Vermelho é ruído: saia.",
+    "Desafinou no segundo compasso. Outra vez."
+  ],
+  "stories": [
+    {
+      "ask": "Onde está a orquestra?",
+      "lines": [
+        "Sentada. Olhe bem para as cadeiras. Não, não olhe tanto.",
+        "Na noite da última peça eu pedi um silêncio perfeito. Eles foram muito obedientes."
+      ]
+    },
+    {
+      "ask": "Por que meia máscara?",
+      "lines": [
+        "A outra metade ainda é minha. Gosto de saber onde eu termino.",
+        "A porcelana não sente frio. Nem calor. Nem falta."
+      ]
+    }
+  ]
+}

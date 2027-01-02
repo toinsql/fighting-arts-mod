@@ -1,0 +1,37 @@
+{
+  "id": "copa",
+  "order": 40,
+  "title": "De Galho em Galho",
+  "theme": "Atirar sem chão",
+  "icon": "minecraft:oak_leaves",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Chão é pra quem não tem corda.",
+    "Use o gancho oito vezes. E acerte dez flechas com os pés no ar. A floresta vai parecer menor."
+  ],
+  "remind": "Você ainda pisa muito.",
+  "complete": [
+    "Agora sim. Quase um esquilo.",
+    "X. O arco inteiro, sem segurar nada."
+  ],
+  "demo": "bow",
+  "objectives": [
+    {
+      "type": "use",
+      "count": 8,
+      "text": "Use a Flecha Gancho",
+      "skill": 4
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte flechas no ar",
+      "air": true
+    }
+  ],
+  "reward": {
+    "xp": 55
+  }
+}

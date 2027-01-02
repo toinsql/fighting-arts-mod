@@ -205,6 +205,7 @@ public final class EnxadaSkills {
                 || StyleDefense.guarding(player) || StyleDefense.disarmed(player)
                 || StyleService.isAttackLocked(style.phase(), style.combo(), now - style.comboStart())) return;
         if (now < c.ready[input - 1]) return;
+        if (!Mastery.mayUse(player, StyleId.ENXADA, input)) return;
         if (input == 8) {
             summonCrow(player, c, now);
             return;
@@ -213,6 +214,7 @@ public final class EnxadaSkills {
         if ((input == 1 || input == 3 || input == 4) && (!player.onGround() || player.isInWater() || player.isInLava())) return;
         if (simple ? !SantoryuSkills.hasSimpleCharge(player, now) : SantoryuSkills.energy(player) < COST[input - 1]) return;
         var action = new Action(input, player, style.mode() == StyleMode.AWAKENED, simple, weaponDamage(player));
+        Mastery.used(player, StyleId.ENXADA, input);
         if (input == 5) {
             List<LivingEntity> targets = targets(player, player.getBoundingBox().inflate(10)).stream()
                     .filter(target -> target.distanceToSqr(player) <= 100)
@@ -781,6 +783,7 @@ public final class EnxadaSkills {
             }
         }
         if ((slot < 0 && !full) || !SantoryuSkills.spendEnergy(player, full ? CROW_UPGRADE_COST : COST[7])) return;
+        Mastery.used(player, StyleId.ENXADA, 8);
         if (full) {
             Crow crow = c.crows[upgrade];
             crow.level++;

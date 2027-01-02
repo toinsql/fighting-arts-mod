@@ -1,0 +1,37 @@
+{
+  "id": "no_ar",
+  "order": 40,
+  "title": "Omelete Não Encosta no Chão",
+  "theme": "Lutar sem pisar",
+  "icon": "minecraft:egg",
+  "unlock": [
+    "common"
+  ],
+  "offer": [
+    "Regra da omelete: depois que sobe, só desce pronta.",
+    "Suba com o Sky Walk, chute o ar quantas vezes quiser, e acerte alguém antes de encostar. Dez vezes."
+  ],
+  "remind": "Ainda vejo casca de ovo no chão.",
+  "complete": [
+    "Dourada dos dois lados.",
+    "Chega de café da manhã. Com X você entra no serviço do jantar."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte ataques no ar",
+      "air": true
+    },
+    {
+      "type": "use",
+      "count": 5,
+      "text": "Suba com o Sky Walk",
+      "skill": 4
+    }
+  ],
+  "reward": {
+    "xp": 50
+  }
+}

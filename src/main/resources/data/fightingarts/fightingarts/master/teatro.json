@@ -1,0 +1,41 @@
+{
+  "style": "teatro",
+  "name": "Augusto Papelão",
+  "title": "O Grande Mentiroso",
+  "difficulty": 0.72,
+  "voice": 1.0,
+  "greeting": [
+    "Senhoras, senhores e %s! Você chegou atrasado. A peça começou quando você nasceu.",
+    "Bem-vindo ao maior teatro do mundo! Não encoste. Ele cai."
+  ],
+  "between": [
+    "Ah, o intervalo! Coma algo. A pipoca é de papelão.",
+    "Ninguém reparou na sua ausência. Mentira. Eu reparei."
+  ],
+  "mastered": [
+    "Não tenho mais mentira pra te ensinar. Isso também é mentira.",
+    "Seu nome está no cartaz. Atrás do meu. Bem pequeno."
+  ],
+  "defeat": [
+    "Três dedos levantados: dois são mentira. O brilho dourado do último é verdade.",
+    "Quatro de mim? Só um levanta a mão de verdade. Os outros explodem quando a gente acredita.",
+    "Fique na luz! No teatro, quem está no escuro não existe.",
+    "Se eu morrer bonito demais, desconfie."
+  ],
+  "stories": [
+    {
+      "ask": "Isso tudo é papelão?",
+      "lines": [
+        "Tudo! As casas, o sol, as árvores. A plateia também.",
+        "Eu? Hã. Não me molhe, por favor."
+      ]
+    },
+    {
+      "ask": "Por que mentir numa luta?",
+      "lines": [
+        "Porque a verdade dói e a mentira distrai da dor. É caridade.",
+        "O golpe é sempre verdadeiro. Só o aviso é que não."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "cliente_dificil",
+  "order": 50,
+  "title": "Cliente Difícil",
+  "theme": "Guarda e aparo",
+  "icon": "minecraft:bell",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Tem um cliente que reclama de tudo. Mandou a sopa voltar três vezes e agora quer falar comigo com os pés.",
+    "Ele é meu ajudante, na verdade. Mas ele leva o papel a sério. Apare. O cliente nunca tem razão quando chuta primeiro."
+  ],
+  "remind": "O cliente ainda está na areia, batendo o talher.",
+  "complete": [
+    "Ele pediu a conta. E deixou gorjeta!",
+    "Carneiro, então. Pescoço, costela, e os dois pés de sobremesa: Mouton Shot."
+  ],
+  "demo": "mouton",
+  "objectives": [
+    {
+      "type": "block",
+      "count": 5,
+      "text": "Bloqueie golpes do ajudante"
+    },
+    {
+      "type": "parry",
+      "count": 4,
+      "text": "Apare golpes no instante certo"
+    }
+  ],
+  "trial": {
+    "kind": "spar",
+    "count": 1
+  },
+  "reward": {
+    "xp": 60
+  }
+}

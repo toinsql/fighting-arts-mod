@@ -1,0 +1,31 @@
+{
+  "id": "ensaio",
+  "order": 20,
+  "title": "Ensaio Geral",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Um soco. Outro. E um chute que ninguém pediu. Ritmo de comédia: tá, tá, TÁ!",
+    "Doze vezes. Os bonecos são ótimos colegas: nunca esquecem a fala."
+  ],
+  "remind": "De novo! Com emoção!",
+  "complete": [
+    "Vi um boneco segurando o choro.",
+    "Agora, a pausa dramática: guarda. Fique parado e pareça importante."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 12,
+      "text": "Complete o combo nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

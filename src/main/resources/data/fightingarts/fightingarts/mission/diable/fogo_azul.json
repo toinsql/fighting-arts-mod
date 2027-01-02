@@ -1,0 +1,36 @@
+{
+  "id": "fogo_azul",
+  "order": 110,
+  "title": "O Fogo Azul",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:soul_campfire",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Fogo vermelho é raiva. Amarelo é pressa. Azul é quando você para de pensar e só ama o que está fazendo.",
+    "Eu não acendo o azul há doze anos. Hoje o salão inteiro vai virar frigideira: quando o chão ficar quente, procure o anel frio. Quando a hélice vier, pule.",
+    "E no fim eu vou subir tão alto que você vai me perder de vista. Quando a sombra crescer, corra.",
+    "Bon appétit."
+  ],
+  "remind": "As panelas estão brancas de tão quentes. Venha.",
+  "complete": [
+    "...Delicioso. Foi a melhor luta que eu já comi.",
+    "O azul não queima quem tem fome de verdade. Ifrit Jambe. Guarde pra quem merece a receita inteira."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao fogo azul de Madame Flambard"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 620
+  }
+}

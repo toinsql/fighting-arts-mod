@@ -1,0 +1,37 @@
+{
+  "id": "berceuse",
+  "order": 100,
+  "title": "Canção de Ninar",
+  "theme": "Fazer dormir",
+  "icon": "minecraft:jukebox",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Os que estão nas cadeiras dormem mal. Falta a canção.",
+    "Acerte doze vezes com a Alma Gigante: o chão precisa vibrar na nota certa. E me traga um bloco de notas, o meu secou."
+  ],
+  "remind": "Eles ainda se reviram.",
+  "complete": [
+    "Ouça. Respiração. Todos ao mesmo tempo.",
+    "A lâmina na bainha, três tempos. Cantiga. Quem está perto dorme. Quem é seu, melhora."
+  ],
+  "demo": "cantiga",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 12,
+      "text": "Acerte com a Alma Gigante",
+      "skill": 5
+    },
+    {
+      "type": "bring",
+      "count": 2,
+      "text": "Traga blocos de notas",
+      "item": "minecraft:note_block"
+    }
+  ],
+  "reward": {
+    "xp": 205
+  }
+}

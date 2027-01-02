@@ -1,0 +1,37 @@
+{
+  "id": "espantalho",
+  "order": 120,
+  "title": "O Espantalho Sem Dono",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:jack_o_lantern",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Chegou a hora que eu não queria. Ele quer te conhecer.",
+    "Não sou eu quem vai lutar. Eu vou emprestar as costas, e ele vai descer do poste. Ele não cansa, não sangra e não sabe parar.",
+    "Foice rasteira, pule. Corvo dourado, apare. E quando ele levantar os braços pela última vez, corra pro círculo de palha. É o único pedaço que ele não colhe.",
+    "Se eu não voltar pro corpo, as galinhas comem duas vezes por dia."
+  ],
+  "remind": "Ele está esperando. Está sorrindo, acho.",
+  "complete": [
+    "...Ufa. Ainda sou eu. Conta os meus dedos pra mim.",
+    "Ele voltou pro poste sozinho. Nunca fez isso. Deve ser respeito.",
+    "E deixou uma coisa pra você: a névoa dele. Quando você abre o campo, quem entra não sai."
+  ],
+  "demo": "campo",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao espantalho"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 600
+  }
+}

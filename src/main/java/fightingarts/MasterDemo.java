@@ -53,6 +53,32 @@ public final class MasterDemo {
             var packet = new SantoryuSkills.Effect(kind, move.slot() == 2 || move.slot() == 0 ? eye : feet, to, master.getId());
             later(level, delay, () -> { if (!master.isRemoved()) PacketDistributor.sendToPlayersTrackingEntity(master, packet); });
         }
-        master.playSound(id.equals("awaken") ? CombatSounds.SANTORYU_AWAKEN.get() : CombatSounds.THREE_SWORDS.get(), 1, 1);
+        if (style == StyleId.SANTORYU) {
+            master.playSound(id.equals("awaken") ? CombatSounds.SANTORYU_AWAKEN.get() : CombatSounds.THREE_SWORDS.get(), 1, 1);
+            return;
+        }
+        if (id.equals("awaken")) { StyleVoices.awakened(master, style); return; }
+        master.playSound(BossArts.cry(style), 1, 1);
+        if (move == null) return;
+        // The effects of a style look for somebody: an unseen body on the sand takes the blow.
+        var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, feet.x + way.x * 5, feet.y, feet.z + way.z * 5);
+        stand.setInvisible(true);
+        stand.setNoGravity(true);
+        stand.setInvulnerable(true);
+        stand.setSilent(true);
+        level.addFreshEntity(stand);
+        MobTechnique shown = move;
+        later(level, 10, () -> { if (!master.isRemoved()) MobEffectsBridge.start(master, stand, shown, level.getGameTime()); });
+        int at = windup + 10;
+        for (int pulse = 0; pulse < 12; pulse++) {
+            int n = pulse;
+            later(level, at, () -> {
+                if (!master.isRemoved()) MobEffectsBridge.impact(master, stand, style, shown, awake, stand.position().add(0, 1, 0), level.getGameTime(), n);
+            });
+            int step = move.interval(pulse, awake);
+            if (step <= 0) break;
+            at += step;
+        }
+        later(level, Math.max(at, end) + 30, stand::discard);
     }
 }

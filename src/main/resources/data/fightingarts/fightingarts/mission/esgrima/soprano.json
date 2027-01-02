@@ -1,0 +1,41 @@
+{
+  "id": "soprano",
+  "order": 90,
+  "title": "A Voz Fria",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:blue_ice",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Desperto, tudo o que você corta fica um pouco mais quieto.",
+    "Doze, desperto. E oito cortes da névoa, para ver o gelo cantar."
+  ],
+  "remind": "Ela ainda não cantou até o fim.",
+  "complete": [
+    "Lá em cima, atrás de você. Não vire. Ela é tímida.",
+    "Deixe-a ficar de pé. Alma Gigante. Ela repete o que o seu braço fizer. Faça direito."
+  ],
+  "demo": "alma",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com o Corte da Névoa, desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 175
+  }
+}

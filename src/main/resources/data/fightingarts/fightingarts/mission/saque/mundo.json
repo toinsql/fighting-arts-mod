@@ -1,0 +1,36 @@
+{
+  "id": "mundo",
+  "order": 110,
+  "title": "O Corte do Mundo",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:nether_star",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Aquela noite, eu só queria saber até onde ia o corte.",
+    "Vou fazer de novo. Com você no meio. Quando o mundo ficar cinza, procure a linha: onde ela passar, a terra, o ar e você se dividem. Saia dela e espere o clique.",
+    "Os dentes sobem do chão. Os meus vultos cortam por mim. E quando só sobrar o som, apare. Não olhe. Apare.",
+    "Se a lua cair, eu conserto."
+  ],
+  "remind": "Falta metade dela. Vamos ver a outra metade de você.",
+  "complete": [
+    "Ela não caiu. Você estava na frente.",
+    "Uma linha. Só uma. De um lado do mundo ao outro. Corte do Mundo. Pense bem onde vai passar."
+  ],
+  "demo": "corte_rubro",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Sobreviva ao Corte do Mundo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 760
+  }
+}

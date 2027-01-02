@@ -1,0 +1,43 @@
+{
+  "style": "materia",
+  "name": "Ezequiel",
+  "title": "O Arquiteto do Último Dia",
+  "difficulty": 0.95,
+  "voice": 0.8,
+  "greeting": [
+    "%s. Seu nome tem peso. Pouco. Dá pra resolver.",
+    "Não olhe pro olho. Ele já olhou pra você."
+  ],
+  "between": [
+    "Você voltou inteiro. Anotei. Ele também.",
+    "As correntes cantaram essa noite. É raro."
+  ],
+  "mastered": [
+    "Não tenho medida maior pra te dar.",
+    "Ele piscou pra você. Ele nunca pisca."
+  ],
+  "defeat": [
+    "O chão avisa antes de deixar de existir. Leia o chão.",
+    "Quando Ele disser 'não temas', não se mexa. É literal.",
+    "As rodas têm um vão. Sempre têm. Nada é perfeito, nem o que é perfeito.",
+    "O raio do olhar gira. Atravesse com o passo, não com a coragem."
+  ],
+  "stories": [
+    {
+      "ask": "O que é aquilo lá em cima?",
+      "lines": [
+        "Eu desenhei um círculo perfeito. Ele veio morar dentro.",
+        "Os antigos chamavam de Ofanim. Ele não chama a si mesmo de nada. Ele só olha."
+      ]
+    },
+    {
+      "ask": "Por que as correntes?",
+      "lines": [
+        "Não prendem Ele aqui. Prendem aqui n'Ele.",
+        "Se soltarem, não sobra cima nem baixo. Por isso eu dou aula."
+      ]
+    }
+  ],
+  "beast_name": "Ofanim",
+  "beast_title": "As Rodas Cheias de Olhos"
+}

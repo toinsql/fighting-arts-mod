@@ -1,0 +1,68 @@
+{
+  "id": "invasao",
+  "order": 50,
+  "title": "Gado Solto",
+  "theme": "Chegar antes",
+  "icon": "minecraft:lead",
+  "unlock": [
+    "skill1"
+  ],
+  "offer": [
+    "Toda noite de lua eles saem do brejo e pisam na minha plantação. Não sabem o que é fila, não sabem o que é cerca.",
+    "Entre na terra arada e bote todos pra fora. Mas corre: o sol nasce em três minutos e eu preciso regar."
+  ],
+  "remind": "A terra está preparada. Eles também.",
+  "complete": [
+    "Você correu mais do que eles. Já é meio caminho.",
+    "O outro meio é correr com a lâmina baixa e levar quem estiver na frente. Chama Corrida do Arado."
+  ],
+  "demo": "corrida",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Limpe a lavoura antes do sol nascer"
+    }
+  ],
+  "trial": {
+    "kind": "waves",
+    "waves": [
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 4
+        },
+        {
+          "entity": "minecraft:husk",
+          "count": 3
+        }
+      ],
+      [
+        {
+          "entity": "minecraft:zombie",
+          "count": 5
+        },
+        {
+          "entity": "minecraft:zombified_piglin",
+          "count": 3
+        },
+        {
+          "entity": "minecraft:ravager",
+          "count": 1,
+          "health": 45,
+          "scale": 0.7
+        }
+      ]
+    ],
+    "time": 180
+  },
+  "reward": {
+    "xp": 70
+  }
+}

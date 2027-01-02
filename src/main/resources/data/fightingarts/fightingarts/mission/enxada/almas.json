@@ -1,0 +1,40 @@
+{
+  "id": "almas",
+  "order": 110,
+  "title": "Companhia no Campo",
+  "theme": "Juntar almas",
+  "icon": "minecraft:carved_pumpkin",
+  "unlock": [
+    "skill8"
+  ],
+  "offer": [
+    "Você acha que ele fica ali parado por causa da palha? É o que tem dentro.",
+    "Quem cai enquanto você está desperto deixa um fiapo de alma. Junte bastante. Enterre uns três pela cova, que é mais educado."
+  ],
+  "remind": "Ainda está vazio aí dentro.",
+  "complete": [
+    "Ouviu? Eles riram. Gostaram de você.",
+    "Agora pode chamar os pequenos. São cinco, são feios, e param golpe no seu lugar. Não dê nome a eles."
+  ],
+  "demo": "corvo",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 15,
+      "text": "Colha almas: derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Enterre inimigos na Cova Aberta",
+      "skill": 6
+    }
+  ],
+  "reward": {
+    "xp": 180
+  }
+}

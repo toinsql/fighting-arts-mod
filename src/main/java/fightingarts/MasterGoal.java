@@ -47,12 +47,29 @@ final class MasterGoal extends FighterGoal {
     /** The body keeps the direction it chose, so that a blow can be stepped around. */
     boolean locked;
     double worth = 22;
-    Vec3 mark = Vec3.ZERO, heading = Vec3.ZERO;
+    Vec3 mark = Vec3.ZERO, from = Vec3.ZERO, heading = Vec3.ZERO;
     int beat;
     final Set<UUID> struck = new HashSet<>();
     private final Map<UUID, Long> sore = new HashMap<>();
 
     private record Later(long at, Runnable act) {}
+
+    /** Something on its way through the air. aim stays null if it only goes straight on. */
+    private static final class Shot {
+        Vec3 at, way;
+        final double size;
+        final float damage;
+        final boolean red;
+        int left;
+        ServerPlayer aim;
+        double turn;
+        int id, variant;
+        java.util.function.Consumer<Vec3> end;
+        final Set<UUID> met = new HashSet<>();
+        Shot(Vec3 at, Vec3 way, double size, float damage, boolean red, int left) { this.at = at; this.way = way; this.size = size; this.damage = damage; this.red = red; this.left = left; }
+    }
+    private final List<Shot> shots = new ArrayList<>();
+    private static int flights = 1_500_000_000;
 
     private static final class Flying {
         Vec3 at;
@@ -142,26 +159,34 @@ final class MasterGoal extends FighterGoal {
         // Nobody reacts at once: a meal is seen after some ticks.
         if (eating) { if (startled == 0) startled = now + 5 + mob.getRandom().nextInt(6); } else startled = 0;
         boolean greedy = startled > 0 && now >= startled;
-        if (now >= nextArt || greedy) {
+        if ((now >= nextArt || greedy) && !hush(now)) {
             BossArt next = choose(now, d, greedy);
             if (next != null) {
                 if (greedy) habits.greed = Math.min(1, habits.greed + .3);
                 begin(next, now);
                 return true;
             }
-            nextArt = Math.max(nextArt, now + 10);
+            nextArt = Math.max(nextArt, now + (boss.beast() ? 4 : 10));
+        }
+        if (boss.beast()) {
+            if (!hush(now)) stalk(now, d);
+            return true;
         }
         // Between two thoughts a fighter never stands still.
         if (now < nextThink || now < pressureUntil) stalk(now, d);
         return false;
     }
 
+    /** Until then nothing happens by itself: the turn of the player. */
+    long quiet;
+    boolean hush(long now) { return now < quiet; }
+
     private BossArt choose(long now, double d, boolean greedy) {
         List<BossArt> legal = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
         double sum = 0;
         for (BossArt a : arts) {
-            if (!a.fits(boss.form(), boss.phase()) || d < a.min || d > a.max || rested.getOrDefault(a.id, 0L) > now) continue;
+            if (boss.beast() && a == BossArts.FEINT || !a.fits(boss.form(), boss.phase()) || d < a.min || d > a.max || rested.getOrDefault(a.id, 0L) > now) continue;
             double w = a.weight;
             if (a.id.equals(before)) w *= .15;
             if (a.breaks) w *= 1 + 1.8 * habits.guard;
@@ -193,6 +218,7 @@ final class MasterGoal extends FighterGoal {
 
     private void finishArt(long now) {
         if (art == null) return;
+        mob.setInvisible(false);
         before = art.id;
         if (boss.state() == StyleBoss.LAST_STAND) {
             art = null;
@@ -207,6 +233,7 @@ final class MasterGoal extends FighterGoal {
         mob.setNoGravity(false);
         double pace = boss.form() == 1 ? boss.phase() > 1 ? .5 : .65 : boss.phase() > 1 ? .65 : .85;
         nextArt = now + (long) ((38 + mob.getRandom().nextInt(44)) * pace);
+        if (boss.beast()) nextArt = Math.max(quiet, now + 8 + mob.getRandom().nextInt(boss.phase() > 1 ? 10 : 20));
         // Sometimes the next great move grows out of the last one.
         if (hot() && mob.getRandom().nextDouble() < .16 + .12 * boss.form() * boss.phase()) nextArt = now + 4;
         recover = now + 3 + mob.getRandom().nextInt(5);
@@ -233,7 +260,7 @@ final class MasterGoal extends FighterGoal {
         var s = decision.scores;
         // The awakening comes with the second phase and the last technique with the last stand, never by chance.
         s.remove("awaken");
-        s.put("tres_mares", -1.);
+        for (var move : MobTechnique.kit(style)) if (move.slot() == (style == StyleId.KUNGFU ? 6 : 7) && move.ultimate()) s.put(move.id(), -1.);
         for (var move : MobTechnique.kit(style)) {
             Double score = s.get(move.id());
             if (score == null || score <= 0) continue;
@@ -294,6 +321,13 @@ final class MasterGoal extends FighterGoal {
         takenAt = now;
         // A good row of blows deserves its end, but then the master gets away.
         if (art != null || now <= freeAt || boss.state() != StyleBoss.FIGHTING || waking) return;
+        if (boss.beast()) {
+            // A thing without arms to guard with throws everybody off.
+            if (taken < 7 || hush(now)) return;
+            freeAt = now + 110;
+            forced = BossArts.THROW_OFF;
+            return;
+        }
         boolean answer = taken >= 3 && mob.getRandom().nextDouble() < (hot() ? .5 : .34);
         if (answer || taken >= 5) {
             freeAt = now + (hot() ? 50 : 80);
@@ -315,7 +349,7 @@ final class MasterGoal extends FighterGoal {
         if (art != null && !art.stubborn) finishArt(now);
         cast = null;
         flight = null;
-        animate("parried", now, now + 1, now + 18);
+        animate(boss.beast() ? "idle" : "parried", now, now + 1, now + 18);
         recover = now + 20;
         glide(towards(by.position()).scale(-1), .5);
     }
@@ -327,9 +361,11 @@ final class MasterGoal extends FighterGoal {
         forced = null;
         locked = false;
         flying.clear();
+        shots.clear();
         later.clear();
         guardUntil = dashUntil = 0;
         mob.setNoGravity(false);
+        mob.setInvisible(false);
         animate("kneel", now, now + 6, now + ticks);
         recover = now + ticks;
     }
@@ -445,6 +481,7 @@ final class MasterGoal extends FighterGoal {
     @Override void defend(LivingIncomingDamageEvent event) {
         if (!boss.acting()) return;
         boolean was = event.isCanceled();
+        if (art != null && art.away && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) { event.setCanceled(true); return; }
         super.defend(event);
         if (!was && event.isCanceled() && dashUntil <= level.getGameTime()) boss.strain(event.getAmount() * .35);
     }
@@ -471,6 +508,7 @@ final class MasterGoal extends FighterGoal {
 
     void pose(String action, int step, int contactIn, int endIn) {
         combo = step;
+        if (style == StyleId.HIGHWOOD && action.equals("basic")) action = "bow";
         animate(action, now(), now() + contactIn, now() + endIn);
     }
 
@@ -584,6 +622,137 @@ final class MasterGoal extends FighterGoal {
         });
     }
 
+    /** Flies straight on at the height of a chest. Gold may be turned away with the blade, red may not. */
+    void shot(Vec3 from, Vec3 way, double size, double damage, int ticks, int variant, boolean red) {
+        shots.add(new Shot(from, way, size, (float) damage, red, ticks));
+        fx(MasterNetwork.Fx.Kind.SHOT, from, way, size, variant, ticks, red);
+    }
+
+    /** Looks for its prey, and turns only so much in each tick. A blade that meets it in time ends it. */
+    void hunt(ServerPlayer aim, Vec3 from, Vec3 way, double size, double damage, double turn, int ticks, int variant, java.util.function.Consumer<Vec3> end) {
+        Shot s = new Shot(from, way, size, (float) damage, false, ticks);
+        s.aim = aim;
+        s.turn = turn;
+        s.id = ++flights;
+        s.variant = variant;
+        s.end = end;
+        shots.add(s);
+        trail(s, from, from);
+    }
+
+    private void trail(Shot s, Vec3 from, Vec3 to) {
+        MasterNetwork.fx(level, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.TRAIL, style, s.id, from, to, (float) s.size, s.variant, s.left, false));
+    }
+
+    /** A thing of this style comes down here, or up, and stays for a while. It is only to be seen. */
+    void prop(Vec3 at, double size, int variant, int warn, int stay) { fx(MasterNetwork.Fx.Kind.PROP, at, new Vec3(stay, 0, 0), size, variant, warn, true); }
+
+    /** The floor itself is the danger, for a while. */
+    void field(Vec3 at, double radius, int warn, int ticks, int every, double damage, int variant) {
+        fx(MasterNetwork.Fx.Kind.CIRCLE, at, at, radius, 1, warn, true);
+        later(warn, () -> fx(MasterNetwork.Fx.Kind.FIELD, at, at, radius, variant, ticks, true));
+        for (int t = 0; t < ticks - 3; t += every) later(warn + t, () -> disc(at, radius, damage, true, 1.6));
+    }
+
+    /** A line of power as long as the arena: first the mark on the floor, then the blow. */
+    void beam(Vec3 from, Vec3 to, double half, double damage, int warn, int variant) {
+        fx(MasterNetwork.Fx.Kind.LANE, from, to, 1, half, warn, true);
+        later(warn, () -> {
+            fx(MasterNetwork.Fx.Kind.BEAM, from, to, half, variant, 16, true);
+            lane(from, to, half, damage, true);
+        });
+    }
+
+    /** The whole sand is reaped, but for some small places. */
+    void reap(List<Vec3> safe, double radius, int warn, double damage) {
+        Vec3 mid = boss.trial.middle();
+        for (Vec3 s : safe) fx(MasterNetwork.Fx.Kind.SAFE, s, mid, radius, 1, warn, false);
+        later(warn, () -> {
+            fx(MasterNetwork.Fx.Kind.CRASH, mid, mid, MasterTrial.RADIUS - 1, 1, 20, true);
+            fx(MasterNetwork.Fx.Kind.QUAKE, mid, mid, 1.2, 1, 14, false);
+            for (ServerPlayer p : boss.prey())
+                if (safe.stream().noneMatch(s -> p.position().subtract(s).horizontalDistance() <= radius + .25)) hit(p, damage, true, mid.add(0, 1, 0));
+        });
+    }
+
+    /** A ring of the floor between two distances. */
+    void band(Vec3 at, double inner, double outer, int warn, double damage) {
+        fx(MasterNetwork.Fx.Kind.BAND, at, at, outer, inner, warn, true);
+        later(warn, () -> {
+            for (ServerPlayer p : boss.prey()) {
+                double r = p.position().subtract(at).horizontalDistance();
+                if (r > inner - .2 && r < outer + .2 && p.getY() < at.y + 2.4) hit(p, damage, true, at.add(0, 1, 0));
+            }
+        });
+    }
+
+    /** Comes over the whole sand after warn ticks. Either it has a gap, or it is low enough for a jump (gap below 0). */
+    void wall(Vec3 way, double where, double gap, double speed, double damage, int warn) {
+        Vec3 from = boss.trial.middle().subtract(way.scale(17)), aside = new Vec3(-way.z, 0, way.x);
+        boolean low = gap <= 0;
+        fx(MasterNetwork.Fx.Kind.WALL, from, way.scale(speed), where, gap, warn, !low);
+        Set<UUID> met = new HashSet<>();
+        for (int i = 0; i * speed < 34; i++) {
+            double at = i * speed;
+            later(warn + i, () -> {
+                for (ServerPlayer p : boss.prey()) {
+                    Vec3 d = p.position().subtract(from);
+                    if (Math.abs(d.dot(way) - at) > speed * .5 + .35 || (low ? p.getY() > from.y + .8 : Math.abs(d.dot(aside) - where) < gap - .1) || !met.add(p.getUUID())) continue;
+                    hit(p, damage, true, p.position().subtract(way).add(0, 1, 0));
+                }
+            });
+        }
+    }
+
+    /** A light goes around the sand. It hurts to be out of it. */
+    void spotlight(double angle, double speed, double orbit, double radius, int warn, int ticks, double damage) {
+        Vec3 mid = boss.trial.middle();
+        fx(MasterNetwork.Fx.Kind.ARM, mid, new Vec3(angle, speed, 2), orbit, radius, ticks, false);
+        for (int i = warn; i < ticks; i += 9) {
+            double a = angle + speed * i;
+            later(i, () -> {
+                Vec3 o = mid.add(Math.cos(a) * orbit, 0, Math.sin(a) * orbit);
+                for (ServerPlayer p : boss.prey()) if (p.position().subtract(o).horizontalDistance() > radius + .35) hit(p, damage, true, mid.add(0, 1, 0));
+            });
+        }
+    }
+
+    void call(int which, int ticks) { fx(MasterNetwork.Fx.Kind.CALL, mob.position(), mob.position(), which, 1, ticks, false); }
+
+    /** After the warning nobody may take a step. */
+    void stillness(int warn, int ticks, double damage) {
+        call(0, warn + ticks);
+        later(warn, () -> fx(MasterNetwork.Fx.Kind.FIELD, boss.trial.middle(), boss.trial.middle(), MasterTrial.RADIUS - 1, 9, ticks, true));
+        Map<UUID, Vec3> stood = new HashMap<>();
+        for (int i = 4; i < ticks; i++) later(warn + i, () -> {
+            for (ServerPlayer p : boss.prey()) {
+                Vec3 was = stood.put(p.getUUID(), p.position());
+                if (was != null && p.position().distanceToSqr(was) > .004) {
+                    Vec3 o = p.position();
+                    if (hit(p, damage, true, o.add(1, 1, 0))) fx(MasterNetwork.Fx.Kind.BOLT, o, o, 1.4, 1, 12, true);
+                }
+            }
+        });
+    }
+
+    /** An arm as long as the sand turns around a place. low ones are jumped over, high ones are too tall for that. */
+    void arm(Vec3 mid, double angle, double speed, double length, double half, double damage, int ticks, boolean high) {
+        fx(MasterNetwork.Fx.Kind.ARM, mid, new Vec3(angle, speed, high ? 1 : 0), length, half, ticks, true);
+        for (int i = 1; i <= ticks; i++) {
+            double a = angle + speed * i;
+            later(i, () -> {
+                for (ServerPlayer p : boss.prey()) {
+                    Vec3 d = p.position().subtract(mid).multiply(1, 0, 1);
+                    double r = d.length();
+                    if (r > length + .3 || r < .6 || !high && p.getY() > mid.y + .7) continue;
+                    double off = Math.IEEEremainder(Math.atan2(d.z, d.x) - a, Math.TAU);
+                    if (Math.abs(off) * r > half + .3 + Math.abs(speed) * r * .5) continue;
+                    hit(p, damage, true, p.position().subtract(new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(Math.signum(speed) * 2)).add(0, 1, 0));
+                }
+            });
+        }
+    }
+
     void later(int ticks, Runnable act) { later.add(new Later(now() + Math.max(0, ticks), act)); }
 
     /** Runs also while the master kneels or wakes. */
@@ -608,6 +777,32 @@ final class MasterGoal extends FighterGoal {
             f.at = to;
             return --f.left <= 0;
         });
+        List<Shot> over = new ArrayList<>();
+        for (Shot s : List.copyOf(shots)) {
+            if (s.aim != null && s.aim.isAlive()) {
+                Vec3 want = s.aim.getBoundingBox().getCenter().subtract(s.at);
+                // Who is passed once is not met again.
+                if (want.lengthSqr() > 2.6) {
+                    double speed = s.way.length(), angle = Math.acos(Math.clamp(want.normalize().dot(s.way.normalize()), -1, 1));
+                    s.way = s.way.normalize().lerp(want.normalize(), angle < 1e-4 ? 1 : Math.min(1, s.turn / angle)).normalize().scale(speed);
+                }
+            }
+            Vec3 to = s.at.add(s.way);
+            boolean gone = --s.left <= 0 || s.aim != null && boss.trial != null && to.y < boss.trial.floor() - .2;
+            for (ServerPlayer p : boss.prey()) {
+                var box = p.getBoundingBox().inflate(s.size);
+                if (!box.contains(to) && box.clip(s.at, to).isEmpty() || !s.met.add(p.getUUID())) continue;
+                worth = 12;
+                boolean guarded = StyleDefense.guarding(p);
+                if (!hit(p, s.damage, s.red, s.at.subtract(s.way.normalize().scale(1.5))) && guarded) gone = true;
+                else if (s.aim != null) gone = true;
+            }
+            if (s.aim != null) trail(s, s.at, to);
+            s.at = to;
+            if (gone) over.add(s);
+        }
+        shots.removeAll(over);
+        for (Shot s : over) if (s.end != null) s.end.accept(s.at);
         if (boss.form() == 1 && boss.phase() >= 2 && boss.state() == StyleBoss.FIGHTING && !waking && now % 38 == 0) BossArts.weather(this);
     }
 }

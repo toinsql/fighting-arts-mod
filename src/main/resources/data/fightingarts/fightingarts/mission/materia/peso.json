@@ -1,0 +1,37 @@
+{
+  "id": "peso",
+  "order": 60,
+  "title": "O Peso Que Volta",
+  "theme": "Arremessar e receber",
+  "icon": "minecraft:anvil",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "O que você joga continua sendo seu. Inclusive a culpa.",
+    "Trinta acertos com o Arremesso. Três vezes, acerte três de uma vez só."
+  ],
+  "remind": "A lâmina voltou com uma pergunta. Responda jogando de novo.",
+  "complete": [
+    "Ela voltou antes de você chamar. Ela gosta de você.",
+    "Então prenda. A Corrente atravessa, pega e traz."
+  ],
+  "demo": "corrente",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 30,
+      "text": "Acerte com o Arremesso",
+      "skill": 1
+    },
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    }
+  ],
+  "reward": {
+    "xp": 160
+  }
+}

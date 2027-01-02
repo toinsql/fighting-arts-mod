@@ -22,6 +22,15 @@ final class MasterFx {
 
     private record Flying(double start, Fx fx) {}
     private static final List<Flying> CRESCENTS = new ArrayList<>();
+    private static final List<Flying> SHOTS = new ArrayList<>();
+    private static final class Path {
+        final Fx fx;
+        final List<Vec3> at = new ArrayList<>();
+        long last;
+        final long born = MC.level.getGameTime();
+        Path(Fx fx) { this.fx = fx; }
+    }
+    private static final java.util.Map<Integer, Path> PATHS = new java.util.HashMap<>();
     private static Flying arena;
     private static double heat;
 
@@ -31,37 +40,16 @@ final class MasterFx {
         FxStage.painter(MasterFx::paint);
     }
 
-    /** Body, heart and dark of a style. */
-    private static Ramp[] inks(StyleId style) {
-        return switch (style) {
-            case SANTORYU -> new Ramp[]{Ramp.WIND, Ramp.LIME, Ramp.STORM};
-            case ENXADA -> new Ramp[]{Ramp.RUST, Ramp.GOLD, Ramp.BLOOD};
-            case MATERIA -> new Ramp[]{Ramp.STEEL, Ramp.WHITE, Ramp.VOLT};
-            case KUNGFU -> new Ramp[]{Ramp.WATER, Ramp.FOAM, Ramp.JADE};
-            case HIGHWOOD -> new Ramp[]{Ramp.LEAFY, Ramp.GOLD, Ramp.BARK};
-            case ESGRIMA -> new Ramp[]{Ramp.ICE, Ramp.PEARL, Ramp.VOLT};
-            case SAQUE -> new Ramp[]{Ramp.CRIMSON, Ramp.BLOOD, Ramp.VOID};
-            case TEATRO -> new Ramp[]{Ramp.GOLD, Ramp.WHITE, Ramp.WEB};
-            case FLOWERY -> new Ramp[]{Ramp.THUNDER, Ramp.GOLD, Ramp.VOLT};
-            case DIABLE -> new Ramp[]{Ramp.FIRE, Ramp.GOLD, Ramp.BLAST};
-        };
-    }
-
-    private static Cell seal(StyleId style) {
-        return switch (style) {
-            case SANTORYU -> Cell.SEAL_BLADES;
-            case ENXADA, HIGHWOOD, FLOWERY -> Cell.SEAL_ROOTS;
-            case KUNGFU -> Cell.SEAL_TIDE;
-            default -> Cell.SEAL_COMPASS;
-        };
-    }
+    private static Ramp[] inks(StyleId style) { return MasterLook.of(style).ink; }
+    private static Cell seal(StyleId style) { return MasterLook.of(style).seal; }
 
     private static Entity actor(int id) { return MC.level == null ? null : MC.level.getEntity(id); }
 
     static void play(Fx f) {
         if (MC.level == null) return;
         long seed = MC.level.getGameTime() * 31 + f.from().hashCode() + f.kind().ordinal();
-        Ramp[] ink = inks(f.style());
+        MasterLook look = MasterLook.of(f.style());
+        Ramp[] ink = look.ink;
         Vec3 at = f.from();
         double light = FxStage.light(at), life = f.ticks();
         switch (f.kind()) {
@@ -86,14 +74,14 @@ final class MasterFx {
             case SHOCK -> FxStage.play(at, life + 3, (p, t) -> shock(p, at, f.size() * Math.min(1, t / life), span(t, life - 5, life + 3), ink, light, t, seed));
             case CRESCENT -> CRESCENTS.add(new Flying(MC.level.getGameTime(), f));
             case CROSSING -> {
-                FxStage.play(at.lerp(f.to(), .5), 24, (p, t) -> crossing(p, at, f.to(), f.width(), ink, light, t, seed));
+                FxStage.play(at.lerp(f.to(), .5), 24, (p, t) -> look.crossing(p, at, f.to(), f.width(), light, t, seed));
                 shake(.8, 9);
             }
             case GLINT -> FxStage.play(at, life + 5, (p, t) -> glint(p, f, t, life, seed));
             case PHANTOM -> FxStage.play(at, 15, (p, t) -> phantom(p, at, f.to(), ink, t, life, seed));
             case BOLT -> {
                 FxStage.play(at, 24, (p, t) -> {
-                    SantoryuFx.strike(p, at.add(2 * chance(seed, 1) - 1, 14, 2 * chance(seed, 2) - 1), at.add(0, .15, 0), t, seed);
+                    look.bolt(p, at, f.size(), t, light, seed);
                     p.ink(ink[2], 1, t / 10).seed(seed);
                     if (t < 10) p.front(at, f.size() * 1.5);
                     p.ink(Ramp.SOOT, 1 - span(t, 12, 24)).seed(seed);
@@ -102,13 +90,80 @@ final class MasterFx {
                 shake(.35, 6);
             }
             case CRASH -> {
-                FxStage.play(at, 42, (p, t) -> crash(p, at, f.size(), ink, light, t, seed));
+                FxStage.play(at, 42, (p, t) -> look.crash(p, at, f.size(), light, t, seed));
                 shake(1, 12);
             }
             case BROKEN -> broken(f, ink, seed);
             case QUAKE -> shake(f.size(), f.ticks());
-            case RISE -> FxStage.play(at, life + 20, (p, t) -> rise(p, at, f.size(), ink, light, t, life, seed));
+            case RISE -> FxStage.play(at, life + 20, (p, t) -> rise(p, at, f.size(), ink, look.seal, light, t, life, seed));
             case SWEEP -> sweep(f, ink, seed);
+            case SHOT -> SHOTS.add(new Flying(MC.level.getGameTime(), f));
+            case TRAIL -> {
+                Path path = PATHS.computeIfAbsent(f.actor(), i -> new Path(f));
+                path.at.add(f.to());
+                if (path.at.size() > 26) path.at.removeFirst();
+                path.last = MC.level.getGameTime();
+            }
+            case PROP -> {
+                FxStage.play(at, life + f.to().x + 10, (p, t) -> look.prop(p, (int) f.width(), at, f.size(), t, life, f.to().x, light, seed));
+            }
+            case SAFE -> FxStage.play(at, life + 4, (p, t) -> {
+                double in = span(t, 0, 5) * (1 - span(t, life, life + 4)), k = span(t, 0, life);
+                p.ink(Ramp.LIME, in).seed(3);
+                p.floor(look.seal, 0, at, f.size() * .9, t * .03);
+                p.ring(at.add(0, .07, 0), X, Z, f.size(), .14);
+                p.ring(at.add(0, .2 + 2.2 * (t * .03 % 1), 0), X, Z, f.size() * .96, .07);
+                p.shaft(at, at.add(0, 7, 0), .12 * in);
+                // The sand outside grows red.
+                p.ink(life - t < 5 ? Ramp.WHITE : Ramp.CRIMSON, in * (.3 + .7 * k)).seed(4);
+                for (int i = 0; i < 4; i++) p.ring(f.to().add(0, .06, 0), X, Z, (17) * (1 - ((i / 4. + t * .012) % 1) * .9), .1 + .1 * k);
+            });
+            case ARM -> FxStage.play(at, life + 5, (p, t) -> {
+                double a = f.to().x + f.to().y * Math.min(t, life), fade = span(t, 0, 4) * (1 - span(t, life, life + 5));
+                if (f.to().z > 1.5) look.spot(p, at.add(Math.cos(a) * f.size(), 0, Math.sin(a) * f.size()), f.width(), t, fade, seed);
+                else look.arm(p, at, new Vec3(Math.cos(a), 0, Math.sin(a)), f.size(), f.width(), Math.signum(f.to().y), f.to().z > 0, t, fade, light, seed);
+            });
+            case CALL -> MasterHud.call((int) f.size(), f.ticks());
+            case WALL -> {
+                double speed = f.to().length(), run = 34 / speed;
+                Vec3 d = f.to().normalize(), s = new Vec3(-d.z, 0, d.x);
+                FxStage.play(at, (int) (life + run) + 6, (p, t) -> {
+                    double along = Math.max(0, t - life) * speed;
+                    if (t < life) {
+                        double a = span(t, 0, 4);
+                        p.ink(Ramp.CRIMSON, a).seed(seed);
+                        for (int i = 0; i < 4; i++) {
+                            double q = ((t * .09 + i / 4.) % 1) * 34, w = Math.sqrt(Math.max(0, 289 - (q - 17) * (q - 17)));
+                            Vec3 o = at.add(d.scale(q)).add(0, .08, 0);
+                            if (!f.red()) { p.streak(o.subtract(s.scale(w)), o.add(s.scale(w)), .07); continue; }
+                            if (f.size() - f.width() > -w) p.streak(o.subtract(s.scale(w)), o.add(s.scale(f.size() - f.width())), .07);
+                            if (f.size() + f.width() < w) p.streak(o.add(s.scale(f.size() + f.width())), o.add(s.scale(w)), .07);
+                        }
+                        if (f.red()) {
+                            p.ink(Ramp.LIME, a * .8);
+                            for (int i = -1; i <= 1; i += 2) { Vec3 o = at.add(s.scale(f.size() + i * f.width())).add(0, .09, 0); p.streak(o.add(d.scale(2)), o.add(d.scale(32)), .08); }
+                        }
+                    }
+                    double w = Math.sqrt(Math.max(1, 289 - (along - 17) * (along - 17))), up = t < life ? in(t / life) * .5 : 1, gone = span(t, life + run - 4, life + run + 5);
+                    look.wall(p, at.add(d.scale(along)), d, s, w, f.size(), f.red() ? f.width() : 0, up, gone, t, light, seed);
+                });
+            }
+            case BAND -> FxStage.play(at, life + 22, (p, t) -> {
+                double in = f.width(), out = f.size(), a = span(t, 0, 4) * (1 - span(t, life, life + 3)), k = span(t, 0, life);
+                if (a > 0) {
+                    p.ink(Ramp.CRIMSON, a).seed(seed);
+                    p.ring(at.add(0, .07, 0), X, Z, out - .1, .12);
+                    if (in > .2) p.ring(at.add(0, .07, 0), X, Z, in + .1, .12);
+                    p.ink(life - t < 5 ? Ramp.WHITE : Ramp.CRIMSON, a * (.25 + .5 * k)).seed(seed + 1);
+                    p.ring(at.add(0, .06, 0), X, Z, (in + out) / 2, (out - in) * .5 * k);
+                }
+                if (t > life) look.band(p, at, in, out, t - life, 22, light, seed);
+            });
+            case FIELD -> FxStage.play(at, life, (p, t) -> look.field(p, (int) f.width(), at, f.size(), t, life, light, seed));
+            case BEAM -> {
+                FxStage.play(at.lerp(f.to(), .5), life, (p, t) -> look.beam(p, (int) f.width(), at, f.to(), f.size(), t, life, light, seed));
+                shake(.8, 9);
+            }
             case BLADE -> {
                 FxStage.play(at, life + f.width() + 6, (p, t) -> blade(p, at, f.size(), ink, light, t, life, f.width(), seed));
                 FxStage.play(at, life, 24, (p, t) -> crash(p, at, 1.5, ink, light, t, seed));
@@ -211,9 +266,29 @@ final class MasterFx {
     }
 
     private static void paint(Pen p, float partial) {
-        if (MC.level == null) { CRESCENTS.clear(); arena = null; return; }
+        if (MC.level == null) { CRESCENTS.clear(); SHOTS.clear(); PATHS.clear(); arena = null; return; }
         double now = p.now;
         edge(p, now);
+        StyleBoss boss = MasterHud.boss();
+        if (boss != null && boss.beast() && !boss.isInvisible()) {
+            Vec3 feet = boss.getPosition(p.partial());
+            MasterLook.of(boss.style()).body(p, boss, feet, now, FxStage.light(feet.add(0, 2, 0)), MasterLook.Act.of(boss, now));
+        }
+        if (boss != null && boss.isAlive() && !boss.isInvisible() && boss.form() == 1 && boss.phase() >= 2 && boss.state() != StyleBoss.YIELDED)
+            MasterLook.of(boss.style()).aura(p, boss, boss.getPosition(p.partial()), now, boss.state() == StyleBoss.BROKEN);
+        SHOTS.removeIf(c -> now - c.start > c.fx.ticks() || now < c.start - 40);
+        for (Flying c : SHOTS) {
+            double t = Math.max(0, now - c.start);
+            MasterLook.of(c.fx.style()).shot(p, (int) c.fx.width(), c.fx.from().add(c.fx.to().scale(t)), c.fx.to(), c.fx.size(), t, c.fx.red(), c.fx.hashCode());
+        }
+        PATHS.values().removeIf(c -> now - c.last > 14 || now < c.born - 40);
+        for (Path c : PATHS.values()) {
+            List<Vec3> way = new ArrayList<>(c.at);
+            // Between two messages the body goes on as it came.
+            double on = Math.min(1, now - c.last);
+            if (way.size() > 2) way.add(way.getLast().add(way.getLast().subtract(way.get(way.size() - 2)).scale(now - c.last > 2 ? 0 : on)));
+            MasterLook.of(c.fx.style()).trail(p, (int) c.fx.width(), way, c.fx.size(), span(now - c.last, 2, 14), now - c.born, c.fx.actor());
+        }
         CRESCENTS.removeIf(c -> now - c.start > c.fx.ticks() + 4 || now < c.start - 40);
         for (Flying c : CRESCENTS) {
             double t = Math.max(0, now - c.start);
@@ -222,11 +297,7 @@ final class MasterFx {
             Ramp[] ink = inks(c.fx.style());
             long seed = c.fx.hashCode();
             Vec3 mid = at.add(0, .55, 0);
-            p.ink(ink[0]).seed(seed);
-            SantoryuFx.leaf(p, mid, d, s, half, .9, 1.5, .28, fade);
-            // A second blade stands on end, so that it is also seen from ahead.
-            p.ink(ink[1]).seed(seed + 3);
-            SantoryuFx.leaf(p, mid.add(0, .25, 0), d, turn(s, UP, .42), half * .82, .8, 1.1, .2, fade);
+            MasterLook.of(c.fx.style()).wave(p, mid, d, s, half, t, fade, seed);
             p.ink(Ramp.PARRY, 1 - fade).seed(seed + 4);
             p.board(Cell.TWINKLE, p.loop(Cell.TWINKLE, .5, 0), mid.add(d.scale(.5)), .3, now * .2);
             p.ink(ink[2], .9, fade);
@@ -240,7 +311,7 @@ final class MasterFx {
         }
     }
 
-    private static void crossing(Pen p, Vec3 from, Vec3 to, double half, Ramp[] ink, double light, double t, long seed) {
+    static void crossing(Pen p, Vec3 from, Vec3 to, double half, Ramp[] ink, double light, double t, long seed) {
         Vec3 d = to.subtract(from).normalize(), s = side(d);
         double l = from.distanceTo(to), burn = span(t, 6, 22);
         for (int i = 0; i < 3; i++) {
@@ -304,7 +375,7 @@ final class MasterFx {
         });
     }
 
-    private static void crash(Pen p, Vec3 at, double r, Ramp[] ink, double light, double t, long seed) {
+    static void crash(Pen p, Vec3 at, double r, Ramp[] ink, double light, double t, long seed) {
         p.ink(Ramp.SOOT, 1 - span(t, 26, 42)).seed(seed);
         p.floor(seed % 2 == 0 ? Cell.CRACK_0 : Cell.CRACK_1, 0, at, r * 1.15 * out(t / 3), chance(seed, 1) * 6);
         if (t < 12) {
@@ -423,7 +494,7 @@ final class MasterFx {
     }
 
     /** The full strength comes up in a storm. */
-    private static void rise(Pen p, Vec3 at, double r, Ramp[] ink, double light, double t, double life, long seed) {
+    private static void rise(Pen p, Vec3 at, double r, Ramp[] ink, Cell seal, double light, double t, double life, long seed) {
         double grow = ease(t / life), end = span(t, life, life + 20);
         for (int i = 0; i < 6; i++) {
             double high = .3 + i * .95 * (.5 + .5 * grow), wide = (1.3 + .55 * i) * (.5 + .7 * grow) * (1 + .7 * end);
@@ -442,7 +513,7 @@ final class MasterFx {
             p.bolt(at.add(polar(a, .8, 5 + 2 * grow)), at.add(polar(a + .8, 2.5 + r * .3 * grow, .05)), .07, (long) (t * .6) + i, .9, 2);
         }
         p.ink(ink[2], .8 * (1 - end)).seed(seed);
-        p.floor(seal(StyleId.SANTORYU), 0, at, r * .62 * grow, t * .05);
+        p.floor(seal, 0, at, r * .62 * grow, t * .05);
         p.ink(Ramp.DUSTY).place(light);
         for (int i = 0; i < 4; i++) p.dust(at, 2 + 4 * grow, 5, .5, ((t * .06 + i * .25) % 1), seed + i);
         if (t > life && t < life + 12) {

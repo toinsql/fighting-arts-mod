@@ -31,6 +31,30 @@ final class BossArts {
         }
     }.slow();
 
+    /** Gathers itself and throws off whoever clings to it. */
+    static final BossArt THROW_OFF = new BossArt("repelir", 0, 99, 0, 0, 2, 1) {
+        private double r(MasterGoal g) { return 3.4 + g.extra(); }
+        @Override void begin(MasterGoal g) {
+            g.pose("repelir", 0, 18, 30);
+            g.fx(Kind.CIRCLE, g.mob.position(), g.mob.position(), r(g), 1, 18, true);
+            g.sound(cry(g.style), 1.6f, .7f);
+        }
+        @Override boolean run(MasterGoal g, int t) {
+            g.mob.setDeltaMovement(0, g.mob.getDeltaMovement().y, 0);
+            if (t == 18) {
+                g.fx(Kind.CRASH, g.mob.position(), g.mob.position(), r(g), 1, 18, true);
+                g.disc(g.mob.position(), r(g), 7, true, 4);
+                for (ServerPlayer p : g.boss.prey()) {
+                    if (p.distanceTo(g.mob) > r(g) + 1) continue;
+                    Vec3 away = g.towards(p.position());
+                    p.setDeltaMovement(away.x * 1.1, .35, away.z * 1.1);
+                    p.hurtMarked = true;
+                }
+            }
+            return t < 28;
+        }
+    }.stubborn();
+
     /** Gets out of a row of blows. */
     static final BossArt ESCAPE = new BossArt("escapar", 0, 99, 0, 0, 3, 1) {
         @Override void begin(MasterGoal g) {
@@ -75,9 +99,9 @@ final class BossArts {
             g.mob.setDeltaMovement(0, g.mob.getDeltaMovement().y, 0);
             for (int w = 0; w < waves; w++) {
                 if (t != 4 + w * step) continue;
-                g.pose(w % 2 == 0 ? "lua" : "basic", w % 2, warn, warn + 12);
+                g.pose(w % 2 == 0 ? heavy(g.style) : "basic", w % 2, warn, warn + 12);
                 g.glint(warn, true);
-                g.sound(CombatSounds.THREE_SWORDS.get(), 1.5f, .7f + .12f * w);
+                g.sound(cry(g.style), 1.5f, .7f + .12f * w);
                 Vec3 way = g.heading.yRot((float) Math.toRadians(w == 0 ? 0 : w == 1 ? 90 : 45)), aside = new Vec3(-way.z, 0, way.x);
                 Vec3 mid = g.boss.trial.middle(), to = g.enemy.position().subtract(mid);
                 // One of the strips always runs over the prey.
@@ -92,7 +116,7 @@ final class BossArts {
                         g.lane(a, b, 1.35, 8, true);
                     });
                 }
-                g.later(warn, () -> g.sound(CombatSounds.FANG.get(), 2.2f, .7f));
+                g.later(warn, () -> g.sound(slash(g.style), 2.2f, .7f));
             }
             return t < 4 + (waves - 1) * step + warn + 12;
         }
@@ -101,8 +125,8 @@ final class BossArts {
     /** Up, out of sight, and down where the prey stands. */
     static final BossArt FALL = new BossArt("queda", 4, 16, 9, 260, 3, 2) {
         @Override void begin(MasterGoal g) {
-            g.pose("garca", 0, 9, 46);
-            g.sound(CombatSounds.CRANE.get(), 1.6f, .8f);
+            g.pose(jump(g.style), 0, 9, 46);
+            g.sound(g.style == StyleId.SANTORYU ? CombatSounds.CRANE.get() : CombatSounds.LEAP.get(), 1.6f, .8f);
         }
         @Override boolean run(MasterGoal g, int t) {
             var mob = g.mob;
@@ -116,7 +140,7 @@ final class BossArts {
             }
             if (t == 30) g.mark = floor(g, g.mark);
             if (t >= 30 && t < 36) mob.setDeltaMovement(Vec3.ZERO);
-            if (t == 33) { g.pose("presas", 0, 3, 24); g.locked = true; }
+            if (t == 33) { g.pose(slam(g.style), 0, 3, 24); g.locked = true; }
             if (t >= 36 && t < 41) {
                 Vec3 down = g.mark.subtract(mob.position());
                 mob.setDeltaMovement(down.scale(t == 40 ? 1 : .55));
@@ -139,6 +163,72 @@ final class BossArts {
     static Vec3 floor(MasterGoal g, Vec3 at) {
         Vec3 in = g.boss.trial == null ? at : g.boss.trial.clamp(at);
         return new Vec3(in.x, g.boss.trial == null ? g.mob.getY() : g.boss.trial.floor(), in.z);
+    }
+
+    // ------------------------------------------------------------------ how each style does it
+
+    /** The widest swing. */
+    static String heavy(StyleId style) {
+        return switch (style) {
+            case SANTORYU -> "lua";
+            case ENXADA -> "ceifa";
+            case MATERIA -> "retorno";
+            case KUNGFU -> "calcanhar";
+            case HIGHWOOD -> "bow";
+            case ESGRIMA -> "nevoa";
+            case SAQUE -> "iai";
+            case TEATRO -> "=hit3@" + Teatro.BLOW_AT[3];
+            case FLOWERY -> "=hit3@" + Flowery.BLOW_AT[3];
+            case DIABLE -> "=hit3@" + Diable.BLOW_AT[3];
+        };
+    }
+
+    static String jump(StyleId style) {
+        return switch (style) {
+            case SANTORYU -> "garca";
+            case ENXADA, MATERIA, KUNGFU, HIGHWOOD -> "=jump@3";
+            default -> "=leap@4";
+        };
+    }
+
+    static String slam(StyleId style) {
+        return switch (style) {
+            case SANTORYU -> "presas";
+            case ENXADA -> "colheita";
+            case MATERIA, KUNGFU -> "=hit_falling@4";
+            case HIGHWOOD -> "=fall_ground@2";
+            default -> "=dive_land@2";
+        };
+    }
+
+    static net.minecraft.sounds.SoundEvent cry(StyleId style) {
+        return (switch (style) {
+            case SANTORYU -> CombatSounds.THREE_SWORDS;
+            case ENXADA -> CombatSounds.CROW_CALL;
+            case MATERIA -> CombatSounds.CHAIN_WHIRL;
+            case KUNGFU -> CombatSounds.KATA;
+            case HIGHWOOD -> CombatSounds.GALE_CHARGE;
+            case ESGRIMA -> CombatSounds.VIOLIN_NOTE;
+            case SAQUE -> CombatSounds.COIL;
+            case TEATRO -> CombatSounds.STAGE_BELL;
+            case FLOWERY -> CombatSounds.PETAL_BELL;
+            case DIABLE -> CombatSounds.SHOE_TAP;
+        }).get();
+    }
+
+    static net.minecraft.sounds.SoundEvent slash(StyleId style) {
+        return (switch (style) {
+            case SANTORYU -> CombatSounds.FANG;
+            case ENXADA -> CombatSounds.HARVEST_WAVE;
+            case MATERIA -> CombatSounds.CROSS_CUT;
+            case KUNGFU -> CombatSounds.WATER_WAVE;
+            case HIGHWOOD -> CombatSounds.GALE_SHOT;
+            case ESGRIMA -> CombatSounds.BLADE_WAVE;
+            case SAQUE -> CombatSounds.DEEP_CUT;
+            case TEATRO -> CombatSounds.PAPER_KICK;
+            case FLOWERY -> CombatSounds.PETAL_FAN;
+            case DIABLE -> CombatSounds.FLAME_SLASH;
+        }).get();
     }
 
     // ------------------------------------------------------------------ the three swords
@@ -404,8 +494,7 @@ final class BossArts {
 
     private static void send(MasterGoal g, CustomPacketPayload packet) { PacketDistributor.sendToPlayersTrackingEntity(g.mob, packet); }
 
-    /** What the sky does while the full strength is awake. */
-    static void weather(MasterGoal g) {
+    private static void storm(MasterGoal g) {
         for (ServerPlayer p : g.boss.prey()) {
             Vec3 at = floor(g, p.position().add(p.getDeltaMovement().multiply(9, 0, 9)));
             g.bolt(at, 24, 1.9, 6);
@@ -416,13 +505,44 @@ final class BossArts {
         }
     }
 
-    static List<BossArt> of(StyleId style) {
-        return switch (style) {
-            case SANTORYU -> List.of(FEINT, FALL, THOUSAND, NINE_CUTS, BROKEN_MOON, CROSSING, DEMON_WIND, THREE_TIDES, SWORD_RAIN);
-            default -> List.of(FEINT, FALL, THOUSAND);
-        };
+    /** Everything one style brings to the sand. */
+    record Moves(List<BossArt> arts, BossArt last, java.util.function.Consumer<MasterGoal> weather) {}
+
+    private static final Map<StyleId, Moves> ALL = new EnumMap<>(StyleId.class);
+
+    static Moves moves(StyleId style) {
+        return ALL.computeIfAbsent(style, s -> switch (s) {
+            case SANTORYU -> new Moves(List.of(FEINT, FALL, THOUSAND, NINE_CUTS, BROKEN_MOON, CROSSING, DEMON_WIND, THREE_TIDES, SWORD_RAIN), DRAGON, BossArts::storm);
+            case ENXADA -> EnxadaArts.MOVES;
+            case DIABLE -> DiableArts.MOVES;
+            case KUNGFU -> KungFuArts.MOVES;
+            case HIGHWOOD -> HighwoodArts.MOVES;
+            case ESGRIMA -> EsgrimaArts.MOVES;
+            case SAQUE -> SaqueArts.MOVES;
+            case TEATRO -> TeatroArts.MOVES;
+            case MATERIA -> MateriaArts.MOVES;
+            case FLOWERY -> FloweryArts.MOVES;
+            default -> new Moves(List.of(FEINT, FALL, THOUSAND), FALL, BossArts::storm);
+        });
     }
 
+    static List<BossArt> of(StyleId style) { return moves(style).arts; }
     /** What the full strength keeps for the end. */
-    static BossArt last(StyleId style) { return style == StyleId.SANTORYU ? DRAGON : FALL; }
+    static BossArt last(StyleId style) { return moves(style).last; }
+    /** What the sky does while the full strength is awake. */
+    static void weather(MasterGoal g) { moves(g.style).weather.accept(g); }
+
+    /** Where a prey will be in some ticks, still on the sand. */
+    static Vec3 ahead(MasterGoal g, net.minecraft.world.entity.LivingEntity p, double ticks) {
+        Vec3 v = p.getDeltaMovement();
+        return floor(g, p.position().add(v.x * ticks, 0, v.z * ticks));
+    }
+
+    /** A spot at random on the sand. */
+    static Vec3 anywhere(MasterGoal g, double far) {
+        double a = g.mob.getRandom().nextDouble() * Math.TAU, r = far * Math.sqrt(g.mob.getRandom().nextDouble());
+        return g.boss.trial.middle().add(Math.cos(a) * r, 0, Math.sin(a) * r);
+    }
+
+    static Vec3 dir(double radians) { return new Vec3(Math.cos(radians), 0, Math.sin(radians)); }
 }

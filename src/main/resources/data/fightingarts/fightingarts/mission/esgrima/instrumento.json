@@ -1,0 +1,30 @@
+{
+  "id": "instrumento",
+  "order": 10,
+  "title": "O Instrumento",
+  "theme": "O equipamento do estilo",
+  "icon": "minecraft:amethyst_shard",
+  "unlock": [
+    "simple"
+  ],
+  "offer": [
+    "Um florete é um violino que não perdoa. Traga o seu.",
+    "Uma lâmina fina, sozinha no espaço de arma. A Bengala-Florete serve. Espada larga é tambor, e eu não contratei tambor."
+  ],
+  "remind": "Ainda não vejo um instrumento.",
+  "complete": [
+    "Hm. Empoeirado, mas tem boa voz.",
+    "F para afinar. A bainha fica na cintura: ela também toca."
+  ],
+  "demo": "basic",
+  "objectives": [
+    {
+      "type": "kit",
+      "count": 1,
+      "text": "Equipe uma espada fina no espaço de arma"
+    }
+  ],
+  "reward": {
+    "xp": 15
+  }
+}

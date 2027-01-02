@@ -1,0 +1,46 @@
+{
+  "id": "rastro",
+  "order": 100,
+  "title": "Rastro",
+  "theme": "Escolher a presa",
+  "icon": "minecraft:spyglass",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Um caçador não atira em tudo. Escolhe.",
+    "Escolha os grandes: cinco que andem com machado, arco de ferro ou chifre. E faça chover dez vezes em cima de quem merecer."
+  ],
+  "remind": "Os grandes. Não os coelhos.",
+  "complete": [
+    "Você seguiu o rastro até o fim. Poucos têm essa paciência.",
+    "Marque a presa, e a floresta inteira aponta pra ela. Marca do Caçador."
+  ],
+  "demo": "marca",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 5,
+      "text": "Derrote piratas, ilagers ou guardas, no estilo",
+      "target": [
+        "#minecraft:raiders",
+        "minecraft:enderman",
+        "tpirateswg:guarda",
+        "#tpirateswg:pirates"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com a Chuva de Flechas",
+      "skill": 5
+    }
+  ],
+  "reward": {
+    "xp": 190
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

@@ -1,0 +1,60 @@
+{
+  "id": "dono_da_terra",
+  "order": 130,
+  "title": "Dono da Terra",
+  "theme": "A prova de tudo",
+  "icon": "minecraft:netherite_hoe",
+  "unlock": [],
+  "offer": [
+    "Falta assinar a escritura. Aqui a gente assina com trabalho.",
+    "Ponha três espantalhos de guarda. Abra o Campo de Névoa. E tire oito do caminho sem levar um arranhão, que lavrador machucado não colhe."
+  ],
+  "remind": "Três guardas, a névoa, e oito sem arranhão.",
+  "complete": [
+    "Pronto. Metade da fazenda é sua. A metade que morde.",
+    "Quando eu me for, não me enterre. Me põe no poste do lado dele. A vista é boa."
+  ],
+  "objectives": [
+    {
+      "type": "use",
+      "count": 3,
+      "text": "Erga espantalhos",
+      "skill": 8
+    },
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte dentro do Campo de Névoa",
+      "skill": 7
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote inimigos da terra ou do mar, seguidos, sem levar dano",
+      "flawless": true,
+      "target": [
+        "@monster",
+        "tpirateswg:guarda",
+        "sableseas:breu",
+        "sableseas:raijura"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 400,
+    "items": [
+      {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "id": "minecraft:golden_carrot",
+        "count": 16
+      }
+    ]
+  },
+  "requires": [
+    "tpirateswg"
+  ],
+  "priority": 10
+}

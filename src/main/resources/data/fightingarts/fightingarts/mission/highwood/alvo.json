@@ -1,0 +1,31 @@
+{
+  "id": "alvo",
+  "order": 20,
+  "title": "Alvo Que Não Respira",
+  "theme": "Acertar parado",
+  "icon": "minecraft:target",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Comece pelos que não fogem. Os bonecos embaixo dos galhos.",
+    "Quinze flechas. Solta no fim do ar, não no começo."
+  ],
+  "remind": "Ainda tem flecha minha enfiada no lugar errado.",
+  "complete": [
+    "Algumas até foram juntas. Coincidência, talvez.",
+    "Quando alguém chegar perto demais, e vai chegar, você cruza o arco. Guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 15,
+      "text": "Acerte flechas nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 30
+  }
+}

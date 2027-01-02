@@ -1,0 +1,37 @@
+{
+  "id": "branco",
+  "order": 60,
+  "title": "No Branco!",
+  "theme": "O ritmo da Jarona",
+  "icon": "minecraft:white_dye",
+  "unlock": [
+    "skill2"
+  ],
+  "offer": [
+    "Azul... azul... BRANCO! Aperte no branco. Nem antes, nem depois. É o segredo de tudo, não conta pra ninguém.",
+    "Trinta Jaronas que acertem. E três dançando em três de uma vez."
+  ],
+  "remind": "Você apertou no azul. Eu vi! Tudo bem. De novo.",
+  "complete": [
+    "Sete cores! Você acendeu as sete? Quase? Quase é lindo também!",
+    "Bambuzal! Cinco fileiras. E dá pra Jaronar o bambu azul!"
+  ],
+  "demo": "bambuzal",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 30,
+      "text": "Acerte com a Jarona",
+      "skill": 1
+    },
+    {
+      "type": "hit",
+      "count": 3,
+      "text": "Acerte três inimigos no mesmo ataque",
+      "together": 3
+    }
+  ],
+  "reward": {
+    "xp": 160
+  }
+}

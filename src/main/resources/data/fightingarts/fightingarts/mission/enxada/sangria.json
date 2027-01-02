@@ -1,0 +1,39 @@
+{
+  "id": "sangria",
+  "order": 70,
+  "title": "Sangria",
+  "theme": "Fazer o inimigo sangrar",
+  "icon": "minecraft:beetroot",
+  "unlock": [
+    "skill3"
+  ],
+  "offer": [
+    "Beterraba e gente têm a mesma cor por dentro. Não me pergunte como eu sei.",
+    "O Corte da Ceifa abre. Use até a mão decorar. Depois acabe com alguns que tenham armadura de osso, que esses não sangram e ensinam humildade."
+  ],
+  "remind": "Mais cortes. E mais osso.",
+  "complete": [
+    "A lâmina já entra onde você quer.",
+    "Então vem a Colheita: você sobe, cai com ela, e o que estava em pé deita."
+  ],
+  "demo": "colheita",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 10,
+      "text": "Acerte com o Corte da Ceifa",
+      "skill": 2
+    },
+    {
+      "type": "kill",
+      "count": 8,
+      "text": "Derrote esqueletos de qualquer tipo, no estilo",
+      "target": [
+        "#minecraft:skeletons"
+      ]
+    }
+  ],
+  "reward": {
+    "xp": 90
+  }
+}

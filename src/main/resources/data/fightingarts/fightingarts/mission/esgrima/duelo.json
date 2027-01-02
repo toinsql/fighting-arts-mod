@@ -1,0 +1,35 @@
+{
+  "id": "duelo",
+  "order": 80,
+  "title": "Dueto",
+  "theme": "Primeira batalha contra o maestro",
+  "icon": "minecraft:golden_sword",
+  "unlock": [
+    "awakened"
+  ],
+  "offer": [
+    "Faz muito tempo que ninguém sobe neste palco comigo. Não conte à orquestra que estou nervoso.",
+    "É um dueto. Eu proponho, você responde. Nota dourada, apare. Quando eu erguer a mão e tudo parar, PARE. Nem um dedo. Quem se mexe na pausa sai cortado.",
+    "A um, a dois..."
+  ],
+  "remind": "O palco está aceso. Não faça o lustre esperar.",
+  "complete": [
+    "Bravo... bravíssimo. De joelhos é como se aplaude aqui.",
+    "Sentiu o frio? É a sua alma, levantando da cadeira. V, e ela toca junto."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Vença Maestro Valentim num duelo"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 0
+  },
+  "reward": {
+    "xp": 320
+  }
+}

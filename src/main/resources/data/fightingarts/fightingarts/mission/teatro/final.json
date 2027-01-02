@@ -1,0 +1,36 @@
+{
+  "id": "final",
+  "order": 110,
+  "title": "O Grande Final",
+  "theme": "Batalha final, na força total",
+  "icon": "minecraft:nether_star",
+  "unlock": [
+    "skill7"
+  ],
+  "offer": [
+    "Trinta anos de peça e eu nunca soube como termina. Sempre choveu antes.",
+    "Hoje não chove. Hoje eu uso tudo: o sol, as sete pessoas da pasta, o cenário inteiro em cima de você.",
+    "O holofote anda. Ande com ele. No escuro o teatro te engole. E se eu cair bonito, com a mão na testa... não chegue perto. Não chegue perto!",
+    "Terceiro sinal. Boa sorte. Mentira. Boa sorte de verdade."
+  ],
+  "remind": "O último ato está esperando. Eu decorei a sua fala: 'ai'.",
+  "complete": [
+    "Você... não caiu em nenhuma? No fim você olhava só pra mim.",
+    "Fecha a cortina comigo. Este é o Palco. É seu. A luz, a queda, o chute de cinquenta metros. Agradeça ao público."
+  ],
+  "demo": "awaken",
+  "objectives": [
+    {
+      "type": "trial",
+      "count": 1,
+      "text": "Termine a peça de pé"
+    }
+  ],
+  "trial": {
+    "kind": "boss",
+    "form": 1
+  },
+  "reward": {
+    "xp": 760
+  }
+}

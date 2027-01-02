@@ -1,0 +1,41 @@
+{
+  "id": "seiva",
+  "order": 90,
+  "title": "Seiva",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:slime_ball",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Agora tem seiva no seu braço. Ela quer correr. Deixe.",
+    "Desperto: doze caças. E oito flechas de ricochete que encontrem alguém."
+  ],
+  "remind": "A seiva está parada. Não pode.",
+  "complete": [
+    "Correu. Eu senti na raiz.",
+    "Atire pra cima e pense no lugar. Chuva de Flechas. Quem está embaixo não pensa em mais nada."
+  ],
+  "demo": "chuva_flechas",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 12,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com a Flecha Ricochete, desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 160
+  }
+}

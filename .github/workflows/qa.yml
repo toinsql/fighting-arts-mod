@@ -68,19 +68,20 @@ jobs:
             curl -sSfL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o run/qa/mods/zenith-bosses.jar
           fi
           if [ "$kind" = shots ]; then args="-Pscenes=$what"; else args="-Pfixture=$what"; fi
-          if [ "$what" = FloodbornMobCheck ] || [ "${FA_STYLE:-}" = floodborn ]; then
+          pack=0; case "${FA_STYLE:-}" in floodborn|*_floodborn) pack=1;; esac
+          if [ "$what" = FloodbornMobCheck ] || [ $pack = 1 ]; then
             python3 tools/testing/floodborn.py
             args="$args -Pneo_version=21.1.268"
           fi
           # O estilo da katana usa a katana do pacote.
           sets=""
-          case "$what" in saque*|impact_saque*|impact_calm*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; esac
-          if [ -n "$sets" ] && [ "${FA_STYLE:-}" != floodborn ]; then
+          case "$what" in saque*|impact_saque*|impact_calm*|balance*|film*|SaqueCheck|MobDuelCheck) sets=katana;; SaqueShipCheck) sets="katana ships";; Master*) case "${FA_STYLE:-}" in saque*) sets=katana;; esac;; esac
+          if [ -n "$sets" ] && [ $pack = 0 ]; then
             python3 tools/testing/packmods.py $sets
             args="$args -Pneo_version=21.1.268"
           fi
           mkdir -p run/qa/config && echo 'earlyWindowControl = false' > run/qa/config/fml.toml
-          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; case "$what" in Master*) limit=1800;; esac; [ "${FA_STYLE:-}" = floodborn ] && limit=1200
+          limit=2100; [ "$kind" = fixture ] && limit=600; [ "$what" = BossCheck ] && limit=1200; case "$what" in Master*) limit=1800;; esac; [ $pack = 1 ] && [ $limit -lt 1200 ] && limit=1200
           # A run that hangs leaves the stacks of the game behind.
           (sleep $((limit - 30)); for p in $(pgrep java); do echo "== $p"; jstack "$p" | head -400; done > out/stacks.txt 2>&1) &
           # The game does not always close after a verdict. Give it a minute, then end it.

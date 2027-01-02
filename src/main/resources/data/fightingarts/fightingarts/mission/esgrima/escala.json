@@ -1,0 +1,31 @@
+{
+  "id": "escala",
+  "order": 20,
+  "title": "Escalas",
+  "theme": "O combo básico",
+  "icon": "fightingarts:training_dummy",
+  "unlock": [
+    "guard"
+  ],
+  "offer": [
+    "Estocada. Corte. Três estocadas. Estalo. É a escala inteira, e você vai repeti-la até os bonecos aplaudirem.",
+    "Cada acerto pendura uma nota no alvo. O estalo da guarda toca todas. Ouça."
+  ],
+  "remind": "Do, re... e depois? Os bonecos estão esperando.",
+  "complete": [
+    "O quarto boneco chorou. De palha, mas chorou.",
+    "Agora a postura de quem escuta: guarda."
+  ],
+  "demo": "guard",
+  "objectives": [
+    {
+      "type": "combo",
+      "count": 14,
+      "text": "Complete as três partes do combo nos bonecos",
+      "target": "fightingarts:training_dummy"
+    }
+  ],
+  "reward": {
+    "xp": 35
+  }
+}

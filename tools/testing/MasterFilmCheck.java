@@ -26,7 +26,7 @@ import static fightingarts.MasterStage.*;
  * energy and cooldowns; the goals themselves are only reached by what the keys do.
  */
 final class MasterFilmCheck {
-    private static final String WHAT = System.getenv("FA_STYLE") == null ? "dojo" : System.getenv("FA_STYLE");
+    private static final String WHAT = REST.isEmpty() ? "dojo" : REST;
     /** FA_QUICK=1 plays at full speed with a picture every second. */
     private static final boolean QUICK = System.getenv("FA_QUICK") != null;
     private static final boolean SIMPLE = List.of("aco_contra_aco", "asa_da_garca").contains(WHAT), AWAKE = List.of("passo_da_tempestade", "olhos_fechados", "mestre_das_tres").contains(WHAT);
@@ -47,7 +47,7 @@ final class MasterFilmCheck {
         // The chunks around the first picture are drawn before the film begins.
         run("look", () -> Qa.look(v(5, 5, 46), v(0, 7, 0)));
         pause(120);
-        run("roll", () -> roll("passeio-dojo", 900));
+        run("roll", () -> roll((STYLE == StyleId.SANTORYU ? "" : STYLE.id() + "-") + "passeio-dojo", 900));
         fly("entrada", 130, v(5, 5, 46), v(0, 7, 0), v(1, 3.4, 27), v(0, 4, -18));
         fly("arena", 120, v(-16, 3, 15), v(4, 2.5, -8), v(12, 5, 14), v(-2, 3, -14));
         fly("bonecos", 110, v(20, 2.6, -9), v(31, 1.4, 0), v(21, 2.2, 8), v(31, 1.3, 1));

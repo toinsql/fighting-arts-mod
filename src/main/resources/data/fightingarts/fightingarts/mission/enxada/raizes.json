@@ -1,0 +1,41 @@
+{
+  "id": "raizes",
+  "order": 90,
+  "title": "O Que Está Embaixo",
+  "theme": "Lutar desperto",
+  "icon": "minecraft:hanging_roots",
+  "unlock": [
+    "skill5"
+  ],
+  "offer": [
+    "Agora que a terra te conhece, faça ela te respeitar.",
+    "Desperte e acabe com dez, sem voltar ao normal no meio se puder. E use a Colheita desperto: repare nos espinhos que sobem."
+  ],
+  "remind": "Desperto. Com V. Dez deles, e a Colheita.",
+  "complete": [
+    "Eu senti daqui. As batatas também.",
+    "Elas já obedecem. Chame todas de uma vez: Raízes Vivas."
+  ],
+  "demo": "raizes",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 10,
+      "text": "Derrote inimigos desperto",
+      "awakened": true,
+      "target": [
+        "@monster"
+      ]
+    },
+    {
+      "type": "hit",
+      "count": 5,
+      "text": "Acerte a Colheita desperto",
+      "skill": 3,
+      "awakened": true
+    }
+  ],
+  "reward": {
+    "xp": 130
+  }
+}

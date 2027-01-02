@@ -1,0 +1,37 @@
+{
+  "id": "cova",
+  "order": 100,
+  "title": "Sete Palmos",
+  "theme": "Enterrar o que sobrou",
+  "icon": "minecraft:bone_meal",
+  "unlock": [
+    "skill6"
+  ],
+  "offer": [
+    "Tudo o que morre aqui vira adubo. É o trato. Mas alguns não querem cumprir.",
+    "Prenda alguns com as raízes. E me traga osso, que a terra lá do fundo está fraca."
+  ],
+  "remind": "Raízes e osso. Nessa ordem ou na outra.",
+  "complete": [
+    "Ela vai dormir bem hoje.",
+    "E você vai aprender a abrir a cova sem pá. Mire, segure, solte. A terra faz o resto."
+  ],
+  "demo": "enterrar",
+  "objectives": [
+    {
+      "type": "hit",
+      "count": 8,
+      "text": "Acerte com as Raízes Vivas",
+      "skill": 5
+    },
+    {
+      "type": "bring",
+      "count": 24,
+      "text": "Traga ossos",
+      "item": "minecraft:bone"
+    }
+  ],
+  "reward": {
+    "xp": 150
+  }
+}
