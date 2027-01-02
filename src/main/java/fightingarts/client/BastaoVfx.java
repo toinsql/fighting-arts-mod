@@ -86,7 +86,7 @@ final class BastaoVfx {
             case GATHER -> FxStage.play(here, life, (p, t) -> BastaoFx.gather(p, actor.getPosition(p.partial()), to.x, t, life, seed));
             case COLUMN -> FxStage.play(from, 44, (p, t) -> BastaoFx.column(p, from, to.x, light, t, 44, seed));
             case TOPPLE -> FxStage.play(from, life + 3, (p, t) -> BastaoFx.topple(p, from, to, to.length(), BastaoStage.lean(t), t, life, seed));
-            case FALLEN -> FxStage.play(from.lerp(to, .6), life, (p, t) -> BastaoFx.fallen(p, from, to, COLUMN_TIP, light, t, life, seed));
+            case FALLEN -> FxStage.play(from.lerp(to, .6), life, (p, t) -> BastaoFx.fallen(p, from, to, COLUMN_TIP, own, light, t, life, seed));
             case READY -> FxStage.play(here, life, (p, t) -> {
                 var line = BastaoModel.line(actor, p.now);
                 if (line != null) BastaoFx.ready(p, line.front(), line.back(), awake, t, life, seed);

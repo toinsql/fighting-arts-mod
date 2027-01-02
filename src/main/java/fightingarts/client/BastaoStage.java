@@ -286,7 +286,7 @@ final class BastaoStage {
             }
             case CRUSH -> {
                 Entity e = level.getEntity(f.n());
-                Vec3 o = e != null && e.isAlive() ? e.getPosition(partial) : from;
+                Vec3 o = e != null && e.isAlive() && t < 2.6 ? e.getPosition(partial) : from;
                 double wide = Math.max(.6, to.x), tall = Math.max(1.2, to.y * .9), shut = span(t, 0, 2.2);
                 int l = light(o);
                 if (t < 3) for (int i = 0; i < 6; i++) {
@@ -318,7 +318,7 @@ final class BastaoStage {
             case POP -> {
                 double k = Math.clamp(t / life, 0, 1), up = out(k), size = (f.n() > 0 ? 1.65 : .82) * (.45 + .55 * up), pull = 1 + .35 * (1 - k);
                 int l = light(from);
-                Vec3 goal = actor == null ? from.add(0, 1.3, 0) : actor.getEyePosition(partial).add(0, -.45, 0).add(actor.getViewVector(partial).scale(1.5));
+                Vec3 goal = actor == null ? from.add(0, 1.3, 0) : actor.getEyePosition(partial).add(0, -.45, 0).add(actor.getViewVector(partial).scale(f.n() > 0 ? 2.7 : 1.6)).add(0, f.n() > 0 ? -.35 : 0, 0);
                 block(b, from.lerp(goal, up * .9).add(0, .28 * Math.sin(Math.PI * k), 0), size / Math.sqrt(pull), size * pull, size / Math.sqrt(pull), tumble(seed, t * .22), l);
                 crater(b, from, f.n() > 0 ? 1.1 : .6, f.n() > 0 ? 7 : 5, f.n() > 0 ? .42 : .28, t, life + 3, l, seed);
                 shards(b, from, f.n() > 0 ? 8 : 4, .15, .3, .13, from.y, t, 10, l, seed);
@@ -427,14 +427,21 @@ final class BastaoStage {
             double high, thick;
             if (f.kind() == Effect.COLUMN) {
                 double age = t + DRIVE_AT, grown = ease((age - GROW_FROM) / (GROW_TO - GROW_FROM));
-                high = Math.max(2.2, f.to().x * grown);
+                // Quem esta em cima manda: a coluna acaba sempre nos pes dele.
+                Vec3 rider = actor.getPosition(partial).subtract(foot);
+                high = rider.horizontalDistance() < 2 && t > 3 ? Math.max(1.2, rider.y - .02) : Math.max(1.2, f.to().x * grown);
                 // Ele engorda num tranco e so depois estica.
                 thick = 1 + 9 * pop((t - 1) / 7);
             } else {
                 Vec3 flat = f.kind() == Effect.TOPPLE ? f.to() : f.to().subtract(foot);
                 high = flat.length();
                 thick = 10;
-                double w = f.kind() == Effect.TOPPLE ? lean(t) : Math.PI / 2;
+                double w = Math.PI / 2;
+                if (f.kind() == Effect.TOPPLE) {
+                    Vec3 rider = actor.getPosition(partial).subtract(foot);
+                    double along = rider.dot(flat.normalize());
+                    w = Math.hypot(along, rider.y) > high * .6 && rider.y > -1 ? Math.clamp(Math.atan2(along, Math.max(0, rider.y)), 0, Math.PI / 2) : lean(t);
+                }
                 way = flat.normalize().scale(Math.sin(w)).add(0, Math.cos(w), 0);
                 if (f.kind() == Effect.TOPPLE) foot = foot.add(0, .35 * Math.sin(w), 0);
                 else {
@@ -454,7 +461,7 @@ final class BastaoStage {
             pose.translate(middle.x, middle.y, middle.z);
             pose.mulPose(along(way));
             pose.scale((float) thick, (float) thick, (float) thick);
-            BastaoModel.staff(pose, buffers, light(foot.add(way.scale(high)).add(0, .6, 0)), (high + deep) * 16 / thick, 0, 0xffffffff);
+            BastaoModel.staff(pose, buffers, light(foot.add(way.scale(high)).add(0, .6, 0)), (high + deep) * 16 / thick, 0, 0xffffffff, .05);
             pose.popPose();
         }
     }

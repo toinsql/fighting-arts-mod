@@ -350,7 +350,7 @@ public final class BastaoFx {
     /** O bloco rebatido: a pancada no comeco e a cauda de po e luz atras dele. */
     public static void rock(Pen p, Vec3 from, Vec3 way, double far, double speed, double size, boolean awake, double light, double t, double end, long seed) {
         Vec3 d = way.normalize(), x = side(d), y = x.cross(d);
-        if (t < 10) star(p, from, d, .7 + .6 * size, awake, t, seed);
+        if (t < 10) star(p, from, d, size < .6 ? .35 : .5 + .5 * size, awake, t, seed);
         double head = Math.min(t, end) * speed, dead = Math.max(0, t - end);
         if (dead > 12) return;
         for (int i = 0; i < 3; i++) {
@@ -407,7 +407,7 @@ public final class BastaoFx {
         p.ink(Ramp.DUSTY).place(light);
         for (int i = -2; i <= 2; i++) p.dust(at.add(x.scale(i * wide / 2.2)), 1.3, 7, .46, (t - Math.abs(i) * .9) / 18, seed + i);
         if (t > 6) for (int i = -2; i <= 2; i++) p.smoke(at.add(x.scale(i * wide / 2.2)).add(0, high * .9, 0), .6, .5, 2, .3, (t - 6) / 13, seed + i + 9);
-        star(p, at.add(0, high * .5, 0).add(f.scale(.8)), f, 1.3, true, t - 1, seed);
+        star(p, at.add(0, .3, 0), UP, 1.0, true, t, seed);
     }
 
     /** O fio de luz que segura as placas do escudo na roda. */
@@ -479,7 +479,7 @@ public final class BastaoFx {
         p.ring(foot.add(f.scale(high)).add(0, .08, 0), X, Z, 4.6, .10);
     }
 
-    public static void fallen(Pen p, Vec3 foot, Vec3 tip, double r, double light, double t, double life, long seed) {
+    public static void fallen(Pen p, Vec3 foot, Vec3 tip, double r, boolean own, double light, double t, double life, long seed) {
         Vec3 f = flat(tip.subtract(foot)), x = side(f);
         double far = foot.distanceTo(tip);
         ground(p, tip, r, true, light, t, life, seed);
@@ -518,7 +518,8 @@ public final class BastaoFx {
             p.shaft(tip, tip.add(0, 16 * out(t / 4), 0), .36 * (1 - t / 12));
         }
         p.ink(Ramp.DUSTY).place(light);
-        p.smoke(tip, r * .8, 3.2, 14, 1.2, t / 38, seed);
+        // Em primeira pessoa ele cai dentro desta fumaca, entao ela fica so em volta.
+        if (!own) p.smoke(tip, r * .8, 3.2, 14, 1.2, t / 38, seed);
         p.ink(Ramp.SPARK);
         p.sparks(tip.add(0, .5, 0), UP, 1.3, 36, 8, t, 20, .045, seed);
     }

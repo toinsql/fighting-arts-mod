@@ -130,11 +130,14 @@ final class BastaoModel {
     }
 
     /** O bastao no espaco da mao: origem no punho, a ponta da frente para -z. length e grip em dezesseis avos de bloco. */
-    static void staff(PoseStack pose, MultiBufferSource buffers, int light, double length, double grip, int glow) {
+    static void staff(PoseStack pose, MultiBufferSource buffers, int light, double length, double grip, int glow) { staff(pose, buffers, light, length, grip, glow, .012); }
+
+    /** skin = quanto a camada que brilha fica por fora. O gigante precisa de mais, senao as duas brigam de perto. */
+    static void staff(PoseStack pose, MultiBufferSource buffers, int light, double length, double grip, int glow, double skin) {
         pose.pushPose();
         pose.translate(0, 0, -grip / 16);
         mesh(pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)), length, 0, light, -1);
-        mesh(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW)), length, .012, LightTexture.FULL_BRIGHT, glow);
+        mesh(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW)), length, skin, LightTexture.FULL_BRIGHT, glow);
         pose.popPose();
     }
 
