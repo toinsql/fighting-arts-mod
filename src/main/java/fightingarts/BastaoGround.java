@@ -1,6 +1,7 @@
 package fightingarts;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -38,7 +39,7 @@ public enum BastaoGround {
         if (s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.SMOOTH_SANDSTONE) || s.is(Blocks.CUT_SANDSTONE)
                 || s.is(Blocks.SOUL_SAND) || s.is(Blocks.SOUL_SOIL)) return SAND;
         if (s.is(Blocks.NETHERRACK) || s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.NYLIUM) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.SMOOTH_BASALT)) return FIRE;
-        if (s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE) || s.is(Blocks.TUFF)) return DEEP;
+        if (s.is(Blocks.TUFF) || BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("deepslate")) return DEEP;
         if (s.is(BlockTags.MINEABLE_WITH_SHOVEL)) return SOIL;
         if (s.is(BlockTags.MINEABLE_WITH_AXE) || s.is(BlockTags.WOOL)) return WOOD;
         return STONE;

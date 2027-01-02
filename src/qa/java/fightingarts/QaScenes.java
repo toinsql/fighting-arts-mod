@@ -422,6 +422,8 @@ final class QaScenes {
         mc().options.hideGui = true;
     }
 
+    private static void raze() { me(p -> BastaoWorks.dismiss(p.serverLevel())); }
+
     /** O mesmo que beside, olhando para uma altura escolhida. */
     private static void beside(double x, double y, double z, double ahead, double high) {
         beside(x, y, z, ahead);
@@ -1569,9 +1571,9 @@ final class QaScenes {
             Qa.film(b + "2", v, 4, () -> gang(), () -> { if (!own) beside(-5.9, 2.7, -1.8, 4.2); Qa.later(5, () -> staff(Bastao.SKIP)); }, 4, 76);
             Qa.film(b + "3", v, 4, () -> crowd(4.5), () -> { if (!own) beside(-7.0, 2.6, -.8, 3.8, 2.5); Qa.later(5, () -> staff(Bastao.PILE)); }, 4, 72);
             Qa.film(b + "5", v, 4, () -> gang(), () -> { if (!own) beside(-5.6, 2.5, -1.9, 3.9); Qa.later(5, () -> staff(Bastao.QUARRY)); }, 4, 80);
-            Qa.film(b + "6", v, 4, () -> crowd(4), () -> { if (!own) beside(-7.6, 3.4, -4.6, 2.6); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 52);
-            Qa.film(b + "6t", v, 76, () -> crowd(3.4), () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
-            Qa.film(b + "6e", v, 4, () -> crowd(6), () -> {
+            Qa.film(b + "6", v, 4, () -> { raze(); crowd(4); }, () -> { if (!own) beside(-3.4, 4.6, -5.2, 2.6, 1.9); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 52);
+            Qa.film(b + "6t", v, 76, () -> { raze(); crowd(3.4); }, () -> { if (!own) beside(-15, 7.5, -7, 1, 7.5); Qa.later(5, () -> staff(Bastao.BUILD)); }, 4, 64);
+            Qa.film(b + "6e", v, 4, () -> { raze(); crowd(6); }, () -> {
                 if (!own) beside(-5.6, 2.4, -1.8, 2.4);
                 Qa.later(5, () -> { me(p -> p.setShiftKeyDown(true)); staff(Bastao.BUILD); });
                 Qa.later(8, () -> me(p -> p.setShiftKeyDown(false)));

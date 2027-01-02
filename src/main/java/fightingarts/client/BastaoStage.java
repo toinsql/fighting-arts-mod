@@ -522,6 +522,14 @@ final class BastaoStage {
         z /= w.cells().size();
         int light = light(new Vec3(x + .5, base + w.high() + .5, z + .5));
         boolean tower = w.high() > WALL_HIGH;
+        // O corpo chega na tela um pouco depois do bloco: o topo espera os pes de quem sobe, senao ele entra na camera.
+        double wait = 0;
+        if (tower && !w.down() && t < w.ticks() + 6) for (var rider : level.players()) {
+            Vec3 at = rider.getPosition(MC.getTimer().getGameTimeDeltaPartialTick(false));
+            if (Math.abs(at.x - x - .5) > 1.6 || Math.abs(at.z - z - .5) > 1.6) continue;
+            double top = base + w.high() * Math.min(1, t / w.ticks());
+            if (at.y < top && at.y > top - 3) wait = Math.max(wait, top - at.y + .02);
+        }
         for (int i = 0; i < w.cells().size(); i++) {
             var c = w.cells().get(i);
             boolean hidden = true;
@@ -532,7 +540,7 @@ final class BastaoStage {
             if (w.down()) y = -(w.high() + .5) * Math.pow(Math.clamp((t - chance(7, i) * 1.5) / w.ticks(), 0, 1), 2);
             else {
                 if (t >= w.ticks() && (t > w.ticks() + 6 || !level.getBlockState(c).isAir())) continue;
-                y = w.high() * (k - 1);
+                y = w.high() * (k - 1) - wait;
             }
             if (c.getY() + y < base - 1.1) continue;
             pose.pushPose();
