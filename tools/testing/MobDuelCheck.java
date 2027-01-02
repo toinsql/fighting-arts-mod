@@ -48,6 +48,10 @@ final class MobDuelCheck {
             if (left.isAlive() && right.isAlive()) {
                 if (left.getTarget() == null) left.setTarget(right);
                 if (right.getTarget() == null) right.setTarget(left);
+                if (tick % 60 == 0) for (Mob m : List.of(left, right)) {
+                    var g = MobStyles.opponent(m);
+                    System.out.printf(java.util.Locale.ROOT, "FA-PACE %d %s %s HP %.1f energy %d charge %d at %.1f %.1f %.1f%n", tick, g.style, g.action, m.getHealth(), g.energy, g.charge, m.getX(), m.getY(), m.getZ());
+                }
                 for (Mob m : List.of(left, right)) {
                     var g = MobStyles.opponent(m);
                     if (g == null || g.energy < 0 || g.energy > 200) throw new AssertionError("FA-DUEL state");
