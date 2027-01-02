@@ -46,6 +46,7 @@ public final class FightingArts {
         NeoForge.EVENT_BUS.register(PaperProps.class);
         NeoForge.EVENT_BUS.register(FlowerySkills.class);
         NeoForge.EVENT_BUS.register(DiableSkills.class);
+        NeoForge.EVENT_BUS.register(YoyoSkills.class);
         NeoForge.EVENT_BUS.register(FloweryGarden.class);
         NeoForge.EVENT_BUS.register(FloweryFountain.class);
         NeoForge.EVENT_BUS.register(CombatDash.class);
