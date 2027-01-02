@@ -54,9 +54,10 @@ public final class CombatRestrictions {
         if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
     }
     @SubscribeEvent public static void useEntity(PlayerInteractEvent.EntityInteract event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        // Who comes back from a mission speaks to the master with the blades still in the hands.
+        if (blocksCombatActions(event.getEntity()) || active(event.getEntity()) && !(event.getTarget() instanceof StyleMaster)) event.setCanceled(true);
     }
     @SubscribeEvent public static void useEntitySpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (blocksCombatActions(event.getEntity()) || active(event.getEntity())) event.setCanceled(true);
+        if (blocksCombatActions(event.getEntity()) || active(event.getEntity()) && !(event.getTarget() instanceof StyleMaster)) event.setCanceled(true);
     }
 }

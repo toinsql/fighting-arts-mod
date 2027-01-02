@@ -93,3 +93,7 @@ Por código, `MasteryEvent.Start`, `Progress`, `Complete` e `Mastered` saem no b
 | `MasterBossCheck` e `MasterBossCheck_full` | filme dos duelos, jogados pelas teclas |
 
 `FA_QUICK=1` roda os duelos na velocidade normal, com fotos em vez de filme.
+
+## Filmar
+
+`MasterFilmCheck_dojo` passeia pelo lugar e `MasterFilmCheck_<missão>` (por exemplo `MasterFilmCheck_cercado`) filma a missão inteira: conversa, luta com as teclas e recompensa. Com `FA_QUICK=1` roda em velocidade normal e tira só fotos. O jogador do filme recebe vida e energia de volta; os objetivos só contam pelo que as teclas fazem.
