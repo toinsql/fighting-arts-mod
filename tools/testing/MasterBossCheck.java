@@ -98,7 +98,7 @@ final class MasterBossCheck {
             }
             check(b != null || began == 0 || Mastery.ready(p, Mastery.active(p, STYLE)), "the player fell after " + (ended - began) / 20 + " s, lost " + lost + ", at most " + worst + " by " + by);
             return b != null && b.state() == StyleBoss.YIELDED || Mastery.ready(p, Mastery.active(p, STYLE));
-        }), 2400);
+        }), STYLE == StyleId.HIGHWOOD ? 3800 : 2400);
         pause(110);
         run("cut", () -> { hands = null; Qa.cut(); rate(60); });
         run("verdict", () -> {

@@ -62,3 +62,22 @@ A inspiração é o Sanji de One Piece. Modelos, texturas, sons e efeitos são p
 ## Verificação
 
 `DiableCheck` confere dano, tempo, custo e alcance de cada tecla, os chutes no ar, a parede, a troca de skill, o ponto da carne, o fogo azul, a água, o Hell Memories e a perda do sapato. Fotos: `[shots:diable]`. Vídeos: `[shots:film_diablemovie]`.
+
+## Mestre
+
+Madame Flambard ensina este estilo (`difficulty` 0.65). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `DiableArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Sapato de Serviço | o estado Simples |  |
+| Amaciar a Carne | a defesa |  |
+| Lista de Compras | skill 4 |  |
+| Omelete Não Encosta no Chão | o estado Comum |  |
+| Cliente Difícil | skill 1 | discípulo |
+| Hora do Rush | skill 2 | ondas |
+| Picadinho | skill 3 |  |
+| Ponto da Casa | o despertar | batalha |
+| Flambar | skill 5 |  |
+| Banquete | skill 6 |  |
+| O Fogo Azul | skill 7 | batalha |
+| Chef da Casa | o título de mestre |  |

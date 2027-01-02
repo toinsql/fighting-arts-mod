@@ -386,6 +386,20 @@ public final class Dojo {
         }
     }
 
+    /** A tree of the next chunk may grow over the fence after the dojo was made. Cuts it once. False while a chunk is missing. */
+    static boolean sweep(net.minecraft.server.level.ServerLevel w, BlockPos o) {
+        if (!w.hasChunksAt(o.offset(WEST - 16, 0, NORTH - 16), o.offset(EAST + 16, 0, SOUTH + 16))) return false;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = WEST; x <= EAST; x++) for (int z = NORTH; z <= SOUTH; z++) if (inside(x, z)) for (int y = 0; y < HIGH; y++) {
+            p.set(o.getX() + x, o.getY() + y, o.getZ() + z);
+            BlockState s = w.getBlockState(p);
+            boolean wild = s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+            boolean trunk = x * x + z * z < 17 * 17 && (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.VINE) || s.is(Blocks.COCOA));
+            if (wild || trunk) w.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+        }
+        return true;
+    }
+
     /** People and dummies. box limits it to one chunk while the world is made. */
     void inhabit(net.minecraft.world.level.ServerLevelAccessor w, StyleId style, BlockPos o, BoundingBox box) {
         BlockPos at = o.offset(MASTER);

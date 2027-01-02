@@ -2,7 +2,7 @@
   "type": "fightingarts:dojo",
   "style": "saque",
   "biomes": "#fightingarts:has_structure/dojo_saque",
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "spawn_overrides": {
     "monster": {
       "bounding_box": "full",

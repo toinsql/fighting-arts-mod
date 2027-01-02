@@ -74,3 +74,22 @@ A inspiração é um espadachim músico de anime. Modelos, texturas, nomes, sons
 ## Verificação
 
 `EsgrimaCheck` cobre regra de armas, custos, danos, bainha no chão e de volta, notas, salto sem dano, alma gigante, rotas de combo contra um inimigo que revida, cantiga e todo o Silêncio: ritmo, escolha, fim manual e automático, dois portadores, áreas sobrepostas, perda da espada e morte. Imagens: `[shots:esgrima,sheaths]`.
+
+## Mestre
+
+Maestro Valentim ensina este estilo (`difficulty` 0.6). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `EsgrimaArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| O Instrumento | o estado Simples |  |
+| Escalas | a defesa |  |
+| O Metrônomo | skill 4 | discípulo |
+| Uma Oitava Acima | o estado Comum |  |
+| Plateia Mal-Educada | skill 1 | ondas |
+| A Partitura Perdida | skill 2 |  |
+| Contraponto | skill 3 |  |
+| Dueto | o despertar | batalha |
+| A Voz Fria | skill 5 |  |
+| Canção de Ninar | skill 6 |  |
+| O Último Movimento | skill 7 | batalha |
+| Bis | o título de mestre |  |

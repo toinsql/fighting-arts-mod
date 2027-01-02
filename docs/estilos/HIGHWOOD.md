@@ -93,3 +93,22 @@ O Gradle e as verificações de modelo e de produção passaram com 34 clipes e 
 3. Com latência habitual e depois elevada, disparem antes e depois do fim dos 30 s de marca. Usem a chuva até acabar a energia e confiram a continuidade, o primeiro disparo no tick 45 e os relógios. Alternem guarda G, mira, Q e clique para prender à corda durante a puxada. Verifiquem ausência de disparos duplicados, retorno do cursor e seleção preservada.
 4. Com PvP desligado, depois na mesma equipe sem fogo amigo, comparem contato, fumaça, raio, teia e queda. Repitam com animal domesticado e em área protegida. Ativem PvP entre adversários e repitam, incluindo obstáculo na corrente elétrica.
 5. Façam uma eliminação direta e outras por fogo, fumaça, queda, aranha e rastro após A iniciar outra ação. Confiram vítima, autor e causa nos dois idiomas. Comparem com uma morte ambiental sem vínculo. Confiram também o salto com Espaço. Repitam após troca de dimensão, morte, reconexão e remoção da aljava para verificar a limpeza.
+
+## Mestre
+
+Araúna ensina este estilo (`difficulty` 0.5). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `HighwoodArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Corda e Couro | o estado Simples |  |
+| Alvo Que Não Respira | a defesa |  |
+| O Que Se Move Entre os Troncos | skill 4 |  |
+| De Galho em Galho | o estado Comum |  |
+| A Revoada | skill 1 | ondas |
+| As Quatro Estações | skill 2 |  |
+| Folha Seca, Folha Molhada | skill 3 |  |
+| Caça e Caçador | o despertar | batalha |
+| Seiva | skill 5 |  |
+| Rastro | skill 6 |  |
+| O Coração da Árvore | skill 7 | batalha |
+| A Outra Sentinela | o título de mestre |  |

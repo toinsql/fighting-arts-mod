@@ -88,10 +88,11 @@ final class MasterCheck {
             check(Mastery.next(p, STYLE) == m, "the next mission is " + m.id() + " and not " + Mastery.next(p, STYLE).id());
             StyleMaster who = master(p);
             p.setHealth(p.getMaxHealth());
+            strays(p);
             p.teleportTo(p.serverLevel(), who.getX(), who.getY(), who.getZ() + 2.5, 180, 0);
             MasterTalk.open(p, who);
             check(MasterTalk.talking(p), "the talk of " + m.id() + " opens");
-        }), () -> { nod(); return ask(p -> Mastery.active(p, STYLE) == m || Mastery.done(p, STYLE, m.id())); }, 600);
+        }), () -> { nod(); me(MasterCheck::strays); return ask(p -> Mastery.active(p, STYLE) == m || Mastery.done(p, STYLE, m.id())); }, 600);
         step(m.id() + " work", () -> {}, () -> { nod(); return work(m); }, 3000);
         step(m.id() + " reward", () -> {}, () -> {
             nod();
@@ -108,6 +109,11 @@ final class MasterCheck {
             check(m.unlock().size() <= 1, "one part of the style for each mission");
             System.out.println("FA-MASTER learnt " + m.unlock() + " from " + m.id());
         });
+    }
+
+    /** The flat world has slimes, and the night brings more. A made dojo in a real world has none: nobody spawns in it. */
+    private static void strays(net.minecraft.server.level.ServerPlayer p) {
+        for (Mob m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(60), m -> m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof StyleBoss) && !(m instanceof StyleDisciple))) m.discard();
     }
 
     private static StyleMaster near(net.minecraft.server.level.ServerPlayer p) {

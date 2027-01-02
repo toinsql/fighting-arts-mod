@@ -61,3 +61,22 @@ Os testes baixam a katana e o que ela precisa da lista do FLOODBORN (`tools/test
 ## Fotogramas de impacto
 
 As skills 1, 2, 3, 5 e 6 mostram a série média. A 7 e o despertar chamam `CombatFeedback.signature` e mostram a série longa do estilo (`CUT` em `ImpactFrames.java`): cena parada, estrela vermelha, silhuetas, estouro deitado na linha riscada, coroa de raios e negativo. O corte só aparece no cenário depois do último desenho.
+
+## Mestre
+
+Tsukiha ensina este estilo (`difficulty` 0.7). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `SaqueArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Uma Lâmina na Bainha | o estado Simples |  |
+| O Som do Clique | a defesa |  |
+| Um Piscar | skill 4 | discípulo |
+| Entre Dois Lugares | o estado Comum |  |
+| Lua de Bando | skill 1 | ondas |
+| Uma Linha Só | skill 2 |  |
+| A Sombra Que Ficou | skill 3 |  |
+| Sob a Lua Partida | o despertar | batalha |
+| Olho Aberto | skill 5 |  |
+| A Fome da Lâmina | skill 6 |  |
+| O Corte do Mundo | skill 7 | batalha |
+| A Lua Inteira | o título de mestre |  |

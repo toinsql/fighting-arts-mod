@@ -47,6 +47,9 @@ public class StyleMaster extends PathfinderMob {
     void away(boolean gone) { entityData.set(AWAY, gone); }
     void talking(Entity to) { entityData.set(TALKER, to == null ? 0 : to.getId() + 1); }
 
+    /** Whether the crowns of the trees around were cut once. */
+    private boolean swept;
+
     void settle(Vec3 at, float yaw, BlockPos middle) {
         home = at;
         homeYaw = yaw;
@@ -62,6 +65,7 @@ public class StyleMaster extends PathfinderMob {
         Player near = talker == null && !level().isClientSide && tickCount % 10 == 0 ? level().getNearestPlayer(this, 7) : null;
         if (!level().isClientSide) {
             if (home == null) { home = position(); homeYaw = getYRot(); }
+            if (!swept && arena != null && tickCount % 20 == 5) swept = Dojo.sweep((net.minecraft.server.level.ServerLevel) level(), arena);
             if (talker == null && tickCount % 10 == 0) {
                 float want = near == null ? homeYaw : yawTo(near);
                 lookYaw = want;
@@ -103,6 +107,7 @@ public class StyleMaster extends PathfinderMob {
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("Style", style().id());
+        tag.putBoolean("Swept", swept);
         if (arena != null) tag.putLong("Arena", arena.asLong());
         if (home != null) {
             tag.putDouble("HomeX", home.x);
@@ -115,6 +120,7 @@ public class StyleMaster extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         StyleId style = Masters.style(tag.getString("Style"));
+        swept = tag.getBoolean("Swept");
         if (style != null) teach(style);
         if (tag.contains("Arena")) arena = BlockPos.of(tag.getLong("Arena"));
         if (tag.contains("HomeX")) {

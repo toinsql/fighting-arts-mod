@@ -71,3 +71,23 @@ O atolado (`bogged`) usa clique, Jarona, Bambuzal, Espinheiro, Vitória-régia e
 ## Autoria
 
 Poses em `tools/art/flowery_poses.py`, desenhos em `tools/art/flowery_art.py`, efeitos em `FloweryVfx`, `FloweryFx` e `Flora` (formas de cor lisa com contorno). O que fica plantado no mundo mora em `FloweryGarden`. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Mestre
+
+Narciso ensina este estilo (`difficulty` 1.0). Na força total quem luta é A Primeira Flor. As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `FloweryArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| Um Vaso Só Seu | o estado Simples |  |
+| Um, Dois, Três! | a defesa |  |
+| A Vez do Outro | skill 4 | discípulo |
+| Sementes do Sol | o estado Comum |  |
+| O Canteiro Invadido | skill 1 | ondas |
+| No Branco! | skill 2 |  |
+| Poda Radical | skill 3 |  |
+| Brincar de Lutar | o despertar | batalha |
+| Todas as Cores | skill 5 |  |
+| Seis Amigos | skill 6 |  |
+| A Primeira Flor | skill 7 | batalha |
+| A Fonte Escura | a Fonte Escura |  |
+| O Jardim Inteiro | o título de mestre |  |

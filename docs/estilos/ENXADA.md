@@ -40,3 +40,23 @@ O comando abaixo reexporta os clipes e pivôs de uma versão atualizada do proje
 ```powershell
 node .\tools\export-santoryu.js 'C:\caminho\enxada.bbmodel' 'src/main/resources/assets/fightingarts/animations' enxada
 ```
+
+## Mestre
+
+Velho Bram ensina este estilo (`difficulty` 0.42). Na força total quem luta é O Espantalho. As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `EnxadaArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| A Ferramenta Certa | o estado Simples |  |
+| Terra Dura | a defesa |  |
+| Praga na Lavoura | skill 4 |  |
+| A Cerca Aguenta | o estado Comum | discípulo |
+| Gado Solto | skill 1 | ondas |
+| Tempo de Ceifa | skill 2 |  |
+| Sangria | skill 3 |  |
+| Uma Tarde de Trabalho | o despertar | batalha |
+| O Que Está Embaixo | skill 5 |  |
+| Sete Palmos | skill 6 |  |
+| Companhia no Campo | skill 8 |  |
+| O Espantalho Sem Dono | skill 7 | batalha |
+| Dono da Terra | o título de mestre |  |

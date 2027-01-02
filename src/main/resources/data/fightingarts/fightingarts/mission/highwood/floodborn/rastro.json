@@ -21,12 +21,11 @@
     {
       "type": "kill",
       "count": 5,
-      "text": "Derrote piratas, ilagers ou guardas, no estilo",
+      "text": "Derrote guardas, ilagers ou endermen, no estilo",
       "target": [
         "#minecraft:raiders",
         "minecraft:enderman",
-        "tpirateswg:guarda",
-        "#tpirateswg:pirates"
+        "tpirateswg:guarda"
       ]
     },
     {

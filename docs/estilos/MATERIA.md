@@ -75,3 +75,23 @@ Os golpes usam os trechos `inicio`, `meioloop` e `final` de `hit_combo1/2/3` e o
 No Despertar Matéria, a parte cortante das duas espadas de ferro fica branca e emissiva na primeira rajada de raios em **0,88 s**. A guarda, o cabo e o pomo conservam a aparência original. Os olhos dos dois despertares emitem luz branca a partir da skin. O halo usa a mesma geometria da cabeça e a parte iluminada que ficou visível no quadro. O Punchy Expressions mantém os contornos animados e o recorte das pálpebras.
 
 As duas lâminas usam a textura vanilla da espada de ferro. Fora do combate, os cabos ficam junto aos pulsos e entre os braços e os quadris. As lâminas ficam paralelas, com as pontas para trás e a face larga visível de perfil. As correntes usam a textura vanilla e uma volta ajustada ao modelo do antebraço. Cada gancho sai do antebraço que lançou a lâmina. Em terceira pessoa, as correntes cruzadas da pegada neutra e da bainha têm folga e contornam o corpo. Em primeira pessoa, cada espada segue o pulso do mesmo lado. O giro, o gancho e o cruzado prendem a corrente da lâmina em uso no próprio antebraço. Os discos têm anel de porcelana com fio de prata e olhos no despertado. A esfera tem sprites próprios para ligada e apagada. Habilidades sustentadas debitam energia ao longo de cada segundo. No emblema do canto, um olho pisca com uma pálpebra que fecha sobre a íris. No Corta-Tudo, o emblema vira asas com brilho pulsante. No mundo, as asas têm penas modeladas individualmente, em volumes sobrepostos, com material opaco e emissivo que grava profundidade. O Anjo combina uma silhueta branca luminosa com sombras neutras, uma cabeça cúbica elevada com dois traços, três anéis e olhos modelados em volume. As mãos de matéria têm palma, polegar e falanges articuladas. Os cortes têm espessura, faces biseladas e pontas afiladas. A skill 3 do Corta-Tudo usa um gume reto e a skill 6 usa o gume diagonal curvo. O rastro acompanha a malha, inspirado no Akker e nas referências `slash.meia-lua` e `slash.giro-rasante` do atlas. Os emissores mais fortes alimentam o passe de `luz.bloom-shine`. Se uma asa cruzar a camada de nuvem, as penas são recompostas com a profundidade do terreno. O fogo colocado diretamente pela Matéria preserva a autoria enquanto a chama está no mundo e deixa o conjurador imune ao contato com ela.
+
+## Mestre
+
+Ezequiel ensina este estilo (`difficulty` 0.95). Na força total quem luta é Ofanim. As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `MateriaArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| O Par | o estado Simples |  |
+| A Primeira Medida | a defesa |  |
+| O Instante Zero | skill 4 | discípulo |
+| Linhas no Ar | o estado Comum |  |
+| A Vigília | skill 1 | ondas |
+| O Peso Que Volta | skill 2 |  |
+| Órbita | skill 3 |  |
+| A Prova da Forma | o despertar | batalha |
+| Asas Emprestadas | skill 5 |  |
+| A Esfera Negra | a esfera |  |
+| O Corte que Não Estava Lá | skill 6 |  |
+| Não Temas | skill 7 | batalha |
+| O Sétimo Dia | o título de mestre |  |

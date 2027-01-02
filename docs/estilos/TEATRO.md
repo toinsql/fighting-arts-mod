@@ -44,3 +44,22 @@ As figuras da tecla 5 e do despertar saem de `StyleCameo.pick`: sempre 7, sortea
 ## Autoria
 
 Poses em `tools/art/teatro_poses.py`, peças de papelão em `tools/art/teatro_paper.py`, item e HUD em `tools/art/teatro_art.py`. Nenhuma imagem, música ou fala de outro jogo. Como mudar cada parte: [guia](guia/00-LEIA-PRIMEIRO.md).
+
+## Mestre
+
+Augusto Papelão ensina este estilo (`difficulty` 0.72). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `TeatroArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| O Figurino | o estado Simples |  |
+| Ensaio Geral | a defesa |  |
+| A Crítica Chegou | skill 4 | discípulo |
+| Casa Cheia | o estado Comum |  |
+| Noite de Estreia | skill 1 | ondas |
+| Sem Cabos | skill 2 |  |
+| Quem Era Aquele? | skill 3 |  |
+| O Papel Principal | o despertar | batalha |
+| Sob o Holofote | skill 5 |  |
+| A Turnê Mundial | skill 6 |  |
+| O Grande Final | skill 7 | batalha |
+| O Último Aplauso | o título de mestre |  |

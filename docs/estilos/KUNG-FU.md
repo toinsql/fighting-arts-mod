@@ -75,3 +75,22 @@ Em 14/12/2026, a suíte padrão executou em cópias de `run/saves/New World`. Pa
 | Base e regressão | A linha de base teve falhas no dedicado, dash aéreo, entrada visual e terreno do corte. O registro do comando ficou restrito ao cliente de desenvolvimento. Os ensaios passaram a isolar o kit herdado, o início da queda e o terreno de projeção. A repetição do teste do observador incluiu a alternância das pernas do quarto estilo. |
 
 A simulação de logout verifica a restituição de recursos durante a entrada. As capturas representam uma escala de interface e a iluminação de dia. O teste mede os dois primeiros pulsos do afogamento e o primeiro dragão da poça. Duração integral, clareamento noturno em diferentes distâncias e fluidez sob latência ainda pedem observação em jogo.
+
+## Mestre
+
+Mestre Tao ensina este estilo (`difficulty` 0.5). As regras gerais estão em [Mestres, missões e dojos](guia/13-MESTRES.md); os golpes ficam em `KungFuArts`.
+
+| Missão | Libera | Prova |
+| --- | --- | --- |
+| O Pergaminho em Branco | o estado Simples |  |
+| A Gota e a Pedra | a defesa |  |
+| Contra a Correnteza | skill 4 | discípulo |
+| A Garça Não Pousa | o estado Comum |  |
+| A Outra Margem | os punhos |  |
+| Chuva no Telhado | skill 1 | ondas |
+| A Represa | skill 2 | discípulo |
+| Redemoinho | skill 3 |  |
+| O Espelho do Lago | o despertar | batalha |
+| Onde a Luz Não Chega | skill 5 |  |
+| Os Três Dragões | skill 6 | batalha |
+| A Nascente | o título de mestre |  |
