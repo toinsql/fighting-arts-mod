@@ -655,7 +655,7 @@ public final class PistolasFx {
             Vec3 start = feet.add(polar(a + 1.2 + Math.TAU * 1.55, 1.5, 1.45));
             return bend(start, start.add(polar(a + 1.2 + Math.TAU * 1.55 + 1.57, 1.5, 1.3)), head.subtract(aim.scale(2.4)).add(0, 1.5, 0), head, u).add(sway.scale(1 - u)).add(Math.sin(t * 9) * shakeBy * u, Math.sin(t * 7) * shakeBy * u, 0);
         };
-        double jaw = ease((t - charge + 3) / 6) * (1 - .0 * load);
+        double jaw = ease((t - charge + 3) / 6);
         snake(p, q -> body.apply(q * grow), .40, 40, jaw, 0, light, false, seed);
         p.ink(Ramp.DUSTY).place(light);
         p.dust(feet, 2.4, 14, .55, t / 22, seed);
@@ -832,8 +832,8 @@ public final class PistolasFx {
         p.floor(Cell.SEAL_EYE, 0, feet, 2.3 * out(t / 16), -t * .04);
         double r = .62 - .16 * tight + .02 * Math.sin(t * (1 + 2 * tight));
         for (int i = 0; i < 2; i++) {
-            double way = i == 0 ? 1 : -1, w = i * Math.PI + seed;
-            snake(p, q -> feet.add(polar(w + way * q * grow * Math.TAU * (1.9 - .4 * i), (r + .10 * i) * (1 - .25 * q * grow), .06 + 1.72 * q * grow)), .095, 26, .8 * tight, 0, light * .6, i == 1, seed + i);
+            double way = (i == 0 ? 1 : -1) * Math.TAU * (1.9 - .4 * i), w = i * Math.PI + seed, wide = r + .10 * i;
+            snake(p, q -> feet.add(polar(w + way * q * grow, wide * (1 - .25 * q * grow), .06 + 1.72 * q * grow)), .095, 26, .8 * tight, 0, light * .6, i == 1, seed + i);
         }
         for (int i = 0; i < 22; i++) {
             double q = (t * (.035 + .05 * tight) + chance(seed, i)) % 1, w = i * 2.39996 + q * 2;
