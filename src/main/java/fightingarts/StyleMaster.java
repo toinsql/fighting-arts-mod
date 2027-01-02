@@ -48,7 +48,7 @@ public class StyleMaster extends PathfinderMob {
     void talking(Entity to) { entityData.set(TALKER, to == null ? 0 : to.getId() + 1); }
 
     /** Whether the crowns of the trees around were cut once. */
-    private boolean swept;
+    boolean swept;
 
     void settle(Vec3 at, float yaw, BlockPos middle) {
         home = at;

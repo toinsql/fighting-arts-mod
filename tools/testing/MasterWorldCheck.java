@@ -38,7 +38,7 @@ final class MasterWorldCheck {
             p.teleportTo(level, at.getX() + 8, 140, at.getZ() + 8, 180, 60);
             MC.execute(() -> MC.options.renderDistance().set(8));
         }));
-        step("inhabited", () -> {}, () -> ask(p -> p.serverLevel().getEntitiesOfClass(StyleMaster.class, p.getBoundingBox().inflate(70, 200, 70)).size() == 1
+        step("inhabited", () -> {}, () -> ask(p -> p.serverLevel().getEntitiesOfClass(StyleMaster.class, p.getBoundingBox().inflate(70, 200, 70)).stream().filter(m -> m.swept).count() == 1
                 && p.serverLevel().getEntitiesOfClass(TrainingDummy.class, p.getBoundingBox().inflate(70, 200, 70)).size() == 5), 2400);
         run("ground", () -> me(p -> {
             StyleMaster m = p.serverLevel().getEntitiesOfClass(StyleMaster.class, p.getBoundingBox().inflate(70, 200, 70)).getFirst();
