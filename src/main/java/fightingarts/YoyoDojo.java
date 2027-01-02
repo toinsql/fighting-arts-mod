@@ -21,7 +21,7 @@ final class YoyoDojo extends Dojo.Theme {
         if (d > 16.6) return Blocks.YELLOW_TERRACOTTA.defaultBlockState();
         double w = (a + d * .16) / Math.TAU * 8;
         int k = Math.floorMod((int) Math.floor(w), 4);
-        return (k == 0 ? Blocks.LIGHT_BLUE_CONCRETE : k == 2 ? Blocks.LIGHT_BLUE_TERRACOTTA : r.nextInt(7) == 0 ? Blocks.CALCITE : Blocks.WHITE_CONCRETE).defaultBlockState();
+        return (k == 0 ? Blocks.LIGHT_BLUE_CONCRETE : k == 2 ? Blocks.LIGHT_BLUE_WOOL : r.nextInt(7) == 0 ? Blocks.CALCITE : Blocks.WHITE_CONCRETE).defaultBlockState();
     }
 
     private static Block stripe(int i) { return Math.floorMod(i, 4) < 2 ? Blocks.LIGHT_BLUE_WOOL : Blocks.WHITE_WOOL; }
@@ -35,7 +35,8 @@ final class YoyoDojo extends Dojo.Theme {
             if (q > 19 || !Dojo.inside(x, z)) continue;
             d.set(x, -1, z, (int) q % 6 < 3 ? Blocks.BIRCH_PLANKS : Blocks.STRIPPED_BIRCH_WOOD);
             boolean open = z > cz && Math.abs(x) < 11;
-            if (q > 17.2 && !open) for (int y = 0; y <= 7; y++) d.set(x, y, z, stripe(s));
+            boolean skin = q > 17.2 || Math.hypot(Math.abs(x) + 1, (z - cz) * 2.1) > 19 || Math.hypot(x, (Math.abs(z - cz) + 1) * 2.1) > 19;
+            if (skin && !open) for (int y = 0; y <= 7; y++) d.set(x, y, z, stripe(s));
             // The roof hangs like cloth hangs.
             double top = 8 + 20 * Math.pow(1 - q / 19.5, 1.7);
             double next = 8 + 20 * Math.pow(Math.max(0, 1 - (q + 1.6) / 19.5), 1.7);

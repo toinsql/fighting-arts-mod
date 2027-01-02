@@ -26,7 +26,7 @@ final class BoxeDojo extends Dojo.Theme {
         double w = Math.abs(x), wing = -1.2 - .55 * w + .075 * w * w;
         boolean bird = w < 8.5 && z > wing - .5 && z < wing + 3.2 - .28 * w || w < 1.2 && z > -4 && z < 5 || z < 0 && z > -7 && Math.abs(w - 1.3 + z * .28) < .7;
         if (bird) return (w < 1.2 ? Blocks.YELLOW_TERRACOTTA : w < 5 ? Blocks.ORANGE_TERRACOTTA : Blocks.RED_TERRACOTTA).defaultBlockState();
-        return (r.nextInt(9) == 0 ? Blocks.LIGHT_GRAY_TERRACOTTA : r.nextInt(6) == 0 ? Blocks.CALCITE : Blocks.WHITE_TERRACOTTA).defaultBlockState();
+        return (r.nextInt(14) == 0 ? Blocks.MUSHROOM_STEM : r.nextInt(40) == 0 ? Blocks.PINK_TERRACOTTA : Blocks.WHITE_TERRACOTTA).defaultBlockState();
     }
 
     @Override void hall(Dojo d) {
@@ -53,7 +53,7 @@ final class BoxeDojo extends Dojo.Theme {
         for (int x = -4; x <= 4; x++) for (int y = 0; y <= 7; y++) {
             double q = Math.hypot(x, y - 1.5);
             d.set(x, y, -42, q < 2.6 ? Blocks.MAGMA_BLOCK : q < 3.6 ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.BRICKS);
-            if (q < 2.6 && y == 0) d.set(x, 0, -41, Blocks.CAMPFIRE);
+            if (x % 2 == 0 && q < 2.6 && y == 0) d.set(x, 0, -41, Blocks.SHROOMLIGHT);
         }
         d.fill(-2, 8, -43, 2, 20, -41, Blocks.BRICKS);
         d.fill(-1, 20, -42, 1, 20, -42, Blocks.MAGMA_BLOCK);
@@ -65,16 +65,24 @@ final class BoxeDojo extends Dojo.Theme {
         }
         // A glove for a giant, on the roof, so that nobody asks for the way.
         for (int i = 0; i < 2; i++) d.fill(-3, 16 + i, -34, 3, 16 + i, -30, i == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.GOLD_BLOCK);
-        d.ball(0, 20, -32, 3.6, () -> Blocks.WHITE_CONCRETE.defaultBlockState(), false);
-        d.ball(0, 26, -32, 6.4, () -> (d.r.nextInt(6) == 0 ? Blocks.RED_TERRACOTTA : Blocks.RED_CONCRETE).defaultBlockState(), false);
-        d.ball(0, 29, -31, 5.6, () -> Blocks.RED_CONCRETE.defaultBlockState(), false);
-        d.ball(6, 25, -30, 2.9, () -> Blocks.RED_CONCRETE.defaultBlockState(), false);
-        d.ball(5, 28, -29, 2.2, () -> Blocks.RED_TERRACOTTA.defaultBlockState(), false);
-        d.fill(-3, 21, -29, 3, 21, -29, Blocks.YELLOW_CONCRETE);
+        puff(d, 0, 19.5, -33, 3.4, 2.6, 3.2, Blocks.WHITE_CONCRETE);
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) if (Math.hypot(x, z) < 4.1) d.set(x, 21, -33 + z, Blocks.YELLOW_CONCRETE);
+        puff(d, 0, 27, -33, 6.2, 5.6, 4.6, Blocks.RED_CONCRETE);
+        // The fingers fold over the palm, and the thumb lies across them.
+        puff(d, 0, 29, -29.5, 5.6, 3.2, 2.6, Blocks.RED_CONCRETE);
+        for (int x = -5; x <= 5; x++) for (int z = -30; z <= -26; z++) if (d.get(x, 26, z).is(Blocks.RED_CONCRETE) && !d.get(x, 26, z + 1).is(Blocks.RED_CONCRETE)) d.set(x, 26, z, Blocks.RED_TERRACOTTA);
+        puff(d, -5.4, 25, -30, 2.2, 3.4, 2.4, Blocks.RED_TERRACOTTA);
+        puff(d, -2.6, 26.4, -27.4, 3.4, 1.7, 1.8, Blocks.RED_TERRACOTTA);
         // The bell hangs where he can reach it.
         d.beam(-4, 7, -28, 4, -28, Blocks.STRIPPED_DARK_OAK_LOG);
         d.set(0, 6, -28, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
         for (int s = -1; s <= 1; s += 2) d.post(s * 4, -28, 0, 7, Blocks.STRIPPED_DARK_OAK_LOG);
+    }
+
+    /** A box that somebody blew up: round at the corners, flat where it is wide. */
+    private static void puff(Dojo d, double cx, double cy, double cz, double rx, double ry, double rz, Block b) {
+        for (int x = (int) Math.floor(cx - rx); x <= cx + rx; x++) for (int y = (int) Math.floor(cy - ry); y <= cy + ry; y++) for (int z = (int) Math.floor(cz - rz); z <= cz + rz; z++)
+            if (Math.pow(Math.abs(x - cx) / rx, 3.2) + Math.pow(Math.abs(y - cy) / ry, 3.2) + Math.pow(Math.abs(z - cz) / rz, 3.2) <= 1) d.set(x, y, z, b);
     }
 
     /** A corner post with three ropes that end in the air. */

@@ -68,7 +68,10 @@ final class MasterRenderers {
         e.registerEntityRenderer(MasterContent.DUMMY.get(), DummyRenderer::new);
     }
 
-    static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(DUMMY, DummyModel::create); }
+    static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(DUMMY, DummyModel::create);
+        e.registerLayerDefinition(MasterHats.LAYER, MasterHats::create);
+    }
 
     private static final Map<String, ResourceLocation> SKINS = new HashMap<>();
 
@@ -83,6 +86,7 @@ final class MasterRenderers {
 
     private abstract static class Person<T extends PathfinderMob> extends LivingEntityRenderer<T, PlayerModel<T>> {
         private static final ItemStack BLADE = new ItemStack(Items.IRON_SWORD);
+        private final MasterHats hats;
 
         Person(EntityRendererProvider.Context c) {
             super(c, new PlayerModel<>(c.bakeLayer(ModelLayers.PLAYER), false) {
@@ -93,9 +97,11 @@ final class MasterRenderers {
                     MasterClient.copy(this);
                 }
             }, .5f);
+            hats = new MasterHats(c.bakeLayer(MasterHats.LAYER));
             addLayer(new RenderLayer<>(this) {
                 @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float swing, float amount, float partial, float age, float yaw, float pitch) {
                     dress(pose, buffers, light, e, partial);
+                    if (!(e instanceof StyleDisciple)) hats.draw(pose, buffers, light, e, e instanceof StyleMaster m ? m.style() : ((StyleBoss) e).style(), getModel().head, age);
                 }
             });
         }

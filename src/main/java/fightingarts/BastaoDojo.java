@@ -81,7 +81,7 @@ final class BastaoDojo extends Dojo.Theme {
         for (int[] s : stones) if (Dojo.inside(s[0] + 2, s[1] + 2) && Dojo.inside(s[0] - 2, s[1] - 2)) d.ball(s[0], 0, s[1], s[2] + .6, () -> rock(d, 3), true);
         // Flags for the wind to read.
         Block[] wool = {Blocks.YELLOW_WOOL, Blocks.WHITE_WOOL, Blocks.RED_WOOL, Blocks.GREEN_WOOL, Blocks.BLUE_WOOL};
-        for (int s = -1; s <= 1; s += 2) for (int i = 0; i <= 12; i++) { int x = s * (9 + i), y = 12 - (int) Math.round(2.4 * Math.sin(Math.PI * i / 12.)) - i / 3, z = 26 - i / 2; if (i % 2 == 1 && Dojo.inside(x, z) && Math.hypot(x, z) > 21) d.set(x, y, z, wool[(i / 2 + (s > 0 ? 2 : 0)) % 5]); }
+        for (int s = -1; s <= 1; s += 2) for (int i = 0; i <= 12; i++) { int x = s * (9 + i), y = 12 - (int) Math.round(2.4 * Math.sin(Math.PI * i / 12.)) - i / 3, z = 26 - i / 2; if (Dojo.inside(x, z) && Math.hypot(x, z) > 21) d.set(x, y + 1, z, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X)); if (i % 2 == 1 && Dojo.inside(x, z) && Math.hypot(x, z) > 21) d.set(x, y, z, wool[(i / 2 + (s > 0 ? 2 : 0)) % 5]); }
         for (int i = 0; i < 220; i++) { int x = -33 + d.r.nextInt(68), z = -44 + d.r.nextInt(73); if (Dojo.inside(x, z) && d.get(x, -1, z).is(Blocks.GRASS_BLOCK) && d.free(x, 0, z)) d.set(x, 0, z, i % 5 == 0 ? Blocks.SNOW : i % 3 == 0 ? Blocks.FERN : i % 7 == 0 ? Blocks.DANDELION : Blocks.SHORT_GRASS); }
     }
 

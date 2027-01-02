@@ -24,7 +24,7 @@ final class NunchakuDojo extends Dojo.Theme {
         if (right) return Blocks.CALCITE.defaultBlockState();
         if (d > 16.8) return Blocks.DARK_PRISMARINE.defaultBlockState();
         if (d > 14.4 && d < 15.4) return (Math.floorMod((int) Math.floor(a * 14), 2) == 0 ? Blocks.CALCITE : Blocks.CYAN_TERRACOTTA).defaultBlockState();
-        return (r.nextInt(6) == 0 ? Blocks.TUFF : r.nextInt(4) == 0 ? Blocks.LIGHT_GRAY_TERRACOTTA : Blocks.CYAN_TERRACOTTA).defaultBlockState();
+        return (r.nextInt(7) == 0 ? Blocks.TUFF : r.nextInt(7) == 0 ? Blocks.GRAY_TERRACOTTA : Blocks.CYAN_TERRACOTTA).defaultBlockState();
     }
 
     /** A bell so big that it got the house. */
@@ -60,7 +60,7 @@ final class NunchakuDojo extends Dojo.Theme {
     }
 
     @Override void light(Dojo d, int x, int z) {
-        d.set(x, 0, z, Blocks.POLISHED_DIORITE); d.set(x, 1, z, Blocks.DIORITE_WALL); d.set(x, 2, z, Blocks.POLISHED_DIORITE); d.set(x, 3, z, lamp); d.set(x, 4, z, Blocks.DARK_PRISMARINE_SLAB);
+        d.set(x, 0, z, Blocks.POLISHED_DIORITE); d.set(x, 1, z, Blocks.DIORITE_WALL); d.set(x, 2, z, Blocks.POLISHED_DIORITE); d.set(x, 3, z, lamp);
     }
 
     /** One weapon, put down by somebody very tall. People walk under the chain. */
@@ -101,9 +101,6 @@ final class NunchakuDojo extends Dojo.Theme {
             if (Math.hypot(x, z) < 19 || i % 3 != 0) continue;
             if (d.free(x, y, z)) { d.set(x, y, z, Blocks.CHAIN); if (d.free(x, y - 1, z)) d.hang(x, y - 1, z, i % 2 == 0 ? lamp : Blocks.LANTERN); }
         }
-        // Hands, half out of the earth, that wave.
-        int[][] hands = {{-22, -21}, {24, -20}, {20, 23}};
-        for (int[] h : hands) { int x = h[0], z = h[1]; d.fill(x - 1, 0, z, x + 1, 2, z, Blocks.PRISMARINE_BRICKS); for (int k = -1; k <= 1; k++) d.fill(x + k, 3, z, x + k, k == 0 ? 5 : 4, z, Blocks.DARK_PRISMARINE); d.fill(x + 2, 1, z, x + 2, 3, z, Blocks.DARK_PRISMARINE); }
         Block[] low = {Blocks.WHITE_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.AZURE_BLUET};
         for (int i = 0; i < 260; i++) { int x = -33 + d.r.nextInt(68), z = -44 + d.r.nextInt(73); if (Dojo.inside(x, z) && d.get(x, -1, z).is(Blocks.GRASS_BLOCK) && d.free(x, 0, z)) d.set(x, 0, z, low[d.r.nextInt(low.length)]); }
     }

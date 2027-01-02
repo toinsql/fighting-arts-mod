@@ -1040,6 +1040,46 @@ def yoyo():
         s.save("yoyo_disciple" + ("_1" if n else ""))
 
 
+@style
+def hats():
+    """The boxes of MasterHats, on one sheet of 128."""
+    s = Skin(170, 128)
+    brim, crown, curl, top = (0, 0, 14, 1, 16), (0, 20, 9, 4, 9), (64, 0, 1, 3, 14), (40, 20, 3, 1, 8)
+    for p in (brim, crown, curl, top):
+        s.fill(p, "black", bias=.7, folds=.15)
+    for side in "front back left right".split():
+        for x in range(9):
+            # Scales all around, and a clasp in front.
+            s.px(crown, side, x, 3, "leaf", 1 + 2 * (x % 2))
+            s.px(crown, side, x, 2, "leaf", 3 - 2 * (x % 2))
+    s.art(crown, "front", 3, 1, [".g.", "gyg", ".g."], {"g": ("gold", 2), "y": ("lime", 3)})
+    for side in ("left", "right"):
+        s.row(curl, 0, "gold", 2, sides=side)
+    low, tube = (0, 40, 12, 1, 12), (0, 56, 9, 7, 9)
+    s.fill(low, "navy", bias=.7); s.fill(tube, "navy", bias=.6, folds=.2)
+    for y in (4, 5):
+        s.row(tube, y, "gold", 3 - (y == 5))
+    s.art(tube, "front", 6, 2, ["W.", "wW", "w."], {"W": ("ice", 3), "w": ("ice", 2)})
+    s.fill((40, 56, 1, 3, 1), "steel")
+    s.fill((48, 64, 2, 1, 2), "gold", bias=1)
+    for v, c in ((56, "red"), (59, "gold"), (68, "ice")):
+        s.fill((48, v, 6, 1, 2), c, bias=.6)
+    bun = (64, 40, 5, 5, 4)
+    s.fill(bun, "white", folds=.6, bias=.3)
+    s.row(bun, 4, "red", 2)
+    s.fill((84, 40, 1, 12, 1), "red", bias=.5)
+    s.fill((84, 40, 1, 12, 1), "gold", y1=2, bias=1)
+    bird, head = (92, 40, 3, 3, 4), (108, 40, 2, 2, 2)
+    s.fill(bird, "gold", bias=.5); s.fill(bird, "white", sides="bottom front", bias=.5)
+    s.fill(head, "gold", bias=.8)
+    for side in ("left", "right"):
+        s.px(head, side, 1, 0, 0x17131c)
+        for x in range(1, 4):
+            s.px(bird, side, x, 1, "black", 2)
+    s.fill((118, 40, 1, 1, 1), "orange", bias=.5); s.fill((108, 46, 2, 1, 3), "black", bias=.6)
+    s.save("hats")
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()
