@@ -519,9 +519,9 @@ public final class PistolasFx {
         Vec3 x = side(look), wide = x.scale((hand == 2 ? -1 : hand == 1 ? 1 : 0) * (2.2 + .5 * n)).add(0, 1.0 + .9 * (n % 3) - (n == 5 ? -1.5 : 0), 0);
         double far = a.distanceTo(b), k = ease(Math.min(1, (t + .3) / life) * .5 + .5) * 2 - 1;
         DoubleFunction<Vec3> path = u -> bend(a, a.add(look.scale(far * .35)).add(wide), b.add(wide.scale(-.45)).subtract(look.scale(far * .15)), b, Math.clamp(u, 0, 1));
-        double tail = Math.max(0, k - 2.2 / Math.max(2.5, far));
+        double tail = Math.max(0, k - 2.8 / Math.max(3, far));
         double gone = ease((t - life) / 4);
-        if (t < life + 1) snake(p, u -> path.apply(tail + (k - tail) * u), .085, 9, .8 * ease((k - .6) / .3), gone, light, false, seed);
+        if (t < life + 1) snake(p, u -> path.apply(tail + (k - tail) * u), .14, 11, .8 * ease((k - .6) / .3), gone, light, false, seed);
         int m = 22;
         Rib[] ribs = new Rib[m + 1];
         for (int i = 0; i <= m; i++) {
@@ -537,7 +537,7 @@ public final class PistolasFx {
     public static void stuck(Pen p, Vec3 body, double wide, double high, int n, double light, double t, double life, long seed) {
         double w = n * 2.39996 + seed, k = t / life;
         Vec3 o = body.add(polar(w, wide * .5 + .03, (chance(seed, n) - .5) * high * .6)), out = polar(w, 1, 0);
-        snake(p, u -> o.add(turn(side(out), UP, u * 8).scale(.15 * (1 - .45 * u))).add(out.scale(.05 + .09 * u)), .045, 9, 0, 0, light, false, seed);
+        snake(p, u -> o.add(turn(side(out), UP, u * 8).scale(.15 * (1 - .45 * u))).add(out.scale(.07 + .12 * u)), .065, 9, 0, 0, light, false, seed);
         double blink = Math.sin(t * (.55 + 1.5 * k * k)) > .1 ? 1 : .25;
         p.ink(k > .7 ? Ramp.WHITE : Ramp.LIME, blink);
         p.board(Cell.GLOW, 0, o.add(out.scale(.14)), .16 + .22 * k * blink, 0);
