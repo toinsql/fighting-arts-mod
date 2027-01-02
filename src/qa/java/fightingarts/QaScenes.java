@@ -1496,7 +1496,11 @@ final class QaScenes {
     /** Um video por golpe: [shots:film_pistolasmovie]. a = comum, b = desperto, e = entrada, v = despertar. */
     static void pistolasmovie() {
         kit(StyleId.PISTOLAS);
-        run("day", () -> Qa.cmd("time set 12800"));
+        // Sem o relogio do filme desde o comeco, o impact frame do aquecimento fica parado na tela.
+        run("day", () -> {
+            Qa.cmd("time set 11600");
+            Qa.filmClock();
+        });
         Qa.film("pistolasmovie_e", "front", 4, () -> {}, () -> {
             mc().options.hideGui = true;
             Qa.later(3, () -> me(p -> StyleService.toggle(p, StyleMode.COMMON)));
@@ -1556,7 +1560,7 @@ final class QaScenes {
     }
 
     private static boolean wantsFang() {
-        boolean any = false;
+        boolean any = Qa.want("film_pistolasmovie_v_front");
         for (String v : new String[]{"side", "fp", "f5"}) {
             any |= Qa.want("film_pistolasmovie_v_" + v);
             for (int i = 0; i < 8; i++) any |= Qa.want("film_pistolasmovie_b" + i + "_" + v);
