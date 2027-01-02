@@ -1,65 +1,86 @@
 {
  "enter_mode_simple": {
   "length": 0.9,
-  "draw": 0.34
+  "draw": 0.3
  },
  "enter_mode_common": {
-  "length": 2.6,
-  "draw": 1.32
+  "length": 2.9,
+  "draw": 1.3
  },
  "enter_mode_common2": {
   "length": 1.5
  },
  "enter_mode_full": {
-  "length": 4.4,
+  "length": 4.5,
   "impact": 3.0
  },
  "exit_mode_simple": {
   "length": 1.1,
-  "sheath": 0.7
+  "sheath": 0.84
  },
  "exit_mode": {
-  "length": 1.6,
-  "sheath": 1.16
+  "length": 1.9,
+  "sheath": 1.5
+ },
+ "flair": {
+  "length": 1.7
  },
  "hit1": {
-  "length": 0.75
+  "length": 0.8
  },
  "hit2": {
   "length": 0.8
  },
  "hit3": {
-  "length": 1.05
+  "length": 1.0
+ },
+ "reload": {
+  "length": 1.3
+ },
+ "reload_perfect": {
+  "length": 0.75
  },
  "skill1": {
-  "length": 0.95
+  "length": 1.35
  },
  "skill1_awake": {
-  "length": 1.4
+  "length": 2.5
  },
  "skill2": {
-  "length": 1.25
+  "length": 1.15
  },
  "skill2_awake": {
+  "length": 1.5
+ },
+ "skill2b": {
+  "length": 1.0
+ },
+ "skill2b_awake": {
   "length": 1.25
  },
  "skill3": {
-  "length": 1.2
+  "length": 3.6
  },
  "skill3_awake": {
-  "length": 1.4
+  "length": 3.6
+ },
+ "skill3_end": {
+  "length": 1.0
+ },
+ "skill3_end_awake": {
+  "length": 1.1
  },
  "skill5": {
-  "length": 2.1
+  "length": 2.9
  },
  "skill6": {
-  "length": 2.3
+  "length": 2.7
  },
  "skill7": {
-  "length": 2.3
+  "length": 4.3
  },
  "leap": {
-  "length": 1.4
+  "length": 1.6
  },
  "dive": {
   "length": 0.6

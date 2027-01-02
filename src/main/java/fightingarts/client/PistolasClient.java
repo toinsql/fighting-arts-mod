@@ -21,6 +21,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import static fightingarts.Pistolas.*;
 
 /** Teclas, camera das cenas, titulo e bolas da HUD. Nada aqui decide dano. */
@@ -29,7 +31,11 @@ public final class PistolasClient {
     private static final ResourceLocation SEALS = ResourceLocation.fromNamespaceAndPath(FightingArts.MOD_ID, "textures/gui/pistolas_seals.png");
     private static final Map<UUID, Status> STATES = new HashMap<>();
     private static ClientLevel level;
-    private static boolean leaping;
+    /** A tecla da mini uzi esta apertada e o servidor ainda acha que sim. */
+    private static boolean firing;
+    /** Quando o tambor mudou, para as balas da HUD pularem. */
+    private static long changedAt, perfectAt;
+    private static int[] shown = {ROUNDS, ROUNDS, 0};
 
     private PistolasClient() {}
 
@@ -39,12 +45,18 @@ public final class PistolasClient {
             if (level == null) return;
             var old = STATES.put(s.actor(), s);
             if (level.getPlayerByUUID(s.actor()) instanceof AbstractClientPlayer p
-                    && (old == null || old.action() != s.action() || old.start() != s.start() || old.combo() != s.combo())) PistolasAnimation.observe(p, s);
+                    && (old == null || old.action() != s.action() || old.start() != s.start() || s.action() == BASIC && old.combo() != s.combo())) PistolasAnimation.observe(p, s);
+            if (MC.player != null && s.actor().equals(MC.player.getUUID())) {
+                if (!java.util.Arrays.equals(shown, s.rounds())) changedAt = level.getGameTime();
+                shown = s.rounds();
+                if (s.action() == PERFECT) perfectAt = s.start();
+            }
         };
         Pistolas.effects = f -> {
             world();
             PistolasVfx.start(f);
         };
+        NeoForge.EVENT_BUS.addListener(PistolasClient::drum);
         // O ceu e o chao escurecem durante o despertar, para quem esta a ate 36 blocos.
         AwakeningAtmosphere.register((viewer, partial) -> {
             double amount = 0, impact = timing("enter_mode_full").impact();
@@ -65,7 +77,8 @@ public final class PistolasClient {
         if (level == MC.level) return;
         level = MC.level;
         STATES.clear();
-        leaping = false;
+        firing = false;
+        PistolasModel.forget();
     }
 
     static Status state(Entity p) { return p == null ? null : STATES.get(p.getUUID()); }
@@ -80,31 +93,25 @@ public final class PistolasClient {
         return s != null && s.style() == StyleId.PISTOLAS && !s.phase().equals("OFF");
     }
 
-    /** Teclas 1 a 9. O salto espera soltar, para dar tempo de mirar. */
+    /** Teclas 1 a 9. A mini uzi atira enquanto a tecla esta apertada. */
     static void keys() {
         var s = StyleClient.local();
         var slots = MC.options.keyHotbarSlots;
         for (int i = 0; i < 9; i++) while (slots[i].consumeClick()) {
             int n = i + 1;
             if (!s.phase().equals("ACTIVE") || DefenseClient.localGuarding() || !enabled(s.mode(), n) || SlowView.slowed()) continue;
-            if (n == LEAP) leaping = true;
-            else input(n);
+            if (n == UZI) firing = true;
+            input(n);
         }
-        if (leaping && !slots[LEAP - 1].isDown()) {
-            leaping = false;
-            if (s.phase().equals("ACTIVE") && !DefenseClient.localGuarding()) input(LEAP);
-        }
-    }
-
-    static boolean aiming() {
-        var k = state(MC.player);
-        return leaping && equipped() && k != null && k.action() == 0 && k.ready()[LEAP] <= level.getGameTime();
     }
 
     static void tick() {
         world();
         if (level == null || MC.player == null) return;
-        if (leaping && (!equipped() || MC.screen != null || !MC.player.isAlive() || !StyleClient.local().phase().equals("ACTIVE"))) leaping = false;
+        if (firing && (!equipped() || MC.screen != null || !MC.player.isAlive() || !MC.options.keyHotbarSlots[UZI - 1].isDown())) {
+            firing = false;
+            if (MC.getConnection() != null) input(RELEASE);
+        }
     }
 
     /** Skills em que o jogador nao anda. O servidor tambem segura com still(). */
@@ -113,9 +120,9 @@ public final class PistolasClient {
         if (k == null || !equipped() || level == null) return false;
         long age = level.getGameTime() - k.start();
         return switch (k.action()) {
-            case THRUST -> age < 13;
-            case CHANT -> age < 40;
-            case FINISH -> age < 36;
+            case SHOT -> age < (StyleClient.local().mode() == StyleMode.AWAKENED ? BEAM_END : SHOT_AT + 1);
+            case BROOD -> age < BROOD_AT + 3;
+            case BOIUNA -> age < CANNON_AT + 5;
             default -> false;
         };
     }
@@ -138,12 +145,13 @@ public final class PistolasClient {
             focus = 1.05;
             rise = .45;
         } else {
-            double draw = timing("enter_mode_common").draw(), turn = ease(t / 1.4), flash = ease((t - draw + .05) / .14);
-            angle += 40 - 78 * turn + 30 * flash;
-            distance = 2.7 + .5 * turn - .75 * flash + .5 * ease((t - draw - .2) / .8);
-            focus = 1.12;
-            rise = .30 + .25 * turn - .2 * flash;
-            if (t >= draw) shake = .4 * (1 - ease((t - draw) / .25));
+            // Faroeste: primeiro a mao perto do coldre, depois o rosto, e no saque ela pula para tras.
+            double draw = timing("enter_mode_common").draw(), low = 1 - ease((t - .55) / .5), flash = ease((t - draw + .04) / .12), ready = ease((t - 2.1) / .5);
+            angle += 62 - 30 * ease(t / draw) - 58 * flash + 34 * ease((t - draw - .2) / 1.1);
+            distance = 1.9 + .5 * (1 - low) + .75 * flash + .25 * ready;
+            focus = .82 + .5 * (1 - low);
+            rise = .06 + .22 * flash + .1 * ready;
+            if (t >= draw) shake = .55 * (1 - ease((t - draw) / .22));
         }
         double yaw = Math.toRadians(angle);
         rise += Math.sin(t * 121) * shake * .10;
@@ -186,11 +194,76 @@ public final class PistolasClient {
             int cell = key - 1;
             row.add(new CombatHud.Skill(key, (g, x, y, size) -> icon(g, cell, x - 2, y - 2, size + 4), Math.max(0, k.ready()[key] - now), move(key).cooldown(),
                     simple ? "" : Integer.toString(move(key).energy()), simple ? shared.hasSimpleCharge(now) : shared.energy() >= move(key).energy(),
-                    k.action() == key || key == LEAP && k.action() == DIVE));
+                    k.action() == key || key == RICOCHET && k.action() == ANSWER || key == UZI && k.action() == COOL));
         }
         return row;
     }
 
-    /** Bolinhas extras do canto, para um recurso proprio do estilo. Vazio = nenhuma. Exemplo pronto em EsgrimaClient.tools. */
+    /** As balas Presa que ainda faltam atirar. */
     static void tools(List<CombatHud.Tool> tools, double now) {}
+
+    /**
+     * O tambor, dos dois lados da mira: seis balas de cada arma em arco. Na recarga, a linha embaixo mostra onde clicar.
+     * Fica colado na mira porque e para la que o jogador olha.
+     */
+    private static void drum(RenderGuiEvent.Post e) {
+        if (MC.player == null || MC.level == null || MC.options.hideGui || !equipped() || !StyleClient.local().phase().equals("ACTIVE")) return;
+        var k = state(MC.player);
+        if (k == null) return;
+        var g = e.getGuiGraphics();
+        boolean awake = StyleClient.local().mode() == StyleMode.AWAKENED;
+        double now = MC.level.getGameTime() + (double) e.getPartialTick().getGameTimeDeltaPartialTick(false), age = now - k.start();
+        int x = g.guiWidth() / 2, y = g.guiHeight() / 2, accent = awake ? CombatHud.accent(StyleId.PISTOLAS) : CombatHud.light(StyleId.PISTOLAS), gold = 0xfff9c857;
+        boolean loading = k.action() == RELOAD && age < LOADED_AT;
+        double kick = 1 - ease((now - changedAt) / 4), flash = 1 - ease((now - perfectAt) / 9);
+        int left = k.rounds()[2], total = k.rounds()[0] + k.rounds()[1];
+        RenderSystem.enableBlend();
+        for (int side = 0; side < 2; side++) {
+            int have = loading ? 0 : k.rounds()[side], sign = side == 0 ? 1 : -1;
+            for (int i = 0; i < ROUNDS; i++) {
+                // A de cima e a proxima a sair.
+                double up = (i - 2.5) * 5, bow = 21 - up * up * .030;
+                boolean full = i >= ROUNDS - have, next = i == ROUNDS - have;
+                double out = next ? kick * 1.6 : 0;
+                int cx = (int) Math.round(x + sign * (bow + out)), cy = (int) Math.round(y + up);
+                // As Presa saem primeiro.
+                int order = side + 2 * (i - (ROUNDS - have));
+                int color = !full ? 0x50100c08 : left > order && left > 0 ? 0xffb9ef68 : accent == 0xffb9ef68 ? 0xffe8ffc4 : gold;
+                bullet(g, cx, cy, sign, color, full);
+            }
+        }
+        if (flash > 0) {
+            int a = (int) (flash * 200) << 24, w = (int) (10 + 34 * (1 - flash));
+            g.fill(x - w, y + 21, x + w, y + 22, a | 0xb9ef68);
+            g.fill(x - w / 2, y + 23, x + w / 2, y + 24, a | 0xffffff);
+        }
+        if (!loading) {
+            if (total == 0) g.fill(x - 9, y + 21, x + 9, y + 22, 0xa0ff5040);
+            return;
+        }
+        int half = 23, y0 = y + 21;
+        int[] glint = GLINT[awake ? 1 : 0];
+        boolean missed = k.combo() != 0, hot = !missed && age >= glint[0] && age <= glint[1] + 1;
+        g.fill(x - half - 1, y0 - 1, x + half + 1, y0 + 4, 0x90100c08);
+        int a = x - half + 2 * half * glint[0] / LOADED_AT, b = x - half + 2 * half * (glint[1] + 1) / LOADED_AT;
+        g.fill(a, y0, b, y0 + 3, missed ? 0x70704038 : hot ? 0xffeaffc0 : 0xff8fdc3f);
+        int c = x - half + (int) (2 * half * Math.min(1, age / LOADED_AT));
+        g.fill(c - 1, y0 - 2, c + 1, y0 + 5, missed ? 0xffff6a50 : 0xffffffff);
+        if (hot) {
+            // O olho abre na hora certa.
+            g.fill(x - 4, y0 + 7, x + 4, y0 + 10, 0xffb9ef68);
+            g.fill(x - 2, y0 + 6, x + 2, y0 + 11, 0xffb9ef68);
+            g.fill(x, y0 + 6, x + 1, y0 + 11, 0xff14131f);
+        }
+    }
+
+    /** Uma bala deitada, com a ponta para a mira. */
+    private static void bullet(GuiGraphics g, int x, int y, int sign, int color, boolean full) {
+        int a = Math.min(x, x + 5 * sign), b = Math.max(x, x + 5 * sign);
+        if (full) g.fill(Math.min(x - sign, x + 6 * sign), y - 2, Math.max(x - sign, x + 6 * sign), y + 2, 0xa0100c08);
+        g.fill(a, y - 1, b, y + 1, color);
+        if (!full) return;
+        g.fill(Math.min(x, x + sign), y - 1, Math.max(x, x + sign), y + 1, 0xffffffff);
+        g.fill(Math.min(x + 4 * sign, x + 5 * sign), y - 1, Math.max(x + 4 * sign, x + 5 * sign), y + 1, 0xff8a5a1c);
+    }
 }

@@ -1449,29 +1449,57 @@ final class QaScenes {
         kit(StyleId.PISTOLAS);
         enter(StyleId.PISTOLAS, StyleMode.SIMPLE);
         hud("pistolas_simple");
-        ceremony(StyleId.PISTOLAS, StyleMode.COMMON, "pistolas_entry", 12, 24, 30, 36, 42, 50);
+        ceremony(StyleId.PISTOLAS, StyleMode.COMMON, "pistolas_entry", 6, 14, 22, 26, 28, 31, 40, 46, 52, 60);
         hud("pistolas_common");
-        for (String v : new String[]{"fp", "side"})
-            scene("pistolas_common_basic", v, 4, () -> husk(new Vec3(0, 0, 2.2)), () -> blows(0, 10, 21), 24, 1, 2, 3, 5, 11, 12, 13, 15, 23, 25, 26, 28, 34);
+        for (String v : new String[]{"fp", "side", "front"})
+            scene("pistolas_common_basic", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> blows(0, 7, 14), 24, 1, 2, 3, 4, 8, 9, 10, 11, 16, 17, 18, 20, 24, 30);
         for (String v : new String[]{"fp", "side"}) {
-            skill("pistolas_common", 1, v, 3, 6, 2, 4, 6, 8, 11, 16);
-            skill("pistolas_common", 2, v, 3, 4, 2, 5, 10, 12, 14, 18);
-            skill("pistolas_common", 3, v, 3, 2.6, 2, 5, 9, 11, 13, 18);
+            skill("pistolas_common", 1, v, 2, 7, 2, 4, 7, 9, 10, 12, 16, 22);
+            scene("pistolas_common_2", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.RICOCHET));
+                Qa.later(22, () -> me(p -> PistolasSkills.input(p, Pistolas.RICOCHET)));
+            }, 2, 3, 5, 7, 9, 11, 13, 18, 25, 26, 27, 29, 31, 34, 40);
+            scene("pistolas_common_3", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.UZI));
+                Qa.later(36, () -> me(p -> PistolasSkills.input(p, Pistolas.RELEASE)));
+            }, 2, 2, 4, 6, 8, 11, 18, 27, 35, 39, 43, 50);
+            scene("pistolas_common_reload", v, 2, () -> husk(new Vec3(0, 0, 6)), () -> {
+                blows(0);
+                Qa.later(12, () -> me(p -> PistolasSkills.input(p, Pistolas.RELOAD)));
+                Qa.later(24, () -> me(p -> StyleService.attack(p, false)));
+                Qa.later(31, () -> me(p -> StyleService.attack(p, false)));
+            }, 2, 14, 17, 20, 23, 25, 27, 30, 33, 34, 36, 40);
         }
-        scene("pistolas_common_4", "far", -6, () -> husk(new Vec3(0, 0, 8)), () -> {
-            me(p -> PistolasSkills.input(p, Pistolas.LEAP));
-            Qa.later(18, () -> me(p -> StyleService.attack(p, false)));
-        }, 2, 2, 6, 12, 17, 21, 24, 27, 30);
-        ceremony(StyleId.PISTOLAS, StyleMode.AWAKENED, "pistolas_awaken", 14, 34, 42, 54, 60, 63, 72, 86);
+        scene("pistolas_common_4", "far", 8, () -> husk(new Vec3(0, 0, 4)), () -> {
+            me(p -> PistolasSkills.input(p, Pistolas.RECOIL));
+            Qa.later(12, () -> me(p -> StyleService.attack(p, false)));
+            Qa.later(19, () -> me(p -> StyleService.attack(p, false)));
+        }, 2, 1, 2, 3, 5, 7, 9, 11, 14, 16, 21, 26, 32);
+        ceremony(StyleId.PISTOLAS, StyleMode.AWAKENED, "pistolas_awaken", 14, 24, 34, 46, 56, 60, 62, 66, 72, 78, 88);
         hud("pistolas_awakened");
         for (String v : new String[]{"fp", "wide"}) {
-            skill("pistolas_awakened", 1, v, 3, 6, 2, 6, 10, 14, 18);
-            skill("pistolas_awakened", 2, v, 3, 4, 2, 8, 12, 15, 20);
-            skill("pistolas_awakened", 3, v, 3, 2.6, 2, 9, 12, 18, 24);
-            skill("pistolas_awakened", 5, v, 3, 2.6, 2, 7, 10, 15, 21, 27, 30, 36);
-            skill("pistolas_awakened", 6, v, 3, 4, 2, 9, 14, 24, 34, 40);
-            skill("pistolas_awakened", 7, v, 3, 3, 2, 10, 20, 26, 28, 32, 40);
+            skill("pistolas_awakened", 1, v, 2, 9, 2, 6, 12, 15, 20, 26, 31, 33, 36, 42);
+            scene("pistolas_awakened_2", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.RICOCHET));
+                Qa.later(26, () -> me(p -> PistolasSkills.input(p, Pistolas.RICOCHET)));
+            }, 2, 3, 6, 10, 13, 16, 20, 25, 29, 31, 33, 35, 37, 39, 42, 48);
+            scene("pistolas_awakened_3", v, 2, () -> gang(), () -> {
+                me(p -> PistolasSkills.input(p, Pistolas.UZI));
+                Qa.later(34, () -> me(p -> PistolasSkills.input(p, Pistolas.RELEASE)));
+            }, 2, 3, 6, 9, 16, 26, 33, 38, 40, 43, 47, 54);
+            scene("pistolas_awakened_5", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.VIPERS)), 2, 5, 9, 12, 15, 18, 21, 24, 30, 36, 41, 43, 45, 48, 53, 60);
+            scene("pistolas_awakened_6", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.BROOD)), 2, 5, 9, 13, 15, 17, 20, 23, 28, 34, 38, 40, 43, 50);
+            scene("pistolas_awakened_7", v, 2, () -> gang(), () -> me(p -> PistolasSkills.input(p, Pistolas.BOIUNA)), 2, 5, 10, 14, 19, 24, 30, 38, 44, 47, 50, 54, 58, 64, 70, 73, 75, 77, 80, 86, 95);
         }
+    }
+
+    /** Cinco na frente, em leque. */
+    private static void gang() {
+        husk(new Vec3(0, 0, 6));
+        husk(new Vec3(2.2, 0, 6.6));
+        husk(new Vec3(-2.4, 0, 7));
+        husk(new Vec3(4.2, 0, 8.4));
+        husk(new Vec3(-.8, 0, 9.4));
     }
 
     static void esgrima() {

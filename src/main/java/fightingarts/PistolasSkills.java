@@ -1,14 +1,15 @@
 package fightingarts;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -26,7 +27,8 @@ import static fightingarts.Pistolas.*;
 
 /**
  * As skills no servidor. So este arquivo decide quem apanha e quanto. Caminho de uma tecla: input (pode?) -> begin (comeca)
- * -> advance (roda uma vez por tick e chama a skill com age = ticks desde o comeco) -> end.
+ * -> advance (roda uma vez por tick e chama a skill com age = ticks desde o comeco) -> end. O que acontece depois que o tiro
+ * saiu (bomba que estoura, cobra que aperta) entra em later() e segue sozinho.
  */
 public final class PistolasSkills {
     private static final Map<ServerPlayer, PistolasSkills> ACTIVE = new WeakHashMap<>();
@@ -37,11 +39,22 @@ public final class PistolasSkills {
     private boolean awake, landed;
     private int repaid, queued;
     private long queuedUntil;
-    private Vec3 aim = Vec3.ZERO;
-    /** Quem este golpe ja acertou. Limpe com done.clear() quando a skill tem mais de um golpe. */
-    private final Set<UUID> done = new HashSet<>();
-    private final List<Wave> waves = new ArrayList<>();
     private final Map<LivingEntity, Chain> chains = new HashMap<>();
+    private final List<Later> later = new ArrayList<>();
+
+    /** Balas na direita, na esquerda e quantas das proximas sao Presa. */
+    private final int[] rounds = {ROUNDS, ROUNDS, 0};
+    /** Ate quando o segundo aperto da 2 vale, quem ela marcou e as moedas no ar. */
+    private long answer;
+    private final Map<LivingEntity, Long> marks = new LinkedHashMap<>();
+    private final List<Vec3> coins = new ArrayList<>();
+    /** Quantas vezes cada um ja levou bala do leque que esta saindo. */
+    private final Map<UUID, Integer> pelted = new HashMap<>();
+    private boolean released, soft;
+    private int recoils;
+    private long aloft;
+    private List<LivingEntity> prey = List.of();
+    private Serpent serpent;
 
     private static final class Chain {
         final Set<String> moves = new HashSet<>();
@@ -49,173 +62,552 @@ public final class PistolasSkills {
         int stuns;
     }
 
-    /** Um corte que voa sozinho. */
-    private static final class Wave {
-        Vec3 at;
-        final Vec3 step, side;
-        final boolean awake;
-        final Set<UUID> hit = new HashSet<>();
-        int life;
+    private record Later(long at, Runnable run) {}
 
-        Wave(Vec3 at, Vec3 step, int life, boolean awake) {
-            this.at = at;
-            this.step = step;
-            this.life = life;
-            this.awake = awake;
-            Vec3 across = step.cross(new Vec3(0, 1, 0));
-            side = across.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : across.normalize();
+    /** A Boiuna disparada: um corpo que atravessa o campo e leva junto quem encontra. */
+    private static final class Serpent {
+        final Vec3 from, to;
+        final long start;
+        final Set<LivingEntity> caught = new HashSet<>();
+
+        Serpent(Vec3 from, Vec3 to, long start) {
+            this.from = from;
+            this.to = to;
+            this.start = start;
         }
+
+        Vec3 head(double t) { return from.lerp(to, ease(t / FLIGHT)); }
     }
 
     private PistolasSkills() {}
 
-    // ================================================================ AS SKILLS. Mexa aqui.
+    // ================================================================ AS BALAS
 
-    /** Combo do clique: tres golpes. O alcance de cada um esta em BasicArea.Blow.PISTOLAS_1 a PISTOLAS_3. */
+    /**
+     * Um tiro. Acerta o primeiro corpo da linha, ou todos quando atravessa.
+     * @param n qual arma e o que a bala tem de especial (RIGHT, LEFT, BOTH, FANGED, SMALL)
+     */
+    private List<LivingEntity> bullet(ServerPlayer p, int n, Vec3 dir, double power, String id, boolean pierce, int most) {
+        Vec3 eye = p.getEyePosition(), end = clip(p, eye, eye.add(dir.scale(RANGE))).getLocation();
+        boolean fang = (n & FANGED) != 0;
+        var met = ray(p, eye, end, .32);
+        if (most > 0) met.removeIf(e -> pelted.getOrDefault(e.getUUID(), 0) >= most);
+        if (!pierce && !fang && met.size() > 1) met = new ArrayList<>(met.subList(0, 1));
+        if (!pierce && !fang && !met.isEmpty()) end = entry(met.getFirst(), eye, end);
+        fx(p, Effect.BULLET, 8, n, eye, end, -1);
+        var struck = new ArrayList<LivingEntity>();
+        for (var e : met) {
+            double far = Math.max(0, Bodies.box(e).getCenter().distanceTo(eye) - e.getBbWidth() / 2);
+            pelted.merge(e.getUUID(), 1, Integer::sum);
+            if (!hit(p, e, power * reach(far) * (fang ? FANG : 1), id)) continue;
+            struck.add(e);
+            if (far < CLOSE) {
+                shove(e, dir.multiply(1, 0, 1).normalize().scale(.28).add(0, .08, 0));
+                sound(p, e.position(), CombatSounds.KNOCK, .8f, 1.2f);
+            }
+        }
+        if (fang && !struck.isEmpty()) bounce(p, struck.getLast(), met, power * FANG * FANG_BOUNCE, id);
+        return struck;
+    }
+
+    /** A Presa nao para no alvo: pula para o inimigo mais perto. */
+    private void bounce(ServerPlayer p, LivingEntity from, List<LivingEntity> known, double power, String id) {
+        Vec3 at = Bodies.box(from).getCenter();
+        around(p, from.position(), FANG_LEAP).stream().filter(e -> !known.contains(e)).min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).ifPresent(next -> {
+            fx(p, Effect.HOPS, 12, 0, at, Bodies.box(next).getCenter(), next.getId());
+            later(p, HOP, () -> {
+                if (!valid(p, next)) return;
+                hit(p, next, power, id);
+                sound(p, next.position(), CombatSounds.GUN_RICOCHET, .9f, 1.15f);
+            });
+        });
+    }
+
+    private void bang(ServerPlayer p, java.util.function.Supplier<SoundEvent> voice, float volume, float pitch) {
+        sound(p, p.getEyePosition(), voice, volume, pitch + (p.getRandom().nextFloat() - .5f) * .05f);
+    }
+
+    /** Gasta uma bala de cada arma que atira e diz se alguma delas era Presa. */
+    private int spend(int hands) {
+        int special = 0;
+        for (int i = 0; i < 2; i++) {
+            if ((hands & 1 << i) == 0) continue;
+            rounds[i]--;
+            if (rounds[2] > 0) {
+                rounds[2]--;
+                special = FANGED;
+            }
+        }
+        return special;
+    }
+
+    // ================================================================ AS SKILLS
+
+    /** Clique: direita, esquerda, as duas. */
     private void blow(ServerPlayer p, int age, double power) {
-        if (age == 0) sound(p, p.position(), CombatSounds.SWING_BLADE, 1, combo == 3 ? .92f : 1 + combo * .04f);
-        if (age == BLOW_AT[combo] - 1) fx(p, Effect.SWING, 9, combo, Vec3.ZERO, Vec3.ZERO);
-        if (age < BLOW_AT[combo] || age > BLOW_AT[combo] + 2) return;
-        var area = combo == 1 ? BasicArea.Blow.PISTOLAS_1 : combo == 2 ? BasicArea.Blow.PISTOLAS_2 : BasicArea.Blow.PISTOLAS_3;
-        for (var e : BasicArea.reached(p, area, (age - BLOW_AT[combo] + 1) / 3.0, done)) {
-            done.add(e.getUUID());
-            hit(p, e, power * BLOW_POWER[combo], "basic");
-        }
+        if (age != BLOW_AT[combo]) return;
+        int n = combo | spend(combo);
+        pelted.clear();
+        bullet(p, n, p.getLookAngle(), power * BLOW_POWER[combo], "basic", false, 0);
+        bang(p, combo == 3 ? CombatSounds.GUN_BOTH : CombatSounds.GUN_SHOT, 1.6f, combo == 2 ? 1.07f : 1);
+        if ((n & FANGED) != 0) bang(p, CombatSounds.GUN_FANG, 1, 1);
+        sync(p);
     }
 
-    /** Tecla 1: um corte que voa. Desperta: tres em leque. */
-    private void wave(ServerPlayer p, int age) {
-        for (int n = 0; n < (awake ? 3 : 1); n++) {
-            if (age != WAVE_AT[n]) continue;
-            Vec3 look = Vec3.directionFromRotation(p.getXRot() * .85f, p.getYRot() + (awake ? (n - 1) * 15 : 0));
-            Vec3 from = p.getEyePosition().add(0, -.45, 0).add(look.scale(.7));
-            if (clip(p, p.getEyePosition(), from).getType() != HitResult.Type.MISS) from = p.getEyePosition();
-            var wave = new Wave(from, look.scale(WAVE_SPEED), awake ? 13 : 11, awake);
-            waves.add(wave);
-            // O fim do voo ja e conhecido, entao o desenho recebe o caminho inteiro.
-            fx(p, Effect.WAVE, wave.life, n, from, clip(p, from, from.add(wave.step.scale(wave.life))).getLocation());
-            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .94f + n * .05f);
-            sound(p, p.position(), CombatSounds.BLADE_WAVE, 1, 1 + n * .05f);
-        }
-    }
-
-    /** Tecla 2: carrega meio segundo parado e atravessa tudo em linha reta. */
-    private void thrust(ServerPlayer p, int age, double power) {
+    /** Tecla 1: os dois canos viram um. Desperta: um feixe que segue a mira e estoura no fim. */
+    private void shot(ServerPlayer p, int age, double power) {
+        Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
+        if (age < (awake ? BEAM_END : SHOT_AT)) still(p);
         if (age == 0) {
-            fx(p, Effect.CHARGE, THRUST_AT + 3, 0, Vec3.ZERO, Vec3.ZERO);
-            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
+            fx(p, Effect.CHARGE, awake ? BEAM_FROM : SHOT_AT, BOTH, Vec3.ZERO, Vec3.ZERO, -1);
+            sound(p, p.position(), CombatSounds.GUN_CHARGE, 1.2f, awake ? .86f : 1.1f);
         }
-        if (age < THRUST_AT) still(p);
-        if (age != THRUST_AT) return;
-        Vec3 look = p.getLookAngle(), from = p.getEyePosition().add(0, -.25, 0);
-        Vec3 to = clip(p, from, from.add(look.scale(THRUST_REACH[awake ? 1 : 0]))).getLocation();
-        fx(p, Effect.THRUST, 18, 0, from, to);
-        sound(p, p.position(), CombatSounds.PIERCE, 1.5f, awake ? .94f : 1);
-        CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, from.add(look.scale(2.5)), look);
-        for (var e : line(p, from, to, awake ? 1.35 : 1)) {
-            if (!hit(p, e, power * THRUST_POWER[awake ? 1 : 0], "2")) continue;
-            shove(e, look.multiply(1, 0, 1).normalize().scale(awake ? 1.2 : .9).add(0, .28, 0));
+        if (!awake) {
+            if (age != SHOT_AT) return;
+            Vec3 end = clip(p, eye, eye.add(look.scale(SHOT_RANGE))).getLocation();
+            fx(p, Effect.DOUBLE, 20, BOTH, eye, end, -1);
+            CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, eye.add(look.scale(2.5)), look);
+            bang(p, CombatSounds.GUN_HEAVY, 2.5f, 1);
+            var met = ray(p, eye, end, SHOT_WIDE);
+            for (var e : met) if (hit(p, e, power * SHOT_POWER, "1")) {
+                shove(e, look.multiply(1, 0, 1).normalize().scale(.95).add(0, .30, 0));
+                stun(p, e, 12, true);
+            }
+            fx(p, Effect.BLAST, 22, 0, end, new Vec3(BLAST_RADIUS, 0, 0), -1);
+            sound(p, end, CombatSounds.GUN_BURST, 1.5f, 1.1f);
+            for (var e : around(p, end.subtract(look.scale(.4)).add(0, -.6, 0), BLAST_RADIUS)) if (!met.contains(e)) hit(p, e, power * SHOT_SPLASH, "1");
+            return;
+        }
+        if (age == BEAM_FROM) {
+            fx(p, Effect.BEAM, BEAM_END - BEAM_FROM, BOTH, eye, look, -1);
+            sound(p, p.position(), CombatSounds.GUN_BEAM, 3, 1);
+        }
+        Vec3 end = clip(p, eye, eye.add(look.scale(SHOT_RANGE))).getLocation();
+        if (age >= BEAM_FROM && age <= BEAM_TO && (age - BEAM_FROM) % BEAM_STEP == 0) for (var e : ray(p, eye, end, SHOT_WIDE * 1.3)) {
+            if (!hit(p, e, power * BEAM_POWER[(age - BEAM_FROM) / BEAM_STEP], "1")) continue;
+            gather(e, e.position());
+            if (age == BEAM_FROM) stun(p, e, BEAM_END - BEAM_FROM + 2, true);
+        }
+        if (age != BEAM_END) return;
+        // O estouro nasce em quem esta no caminho, ou onde o feixe acaba.
+        var met = ray(p, eye, end, SHOT_WIDE * 1.3);
+        Vec3 at = met.isEmpty() ? end.subtract(look.scale(.4)) : Bodies.box(met.getFirst()).getCenter();
+        fx(p, Effect.BLAST, 34, 1, at, new Vec3(BEAM_RADIUS, 0, 0), -1);
+        CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, at, look);
+        sound(p, at, CombatSounds.GUN_BURST, 4, .82f);
+        for (var e : around(p, at.add(0, -.6, 0), BEAM_RADIUS)) if (hit(p, e, power * BEAM_BLAST, "1")) {
+            shove(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(.7).add(look.multiply(1, 0, 1).scale(.5)).add(0, .48, 0));
+            stun(p, e, 16, true);
+        }
+    }
+
+    /** Tecla 2, primeiro aperto: o leque que marca. Desperta: tres camadas, uma delas em pe, e tres moedas para o alto. */
+    private void fan(ServerPlayer p, int age, double power) {
+        if (age == 0) pelted.clear();
+        if (awake && age == 2) toss(p);
+        int layer = awake ? (age - FAN_AT[0]) / 5 : 0, step = awake ? (age - FAN_AT[0]) % 5 : -1;
+        if (awake) {
+            if (age < FAN_AT[0] || layer > 2) return;
+            if (layer < 2) pellet(p, layer == 0 ? RIGHT : LEFT, (layer == 0 ? 1 : -1) * (22 - 11 * step), -4 * layer, power);
+            else for (int to : new int[]{1, -1}) pellet(p, to > 0 ? RIGHT : LEFT, 0, to * (1.5 + 4.5 * step), power);
+            bang(p, CombatSounds.GUN_SHOT, 1.2f, 1.06f + .03f * step);
+        } else {
+            for (int i = 0; i < FAN_AT.length; i++) if (age == FAN_AT[i]) {
+                pellet(p, RIGHT, 22 - 11 * i, 0, power);
+                bang(p, CombatSounds.GUN_SHOT, 1.3f, 1 + .03f * i);
+            }
+        }
+        if (age == (awake ? 18 : FAN_AT[4])) {
+            answer = p.level().getGameTime() + ANSWER_TICKS;
+            sync(p);
+        }
+    }
+
+    private void pellet(ServerPlayer p, int hand, double turn, double lift, double power) {
+        Vec3 dir = Vec3.directionFromRotation((float) (p.getXRot() + lift), (float) (p.getYRot() + turn));
+        for (var e : bullet(p, hand, dir, power * FAN_POWER[awake ? 1 : 0], "2", false, awake ? 4 : FAN_MAX)) {
+            slow(e, 20, 1);
+            boolean first = marks.put(e, p.level().getGameTime() + MARK_TICKS) == null;
+            if (first) {
+                stun(p, e, 12, true);
+                fx(p, Effect.MARK, MARK_TICKS, 0, Vec3.ZERO, Vec3.ZERO, e.getId());
+                sound(p, e.position(), CombatSounds.SNAKE_MARK, .9f, 1);
+            }
+        }
+    }
+
+    private void toss(ServerPlayer p) {
+        coins.clear();
+        Vec3 way = Vec3.directionFromRotation(0, p.getYRot()), across = new Vec3(-way.z, 0, way.x), eye = p.getEyePosition();
+        for (int i = 0; i < COINS; i++) {
+            Vec3 up = eye.add(way.scale(4.5)).add(across.scale((i - 1) * 2.1)).add(0, 4.6 + (i == 1 ? .7 : 0), 0);
+            coins.add(clip(p, eye, up).getLocation().subtract(0, .2, 0));
+        }
+        for (int i = 0; i < COINS; i++) fx(p, Effect.COINS, ANSWER_TICKS + 20, i, eye, coins.get(i), -1);
+        sound(p, p.position(), CombatSounds.COIN_TOSS, 1.3f, 1);
+    }
+
+    /** Tecla 2, segundo aperto: a outra arma resolve. Uma bala que pula de marca em marca, ou as moedas que viram chuva. */
+    private void answer(ServerPlayer p, int age, double power) {
+        if (awake) {
+            for (int i = 0; i < COINS; i++) if (age == COIN_AT[i] && i < coins.size()) coin(p, coins.get(i), i, power);
+            return;
+        }
+        if (age != ANSWER_AT) return;
+        bang(p, CombatSounds.GUN_SHOT, 1.8f, .9f);
+        var left = new ArrayList<LivingEntity>();
+        for (var e : marks.keySet()) if (valid(p, e) && e.distanceTo(p) < RANGE + 8) left.add(e);
+        if (left.isEmpty()) {
+            pelted.clear();
+            bullet(p, LEFT, p.getLookAngle(), power * ANSWER_POWER, "2", false, 0);
+            return;
+        }
+        // Com uma marca so, a bala volta e acerta a mesma outra vez.
+        boolean alone = left.size() == 1;
+        Vec3 at = p.getEyePosition();
+        for (int i = 0; i < HOPS && !left.isEmpty(); i++) {
+            Vec3 here = at;
+            var next = left.stream().min(Comparator.comparingDouble(e -> e.position().distanceToSqr(here))).get();
+            left.remove(next);
+            Vec3 to = Bodies.box(next).getCenter();
+            hop(p, next, here, to, i, power * ANSWER_POWER * Math.pow(ANSWER_LESS, i));
+            at = to;
+        }
+        if (alone) {
+            var only = marks.keySet().iterator().next();
+            Vec3 side = at.add(p.getLookAngle().scale(2.2)).add(0, 1.1, 0);
+            fx(p, Effect.HOPS, 12, 1 | 64, at, clip(p, at, side).getLocation(), -1);
+            hop(p, only, clip(p, at, side).getLocation(), at, 2, power * ANSWER_POWER * .5);
+        }
+        marks.clear();
+    }
+
+    private void hop(ServerPlayer p, LivingEntity e, Vec3 from, Vec3 to, int i, double damage) {
+        fx(p, Effect.HOPS, 12 + i * HOP, i, from, to, e.getId());
+        later(p, i * HOP + 1, () -> {
+            if (!valid(p, e)) return;
+            sound(p, e.position(), CombatSounds.GUN_RICOCHET, 1.2f, .94f + .06f * i);
+            if (hit(p, e, damage, "2")) {
+                shove(e, to.subtract(from).multiply(1, 0, 1).normalize().scale(.3).add(0, .22, 0));
+                stun(p, e, 12, true);
+            }
+        });
+    }
+
+    /** A bala acerta a moeda e vira quatro, que caem em pe em cima de quem esta embaixo. */
+    private void coin(ServerPlayer p, Vec3 at, int i, double power) {
+        bang(p, i == 2 ? CombatSounds.GUN_BOTH : CombatSounds.GUN_SHOT, 1.6f, 1.1f);
+        sound(p, at, CombatSounds.COIN_HIT, 2, 1 + .06f * i);
+        fx(p, Effect.COIN, 16, i == 0 ? RIGHT : i == 1 ? LEFT : BOTH, p.getEyePosition(), at, -1);
+        var under = around(p, at.subtract(0, 4, 0), 9, 9);
+        under.sort(Comparator.comparingDouble(e -> (marks.containsKey(e) ? 0 : 400) + e.position().distanceToSqr(at)));
+        for (int j = 0; j < 4; j++) {
+            // Um alvo sozinho leva no maximo duas de cada moeda. As outras furam o chao em volta.
+            LivingEntity e = j < Math.min(4, under.size() * 2) ? under.get(j % under.size()) : null;
+            double w = j * 1.7 + i * 2.1, r = 1.4 + .8 * j;
+            Vec3 over = e == null ? at.add(Math.cos(w) * r, 2.5, Math.sin(w) * r) : Bodies.box(e).getCenter().add(Math.cos(w) * .3, 7, Math.sin(w) * .3);
+            Vec3 floor = clip(p, over, over.subtract(0, 16, 0)).getLocation();
+            fx(p, Effect.DROP, 14, j, at, e == null ? floor : Bodies.box(e).getCenter(), e == null ? -1 : e.getId());
+            if (e != null) later(p, 4 + j, () -> {
+                if (!valid(p, e)) return;
+                if (hit(p, e, power * COIN_POWER, "2")) stun(p, e, 10, false);
+                sound(p, e.position(), CombatSounds.GUN_RICOCHET, .9f, 1.3f);
+            });
+        }
+    }
+
+    /** Tecla 3: segura e a direita cospe bala. Desperta: as duas, e as balas atravessam. */
+    private void uzi(ServerPlayer p, int age, double power) {
+        p.setSprinting(false);
+        if (age == 0) {
+            fx(p, Effect.MUZZLE, 8, awake ? BOTH : RIGHT, Vec3.ZERO, Vec3.ZERO, -1);
+            sound(p, p.position(), CombatSounds.UZI_TURN, 1.2f, 1);
+        }
+        if (age >= UZI_FROM && age <= UZI_TO && (age - UZI_FROM) % UZI_EVERY == 0) {
+            double loose = 1.1 + Math.min(1.6, age * .03);
+            for (int hand = RIGHT; hand <= (awake ? LEFT : RIGHT); hand++) {
+                Vec3 dir = Vec3.directionFromRotation((float) (p.getXRot() + (p.getRandom().nextDouble() - .5) * 2 * loose), (float) (p.getYRot() + (p.getRandom().nextDouble() - .5) * 2 * loose));
+                for (var e : bullet(p, hand | SMALL, dir, power * UZI_POWER[awake ? 1 : 0], "3", awake, 0)) {
+                    slow(e, 10, 1);
+                    if (e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1) e.setDeltaMovement(e.getDeltaMovement().multiply(.3, 1, .3));
+                }
+            }
+            bang(p, CombatSounds.GUN_UZI, 1.2f, 1 + age * .0015f);
+        }
+        if (age < UZI_TO && !(released && age >= UZI_FROM + 4)) return;
+        action = COOL;
+        start = p.level().getGameTime();
+        last = start;
+        limit = awake ? 16 : 12;
+        sync(p);
+        sound(p, p.position(), CombatSounds.GUN_COOL, 1.2f, awake ? .85f : 1);
+    }
+
+    /** O cano quente solta tudo de uma vez: o bafo da cobra. */
+    private void cool(ServerPlayer p, int age, double power) {
+        if (!awake || age != STEAM_AT) return;
+        Vec3 look = p.getLookAngle();
+        fx(p, Effect.STEAM, 24, 0, p.getEyePosition(), look, -1);
+        sound(p, p.position(), CombatSounds.SNAKE_HISS, 2, .9f);
+        for (var e : cone(p, STEAM_RANGE, .5)) if (hit(p, e, power * STEAM_POWER, "3")) {
+            shove(e, look.multiply(1, 0, 1).normalize().scale(1.15).add(0, .34, 0));
             stun(p, e, 12, true);
         }
     }
 
-    /** Tecla 3: golpe no chao que pega todo mundo em volta e levanta. Desperto: um segundo estouro maior. */
-    private void blast(ServerPlayer p, int age, double power) {
-        boolean second = awake && age == BLAST_AT + 7;
-        if (age != BLAST_AT && !second) return;
-        double radius = BLAST_RADIUS * (second ? 1.5 : 1);
-        done.clear();
-        fx(p, Effect.BLAST, 24, second ? 1 : 0, p.position(), new Vec3(radius, 0, 0));
-        sound(p, p.position(), CombatSounds.SLAM, 1.5f, second ? .94f : 1);
-        for (var e : around(p, p.position(), radius)) {
-            if (!hit(p, e, power * BLAST_POWER[awake ? 1 : 0] * (awake ? .5 : 1), "3")) continue;
-            // Vem outro estouro: quem apanhou do primeiro fica no lugar.
-            if (awake && !second) gather(e, e.position());
-            else shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.30).add(0, .42, 0));
-            stun(p, e, 14, true);
-        }
-    }
-
-    /** Tecla 5: rajada que anda com o jogador. O ultimo golpe joga longe. */
-    private void flurry(ServerPlayer p, int age, double power) {
-        for (int n = 0; n < FLURRY_AT.length; n++) {
-            if (age != FLURRY_AT[n]) continue;
-            boolean end = n == FLURRY_AT.length - 1;
-            Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
-            done.clear();
-            fx(p, Effect.FLURRY, 12, n, p.position(), way);
-            sound(p, p.position(), CombatSounds.SWING_BLADE, 1, .96f + n * .05f);
-            if (end) CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, p.getEyePosition().add(way.scale(2)), way);
-            for (var e : around(p, p.position().add(way.scale(2)), end ? 3.4 : 2.8)) {
-                if (!hit(p, e, power * FLURRY_POWER[n], "5")) continue;
-                // Os primeiros seguram o alvo na frente. Sem isso ele voa e os outros golpes erram.
-                if (end) shove(e, way.scale(1.1).add(0, .36, 0));
-                else gather(e, p.position().add(way.scale(2)));
-                if (n == 0 || n == 2) stun(p, e, 16, true);
+    /** Tecla 4: o tiro vai para um lado e ele vai para o outro. */
+    private void recoil(ServerPlayer p, int age, double power) {
+        if (age == RECOIL_AT) {
+            Vec3 look = p.getLookAngle();
+            double force = awake ? 1.5 : 1.25;
+            fx(p, Effect.RECOIL, 24, BOTH, p.getEyePosition(), look, -1);
+            bang(p, CombatSounds.GUN_RECOIL, 2, 1 + .08f * recoils);
+            for (var e : cone(p, RECOIL_RANGE, .62)) if (hit(p, e, power * RECOIL_POWER, "4")) {
+                shove(e, look.multiply(1, 0, 1).normalize().scale(.9).add(0, .32, 0));
+                stun(p, e, 10, true);
             }
+            if (p.isFallFlying()) p.stopFallFlying();
+            p.setOnGround(false);
+            propel(p, new Vec3(-look.x * force, Math.clamp(-look.y * force, .44, awake ? 1.15 : .98), -look.z * force));
+            for (int i = 0; i < 2; i++) rounds[i] = Math.min(ROUNDS, rounds[i] + 2);
+            soft = true;
+            aloft = p.level().getGameTime();
+            sync(p);
         }
+        if (age > RECOIL_AT + 3 && (p.onGround() || p.isInWater())) touch(p);
     }
 
-    /** Tecla 6: apoio. Tres ondas deixam inimigos lentos. A ultima atordoa e cura voce e os aliados. */
-    private void chant(ServerPlayer p, int age) {
-        still(p);
-        for (int n = 0; n < CHANT_AT.length; n++) {
-            if (age != CHANT_AT[n]) continue;
-            fx(p, Effect.CHANT, 24, n, p.position(), new Vec3(CHANT_RADIUS, 0, 0));
-            sound(p, p.position(), CombatSounds.GLINT, 1, .94f + n * .06f);
-            for (var e : around(p, p.position(), CHANT_RADIUS)) {
-                if (n < 2 || e.getMaxHealth() > 200) slow(e, 40, 1 + n);
-                else stun(p, e, e instanceof ServerPlayer ? 30 : 60, false);
-            }
-            if (n == 2) for (var friend : p.level().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(CHANT_RADIUS), f -> f == p || p.isAlliedTo(f)))
-                friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
-        }
+    private void touch(ServerPlayer p) {
+        fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO, -1);
+        sound(p, p.position(), CombatSounds.LAND, 1, 1.1f);
+        boolean high = p.level().getGameTime() - aloft > 14;
+        soft = false;
+        recoils = 0;
+        if (!high) { end(p); return; }
+        action = LAND;
+        start = last = p.level().getGameTime();
+        limit = 7;
+        sync(p);
     }
 
-    /** Tecla 7: a mais cara e a mais forte. Junta energia parado e estoura em volta. */
-    private void finish(ServerPlayer p, int age, double power) {
-        still(p);
+    private boolean again(ServerPlayer p) { return soft && recoils > 0 && recoils < RECOILS[awake ? 1 : 0] && !p.onGround(); }
+
+    /** Tecla 5: seis tiros, seis poses. Cada bala procura o seu alvo, fica presa nele e estoura quando ele ja esta de costas. */
+    private void vipers(ServerPlayer p, int age, double power) {
+        long now = p.level().getGameTime();
         if (age == 0) {
-            fx(p, Effect.GATHER, FINISH_AT, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
-            sound(p, p.position(), CombatSounds.GLINT, 1, .9f);
+            Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
+            var all = new ArrayList<>(around(p, p.position(), RANGE, 14));
+            all.removeIf(e -> Bodies.box(e).getCenter().subtract(eye).normalize().dot(look) < .45);
+            all.sort(Comparator.comparingDouble(e -> -Bodies.box(e).getCenter().subtract(eye).normalize().dot(look) + e.distanceTo(p) * .004));
+            prey = List.copyOf(all.subList(0, Math.min(6, all.size())));
         }
-        if (age != FINISH_AT) return;
-        fx(p, Effect.FINISH, 34, 0, p.position(), new Vec3(FINISH_RADIUS, 0, 0));
-        CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
-        sound(p, p.position(), CombatSounds.SLAM, 3, .9f);
-        sound(p, p.position(), CombatSounds.BLAST, 3, .9f);
-        for (var e : around(p, p.position(), FINISH_RADIUS)) {
-            if (!hit(p, e, power * FINISH_POWER, "7")) continue;
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.9).add(0, .55, 0));
+        for (int i = 0; i < VIPER_AT.length; i++) {
+            if (age != VIPER_AT[i]) continue;
+            int n = i, hand = i == 5 ? BOTH : i % 2 == 0 ? RIGHT : LEFT;
+            var alive = prey.stream().filter(e -> valid(p, e)).toList();
+            LivingEntity e = alive.isEmpty() ? null : alive.get(i % alive.size());
+            Vec3 eye = p.getEyePosition(), spot = e == null ? clip(p, eye, eye.add(p.getLookAngle().yRot((i - 2.5f) * .12f).scale(18))).getLocation() : Bodies.box(e).getCenter();
+            int flight = (int) Math.clamp(spot.distanceTo(eye) / 1.9, 4, 12);
+            fx(p, Effect.VIPER, flight, hand | i << 4, eye, spot, e == null ? -1 : e.getId());
+            bang(p, CombatSounds.VIPER_SHOT, 1.6f, .94f + .04f * i);
+            int fuse = BURST_AT + n * BURST_STEP - age;
+            later(p, flight, () -> {
+                boolean on = e != null && valid(p, e);
+                if (on && hit(p, e, power * VIPER_POWER, "5")) slow(e, 40, 1);
+                fx(p, Effect.STUCK, fuse - flight, n, spot, Vec3.ZERO, on ? e.getId() : -1);
+                sound(p, on ? e.position() : spot, CombatSounds.VIPER_STICK, 1, 1 + .05f * n);
+            });
+            later(p, fuse, () -> {
+                Vec3 at = e != null && e.level() == p.level() && !e.isRemoved() ? Bodies.box(e).getCenter() : spot;
+                fx(p, Effect.BURST, 24, n, at, new Vec3(BURST_RADIUS, 0, 0), -1);
+                sound(p, at, CombatSounds.GUN_BURST, 2, 1.18f - .05f * n);
+                var near = around(p, at.subtract(0, .9, 0), BURST_RADIUS);
+                if (n == 0 && !near.isEmpty()) CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, at, new Vec3(0, 1, 0));
+                for (var x : near) {
+                    if (!hit(p, x, power * BURST_POWER, "5")) continue;
+                    if (n == 0) stun(p, x, 16, true);
+                    // As primeiras seguram. A ultima joga longe.
+                    if (n < 5) gather(x, x.position());
+                    else shove(x, x.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.8).add(0, .5, 0));
+                }
+            });
+        }
+    }
+
+    /** Tecla 6: uma bala grande com cinco cobras em volta. Cada cobra acha alguem, morde, se enrola e aperta. */
+    private void brood(ServerPlayer p, int age, double power) {
+        if (age < BROOD_AT + 3) still(p);
+        if (age == 0) {
+            fx(p, Effect.MAW, BROOD_AT + 4, 0, Vec3.ZERO, Vec3.ZERO, -1);
+            sound(p, p.position(), CombatSounds.SNAKE_HISS, 1.6f, 1.05f);
+        }
+        if (age != BROOD_AT) return;
+        Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), end = clip(p, eye, eye.add(look.scale(BROOD_RANGE))).getLocation();
+        CombatFeedback.frame(p, CombatFeedback.Kind.CHARGE, eye.add(look.scale(2.5)), look);
+        bang(p, CombatSounds.GUN_HEAVY, 3, .88f);
+        sound(p, p.position(), CombatSounds.SNAKE_RUSH, 2, 1);
+        var met = ray(p, eye, end, 1);
+        for (var e : met) if (hit(p, e, power * BROOD_POWER, "6")) gather(e, e.position());
+        var bitten = new ArrayList<>(met);
+        for (var e : around(p, met.isEmpty() ? end.subtract(0, 1, 0) : met.getFirst().position(), SNAKE_LEAP)) if (!bitten.contains(e)) bitten.add(e);
+        int count = Math.min(SNAKES, bitten.size());
+        fx(p, Effect.BROOD, 20, SNAKES - count, eye, end, -1);
+        int hold = SQUEEZE_AT - BROOD_AT - BITE_AFTER;
+        for (int i = 0; i < count; i++) {
+            var e = bitten.get(i);
+            int n = i;
+            fx(p, Effect.COIL, SQUEEZE_AT - BROOD_AT + 10, i, eye, Bodies.box(e).getCenter(), e.getId());
+            later(p, BITE_AFTER, () -> {
+                if (!valid(p, e) || !hit(p, e, power * BITE_POWER, "6")) return;
+                e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
+                e.hurtMarked = true;
+                stun(p, e, e instanceof ServerPlayer ? 20 : hold + 4, false);
+                sound(p, e.position(), CombatSounds.SNAKE_BITE, 1.2f, 1 + .05f * n);
+            });
+            later(p, SQUEEZE_AT - BROOD_AT + n, () -> {
+                if (!valid(p, e)) return;
+                fx(p, Effect.SQUEEZE, 16, n, Bodies.box(e).getCenter(), Vec3.ZERO, e.getId());
+                sound(p, e.position(), CombatSounds.SNAKE_SQUEEZE, 1.6f, 1 + .04f * n);
+                if (hit(p, e, power * SQUEEZE_POWER, "6")) shove(e, new Vec3(0, .34, 0));
+            });
+        }
+    }
+
+    /** Tecla 7: a Boiuna sobe enrolada nele, a cabeca abre em cima do ombro e vira canhao. O que ela dispara e ela mesma. */
+    private void boiuna(ServerPlayer p, int age) {
+        if (age < CANNON_AT + 5) still(p);
+        if (age == 0) {
+            fx(p, Effect.TOSS, 26, 0, p.position(), Vec3.ZERO, -1);
+            sound(p, p.position(), CombatSounds.GUN_SPIN, 1.4f, .8f);
+        }
+        if (age == RISE_AT) {
+            fx(p, Effect.SERPENT, CANNON_AT - RISE_AT, 0, p.position(), Vec3.ZERO, -1);
+            sound(p, p.position(), CombatSounds.BOIUNA_RISE, 4, 1);
+        }
+        if (age == CHARGE_AT) sound(p, p.position(), CombatSounds.BOIUNA_CHARGE, 4, 1);
+        if (age != CANNON_AT) return;
+        Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
+        var wall = clip(p, eye, eye.add(look.scale(BOIUNA_RANGE)));
+        Vec3 end = wall.getLocation().subtract(look.scale(wall.getType() == HitResult.Type.MISS ? 0 : 1.6));
+        // Ela acaba no chao: e la que se enrola para o bote.
+        Vec3 floor = clip(p, end, end.subtract(0, 14, 0)).getLocation();
+        serpent = new Serpent(eye.add(look.scale(1.2)), floor.add(0, 1, 0), p.level().getGameTime());
+        fx(p, Effect.CANNON, FLIGHT + 8, 0, serpent.from, serpent.to, -1);
+        fx(p, Effect.JAWS, 60, 0, floor, look, -1);
+        CombatFeedback.frame(p, CombatFeedback.Kind.DRAGON, eye.add(look.scale(3)), look);
+        bang(p, CombatSounds.BOIUNA_FIRE, 5, 1);
+    }
+
+    /** Leva a cobra adiante. Ela segue mesmo que ele ja esteja fazendo outra coisa. */
+    private void slither(ServerPlayer p, long now) {
+        int t = (int) (now - serpent.start);
+        if (t < 1) return;
+        double power = power(p);
+        Vec3 head = serpent.head(Math.min(t, FLIGHT)), floor = serpent.to.subtract(0, 1, 0);
+        if (t <= FLIGHT) {
+            for (var e : ray(p, serpent.head(t - 1), head, BOIUNA_WIDE)) if (!serpent.caught.contains(e) && hit(p, e, power * DRAG_POWER, "7")) {
+                serpent.caught.add(e);
+                stun(p, e, JAWS_AT - CANNON_AT - t + 4, true);
+            }
+        }
+        if (t < JAWS_AT - CANNON_AT) for (var e : serpent.caught) {
+            if (!valid(p, e) || Bodies.unshaken(e) || e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1) continue;
+            // Quem foi pego vai na boca dela ate o fim do caminho.
+            Vec3 way = (t < FLIGHT ? serpent.head(t + 1.5) : floor.add(0, .3, 0)).subtract(e.position().add(0, e.getBbHeight() * .5, 0));
+            e.setDeltaMovement(way.length() > 2.6 ? way.normalize().scale(2.6) : way.scale(.7));
+            e.fallDistance = 0;
+            e.hurtMarked = true;
+        }
+        if (t == FLIGHT) sound(p, floor, CombatSounds.SNAKE_COIL, 3, .7f);
+        if (t < JAWS_AT - CANNON_AT) return;
+        serpent = null;
+        sound(p, floor, CombatSounds.BOIUNA_BITE, 5, 1);
+        CombatFeedback.signature(p, CombatFeedback.Kind.DRAGON, floor.add(0, 1, 0), new Vec3(0, -1, 0));
+        for (var e : around(p, floor, JAWS_RADIUS)) if (hit(p, e, power * JAWS_POWER, "7")) {
+            shove(e, e.position().subtract(floor).multiply(1, 0, 1).normalize().scale(.5).add(0, .75, 0));
             stun(p, e, 20, true);
         }
     }
+
+    // ================================================================ O TAMBOR
+
+    private void reload(ServerPlayer p, long now) {
+        begin(StyleService.current(p), RELOAD, now);
+        limit = RELOAD_TICKS;
+        fx(p, Effect.MAGS, 24, 0, Vec3.ZERO, Vec3.ZERO, -1);
+        sound(p, p.position(), CombatSounds.MAG_OUT, 1, 1);
+        sync(p);
+    }
+
+    private void reloading(ServerPlayer p, int age) {
+        if (age == 6) sound(p, p.position(), CombatSounds.GUN_SPIN, .9f, 1);
+        if (age == GLINT[awake ? 1 : 0][0] && combo == 0) sound(p, p.position(), CombatSounds.RELOAD_CUE, .9f, 1);
+        if (age != LOADED_AT) return;
+        rounds[0] = rounds[1] = ROUNDS;
+        fx(p, Effect.LOADED, 14, 0, Vec3.ZERO, Vec3.ZERO, -1);
+        sound(p, p.position(), CombatSounds.MAG_IN, 1.2f, 1);
+        sync(p);
+    }
+
+    /** Clique no meio da recarga. Na hora do brilho ela acaba ali mesmo, e as proximas balas sao Presa. Fora da hora ele perde a chance. */
+    private void rhythm(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        int age = (int) (now - start);
+        if (age < DEAF || combo != 0) return;
+        int[] glint = GLINT[awake ? 1 : 0];
+        if (age < glint[0] || age > glint[1]) {
+            combo = 1;
+            sound(p, p.position(), CombatSounds.GUN_EMPTY, 1, .8f);
+            sync(p);
+            return;
+        }
+        rounds[0] = rounds[1] = ROUNDS;
+        rounds[2] = FANGS[awake ? 1 : 0];
+        begin(StyleService.current(p), PERFECT, now);
+        limit = 15;
+        fx(p, Effect.LOADED, 20, 1, Vec3.ZERO, Vec3.ZERO, -1);
+        sound(p, p.position(), CombatSounds.RELOAD_PERFECT, 1.5f, 1);
+        sync(p);
+    }
+
+    private boolean empty() { return rounds[0] <= 0 && rounds[1] <= 0; }
 
     /** Sons e brilhos das cenas. DRAWING = X, UPGRADING = X vindo do Simples, AWAKENING = V. age em ticks. */
     static void scene(ServerPlayer p, String phase, StyleMode mode, long age) {
         var k = of(p);
         k.awake = mode == StyleMode.AWAKENED;
         if (phase.equals(StyleService.AWAKENING)) {
-            if (age == 8) {
-                k.fx(p, Effect.GATHER, IMPACT - 8, 1, p.position(), new Vec3(6, 0, 0));
-                sound(p, p.position(), CombatSounds.GLINT, 2, .8f);
-            }
+            if (age == 9) k.fx(p, Effect.SHED, IMPACT - 9, 0, p.position(), Vec3.ZERO, -1);
             if (age == IMPACT) {
-                k.fx(p, Effect.AWAKEN, 40, 0, p.position(), new Vec3(18, 0, 0));
-                sound(p, p.position(), CombatSounds.BLAST, 3, .9f);
-                sound(p, p.position(), CombatSounds.SLAM, 3, 1);
+                k.fx(p, Effect.AWAKEN, 44, 0, p.position(), new Vec3(9, 0, 0), -1);
                 CombatFeedback.frame(p, CombatFeedback.Kind.CROSS, p.getEyePosition(), p.getLookAngle());
             }
+            if (age == 69) sound(p, p.position(), CombatSounds.GUN_SPIN, 1, 1);
+            if (age == 73) sound(p, p.position(), CombatSounds.SLIDE_RACK, 1.4f, .9f);
+            return;
+        }
+        if (phase.equals("UPGRADING")) {
+            if (age == 5) sound(p, p.position(), CombatSounds.GUN_SPIN, 1, 1);
+            if (age == 21) ready(k, p);
             return;
         }
         double draw = timing(EnxadaAnimationTiming.transition(phase, mode)).draw();
-        if (age == Math.round(Math.max(.5, draw) * 20)) {
-            k.fx(p, Effect.READY, 16, 0, p.position(), Vec3.ZERO);
-            sound(p, p.position(), CombatSounds.GLINT, 1, 1);
+        if (age == Math.round(Math.max(.1, draw) * 20)) sound(p, p.position(), CombatSounds.HOLSTER, 1.1f, 1.1f);
+        if (phase.equals(StyleService.SIMPLE_DRAWING)) {
+            if (age == 8) sound(p, p.position(), CombatSounds.GUN_SPIN, .9f, 1.1f);
+        } else {
+            if (age == 34) sound(p, p.position(), CombatSounds.GUN_SPIN, 1.1f, .95f);
+            if (age == 50) ready(k, p);
         }
     }
 
-    // ================================================================ O MOTOR. So mexa se a skill pedir uma regra nova.
+    private static void ready(PistolasSkills k, ServerPlayer p) {
+        k.fx(p, Effect.READY, 18, 0, p.position(), Vec3.ZERO, -1);
+        sound(p, p.position(), CombatSounds.SLIDE_RACK, 1.4f, 1);
+    }
+
+    // ================================================================ O MOTOR
 
     private static PistolasSkills of(ServerPlayer p) { return ACTIVE.computeIfAbsent(p, x -> new PistolasSkills()); }
 
@@ -225,16 +617,27 @@ public final class PistolasSkills {
         for (int i = 1; i <= 7; i++) p.getPersistentData().remove(PREFIX + i);
         var k = ACTIVE.get(p);
         if (k == null) return;
-        k.action = k.queued = 0;
-        k.waves.clear();
+        k.action = k.queued = k.recoils = 0;
+        k.answer = 0;
+        k.soft = false;
+        k.serpent = null;
         k.chains.clear();
+        k.later.clear();
+        k.marks.clear();
+        k.coins.clear();
+        k.rounds[0] = k.rounds[1] = ROUNDS;
+        k.rounds[2] = 0;
         sync(p);
     }
 
     private Status snapshot(ServerPlayer p) {
+        long now = p.level().getGameTime();
         long[] ready = new long[8];
         for (int i = 1; i <= 7; i++) ready[i] = ready(p, i);
-        return new Status(p.getUUID(), action, combo, start, ready);
+        // O que esta de graca aparece pronto na HUD.
+        if (answer >= now) ready[RICOCHET] = 0;
+        if (again(p)) ready[RECOIL] = 0;
+        return new Status(p.getUUID(), action, combo, start, ready, rounds.clone());
     }
 
     static void sync(ServerPlayer p) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, of(p).snapshot(p)); }
@@ -242,22 +645,31 @@ public final class PistolasSkills {
     static void track(ServerPlayer p, ServerPlayer watcher) { PacketDistributor.sendToPlayer(watcher, of(p).snapshot(p)); }
 
     /** Manda um desenho para todos que veem o jogador. Vec3.ZERO em from quer dizer "siga o jogador". */
-    private void fx(ServerPlayer p, Effect kind, int ticks, int n, Vec3 from, Vec3 to) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(kind, p.getId(), p.level().getGameTime(), ticks, awake, n, from, to));
+    private void fx(ServerPlayer p, Effect kind, int ticks, int n, Vec3 from, Vec3 to, int target) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Fx(kind, p.getId(), p.level().getGameTime(), Math.max(1, ticks), awake, n, from, to, target));
     }
 
     private static void sound(ServerPlayer p, Vec3 at, java.util.function.Supplier<SoundEvent> sound, float volume, float pitch) {
         CombatSounds.play(p, at, sound, volume, pitch);
     }
 
+    private void later(ServerPlayer p, int ticks, Runnable run) { later.add(new Later(p.level().getGameTime() + ticks, run)); }
+
+    /** Uma skill ocupa o corpo. Recarregar, atirar e cair nao contam: dali ele ainda pode guardar as armas ou se esquivar. */
     static boolean busy(ServerPlayer p) {
         var k = ACTIVE.get(p);
-        return k != null && (k.action > 0 && k.action < BASIC || k.action == DIVE);
+        return k != null && (k.action > 0 && k.action < BASIC && k.action != RECOIL || k.action == ANSWER);
     }
 
+    /** Todo clique passa por aqui, entao e aqui que a recarga escuta o ritmo. */
     static boolean canBasic(ServerPlayer p) {
         var k = of(p);
-        return !CombatConsumables.using(p) && (k.action == 0 || k.action == LEAP || k.action == BASIC || k.action == DIVE_LAND || k.open(p));
+        if (CombatConsumables.using(p)) return false;
+        if (k.action == RELOAD && p.level().getGameTime() - k.start < LOADED_AT) {
+            k.rhythm(p);
+            return false;
+        }
+        return k.action == 0 || k.action == BASIC || k.action == LAND || k.action == RELOAD || k.action == PERFECT || k.action == COOL || k.open(p);
     }
 
     /** A skill atual pode virar outra. */
@@ -269,76 +681,79 @@ public final class PistolasSkills {
         var k = ACTIVE.remove(p);
         if (k == null) return;
         k.action = 0;
+        k.later.clear();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, k.snapshot(p));
     }
 
     private void end(ServerPlayer p) {
+        boolean shot = action == BASIC;
         action = combo = 0;
-        sync(p);
+        if (shot && empty()) reload(p, p.level().getGameTime());
+        else sync(p);
     }
 
     static void input(ServerPlayer p, int key) {
         StyleState s = StyleService.current(p);
-        if (s == null || s.style() != StyleId.PISTOLAS || !enabled(s.mode(), key)) return;
+        if (s == null || s.style() != StyleId.PISTOLAS) return;
         var k = of(p);
+        if (key == RELEASE) {
+            k.released = true;
+            if (k.queued == UZI) k.queued = 0;
+            return;
+        }
+        if (key != RELOAD && !enabled(s.mode(), key)) return;
         long now = p.level().getGameTime();
         if (!StyleService.canAct(p, StyleId.PISTOLAS) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p)
                 || p.containerMenu != p.inventoryMenu || SlowField.slowed(p)) return;
-        if (k.action != 0 && k.action != DIVE_LAND && !k.open(p)) {
+        if (key == RELOAD) {
+            if (k.action == RELOAD) k.rhythm(p);
+            else if ((k.action == 0 || k.action == LAND || k.action == COOL) && (k.rounds[0] < ROUNDS || k.rounds[1] < ROUNDS)) k.reload(p, now);
+            return;
+        }
+        if (key == UZI) k.released = false;
+        if (k.action != 0 && k.action != LAND && !k.open(p)) {
             // Tecla apertada um pouco antes espera a vez.
             k.queued = key;
             k.queuedUntil = now + QUEUE_TICKS;
             return;
         }
-        if (now < ready(p, key) || key == LEAP && p.getAbilities().flying) return;
-        LeapTrajectory.Plan leap = null;
-        if (key == LEAP) {
-            leap = LeapTrajectory.aim(p, p.position(), p.getEyePosition(), p.getLookAngle(), s.mode());
-            if (leap == null) return;
+        boolean second = key == RICOCHET && k.answer >= now, again = key == RECOIL && k.again(p);
+        if (!second && !again) {
+            if (now < ready(p, key) || key == RECOIL && p.getAbilities().flying) return;
+            if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
+            p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
         }
-        if (s.mode() == StyleMode.SIMPLE ? !SantoryuSkills.spendStyleCharge(p, now) : !SantoryuSkills.spendEnergy(p, move(key).energy())) return;
         CombatBuffer.clear(p);
-        k.begin(p, s, key, now);
-        p.getPersistentData().putLong(PREFIX + key, now + move(key).cooldown());
-        k.limit = TICKS[key][k.awake ? 1 : 0];
-        if (leap != null) {
-            if (p.isFallFlying()) p.stopFallFlying();
-            p.setOnGround(false);
-            propel(p, leap.velocity());
-            p.fallDistance = 0;
-            k.fx(p, Effect.LAUNCH, 18, 0, p.position(), leap.velocity());
-            sound(p, p.position(), CombatSounds.LEAP, 1, 1);
-        }
+        k.begin(s, second ? ANSWER : key, now);
+        k.limit = second ? (k.awake ? 24 : 14) : TICKS[key][k.awake ? 1 : 0];
+        if (second) k.answer = 0;
+        if (key == RECOIL) k.combo = k.recoils = again ? k.recoils + 1 : 1;
         sync(p);
         k.advance(p, now);
     }
 
-    private void begin(ServerPlayer p, StyleState s, int key, long now) {
+    private void begin(StyleState s, int key, long now) {
         action = key;
         start = now;
         last = -1;
         combo = repaid = queued = 0;
         landed = false;
         awake = s.mode() == StyleMode.AWAKENED;
-        done.clear();
     }
 
-    /** Clique: golpe do combo, ou o mergulho quando esta no salto. */
     static void basic(ServerPlayer p, StyleState s) {
         var k = of(p);
         if (!canBasic(p)) return;
         long now = p.level().getGameTime();
-        if (k.action == LEAP) {
-            if (now - k.start < 7 || p.onGround()) return;
-            k.begin(p, s, DIVE, now);
-            k.limit = 60;
-            k.aim = Vec3.directionFromRotation(0, p.getYRot());
-            sound(p, p.position(), CombatSounds.DIVE, 1, 1);
-            sync(p);
+        if (k.empty()) {
+            sound(p, p.position(), CombatSounds.GUN_EMPTY, 1, 1);
+            k.reload(p, now);
             return;
         }
-        k.begin(p, s, BASIC, now);
-        k.combo = s.combo();
+        k.begin(s, BASIC, now);
+        // Uma arma vazia passa a vez para a outra.
+        int want = s.combo();
+        k.combo = k.rounds[0] <= 0 ? LEFT : k.rounds[1] <= 0 ? RIGHT : want;
         k.limit = RECOVERY[k.combo];
         sync(p);
         k.advance(p, now);
@@ -346,18 +761,41 @@ public final class PistolasSkills {
 
     static void tick(ServerPlayer p, long now) {
         var k = of(p);
-        if (k.action != 0 && (CombatRestrictions.blocksCombatActions(p) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p))) k.end(p);
+        if (k.action != 0 && (CombatRestrictions.blocksCombatActions(p) || StyleDefense.disarmed(p) || StyleDefense.guarding(p) || CombatConsumables.using(p))) {
+            k.action = k.combo = 0;
+            sync(p);
+        }
         k.advance(p, now);
         if (k.queued != 0) {
             int key = k.queued;
             if (now > k.queuedUntil) k.queued = 0;
             else if (k.action == 0 || k.open(p)) {
                 k.queued = 0;
+                boolean let = k.released;
                 input(p, key);
+                if (key == UZI) k.released = let;
             }
         }
+        for (var run : List.copyOf(k.later)) if (run.at <= now) {
+            k.later.remove(run);
+            run.run.run();
+        }
+        if (k.serpent != null) k.slither(p, now);
+        // O tiro que o jogou para cima tambem amacia a queda, mesmo que no ar ele ja esteja atirando.
+        if (k.soft) {
+            p.fallDistance = 0;
+            if (k.action != RECOIL && now - k.aloft > 4 && (p.onGround() || p.isInWater())) {
+                k.soft = false;
+                k.recoils = 0;
+                sync(p);
+            }
+        }
+        if (k.answer != 0 && k.answer < now) {
+            k.answer = 0;
+            sync(p);
+        }
+        k.marks.entrySet().removeIf(m -> m.getValue() < now || !valid(p, m.getKey()));
         k.chains.entrySet().removeIf(c -> c.getValue().until < now || !valid(p, c.getKey()));
-        k.fly(p);
     }
 
     private static double power(ServerPlayer p) { return SantoryuSkills.swordDamage(p, StyleWeapons.of(p).getItem(0)); }
@@ -370,63 +808,18 @@ public final class PistolasSkills {
         double power = power(p);
         switch (action) {
             case BASIC -> blow(p, age, power);
-            case WAVE -> wave(p, age);
-            case THRUST -> thrust(p, age, power);
-            case BLAST -> blast(p, age, power);
-            case FLURRY -> flurry(p, age, power);
-            case CHANT -> chant(p, age);
-            case FINISH -> finish(p, age, power);
-            case LEAP -> {
-                p.fallDistance = 0;
-                if (age > 2 && p.onGround()) {
-                    fx(p, Effect.LANDING, 20, 0, p.position(), Vec3.ZERO);
-                    end(p);
-                }
-            }
-            case DIVE -> {
-                p.fallDistance = 0;
-                if (age >= 2 && (p.onGround() || p.isInWater())) { crash(p, power); return; }
-                if (age >= 2) propel(p, aim.scale(.42).add(0, -1.75, 0));
-                else propel(p, p.getDeltaMovement().multiply(.3, 0, .3));
-            }
+            case SHOT -> shot(p, age, power);
+            case RICOCHET -> fan(p, age, power);
+            case ANSWER -> answer(p, age, power);
+            case UZI -> uzi(p, age, power);
+            case COOL -> cool(p, age, power);
+            case RECOIL -> recoil(p, age, power);
+            case VIPERS -> vipers(p, age, power);
+            case BROOD -> brood(p, age, power);
+            case BOIUNA -> boiuna(p, age);
+            case RELOAD -> reloading(p, age);
             default -> {}
         }
-    }
-
-    private void crash(ServerPlayer p, double power) {
-        fx(p, Effect.LANDING, 24, 1, p.position(), Vec3.ZERO);
-        sound(p, p.position(), CombatSounds.SLAM, 1, 1.1f);
-        for (var e : around(p, p.position(), 3.4)) if (hit(p, e, power * DIVE_POWER, "dive")) {
-            shove(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.22).add(0, .34, 0));
-            stun(p, e, 14, true);
-        }
-        action = DIVE_LAND;
-        start = p.level().getGameTime();
-        limit = 13;
-        sync(p);
-    }
-
-    /** Leva os cortes voadores adiante, para no bloco e acerta cada alvo uma vez. */
-    private void fly(ServerPlayer p) {
-        waves.removeIf(wave -> {
-            Vec3 next = wave.at.add(wave.step);
-            if (!p.level().hasChunkAt(BlockPos.containing(next))) return true;
-            BlockHitResult wall = clip(p, wave.at, next);
-            Vec3 stop = wall.getLocation(), middle = wave.at.lerp(stop, .5), d = wave.step.normalize();
-            double deep = wave.at.distanceTo(stop) / 2 + .9;
-            for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(wave.at, stop).inflate(WAVE_WIDE + 1), e -> valid(p, e) && !BasicArea.spared(p, e) && !wave.hit.contains(e.getUUID()))) {
-                Vec3 to = e.getBoundingBox().getCenter().subtract(middle);
-                double wide = e.getBbWidth() / 2;
-                if (Math.abs(to.dot(d)) > deep + wide || Math.abs(to.dot(wave.side)) > WAVE_WIDE + wide || Math.abs(to.y - d.y * to.dot(d)) > .8 + e.getBbHeight() / 2
-                        || clip(p, wave.at, e.getBoundingBox().getCenter()).getType() != HitResult.Type.MISS) continue;
-                wave.hit.add(e.getUUID());
-                if (!hit(p, e, power(p) * WAVE_POWER[wave.awake ? 1 : 0], "1")) continue;
-                shove(e, d.multiply(1, 0, 1).normalize().scale(.30).add(0, .20, 0));
-                stun(p, e, 10, true);
-            }
-            wave.at = stop;
-            return --wave.life <= 0 || wall.getType() != HitResult.Type.MISS;
-        });
     }
 
     // ================================================================ FERRAMENTAS para escrever skills
@@ -440,20 +833,41 @@ public final class PistolasSkills {
         return p.level().clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
     }
 
-    /** Quem esta numa linha grossa, sem parede no meio. */
-    private static List<LivingEntity> line(ServerPlayer p, Vec3 from, Vec3 to, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(radius), e -> {
+    /** Quem esta numa linha grossa, do mais perto ao mais longe. A linha ja deve acabar na parede. */
+    private static List<LivingEntity> ray(ServerPlayer p, Vec3 from, Vec3 to, double radius) {
+        var met = new ArrayList<>(Bodies.along(p, from, to, radius, e -> {
             if (!valid(p, e) || BasicArea.spared(p, e)) return false;
-            AABB box = e.getBoundingBox().inflate(radius);
-            return (box.contains(from) || box.clip(from, to).isPresent()) && clip(p, from, e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS;
-        });
+            AABB box = Bodies.box(e).inflate(radius);
+            return box.contains(from) || box.clip(from, to).isPresent();
+        }));
+        met.sort(Comparator.comparingDouble(e -> Bodies.box(e).getCenter().distanceToSqr(from)));
+        return met;
+    }
+
+    /** Onde a linha entra no corpo. */
+    private static Vec3 entry(LivingEntity e, Vec3 from, Vec3 to) {
+        AABB box = Bodies.box(e);
+        return box.contains(from) ? from : box.clip(from, to).or(() -> box.inflate(.32).clip(from, to)).orElse(box.getCenter());
     }
 
     /** Quem esta em volta de um ponto, sem parede no meio. */
-    private static List<LivingEntity> around(ServerPlayer p, Vec3 center, double radius) {
-        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius, 3, radius), e -> valid(p, e) && !BasicArea.spared(p, e)
-                && e.position().subtract(center).horizontalDistance() <= radius + e.getBbWidth() / 2
-                && clip(p, center.add(0, 1, 0), e.getBoundingBox().getCenter()).getType() == HitResult.Type.MISS);
+    private static List<LivingEntity> around(ServerPlayer p, Vec3 center, double radius) { return around(p, center, radius, 3); }
+
+    private static List<LivingEntity> around(ServerPlayer p, Vec3 center, double radius, double high) {
+        return new ArrayList<>(Bodies.near(p, new AABB(center, center).inflate(radius, high, radius), e -> valid(p, e) && !BasicArea.spared(p, e)
+                && Bodies.feet(e).subtract(center).horizontalDistance() <= radius + e.getBbWidth() / 2
+                && clip(p, center.add(0, 1, 0), Bodies.box(e).getCenter()).getType() == HitResult.Type.MISS));
+    }
+
+    /** Quem esta na frente, dentro de um cone. tight = cosseno da metade do angulo. */
+    private static List<LivingEntity> cone(ServerPlayer p, double range, double tight) {
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        var all = new ArrayList<>(Bodies.near(p, new AABB(eye, eye).inflate(range), e -> {
+            if (!valid(p, e) || BasicArea.spared(p, e)) return false;
+            Vec3 way = Bodies.box(e).getCenter().subtract(eye);
+            return way.length() <= range + e.getBbWidth() / 2 && (way.length() < 1.6 || way.normalize().dot(look) >= tight) && clip(p, eye, Bodies.box(e).getCenter()).getType() == HitResult.Type.MISS;
+        }));
+        return all;
     }
 
     /** Muda a velocidade do proprio jogador e avisa o cliente dele. */

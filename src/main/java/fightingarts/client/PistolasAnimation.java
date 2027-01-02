@@ -87,9 +87,12 @@ public final class PistolasAnimation {
         return switch (action) {
             case 0 -> null;
             case BASIC -> "hit" + combo;
-            case LEAP -> "leap";
-            case DIVE -> "dive";
-            case DIVE_LAND -> "dive_land";
+            case RECOIL -> "leap";
+            case LAND -> "dive_land";
+            case RELOAD -> "reload";
+            case PERFECT -> "reload_perfect";
+            case ANSWER -> "skill2b" + (awake ? "_awake" : "");
+            case COOL -> "skill3_end" + (awake ? "_awake" : "");
             // As teclas 1 a 3 tem um clipe desperto. As outras so existem no Despertado.
             default -> "skill" + action + (awake && action <= 3 ? "_awake" : "");
         };
@@ -100,9 +103,9 @@ public final class PistolasAnimation {
         String clip = clip(s.action(), s.combo(), awake(p));
         if (clip != null) MOVES.put(p, new Move(clip, s.start()));
         else {
-            // O salto que pousa larga a pose na hora.
+            // Quem pousa ou e interrompido na rajada larga a pose na hora.
             var last = MOVES.get(p);
-            if (last != null && (last.clip.equals("leap") || last.clip.equals("dive"))) MOVES.remove(p);
+            if (last != null && (last.clip.equals("leap") || last.clip.startsWith("skill3") && !last.clip.contains("end"))) MOVES.remove(p);
         }
     }
 
@@ -121,7 +124,7 @@ public final class PistolasAnimation {
         var move = MOVES.get(p);
         if (move == null) return null;
         double t = (now - move.start) / 20;
-        boolean held = move.clip.equals("leap") || move.clip.equals("dive");
+        boolean held = move.clip.equals("leap");
         return t < -.1 || !held && t >= CLIPS.get(move.clip).length() || t > 9 ? null : move;
     }
 
@@ -172,10 +175,12 @@ public final class PistolasAnimation {
             } else pose = CLIPS.getOrDefault("fp_" + transition, CLIPS.get("fp_idle")).sampleOnce(age);
         }
         Move move = acting ? current(p, now) : null;
+        if (move != null || moving || air || p.isCrouching() || DefenseClient.pose(p, s) != null || !acting) QUIET.put(p, now);
+        else move = flourish(p, now);
         if (move != null) {
             double t = Math.max(0, now - move.start) / 20;
             // Golpe e tronco e bracos. As pernas ficam paradas ou andando por conta propria.
-            boolean whole = move.clip.equals("leap") || move.clip.equals("dive") || move.clip.equals("dive_land") && !moving;
+            boolean whole = move.clip.equals("leap") && air || move.clip.equals("dive_land") && !moving;
             if (fp) {
                 pose = CLIPS.get("fp_" + move.clip).sampleOnce(t);
                 name = "fp_" + move.clip + "@" + move.start;
@@ -235,8 +240,9 @@ public final class PistolasAnimation {
         }
         AnimationRenderer.apply(model, pose, active, RIG);
         if (active) {
-            float weight = aim(p, p.level().getGameTime() + (double) partial);
-            if (weight > 0) AnimationRenderer.aimArm(model.rightArm, p, partial, weight);
+            float[] weight = aim(p, p.level().getGameTime() + (double) partial);
+            if (weight[0] > 0) AnimationRenderer.aimArm(model.rightArm, p, partial, weight[0]);
+            if (weight[1] > 0) AnimationRenderer.aimArm(model.leftArm, p, partial, weight[1]);
             ConsumableClient.poseLeftArm(model, p, partial);
         }
         model.hat.copyFrom(model.head);
@@ -247,19 +253,42 @@ public final class PistolasAnimation {
         model.rightPants.copyFrom(model.rightLeg);
     }
 
-    /** Quanto o braco segue a mira para cima e para baixo. Ligue nos golpes que saem para onde o jogador olha. */
-    private static float aim(AbstractClientPlayer p, double now) {
+    /** Parado por cinco segundos ele brinca com a arma. */
+    private static final Map<AbstractClientPlayer, Double> QUIET = new WeakHashMap<>();
+
+    private static Move flourish(AbstractClientPlayer p, double now) {
+        double idle = now - QUIET.computeIfAbsent(p, x -> now) - 100, turn = idle % 220;
+        return idle < 0 || turn >= CLIPS.get("flair").length() * 20 ? null : new Move("flair", (long) (now - turn));
+    }
+
+    /** Quanto cada braco {direito, esquerdo} segue a mira. So os bracos que atiram, e so enquanto atiram. */
+    private static float[] aim(AbstractClientPlayer p, double now) {
         var move = current(p, now);
-        if (move == null) return 0;
+        if (move == null) return new float[2];
         double t = (now - move.start) / 20;
         return switch (move.clip) {
-            case "hit1", "hit2", "hit3" -> StyleService.strikeAimWeight(t, .5);
-            case "skill1" -> StyleService.strikeAimWeight(t - .15, .8);
-            case "skill1_awake" -> StyleService.strikeAimWeight(t - .15, 1.1);
-            case "skill2", "skill2_awake" -> StyleService.strikeAimWeight(t - .05, 1.1);
-            default -> 0;
+            case "hit1" -> new float[]{during(t, .04, .42), 0};
+            case "hit2" -> new float[]{0, during(t, .04, .42)};
+            case "hit3" -> both(during(t, .10, .44));
+            case "skill1" -> both(during(t, .32, .74));
+            case "skill1_awake" -> both(during(t, .50, 1.8));
+            case "skill2" -> new float[]{during(t, .12, .74), 0};
+            case "skill2b" -> new float[]{0, during(t, .12, .44)};
+            case "skill2_awake" -> both(during(t, .12, 1.0));
+            case "skill3" -> both(during(t, .18, 9));
+            case "skill3_awake" -> both(during(t, .18, 9));
+            case "skill3_end_awake" -> both(during(t, .0, .5) * .6f);
+            case "leap" -> both(during(t, .02, .22));
+            case "skill5" -> both(during(t, .32, 1.3));
+            case "skill6" -> both(during(t, .55, 1.2));
+            case "skill7" -> both(during(t, 1.5, 2.6));
+            default -> new float[2];
         };
     }
+
+    private static float[] both(float w) { return new float[]{w, w}; }
+
+    private static float during(double t, double from, double to) { return (float) (ease((t - from) / .06) * ease((to + .14 - t) / .14)); }
 
     /** A ultima pose desenhada, para a arma. */
     static Pose drawn(AbstractClientPlayer p) {

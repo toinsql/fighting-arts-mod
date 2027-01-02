@@ -30,11 +30,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Pistolas {
     // ---------------------------------------------------------------- a arma
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FightingArts.MOD_ID);
-    /** TROCAR: dano e velocidade. Dano na mao = 1 + 3 do diamante + o numero (aqui 3) = 7. Velocidade = 4 + o numero (aqui -2.4) = 1.6. */
+    /** Um item so para as duas: as Viboras Gemeas. Dano na mao 7, igual a espada de diamante, e e dele que saem todos os numeros abaixo. */
     public static final DeferredItem<SwordItem> WEAPON = ITEMS.register("pistolas_arma", () -> new SwordItem(Tiers.DIAMOND,
             new Item.Properties().attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4f))));
 
-    /** Qual item abre o estilo. Para usar um item que ja existe, troque por: s.is(net.minecraft.world.item.Items.TRIDENT) */
+    /** Qual item abre o estilo. */
     public static boolean weapon(ItemStack s) { return s.is(WEAPON.get()); }
 
     /** O item que os testes e as fotos equipam. Tem que passar em weapon(). */
@@ -116,39 +116,71 @@ public final class Pistolas {
     /** Energia (o jogador tem 200) e recarga em ticks (20 = 1 segundo). */
     public record Move(int energy, int cooldown) {}
 
-    public static final int WAVE = 1, THRUST = 2, BLAST = 3, LEAP = 4, FLURRY = 5, CHANT = 6, FINISH = 7;
-    /** Acoes que nao sao teclas. */
-    public static final int BASIC = 10, DIVE = 11, DIVE_LAND = 12;
-    /** TROCAR: os numeros de cada tecla. A posicao 0 nao existe. */
-    private static final Move[] MOVES = {null, new Move(35, 150), new Move(50, 240), new Move(45, 200), new Move(20, 90),
-            new Move(80, 400), new Move(60, 440), new Move(150, 1500)};
+    public static final int SHOT = 1, RICOCHET = 2, UZI = 3, RECOIL = 4, VIPERS = 5, BROOD = 6, BOIUNA = 7;
+    /** Acoes que nao sao teclas de skill. ANSWER e o segundo aperto da 2 e COOL e o fim da 3. */
+    public static final int BASIC = 10, LAND = 12, RELOAD = 13, PERFECT = 14, ANSWER = 15, COOL = 16;
+    /** O jogador soltou a tecla 3. So existe como mensagem. */
+    public static final int RELEASE = 20;
+    private static final Move[] MOVES = {null, new Move(35, 160), new Move(40, 200), new Move(45, 220), new Move(20, 90),
+            new Move(85, 400), new Move(70, 440), new Move(180, 1800)};
 
-    /** Quantos ticks cada golpe do combo trava o proximo. Posicao 0 nao existe. */
-    static final int[] RECOVERY = {0, 9, 10, 18};
-    /** Tick em que cada golpe do combo acerta. Tem que bater com o clipe hit1, hit2, hit3. */
-    static final int[] BLOW_AT = {0, 3, 3, 5};
-    /** Quanto dura cada skill em ticks: {normal, desperta}. O salto acaba no chao. */
-    static final int[][] TICKS = {{0, 0}, {16, 24}, {22, 22}, {22, 26}, {160, 160}, {40, 40}, {44, 44}, {44, 44}};
-    /** Em que ticks cada skill acerta. O clipe skillN chega no golpe no mesmo tick (tick / 20 = segundos). */
-    static final int[] WAVE_AT = {6, 10, 14}, FLURRY_AT = {8, 14, 20, 28}, CHANT_AT = {12, 22, 32};
-    static final int THRUST_AT = 11, BLAST_AT = 10, FINISH_AT = 26;
+    // O tambor: seis balas em cada arma.
+    public static final int ROUNDS = 6;
+    /** Quando as balas entram, quando a recarga acaba e o que ela espera antes de ouvir o clique. */
+    public static final int LOADED_AT = 18, RELOAD_TICKS = 24, DEAF = 5;
+    /** O brilho da recarga: clicar aqui dentro e recarregar no ritmo. {de, ate} normal e desperto. */
+    public static final int[][] GLINT = {{10, 15}, {9, 17}};
+    /** Balas Presa de uma recarga no ritmo, e o que cada uma ganha. */
+    public static final int[] FANGS = {6, 12};
+    static final double FANG = 1.4, FANG_BOUNCE = .5, FANG_LEAP = 6;
 
-    /** Dano em vezes o dano da arma: {normal, desperto}. Compare com docs/estilos/guia/09-EQUILIBRIO-E-COMBOS.md antes de mudar. */
-    static final double[] WAVE_POWER = {2.4, 1.6}, THRUST_POWER = {3.6, 5}, BLAST_POWER = {2.6, 3.6}, FLURRY_POWER = {1, 1, 1.2, 3.2};
-    static final double[] BLOW_POWER = {0, .9, .95, 1.4};
-    static final double DIVE_POWER = 2.2, FINISH_POWER = 9;
-    /** Alcance em blocos. O desenho usa os mesmos numeros. */
-    public static final double WAVE_WIDE = 2.1, WAVE_SPEED = 1.7, BLAST_RADIUS = 3.6, CHANT_RADIUS = 9, FINISH_RADIUS = 7;
-    public static final double[] THRUST_REACH = {12, 20};
+    /** Quantos ticks cada tiro do combo trava o proximo, em que tick ele sai e quanto vale. Posicao 0 nao existe. */
+    static final int[] RECOVERY = {0, 6, 6, 10}, BLOW_AT = {0, 2, 2, 3};
+    static final double[] BLOW_POWER = {0, .5, .5, .85};
+    /** Alcance, ate onde a bala vale inteira, quanto resta no fim, e quanto vale colada no alvo. */
+    public static final double RANGE = 26, FULL = 10, FAR = .6, CLOSE = 2.2, WHIP = .7;
+
+    /** Quanto dura cada skill em ticks: {normal, desperta}. */
+    static final int[][] TICKS = {{0, 0}, {17, 40}, {16, 21}, {66, 66}, {200, 200}, {48, 48}, {42, 42}, {58, 58}};
+    /** Em que ticks cada skill acerta. O clipe chega no tiro no mesmo tick (tick / 20 = segundos). */
+    public static final int SHOT_AT = 9, BEAM_FROM = 14, BEAM_TO = 30, BEAM_STEP = 4, BEAM_END = 32;
+    static final int[] FAN_AT = {4, 6, 8, 10, 12};
+    public static final int FAN_MAX = 2, MARK_TICKS = 70, ANSWER_TICKS = 60, ANSWER_AT = 4, HOP = 2, HOPS = 6, COINS = 3;
+    public static final int[] COIN_AT = {3, 6, 9};
+    public static final int UZI_FROM = 6, UZI_EVERY = 2, UZI_TO = 62, STEAM_AT = 4;
+    public static final int RECOIL_AT = 2;
+    /** Coices por aperto: o primeiro custa energia, os outros saem de graca enquanto ele nao pisa no chao. */
+    static final int[] RECOILS = {2, 3};
+    public static final int[] VIPER_AT = {8, 11, 14, 17, 20, 23};
+    public static final int BURST_AT = 42, BURST_STEP = 2;
+    public static final int BROOD_AT = 14, SNAKES = 5, BITE_AFTER = 7, SQUEEZE_AT = 38;
+    public static final int RISE_AT = 8, CHARGE_AT = 24, CANNON_AT = 46, FLIGHT = 20, JAWS_AT = 74;
+
+    /** Dano em vezes o dano da arma: {normal, desperto}. */
+    static final double SHOT_POWER = 2.6, SHOT_SPLASH = .8, BEAM_BLAST = 1.6;
+    static final double[] BEAM_POWER = {.28, .33, .38, .43, .48};
+    static final double[] FAN_POWER = {.45, .3};
+    static final double ANSWER_POWER = 1.4, ANSWER_LESS = .9, COIN_POWER = .36;
+    static final double[] UZI_POWER = {.12, .075};
+    static final double STEAM_POWER = .9, RECOIL_POWER = 1.2, VIPER_POWER = .4, BURST_POWER = .7;
+    static final double BROOD_POWER = 2, BITE_POWER = .4, SQUEEZE_POWER = 1.6, DRAG_POWER = .8, JAWS_POWER = 6.5;
+    /** Alcances em blocos. O desenho usa os mesmos numeros. */
+    public static final double SHOT_RANGE = 30, SHOT_WIDE = .9, BLAST_RADIUS = 2.6, BEAM_RADIUS = 4.5, RECOIL_RANGE = 7, STEAM_RANGE = 6,
+            BURST_RADIUS = 2.2, BROOD_RANGE = 24, SNAKE_LEAP = 7, BOIUNA_RANGE = 32, BOIUNA_WIDE = 2.4, JAWS_RADIUS = 5.5;
 
     public static Move move(int key) { return MOVES[key]; }
 
-    /** Simples: so o salto. Comum: 1 a 4. Despertado: 1 a 7. */
+    /** Simples: so o coice. Comum: 1 a 4. Despertado: 1 a 7. */
     public static boolean enabled(StyleMode mode, int key) {
-        return key >= 1 && key <= 7 && (key == LEAP || mode == StyleMode.AWAKENED || mode == StyleMode.COMMON && key <= 3);
+        return key >= 1 && key <= 7 && (key == RECOIL || mode == StyleMode.AWAKENED || mode == StyleMode.COMMON && key <= 3);
     }
 
-    // ---------------------------------------------------------------- combos (nao precisa mexer)
+    /** A bala perde forca com a distancia, e colada no alvo ela vira coronhada. */
+    public static double reach(double far) {
+        return far < CLOSE ? WHIP : far <= FULL ? 1 : 1 - (1 - FAR) * Math.min(1, (far - FULL) / (RANGE - FULL));
+    }
+
+    // ---------------------------------------------------------------- combos
     static final int CHAIN_TICKS = 40, CHAIN_STUNS = 2, QUEUE_TICKS = 8, REPAID_BLOWS = 2;
 
     /** Cada skill diferente que ja pegou o mesmo alvo tira 12% da seguinte, ate um piso de 64%. */
@@ -158,19 +190,26 @@ public final class Pistolas {
     static int leaveAt(int action, int combo, boolean awake) {
         return switch (action) {
             case BASIC -> BLOW_AT[combo] + 2;
-            case WAVE -> awake ? WAVE_AT[2] + 3 : WAVE_AT[0] + 3;
-            case THRUST -> THRUST_AT + 3;
-            case BLAST -> BLAST_AT + 4;
-            case FLURRY -> FLURRY_AT[3] + 3;
-            case CHANT -> CHANT_AT[2] + 2;
+            case SHOT -> awake ? BEAM_END + 3 : SHOT_AT + 3;
+            case RICOCHET -> awake ? 19 : FAN_AT[4] + 2;
+            case ANSWER -> awake ? COIN_AT[2] + 3 : ANSWER_AT + 3;
+            case UZI -> 12;
+            case RECOIL -> RECOIL_AT + 4;
+            case VIPERS -> VIPER_AT[5] + 3;
+            case BROOD -> BROOD_AT + 5;
+            case BOIUNA -> CANNON_AT + 6;
+            case COOL -> awake ? STEAM_AT + 2 : 1;
+            case RELOAD, PERFECT -> 1;
             default -> Integer.MAX_VALUE;
         };
     }
 
-    /** Skills cujo golpe sai da mao e segue sozinho. Podem emendar mesmo sem acertar. */
-    static boolean fliesAlone(int action) { return action == WAVE || action == CHANT; }
+    /** Acoes que se soltam mesmo sem acertar ninguem. Trocar a recarga por uma skill perde a recarga. */
+    static boolean fliesAlone(int action) {
+        return action == RECOIL || action == VIPERS || action == BROOD || action == COOL || action == RELOAD || action == PERFECT || action == UZI;
+    }
 
-    // ---------------------------------------------------------------- rede (nao precisa mexer)
+    // ---------------------------------------------------------------- rede
     public static Consumer<Status> status = s -> {};
     public static Consumer<Fx> effects = f -> {};
 
@@ -184,8 +223,12 @@ public final class Pistolas {
         public Type<Input> type() { return TYPE; }
     }
 
-    /** O que todos precisam saber do lutador: acao atual, golpe do combo, quando comecou e quando cada skill volta. */
-    public record Status(UUID actor, int action, int combo, long start, long[] ready) implements CustomPacketPayload {
+    /**
+     * O que todos precisam saber do lutador.
+     * @param combo  no clique, qual tiro; na recarga, 1 quando ele errou o ritmo; no coice, qual deles
+     * @param rounds balas na direita, na esquerda e quantas das proximas sao Presa
+     */
+    public record Status(UUID actor, int action, int combo, long start, long[] ready, int[] rounds) implements CustomPacketPayload {
         static final Type<Status> TYPE = id("state");
         static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((b, s) -> {
             b.writeUUID(s.actor);
@@ -193,15 +236,20 @@ public final class Pistolas {
             b.writeByte(s.combo);
             b.writeLong(s.start);
             b.writeLongArray(s.ready);
-        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8)));
+            b.writeVarIntArray(s.rounds);
+        }, b -> new Status(b.readUUID(), b.readByte(), b.readByte(), b.readLong(), b.readLongArray(null, 8), b.readVarIntArray(3)));
         public Type<Status> type() { return TYPE; }
     }
 
-    /** Efeitos que o servidor manda desenhar. Um nome novo entra aqui e ganha um case em PistolasVfx.start. */
-    public enum Effect { SWING, WAVE, CHARGE, THRUST, BLAST, LAUNCH, LANDING, FLURRY, CHANT, GATHER, FINISH, READY, AWAKEN }
+    /** Efeitos que o servidor manda desenhar. Cada um ganha um case em PistolasVfx.start. */
+    public enum Effect { BULLET, MUZZLE, CHARGE, DOUBLE, BEAM, BLAST, MARK, HOPS, COINS, COIN, DROP, STEAM, RECOIL, LANDING, VIPER, STUCK, BURST, MAW, BROOD, COIL, SQUEEZE,
+        TOSS, SERPENT, CANNON, JAWS, EMPTY, MAGS, LOADED, READY, SHED, AWAKEN }
 
-    /** @param n numero livre: qual golpe, qual repeticao. @param from e @param to lugares no mundo. */
-    public record Fx(Effect kind, int actor, long start, int duration, boolean awake, int n, Vec3 from, Vec3 to) implements CustomPacketPayload {
+    /** Em n: qual arma atirou (1 direita, 2 esquerda, 3 as duas) e o que a bala tem de especial. */
+    public static final int RIGHT = 1, LEFT = 2, BOTH = 3, FANGED = 4, SMALL = 8, WEAK = 16;
+
+    /** @param n numero livre. @param from e @param to lugares no mundo. @param target outra criatura que o desenho segue, ou -1. */
+    public record Fx(Effect kind, int actor, long start, int duration, boolean awake, int n, Vec3 from, Vec3 to, int target) implements CustomPacketPayload {
         static final Type<Fx> TYPE = id("effect");
         static final StreamCodec<RegistryFriendlyByteBuf, Fx> CODEC = StreamCodec.of((b, f) -> {
             b.writeEnum(f.kind);
@@ -212,20 +260,20 @@ public final class Pistolas {
             b.writeVarInt(f.n);
             b.writeVec3(f.from);
             b.writeVec3(f.to);
-        }, b -> new Fx(b.readEnum(Effect.class), b.readInt(), b.readLong(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVec3(), b.readVec3()));
+            b.writeInt(f.target);
+        }, b -> new Fx(b.readEnum(Effect.class), b.readInt(), b.readLong(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVec3(), b.readVec3(), b.readInt()));
         public Type<Fx> type() { return TYPE; }
     }
 
-    /** O desenho do golpe de uma criatura que usa este estilo. slot = tecla, 0 = clique. A lista dela e STARTER, em MobTechnique. */
+    /** O desenho do golpe de uma criatura que usa este estilo. slot = tecla, 0 = clique. A lista dela e GUNNER, em MobTechnique. */
     static Fx mob(int slot, int actor, long now, boolean awake, int combo, Vec3 feet, Vec3 eye, Vec3 point) {
-        Effect kind = switch (slot) {
-            case 1 -> Effect.WAVE;
-            case 2 -> Effect.THRUST;
-            case 3 -> Effect.BLAST;
-            case 4 -> Effect.LANDING;
-            default -> Effect.SWING;
+        return switch (slot) {
+            case 1 -> new Fx(Effect.DOUBLE, actor, now, 20, awake, BOTH, eye, point, -1);
+            case 2 -> new Fx(Effect.BULLET, actor, now, 8, awake, RIGHT | FANGED, eye, point, -1);
+            case 3 -> new Fx(Effect.BULLET, actor, now, 8, awake, RIGHT | SMALL, eye, point, -1);
+            case 4 -> new Fx(Effect.RECOIL, actor, now, 20, awake, BOTH, eye, point.subtract(eye).normalize(), -1);
+            default -> new Fx(Effect.BULLET, actor, now, 8, awake, combo % 3 + 1, eye, point, -1);
         };
-        return new Fx(kind, actor, now, slot == 3 ? 24 : slot == 0 ? 9 : 14, awake, slot == 0 ? combo + 1 : slot == 4 ? 1 : 0, slot == 1 || slot == 2 ? eye : feet, slot == 3 ? new Vec3(3, 0, 0) : point);
     }
 
     public static void input(int key) { PacketDistributor.sendToServer(new Input(key)); }

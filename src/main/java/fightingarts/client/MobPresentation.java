@@ -102,6 +102,10 @@ public final class MobPresentation {
             case "primeira" -> "skill1";
             case "segunda" -> "skill2";
             case "terceira" -> "skill3";
+            case "tiro_duplo" -> "skill1";
+            case "ricochete_duplo" -> "skill2b";
+            case "mini_uzi" -> "skill3";
+            case "coice" -> "leap";
             case "alma" -> "requiem";
             case "cantiga" -> "lullaby";
             case "silencio" -> "hush";
