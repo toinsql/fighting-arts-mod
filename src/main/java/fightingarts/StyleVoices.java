@@ -236,6 +236,7 @@ final class StyleVoices {
             case BASTAO -> switch (slot) {
                 case 1 -> CombatSounds.POLE_KICK;
                 case 2 -> CombatSounds.STAFF_BOUNCE;
+                case 3 -> CombatSounds.PILE_HIT;
                 case 4 -> CombatSounds.STAFF_SLAM;
                 default -> CombatSounds.STAFF_SWING;
             };
