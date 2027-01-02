@@ -395,7 +395,15 @@ public final class MasterTrial {
             if (age % 10 == 0) aim(f);
             if (f.position().distanceTo(middle) > RADIUS + 9) f.moveTo(middle.x, middle.y, middle.z);
         }
-        if (kind.equals("spar")) return;
+        if (kind.equals("spar")) {
+            // A lesson in defence needs somebody who strikes: the disciple never runs out of breath, and seldom steps away.
+            if (age % 10 == 0) for (Mob f : foes) if (MobStyles.opponent(f) instanceof FighterGoal mind) {
+                mind.energy = SantoryuSkills.MAX_ENERGY;
+                mind.blocks = 0;
+                mind.dashReady = Math.max(mind.dashReady, age % 120 < 100 ? level.getGameTime() + 11 : 0);
+            }
+            return;
+        }
         if (pause > 0) { if (--pause == 0) nextWave(); return; }
         if (limit > 0 && age > limit) {
             for (ServerPlayer p : List.copyOf(fighters())) leave(p, false);

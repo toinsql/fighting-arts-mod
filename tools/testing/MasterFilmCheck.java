@@ -240,7 +240,7 @@ final class MasterFilmCheck {
         boolean far = WHAT.equals("distancia");
         for (int i = 0; i < (far ? 3 : 5); i++) {
             Mob mob = (far ? EntityType.SKELETON : EntityType.ZOMBIE).create(p.serverLevel());
-            double a = Math.TAU * i / (far ? 3 : 5) + packs, r = far ? 10 : 6;
+            double a = Math.TAU * i / (far ? 3 : 5) + packs, r = far ? 10 : WHAT.equals("mestre_das_tres") ? 13 : 6;
             mob.moveTo(Math.cos(a) * r + .5, -60, Math.sin(a) * r + .5, 0, 0);
             mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
             if (far) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
@@ -336,14 +336,31 @@ final class MasterFilmCheck {
                 if (g.getGoal() instanceof FighterGoal f && f.cast != null) left = (int) (f.hitAt - p.level().getGameTime());
             return new int[]{left, Mastery.count(p, STYLE, 0), Mastery.count(p, STYLE, 1)};
         });
+        if (MC.level.getGameTime() % 40 == 0) me(SantoryuSkills::debugReset);
         boolean parry = goal[1] >= 6 || goal[2] < 3 && goal[1] > goal[2] * 2;
         o.keyUse.setDown(goal[0] >= 0 && goal[0] <= (parry ? 2 : 9));
         o.keyUp.setDown(far > 3);
-        if (goal[0] > 20 && far < 3 && MC.level.getGameTime() % 50 < 12 && MC.level.getGameTime() % 4 == 0) tap(o.keyAttack);
+        // Strikes back once in a while, or the disciple would never come to its own blow.
+        if (goal[0] > 20 && far < 3 && MC.level.getGameTime() % 120 == 0) tap(o.keyAttack);
     }
+
+    private static long dragon;
 
     private static void brawl(LivingEntity foe) {
         var o = MC.options;
+        if (WHAT.equals("mestre_das_tres") && ask(p -> Mastery.count(p, STYLE, 0) < 3)) {
+            // The dragon wants a far prey: aims at it, and holds still until it is gone.
+            long now = MC.level.getGameTime();
+            boolean busy = ask(SantoryuSkills::busy);
+            if (!busy && foe.distanceTo(MC.player) > 6 && now - dragon > 60) { dragon = now; cast(7); }
+            if (now - dragon < 8 || busy) {
+                LivingEntity prey = foe;
+                for (var e : MC.level.entitiesForRendering()) if (e instanceof LivingEntity l && l.isAlive() && e instanceof Enemy && l.distanceTo(MC.player) > prey.distanceTo(MC.player)) prey = l;
+                free();
+                turn(prey);
+                return;
+            }
+        }
         turn(foe);
         long time = MC.level.getGameTime();
         double far = foe.distanceTo(MC.player) - foe.getBbWidth() / 2;
