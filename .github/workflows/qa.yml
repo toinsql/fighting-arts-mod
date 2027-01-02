@@ -104,7 +104,7 @@ jobs:
           if compgen -G 'run/qa/screenshots/film-*.png' >/dev/null; then
             command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
             for name in $(ls run/qa/screenshots | sed -n 's/^film-\(.*\)-[0-9]*\.png$/\1/p' | sort -u); do
-              ffmpeg -v error -framerate 30 -pattern_type glob -i "run/qa/screenshots/film-$name-*.png" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart "out/$name.mp4"
+              ffmpeg -v error -framerate 30 -pattern_type glob -i "run/qa/screenshots/film-$name-*.png" -c:v libx264 -preset medium -crf 20 -maxrate 6500k -bufsize 13M -pix_fmt yuv420p -movflags +faststart "out/$name.mp4"
             done
             if [ -f run/qa/film-sounds.tsv ]; then
               python3 -c 'import numpy' 2>/dev/null || sudo apt-get install -y -qq python3-numpy >/dev/null
