@@ -135,7 +135,7 @@ jobs:
         run: |
           if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
           name=$(printf '%s' "$JOB" | tr ':;' '--')
-          case "$GITHUB_REF_NAME" in compat-*|impact-*|juice-*|estilo-pistolas*) name="$GITHUB_REF_NAME-$name";; esac
+          case "$GITHUB_REF_NAME" in compat-*|impact-*|juice-*) name="$GITHUB_REF_NAME-$name";; esac
           cd out && git init -q && git checkout -q -b out
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "ci output of $JOB for ${GITHUB_SHA}"
