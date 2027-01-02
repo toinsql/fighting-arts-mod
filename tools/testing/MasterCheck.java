@@ -126,7 +126,12 @@ final class MasterCheck {
             me(p -> { if (MasterTalk.offers(p, "re_duelo")) MasterTalk.pick(p, "re_duelo"); });
             return ask(p -> boss(p) != null && boss(p).acting());
         }, 400);
-        step("fall", () -> me(p -> { p.invulnerableTime = 0; p.hurt(p.damageSources().mobAttack((LivingEntity) boss(p)), 9000); }),
+        step("fall", () -> me(p -> { p.invulnerableTime = 0; 
+            p.setHealth(p.getMaxHealth());
+            p.hurt(p.damageSources().mobAttack((LivingEntity) boss(p)), 9000);
+            check(MasterTrial.of(p) != null && p.getHealth() > p.getMaxHealth() * .5f, "no single blow ends the fight: " + p.getHealth());
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().magic(), 9000); }),
                 () -> ask(p -> p.isAlive() && MasterTrial.of(p) == null && !master(p).away()), 100);
         run("spared", () -> me(p -> {
             check(p.getHealth() > 1, "who falls in a trial gets up again");

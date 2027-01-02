@@ -541,7 +541,7 @@ final class Qa {
             if (heard == null) heard = new java.io.PrintWriter(new java.io.FileWriter(new java.io.File(mc().gameDirectory, "film-sounds.tsv")), true);
             heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, (at - trigger) / 20, file.getName(), gain, Math.clamp(sound.getPitch(), .5f, 2f), pan);
             // The music comes in softly and goes around, which the list of the film cannot say.
-            if (sound.getLocation().getPath().startsWith("music_")) for (double t = (at - trigger) / 20; t < (filmed - trigger) / 20.; t += sound.getLocation().getPath().endsWith("full") ? 96 * 60 / 132. : 40)
+            if (sound.getLocation().getPath().startsWith("music_")) for (double t = (at - trigger) / 20; t < (filmed - trigger) / 20.; t += sound.getLocation().getPath().endsWith("full") ? 96 * 60 / 132. : sound.getLocation().getPath().endsWith("final") ? 128 * 60 / 152. : 40)
                 heard.printf(java.util.Locale.ROOT, "%s\t%.4f\t%s\t%.4f\t%.4f\t%.3f%n", filming, t, file.getName(), .5, 1f, 0f);
             // One line for everything the mod asked for, with the name it has in the code.
             log("heard " + filming + " " + String.format(java.util.Locale.ROOT, "%.2f", (at - trigger) / 20) + " " + sound.getLocation() + " " + String.format(java.util.Locale.ROOT, "%.2f", gain));

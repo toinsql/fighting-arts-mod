@@ -22,6 +22,8 @@ final class MasterFx {
 
     private record Flying(double start, Fx fx) {}
     private static final List<Flying> CRESCENTS = new ArrayList<>();
+    private static Flying arena;
+    private static double heat;
 
     private MasterFx() {}
 
@@ -107,6 +109,15 @@ final class MasterFx {
             case QUAKE -> shake(f.size(), f.ticks());
             case RISE -> FxStage.play(at, life + 20, (p, t) -> rise(p, at, f.size(), ink, light, t, life, seed));
             case SWEEP -> sweep(f, ink, seed);
+            case BLADE -> {
+                FxStage.play(at, life + f.width() + 6, (p, t) -> blade(p, at, f.size(), ink, light, t, life, f.width(), seed));
+                FxStage.play(at, life, 24, (p, t) -> crash(p, at, 1.5, ink, light, t, seed));
+            }
+            case ARENA -> {
+                if (arena == null || arena.fx.actor() != f.actor()) heat = 0;
+                arena = new Flying(MC.level.getGameTime(), f);
+                if (f.width() >= 3) shake(1.2, 24);
+            }
         }
     }
 
@@ -200,8 +211,9 @@ final class MasterFx {
     }
 
     private static void paint(Pen p, float partial) {
-        if (MC.level == null) { CRESCENTS.clear(); return; }
+        if (MC.level == null) { CRESCENTS.clear(); arena = null; return; }
         double now = p.now;
+        edge(p, now);
         CRESCENTS.removeIf(c -> now - c.start > c.fx.ticks() + 4 || now < c.start - 40);
         for (Flying c : CRESCENTS) {
             double t = Math.max(0, now - c.start);
@@ -340,6 +352,74 @@ final class MasterFx {
             }
         });
         shake(.9, 9);
+    }
+
+    /** A sword as tall as a house: it hangs, falls, and stays. */
+    private static void blade(Pen p, Vec3 at, double high, Ramp[] ink, double light, double t, double wait, double stay, long seed) {
+        double fall = span(t, wait - 5, wait), gone = span(t, wait + stay - 2, wait + stay + 6), in = span(t, 2, 9);
+        if (in <= 0 || gone >= 1) return;
+        double turn = chance(seed, 3) * Math.PI, sway = t > wait ? Math.exp(-(t - wait) * .25) * Math.sin(t * 1.9) * .12 : 0;
+        Vec3 tip = at.add(0, 15 * (1 - fall * fall) - .5, 0), up = new Vec3(.10 * Math.cos(seed) + sway, 1, .10 * Math.sin(seed)).normalize();
+        double blade = high * .74, half = high * .062;
+        // Solid steel: an edge on both sides, a guard and a wrapped handle. It sinks into the floor in the end.
+        tip = tip.subtract(up.scale(high * 1.05 * gone));
+        Vec3 s = polar(turn, 1, 0), flat = s.cross(up).normalize(), guard = tip.add(up.scale(blade)), low = tip.add(up.scale(high * .12));
+        double lit = Math.max(.45, light);
+        p.ink(Ramp.STEEL).place(lit);
+        p.box(low.lerp(guard, .5), s.scale(half), up.scale(low.distanceTo(guard) / 2), flat.scale(half * .22));
+        p.spike(low, tip, half * 1.1);
+        p.ink(Ramp.INK).place(lit);
+        p.box(low.lerp(guard, .55), s.scale(half * .3), up.scale(low.distanceTo(guard) * .42), flat.scale(half * .28));
+        p.ink(Ramp.GOLD).place(lit);
+        p.box(guard, s.scale(half * 2.4), up.scale(half * .3), flat.scale(half * .7));
+        p.ink(ink[0]).place(lit);
+        p.box(guard.lerp(tip.add(up.scale(high)), .5), s.scale(half * .42), up.scale(high * .13), flat.scale(half * .42));
+        if (fall > 0 && t < wait + 3) {
+            p.ink(ink[1], 1 - span(t, wait, wait + 3));
+            p.streak(at.add(0, 17, 0), tip, half * 1.2);
+        }
+        // Before the end all of them start to sing.
+        double sing = span(t, wait + stay - 20, wait + stay);
+        if (sing > 0) {
+            p.ink(ink[1], sing * (1 - gone)).seed(seed + 6);
+            p.ring(at.add(0, .3 + blade * ((t * .07) % 1), 0), X, Z, .5 + half, .08);
+            p.shaft(low, guard, half * .12 * sing);
+        }
+    }
+
+    /** Flames around the sand: low at first, a wall in the end. */
+    private static void edge(Pen p, double now) {
+        if (arena == null) return;
+        StyleBoss boss = MasterHud.boss();
+        boolean on = boss != null && boss.getId() == arena.fx.actor();
+        if (!on && now - arena.start > 10 && (heat -= .03) <= 0) { arena = null; return; }
+        double want = arena.fx.width();
+        if (on) heat += Math.clamp(want - heat, -.05, .05);
+        double level = Math.max(0, heat), r = arena.fx.size() + .6, high = .35 + .32 * level * level;
+        Vec3 o = arena.fx.from().add(0, .02, 0);
+        Ramp[] ink = inks(arena.fx.style());
+        int n = 96, layers = level > 1.5 ? 3 : 2;
+        for (int layer = 0; layer < layers; layer++) {
+            Rib[] ribs = new Rib[n + 1];
+            for (int i = 0; i <= n; i++) {
+                double a = Math.TAU * i / n, w = now * (.16 + .05 * layer);
+                double h = high * (.55 + .28 * Math.sin(a * 11 + w + layer * 2) + .22 * Math.sin(a * 29 - w * 1.7) + .16 * Math.sin(a * 5 + w * .6)) * (1 - .22 * layer);
+                Vec3 d = polar(a, 1, 0);
+                ribs[i] = new Rib(o.add(d.scale(r + layer * .35)), o.add(d.scale(r + .25 + layer * .35 + .1 * h)).add(0, Math.max(.05, h), 0), Math.min(1, level), .12 + .1 * layer);
+            }
+            p.ink(ink[layer], Math.min(1, level)).seed(layer * 7L);
+            p.wake(ribs);
+        }
+        p.ink(ink[1], Math.min(1, level));
+        p.ring(o.add(0, .05, 0), X, Z, r - .15, .07);
+        // Sparks climb out of the fire, more of them the hotter it is.
+        for (int i = 0; i < 14 * level; i++) {
+            double life = 34 + 20 * chance(i, 2), c = (now + 60 * chance(i, 5)) % life / life;
+            long round = (long) ((now + 60 * chance(i, 5)) / life);
+            Vec3 at = o.add(polar(Math.TAU * chance(round * 31 + i, 1), r - 2.5 * chance(round + i, 4), .2 + (2 + 2.4 * level) * c));
+            p.ink(ink[i % 2], 1 - c);
+            p.board(Cell.TWINKLE, frame(Cell.TWINKLE, c), at, .12 + .05 * level, c * 3);
+        }
     }
 
     /** The full strength comes up in a storm. */

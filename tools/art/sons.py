@@ -61,7 +61,7 @@ def main():
     if not keep: return
     index = {name: {'subtitle': f'subtitles.fightingarts.{caption(name)}', 'sounds': [f'fightingarts:{name}{n}' for n in range(1, count + 1)]} for name, (_, _, count, _) in every.items()}
     # A musica vem de musica_mestre.py.
-    index |= {f'music_{m}': {'sounds': [{'name': f'fightingarts:music/music_{m}', 'stream': True}]} for m in ('duel', 'full')}
+    index |= {f'music_{m}': {'sounds': [{'name': f'fightingarts:music/music_{m}', 'stream': True}]} for m in ('duel', 'full', 'final')}
     (ASSETS / 'sounds.json').write_text(json.dumps(index, indent=1) + '\n')
     java = (ROOT / 'java/fightingarts/CombatSounds.java').read_text()
     known = set(re.findall(r'sound\("(?!music_)(\w+)"\)', java)) | {f'frame_{f}' for f in re.findall(r'plates\("(\w+)"', java)}

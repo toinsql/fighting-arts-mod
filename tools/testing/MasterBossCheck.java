@@ -19,10 +19,20 @@ final class MasterBossCheck {
     private static long wokeAt, wakeTook = -1, stillFrom, longest;
     private static net.minecraft.world.phys.Vec3 spot = net.minecraft.world.phys.Vec3.ZERO;
     private static String doing = "", stillest = "";
+    private static int asleep, unready, turns;
+    private static float lost, worst;
+    private static String by = "";
+    private static long began, ended, fought;
 
     /** The awakening is short even if the master loses its prey in the middle, and nothing leaves it standing. */
     private static void lively(StyleBoss b, MasterGoal m, long now) {
         if (m == null) return;
+        if (FULL && b.acting() && m.awakeUntil <= now) asleep++;
+        if (b.state() == StyleBoss.TURNING) {
+            turns |= 1;
+            if (QUICK && now % 4 == 0) MC.execute(() -> Qa.photo("virada_" + now));
+        }
+        if (b.acting() || b.broken()) { if (began == 0) began = now; ended = now; if (fought != now) fought = now; }
         if (m.waking) {
             if (wokeAt == 0) wokeAt = now;
             if (now - wokeAt < 6) b.setTarget(null);
@@ -44,7 +54,7 @@ final class MasterBossCheck {
         rate(40);
         build(FULL ? 13300 : 11600);
         run("dress", () -> {
-            Mastery.BOSS_HEALTH.set(FULL ? .5 : .55);
+            Mastery.BOSS_HEALTH.set(FULL ? .35 : .5);
             me(p -> {
                 kit(p);
                 p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
@@ -62,7 +72,7 @@ final class MasterBossCheck {
         step("duel", () -> {
             rate(QUICK ? 20 : 3);
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (!QUICK) Qa.record(film, 2000);
+            if (!QUICK) Qa.record(film, 2500);
             hands = MasterStage::fight;
             me(p -> check(MasterTrial.begin(p, master(p), Mastery.active(p, STYLE), false), "the trial begins"));
         }, () -> ask(p -> {
@@ -73,13 +83,16 @@ final class MasterBossCheck {
                 MasterGoal m = b.mind();
                 lively(b, m, p.level().getGameTime());
                 if (m != null) SEEN.merge(m.artName().isEmpty() ? m.action : "art:" + m.artName(), 1, Integer::sum);
-                if (life >= 0 && p.getHealth() < life) touched++;
+                if (life >= 0 && p.getHealth() < life) { touched++; lost += life - p.getHealth(); if (life - p.getHealth() > worst) { worst = life - p.getHealth(); by = m == null ? "" : m.artName() + "/" + m.clip; } }
+                StyleState own = StyleService.current(p);
+                if (FULL && b.phase() >= 2 && b.acting() && (own == null || own.mode() != StyleMode.AWAKENED)) unready++;
                 // Nobody falls in the film, but every wound stays visible for a while.
-                if (p.getHealth() < 9) p.setHealth(26);
+                if (p.getHealth() < 14) p.setHealth(30);
                 life = p.getHealth();
             }
+            check(b != null || began == 0 || Mastery.ready(p, Mastery.active(p, STYLE)), "the player fell after " + (ended - began) / 20 + " s, lost " + lost + ", at most " + worst + " by " + by);
             return b != null && b.state() == StyleBoss.YIELDED || Mastery.ready(p, Mastery.active(p, STYLE));
-        }), 1850);
+        }), 2400);
         pause(110);
         run("cut", () -> { hands = null; Qa.cut(); rate(60); });
         run("verdict", () -> {
@@ -88,7 +101,12 @@ final class MasterBossCheck {
             check(SEEN.keySet().stream().filter(s -> s.startsWith("art:")).count() >= (FULL ? 5 : 3), "the master uses its great moves: " + SEEN);
             check(SEEN.keySet().stream().filter(s -> !s.startsWith("art:")).count() >= 5, "and the style of a player: " + SEEN);
             System.out.println("FA-MASTER awakening " + wakeTook + " ticks, longest stand " + longest + " in " + stillest);
-            check(wakeTook > 0 && wakeTook <= 15, "the awakening is short: " + wakeTook);
+            System.out.println("FA-MASTER danger: lost " + Math.round(lost) + " life in " + (ended - began) / 20 + " s, at most " + worst + " at once by " + by + ", a player has 20");
+            if (FULL) {
+                check(asleep == 0, "the full strength is awake in every moment, " + asleep + " were not");
+                check(turns == 1, "it has a second life");
+                check(unready <= 2, "the player is awake in the second half, " + unready + " ticks were not");
+            } else check(wakeTook > 0 && wakeTook <= 15, "the awakening is short: " + wakeTook);
             check(longest <= 45, "the master never stands still: " + longest + " in " + stillest);
             check(touched >= 4, "the master is a danger");
             check((phases & 4) != 0 && (!FULL || (phases & 8) != 0), "every phase came: " + phases);

@@ -152,9 +152,13 @@ final class MasterHud {
     /** Goes on as long as the fight and louder with its phases. */
     private static final class Music extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
         private final StyleBoss who;
+        private final boolean second;
+        /** The second life of the full strength has a music of its own. */
+        private static boolean second(StyleBoss b) { return b.form() == 1 && b.phase() > 1; }
         Music(StyleBoss who) {
-            super((who.form() == 0 ? CombatSounds.MUSIC_DUEL : CombatSounds.MUSIC_FULL).get(), net.minecraft.sounds.SoundSource.RECORDS, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
+            super((who.form() == 0 ? CombatSounds.MUSIC_DUEL : second(who) ? CombatSounds.MUSIC_FINAL : CombatSounds.MUSIC_FULL).get(), net.minecraft.sounds.SoundSource.RECORDS, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
             this.who = who;
+            second = second(who);
             looping = true;
             relative = true;
             attenuation = Attenuation.NONE;
@@ -163,9 +167,10 @@ final class MasterHud {
         @Override public boolean canStartSilent() { return true; }
         @Override public void tick() {
             MC.getMusicManager().stopPlaying();
-            boolean on = !who.isRemoved() && who.state() != StyleBoss.YIELDED && who.level() == MC.level;
-            float want = on ? who.state() == StyleBoss.BROKEN ? .28f : .42f + .08f * who.phase() : 0;
-            volume += Math.clamp(want - volume, -.012f, .03f);
+            boolean on = !who.isRemoved() && who.state() != StyleBoss.YIELDED && who.level() == MC.level && second == second(who);
+            // The first life ends in silence.
+            float want = on ? who.state() == StyleBoss.TURNING ? second ? .55f : .02f : who.state() == StyleBoss.BROKEN ? .28f : .42f + .08f * who.phase() : 0;
+            volume += Math.clamp(want - volume, second == second(who) ? -.012f : -.06f, .03f);
             if (!on && volume <= .012f) stop();
         }
     }
@@ -234,6 +239,15 @@ final class MasterHud {
         g.blit(tex, from, y + 3, 0, 24, Math.round(room * ghost), 6, 260, 48);
         tint(g, boss.phase() == 1 ? 0xc92f3a : boss.phase() == 2 ? 0xe0463a : 0xff7a3c, a);
         g.blit(tex, from, y + 3, 0, 24, Math.round(room * life), 6, 260, 48);
+        // Two lives: the one that runs, and the one that waits.
+        g.setColor(1, 1, 1, 1);
+        if (boss.form() == 1) for (int i = 0; i < 2; i++) {
+            boolean left = i == 0 || boss.phase() == 1;
+            int px = x + 9 + font.width(name) + 6 + i * 8;
+            g.fill(px, y - 9, px + 6, y - 3, alpha(0x0a0a0f, a));
+            g.fill(px + 1, y - 8, px + 5, y - 4, alpha(left ? light : 0x3a3f4c, a));
+        }
+        RenderSystem.enableBlend();
         // How close the stance is to breaking grows from the middle.
         boolean broken = boss.state() == StyleBoss.BROKEN;
         float worn = broken ? 1 : stance;

@@ -101,6 +101,38 @@ public final class StyleService {
                 && !CombatRestrictions.blocksCombatActions(player);
     }
 
+    /**
+     * The second half of a great fight is fought awake. It costs nothing, skips the long entry and asks again until the hands are free.
+     * @return whether the player is awake now
+     */
+    static boolean empower(ServerPlayer player) {
+        MutableState state = STATES.get(player.getUUID());
+        if (state != null && state.mode == StyleMode.AWAKENED && state.phase.equals("ACTIVE")) return true;
+        if (!player.isAlive() || player.isSpectator() || player.isPassenger() || CombatDash.moving(player)
+                || state != null && !state.phase.equals("ACTIVE") && !state.phase.equals("OFF")) return false;
+        boolean off = state == null || state.phase.equals("OFF");
+        StyleId style = off ? equippedStyle(player) : state.style;
+        if (!validKit(player, style) || !freeOffhand(player) || SantoryuSkills.busy(player) || MatterSkills.busy(player)
+                || EnxadaSkills.busy(player) || KungFuSkills.busy(player) || HighwoodSkills.busy(player) || SaqueSkills.busy(player)
+                || TeatroSkills.busy(player) || FlowerySkills.busy(player) || DiableSkills.busy(player) || EsgrimaSkills.busy(player)) return false;
+        long now = player.level().getGameTime();
+        if (style == StyleId.MATERIA && off) MatterSkills.enterCommon(player);
+        state = createState(style, StyleMode.AWAKENED, "ACTIVE", now, player, false);
+        state.lastY = state.fallTopY = player.getY();
+        state.awakeningEndsAt = now + awakeningDuration(player, state);
+        STATES.put(player.getUUID(), state);
+        player.stopUsingItem();
+        SantoryuSkills.fillEnergy(player);
+        sync(player, state);
+        return true;
+    }
+
+    /** What was lent for a fight goes back after it. */
+    static void calm(ServerPlayer player) {
+        MutableState state = STATES.get(player.getUUID());
+        if (state != null && state.mode == StyleMode.AWAKENED && state.phase.equals("ACTIVE")) expireAwakening(player, state);
+    }
+
     static boolean specialMovement(ServerPlayer player) {
         MutableState state = STATES.get(player.getUUID());
         return state != null && (state.dashSweep != null || state.fallingHitStart == player.level().getGameTime());

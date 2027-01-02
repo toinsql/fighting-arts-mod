@@ -202,7 +202,18 @@ public final class MasterClient {
                 Vec3 way = d.yRot((float) Math.toRadians(72 - 36 * t));
                 yield free(a.add(0, 1.2, 0), look(middle.add(way.scale(3.6 + tall * .9)).add(0, .7 + 1.5 * t, 0), middle.add(0, .9 + tall * .12, 0)));
             }
-            case AWAKEN -> free(a.add(0, 1, 0), look(a.add(d.scale(3 + tall)).add(0, .6, 0), a.add(0, tall * .6, 0)));
+            case AWAKEN -> {
+                // First the master stands up again, seen from the floor. Then the player wakes.
+                double now = age(s, partial);
+                if (now < StyleBoss.TURN_PLAYER - 9) {
+                    double k = now / (StyleBoss.TURN_PLAYER - 9.), back = soft((float) ((now - StyleBoss.TURN_BURST + 3) / 9));
+                    Vec3 way = d.yRot((float) Math.toRadians(-52 + 24 * k));
+                    yield free(a.add(0, tall * .6, 0), look(a.add(way.scale(tall * (1.45 + .45 * back))).add(0, .5 + .25 * k, 0), a.add(0, tall * (.5 + .04 * back), 0)));
+                }
+                double k = (now - StyleBoss.TURN_PLAYER + 9) / (s.ticks() - StyleBoss.TURN_PLAYER + 9.);
+                Vec3 way = d.scale(-1).yRot((float) Math.toRadians(30 - 22 * k));
+                yield free(b.add(0, 1.2, 0), look(b.add(way.scale(2.3 + .9 * soft((float) (k * 1.6)))).add(0, .55 + .3 * k, 0), b.add(0, 1.15, 0)));
+            }
         };
     }
 
@@ -219,10 +230,12 @@ public final class MasterClient {
         if (s != null && age(s, partial) <= s.ticks()) {
             double[] shot = shot(s, partial);
             if (shot != null) {
-                boolean fight = s.kind() == Scene.Kind.ARRIVE || s.kind() == Scene.Kind.VICTORY;
+                boolean fight = s.kind() == Scene.Kind.ARRIVE || s.kind() == Scene.Kind.VICTORY || s.kind() == Scene.Kind.AWAKEN;
                 double in = fight ? 1 : soft((float) age(s, partial) / 8), out = fight && s.kind() == Scene.Kind.ARRIVE ? soft((float) (s.ticks() - age(s, partial)) / 10) : 1;
                 double[] base = last != null && lastAt > now - 1000 ? last : own;
                 if (in < 1) shot = mix(base, shot, in);
+                // After the awakening the fight goes on with a cut, or the camera would fly through the player.
+                else if (s.kind() == Scene.Kind.AWAKEN) last = null;
                 else { last = shot.clone(); lastAt = now; }
                 return out < 1 ? mix(own, shot, out) : shot;
             }
@@ -413,6 +426,13 @@ public final class MasterClient {
                 arm(m.rightArm, k, 6, 0, 4);
                 arm(m.leftArm, k, 6, 0, -4);
                 bend(m, 36 * k);
+            }
+            case AWAKEN -> {
+                if (teacher) return;
+                double hit = StyleBoss.TURN_PLAYER;
+                float in = (float) Math.clamp((t - hit + 11) / 6, 0, 1), up = (float) Math.clamp((t - hit) / 2.5, 0, 1), out = (float) Math.clamp((s.ticks() - t) / 6, 0, 1);
+                if (in <= 0) return;
+                burst(m, in * in * (3 - 2 * in) * (1 - up), up * out, (float) Math.sin(t * 2.6));
             }
             default -> { return; }
         }

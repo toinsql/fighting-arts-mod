@@ -192,6 +192,12 @@ public final class SantoryuSkills {
     public static boolean busy(ServerPlayer p){return combat(p).skill!=0 || stunned(p);}
     static int energy(ServerPlayer player) { return combat(player).energy; }
 
+    static void fillEnergy(ServerPlayer player) {
+        Combat state = combat(player);
+        state.energy = MAX_ENERGY;
+        sync(player, state);
+    }
+
     static void debugReset(ServerPlayer player) {
         Combat state = combat(player);
         Arrays.fill(state.ready, 0);

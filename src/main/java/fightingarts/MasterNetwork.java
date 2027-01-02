@@ -159,7 +159,9 @@ public final class MasterNetwork {
             /** The camera shakes. */ QUAKE,
             /** A mark below a flying head: here it comes down. */ HEAD,
             /** The body grows within a storm. */ RISE,
-            /** The weapon goes around the body. */ SWEEP
+            /** The weapon goes around the body. */ SWEEP,
+            /** A giant blade falls from the sky and stays in the floor. width is how long it stays. */ BLADE,
+            /** The edge of the sand burns. width is how hot, 1 to 3. */ ARENA
         }
         static final Type<Fx> TYPE = MasterNetwork.type("master_fx");
         static final StreamCodec<RegistryFriendlyByteBuf, Fx> CODEC = StreamCodec.of((b, f) -> {

@@ -700,6 +700,8 @@ class FighterGoal extends Goal {
     }
 
     private void applyEffect(MobTechnique.Effect effect, long now) {
+        // The blow itself may have ended the fight.
+        if (enemy == null) return;
         switch (effect) {
             case THROW -> SantoryuSkills.stunWithMomentum(enemy,empowered ? 40 : 30);
             case STUN, SLEEP, ROOT, DOMAIN, BURROW, JAWS, CLEAVE -> SantoryuSkills.stun(enemy,

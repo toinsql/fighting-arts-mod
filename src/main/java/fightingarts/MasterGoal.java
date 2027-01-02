@@ -50,6 +50,7 @@ final class MasterGoal extends FighterGoal {
     Vec3 mark = Vec3.ZERO, heading = Vec3.ZERO;
     int beat;
     final Set<UUID> struck = new HashSet<>();
+    private final Map<UUID, Long> sore = new HashMap<>();
 
     private record Later(long at, Runnable act) {}
 
@@ -74,19 +75,21 @@ final class MasterGoal extends FighterGoal {
 
     // ------------------------------------------------------------------ the values of a master
 
-    @Override double damage() { return boss.power() * (boss.form() == 0 ? 1.05 : 1.3); }
+    @Override double damage() { return boss.power() * (boss.form() == 0 ? 1.4 : 1.65) * (boss.phase() > 1 ? 1.12 : 1); }
     @Override int charges() { return 1; }
     @Override int awakeTicks() { return 12000; }
-    @Override int reaction() { return 3; }
+    @Override int reaction() { return 2; }
     @Override double defense() {
-        double tired = Math.min(.3, taken * .08);
-        return (boss.form() == 0 ? .5 : .46) - tired;
+        double tired = Math.min(.2, taken * .04);
+        return (boss.form() == 0 ? .6 : .66) - tired;
     }
-    @Override double precision() { return .18 + .14 * boss.phase(); }
+    @Override double precision() { return .24 + .1 * boss.phase() + .06 * boss.form(); }
     @Override double awakeBelow() { return 0; }
-    @Override int dashRest() { return 30; }
-    @Override int chainLength() { return 3 + mob.getRandom().nextInt(boss.phase() + 1); }
-    @Override int breather() { return 9 + mob.getRandom().nextInt(boss.phase() > 1 ? 8 : 14); }
+    @Override int dashRest() { return 22; }
+    @Override int chainLength() { return 3 + boss.form() + mob.getRandom().nextInt(boss.phase() + 2); }
+    @Override int breather() { return (hot() ? 4 : 7) + mob.getRandom().nextInt(hot() ? 5 : 9); }
+    /** The duel after its awakening, and the whole fight at full strength. */
+    boolean hot() { return boss.form() == 1 || boss.phase() > 1; }
     @Override double extra() { return (mob.getBbWidth() - .6) / 2 + (mob.getScale() - 1) * 1.15; }
     @Override boolean helpless() { return false; }
 
@@ -98,7 +101,7 @@ final class MasterGoal extends FighterGoal {
 
     @Override public void tick() {
         float yaw = mob.getYRot();
-        if (boss.state() == StyleBoss.BROKEN || boss.state() == StyleBoss.YIELDED || boss.state() == StyleBoss.RISING) {
+        if (boss.state() == StyleBoss.BROKEN || boss.state() == StyleBoss.YIELDED || boss.state() == StyleBoss.RISING || boss.state() == StyleBoss.TURNING) {
             mob.getNavigation().stop();
             mob.setDeltaMovement(mob.getDeltaMovement().multiply(.3, 1, .3));
             return;
@@ -202,9 +205,11 @@ final class MasterGoal extends FighterGoal {
         locked = false;
         worth = 22;
         mob.setNoGravity(false);
-        double pace = boss.phase() >= 2 ? .7 : 1;
-        nextArt = now + (long) ((46 + mob.getRandom().nextInt(50)) * pace);
-        recover = now + 5 + mob.getRandom().nextInt(6);
+        double pace = boss.form() == 1 ? boss.phase() > 1 ? .5 : .65 : boss.phase() > 1 ? .65 : .85;
+        nextArt = now + (long) ((38 + mob.getRandom().nextInt(44)) * pace);
+        // Sometimes the next great move grows out of the last one.
+        if (hot() && mob.getRandom().nextDouble() < .16 + .12 * boss.form() * boss.phase()) nextArt = now + 4;
+        recover = now + 3 + mob.getRandom().nextInt(5);
         nextThink = now + 4;
         action = "idle";
         combo = 0;
@@ -247,7 +252,7 @@ final class MasterGoal extends FighterGoal {
         caught = false;
         worth = move.slot() == 0 ? 20 : 30;
         boolean big = boss.form() == 1;
-        int held = move.slot() == 0 ? ticks + (big ? 5 : 3) : ticks < 8 ? ticks + (big ? 8 : 6) : ticks;
+        int held = move.slot() == 0 ? ticks + (big ? 4 : 2) : ticks < 8 ? ticks + (big ? 6 : 4) : ticks;
         // Against somebody who always answers at the same moment the blade waits at the top.
         double late = .08 + .3 * Math.max(habits.dash, habits.guard * .8);
         if (move.slot() <= 3 && ticks < 12 && mob.getRandom().nextDouble() < late) held += 6 + mob.getRandom().nextInt(6);
@@ -265,7 +270,7 @@ final class MasterGoal extends FighterGoal {
             caught = true;
             habits.mark(habits.guard, 1);
             // Reading the dodge takes skill, and even a master fails at it.
-            if (mob.getRandom().nextDouble() < (boss.form() == 0 ? .35 : .5)) {
+            if (mob.getRandom().nextDouble() < (boss.form() == 0 ? .45 : .6)) {
                 int more = (int) (safe + 2 - (hitAt - now));
                 hitAt += more;
                 recover += more;
@@ -288,9 +293,11 @@ final class MasterGoal extends FighterGoal {
         taken++;
         takenAt = now;
         // A good row of blows deserves its end, but then the master gets away.
-        if (taken >= 6 && now > freeAt && art == null && boss.state() == StyleBoss.FIGHTING) {
-            freeAt = now + 120;
-            forced = BossArts.ESCAPE;
+        if (art != null || now <= freeAt || boss.state() != StyleBoss.FIGHTING || waking) return;
+        boolean answer = taken >= 3 && mob.getRandom().nextDouble() < (hot() ? .5 : .34);
+        if (answer || taken >= 5) {
+            freeAt = now + (hot() ? 50 : 80);
+            forced = answer ? BossArts.RIPOSTE : BossArts.ESCAPE;
             cast = null;
             recover = now;
         }
@@ -360,14 +367,21 @@ final class MasterGoal extends FighterGoal {
         fx(MasterNetwork.Fx.Kind.RISE, mob.position(), mob.position(), 6, 1, BURST, false);
     }
 
+    /** From now on awake, for as long as the fight lasts. */
+    void awake(long now) {
+        spent = turned = true;
+        hitAt = now;
+        burst(now);
+    }
+
     /** The awakening ends by the clock of the body, whether there is somebody to look at or not. */
     private void burst(long now) {
         waking = false;
         energy = SantoryuSkills.MAX_ENERGY;
         awakeUntil = now + awakeTicks();
         action = "idle";
-        animate("despertar", began, hitAt, began + BURST_END);
-        recover = began + BURST_END - 2;
+        animate("despertar", began, hitAt, hitAt + BURST_END - BURST);
+        recover = ends - 2;
         nextArt = recover;
         nextThink = recover;
         StyleVoices.awakened(mob, style);
@@ -383,6 +397,7 @@ final class MasterGoal extends FighterGoal {
     }
 
     @Override void meters(long now) {
+        if (boss.form() == 1 && awakeUntil > now && awakeUntil < now + 400) awakeUntil = now + awakeTicks();
         if (!waking) super.meters(now);
     }
 
@@ -478,10 +493,14 @@ final class MasterGoal extends FighterGoal {
 
     /** @return whether the blow was taken */
     boolean hit(ServerPlayer player, double damage, boolean red, Vec3 from) {
+        // Lightning, a phantom and the blade at the same moment count as one blow.
+        long now = now();
+        if (now - sore.getOrDefault(player.getUUID(), -99L) < 6) return false;
         player.invulnerableTime = 0;
         boolean taken = player.hurt(source(red, from), (float) (damage * damage()));
         if (!red) habits.mark(!taken && StyleDefense.guarding(player) ? 1 : 0, !taken && CombatDash.safe(player) > 0 ? 1 : 0);
         if (taken) {
+            sore.put(player.getUUID(), now);
             level.playSound(null, player.blockPosition(), CombatSounds.hit(style, damage >= 9), net.minecraft.sounds.SoundSource.HOSTILE, 1.2f, .9f);
             CombatFeedback.mob(mob, style, CombatFeedback.Kind.HEAVY, player.getBoundingBox().getCenter(), player.position().subtract(from).normalize());
         }
@@ -589,6 +608,6 @@ final class MasterGoal extends FighterGoal {
             f.at = to;
             return --f.left <= 0;
         });
-        if (boss.form() == 1 && boss.phase() >= 2 && boss.state() == StyleBoss.FIGHTING && !waking && now % 46 == 0) BossArts.weather(this);
+        if (boss.form() == 1 && boss.phase() >= 2 && boss.state() == StyleBoss.FIGHTING && !waking && now % 38 == 0) BossArts.weather(this);
     }
 }

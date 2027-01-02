@@ -22,7 +22,7 @@ public final class CombatSounds {
     private static final Map<String, Supplier<SoundEvent>> FRAMES = new HashMap<>();
 
     /** The fights with the masters. tools/art/musica_mestre.py */
-    public static final Supplier<SoundEvent> MUSIC_DUEL = sound("music_duel"), MUSIC_FULL = sound("music_full");
+    public static final Supplier<SoundEvent> MUSIC_DUEL = sound("music_duel"), MUSIC_FULL = sound("music_full"), MUSIC_FINAL = sound("music_final");
 
     // <sons>
     /** Every style: what passes, what lands, the ground, the walls and the defence. */

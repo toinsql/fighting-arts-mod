@@ -29,15 +29,18 @@ public class StyleBoss extends PathfinderMob {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(StyleBoss.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> STANCE = SynchedEntityData.defineId(StyleBoss.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(StyleBoss.class, EntityDataSerializers.INT);
-    public static final int WAITING = 0, FIGHTING = 1, BROKEN = 2, RISING = 3, LAST_STAND = 4, YIELDED = 5;
-    static final int BROKEN_TICKS = 76;
+    public static final int WAITING = 0, FIGHTING = 1, BROKEN = 2, RISING = 3, LAST_STAND = 4, YIELDED = 5, TURNING = 6;
+    /** Between the two lives of the full strength: the master rises, then the player. */
+    public static final int TURN_TICKS = 74, TURN_BURST = 32, TURN_PLAYER = 54;
+    static final int BROKEN_TICKS = 62;
     /** The full strength comes up from the size of the duel within this time. */
     public static final int RISE_TICKS = 30;
-    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {230, 380}, TOUGH = {100, 150};
+    private static final double[] SCALE = {1.5, 2.4}, HEALTH = {330, 420}, TOUGH = {150, 230};
 
     MasterTrial trial;
     private double power = 1;
-    private long brokenUntil, calm, risen;
+    private long brokenUntil, calm, risen, turnedAt;
+    private boolean awakeAtOnce;
     private float wanted = 1;
 
     public StyleBoss(EntityType<? extends StyleBoss> type, Level level) {
@@ -100,16 +103,22 @@ public class StyleBoss extends PathfinderMob {
         if (state() == RISING) {
             double t = Math.clamp((now - risen) / (double) RISE_TICKS, 0, 1);
             getAttribute(Attributes.SCALE).setBaseValue(SCALE[0] + (SCALE[1] - SCALE[0]) * t * t * (3 - 2 * t));
-            if (t >= 1) state(FIGHTING);
+            if (t >= .5 && !awakeAtOnce) {
+                // The full strength is awake before the first blow falls.
+                awakeAtOnce = true;
+                if (mind != null) mind.awake(now);
+            }
         }
+        if (state() == TURNING) turning(now, mind);
         if (broken() && now >= brokenUntil) {
             state(FIGHTING);
             entityData.set(STANCE, 0f);
             if (mind != null) mind.stoodUp(now);
         } else if (state() == FIGHTING && now > calm && stance() > 0) entityData.set(STANCE, Math.max(0, stance() - .0035f));
-        if (state() == FIGHTING && phase() == 1 && getHealth() < getMaxHealth() * (form() == 0 ? .55f : .62f)) {
+        if (form() == 0 && state() == FIGHTING && phase() == 1 && getHealth() < getMaxHealth() * .6f) {
             entityData.set(PHASE, 2);
             if (mind != null) mind.turned(now);
+            if (trial != null) trial.heat(2);
         }
         if (mind != null) mind.hazards(now);
     }
@@ -148,10 +157,11 @@ public class StyleBoss extends PathfinderMob {
         if (!acting() && !broken()) return false;
         if (state() == LAST_STAND) return false;
         // No single blow decides a duel.
-        float cap = getMaxHealth() * (broken() ? .09f : .055f);
+        // Who made the life shorter in the settings wants a shorter fight.
+        float cap = getMaxHealth() * (broken() ? .065f : .03f) / (float) Math.min(1, Mastery.BOSS_HEALTH.get());
         float dealt = Math.min(amount * (broken() ? 1.5f : mind() != null && mind().waking ? .25f : 1), cap);
         float before = getHealth();
-        boolean last = form() == 1 && phase() < 3;
+        boolean last = form() == 1 && phase() == 2;
         if (last && before - dealt <= getMaxHealth() * .12f) dealt = Math.max(0, before - getMaxHealth() * .12f);
         boolean met = super.hurt(source, Math.min(dealt, Math.max(.01f, before - 1)));
         if (!met) return false;
@@ -162,8 +172,39 @@ public class StyleBoss extends PathfinderMob {
             entityData.set(PHASE, 3);
             state(LAST_STAND);
             if (mind != null) mind.lastStand(level().getGameTime());
-        } else if (getHealth() <= 1.5f || before - dealt <= 1) kneel();
+        } else if (getHealth() <= 1.5f || before - dealt <= 1) { if (form() == 1 && phase() == 1) turn(); else kneel(); }
         return true;
+    }
+
+    /** The first life is over. It was only the first. */
+    private void turn() {
+        if (state() == TURNING) return;
+        state(TURNING);
+        entityData.set(STANCE, 0f);
+        setHealth(1);
+        turnedAt = level().getGameTime();
+        if (mind() != null) mind().knelt(turnedAt, TURN_BURST - 12);
+        if (trial != null) trial.turn();
+    }
+
+    private void turning(long now, MasterGoal mind) {
+        long t = now - turnedAt;
+        if (t == TURN_BURST - 12) {
+            if (mind != null) mind.gather(now, 12, 26);
+            if (level() instanceof ServerLevel world)
+                MasterNetwork.fx(world, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.RISE, style(), getId(), position(), position(), 11, 1, 12, false));
+        }
+        if (t == TURN_BURST) {
+            entityData.set(PHASE, 2);
+            if (mind != null) mind.awake(now);
+            if (trial != null) trial.heat(3);
+        }
+        if (t > TURN_BURST) setHealth(Math.max(getHealth(), getMaxHealth() * Math.min(1, (t - TURN_BURST) / 30f)));
+        if (t >= TURN_TICKS) {
+            setHealth(getMaxHealth());
+            state(FIGHTING);
+            if (mind != null) mind.stoodUp(now);
+        }
     }
 
     /** A master does not die, but kneels. */

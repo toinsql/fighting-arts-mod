@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class MasterTrial {
     private static final List<MasterTrial> ALL = new ArrayList<>();
     static final double RADIUS = 18;
-    private static final int ARRIVE = 84, VICTORY = 96;
+    private static final int ARRIVE = 84, ARRIVE_FULL = 108, VICTORY = 96;
 
     private final ServerLevel level;
     private final Vec3 middle;
@@ -53,6 +53,8 @@ public final class MasterTrial {
     private StyleBoss boss;
     private int wave = -1, pause, age, over = -1, limit;
     private boolean won, ended;
+    /** Who was woken by this fight and not by own strength. */
+    private final Set<UUID> lent = new HashSet<>();
     /** A fight for its own sake, after everything was learnt. */
     private final boolean rematch;
 
@@ -162,9 +164,48 @@ public final class MasterTrial {
             ServerPlayer p = all.get(i);
             Vec3 stand = middle.add(away.yRot(i * .35f).scale(7));
             p.teleportTo(level, stand.x, stand.y, stand.z, yaw + 180, 0);
-            MasterNetwork.scene(MasterNetwork.Scene.Kind.ARRIVE, boss, p, ARRIVE, new ItemStack(mission.icon()), middle);
+            MasterNetwork.scene(MasterNetwork.Scene.Kind.ARRIVE, boss, p, form == 1 ? ARRIVE_FULL : ARRIVE, new ItemStack(mission.icon()), middle);
         }
-        pause = ARRIVE;
+        pause = form == 1 ? ARRIVE_FULL : ARRIVE;
+    }
+
+    /** The edge of the sand burns higher with every step of the fight. */
+    void heat(int level) {
+        MasterNetwork.fx(this.level, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.ARENA, master.style(), boss.getId(), middle, middle, (float) RADIUS, level, 20, false));
+    }
+
+    /** The second life of the master: everybody takes a breath, and the players wake as well. */
+    void turn() {
+        Vec3 flat = boss.flat();
+        List<ServerPlayer> all = fighters();
+        boss.moveTo(middle.x - flat.x * 4, middle.y, middle.z - flat.z * 4, boss.getYRot(), 0);
+        boss.setDeltaMovement(Vec3.ZERO);
+        for (int i = 0; i < all.size(); i++) {
+            ServerPlayer p = all.get(i);
+            Vec3 stand = middle.add(flat.yRot(i * .35f).scale(4.5));
+            p.teleportTo(level, stand.x, stand.y, stand.z, boss.getYRot() + 180, 0);
+            p.setDeltaMovement(Vec3.ZERO);
+            p.invulnerableTime = StyleBoss.TURN_TICKS + 10;
+            p.clearFire();
+            MasterNetwork.scene(MasterNetwork.Scene.Kind.AWAKEN, boss, p, StyleBoss.TURN_TICKS, new ItemStack(mission.icon()), middle);
+        }
+        turnedAt = age;
+    }
+
+    private int turnedAt = -1;
+
+    private void wake() {
+        if (boss.form() != 1 || turnedAt < 0) return;
+        int t = age - turnedAt;
+        if (t == StyleBoss.TURN_PLAYER) for (ServerPlayer p : fighters()) {
+            MasterNetwork.fx(level, new MasterNetwork.Fx(MasterNetwork.Fx.Kind.RISE, StyleService.equippedStyle(p), p.getId(), p.position(), p.position(), 5, 1, 8, false));
+            level.playSound(null, p.blockPosition(), CombatSounds.DRAGON_WAKE.get(), SoundSource.PLAYERS, 2, 1.25f);
+        }
+        if (t >= StyleBoss.TURN_PLAYER) for (ServerPlayer p : fighters()) {
+            StyleState now = StyleService.current(p);
+            if (now != null && now.mode() == StyleMode.AWAKENED && !lent.contains(p.getUUID())) continue;
+            if ((now == null || now.mode() != StyleMode.AWAKENED) && StyleService.empower(p)) lent.add(p.getUUID());
+        }
     }
 
     private Mob disciple(int rank, int i, int n, boolean spar) {
@@ -266,6 +307,7 @@ public final class MasterTrial {
 
     void leave(ServerPlayer player, boolean fallen) {
         if (outside.remove(player.getUUID()) == null) return;
+        if (lent.remove(player.getUUID())) StyleService.calm(player);
         player.removeEffect(MobEffects.BLINDNESS);
         player.setNoGravity(false);
         MasterNetwork.banner(player, Component.translatable(fallen ? "gui.fightingarts.master.fell" : "gui.fightingarts.master.left"), mission.name(), mission.icon(), 6);
@@ -273,7 +315,7 @@ public final class MasterTrial {
         if (fallen && m != null && !m.defeat().isEmpty())
             player.sendSystemMessage(Component.literal("<").append(Component.translatable(m.name())).append("> ")
                     .append(Component.translatable(m.defeat().get(player.getRandom().nextInt(m.defeat().size())))));
-        if (outside.isEmpty() && over < 0) close();
+        // Never in the middle of the blow that ended it: the next tick clears the sand.
     }
 
     private void close() {
@@ -282,12 +324,16 @@ public final class MasterTrial {
         for (Mob foe : foes) if (!foe.isRemoved()) { MasterNetwork.puff(level, foe.position(), 8, .3); foe.discard(); }
         if (boss != null && !boss.isRemoved()) { MasterNetwork.puff(level, boss.position(), 24, .6); boss.discard(); }
         master.away(false);
-        for (ServerPlayer p : fighters()) p.removeEffect(MobEffects.BLINDNESS);
+        for (ServerPlayer p : fighters()) {
+            p.removeEffect(MobEffects.BLINDNESS);
+            if (lent.remove(p.getUUID())) StyleService.calm(p);
+        }
     }
 
     private void tick() {
         age++;
         if (master.isRemoved() && master.getRemovalReason() == Entity.RemovalReason.KILLED) { close(); return; }
+        if (outside.isEmpty() && over < 0) { close(); return; }
         if (over >= 0) {
             if (over-- == 0) {
                 List<ServerPlayer> all = fighters();
@@ -314,8 +360,10 @@ public final class MasterTrial {
         if (kind.equals("boss")) {
             if (pause > 0 && --pause == 0) {
                 boss.state(StyleBoss.FIGHTING);
-                if (boss.form() == 1) boss.rise();
+                if (boss.form() == 1) heat(1);
             }
+            if (pause == 46 && boss.form() == 1) boss.rise();
+            wake();
             if (boss.isRemoved()) { close(); return; }
             if (boss.getTarget() == null || !(boss.getTarget() instanceof ServerPlayer p) || !fights(p) || age % 240 == 0) {
                 List<ServerPlayer> all = fighters();
@@ -351,6 +399,25 @@ public final class MasterTrial {
         ALL.removeIf(t -> t.ended);
     }
 
+    private record Sore(long since, float sum) {}
+    private static final Map<UUID, Sore> SORE = new HashMap<>();
+
+    /**
+     * Hard, but never over at once: within half a second a master takes at most this share of a whole life, whatever the
+     * armour is. Three mistakes end a duel, and a little more than two the full strength.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void measure(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof StyleBoss boss)) return;
+        long now = player.level().getGameTime();
+        Sore old = SORE.get(player.getUUID());
+        if (old == null || now - old.since > 10 || now < old.since) old = new Sore(now, 0);
+        float most = player.getMaxHealth() * (boss.form() == 0 ? .36f : .42f);
+        float dealt = Math.min(event.getNewDamage(), Math.max(0, most - old.sum));
+        SORE.put(player.getUUID(), new Sore(old.since, old.sum + dealt));
+        event.setNewDamage(dealt);
+    }
+
     /** A dojo is a school: who falls gets up again, outside. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void fall(LivingDeathEvent event) {
@@ -376,7 +443,7 @@ public final class MasterTrial {
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p && of(p) instanceof MasterTrial t) t.leave(p, false); }
     @SubscribeEvent public static void travel(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p && of(p) instanceof MasterTrial t) t.leave(p, false); }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e) { ALL.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e) { ALL.clear(); SORE.clear(); }
 
     /** Whether the dummies of a dojo stay where they are. */
     static boolean keeps(Entity thing) { return thing.getPersistentData().getBoolean("fightingarts_dojo"); }

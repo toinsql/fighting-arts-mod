@@ -45,6 +45,59 @@ final class BossArts {
         }
     };
 
+    /** In the middle of the prey's row the blade comes up, and the answer follows at once. */
+    static final BossArt RIPOSTE = new BossArt("resposta", 0, 99, 0, 0, 3, 1) {
+        @Override void begin(MasterGoal g) {
+            g.guardStart = g.now();
+            g.guardUntil = g.now() + 8;
+            g.parryUntil = 0;
+            g.pose("guard", 0, 0, 8);
+            g.sound(CombatSounds.GUARD.get(), 1.2f, .8f);
+        }
+        @Override boolean run(MasterGoal g, int t) {
+            if (t == 7) { g.pose("basic", 1, 9, 18); g.glint(9, false); g.worth = 36; }
+            if (t > 8 && t < 15 && g.gap() > 1.2) g.glide(g.towards(g.enemy.position()), .5);
+            if (t == 14) g.locked = true;
+            if (t == 16) {
+                g.sound(CombatSounds.SWING_HEAVY.get(), 1.1f, .9f);
+                g.cut(3.4, 150, 7, false);
+                g.fx(Kind.SWEEP, g.mob.position(), g.flat(), 3.4, -1, 8, false);
+            }
+            return t < 24;
+        }
+    };
+
+    /** The whole floor is cut into strips, then across. There is always a place to stand, but never the same one. */
+    static final BossArt THOUSAND = new BossArt("mil_cortes", 0, 99, 9, 340, 3, 2) {
+        @Override void begin(MasterGoal g) { g.heading = g.towards(g.enemy.position()).yRot(.4f * (g.roll(3) - 1)); }
+        @Override boolean run(MasterGoal g, int t) {
+            int waves = g.boss.form() == 0 ? 2 : 3, step = g.boss.form() == 0 ? 26 : 20, warn = g.boss.form() == 0 ? 26 : 22;
+            g.mob.setDeltaMovement(0, g.mob.getDeltaMovement().y, 0);
+            for (int w = 0; w < waves; w++) {
+                if (t != 4 + w * step) continue;
+                g.pose(w % 2 == 0 ? "lua" : "basic", w % 2, warn, warn + 12);
+                g.glint(warn, true);
+                g.sound(CombatSounds.THREE_SWORDS.get(), 1.5f, .7f + .12f * w);
+                Vec3 way = g.heading.yRot((float) Math.toRadians(w == 0 ? 0 : w == 1 ? 90 : 45)), aside = new Vec3(-way.z, 0, way.x);
+                Vec3 mid = g.boss.trial.middle(), to = g.enemy.position().subtract(mid);
+                // One of the strips always runs over the prey.
+                double over = to.dot(aside), gap = 5.4, first = over - gap * Math.floor((over + 14) / gap);
+                for (double x = first; x < 15; x += gap) {
+                    double half = Math.sqrt(Math.max(0, 17.5 * 17.5 - x * x));
+                    if (half < 4) continue;
+                    Vec3 a = mid.add(aside.scale(x)).subtract(way.scale(half)), b = mid.add(aside.scale(x)).add(way.scale(half));
+                    g.fx(Kind.LANE, a, b, 1, 1.35, warn, true);
+                    g.later(warn, () -> {
+                        g.fx(Kind.CROSSING, a, b, 1, 1.35, 14, true);
+                        g.lane(a, b, 1.35, 8, true);
+                    });
+                }
+                g.later(warn, () -> g.sound(CombatSounds.FANG.get(), 2.2f, .7f));
+            }
+            return t < 4 + (waves - 1) * step + warn + 12;
+        }
+    }.reaches().stubborn();
+
     /** Up, out of sight, and down where the prey stands. */
     static final BossArt FALL = new BossArt("queda", 4, 16, 9, 260, 3, 2) {
         @Override void begin(MasterGoal g) {
@@ -225,6 +278,40 @@ final class BossArts {
         }
     }.stubborn();
 
+    /** The blades of all who came before fall from the sky, and in the end they answer all at once. */
+    private static final BossArt SWORD_RAIN = new BossArt("chuva_laminas", 0, 99, 12, 420, 2, 2) {
+        private static final int WARN = 22;
+        @Override void begin(MasterGoal g) {
+            g.pose("tres_mares", 0, 24, 112);
+            g.sound(CombatSounds.THREE_SWORDS.get(), 2, .5f);
+            g.fx(Kind.QUAKE, g.mob.position(), g.mob.position(), .6, 1, 20, false);
+        }
+        @Override boolean run(MasterGoal g, int t) {
+            g.mob.setDeltaMovement(0, g.mob.getDeltaMovement().y, 0);
+            for (int w = 0; w < 3; w++) {
+                if (t != 10 + w * 18) continue;
+                List<Vec3> spots = new ArrayList<>();
+                for (ServerPlayer p : g.boss.prey()) {
+                    Vec3 at = p.position().add(p.getDeltaMovement().multiply(8, 0, 8));
+                    spots.add(floor(g, at));
+                    double turn = g.mob.getRandom().nextDouble() * Math.TAU;
+                    for (int i = 0; i < 3 && spots.size() < 9; i++) spots.add(floor(g, at.add(Math.cos(turn + i * Math.TAU / 3) * 4.4, 0, Math.sin(turn + i * Math.TAU / 3) * 4.4)));
+                }
+                int burst = 10 + 2 * 18 + WARN + 30 - t;
+                for (Vec3 at : spots) {
+                    g.fx(Kind.CIRCLE, at, at, 1.7, 1, WARN, true);
+                    g.fx(Kind.BLADE, at, at, 6.5, burst - WARN, WARN, true);
+                    g.later(WARN, () -> g.disc(at, 1.7, 8, true, 4));
+                    g.later(burst - 20, () -> g.fx(Kind.CIRCLE, at, at, 2.5, 1, 20, true));
+                    g.later(burst, () -> { g.fx(Kind.CRASH, at, at, 2.5, 1, 20, true); g.disc(at, 2.5, 8, true, 3); });
+                }
+                g.later(WARN, () -> { g.sound(CombatSounds.SWING_HEAVY.get(), 2, .5f); g.sound(SoundEvents.ANVIL_LAND, .7f, .6f); });
+                if (w == 2) g.later(burst, () -> g.sound(SoundEvents.GENERIC_EXPLODE.value(), 2, .8f));
+            }
+            return t < 112;
+        }
+    }.reaches().stubborn();
+
     /**
      * The last technique, three times and each time with more heads. Every head first marks where it comes down. It may be
      * turned away with the blade or dodged, but not outrun.
@@ -331,8 +418,8 @@ final class BossArts {
 
     static List<BossArt> of(StyleId style) {
         return switch (style) {
-            case SANTORYU -> List.of(FEINT, FALL, NINE_CUTS, BROKEN_MOON, CROSSING, DEMON_WIND, THREE_TIDES);
-            default -> List.of(FEINT, FALL);
+            case SANTORYU -> List.of(FEINT, FALL, THOUSAND, NINE_CUTS, BROKEN_MOON, CROSSING, DEMON_WIND, THREE_TIDES, SWORD_RAIN);
+            default -> List.of(FEINT, FALL, THOUSAND);
         };
     }
 

@@ -3,7 +3,7 @@
 
     python3 tools/art/musica_mestre.py
 
-music_duel e o primeiro duelo, music_full a forca total. As duas fecham o laco sem emenda: toda nota que passa do fim
+music_duel e o primeiro duelo, music_full a forca total e music_final a segunda vida dela. As tres fecham o laco sem emenda: toda nota que passa do fim
 volta pelo comeco.
 """
 import subprocess
@@ -130,6 +130,31 @@ def full():
     m.save('music_full', .26)
 
 
+def final():
+    """A segunda vida: mais depressa, um tom e meio acima, com o coro cantando a frase da flauta."""
+    m, up = Loop(152, 32, 33), 41
+    chords = [0, 3, 1, 4]
+    for bar in range(32):
+        b, top = bar * 4, bar >= 16
+        for at, g in ((0, 1.), (.5, .55), (1, .7), (1.75, .5), (2, 1.), (2.5, .6), (3, .75), (3.5, .7)): m.put(b + at, m.taiko(46 if at % 2 == 0 else 62, .8, 1.3), g, -.06)
+        for at in np.arange(0, 4, .25): m.put(b + at, m.taiko(140, .18, 1.7), .15 + .16 * (at % 1 == .5) + (.2 * at / 4 if bar % 4 == 3 else 0), .45 * (-1) ** int(at * 4))
+        for at in (1, 3, 3.75): m.put(b + at, m.rim(), .3, -.45)
+        root = chords[bar // 2 % 4]
+        for at in np.arange(0, 4, .5): m.put(b + at, m.pluck(note(root + [0, 0, 5, 0, 3, 0, 5, 2][int(at * 2)], up), .35, .45), .3, .12)
+        for at, step in LINES[(bar + bar // 4) % 4]:
+            m.put(b + at, m.pluck(note(step + 5, up)), .3, -.35)
+            if top: m.put(b + at + .25, m.pluck(note(step + 10, up), .5), .16, .5)
+        if bar % 2 == 0:
+            for add, g, pan in ((0, .17, -.3), (2, .12, .3), (5, .14, 0)): m.put(b, m.choir(note(root + add, up), 8), g, pan)
+        if bar % 8 == 0: m.put(b, m.taiko(34, 2.6, .6), 1.1)
+    for start in (32, 64, 96):
+        for at, step, long in ((0, 10, 3), (3, 12, 1), (4, 13, 4), (8, 12, 2), (10, 11, 2), (12, 10, 4), (16, 13, 3), (19, 14, 1), (20, 15, 5), (26, 13, 2), (28, 12, 4)):
+            m.put(start + at, m.choir(note(step, up), long * 1.1), .2, -.1)
+            if start > 32: m.put(start + at, m.flute(note(step + 5, up), long), .12, .25)
+    m.save('music_final', .26)
+
+
 if __name__ == '__main__':
     duel()
     full()
+    final()
