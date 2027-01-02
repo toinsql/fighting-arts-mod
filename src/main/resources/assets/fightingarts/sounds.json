@@ -198,6 +198,199 @@
    "fightingarts:final1"
   ]
  },
+ "glove_swing": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:glove_swing1",
+   "fightingarts:glove_swing2",
+   "fightingarts:glove_swing3"
+  ]
+ },
+ "glove_heavy": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:glove_heavy1",
+   "fightingarts:glove_heavy2"
+  ]
+ },
+ "glove_boom": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:glove_boom1",
+   "fightingarts:glove_boom2"
+  ]
+ },
+ "glove_tap": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:glove_tap1",
+   "fightingarts:glove_tap2"
+  ]
+ },
+ "hit_glove": {
+  "subtitle": "subtitles.fightingarts.hit",
+  "sounds": [
+   "fightingarts:hit_glove1",
+   "fightingarts:hit_glove2",
+   "fightingarts:hit_glove3",
+   "fightingarts:hit_glove4"
+  ]
+ },
+ "boxe_rise": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:boxe_rise1"
+  ]
+ },
+ "rise_fire": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:rise_fire1"
+  ]
+ },
+ "fire_bolt": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:fire_bolt1",
+   "fightingarts:fire_bolt2",
+   "fightingarts:fire_bolt3"
+  ]
+ },
+ "head_grab": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:head_grab1"
+  ]
+ },
+ "knee_crack": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:knee_crack1",
+   "fightingarts:knee_crack2"
+  ]
+ },
+ "palm_touch": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:palm_touch1"
+  ]
+ },
+ "palm_fire": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:palm_fire1"
+  ]
+ },
+ "dash_low": {
+  "subtitle": "subtitles.fightingarts.dash",
+  "sounds": [
+   "fightingarts:dash_low1"
+  ]
+ },
+ "dash_fire": {
+  "subtitle": "subtitles.fightingarts.dash",
+  "sounds": [
+   "fightingarts:dash_fire1"
+  ]
+ },
+ "hadou_charge": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:hadou_charge1"
+  ]
+ },
+ "hadou": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:hadou1"
+  ]
+ },
+ "hadou_boom": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:hadou_boom1"
+  ]
+ },
+ "heat_rise": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:heat_rise1"
+  ]
+ },
+ "air_crack": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:air_crack1"
+  ]
+ },
+ "air_break": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:air_break1"
+  ]
+ },
+ "cinder_pop": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:cinder_pop1",
+   "fightingarts:cinder_pop2",
+   "fightingarts:cinder_pop3"
+  ]
+ },
+ "ember_full": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:ember_full1"
+  ]
+ },
+ "glove_kindle": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:glove_kindle1"
+  ]
+ },
+ "phoenix_kindle": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:phoenix_kindle1"
+  ]
+ },
+ "phoenix_cry": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:phoenix_cry1"
+  ]
+ },
+ "phoenix_fly": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:phoenix_fly1"
+  ]
+ },
+ "phoenix_crash": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:phoenix_crash1"
+  ]
+ },
+ "phoenix_rebirth": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:phoenix_rebirth1"
+  ]
+ },
+ "boxe_awaken": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:boxe_awaken1"
+  ]
+ },
+ "boxe_charge": {
+  "subtitle": "subtitles.fightingarts.voice",
+  "sounds": [
+   "fightingarts:boxe_charge1"
+  ]
+ },
  "flame_kick": {
   "subtitle": "subtitles.fightingarts.voice",
   "sounds": [

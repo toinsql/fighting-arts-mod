@@ -30,6 +30,7 @@ final class MobWeapons {
         switch (f.style()) {
             case FLOWERY -> FloweryModel.mob(stack,buffers,parts,f,now);
             case DIABLE -> DiableModel.mob(actor,stack,buffers,light,parts,f,now);
+            case BOXE -> BoxeModel.mob(stack,buffers,light,actor,parts,f,now);
             case KUNGFU -> { }
             case TEATRO -> TeatroModel.mob(stack,buffers,light,parts,pose,f,now);
             case SANTORYU -> {

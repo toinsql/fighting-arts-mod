@@ -215,5 +215,18 @@
   "death.attack.fightingarts.diable_6": "%1$s was grilled by %2$s",
   "death.attack.fightingarts.diable_cuit": "%1$s was served well done by %2$s",
   "death.attack.fightingarts.diable_hell": "%1$s became one of the hell memories of %2$s",
-  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s"
+  "death.attack.fightingarts.diable_awakening": "%1$s stood too close to the stove of %2$s",
+  "item.fightingarts.boxe_arma": "Boxing Gloves",
+  "fightingarts.boxe.name": "Boxing",
+  "fightingarts.boxe.awake": "Boxing • Phoenix Fist",
+  "death.attack.fightingarts.boxe_basic": "%1$s was knocked out by %2$s",
+  "death.attack.fightingarts.boxe_1": "%1$s went up with the Shoryuken of %2$s",
+  "death.attack.fightingarts.boxe_2": "%1$s lost count of the punches of %2$s",
+  "death.attack.fightingarts.boxe_3": "%1$s met the knee of %2$s up close",
+  "death.attack.fightingarts.boxe_4": "%1$s stood in the way of %2$s",
+  "death.attack.fightingarts.boxe_5": "%1$s tried to hold the Hadouken of %2$s",
+  "death.attack.fightingarts.boxe_6": "%2$s cracked the air in front of %1$s",
+  "death.attack.fightingarts.boxe_7": "The phoenix of %2$s took %1$s up and did not bring them back",
+  "death.attack.fightingarts.boxe_rebirth": "%1$s thought %2$s was finished",
+  "death.attack.fightingarts.boxe_awakening": "%1$s stood too close to the awakening of %2$s"
 }

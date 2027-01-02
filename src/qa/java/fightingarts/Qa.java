@@ -232,6 +232,7 @@ final class Qa {
             KungFuSkills.reset(p);
             HighwoodSkills.reset(p);
             EsgrimaSkills.reset(p);
+            BoxeSkills.reset(p);
             DiableSkills.reset(p);
             FlowerySkills.reset(p);
             TeatroSkills.reset(p);
@@ -265,6 +266,7 @@ final class Qa {
                     kit.setItem(1, new ItemStack(MatterItems.BLADE.get()));
                 }
                 case ESGRIMA -> kit.setItem(0, new ItemStack(Esgrima.CANE_SWORD.get()));
+                case BOXE -> kit.setItem(0, Boxe.sample());
                 case DIABLE -> kit.setItem(0, Diable.sample());
                 case FLOWERY -> kit.setItem(0, Flowery.sample());
                 case TEATRO -> kit.setItem(0, Teatro.sample());
@@ -474,8 +476,10 @@ final class Qa {
         if (want("kungfu")) QaScenes.kungfu();
         if (want("highwood")) QaScenes.highwood();
         if (want("esgrima")) QaScenes.esgrima();
+        if (want("boxe")) QaScenes.boxe();
         if (want("diable")) QaScenes.diable();
         if (want("film_diablemovie")) QaScenes.diablemovie();
+        if (want("film_boxemovie")) QaScenes.boxemovie();
         if (want("film_juice")) QaScenes.juice();
         if (want("film_sons")) QaScenes.sons();
         if (want("film_sons_briga")) QaScenes.brawl();
@@ -485,7 +489,7 @@ final class Qa {
         if (want("film_teatromovie")) QaScenes.teatromovie();
         if (want("saque")) QaScenes.saque();
         if (want("impact")) QaScenes.impact();
-        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
+        if (want("film") && (WANT.contains("all") || !want("film_teatromovie") && !want("film_diablemovie") && !want("film_boxemovie") && !want("film_juice") && !want("film_sons"))) QaScenes.film();
         if (want("sheaths")) QaScenes.sheaths();
         if (want("grip")) QaScenes.grip();
         if (want("balance")) QaScenes.balance();

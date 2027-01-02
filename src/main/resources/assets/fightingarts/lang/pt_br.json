@@ -215,5 +215,18 @@
   "death.attack.fightingarts.diable_6": "%1$s foi grelhado por %2$s",
   "death.attack.fightingarts.diable_cuit": "%1$s ficou bem passado nas mãos de %2$s... ou melhor, nos pés",
   "death.attack.fightingarts.diable_hell": "%1$s virou uma lembrança do inferno de %2$s",
-  "death.attack.fightingarts.diable_awakening": "%1$s ficou perto demais do fogão de %2$s"
+  "death.attack.fightingarts.diable_awakening": "%1$s ficou perto demais do fogão de %2$s",
+  "item.fightingarts.boxe_arma": "Luvas de Boxe",
+  "fightingarts.boxe.name": "Boxe",
+  "fightingarts.boxe.awake": "Boxe • Punho da Fênix",
+  "death.attack.fightingarts.boxe_basic": "%1$s foi nocauteado por %2$s",
+  "death.attack.fightingarts.boxe_1": "%1$s subiu junto com o Shoryuken de %2$s",
+  "death.attack.fightingarts.boxe_2": "%1$s perdeu a conta dos socos de %2$s",
+  "death.attack.fightingarts.boxe_3": "%1$s conheceu o joelho de %2$s de perto",
+  "death.attack.fightingarts.boxe_4": "%1$s ficou no caminho de %2$s",
+  "death.attack.fightingarts.boxe_5": "%1$s tentou segurar o Hadouken de %2$s",
+  "death.attack.fightingarts.boxe_6": "%2$s rachou o ar na frente de %1$s",
+  "death.attack.fightingarts.boxe_7": "A Fênix de %2$s levou %1$s para o alto e não trouxe de volta",
+  "death.attack.fightingarts.boxe_rebirth": "%1$s achou que tinha derrubado %2$s",
+  "death.attack.fightingarts.boxe_awakening": "%1$s chegou perto demais do despertar de %2$s"
 }
